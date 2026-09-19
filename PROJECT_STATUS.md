@@ -1,10 +1,10 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M0 (Round 8 Final Verification)
+Current Milestone: M0 (Implementation Complete; Independent Acceptance Pending)
 M-1: Completed
 M-1C: Completed
-M0: In Progress
+M0: Implementation Complete; Independent Acceptance Pending
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -16,7 +16,7 @@ Git Baseline: Committed on main
 
 ## 权威与阶段边界
 
-用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并进入第 0 轮开工核查。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
+用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并完成第 0—8 轮执行。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
 
 M0 第 0 轮已完成：本机工具链、Docker、Git、指定依赖主版本和关键镜像摘要均已核查，[技术栈基线](docs/architecture/TECH_STACK_BASELINE.md) 已冻结。
 
@@ -33,6 +33,8 @@ M0 第 5 轮已完成：GridCrew 品牌壳层、基础路由、404、全局错�
 M0 第 6 轮已完成：FastAPI OpenAPI 已成为 TypeScript Contracts 的单一生成源，生成文件可重复且漂移门禁已接入；Event、Error、Health 与 Smoke 契约均纳入统一文档。浏览器请求、API、Temporal Workflow、Tool/Artifact Activities 的真实 Trace 已在 Jaeger 验证，Collector 同时暴露 API 与三个 Worker 指标。Secret 扫描、许可证白名单与机器报告已建立并通过，当前进入第 7 轮 CI、测试与文档建设。
 
 M0 第 7 轮已完成：GitHub Actions 已建立 baseline-docs、frontend、python、architecture、contracts、integration-smoke、security-and-license 七类独立门禁；真实集成测试覆盖迁移升降级、跨 Worker 重试与幂等、S3 checksum、浏览器健康页和 Worker 停止后恢复。README、开发指南、模块边界与运行手册已补齐，当前进入第 8 轮干净环境重建与最终验收。
+
+M0 第 8 轮已完成：在全新临时克隆和全新 Compose 数据卷中，从锁文件完成依赖同步、镜像构建、服务启动、迁移、Temporal 全链路冒烟、真实集成、浏览器端到端、Worker 恢复、Trace/指标、安全与许可证核验；全部正式命令通过，Git 清洁。实施证据见 [M0 执行与验收报告](docs/tasks/GridCrew_M0_执行与验收报告.md)。当前已停止开发，等待 M0 独立验收，不进入 M1。
 
 ## 待确认问题
 
