@@ -22,8 +22,10 @@ jobs:
         with:
           python-version: 3.13.14
       - name: Verify frozen documents and source baseline
+        # Pull requests use a detached merge commit; the local main-branch check
+        # belongs to milestone startup, not to validation of the PR snapshot.
         run: >-
-          python scripts/verify_project_baseline.py --strict --check-git
+          python scripts/verify_project_baseline.py --strict
           --check-docx --check-prototype --check-archive
 
   frontend:
