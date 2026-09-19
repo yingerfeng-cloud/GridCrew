@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
+from datetime import timedelta
 from typing import Protocol
 
 from gridcrew_config import Environment, Settings
@@ -12,12 +13,26 @@ from gridcrew_contracts import (
     DependencyStatus,
     ServiceStatus,
     SmokeRequest,
+    SmokeWorkflowInput,
     SmokeWorkflowResult,
 )
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import ObservabilityRuntime, configure_observability, get_logger
 from gridcrew_persistence import DatabaseProbe, create_database_engine
-from temporalio.client import Client
+from gridcrew_temporal_workflows import (
+    AGENT_TASK_QUEUE,
+    ARTIFACT_TASK_QUEUE,
+    DATA_CONVERTER,
+    TOOL_TASK_QUEUE,
+    GridCrewPlatformSmokeWorkflow,
+)
+from temporalio.api.enums.v1 import TaskQueueType
+from temporalio.api.taskqueue.v1 import TaskQueue
+from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
+from temporalio.client import Client, WorkflowFailureError
+from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
+from temporalio.contrib.opentelemetry import TracingInterceptor
+from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.errors import GridCrewError
 
@@ -70,6 +85,8 @@ class InfrastructureRuntime:
                     namespace=self.settings.temporal_namespace,
                     api_key=api_key,
                     tls=True if api_key else False,
+                    data_converter=DATA_CONVERTER,
+                    interceptors=[TracingInterceptor(self.observability.tracer)],
                 ),
                 timeout=3,
             )
@@ -82,6 +99,7 @@ class InfrastructureRuntime:
             asyncio.to_thread(self.object_store_probe.check),
         )
         temporal = await self._temporal_status()
+        workers = await self._worker_statuses()
         return [
             DependencyStatus(
                 name=DependencyName.POSTGRESQL,
@@ -103,6 +121,7 @@ class InfrastructureRuntime:
                 status=ServiceStatus.OK,
                 message="OTLP exporter configured",
             ),
+            *workers,
         ]
 
     async def _temporal_status(self) -> DependencyStatus:
@@ -124,15 +143,87 @@ class InfrastructureRuntime:
             )
         return DependencyStatus(name=DependencyName.TEMPORAL, status=ServiceStatus.OK)
 
+    async def _worker_statuses(self) -> list[DependencyStatus]:
+        if self.temporal_client is None:
+            return _unavailable_worker_statuses()
+        queue_types = [
+            (DependencyName.WORKER_AGENT, AGENT_TASK_QUEUE, "TASK_QUEUE_TYPE_WORKFLOW"),
+            (DependencyName.WORKER_TOOL, TOOL_TASK_QUEUE, "TASK_QUEUE_TYPE_ACTIVITY"),
+            (DependencyName.WORKER_ARTIFACT, ARTIFACT_TASK_QUEUE, "TASK_QUEUE_TYPE_ACTIVITY"),
+        ]
+        statuses: list[DependencyStatus] = []
+        for dependency_name, task_queue, task_queue_type in queue_types:
+            try:
+                response = await asyncio.wait_for(
+                    self.temporal_client.workflow_service.describe_task_queue(
+                        DescribeTaskQueueRequest(
+                            namespace=self.settings.temporal_namespace,
+                            task_queue=TaskQueue(name=task_queue),
+                            task_queue_type=TaskQueueType.Value(task_queue_type),
+                        )
+                    ),
+                    timeout=3,
+                )
+                status = ServiceStatus.OK if response.pollers else ServiceStatus.UNAVAILABLE
+                message = None if response.pollers else "no active poller"
+            except Exception:
+                status = ServiceStatus.UNAVAILABLE
+                message = "task queue check failed"
+            statuses.append(DependencyStatus(name=dependency_name, status=status, message=message))
+        return statuses
+
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str
     ) -> SmokeWorkflowResult:
-        del request, correlation_id, trace_id
-        raise GridCrewError(
-            "GC-TEMPORAL-NOT-READY",
-            "Temporal smoke workflow is not registered yet",
-            status_code=503,
+        if self.temporal_client is None:
+            await self._connect_temporal()
+        if self.temporal_client is None:
+            raise GridCrewError(
+                "GC-TEMPORAL-UNAVAILABLE",
+                "Temporal is unavailable",
+                status_code=503,
+            )
+        workflow_id = f"gridcrew-smoke-{request.request_id}"
+        workflow_input = SmokeWorkflowInput(
+            request_id=str(request.request_id),
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+            environment=self.settings.env.value,
+            fail_tool_attempts=request.fail_tool_attempts,
         )
+        try:
+            handle = await self.temporal_client.start_workflow(
+                GridCrewPlatformSmokeWorkflow.run,
+                workflow_input,
+                id=workflow_id,
+                task_queue=AGENT_TASK_QUEUE,
+                execution_timeout=timedelta(minutes=2),
+                task_timeout=timedelta(seconds=10),
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+        except WorkflowAlreadyStartedError:
+            handle = self.temporal_client.get_workflow_handle_for(
+                GridCrewPlatformSmokeWorkflow.run,
+                workflow_id,
+            )
+        try:
+            result = await asyncio.wait_for(handle.result(), timeout=90)
+        except TimeoutError as error:
+            raise GridCrewError(
+                "GC-TEMPORAL-TIMEOUT",
+                "Temporal smoke workflow did not finish in time",
+                status_code=504,
+                details={"workflow_id": workflow_id},
+            ) from error
+        except WorkflowFailureError as error:
+            raise GridCrewError(
+                "GC-TEMPORAL-WORKFLOW-FAILED",
+                "Temporal smoke workflow failed",
+                status_code=502,
+                details={"workflow_id": workflow_id},
+            ) from error
+        return result
 
     async def close(self) -> None:
         await self.engine.dispose()
@@ -143,3 +234,18 @@ async def create_runtime(settings: Settings) -> InfrastructureRuntime:
     runtime = InfrastructureRuntime(settings)
     await runtime.initialize()
     return runtime
+
+
+def _unavailable_worker_statuses() -> list[DependencyStatus]:
+    return [
+        DependencyStatus(
+            name=name,
+            status=ServiceStatus.UNAVAILABLE,
+            message="Temporal unavailable",
+        )
+        for name in (
+            DependencyName.WORKER_AGENT,
+            DependencyName.WORKER_TOOL,
+            DependencyName.WORKER_ARTIFACT,
+        )
+    ]

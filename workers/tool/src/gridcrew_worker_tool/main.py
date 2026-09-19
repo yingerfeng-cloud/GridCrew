@@ -1,2 +1,43 @@
+"""GridCrew Tool Worker entry point."""
+
+from __future__ import annotations
+
+import asyncio
+
+from gridcrew_config import Settings, load_settings
+from gridcrew_observability import configure_observability
+from gridcrew_persistence import DatabaseProbe, create_database_engine
+from gridcrew_temporal_workflows import DATA_CONVERTER, TOOL_TASK_QUEUE
+from temporalio.client import Client
+from temporalio.contrib.opentelemetry import TracingInterceptor
+from temporalio.worker import Worker
+
+from gridcrew_worker_tool.activities import ToolActivities
+
+
+async def run_worker(settings: Settings) -> None:
+    observability = configure_observability(settings)
+    engine = create_database_engine(settings)
+    client = await Client.connect(
+        settings.temporal_address,
+        namespace=settings.temporal_namespace,
+        api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
+        tls=True if settings.temporal_api_key else False,
+        data_converter=DATA_CONVERTER,
+        interceptors=[TracingInterceptor(observability.tracer)],
+    )
+    activities = ToolActivities(DatabaseProbe(engine), settings.service_name)
+    worker = Worker(
+        client,
+        task_queue=TOOL_TASK_QUEUE,
+        activities=[activities.probe_postgresql],
+    )
+    try:
+        await worker.run()
+    finally:
+        await engine.dispose()
+        observability.shutdown()
+
+
 def run() -> None:
-    raise SystemExit("GridCrew tool worker is not implemented until M0 round 4")
+    asyncio.run(run_worker(load_settings()))

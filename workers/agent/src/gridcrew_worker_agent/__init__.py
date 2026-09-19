@@ -1,1 +1,1 @@
-"""GridCrew platform workflow worker."""
+"""GridCrew Agent Worker."""

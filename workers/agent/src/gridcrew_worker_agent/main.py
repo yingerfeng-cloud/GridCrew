@@ -1,2 +1,41 @@
+"""GridCrew Agent Worker entry point."""
+
+from __future__ import annotations
+
+import asyncio
+
+from gridcrew_config import Settings, load_settings
+from gridcrew_observability import configure_observability
+from gridcrew_temporal_workflows import (
+    AGENT_TASK_QUEUE,
+    DATA_CONVERTER,
+    GridCrewPlatformSmokeWorkflow,
+)
+from temporalio.client import Client
+from temporalio.contrib.opentelemetry import TracingInterceptor
+from temporalio.worker import Worker
+
+
+async def run_worker(settings: Settings) -> None:
+    observability = configure_observability(settings)
+    client = await Client.connect(
+        settings.temporal_address,
+        namespace=settings.temporal_namespace,
+        api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
+        tls=True if settings.temporal_api_key else False,
+        data_converter=DATA_CONVERTER,
+        interceptors=[TracingInterceptor(observability.tracer)],
+    )
+    worker = Worker(
+        client,
+        task_queue=AGENT_TASK_QUEUE,
+        workflows=[GridCrewPlatformSmokeWorkflow],
+    )
+    try:
+        await worker.run()
+    finally:
+        observability.shutdown()
+
+
 def run() -> None:
-    raise SystemExit("GridCrew agent worker is not implemented until M0 round 4")
+    asyncio.run(run_worker(load_settings()))

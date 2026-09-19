@@ -1,7 +1,7 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M0 (Round 4 Temporal Smoke Workflow)
+Current Milestone: M0 (Round 5 Web Health Workspace)
 M-1: Completed
 M-1C: Completed
 M0: In Progress
@@ -25,6 +25,8 @@ M0 第 1 轮已完成：pnpm 与 uv workspace、版本文件、锁文件、共�
 M0 第 2 轮已完成：PostgreSQL、Temporal、SeaweedFS、OpenTelemetry Collector、Jaeger 及应用容器拓扑已建立；镜像 Tag 与 Digest、回环端口、健康检查、数据库最小权限以及 S3 鉴权边界均经真实运行验证。当前进入第 3 轮 API、Contracts、迁移与基础设施适配器建设。
 
 M0 第 3 轮已完成：统一 Settings、公共错误与健康契约、PostgreSQL/S3 适配器、JSON 日志及 OTLP 基础、FastAPI 生命周期和真实依赖探针均已实现；唯一技术表已完成空库升级、降级和再次升级验证，API 容器以非 root 用户真实启动并通过就绪检查。当前进入第 4 轮 Temporal 平台烟雾链路建设。
+
+M0 第 4 轮已完成：`GridCrewPlatformSmokeWorkflow` 通过独立 Agent、Tool、Artifact Task Queue 跨 Worker 执行，真实完成 Activity 失败重试、PostgreSQL 探针、S3 写读校验与清理；相同 `request_id` 返回相同 Run ID，Temporal Test Environment 重放通过，Worker 停止期间启动的 Workflow 在 Worker 恢复后继续完成。当前进入第 5 轮 Web 健康工作台建设。
 
 ## 待确认问题
 

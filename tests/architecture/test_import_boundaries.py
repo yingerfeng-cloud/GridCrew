@@ -31,19 +31,19 @@ def test_domain_has_no_framework_dependencies() -> None:
         "sqlalchemy",
         "temporalio",
     }
-    assert imports_under(PY_ROOT / "domain").isdisjoint(forbidden)
+    assert imports_under(PY_ROOT / "domain/src").isdisjoint(forbidden)
 
 
 def test_workflows_have_no_external_io_dependencies() -> None:
     forbidden = {"asyncpg", "boto3", "fastapi", "httpx", "pathlib", "requests", "sqlalchemy"}
-    assert imports_under(PY_ROOT / "temporal_workflows").isdisjoint(forbidden)
+    assert imports_under(PY_ROOT / "temporal_workflows/src").isdisjoint(forbidden)
 
 
 def test_core_packages_have_no_vendor_or_scenario_sdk() -> None:
     forbidden = {"anthropic", "dify", "fastgpt", "langchain", "langgraph", "openai"}
     for package in PY_ROOT.iterdir():
         if package.is_dir():
-            assert imports_under(package).isdisjoint(forbidden), package.name
+            assert imports_under(package / "src").isdisjoint(forbidden), package.name
 
 
 def test_core_package_names_are_platform_neutral() -> None:

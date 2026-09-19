@@ -116,6 +116,23 @@ services:
       retries: 12
     networks: [gridcrew]
 
+  temporal-namespace:
+    image: ${TEMPORAL_ADMIN_TOOLS_IMAGE:-temporalio/admin-tools:1.31.2}@sha256:dbc5fcd6ee8f0f4d808bf765af9a87dea9d8a283abfdcfbd2fc148496ba66107
+    profiles: [core]
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: ${GRIDCREW_TEMPORAL_NAMESPACE:-default}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        temporal operator namespace describe --namespace "$${TEMPORAL_NAMESPACE}" >/dev/null 2>&1 ||
+          temporal operator namespace create --namespace "$${TEMPORAL_NAMESPACE}" --retention 1d
+    restart: "no"
+    networks: [gridcrew]
+
   seaweedfs:
     image: ghcr.io/chrislusf/seaweedfs:4.47@sha256:ce9e796f1fe6f06968f4c04bdaf8f678dad9c8acdfef3d244133d71bfa6bf882
     restart: unless-stopped
@@ -184,8 +201,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      temporal:
-        condition: service_healthy
+      temporal-namespace:
+        condition: service_completed_successfully
       seaweedfs:
         condition: service_healthy
     ports:
@@ -210,8 +227,13 @@ services:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-worker-agent
     depends_on:
-      temporal:
-        condition: service_healthy
+      temporal-namespace:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   worker-tool:
     <<: *gridcrew-app-service
@@ -223,8 +245,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      temporal:
-        condition: service_healthy
+      temporal-namespace:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   worker-artifact:
     <<: *gridcrew-app-service
@@ -234,10 +261,15 @@ services:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-worker-artifact
     depends_on:
-      temporal:
-        condition: service_healthy
+      temporal-namespace:
+        condition: service_completed_successfully
       seaweedfs:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   web:
     build:
