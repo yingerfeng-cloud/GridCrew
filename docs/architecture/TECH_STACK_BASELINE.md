@@ -117,6 +117,6 @@ M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版
 
 ## 8. M0 许可证门禁
 
-- `python scripts/license_gate.py` 扫描当前锁文件安装出的 Node 与 Python 第三方包，拒绝不在显式白名单内的许可证，并输出 `artifacts/licenses/license-report.json` 机器报告。
+- `uv run python scripts/license_gate.py` 在锁定的 Python 工作区环境中扫描 Node 与 Python 第三方包，拒绝不在显式白名单内的许可证，并输出 `artifacts/licenses/license-report.json` 机器报告。
 - 2026-09-20 实测覆盖 382 个 Node 包和 60 个 Python 包，均通过白名单；未发现 GPL、AGPL、未知或无声明的外部依赖。
 - GridCrew workspace 内部包不作为第三方依赖统计；完整结论记录于 [M0 第三方许可证报告](../compliance/M0_THIRD_PARTY_LICENSE_REPORT.md)。

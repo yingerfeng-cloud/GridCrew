@@ -389,6 +389,20 @@ requires-dist = [
 name = "gridcrew-workspace"
 version = "0.0.0"
 source = { virtual = "." }
+dependencies = [
+    { name = "gridcrew-api" },
+    { name = "gridcrew-config" },
+    { name = "gridcrew-contracts" },
+    { name = "gridcrew-domain" },
+    { name = "gridcrew-object-store" },
+    { name = "gridcrew-observability" },
+    { name = "gridcrew-persistence" },
+    { name = "gridcrew-temporal-workflows" },
+    { name = "gridcrew-testing" },
+    { name = "gridcrew-worker-agent" },
+    { name = "gridcrew-worker-artifact" },
+    { name = "gridcrew-worker-tool" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -401,6 +415,20 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "gridcrew-api", editable = "apps/api" },
+    { name = "gridcrew-config", editable = "packages/py/config" },
+    { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-domain", editable = "packages/py/domain" },
+    { name = "gridcrew-object-store", editable = "packages/py/object_store" },
+    { name = "gridcrew-observability", editable = "packages/py/observability" },
+    { name = "gridcrew-persistence", editable = "packages/py/persistence" },
+    { name = "gridcrew-temporal-workflows", editable = "packages/py/temporal_workflows" },
+    { name = "gridcrew-testing", editable = "packages/py/testing" },
+    { name = "gridcrew-worker-agent", editable = "workers/agent" },
+    { name = "gridcrew-worker-artifact", editable = "workers/artifact" },
+    { name = "gridcrew-worker-tool", editable = "workers/tool" },
+]
 
 [package.metadata.requires-dev]
 dev = [

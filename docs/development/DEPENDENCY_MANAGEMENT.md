@@ -29,7 +29,7 @@ pnpm contracts:check
 ## 许可证
 
 ```bash
-python scripts/license_gate.py
+uv run python scripts/license_gate.py
 ```
 
 门禁拒绝未准入或未知许可证，并生成 `artifacts/licenses/license-report.json`。任何 GPL/AGPL 或其他新增许可证必须先完成分发影响评估，不得静默加入默认依赖。

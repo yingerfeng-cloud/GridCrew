@@ -18,7 +18,7 @@
 ## 可重复验证
 
 ```bash
-python scripts/license_gate.py
+uv run python scripts/license_gate.py
 ```
 
 命令会重新检查当前安装集合并生成 `artifacts/licenses/license-report.json`。该机器报告属于构建产物，不入 Git；CI 的 `security-and-license` 门禁会重新生成并保存为流水线 Artifact。

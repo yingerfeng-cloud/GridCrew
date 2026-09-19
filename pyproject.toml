@@ -2,9 +2,37 @@
 name = "gridcrew-workspace"
 version = "0.0.0"
 requires-python = "==3.13.14"
+dependencies = [
+  "gridcrew-api",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-domain",
+  "gridcrew-object-store",
+  "gridcrew-observability",
+  "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "gridcrew-testing",
+  "gridcrew-worker-agent",
+  "gridcrew-worker-artifact",
+  "gridcrew-worker-tool",
+]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+gridcrew-api = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+gridcrew-testing = { workspace = true }
+gridcrew-worker-agent = { workspace = true }
+gridcrew-worker-artifact = { workspace = true }
+gridcrew-worker-tool = { workspace = true }
 
 [tool.uv.workspace]
 members = [
