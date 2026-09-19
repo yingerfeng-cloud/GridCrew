@@ -12,6 +12,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api apps/api
+COPY migrations migrations
 COPY packages/py packages/py
 COPY workers workers
 

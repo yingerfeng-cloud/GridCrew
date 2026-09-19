@@ -6,7 +6,7 @@
 python scripts/gridcrew.py migrate
 ```
 
-Alembic 只读取 `GRIDCREW_DATABASE_URL`。M0 唯一迁移创建 `gridcrew_platform_metadata` 技术表，不包含 Tenant、Task、DigitalEmployee 等业务表。
+统一命令会在 API 容器内执行 Alembic，因此使用 Compose 注入的 `GRIDCREW_DATABASE_URL`，不要求宿主机解析容器服务名。M0 唯一迁移创建 `gridcrew_platform_metadata` 技术表，不包含 Tenant、Task、DigitalEmployee 等业务表。
 
 ## 升降级验证
 

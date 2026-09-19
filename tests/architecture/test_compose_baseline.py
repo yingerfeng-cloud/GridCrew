@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 from typing import Any, cast
 
@@ -42,3 +43,12 @@ def test_m0_service_topology_has_one_api_and_three_worker_boundaries() -> None:
     assert services["worker-artifact"]["environment"]["GRIDCREW_SERVICE_NAME"] == (
         "gridcrew-worker-artifact"
     )
+
+
+def test_api_image_contains_the_container_safe_migration_runtime() -> None:
+    api_package = tomllib.loads((ROOT / "apps/api/pyproject.toml").read_text(encoding="utf-8"))
+    dependencies = api_package["project"]["dependencies"]
+    dockerfile = (ROOT / "infra/docker/Dockerfile.python").read_text(encoding="utf-8")
+
+    assert "alembic==1.20.0" in dependencies
+    assert "COPY migrations migrations" in dockerfile

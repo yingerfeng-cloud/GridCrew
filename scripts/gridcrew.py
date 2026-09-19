@@ -90,7 +90,7 @@ def status(_: argparse.Namespace) -> None:
 
 
 def migrate(_: argparse.Namespace) -> None:
-    run(["uv", "run", "alembic", "-c", "migrations/alembic.ini", "upgrade", "head"])
+    compose("exec", "-T", "api", "alembic", "-c", "migrations/alembic.ini", "upgrade", "head")
 
 
 def smoke(_: argparse.Namespace) -> None:
