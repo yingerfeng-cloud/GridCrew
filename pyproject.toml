@@ -1,0 +1,68 @@
+[project]
+name = "gridcrew-workspace"
+version = "0.0.0"
+requires-python = "==3.13.14"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "workers/agent",
+  "workers/tool",
+  "workers/artifact",
+  "packages/py/*",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.1,<0.29",
+  "mypy>=1.18,<2",
+  "pytest>=8.4,<9",
+  "pytest-asyncio>=1.2,<2",
+  "ruff==0.16.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [
+  ".git",
+  ".tools",
+  ".venv",
+  "artifacts",
+  "docs/product/prototype",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+"**/tests/**/*.py" = ["S101"]
+"scripts/**/*.py" = ["RUF001", "S603", "S607"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+exclude = [
+  "docs/",
+  "artifacts/",
+  ".tools/",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+asyncio_mode = "auto"
+testpaths = ["apps", "workers", "packages/py", "tests"]
+markers = [
+  "integration: requires local infrastructure",
+  "e2e: requires the full GridCrew stack",
+]

@@ -1,0 +1,23 @@
+[project]
+name = "gridcrew-worker-agent"
+version = "0.0.0"
+description = "GridCrew platform workflow worker"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-config",
+  "gridcrew-observability",
+  "gridcrew-temporal-workflows",
+  "temporalio==1.30.0",
+]
+
+[tool.uv.sources]
+gridcrew-config = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+
+[project.scripts]
+gridcrew-worker-agent = "gridcrew_worker_agent.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

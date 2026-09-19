@@ -80,7 +80,24 @@
 
 Docker Hub 在当前开发机被本地网络错误解析。Compose 因此允许通过本地 `.env` 覆盖 `POSTGRES_IMAGE`、`TEMPORAL_SERVER_IMAGE`、`TEMPORAL_ADMIN_TOOLS_IMAGE` 和 `TEMPORAL_UI_IMAGE`；默认值保持官方镜像名。当前使用的 `docker.1ms.run` 只作为传输入口，只有在其 OCI 索引摘要与上表完全一致时才允许使用，不构成新的供应链权威源。
 
-## 5. 选择理由
+## 5. 锁文件实际解析版本
+
+M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版本：
+
+| 范围 | 实际解析版本 |
+|---|---|
+| Web | React `19.2.8`、React Router `8.3.1`、Vite `8.1.5`、Ant Design `6.5.4`、TanStack Query `5.103.1` |
+| TypeScript 测试与构建 | TypeScript `5.9.3`、Vitest `4.1.11`、Playwright `1.60.0`（第 5 轮接入） |
+| API / Schema | FastAPI `0.140.13`、Pydantic `2.13.5`、Pydantic Settings `2.15.0`、Uvicorn `0.35.0` |
+| 持久化 | SQLAlchemy `2.0.54`、asyncpg `0.31.0` |
+| Workflow | Temporal Python SDK `1.30.0` |
+| 可观测性 | OpenTelemetry Python `1.44.0`、structlog `25.5.0` |
+| Python 测试与检查 | pytest `8.4.2`、pytest-asyncio `1.4.0`、Ruff `0.16.0`、mypy `1.20.2` |
+| 对象存储 | boto3 `1.43.98`、botocore `1.43.98` |
+
+锁文件仍以 PyPI 与 npm 官方注册表作为来源权威。当前网络下仅下载传输使用镜像，安装内容继续受锁定版本和包完整性校验约束。
+
+## 6. 选择理由
 
 - 版本遵循正式 M0 任务书，不擅自升级主版本。
 - Temporal Server 使用正式 `server` 镜像；不采用已弃用的 `auto-setup` 作为长期启动路径，Schema 初始化由 Admin Tools 单独完成。
@@ -89,7 +106,7 @@ Docker Hub 在当前开发机被本地网络错误解析。Compose 因此允许�
 - OTel Collector 统一接收 OTLP，Jaeger 只承担本地 Trace 查询。
 - 所有外部依赖版本最终由锁文件精确解析；禁止 `latest`。
 
-## 6. 变更控制
+## 7. 变更控制
 
 - 本文版本线、关键镜像或架构边界的变化必须有任务书授权；重要架构变化必须新增 ADR。
 - 补丁版本更新必须同时更新锁文件、许可证报告、镜像摘要与验证证据。

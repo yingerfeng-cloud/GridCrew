@@ -1,0 +1,8 @@
+.tools
+.venv
+artifacts
+coverage
+dist
+docs
+pnpm-lock.yaml
+uv.lock

@@ -1,0 +1,10 @@
+[project]
+name = "gridcrew-contracts"
+version = "0.0.0"
+description = "Stable GridCrew boundary schemas"
+requires-python = ">=3.13,<3.14"
+dependencies = ["pydantic>=2.13,<2.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

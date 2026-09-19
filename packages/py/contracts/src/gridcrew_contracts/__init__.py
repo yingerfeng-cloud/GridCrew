@@ -1,0 +1,1 @@
+"""Stable GridCrew boundary schemas."""

@@ -1,0 +1,18 @@
+[project]
+name = "gridcrew-temporal-workflows"
+version = "0.0.0"
+description = "Deterministic GridCrew Temporal workflows"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-contracts",
+  "gridcrew-domain",
+  "temporalio==1.30.0",
+]
+
+[tool.uv.sources]
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

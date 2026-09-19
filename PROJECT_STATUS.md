@@ -1,7 +1,7 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M0 (Round 1 Monorepo Tooling)
+Current Milestone: M0 (Round 2 Local Infrastructure)
 M-1: Completed
 M-1C: Completed
 M0: In Progress
@@ -19,6 +19,8 @@ Git Baseline: Committed on main
 用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并进入第 0 轮开工核查。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
 
 M0 第 0 轮已完成：本机工具链、Docker、Git、指定依赖主版本和关键镜像摘要均已核查，[技术栈基线](docs/architecture/TECH_STACK_BASELINE.md) 已冻结；当前进入第 1 轮 Monorepo 与基础工具建设。
+
+M0 第 1 轮已完成：pnpm 与 uv workspace、版本文件、锁文件、共享检查配置、统一命令、空 Web/API/Worker 包及 Python/TypeScript 依赖边界测试均已建立并通过门禁；当前进入第 2 轮本地基础设施建设。
 
 ## 待确认问题
 

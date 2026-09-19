@@ -1,0 +1,52 @@
+"""Executable M0 dependency rules for core Python packages."""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PY_ROOT = ROOT / "packages/py"
+
+
+def imports_under(path: Path) -> set[str]:
+    imported: set[str] = set()
+    for source in path.rglob("*.py"):
+        tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module.split(".", 1)[0])
+    return imported
+
+
+def test_domain_has_no_framework_dependencies() -> None:
+    forbidden = {
+        "boto3",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pydantic_settings",
+        "sqlalchemy",
+        "temporalio",
+    }
+    assert imports_under(PY_ROOT / "domain").isdisjoint(forbidden)
+
+
+def test_workflows_have_no_external_io_dependencies() -> None:
+    forbidden = {"asyncpg", "boto3", "fastapi", "httpx", "pathlib", "requests", "sqlalchemy"}
+    assert imports_under(PY_ROOT / "temporal_workflows").isdisjoint(forbidden)
+
+
+def test_core_packages_have_no_vendor_or_scenario_sdk() -> None:
+    forbidden = {"anthropic", "dify", "fastgpt", "langchain", "langgraph", "openai"}
+    for package in PY_ROOT.iterdir():
+        if package.is_dir():
+            assert imports_under(package).isdisjoint(forbidden), package.name
+
+
+def test_core_package_names_are_platform_neutral() -> None:
+    scenario_terms = {"dispatch", "forecast", "optimization", "ticket", "work_order"}
+    names = {path.name.lower() for path in PY_ROOT.iterdir() if path.is_dir()}
+    assert names.isdisjoint(scenario_terms)

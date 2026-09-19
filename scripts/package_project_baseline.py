@@ -7,10 +7,23 @@ import hashlib
 import zipfile
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "artifacts" / "GridCrew_M-1C-baseline.zip"
-EXCLUDED_PARTS = {".git", ".tools", "artifacts", "__pycache__", ".venv", "venv", "node_modules", "dist", "build", "coverage", "logs", "docker-data", ".docker-data"}
+EXCLUDED_PARTS = {
+    ".git",
+    ".tools",
+    "artifacts",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    "logs",
+    "docker-data",
+    ".docker-data",
+}
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".log", ".tmp", ".pem", ".key", ".p12", ".pfx"}
 
 
@@ -18,7 +31,11 @@ def include(path: Path) -> bool:
     relative = path.relative_to(ROOT)
     if any(part in EXCLUDED_PARTS for part in relative.parts):
         return False
-    if path.name in {".env", ".DS_Store", "PORTABLE_ARCHIVE_VERIFICATION_V3.1.md"} or path.name.startswith("~$"):
+    if path.name in {
+        ".env",
+        ".DS_Store",
+        "PORTABLE_ARCHIVE_VERIFICATION_V3.1.md",
+    } or path.name.startswith("~$"):
         return False
     if path.suffix.lower() in EXCLUDED_SUFFIXES:
         return False

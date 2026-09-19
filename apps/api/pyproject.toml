@@ -1,0 +1,31 @@
+[project]
+name = "gridcrew-api"
+version = "0.0.0"
+description = "GridCrew HTTP API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.140,<0.141",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-object-store",
+  "gridcrew-observability",
+  "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "temporalio==1.30.0",
+  "uvicorn[standard]>=0.35,<0.36",
+]
+
+[tool.uv.sources]
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+
+[project.scripts]
+gridcrew-api = "gridcrew_api.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

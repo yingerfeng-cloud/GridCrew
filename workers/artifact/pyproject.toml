@@ -1,0 +1,25 @@
+[project]
+name = "gridcrew-worker-artifact"
+version = "0.0.0"
+description = "GridCrew platform artifact activity worker"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-object-store",
+  "gridcrew-observability",
+  "temporalio==1.30.0",
+]
+
+[tool.uv.sources]
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-observability = { workspace = true }
+
+[project.scripts]
+gridcrew-worker-artifact = "gridcrew_worker_artifact.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
