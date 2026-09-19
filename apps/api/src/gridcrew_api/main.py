@@ -1,5 +1,12 @@
-"""Temporary importable entry point; the API foundation is implemented in M0 round 3."""
+"""GridCrew API process entry point."""
+
+import uvicorn
 
 
 def run() -> None:
-    raise SystemExit("GridCrew API is not implemented until M0 round 3")
+    uvicorn.run(
+        "gridcrew_api.app:create_app",
+        factory=True,
+        host="0.0.0.0",  # noqa: S104 - Compose binds the published port to loopback only.
+        port=8000,
+    )

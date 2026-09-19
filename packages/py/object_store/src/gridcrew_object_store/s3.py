@@ -1,0 +1,113 @@
+"""S3-compatible object store adapter."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from time import perf_counter
+from typing import Any, Protocol, cast
+
+import boto3  # type: ignore[import-untyped]
+from botocore.config import Config  # type: ignore[import-untyped]
+from botocore.exceptions import ClientError  # type: ignore[import-untyped]
+from gridcrew_config import Settings
+
+
+class S3Client(Protocol):
+    def head_bucket(self, **kwargs: Any) -> dict[str, Any]: ...
+
+    def create_bucket(self, **kwargs: Any) -> dict[str, Any]: ...
+
+    def put_object(self, **kwargs: Any) -> dict[str, Any]: ...
+
+    def get_object(self, **kwargs: Any) -> dict[str, Any]: ...
+
+    def delete_object(self, **kwargs: Any) -> dict[str, Any]: ...
+
+
+def build_object_key(
+    key: str,
+    *,
+    environment: str | None = None,
+    tenant_id: str | None = None,
+) -> str:
+    """Build a safe S3 key with optional environment and tenant scope."""
+
+    parts = [part for part in key.strip("/").split("/") if part]
+    if not parts or any(part in {".", ".."} for part in parts):
+        raise ValueError("object key must be a non-empty relative path")
+    scope = []
+    if environment:
+        scope.append(environment.strip("/"))
+    if tenant_id:
+        scope.extend(("tenants", tenant_id.strip("/")))
+    return "/".join((*scope, *parts))
+
+
+class S3ObjectStore:
+    def __init__(self, settings: Settings, client: S3Client | None = None) -> None:
+        self.bucket = settings.s3_bucket
+        self._client = client or cast(
+            S3Client,
+            boto3.client(
+                "s3",
+                endpoint_url=settings.s3_endpoint,
+                aws_access_key_id=settings.s3_access_key.get_secret_value(),
+                aws_secret_access_key=settings.s3_secret_key.get_secret_value(),
+                region_name="us-east-1",
+                config=Config(
+                    signature_version="s3v4",
+                    connect_timeout=2,
+                    read_timeout=5,
+                    retries={"mode": "standard", "max_attempts": 3},
+                ),
+            ),
+        )
+
+    def ensure_bucket(self) -> None:
+        try:
+            self._client.head_bucket(Bucket=self.bucket)
+        except ClientError as error:
+            status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            if status != 404:
+                raise
+            self._client.create_bucket(Bucket=self.bucket)
+
+    def put_json(self, key: str, payload: bytes) -> None:
+        self._client.put_object(
+            Bucket=self.bucket,
+            Key=key,
+            Body=payload,
+            ContentType="application/json",
+        )
+
+    def get_bytes(self, key: str) -> bytes:
+        response = self._client.get_object(Bucket=self.bucket, Key=key)
+        body = response["Body"]
+        return cast(bytes, body.read())
+
+    def delete(self, key: str) -> None:
+        self._client.delete_object(Bucket=self.bucket, Key=key)
+
+
+@dataclass(frozen=True, slots=True)
+class ObjectStoreProbeResult:
+    available: bool
+    latency_ms: float
+    message: str | None = None
+
+
+class ObjectStoreProbe:
+    def __init__(self, store: S3ObjectStore) -> None:
+        self._store = store
+
+    def check(self) -> ObjectStoreProbeResult:
+        started = perf_counter()
+        try:
+            self._store._client.head_bucket(Bucket=self._store.bucket)
+        except Exception:
+            return ObjectStoreProbeResult(False, _elapsed_ms(started), "bucket unavailable")
+        return ObjectStoreProbeResult(True, _elapsed_ms(started))
+
+
+def _elapsed_ms(started: float) -> float:
+    return round((perf_counter() - started) * 1000, 3)

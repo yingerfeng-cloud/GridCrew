@@ -51,7 +51,7 @@
 | Pydantic | `2.13.x` | 跨边界 Schema | MIT |
 | Pydantic Settings | 与 Pydantic 兼容稳定版 | 配置 | MIT |
 | SQLAlchemy | `2.0.x` | 持久化适配器 | MIT |
-| Alembic | 稳定 `1.x` | 数据库迁移 | MIT |
+| Alembic | `1.20.0` | 数据库迁移 | MIT |
 | asyncpg | 锁文件精确稳定版 | PostgreSQL 驱动 | Apache-2.0 |
 | Temporal Python SDK | `1.30.0` | Workflow / Activity | MIT |
 | httpx | 锁文件精确稳定版 | 测试与 HTTP 客户端 | BSD-3-Clause |
@@ -91,7 +91,7 @@ M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版
 | Web | React `19.2.8`、React Router `8.3.1`、Vite `8.1.5`、Ant Design `6.5.4`、TanStack Query `5.103.1` |
 | TypeScript 测试与构建 | TypeScript `5.9.3`、Vitest `4.1.11`、Playwright `1.60.0`（第 5 轮接入） |
 | API / Schema | FastAPI `0.140.13`、Pydantic `2.13.5`、Pydantic Settings `2.15.0`、Uvicorn `0.35.0` |
-| 持久化 | SQLAlchemy `2.0.54`、asyncpg `0.31.0` |
+| 持久化 | SQLAlchemy `2.0.54`、Alembic `1.20.0`、asyncpg `0.31.0` |
 | Workflow | Temporal Python SDK `1.30.0` |
 | 可观测性 | OpenTelemetry Python `1.44.0`、structlog `25.5.0` |
 | Python 测试与检查 | pytest `8.4.2`、pytest-asyncio `1.4.0`、Ruff `0.16.0`、mypy `1.20.2` |
