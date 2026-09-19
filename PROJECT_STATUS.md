@@ -1,7 +1,7 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M0 (Round 7 CI, Tests, and Documentation)
+Current Milestone: M0 (Round 8 Final Verification)
 M-1: Completed
 M-1C: Completed
 M0: In Progress
@@ -31,6 +31,8 @@ M0 第 4 轮已完成：`GridCrewPlatformSmokeWorkflow` 通过独立 Agent、Too
 M0 第 5 轮已完成：GridCrew 品牌壳层、基础路由、404、全局错误边界和响应式健康页已建立；页面通过 TanStack Query 真实读取 API、PostgreSQL、Temporal、S3、OTel 与三个 Worker 状态，并可触发和保存最近一次真实烟雾测试结果。Vitest 组件测试、生产构建、Compose Web 容器和本机 Chrome Playwright 端到端测试均已通过。当前进入第 6 轮 Contracts、可观测性与安全基础建设。
 
 M0 第 6 轮已完成：FastAPI OpenAPI 已成为 TypeScript Contracts 的单一生成源，生成文件可重复且漂移门禁已接入；Event、Error、Health 与 Smoke 契约均纳入统一文档。浏览器请求、API、Temporal Workflow、Tool/Artifact Activities 的真实 Trace 已在 Jaeger 验证，Collector 同时暴露 API 与三个 Worker 指标。Secret 扫描、许可证白名单与机器报告已建立并通过，当前进入第 7 轮 CI、测试与文档建设。
+
+M0 第 7 轮已完成：GitHub Actions 已建立 baseline-docs、frontend、python、architecture、contracts、integration-smoke、security-and-license 七类独立门禁；真实集成测试覆盖迁移升降级、跨 Worker 重试与幂等、S3 checksum、浏览器健康页和 Worker 停止后恢复。README、开发指南、模块边界与运行手册已补齐，当前进入第 8 轮干净环境重建与最终验收。
 
 ## 待确认问题
 

@@ -5,6 +5,7 @@
 - [统一事件目录](EVENT_CATALOG.md)
 - [安全基线](SECURITY_BASELINE.md)
 - [M0 技术栈基线](TECH_STACK_BASELINE.md)
+- [M0 模块边界](M0_MODULE_BOUNDARIES.md)
 - [术语表](GLOSSARY.md)
 - [开放问题](OPEN_QUESTIONS.md)
 - [ADR 索引](adr/index.md)
