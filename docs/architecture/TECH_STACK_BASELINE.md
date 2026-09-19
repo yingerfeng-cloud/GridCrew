@@ -41,6 +41,7 @@
 | TanStack Query | `5.x` | API 服务端状态 | MIT |
 | Vitest | `4.1.x` | 单元和组件测试 | MIT |
 | Playwright | `1.60.x` | 浏览器端到端测试 | Apache-2.0 |
+| openapi-typescript | `7.13.0` | OpenAPI 到 TypeScript 契约生成 | MIT |
 | ESLint / Prettier | 锁文件精确版本 | 静态检查与格式化 | MIT |
 
 ### 3.2 Python
@@ -89,7 +90,7 @@ M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版
 | 范围 | 实际解析版本 |
 |---|---|
 | Web | React `19.2.8`、React Router `8.3.1`、Vite `8.1.5`、Ant Design `6.5.4`、TanStack Query `5.103.1` |
-| TypeScript 测试与构建 | TypeScript `5.9.3`、Vitest `4.1.11`、Playwright `1.60.0`（第 5 轮接入） |
+| TypeScript 测试与构建 | TypeScript `5.9.3`、Vitest `4.1.11`、Playwright `1.60.0`、openapi-typescript `7.13.0` |
 | API / Schema | FastAPI `0.140.13`、Pydantic `2.13.5`、Pydantic Settings `2.15.0`、Uvicorn `0.35.0` |
 | 持久化 | SQLAlchemy `2.0.54`、Alembic `1.20.0`、asyncpg `0.31.0` |
 | Workflow | Temporal Python SDK `1.30.0` |
@@ -113,3 +114,9 @@ M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版
 - 本文版本线、关键镜像或架构边界的变化必须有任务书授权；重要架构变化必须新增 ADR。
 - 补丁版本更新必须同时更新锁文件、许可证报告、镜像摘要与验证证据。
 - 本机镜像代理只允许做内容等价替换，不能绕过 digest 核验。
+
+## 8. M0 许可证门禁
+
+- `python scripts/license_gate.py` 扫描当前锁文件安装出的 Node 与 Python 第三方包，拒绝不在显式白名单内的许可证，并输出 `artifacts/licenses/license-report.json` 机器报告。
+- 2026-09-20 实测覆盖 382 个 Node 包和 60 个 Python 包，均通过白名单；未发现 GPL、AGPL、未知或无声明的外部依赖。
+- GridCrew workspace 内部包不作为第三方依赖统计；完整结论记录于 [M0 第三方许可证报告](../compliance/M0_THIRD_PARTY_LICENSE_REPORT.md)。

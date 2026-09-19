@@ -123,3 +123,13 @@ def test_openapi_contains_m0_endpoints() -> None:
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
     }.issubset(document["paths"])
+    schemas = document["components"]["schemas"]
+    assert {"ErrorEnvelope", "EventEnvelope", "HealthResponse", "SmokeWorkflowResult"}.issubset(
+        schemas
+    )
+    assert (
+        document["paths"]["/api/v1/system/smoke/temporal"]["post"]["responses"]["422"]["content"][
+            "application/json"
+        ]["schema"]["$ref"]
+        == "#/components/schemas/ErrorEnvelope"
+    )

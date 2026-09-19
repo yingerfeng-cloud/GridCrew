@@ -57,7 +57,9 @@ export function getSystemInfo(): Promise<SystemInfo> {
   return request<SystemInfo>("/api/v1/system/info");
 }
 
-export function runTemporalSmoke(payload: SmokeRequest = {}): Promise<SmokeWorkflowResult> {
+export function runTemporalSmoke(
+  payload: SmokeRequest = { fail_tool_attempts: 1 },
+): Promise<SmokeWorkflowResult> {
   return request<SmokeWorkflowResult>("/api/v1/system/smoke/temporal", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -153,7 +153,7 @@ export function HealthPage() {
                 message: `API ${health.data.version}`,
               }}
             />
-            {health.data.dependencies.map((dependency) => (
+            {(health.data.dependencies ?? []).map((dependency) => (
               <DependencyCard key={dependency.name} dependency={dependency} />
             ))}
           </div>

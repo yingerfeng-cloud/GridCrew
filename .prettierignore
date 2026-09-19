@@ -5,4 +5,5 @@ coverage
 dist
 docs
 pnpm-lock.yaml
+packages/ts/contracts/openapi.json
 uv.lock

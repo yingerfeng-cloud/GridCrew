@@ -25,6 +25,7 @@ from opentelemetry.trace import Tracer
 class ObservabilityRuntime:
     tracer: Tracer
     meter: Meter
+    service_start_counter: Counter
     request_counter: Counter
     request_duration_ms: Histogram
     trace_provider: TracerProvider
@@ -44,6 +45,7 @@ class _NoopProvider:
 class NoopObservabilityRuntime:
     tracer: Tracer
     meter: Meter
+    service_start_counter: Counter
     request_counter: Counter
     request_duration_ms: Histogram
     trace_provider: _NoopProvider
@@ -58,6 +60,7 @@ def create_noop_observability() -> NoopObservabilityRuntime:
     return NoopObservabilityRuntime(
         tracer=trace.get_tracer("gridcrew-noop"),
         meter=meter,
+        service_start_counter=meter.create_counter("gridcrew.service.starts"),
         request_counter=meter.create_counter("gridcrew.http.server.requests"),
         request_duration_ms=meter.create_histogram("gridcrew.http.server.duration"),
         trace_provider=_NoopProvider(),
@@ -92,9 +95,14 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
 
     tracer = trace_provider.get_tracer("gridcrew")
     meter = meter_provider.get_meter("gridcrew")
+    service_start_counter = meter.create_counter(
+        "gridcrew.service.starts", unit="{start}", description="GridCrew service starts"
+    )
+    service_start_counter.add(1, {"gridcrew.service.name": settings.service_name})
     return ObservabilityRuntime(
         tracer=tracer,
         meter=meter,
+        service_start_counter=service_start_counter,
         request_counter=meter.create_counter(
             "gridcrew.http.server.requests", unit="{request}", description="HTTP requests"
         ),

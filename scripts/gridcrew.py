@@ -89,12 +89,19 @@ def test(_: argparse.Namespace) -> None:
     run(["uv", "run", "pytest", "-m", "not integration and not e2e"])
 
 
+def security(_: argparse.Namespace) -> None:
+    run([sys.executable, "scripts/security_scan.py"])
+    run([sys.executable, "scripts/license_gate.py"])
+
+
 def check(_: argparse.Namespace) -> None:
     run(["pnpm", "check"])
     run(["uv", "run", "ruff", "format", "--check", "."])
     run(["uv", "run", "ruff", "check", "."])
     run(["uv", "run", "mypy", "."])
     run(["uv", "run", "pytest", "-m", "not integration and not e2e"])
+    run([sys.executable, "scripts/security_scan.py"])
+    run([sys.executable, "scripts/license_gate.py"])
     run(
         [
             sys.executable,
@@ -118,6 +125,7 @@ COMMANDS = {
     "smoke": smoke,
     "test": test,
     "check": check,
+    "security": security,
 }
 
 

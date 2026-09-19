@@ -17,6 +17,7 @@ from gridcrew_contracts import (
     DependencyStatus,
     ErrorBody,
     ErrorEnvelope,
+    EventEnvelope,
     HealthResponse,
     ServiceStatus,
     SmokeRequest,
@@ -31,6 +32,8 @@ from gridcrew_api.runtime import ApiRuntime, create_runtime
 
 VERSION = "0.0.0"
 logger = get_logger(__name__)
+
+ERROR_RESPONSE: dict[str, Any] = {"model": ErrorEnvelope}
 
 
 def create_app(
@@ -66,7 +69,24 @@ def create_app(
     _register_exception_handlers(app)
     _register_middleware(app)
     _register_routes(app)
+    _register_contract_schemas(app)
     return app
+
+
+def _register_contract_schemas(app: FastAPI) -> None:
+    """Expose versioned non-route contracts in the canonical API OpenAPI document."""
+
+    default_openapi = app.openapi
+
+    def openapi_with_platform_contracts() -> dict[str, Any]:
+        schema = default_openapi()
+        schemas = schema.setdefault("components", {}).setdefault("schemas", {})
+        schemas["EventEnvelope"] = EventEnvelope.model_json_schema(
+            ref_template="#/components/schemas/{model}"
+        )
+        return schema
+
+    app.openapi = openapi_with_platform_contracts  # type: ignore[method-assign]
 
 
 def _register_middleware(app: FastAPI) -> None:
@@ -160,11 +180,21 @@ def _register_exception_handlers(app: FastAPI) -> None:
 
 
 def _register_routes(app: FastAPI) -> None:
-    @app.get("/health/live", response_model=HealthResponse, tags=["health"])
+    @app.get(
+        "/health/live",
+        response_model=HealthResponse,
+        responses={500: ERROR_RESPONSE},
+        tags=["health"],
+    )
     async def live(request: Request) -> HealthResponse:
         return _health_response(request, status=ServiceStatus.OK)
 
-    @app.get("/health/ready", response_model=HealthResponse, tags=["health"])
+    @app.get(
+        "/health/ready",
+        response_model=HealthResponse,
+        responses={500: ERROR_RESPONSE, 503: ERROR_RESPONSE},
+        tags=["health"],
+    )
     async def ready(request: Request, response: Response) -> HealthResponse:
         dependencies = await _runtime(request).dependencies()
         status = _aggregate_status(dependencies)
@@ -172,7 +202,12 @@ def _register_routes(app: FastAPI) -> None:
             response.status_code = 503
         return _health_response(request, status=status, dependencies=dependencies)
 
-    @app.get("/api/v1/system/info", response_model=SystemInfo, tags=["system"])
+    @app.get(
+        "/api/v1/system/info",
+        response_model=SystemInfo,
+        responses={500: ERROR_RESPONSE},
+        tags=["system"],
+    )
     async def system_info(request: Request) -> SystemInfo:
         settings: Settings = request.app.state.settings
         return SystemInfo(
@@ -182,7 +217,12 @@ def _register_routes(app: FastAPI) -> None:
             smoke_endpoint_enabled=settings.smoke_endpoint_enabled,
         )
 
-    @app.get("/api/v1/system/dependencies", response_model=HealthResponse, tags=["system"])
+    @app.get(
+        "/api/v1/system/dependencies",
+        response_model=HealthResponse,
+        responses={500: ERROR_RESPONSE},
+        tags=["system"],
+    )
     async def system_dependencies(request: Request) -> HealthResponse:
         dependencies = await _runtime(request).dependencies()
         return _health_response(
@@ -194,6 +234,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.post(
         "/api/v1/system/smoke/temporal",
         response_model=SmokeWorkflowResult,
+        responses={404: ERROR_RESPONSE, 422: ERROR_RESPONSE, 500: ERROR_RESPONSE},
         tags=["system"],
     )
     async def temporal_smoke(request: Request, payload: SmokeRequest) -> SmokeWorkflowResult:
