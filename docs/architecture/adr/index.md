@@ -1,0 +1,14 @@
+# ADR 索引
+
+- [ADR-000 模板](ADR-000-template.md)
+- [ADR-001 Temporal 作为唯一正式执行内核](ADR-001-temporal-system-of-execution.md)
+- [ADR-002 模块化单体加独立 Worker](ADR-002-modular-monolith-and-independent-workers.md)
+- [ADR-003 Model Gateway](ADR-003-model-gateway.md)
+- [ADR-004 Tool Gateway](ADR-004-tool-gateway.md)
+- [ADR-005 多租户从第一天进入领域模型](ADR-005-multitenancy-from-day-one.md)
+- [ADR-006 Artifact 与 Evidence 分离](ADR-006-artifact-evidence-separation.md)
+- [ADR-007 统一事件协议与 Channel Adapter](ADR-007-unified-events-and-channel-adapters.md)
+- [ADR-008 平台资产全面版本化](ADR-008-versioned-platform-assets.md)
+- [ADR-009 Agent Runtime 与 Temporal 职责边界](ADR-009-agent-runtime-boundary.md)
+- [ADR-010 外部 AI 平台作为 Skill 提供者](ADR-010-external-ai-platforms-as-skill-providers.md)
+- [ADR-011 领域身份、权限与执行边界](ADR-011-domain-identity-and-execution-boundaries.md)

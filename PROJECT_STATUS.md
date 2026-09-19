@@ -1,0 +1,23 @@
+# GridCrew Project Status
+
+Current Release: R1
+Current Milestone: M0 (Round 0 Preflight)
+M-1: Completed
+M-1C: Completed
+M0: In Progress
+Git Baseline: Committed on main
+
+## 已冻结决策
+
+- Temporal 是正式执行权威；PostgreSQL 保存业务事实和查询投影，不构成第二套状态机。
+- Position/AccessRole、DigitalEmployee/EmployeeRelease、Artifact/Evidence 均为不同语义对象。
+- Model Gateway 和 Tool Gateway 是外部调用的统一边界；Agent Runtime 不拥有企业任务生命周期。
+- 统一事件 Envelope、Outbox 发布链路、幂等与审计语义已在 M-1C 冻结。
+
+## 权威与阶段边界
+
+用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并进入第 0 轮开工核查。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
+
+## 待确认问题
+
+详见 [docs/architecture/OPEN_QUESTIONS.md](docs/architecture/OPEN_QUESTIONS.md)。首批真实 Skill、Connector 和客户业务场景未被本轮决定。
