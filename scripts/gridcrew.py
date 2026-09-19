@@ -65,15 +65,28 @@ def bootstrap(_: argparse.Namespace) -> None:
 
 
 def up(_: argparse.Namespace) -> None:
-    compose("--profile", "core", "--profile", "observability", "up", "-d", "--build")
+    compose(
+        "--profile",
+        "core",
+        "--profile",
+        "observability",
+        "--profile",
+        "web",
+        "up",
+        "-d",
+        "--build",
+        "--wait",
+        "--wait-timeout",
+        "240",
+    )
 
 
 def down(_: argparse.Namespace) -> None:
-    compose("--profile", "core", "--profile", "observability", "down")
+    compose("--profile", "core", "--profile", "observability", "--profile", "web", "down")
 
 
 def status(_: argparse.Namespace) -> None:
-    compose("--profile", "core", "--profile", "observability", "ps")
+    compose("--profile", "core", "--profile", "observability", "--profile", "web", "ps")
 
 
 def migrate(_: argparse.Namespace) -> None:
