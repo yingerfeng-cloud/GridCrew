@@ -1,11 +1,123 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../src/App";
 
+const healthResponse = {
+  status: "ok",
+  service: "gridcrew-api",
+  version: "0.0.0",
+  dependencies: [
+    { name: "postgresql", status: "ok", latency_ms: 3.2, message: null },
+    { name: "temporal", status: "ok", latency_ms: null, message: null },
+    { name: "s3", status: "ok", latency_ms: 2.1, message: null },
+    { name: "otel", status: "ok", latency_ms: null, message: "OTLP exporter configured" },
+    { name: "worker_agent", status: "ok", latency_ms: null, message: null },
+    { name: "worker_tool", status: "ok", latency_ms: null, message: null },
+    { name: "worker_artifact", status: "ok", latency_ms: null, message: null },
+  ],
+  correlation_id: "health-correlation",
+  trace_id: "health-trace",
+  request_id: "health-request",
+};
+
+const systemInfo = {
+  name: "GridCrew",
+  release: "0.0.0",
+  environment: "test",
+  service: "gridcrew-api",
+  smoke_endpoint_enabled: true,
+};
+
+const smokeResult = {
+  workflow_id: "gridcrew-smoke-test",
+  run_id: "run-test",
+  request_id: "test",
+  tool_activity_attempt: 2,
+  database_status: "ok",
+  object_store_status: "ok",
+  checksum_verified: true,
+  correlation_id: "smoke-correlation",
+  trace_id: "smoke-trace",
+  started_at: "2026-09-19T00:00:00Z",
+  completed_at: "2026-09-19T00:00:01Z",
+};
+
+function jsonResponse(body: object, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function installSuccessfulApi(): ReturnType<typeof vi.fn> {
+  const fetchMock = vi.fn((input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.endsWith("/health/ready")) return Promise.resolve(jsonResponse(healthResponse));
+    if (url.endsWith("/api/v1/system/info")) return Promise.resolve(jsonResponse(systemInfo));
+    if (url.endsWith("/api/v1/system/smoke/temporal")) {
+      return Promise.resolve(jsonResponse(smokeResult));
+    }
+    return Promise.resolve(jsonResponse({}, 404));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
 describe("App", () => {
-  it("renders the M0 shell", () => {
+  beforeEach(() => {
+    window.history.pushState({}, "", "/health");
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("renders live dependency status returned by the API", async () => {
+    const fetchMock = installSuccessfulApi();
     render(<App />);
-    expect(screen.getByText("GridCrew M0")).toBeInTheDocument();
+
+    expect(await screen.findByRole("heading", { name: "平台健康工作台" })).toBeInTheDocument();
+    expect(await screen.findByText("PostgreSQL")).toBeInTheDocument();
+    expect(screen.getByText("Agent Worker")).toBeInTheDocument();
+    expect(screen.getByText(/health-trace/)).toBeInTheDocument();
+    expect(screen.getByText("尚未在此浏览器运行烟雾测试")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:8000/health/ready",
+      expect.any(Object),
+    );
+  });
+
+  it("runs a real smoke request and displays its receipt", async () => {
+    installSuccessfulApi();
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "运行平台烟雾测试" }));
+
+    expect(await screen.findByText("gridcrew-smoke-test")).toBeInTheDocument();
+    expect(screen.getByText("run-test")).toBeInTheDocument();
+    expect(screen.getByText("smoke-trace")).toBeInTheDocument();
+  });
+
+  it("shows a retry state when the API is unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network down"))),
+    );
+    render(<App />);
+
+    expect(await screen.findByText("平台状态加载失败")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /重\s*试/ })).toBeInTheDocument();
+  });
+
+  it("renders the M0-specific not found page", async () => {
+    installSuccessfulApi();
+    window.history.pushState({}, "", "/not-a-page");
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByText("页面不存在")).toBeInTheDocument());
+    expect(screen.getByText("当前 M0 只提供平台健康工作台。")).toBeInTheDocument();
   });
 });

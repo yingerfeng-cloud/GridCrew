@@ -283,6 +283,17 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:5173:4173"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4173/health').then(r=>{if(!r.ok)process.exit(1)})",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     networks: [gridcrew]
 
 volumes:

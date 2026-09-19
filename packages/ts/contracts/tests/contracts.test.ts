@@ -6,9 +6,10 @@ describe("contracts", () => {
   it("represents a typed dependency status", () => {
     const status: DependencyStatus = {
       name: "postgresql",
-      status: "healthy",
-      checked_at: "2026-09-19T00:00:00Z",
+      status: "ok",
+      latency_ms: 4.2,
+      message: null,
     };
-    expect(status.status).toBe("healthy");
+    expect(status.status).toBe("ok");
   });
 });

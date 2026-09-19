@@ -27,6 +27,8 @@ build/
 coverage/
 .vite/
 artifacts/
+playwright-report/
+test-results/
 .tools/
 
 # Docker and local runtime data

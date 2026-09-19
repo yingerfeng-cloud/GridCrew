@@ -19,6 +19,7 @@ FROM public.ecr.aws/docker/library/node:24.18.0-alpine3.23@sha256:595398b0081eac
 
 WORKDIR /app
 COPY --from=build --chown=node:node /app/apps/web/dist ./dist
+COPY --chown=node:node infra/docker/static-server.mjs ./static-server.mjs
 USER node
 EXPOSE 4173
-CMD ["node", "-e", "require('node:http').createServer((req,res)=>require('node:fs').createReadStream('/app/dist/index.html').pipe(res)).listen(4173,'0.0.0.0')"]
+CMD ["node", "static-server.mjs"]
