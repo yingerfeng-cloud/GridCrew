@@ -39,6 +39,10 @@ def task_file(prefix: str) -> Path | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def formal_m0_task() -> Path:
+    return ROOT / "docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md"
+
+
 def add(errors: list[str], condition: bool, message: str) -> None:
     if not condition:
         errors.append(message)
@@ -68,7 +72,7 @@ def check_required(errors: list[str]) -> None:
     m1_books = [path for path in (ROOT / "docs/tasks").glob("GridCrew_M-1_*.md") if path.read_text(encoding="utf-8").startswith("# GridCrew M-1：")]
     add(errors, len(m1_books) == 1, "M-1 task book is not archived")
     add(errors, task_file("GridCrew_M-1C_*.md") is not None, "M-1C task book is not archived")
-    add(errors, task_file("GridCrew_M0_*.md") is not None, "formal M0 task book is not archived")
+    add(errors, formal_m0_task().is_file(), "formal M0 task book is not archived")
 
 
 def manifest_pairs(errors: list[str]) -> list[tuple[Path, str]]:
@@ -150,11 +154,11 @@ def check_markdown_links(errors: list[str]) -> None:
 
 
 def check_task_authority(errors: list[str]) -> None:
-    formal = task_file("GridCrew_M0_*.md")
+    formal = formal_m0_task()
     archived = list((ROOT / "docs/tasks/archive").glob("GridCrew_M0_*"))
-    add(errors, formal is not None, "formal M0 task book missing")
+    add(errors, formal.is_file(), "formal M0 task book missing")
     add(errors, len(archived) == 1, "superseded M0 summary missing or ambiguous")
-    if formal is not None:
+    if formal.is_file():
         add(errors, sha256(formal) == "32F426E13782DD17CA407B82C2DC1B4689F2AF2686C7BAA6F7ADE638A2DAB955", "formal M0 task book was modified")
         add(errors, formal.read_text(encoding="utf-8").startswith("# GridCrew M0：终局架构冻结与工程骨架正式任务书"), "formal M0 task book title changed")
     if len(archived) == 1:
