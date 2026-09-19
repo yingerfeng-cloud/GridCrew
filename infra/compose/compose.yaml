@@ -13,7 +13,7 @@ x-gridcrew-app-environment: &gridcrew-app-environment
   GRIDCREW_S3_BUCKET: ${GRIDCREW_S3_BUCKET:-gridcrew-local}
   GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT: ${GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
   GRIDCREW_CORS_ORIGINS: ${GRIDCREW_CORS_ORIGINS:-http://127.0.0.1:5173}
-  GRIDCREW_ENABLE_SMOKE_ENDPOINT: ${GRIDCREW_ENABLE_SMOKE_ENDPOINT:-true}
+  GRIDCREW_ENABLE_SMOKE_ENDPOINT: ${GRIDCREW_ENABLE_SMOKE_ENDPOINT:-false}
 
 x-gridcrew-app-service: &gridcrew-app-service
   build:

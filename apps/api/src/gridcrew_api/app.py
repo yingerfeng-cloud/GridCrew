@@ -8,7 +8,7 @@ from time import perf_counter
 from typing import Any, cast
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,6 +25,7 @@ from gridcrew_contracts import (
     SystemInfo,
 )
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
+from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
 from gridcrew_api.errors import GridCrewError
@@ -161,12 +162,15 @@ def _register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, error: HTTPException) -> JSONResponse:
-        return _error_response(
+        response = _error_response(
             request,
             status_code=error.status_code,
             code="GC-API-HTTP",
             message=str(error.detail),
         )
+        if error.headers:
+            response.headers.update(error.headers)
+        return response
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, error: Exception) -> JSONResponse:
@@ -192,7 +196,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.get(
         "/health/ready",
         response_model=HealthResponse,
-        responses={500: ERROR_RESPONSE, 503: ERROR_RESPONSE},
+        responses={500: ERROR_RESPONSE, 503: {"model": HealthResponse}},
         tags=["health"],
     )
     async def ready(request: Request, response: Response) -> HealthResponse:
@@ -234,7 +238,14 @@ def _register_routes(app: FastAPI) -> None:
     @app.post(
         "/api/v1/system/smoke/temporal",
         response_model=SmokeWorkflowResult,
-        responses={404: ERROR_RESPONSE, 422: ERROR_RESPONSE, 500: ERROR_RESPONSE},
+        responses={
+            404: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+            500: ERROR_RESPONSE,
+            502: ERROR_RESPONSE,
+            503: ERROR_RESPONSE,
+            504: ERROR_RESPONSE,
+        },
         tags=["system"],
     )
     async def temporal_smoke(request: Request, payload: SmokeRequest) -> SmokeWorkflowResult:

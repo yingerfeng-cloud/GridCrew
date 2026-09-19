@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import cast
 
+import pytest
 from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.errors import GridCrewError
@@ -10,6 +11,8 @@ from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
     DependencyStatus,
+    ErrorEnvelope,
+    HealthResponse,
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowResult,
@@ -72,10 +75,57 @@ def test_readiness_returns_503_when_required_dependency_is_down() -> None:
     runtime = FakeRuntime(available=False)
     with TestClient(create_app(settings(), runtime_override=runtime)) as client:
         response = client.get("/health/ready")
+        document = client.get("/openapi.json").json()
 
     assert response.status_code == 503
     assert response.json()["status"] == "unavailable"
     assert runtime.dependencies_called == 1
+    HealthResponse.model_validate(response.json())
+    assert (
+        document["paths"]["/health/ready"]["get"]["responses"]["503"]["content"][
+            "application/json"
+        ]["schema"]["$ref"]
+        == "#/components/schemas/HealthResponse"
+    )
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "status"),
+    [("GET", "/api/v1/unknown", 404), ("POST", "/health/live", 405)],
+)
+def test_router_errors_use_uniform_envelope(method: str, path: str, status: int) -> None:
+    with TestClient(create_app(settings(), runtime_override=FakeRuntime())) as client:
+        response = client.request(method, path, headers={"X-Correlation-ID": "router-error"})
+
+    assert response.status_code == status
+    error = ErrorEnvelope.model_validate(response.json()).error
+    assert error.code == "GC-API-HTTP"
+    assert error.correlation_id == "router-error"
+    assert error.trace_id == response.headers["X-Trace-ID"]
+    if status == 405:
+        assert "GET" in response.headers["Allow"]
+
+
+@pytest.mark.parametrize("status", [502, 503, 504])
+def test_smoke_dependency_errors_match_documented_contract(status: int) -> None:
+    class UnavailableRuntime(FakeRuntime):
+        async def execute_smoke(
+            self, request: SmokeRequest, *, correlation_id: str, trace_id: str
+        ) -> SmokeWorkflowResult:
+            raise GridCrewError("GC-TEMPORAL-TEST", "Dependency failed", status_code=status)
+
+    with TestClient(create_app(settings(), runtime_override=UnavailableRuntime())) as client:
+        response = client.post("/api/v1/system/smoke/temporal", json={})
+        document = client.get("/openapi.json").json()
+
+    assert response.status_code == status
+    ErrorEnvelope.model_validate(response.json())
+    assert (
+        document["paths"]["/api/v1/system/smoke/temporal"]["post"]["responses"][str(status)][
+            "content"
+        ]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/ErrorEnvelope"
+    )
 
 
 def test_smoke_failure_uses_uniform_error_envelope() -> None:

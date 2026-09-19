@@ -52,3 +52,10 @@ def test_api_image_contains_the_container_safe_migration_runtime() -> None:
 
     assert "alembic==1.20.0" in dependencies
     assert "COPY migrations migrations" in dockerfile
+
+
+def test_compose_requires_explicit_smoke_opt_in() -> None:
+    environment = compose_document()["services"]["api"]["environment"]
+    assert environment["GRIDCREW_ENABLE_SMOKE_ENDPOINT"] == (
+        "${GRIDCREW_ENABLE_SMOKE_ENDPOINT:-false}"
+    )
