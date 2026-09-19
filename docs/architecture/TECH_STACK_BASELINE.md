@@ -76,7 +76,9 @@
 自建 API、Worker 和 Web 镜像使用：
 
 - `public.ecr.aws/docker/library/python:3.13.14-slim-bookworm`；
+- Python 镜像索引 digest：`sha256:67a1e1f215ccda113cfc024e8639049257e88f273898f595b61476d128d387e8`；
 - `public.ecr.aws/docker/library/node:24.18.0-alpine3.23`，索引 digest `sha256:595398b0081eacda8e1c4c5b97b76cd1020e4d58a8ebcb4843b9bca1e79e7436`。
+- uv 构建镜像 `ghcr.io/astral-sh/uv:0.12.16`，索引 digest `sha256:adc68cd785ca65ea25c0611043b0a00b4ea3a22e1b54102fc084406d888082ee`。
 
 Docker Hub 在当前开发机被本地网络错误解析。Compose 因此允许通过本地 `.env` 覆盖 `POSTGRES_IMAGE`、`TEMPORAL_SERVER_IMAGE`、`TEMPORAL_ADMIN_TOOLS_IMAGE` 和 `TEMPORAL_UI_IMAGE`；默认值保持官方镜像名。当前使用的 `docker.1ms.run` 只作为传输入口，只有在其 OCI 索引摘要与上表完全一致时才允许使用，不构成新的供应链权威源。
 

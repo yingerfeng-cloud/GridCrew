@@ -1,0 +1,24 @@
+FROM public.ecr.aws/docker/library/node:24.18.0-alpine3.23@sha256:595398b0081eacda8e1c4c5b97b76cd1020e4d58a8ebcb4843b9bca1e79e7436 AS build
+
+ENV COREPACK_HOME=/corepack
+WORKDIR /app
+RUN corepack enable
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/package.json
+COPY packages/ts/config/package.json packages/ts/config/package.json
+COPY packages/ts/contracts/package.json packages/ts/contracts/package.json
+COPY packages/ts/ui/package.json packages/ts/ui/package.json
+RUN pnpm install --frozen-lockfile
+
+COPY apps/web apps/web
+COPY packages/ts packages/ts
+RUN pnpm --filter @gridcrew/web build
+
+FROM public.ecr.aws/docker/library/node:24.18.0-alpine3.23@sha256:595398b0081eacda8e1c4c5b97b76cd1020e4d58a8ebcb4843b9bca1e79e7436
+
+WORKDIR /app
+COPY --from=build --chown=node:node /app/apps/web/dist ./dist
+USER node
+EXPOSE 4173
+CMD ["node", "-e", "require('node:http').createServer((req,res)=>require('node:fs').createReadStream('/app/dist/index.html').pipe(res)).listen(4173,'0.0.0.0')"]

@@ -28,9 +28,12 @@ def executable(name: str) -> str | None:
 def compose(*arguments: str) -> None:
     if not COMPOSE_FILE.is_file():
         raise SystemExit(f"Compose file is not available yet: {COMPOSE_FILE}")
-    run(
-        ["docker", "compose", "--env-file", str(ROOT / ".env"), "-f", str(COMPOSE_FILE), *arguments]
-    )
+    env_file = Path(os.environ.get("GRIDCREW_ENV_FILE", ROOT / ".env"))
+    if not env_file.is_file():
+        raise SystemExit(
+            f"Local environment file is missing: {env_file}. Copy .env.example to .env first."
+        )
+    run(["docker", "compose", "--env-file", str(env_file), "-f", str(COMPOSE_FILE), *arguments])
 
 
 def doctor(_: argparse.Namespace) -> None:

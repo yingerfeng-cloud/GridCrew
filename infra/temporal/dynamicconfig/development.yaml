@@ -1,0 +1,3 @@
+# M0 intentionally keeps the dynamic configuration surface empty.
+# Changes here require a documented compatibility reason.
+{}
