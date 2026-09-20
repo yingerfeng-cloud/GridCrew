@@ -40,6 +40,40 @@ export interface paths {
     patch: operations["update_access_role_api_v1_access_roles__role_id__patch"];
     trace?: never;
   };
+  "/api/v1/audit-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Audit Events */
+    get: operations["list_audit_events_api_v1_audit_events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit-events/{audit_event_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Audit Event */
+    get: operations["get_audit_event_api_v1_audit_events__audit_event_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/digital-employees": {
     parameters: {
       query?: never;
@@ -745,6 +779,73 @@ export interface components {
       tenant_id: string;
       /** Version */
       version: number;
+    };
+    /** AuditEventList */
+    AuditEventList: {
+      /** Items */
+      items: components["schemas"]["AuditEventView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** AuditEventView */
+    AuditEventView: {
+      /** Action */
+      action: string;
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /** Actor Type */
+      actor_type: string;
+      /** After Summary */
+      after_summary: {
+        [key: string]: unknown;
+      } | null;
+      /** Before Summary */
+      before_summary: {
+        [key: string]: unknown;
+      } | null;
+      /** Correlation Id */
+      correlation_id: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Object Id
+       * Format: uuid
+       */
+      object_id: string;
+      /** Object Type */
+      object_type: string;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Organization Id */
+      organization_id: string | null;
+      /** Policy Versions */
+      policy_versions: string[];
+      /** Reason */
+      reason: string | null;
+      /** Result */
+      result: string;
+      /** Schema Version */
+      schema_version: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Trace Id */
+      trace_id: string;
+      /** Workspace Id */
+      workspace_id: string | null;
     };
     /** CreateAccessRoleRequest */
     CreateAccessRoleRequest: {
@@ -2020,6 +2121,121 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_audit_events_api_v1_audit_events_get: {
+    parameters: {
+      query?: {
+        actor_id?: string | null;
+        action?: string | null;
+        object_type?: string | null;
+        organization_id?: string | null;
+        workspace_id?: string | null;
+        occurred_from?: string | null;
+        occurred_to?: string | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEventList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_audit_event_api_v1_audit_events__audit_event_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        audit_event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEventView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

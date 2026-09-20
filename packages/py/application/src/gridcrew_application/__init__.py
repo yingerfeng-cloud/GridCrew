@@ -12,6 +12,7 @@ from gridcrew_application.access_control import (
     PolicyVersionRecord,
     RoleAssignmentRecord,
 )
+from gridcrew_application.audit import AuditEventRecord, AuditService, AuditStore
 from gridcrew_application.authorization import (
     ActorContext,
     AuthenticationMethod,
@@ -79,6 +80,9 @@ __all__ = [
     "AccessRoleRecord",
     "Action",
     "ActorContext",
+    "AuditEventRecord",
+    "AuditService",
+    "AuditStore",
     "AuthenticationMethod",
     "AuthorizationDecision",
     "AuthorizationDenied",

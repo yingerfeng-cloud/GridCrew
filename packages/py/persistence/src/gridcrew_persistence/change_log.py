@@ -69,6 +69,8 @@ async def append_change(
         AuditEvent(
             id=uuid4(),
             tenant_id=context.tenant_id,
+            organization_id=organization_id,
+            workspace_id=workspace_id,
             actor_id=context.principal_id,
             actor_type=context.actor_type.value,
             action=metadata.action,

@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_contracts import (
+    AuditEventView,
     CreateDigitalEmployeeRequest,
     CreateOrganizationRequest,
     CreatePermissionPolicyRequest,
@@ -139,6 +140,14 @@ def test_digital_employee_response_exposes_no_embedded_role() -> None:
 
     assert "role_id" not in properties
     assert properties["active_release_id"]["anyOf"][1]["type"] == "null"
+
+
+def test_audit_event_contract_has_no_raw_secret_or_content_fields() -> None:
+    properties = set(AuditEventView.model_json_schema()["properties"])
+
+    assert properties.isdisjoint(
+        {"credential_ref", "password", "token", "file_content", "connection_string"}
+    )
 
 
 @pytest.fixture

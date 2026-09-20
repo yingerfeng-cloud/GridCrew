@@ -828,12 +828,36 @@ class ArtifactEvidenceLink(Base):
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "organization_id"],
+            ["organizations.tenant_id", "organizations.id"],
+            name="fk_audit_events_organization",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "workspace_id"],
+            ["workspaces.tenant_id", "workspaces.id"],
+            name="fk_audit_events_workspace",
+        ),
         CheckConstraint("schema_version >= 1", name="ck_audit_events_schema"),
         Index("ix_audit_events_tenant_occurred", "tenant_id", "occurred_at"),
+        Index(
+            "ix_audit_events_organization_occurred",
+            "tenant_id",
+            "organization_id",
+            "occurred_at",
+        ),
+        Index(
+            "ix_audit_events_workspace_occurred",
+            "tenant_id",
+            "workspace_id",
+            "occurred_at",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+    organization_id: Mapped[UUID | None] = mapped_column()
+    workspace_id: Mapped[UUID | None] = mapped_column()
     actor_id: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     actor_type: Mapped[str] = mapped_column(String(32), nullable=False)
     action: Mapped[str] = mapped_column(String(256), nullable=False)

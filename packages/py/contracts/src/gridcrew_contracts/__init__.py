@@ -18,6 +18,7 @@ from gridcrew_contracts.access_control import (
     UpdateAccessRoleRequest,
     UpdateRoleAssignmentRequest,
 )
+from gridcrew_contracts.audit import AuditEventList, AuditEventView
 from gridcrew_contracts.errors import ErrorBody, ErrorEnvelope
 from gridcrew_contracts.events import EventEnvelope
 from gridcrew_contracts.health import (
@@ -90,6 +91,8 @@ __all__ = [
     "AccessRoleView",
     "ArtifactProbeInput",
     "ArtifactProbeResult",
+    "AuditEventList",
+    "AuditEventView",
     "CreateAccessRoleRequest",
     "CreateDigitalEmployeeRequest",
     "CreateMembershipRequest",

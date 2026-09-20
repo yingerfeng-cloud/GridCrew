@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
+from datetime import datetime
 from time import perf_counter
 from typing import Annotated, Any, cast
 from urllib.parse import urlencode
@@ -17,6 +18,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from gridcrew_application import (
     AccessRoleRecord,
     Action,
+    AuditEventRecord,
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationSubject,
@@ -41,6 +43,8 @@ from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     AccessRoleList,
     AccessRoleView,
+    AuditEventList,
+    AuditEventView,
     CreateAccessRoleRequest,
     CreateDigitalEmployeeRequest,
     CreateMembershipRequest,
@@ -1596,6 +1600,53 @@ def _register_routes(app: FastAPI) -> None:
         return _digital_employee_view(record)
 
     @app.get(
+        "/api/v1/audit-events",
+        response_model=AuditEventList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["audit-events"],
+    )
+    async def list_audit_events(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        actor_id: UUID | None = None,
+        action: Annotated[str | None, Query(max_length=256)] = None,
+        object_type: Annotated[str | None, Query(max_length=128)] = None,
+        organization_id: UUID | None = None,
+        workspace_id: UUID | None = None,
+        occurred_from: datetime | None = None,
+        occurred_to: datetime | None = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> AuditEventList:
+        page = await _runtime(request).audit.list_events(
+            subject,
+            actor_id=actor_id,
+            action=action,
+            object_type=object_type,
+            organization_id=organization_id,
+            workspace_id=workspace_id,
+            occurred_from=occurred_from,
+            occurred_to=occurred_to,
+            limit=limit,
+            cursor=cursor,
+        )
+        return _audit_event_list(page.items, page.total, page.next_cursor)
+
+    @app.get(
+        "/api/v1/audit-events/{audit_event_id}",
+        response_model=AuditEventView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["audit-events"],
+    )
+    async def get_audit_event(
+        audit_event_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> AuditEventView:
+        record = await _runtime(request).audit.get_event(subject, audit_event_id)
+        return _audit_event_view(record)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
@@ -2025,6 +2076,39 @@ def _digital_employee_list(
 ) -> DigitalEmployeeList:
     return DigitalEmployeeList(
         items=[_digital_employee_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _audit_event_view(record: AuditEventRecord) -> AuditEventView:
+    return AuditEventView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        actor_id=record.actor_id,
+        actor_type=record.actor_type,
+        action=record.action,
+        object_type=record.object_type,
+        object_id=record.object_id,
+        before_summary=record.before_summary,
+        after_summary=record.after_summary,
+        reason=record.reason,
+        result=record.result,
+        policy_versions=list(record.policy_versions),
+        schema_version=record.schema_version,
+        correlation_id=record.correlation_id,
+        trace_id=record.trace_id,
+        occurred_at=record.occurred_at,
+    )
+
+
+def _audit_event_list(
+    records: tuple[AuditEventRecord, ...], total: int, next_cursor: str | None
+) -> AuditEventList:
+    return AuditEventList(
+        items=[_audit_event_view(record) for record in records],
         total=total,
         next_cursor=next_cursor,
     )

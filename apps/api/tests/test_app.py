@@ -12,6 +12,7 @@ from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
     AccessControlService,
+    AuditService,
     AuthorizationDecision,
     AuthorizationService,
     IdentityService,
@@ -107,6 +108,7 @@ class FakeRuntime:
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
         self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
         self.access_control = cast(AccessControlService, object())
+        self.audit = cast(AuditService, object())
         self.identity = cast(IdentityService, FakeIdentity())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
@@ -460,6 +462,8 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/positions/{position_id}",
         "/api/v1/digital-employees",
         "/api/v1/digital-employees/{employee_id}",
+        "/api/v1/audit-events",
+        "/api/v1/audit-events/{audit_event_id}",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
@@ -479,12 +483,15 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "PositionTemplateVersionView",
         "PositionView",
         "DigitalEmployeeView",
+        "AuditEventView",
         "RoleAssignmentView",
         "ScopedMembershipView",
         "ServiceIdentityView",
         "SmokeWorkflowResult",
         "TenantAccess",
     }.issubset(schemas)
+    assert set(document["paths"]["/api/v1/audit-events"]) == {"get"}
+    assert set(document["paths"]["/api/v1/audit-events/{audit_event_id}"]) == {"get"}
     assert (
         document["paths"]["/api/v1/system/smoke/temporal"]["post"]["responses"]["422"]["content"][
             "application/json"

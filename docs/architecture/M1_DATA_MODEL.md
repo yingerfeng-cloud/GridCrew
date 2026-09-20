@@ -67,7 +67,7 @@ M1 最小策略条件只允许：tenant、organization、workspace、actor_type�
 
 | 表/聚合 | 关键字段 | 关键约束 |
 |---|---|---|
-| `audit_events` | tenant_id, id, actor, action, object type/id, before/after摘要, reason, result, policy_version, correlation/trace, occurred_at | 追加写；敏感值禁止；应用角色无 UPDATE/DELETE |
+| `audit_events` | tenant_id, optional organization_id/workspace_id, id, actor, action, object type/id, before/after摘要, reason, result, policy_version, correlation/trace, occurred_at | 追加写；范围字段使用同租户复合外键并支持授权裁剪；敏感值禁止；应用角色无 UPDATE/DELETE |
 | `security_audit_events` | id, optional tenant/principal, category, result, source fingerprint, correlation/trace, occurred_at | 可记录身份未知的失败；限流、防日志注入；与失败事务独立 |
 | `outbox_events` | tenant_id, event_id, envelope fields, aggregate_id/version, payload, status, attempt/lease fields | event_id 唯一；payload/schema 发布后不可改；状态只表示投递 |
 | `inbox_receipts` | tenant_id, consumer_name, event_id, processed_at, result | 组合主键防重复消费；与投影更新同事务 |

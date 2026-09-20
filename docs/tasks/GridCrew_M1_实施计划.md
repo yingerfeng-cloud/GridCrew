@@ -78,7 +78,7 @@
 
 ### 第 3 轮：授权与审计
 
-执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份、角色/不可变策略版本/授权与撤销，以及岗位模板/岗位/DigitalEmployee 的 API 和持久化切片已通过真实数据库门禁；Audit 只读 API 与完整授权矩阵继续实施。
+执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份、角色/不可变策略版本/授权与撤销、岗位模板/岗位/DigitalEmployee，以及 Audit 范围只读 API 和持久化切片已通过真实数据库门禁；完整授权矩阵继续实施。
 
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
@@ -238,4 +238,13 @@
 - 第 3 轮联合隔离 PostgreSQL 回归：13 passed、3 skipped；三项 skip 均需要本检查点未启动的真实 Keycloak 登录凭据或完整 API 跨服务地址。新增岗位/员工用例覆盖模板不可变、版本钉住、组织范围裁剪、跨租户 owner、主体映射、无隐式角色、停用即时失权、审计理由与幂等事件计数。
 - API/契约回归：34 passed；客户端不能提交 tenant、role 或 release authority 字段，`active_release_id` 只读且可空，新增路由和模型已进入生成契约。
 
-下一步：继续第 3 轮 Audit 只读用例/API，随后执行完整两租户四角色矩阵；本记录不把尚未完成的授权矩阵伪装为已完成。
+Audit 只读检查点增量：
+
+- `audit_events` 增加可空 organization/workspace 授权范围和同租户复合外键；所有既有成功修改通过同一 `append_change` 路径同时把范围写入 Audit 与 Outbox。历史租户级事件保持空范围，不会被误判为组织级可见。
+- 新增只读 Audit 列表/详情 API，支持 actor、action、object type、organization、workspace 和带时区时间窗筛选；没有任何 Audit 写、改、删 HTTP 方法。列表 total 与 cursor 只基于授权后结果。
+- tenant 范围读者可读本租户事件；organization 范围读者只读该组织及其展开 workspace 的事件，不能读同租户其他组织或租户级事件；跨租户详情统一不存在。
+- `python scripts/gridcrew.py check`：通过；111 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（111 个源文件）、OpenAPI/TypeScript 可重复生成、构建、安全、许可证和严格源基线全部通过。
+- 第 3 轮联合隔离 PostgreSQL 回归：14 passed、3 skipped；三项 skip 均需要本检查点未启动的真实 Keycloak 登录凭据或完整 API 跨服务地址。Audit 集成额外核对分页不重复、受控筛选、组织/空间范围和 Audit/Outbox 范围逐条一致。
+- `alembic check` 返回 `No new upgrade operations detected`；迁移空库→head、M0→head 和回退往返均进入联合回归。
+
+下一步：完成第 3 轮两租户四角色授权矩阵并形成轮次收口；本记录不把尚未完成的授权矩阵伪装为已完成。

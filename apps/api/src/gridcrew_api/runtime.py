@@ -9,6 +9,7 @@ from typing import Protocol
 
 from gridcrew_application import (
     AccessControlService,
+    AuditService,
     AuthorizationService,
     IdentityService,
     PlatformService,
@@ -29,6 +30,7 @@ from gridcrew_persistence import (
     AuthenticationStore,
     DatabaseProbe,
     SqlAccessControlStore,
+    SqlAuditStore,
     SqlAuthorizationReader,
     SqlIdentityStore,
     SqlPlatformStore,
@@ -59,6 +61,7 @@ logger = get_logger(__name__)
 
 class ApiRuntime(Protocol):
     access_control: AccessControlService
+    audit: AuditService
     observability: ObservabilityRuntime
     authentication: AuthenticationRuntime
     authorization: AuthorizationService
@@ -98,6 +101,10 @@ class InfrastructureRuntime:
         self.access_control = AccessControlService(
             self.authorization,
             SqlAccessControlStore.from_engine(self.engine),
+        )
+        self.audit = AuditService(
+            self.authorization,
+            SqlAuditStore.from_engine(self.engine),
         )
         self.workforce = WorkforceService(
             self.authorization,
