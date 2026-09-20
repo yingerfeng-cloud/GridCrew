@@ -5,6 +5,7 @@ description = "GridCrew HTTP API"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "alembic==1.20.0",
+  "authlib==1.8.0",
   "fastapi>=0.140,<0.141",
   "gridcrew-config",
   "gridcrew-contracts",
@@ -12,6 +13,9 @@ dependencies = [
   "gridcrew-observability",
   "gridcrew-persistence",
   "gridcrew-temporal-workflows",
+  "httpx2==2.13.0",
+  "joserfc==1.7.5",
+  "python-multipart==0.0.32",
   "temporalio==1.30.0",
   "uvicorn[standard]>=0.35,<0.36",
 ]

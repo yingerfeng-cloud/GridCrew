@@ -1,0 +1,165 @@
+# GridCrew M1：平台基础与核心领域模型实施计划
+
+版本：V1.0  
+状态：第 0 轮开工冻结  
+开工日期：2026-09-20  
+执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
+
+## 1. 开工结论
+
+- 当前分支为 `main`，开工前工作区干净，M0 独立验收通过且权威源哈希门禁通过。
+- 已按 AGENTS.md 顺序复读文档索引、M1 正式任务书、架构基线、相关 ADR、PRD V2.2 第 11—13 章及开发计划 V2.2 第 7.1、8—10 章。
+- M1 范围与已接受架构没有冲突，不需要新 ADR。身份会话、租户隔离、技术投递和文件一致性属于任务书授权内的实现设计。
+- Keycloak、OIDC/JOSE 和 multipart 依赖已完成版本、许可证、Python 兼容性与供应链核查；精确版本、Python 包哈希和 Keycloak 多平台镜像摘要已冻结。
+- 本轮不实现业务实体、迁移、登录或 API；进入第 1 轮后严格按本计划逐轮交付。
+
+权威执行文件仍是 [M1 正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)。本计划负责拆解，不缩减任务书范围。
+
+## 2. 冻结设计
+
+| 主题 | 决定 | 设计依据 |
+|---|---|---|
+| 部署形态 | 继续模块化单体 API + 独立 Worker；增加 application 层和独立技术 event publisher，不拆业务微服务 | [M1 架构设计](../architecture/M1_ARCHITECTURE_DESIGN.md) |
+| 浏览器认证 | 服务端 BFF Session；Authorization Code + PKCE；Token 不进入 localStorage/sessionStorage/URL | M1 架构设计第 2 节 |
+| 服务认证 | client credentials；固定 issuer/audience/algorithms/JWKS allowlist；映射独立 ServiceIdentity | M1 架构设计第 2.3 节 |
+| 身份源 | Keycloak 26.7.4 仅用于开发/CI；GridCrew DB 是 Tenant/成员/权限权威 | [M1 技术栈](../architecture/M1_TECH_STACK_BASELINE.md) |
+| 租户隔离 | ActorContext + scoped Repository + PostgreSQL 非空 tenant/复合约束；M1 不启用 RLS | M1 架构设计第 3 节 |
+| 权限 | AccessRole + 不可变 PermissionPolicyVersion + 固定 ABAC 条件；Position 不授予权限 | [API/权限矩阵](../architecture/M1_API_PERMISSION_MATRIX.md) |
+| 事件 | PostgreSQL Outbox + 独立 publisher + Inbox/投影同事务；at-least-once，无 broker | M1 架构设计第 4 节 |
+| 文件 | 10 MiB；txt/json/pdf；受限流式读取、暂存、摘要、元数据提交、最终对象提交与对账 | M1 架构设计第 5 节 |
+| 恢复 | 短暂停写协调备份；GridCrew/Keycloak DB + S3 + SHA-256 manifest；只恢复至空隔离目标 | M1 架构设计第 6 节 |
+| 数据模型 | 全局 Principal/ExternalIdentity 显式例外；其余业务对象租户化；M1 不建 Task/Release/Approval 表 | [M1 数据模型](../architecture/M1_DATA_MODEL.md) |
+
+## 3. 分轮实施
+
+### 第 0 轮：开工冻结
+
+交付本计划、三份 M1 设计基线、技术栈增量基线、依赖锁定、状态与索引更新。门禁：基线、格式、锁定同步、许可证、安全扫描及 M0 非集成回归通过。提交后进入第 1 轮。
+
+### 第 1 轮：领域与迁移
+
+1. 新增 `gridcrew-application` 包与架构依赖测试；扩展纯 `gridcrew-domain`。
+2. 按数据模型建立 SQLAlchemy tables、scoped Repository、Unit of Work 和线性 Alembic migrations。
+3. 实现全局 Principal/ExternalIdentity 与 tenant-scoped 聚合、复合约束、乐观锁和不可变版本。
+4. 冻结但不落业务表的 TaskContract、WorkflowExecutionReference、ApprovalContract、EmployeeRelease 与版本引用值对象。
+
+门禁测试：
+
+- `packages/py/domain/tests/test_m1_domain.py`
+- `packages/py/application/tests/test_authorization_contracts.py`
+- `tests/integration/test_m1_migrations.py`
+- `tests/integration/test_m1_database_constraints.py`
+- 架构导入边界与根 `uv sync --frozen`
+
+计划提交：domain/application skeleton → migrations/models → repository/UoW/constraints → round report。
+
+### 第 2 轮：真实身份
+
+1. 为现有 PostgreSQL 初始化独立 Keycloak database/user；Compose 加入 digest 锁定的 Keycloak 与幂等初始化任务。
+2. 完成 Settings 安全边界、真实 code+PKCE/state/nonce 登录、服务端 Session、CSRF、退出和当前主体 API。
+3. 实现 service bearer 验证、JWKS 缓存/有界刷新、外部身份映射和成员启停检查。
+4. 生产门禁拒绝 `start-dev`、测试 realm/主体和匿名回退。
+
+门禁测试：
+
+- `apps/api/tests/test_authentication.py`
+- `apps/api/tests/test_session_csrf.py`
+- `tests/integration/test_oidc_human_login.py`
+- `tests/integration/test_oidc_service_identity.py`
+- `apps/web/e2e/m1-login.spec.ts`
+
+真实反例：签名、算法、issuer、audience、exp/nbf/iat、用途、state/nonce/PKCE、unknown kid、Keycloak 不可用、禁用身份、退出重放。
+
+### 第 3 轮：授权与审计
+
+1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
+2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
+3. 所有成功业务修改同事务写 Audit + Outbox；拒绝使用独立 SecurityAudit。
+4. 实现 tenant_admin/member/audit_reader/service_subject 基线和授予子集检查。
+
+门禁测试：
+
+- `packages/py/domain/tests/test_permission_policy.py`
+- `tests/integration/test_m1_tenant_isolation.py`
+- `tests/integration/test_m1_privilege_escalation.py`
+- `tests/integration/test_m1_audit_atomicity.py`
+- OpenAPI/TS 生成与错误契约
+
+双租户矩阵覆盖 detail/list/count/cursor/search/nested relation/bulk/update/idempotency；任何遗漏阻止进入第 4 轮。
+
+### 第 4 轮：技术事件
+
+1. 实现 Outbox claim/lease/retry/isolation/replay 与独立 publisher 进程。
+2. 实现 InboxReceipt、真实基础对象 projector 和 version checkpoint。
+3. 冻结 ExecutionProjectionPort，不实现 Task 状态推进。
+4. 增加积压、失败、重放、消费耗时和低基数指标。
+
+门禁测试：`tests/integration/test_m1_outbox_delivery.py`、`test_m1_outbox_crash_recovery.py`、`test_m1_projection_ordering.py`，覆盖 consumer 已提交但 ack 前崩溃、竞争 publisher、重复、乱序、毒事件和审计重放。
+
+### 第 5 轮：Artifact 与 Evidence
+
+1. 实现 Artifact/Version、Evidence/Link、Upload 操作与同租户复合约束。
+2. 实现流式大小限制、内容校验、SHA-256、S3 staging/finalize/reconcile 和不可变版本。
+3. 实现逐次授权下载、安全响应头与双端 Evidence 关联授权。
+4. 明确 `not_scanned`，不冒充恶意文件扫描。
+
+门禁测试：`tests/integration/test_m1_artifact_pipeline.py`、`test_m1_artifact_failures.py`、`test_m1_evidence_authorization.py`，覆盖超限/空文件/类型伪装/路径穿越/错误摘要、S3 成功 DB 失败、DB 成功 finalize 失败、并发和重试。
+
+### 第 6 轮：可用性与运维
+
+1. Web 完成登录/退出、租户选择、当前范围、基础对象轻量界面和 Artifact 上传—下载—Evidence 查看。
+2. 增加授权、Outbox、Artifact 的 Trace/指标/真实看板查询与敏感值比对检查。
+3. 完成开发身份、权限、事件重放、文件对账、备份与恢复手册。
+4. 实现协调备份与空目标恢复命令，输出可复核 manifest。
+
+门禁测试：`apps/web/e2e/m1-platform.spec.ts`、`tests/integration/test_m1_observability.py`、`tests/integration/test_m1_backup_restore.py`；恢复环境必须重新登录、越权拒绝并核验文件摘要。
+
+### 第 7 轮：验收与收口
+
+1. 实现 `python scripts/gridcrew.py verify-m1`，缺失真实依赖或出现 skip 必须非零退出。
+2. 在全新克隆、全新 Compose project 和空数据卷执行锁定安装、迁移、M0 全量回归、M1-01—12、Worker 恢复、真实浏览器和隔离恢复。
+3. 核对原 GridCrew/其他项目数据卷不变，清理本轮临时资源。
+4. 形成 `GridCrew_M1_执行与验收报告.md`，更新状态为“实施完成，待独立验收”，然后停止，不进入 M2。
+
+## 4. 验收追踪
+
+| 验收项 | 实现轮次 | 自动化证据 | 人工/运行证据 |
+|---|---:|---|---|
+| M1-01 权威与架构 | 0—7 | baseline、import boundaries、lock/license | 源哈希与提交链 |
+| M1-02 领域与迁移 | 1 | migration/constraint/domain tests | schema 与 downgrade 风险记录 |
+| M1-03 人类与服务身份 | 2 | OIDC integration + browser | Keycloak issuer、主体映射回执 |
+| M1-04 认证反例 | 2 | auth negative suite | JWKS 轮换/故障记录 |
+| M1-05 租户与授权 | 3、5 | tenant/privilege/file isolation matrix | 两租户四角色 fixture 清单 |
+| M1-06 审计与事务 | 3 | UoW failure injection | 成功/拒绝审计抽样，不含敏感值 |
+| M1-07 投递与投影 | 4 | duplicate/order/crash/poison tests | publisher 重启与积压回执 |
+| M1-08 文件与 Evidence | 5 | S3/DB partial failure suite | 对象 Key、checksum、权限回执 |
+| M1-09 Web 与 API | 2—6 | contracts + Playwright | 登录到下载的真实闭环 |
+| M1-10 可观测与配置 | 2—6 | secret/log/trace assertions | Jaeger/metrics 查询结果 |
+| M1-11 备份与恢复 | 6—7 | isolated restore integration | manifest、耗时、恢复核对 |
+| M1-12 回归与交付 | 每轮、7 | `check`、Smoke、integration、E2E、verify-m1 | 新克隆环境与清理记录 |
+
+每一项在最终报告记录命令、提交、通过/失败/skip 数量和真实 ID。远程 CI 未实际运行时明确写“未运行”。
+
+## 5. 质量门禁
+
+每轮至少执行受影响单元/架构/集成测试、生成契约检查、Ruff、mypy、前端格式/Lint/类型和 `git diff --check`。每轮结束执行根 `python scripts/gridcrew.py check`；需要真实服务的轮次再执行对应 integration/E2E，不用单元 Mock 替代。
+
+新增依赖必须：
+
+1. 精确出现在所属 package；
+2. 由 `uv.lock`/`pnpm-lock.yaml` 记录来源和 hashes；
+3. 通过 license gate 和干净 `--frozen` 同步；
+4. 有用途，不把未来依赖提前引入其他模块。
+
+## 6. 风险与停止条件
+
+| 风险 | 控制 | 停止条件 |
+|---|---|---|
+| OIDC issuer 的浏览器/public 与容器/backchannel 地址差异 | 分离受信任 endpoint 配置，只校验 canonical issuer | 必须关闭 issuer/audience 校验才能联通 |
+| Authlib 1.8/httpx2 为新组合 | 精确锁定、真实 Keycloak 测试、故障反例 | 依赖不兼容 Python 3.13 或许可证门禁失败 |
+| 多租户遗漏查询路径 | scoped Repository + 复合约束 + 自动生成测试矩阵 | 任何业务 API 需要无 scope 查询才能工作 |
+| Outbox 演变成任务引擎 | publisher 只技术投递，正式等待/定时永远由 Temporal | 需要 DB polling 推进正式 Task/Approval |
+| DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
+| 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
+
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 1 轮的问题。
