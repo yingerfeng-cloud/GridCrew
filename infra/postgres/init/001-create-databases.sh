@@ -2,19 +2,37 @@
 set -eu
 
 : "${GRIDCREW_POSTGRES_PASSWORD:?GRIDCREW_POSTGRES_PASSWORD is required}"
+: "${GRIDCREW_MIGRATION_POSTGRES_PASSWORD:?GRIDCREW_MIGRATION_POSTGRES_PASSWORD is required}"
 : "${GRIDCREW_TEMPORAL_POSTGRES_PASSWORD:?GRIDCREW_TEMPORAL_POSTGRES_PASSWORD is required}"
 
 psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
   --set=gridcrew_password="$GRIDCREW_POSTGRES_PASSWORD" \
+  --set=gridcrew_migration_password="$GRIDCREW_MIGRATION_POSTGRES_PASSWORD" \
   --set=temporal_password="$GRIDCREW_TEMPORAL_POSTGRES_PASSWORD" <<'SQL'
 CREATE USER gridcrew WITH PASSWORD :'gridcrew_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE USER gridcrew_migrator WITH PASSWORD :'gridcrew_migration_password'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE;
 CREATE USER temporal WITH PASSWORD :'temporal_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE DATABASE gridcrew OWNER gridcrew;
+CREATE DATABASE gridcrew OWNER gridcrew_migrator;
+CREATE DATABASE gridcrew_test OWNER gridcrew_migrator;
 CREATE DATABASE temporal OWNER temporal;
 CREATE DATABASE temporal_visibility OWNER temporal;
 REVOKE CONNECT ON DATABASE gridcrew FROM PUBLIC;
+REVOKE CONNECT ON DATABASE gridcrew_test FROM PUBLIC;
 REVOKE CONNECT ON DATABASE temporal FROM PUBLIC;
 REVOKE CONNECT ON DATABASE temporal_visibility FROM PUBLIC;
-GRANT CONNECT ON DATABASE gridcrew TO gridcrew;
+GRANT CONNECT ON DATABASE gridcrew, gridcrew_test TO gridcrew, gridcrew_migrator;
 GRANT CONNECT ON DATABASE temporal, temporal_visibility TO temporal;
+
+\connect gridcrew
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO gridcrew;
+ALTER DEFAULT PRIVILEGES FOR ROLE gridcrew_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO gridcrew;
+
+\connect gridcrew_test
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO gridcrew;
+ALTER DEFAULT PRIVILEGES FOR ROLE gridcrew_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO gridcrew;
 SQL

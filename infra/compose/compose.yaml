@@ -33,6 +33,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${GRIDCREW_POSTGRES_ADMIN_PASSWORD:?GRIDCREW_POSTGRES_ADMIN_PASSWORD is required}
       GRIDCREW_POSTGRES_PASSWORD: ${GRIDCREW_POSTGRES_PASSWORD:?GRIDCREW_POSTGRES_PASSWORD is required}
+      GRIDCREW_MIGRATION_POSTGRES_PASSWORD: ${GRIDCREW_MIGRATION_POSTGRES_PASSWORD:?GRIDCREW_MIGRATION_POSTGRES_PASSWORD is required}
       GRIDCREW_TEMPORAL_POSTGRES_PASSWORD: ${GRIDCREW_TEMPORAL_POSTGRES_PASSWORD:?GRIDCREW_TEMPORAL_POSTGRES_PASSWORD is required}
     ports:
       - "127.0.0.1:5432:5432"
@@ -199,8 +200,8 @@ services:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-api
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       temporal-namespace:
         condition: service_completed_successfully
       seaweedfs:
@@ -218,6 +219,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  migrate:
+    <<: *gridcrew-app-service
+    image: gridcrew/api:0.0.0
+    command: ["alembic", "-c", "migrations/alembic.ini", "upgrade", "head"]
+    environment:
+      GRIDCREW_DATABASE_URL: ${GRIDCREW_MIGRATION_DATABASE_URL:?GRIDCREW_MIGRATION_DATABASE_URL is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
 
   worker-agent:
     <<: *gridcrew-app-service

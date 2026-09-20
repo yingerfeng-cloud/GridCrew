@@ -4,6 +4,7 @@ version = "0.0.0"
 requires-python = "==3.13.14"
 dependencies = [
   "gridcrew-api",
+  "gridcrew-application",
   "gridcrew-config",
   "gridcrew-contracts",
   "gridcrew-domain",
@@ -22,6 +23,7 @@ package = false
 
 [tool.uv.sources]
 gridcrew-api = { workspace = true }
+gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }
 gridcrew-contracts = { workspace = true }
 gridcrew-domain = { workspace = true }

@@ -54,6 +54,24 @@ def test_api_image_contains_the_container_safe_migration_runtime() -> None:
     assert "COPY migrations migrations" in dockerfile
 
 
+def test_migrations_use_a_one_shot_service_and_separate_database_identity() -> None:
+    services = compose_document()["services"]
+    migrate = services["migrate"]
+    api = services["api"]
+    init_script = (ROOT / "infra/postgres/init/001-create-databases.sh").read_text(encoding="utf-8")
+
+    assert migrate["restart"] == "no"
+    assert migrate["environment"]["GRIDCREW_DATABASE_URL"].startswith(
+        "${GRIDCREW_MIGRATION_DATABASE_URL:"
+    )
+    assert "GRIDCREW_MIGRATION_DATABASE_URL" not in api["environment"]
+    assert api["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
+    assert "CREATE USER gridcrew_migrator" in init_script
+    assert "CREATE DATABASE gridcrew_test OWNER gridcrew_migrator" in init_script
+    assert "GRANT SELECT, INSERT, UPDATE ON TABLES TO gridcrew" in init_script
+    assert "GRANT SELECT, INSERT, UPDATE, DELETE" not in init_script
+
+
 def test_compose_requires_explicit_smoke_opt_in() -> None:
     environment = compose_document()["services"]["api"]["environment"]
     assert environment["GRIDCREW_ENABLE_SMOKE_ENDPOINT"] == (

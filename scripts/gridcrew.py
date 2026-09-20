@@ -1,4 +1,4 @@
-"""Cross-platform command runner for the GridCrew M0 workspace."""
+"""Cross-platform command runner for the GridCrew workspace."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def status(_: argparse.Namespace) -> None:
 
 
 def migrate(_: argparse.Namespace) -> None:
-    compose("exec", "-T", "api", "alembic", "-c", "migrations/alembic.ini", "upgrade", "head")
+    compose("run", "--rm", "migrate")
 
 
 def smoke(_: argparse.Namespace) -> None:

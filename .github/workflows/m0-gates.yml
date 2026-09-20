@@ -1,4 +1,4 @@
-name: M0 quality gates
+name: GridCrew quality gates
 
 on:
   push:
@@ -117,7 +117,7 @@ jobs:
       - run: python scripts/gridcrew.py up
       - name: Verify migrations and real cross-worker path
         env:
-          GRIDCREW_DATABASE_URL: postgresql+asyncpg://gridcrew:change-me@127.0.0.1:5432/gridcrew
+          GRIDCREW_TEST_DATABASE_URL: postgresql+asyncpg://gridcrew_migrator:change-me@127.0.0.1:5432/gridcrew_test
         run: uv run pytest -m integration
       - run: python scripts/gridcrew.py smoke
       - run: python scripts/verify_worker_recovery.py --env-file .env.ci

@@ -5,12 +5,16 @@ description = "GridCrew PostgreSQL adapters"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "asyncpg>=0.30,<0.32",
+  "gridcrew-application",
   "gridcrew-config",
+  "gridcrew-domain",
   "sqlalchemy[asyncio]>=2.0,<2.1",
 ]
 
 [tool.uv.sources]
+gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }
+gridcrew-domain = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

@@ -1,11 +1,11 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M1 (In Progress; Round 0 Baseline Frozen)
+Current Milestone: M1 (In Progress; Round 1 Complete)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
-M1: In Progress; Round 0 Baseline Frozen
+M1: In Progress; Rounds 0-1 Complete
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -19,7 +19,7 @@ Git Baseline: Committed on main
 
 用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并完成第 0—8 轮执行。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
 
-2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。本轮按用户授权执行 [M1 正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)：第 0 轮已冻结实施计划、模块/数据/API/权限设计、BFF 会话方案和新增依赖版本，下一步进入第 1 轮领域与迁移。M1 完成后停止并等待独立验收，不自动进入 M2。
+2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。本轮按用户授权执行 [M1 正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)：第 0 轮已冻结实施计划与设计基线；第 1 轮已完成领域/应用边界、32 表 metadata、三段线性迁移、租户作用域 Repository/UoW、复合约束、组织环路、乐观锁、不可变版本和独立迁移身份，并通过真实 PostgreSQL 验收。下一步进入第 2 轮真实身份。M1 完成后停止并等待独立验收，不自动进入 M2。
 
 ## M0 实施历史
 

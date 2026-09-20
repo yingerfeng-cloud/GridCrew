@@ -23,15 +23,33 @@ def imports_under(path: Path) -> set[str]:
 
 def test_domain_has_no_framework_dependencies() -> None:
     forbidden = {
+        "authlib",
         "boto3",
         "fastapi",
         "httpx",
+        "httpx2",
+        "joserfc",
         "pydantic",
         "pydantic_settings",
         "sqlalchemy",
         "temporalio",
     }
     assert imports_under(PY_ROOT / "domain/src").isdisjoint(forbidden)
+
+
+def test_application_has_no_adapter_dependencies() -> None:
+    forbidden = {
+        "asyncpg",
+        "authlib",
+        "boto3",
+        "fastapi",
+        "httpx",
+        "httpx2",
+        "joserfc",
+        "sqlalchemy",
+        "temporalio",
+    }
+    assert imports_under(PY_ROOT / "application/src").isdisjoint(forbidden)
 
 
 def test_workflows_have_no_external_io_dependencies() -> None:

@@ -3,6 +3,8 @@
 状态：M1 第 0 轮冻结  
 日期：2026-09-20
 
+第 1 轮实现注记：为落实已冻结 API 矩阵中的“按链接 ID 追加撤销状态”，`artifact_evidence_links` 增加稳定 `id` 及 `status/revoked_by/revoked_at`；关系事实与两端租户约束不变，不提供物理删除。
+
 本文件定义第 1 轮迁移必须实现的最小表、关键约束和延后对象。字段名可在迁移评审时做不改变语义的统一；删除对象、放宽租户或把版本对象改为原地覆盖属于范围变化。
 
 ## 1. 通用规则
@@ -57,7 +59,7 @@ M1 最小策略条件只允许：tenant、organization、workspace、actor_type�
 | `artifact_uploads` | tenant_id, id, operation_id, artifact_id, requested metadata, staging_key, state, checksum, size | `(tenant_id, actor, operation_id)` 唯一；有限技术状态；不代表 Task |
 | `artifact_versions` | tenant_id, artifact_id, version, object_key, checksum, size, media_type, storage_status, created_by | 不可变；最终 object_key 唯一；available 前不可下载 |
 | `evidence` | tenant_id, id, source/source_kind, request_id, service_or_model_version, data_time, checksum, verification_status, actor, trace/correlation | 追加写；用户声明与系统验证字段分离；M1 无虚假 Task/Run 引用 |
-| `artifact_evidence_links` | tenant_id, artifact_id/version, evidence_id, relation_type | 双方同租户；组合唯一；链接不扩大访问范围 |
+| `artifact_evidence_links` | id, tenant_id, artifact_id/version, evidence_id, relation_type, status/revoked_by/at | 双方同租户；关系组合唯一；只追加撤销状态、不物理删除；链接不扩大访问范围 |
 
 `artifact_uploads.state` 仅为 `received/validated/staged/pending_storage/committed/failed/aborted` 的文件提交状态。迁移中用 CHECK 固定集合；正式业务生命周期不得复用该状态。
 

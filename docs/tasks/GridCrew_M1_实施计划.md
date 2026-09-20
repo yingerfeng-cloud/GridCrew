@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0 轮开工冻结  
+状态：第 0—1 轮完成，进入第 2 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -11,7 +11,7 @@
 - 已按 AGENTS.md 顺序复读文档索引、M1 正式任务书、架构基线、相关 ADR、PRD V2.2 第 11—13 章及开发计划 V2.2 第 7.1、8—10 章。
 - M1 范围与已接受架构没有冲突，不需要新 ADR。身份会话、租户隔离、技术投递和文件一致性属于任务书授权内的实现设计。
 - Keycloak、OIDC/JOSE 和 multipart 依赖已完成版本、许可证、Python 兼容性与供应链核查；精确版本、Python 包哈希和 Keycloak 多平台镜像摘要已冻结。
-- 本轮不实现业务实体、迁移、登录或 API；进入第 1 轮后严格按本计划逐轮交付。
+- 第 0 轮未实现业务实体、迁移、登录或 API；领域与迁移已在第 1 轮按计划完成。
 
 权威执行文件仍是 [M1 正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)。本计划负责拆解，不缩减任务书范围。
 
@@ -34,9 +34,13 @@
 
 ### 第 0 轮：开工冻结
 
-交付本计划、三份 M1 设计基线、技术栈增量基线、依赖锁定、状态与索引更新。门禁：基线、格式、锁定同步、许可证、安全扫描及 M0 非集成回归通过。提交后进入第 1 轮。
+执行状态：已完成，提交 `100a60f`。
+
+交付本计划、三份 M1 设计基线、技术栈增量基线、依赖锁定、状态与索引更新。门禁：基线、格式、锁定同步、许可证、安全扫描及 M0 非集成回归通过；提交后已进入并完成第 1 轮。
 
 ### 第 1 轮：领域与迁移
+
+执行状态：已完成；真实 PostgreSQL、模型漂移和仓库全门禁均通过。
 
 1. 新增 `gridcrew-application` 包与架构依赖测试；扩展纯 `gridcrew-domain`。
 2. 按数据模型建立 SQLAlchemy tables、scoped Repository、Unit of Work 和线性 Alembic migrations。
@@ -162,4 +166,23 @@
 | DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
 | 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
 
-若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 1 轮的问题。
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 2 轮的问题。
+
+## 7. 执行记录
+
+### 第 1 轮：领域与迁移（2026-09-20）
+
+- 新增纯 `gridcrew-domain` 实体/值对象及 `gridcrew-application` ActorContext、授权输入和 Repository/UoW 端口；架构测试禁止 Domain/Application 反向依赖适配器或身份 SDK。
+- SQLAlchemy metadata 当前包含 M0 技术表和 31 张 M1 平台事实表；`0002`—`0004` 三段线性迁移覆盖身份租户、权限岗位、Artifact/Evidence、审计与技术事件，不建立 Task、Approval、EmployeeRelease 或第二套执行状态表。
+- PostgreSQL 复合外键封闭租户关联；组织树触发器加租户级事务锁拒绝祖先环；ORM `version_id_col` 执行 compare-and-swap；策略/岗位模板版本、Evidence、Audit 和 Inbox 追加写，ArtifactVersion 与 Outbox 只开放受限技术字段变化。
+- 本地 Compose 初始化分离 `gridcrew_migrator` 与 `gridcrew` 应用身份，新增隔离 `gridcrew_test`；API 不接收迁移凭据，由一次性 `migrate` 服务先完成升级。应用角色没有 DELETE 权限，且不能 UPDATE/DELETE 追加写事实。
+- `artifact_evidence_links` 按第 0 轮 API 矩阵补充稳定 ID 和只追加撤销状态；关系事实、版本引用及双方同租户约束保持不变。
+
+验证证据：
+
+- `python scripts/gridcrew.py check`：通过；64 项非集成 Python 测试、7 项前端测试、构建、Ruff、strict mypy、密钥扫描、382 个 Node/69 个 Python 包许可证门禁和严格源基线全部通过。
+- 隔离 PostgreSQL 18.4（锁定摘要 `sha256:882236…a382`）执行完整 integration 标记集：8 passed、1 skipped；skip 是未启动完整 API 时既有 M0 跨服务 Smoke 的显式环境前置，不属于第 1 轮数据库门禁。
+- `alembic check`：`No new upgrade operations detected`；已实测空库→head、M0→M1、M1→M0→M1，以及跨租户引用、Repository 越界、组织祖先环、服务主体类型、乐观锁、不可变版本和数据库角色权限反例。
+- Docker Hub/GCR 首次拉取出现 TLS 超时，改从 AWS 公共缓存取得同一官方镜像摘要后继续；临时数据库使用 tmpfs，验收后容器已删除，未创建或修改现有项目卷。
+
+下一步：第 2 轮真实身份。Keycloak 部署、测试 realm、OIDC code+PKCE/state/nonce、服务端 Session、CSRF、service bearer 与认证反例尚未实现，不在本轮伪装完成。
