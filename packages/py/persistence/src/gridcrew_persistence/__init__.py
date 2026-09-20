@@ -10,6 +10,12 @@ from gridcrew_persistence.authentication import (
 )
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
+from gridcrew_persistence.event_delivery import (
+    BASIC_AGGREGATE_TYPES,
+    SqlBasicProjectionConsumer,
+    SqlOutboxDeliveryStore,
+    SqlOutboxReplayStore,
+)
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.models import (
     Base,
@@ -26,6 +32,7 @@ from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
 from gridcrew_persistence.workforce import SqlWorkforceStore
 
 __all__ = [
+    "BASIC_AGGREGATE_TYPES",
     "AccessibleTenant",
     "AuthenticatedIdentity",
     "AuthenticationStore",
@@ -39,7 +46,10 @@ __all__ = [
     "SqlAlchemyUnitOfWork",
     "SqlAuditStore",
     "SqlAuthorizationReader",
+    "SqlBasicProjectionConsumer",
     "SqlIdentityStore",
+    "SqlOutboxDeliveryStore",
+    "SqlOutboxReplayStore",
     "SqlPlatformStore",
     "SqlSecurityAuditWriter",
     "SqlWorkforceStore",

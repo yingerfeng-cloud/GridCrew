@@ -9,6 +9,7 @@ members = [
     "gridcrew-config",
     "gridcrew-contracts",
     "gridcrew-domain",
+    "gridcrew-event-publisher",
     "gridcrew-object-store",
     "gridcrew-observability",
     "gridcrew-persistence",
@@ -337,6 +338,27 @@ version = "0.0.0"
 source = { editable = "packages/py/domain" }
 
 [[package]]
+name = "gridcrew-event-publisher"
+version = "0.0.0"
+source = { editable = "workers/event_publisher" }
+dependencies = [
+    { name = "gridcrew-application" },
+    { name = "gridcrew-config" },
+    { name = "gridcrew-observability" },
+    { name = "gridcrew-persistence" },
+    { name = "opentelemetry-api" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "gridcrew-application", editable = "packages/py/application" },
+    { name = "gridcrew-config", editable = "packages/py/config" },
+    { name = "gridcrew-observability", editable = "packages/py/observability" },
+    { name = "gridcrew-persistence", editable = "packages/py/persistence" },
+    { name = "opentelemetry-api", specifier = ">=1.37,<2" },
+]
+
+[[package]]
 name = "gridcrew-object-store"
 version = "0.0.0"
 source = { editable = "packages/py/object_store" }
@@ -496,6 +518,7 @@ dependencies = [
     { name = "gridcrew-config" },
     { name = "gridcrew-contracts" },
     { name = "gridcrew-domain" },
+    { name = "gridcrew-event-publisher" },
     { name = "gridcrew-object-store" },
     { name = "gridcrew-observability" },
     { name = "gridcrew-persistence" },
@@ -523,6 +546,7 @@ requires-dist = [
     { name = "gridcrew-config", editable = "packages/py/config" },
     { name = "gridcrew-contracts", editable = "packages/py/contracts" },
     { name = "gridcrew-domain", editable = "packages/py/domain" },
+    { name = "gridcrew-event-publisher", editable = "workers/event_publisher" },
     { name = "gridcrew-object-store", editable = "packages/py/object_store" },
     { name = "gridcrew-observability", editable = "packages/py/observability" },
     { name = "gridcrew-persistence", editable = "packages/py/persistence" },

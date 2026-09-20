@@ -15,6 +15,7 @@ dependencies = [
   "gridcrew-testing",
   "gridcrew-worker-agent",
   "gridcrew-worker-artifact",
+  "gridcrew-event-publisher",
   "gridcrew-worker-tool",
 ]
 
@@ -34,6 +35,7 @@ gridcrew-temporal-workflows = { workspace = true }
 gridcrew-testing = { workspace = true }
 gridcrew-worker-agent = { workspace = true }
 gridcrew-worker-artifact = { workspace = true }
+gridcrew-event-publisher = { workspace = true }
 gridcrew-worker-tool = { workspace = true }
 
 [tool.uv.workspace]
@@ -42,6 +44,7 @@ members = [
   "workers/agent",
   "workers/tool",
   "workers/artifact",
+  "workers/event_publisher",
   "packages/py/*",
 ]
 

@@ -4,4 +4,5 @@
 - [Temporal 烟雾测试](TEMPORAL_SMOKE_TEST.md)
 - [数据库迁移](DATABASE_MIGRATION.md)
 - [本地身份与 OIDC](LOCAL_IDENTITY.md)
+- [技术事件投递与受控重放](EVENT_DELIVERY.md)
 - [可观测性](OBSERVABILITY.md)

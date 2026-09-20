@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -7,8 +8,9 @@ from gridcrew_application import (
     AuthorizationDecision,
     AuthorizationRequest,
     ResourceScope,
+    TrustedExecutionFact,
 )
-from gridcrew_domain import ActorType
+from gridcrew_domain import ActorType, WorkflowExecutionReference
 
 
 def test_actor_context_is_bound_to_a_database_membership_and_tenant() -> None:
@@ -51,3 +53,23 @@ def test_authorization_contract_defaults_to_explicit_decision() -> None:
 
     assert request.action == "workspace.read"
     assert denied.allowed is False
+
+
+def test_execution_projection_fact_retains_temporal_reference_without_task_state_machine() -> None:
+    fact = TrustedExecutionFact(
+        tenant_id=uuid4(),
+        task_id=uuid4(),
+        task_version=2,
+        state="running",
+        execution=WorkflowExecutionReference(
+            namespace="gridcrew",
+            workflow_id="task-123",
+            run_id="run-456",
+            workflow_type="GridCrewTaskWorkflow",
+            task_queue="gridcrew-task",
+        ),
+        observed_at=datetime.now(UTC),
+    )
+
+    assert fact.execution.run_id == "run-456"
+    assert not hasattr(fact, "advance")

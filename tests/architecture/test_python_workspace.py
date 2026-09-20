@@ -12,6 +12,7 @@ MEMBER_GLOBS = (
     "workers/agent",
     "workers/tool",
     "workers/artifact",
+    "workers/event_publisher",
     "packages/py/*",
 )
 

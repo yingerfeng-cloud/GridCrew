@@ -73,6 +73,12 @@ class Settings(BaseSettings):
     oidc_jwks_cache_ttl_seconds: int = Field(default=300, ge=30, le=3600)
     oidc_http_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
     oidc_clock_skew_seconds: int = Field(default=30, ge=0, le=120)
+    event_publisher_poll_interval_seconds: float = Field(default=1.0, gt=0, le=60)
+    event_publisher_batch_size: int = Field(default=50, ge=1, le=100)
+    event_publisher_lease_seconds: int = Field(default=30, ge=1, le=300)
+    event_publisher_max_attempts: int = Field(default=5, ge=1, le=20)
+    event_publisher_base_backoff_seconds: float = Field(default=1.0, gt=0, le=300)
+    event_publisher_max_backoff_seconds: float = Field(default=60.0, gt=0, le=3600)
 
     @field_validator("log_level")
     @classmethod
@@ -99,6 +105,8 @@ class Settings(BaseSettings):
     def enforce_security_boundaries(self) -> Settings:
         if self.session_idle_ttl_seconds > self.session_absolute_ttl_seconds:
             raise ValueError("session idle TTL cannot exceed absolute TTL")
+        if self.event_publisher_max_backoff_seconds < self.event_publisher_base_backoff_seconds:
+            raise ValueError("event publisher max backoff cannot be less than base backoff")
         if "*" in self.cors_origin_list:
             raise ValueError("wildcard CORS origins are not allowed")
         if self.env is Environment.PRODUCTION:

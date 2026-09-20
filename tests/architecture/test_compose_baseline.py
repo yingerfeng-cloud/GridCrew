@@ -45,6 +45,20 @@ def test_m0_service_topology_has_one_api_and_three_worker_boundaries() -> None:
     )
 
 
+def test_m1_event_publisher_is_an_independent_non_temporal_process() -> None:
+    services = compose_document()["services"]
+    publisher = services["event-publisher"]
+    package = tomllib.loads(
+        (ROOT / "workers/event_publisher/pyproject.toml").read_text(encoding="utf-8")
+    )
+
+    assert publisher["command"] == ["gridcrew-event-publisher"]
+    assert publisher["environment"]["GRIDCREW_SERVICE_NAME"] == "gridcrew-event-publisher"
+    assert publisher["depends_on"] == {"migrate": {"condition": "service_completed_successfully"}}
+    assert "temporalio==1.30.0" not in package["project"]["dependencies"]
+    assert "gridcrew-temporal-workflows" not in package["project"]["dependencies"]
+
+
 def test_api_image_contains_the_container_safe_migration_runtime() -> None:
     api_package = tomllib.loads((ROOT / "apps/api/pyproject.toml").read_text(encoding="utf-8"))
     dependencies = api_package["project"]["dependencies"]

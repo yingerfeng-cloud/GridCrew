@@ -22,6 +22,21 @@ from gridcrew_application.authorization import (
     ResourceScope,
     ScopeType,
 )
+from gridcrew_application.events import (
+    DeliveryLeaseLost,
+    DeliveryRunResult,
+    DurableEventConsumer,
+    EventConsumerError,
+    EventDeliveryService,
+    EventReplayDenied,
+    EventReplayNotAvailable,
+    EventReplayService,
+    OutboxBacklog,
+    OutboxDeliveryStore,
+    OutboxEventRecord,
+    OutboxReplayResult,
+    OutboxReplayStore,
+)
 from gridcrew_application.identity import (
     IdentityService,
     IdentityStore,
@@ -61,7 +76,12 @@ from gridcrew_application.policy import (
     policy_checksum,
     validate_policy_document,
 )
-from gridcrew_application.ports import Repository, UnitOfWork
+from gridcrew_application.ports import (
+    ExecutionProjectionPort,
+    Repository,
+    TrustedExecutionFact,
+    UnitOfWork,
+)
 from gridcrew_application.workforce import (
     DigitalEmployeeRecord,
     PositionRecord,
@@ -93,7 +113,16 @@ __all__ = [
     "AuthorizationService",
     "AuthorizationSnapshot",
     "AuthorizationSubject",
+    "DeliveryLeaseLost",
+    "DeliveryRunResult",
     "DigitalEmployeeRecord",
+    "DurableEventConsumer",
+    "EventConsumerError",
+    "EventDeliveryService",
+    "EventReplayDenied",
+    "EventReplayNotAvailable",
+    "EventReplayService",
+    "ExecutionProjectionPort",
     "IdempotencyConflict",
     "IdentityService",
     "IdentityStore",
@@ -101,6 +130,11 @@ __all__ = [
     "InvalidMutation",
     "MutationMetadata",
     "OrganizationRecord",
+    "OutboxBacklog",
+    "OutboxDeliveryStore",
+    "OutboxEventRecord",
+    "OutboxReplayResult",
+    "OutboxReplayStore",
     "Page",
     "PermissionPolicyRecord",
     "PlatformApplicationError",
@@ -124,6 +158,7 @@ __all__ = [
     "SecurityAuditWriter",
     "ServiceIdentityRecord",
     "TenantRecord",
+    "TrustedExecutionFact",
     "UnitOfWork",
     "VersionConflict",
     "WorkforceService",

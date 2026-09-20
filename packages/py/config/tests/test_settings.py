@@ -92,6 +92,15 @@ def test_rejects_symmetric_oidc_algorithms(monkeypatch: pytest.MonkeyPatch) -> N
         load_settings()
 
 
+def test_event_publisher_backoff_is_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
+    required_environment(monkeypatch)
+    monkeypatch.setenv("GRIDCREW_EVENT_PUBLISHER_BASE_BACKOFF_SECONDS", "10")
+    monkeypatch.setenv("GRIDCREW_EVENT_PUBLISHER_MAX_BACKOFF_SECONDS", "5")
+
+    with pytest.raises(ValidationError, match="max backoff"):
+        load_settings()
+
+
 def test_missing_required_settings_are_clear(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in (
         "GRIDCREW_DATABASE_URL",

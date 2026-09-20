@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—3 轮完成，进入第 4 轮
+状态：第 0—4 轮完成，进入第 5 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -97,6 +97,8 @@
 
 ### 第 4 轮：技术事件
 
+执行状态：已完成；真实 PostgreSQL 重复、乱序、竞争认领、崩溃重投、毒事件隔离和审计重放门禁均通过。
+
 1. 实现 Outbox claim/lease/retry/isolation/replay 与独立 publisher 进程。
 2. 实现 InboxReceipt、真实基础对象 projector 和 version checkpoint。
 3. 冻结 ExecutionProjectionPort，不实现 Task 状态推进。
@@ -170,7 +172,7 @@
 | DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
 | 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
 
-若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 3 轮的问题。
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 5 轮的问题。
 
 ## 7. 执行记录
 
@@ -255,4 +257,19 @@ Audit 只读检查点增量：
 - 第 3 轮最终隔离 PostgreSQL 套件：15 passed、3 skipped；三项 skip 分别要求本轮收口未启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于授权/审计数据库门禁。
 - 最终 `python scripts/gridcrew.py check`：111 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（112 个源文件）、契约可重复生成、生产构建、安全扫描、许可证和严格源基线全部通过。
 
-下一步：进入第 4 轮技术事件，实现 Outbox claim/lease/retry/isolation/replay、Inbox 去重和基础对象投影；不得把 publisher 演变成任务或审批执行引擎。
+### 第 4 轮：技术事件（2026-09-21）
+
+- 新增独立 `gridcrew-event-publisher` 工作区进程；publisher 只依赖 PostgreSQL 技术投递，不连接 Temporal，也不建立 Task、Approval、定时或补偿状态。
+- Outbox 使用 `FOR UPDATE SKIP LOCKED`、有界租约、指数退避和最大尝试次数；多 publisher 竞争不会重复认领，租约过期可由其他实例恢复。
+- 显式基础对象 consumer 在单一事务写不可变 InboxReceipt 与 ProjectionCheckpoint；重复 event 无副作用，乱序旧版本记录 `ignored_stale`，不覆盖新版本。
+- 毒事件到达上限进入 `quarantined`。受控 `gridcrew-event-replay` 只允许目标租户的有效 human 租户管理员操作，只重置技术投递字段且在同一事务追加 AuditEvent；事件 envelope 与 payload 仍由数据库触发器保护。
+- 冻结 `TrustedExecutionFact` 与 `ExecutionProjectionPort`；保留完整 `WorkflowExecutionReference`，M1 没有实现 Task 状态推进或 HTTP 执行入口。
+- 新增 backlog、delivery outcome、failure、replay 和 duration 指标；指标只使用 status/outcome 低基数标签，日志不写事件 payload。
+
+验证证据：
+
+- 第 4 轮隔离 PostgreSQL 门禁：3 passed；覆盖正常持久化投递、双 publisher 竞争、consumer 提交后 ack 前崩溃、租约恢复、重复消费、乱序、旧版本拒绝、毒事件退避/隔离、受控重放、payload 不变及 AuditEvent 内容。
+- M1 联合 integration 标记套件：18 passed、3 skipped；三项 skip 仍分别要求未在本检查点启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于第 4 轮事件门禁。
+- `python scripts/gridcrew.py check`：115 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（120 个源文件）、OpenAPI/TypeScript 可重复生成、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。
+
+下一步：进入第 5 轮 Artifact 与 Evidence，实现真实 S3 上传/下载、流式安全校验、不可变版本、独立 Evidence、逐次授权和部分失败对账；不把文件提交协议扩展成第二套任务状态机。
