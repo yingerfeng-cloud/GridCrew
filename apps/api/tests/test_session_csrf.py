@@ -17,6 +17,7 @@ from gridcrew_application import (
     AuthorizationService,
     IdentityService,
     PlatformService,
+    WorkforceService,
 )
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
@@ -220,6 +221,7 @@ class ApiRuntimeStub:
         self.access_control = cast(AccessControlService, object())
         self.identity = cast(IdentityService, object())
         self.platform = cast(PlatformService, object())
+        self.workforce = cast(WorkforceService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
 
     async def dependencies(self) -> Sequence[DependencyStatus]:

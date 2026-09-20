@@ -78,7 +78,7 @@
 
 ### 第 3 轮：授权与审计
 
-执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份，以及角色/不可变策略版本/授权与撤销的 API 和持久化切片已通过真实数据库门禁；岗位、DigitalEmployee 与 Audit 只读 API 继续实施。
+执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份、角色/不可变策略版本/授权与撤销，以及岗位模板/岗位/DigitalEmployee 的 API 和持久化切片已通过真实数据库门禁；Audit 只读 API 与完整授权矩阵继续实施。
 
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
@@ -228,4 +228,14 @@
 - 第 3 轮联合隔离 PostgreSQL 回归：11 passed；覆盖迁移往返、双租户、身份成员、事务审计、策略版本、授权即时生效/撤销、范围扩大、自授、同级管理员、重复授权和陈旧版本反例；`alembic check` 无模型漂移。
 - 角色/策略 API 与契约回归：32 passed；客户端不能提交 authority tenant，权限修改缺少 reason 会被拒绝，新增路由和模型已进入生成契约。
 
-下一步：继续第 3 轮岗位、DigitalEmployee 与 Audit 只读用例/API，随后执行完整两租户四角色矩阵；本记录不把尚未完成的授权矩阵伪装为已完成。
+岗位/数字员工检查点增量：
+
+- 新增 PositionTemplate 稳定对象及不可变版本、组织内 Position 与 DigitalEmployee 的授权用例、真实 PostgreSQL 持久化和 API；Position 明确锁定模板版本且不承载 AccessRole，模板新增版本不会静默改变已有岗位。
+- DigitalEmployee 创建独立 `digital_employee` Principal 与 TenantMembership，只接受当前租户有效 human owner 和有效 Position；M1 `active_release_id` 始终为空，未生成 EmployeeRelease 或发布入口，也不自动产生 RoleAssignment。
+- 岗位与数字员工列表按授权快照裁剪组织范围；跨租户 owner 被拒绝。数字员工停用同步停用本租户成员资格，授权加载器同时检查员工状态，既有角色授权立即失效；全局 Principal 保持有效，避免未来跨租户成员关系被误伤。
+- 岗位模板、岗位和员工修改强制 reason，并与 Audit/Outbox 同事务；幂等重放不产生重复事实或事件，乐观锁拒绝陈旧员工更新。
+- `python scripts/gridcrew.py check`：通过；110 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（106 个源文件）、OpenAPI/TypeScript 可重复生成、构建、安全、许可证和严格源基线全部通过。
+- 第 3 轮联合隔离 PostgreSQL 回归：13 passed、3 skipped；三项 skip 均需要本检查点未启动的真实 Keycloak 登录凭据或完整 API 跨服务地址。新增岗位/员工用例覆盖模板不可变、版本钉住、组织范围裁剪、跨租户 owner、主体映射、无隐式角色、停用即时失权、审计理由与幂等事件计数。
+- API/契约回归：34 passed；客户端不能提交 tenant、role 或 release authority 字段，`active_release_id` 只读且可空，新增路由和模型已进入生成契约。
+
+下一步：继续第 3 轮 Audit 只读用例/API，随后执行完整两租户四角色矩阵；本记录不把尚未完成的授权矩阵伪装为已完成。

@@ -20,11 +20,15 @@ from gridcrew_application import (
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationSubject,
+    DigitalEmployeeRecord,
     OrganizationRecord,
     PermissionPolicyRecord,
     PlatformApplicationError,
     PolicyReferenceRecord,
     PolicyVersionRecord,
+    PositionRecord,
+    PositionTemplateRecord,
+    PositionTemplateVersionRecord,
     PrincipalRecord,
     ResourceScope,
     RoleAssignmentRecord,
@@ -38,15 +42,21 @@ from gridcrew_contracts import (
     AccessRoleList,
     AccessRoleView,
     CreateAccessRoleRequest,
+    CreateDigitalEmployeeRequest,
     CreateMembershipRequest,
     CreateOrganizationRequest,
     CreatePermissionPolicyRequest,
     CreatePermissionPolicyVersionRequest,
+    CreatePositionRequest,
+    CreatePositionTemplateRequest,
+    CreatePositionTemplateVersionRequest,
     CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
     CreateWorkspaceRequest,
     CurrentPrincipal,
     DependencyStatus,
+    DigitalEmployeeList,
+    DigitalEmployeeView,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
@@ -60,6 +70,13 @@ from gridcrew_contracts import (
     PolicyReference,
     PolicyVersionList,
     PolicyVersionView,
+    PositionList,
+    PositionTemplateDetail,
+    PositionTemplateList,
+    PositionTemplateVersionList,
+    PositionTemplateVersionView,
+    PositionTemplateView,
+    PositionView,
     PrincipalList,
     PrincipalView,
     ResourceStatus,
@@ -78,8 +95,10 @@ from gridcrew_contracts import (
     TenantList,
     TenantView,
     UpdateAccessRoleRequest,
+    UpdateDigitalEmployeeRequest,
     UpdateMembershipRequest,
     UpdateOrganizationRequest,
+    UpdatePositionRequest,
     UpdatePrincipalMembershipRequest,
     UpdateRoleAssignmentRequest,
     UpdateServiceIdentityRequest,
@@ -1287,6 +1306,296 @@ def _register_routes(app: FastAPI) -> None:
         return _role_assignment_view(record)
 
     @app.get(
+        "/api/v1/position-templates",
+        response_model=PositionTemplateList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["position-templates"],
+    )
+    async def list_position_templates(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> PositionTemplateList:
+        page = await _runtime(request).workforce.list_templates(subject, limit=limit, cursor=cursor)
+        return _position_template_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/position-templates",
+        response_model=PositionTemplateDetail,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["position-templates"],
+    )
+    async def create_position_template(
+        request: Request,
+        payload: CreatePositionTemplateRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PositionTemplateDetail:
+        template, version = await _runtime(request).workforce.create_template(
+            subject,
+            business_key=payload.business_key,
+            name=payload.name,
+            responsibilities=payload.responsibilities,
+            schema_version=payload.schema_version,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return PositionTemplateDetail(
+            template=_position_template_view(template),
+            version=_position_template_version_view(version),
+        )
+
+    @app.get(
+        "/api/v1/position-templates/{template_id}",
+        response_model=PositionTemplateView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["position-templates"],
+    )
+    async def get_position_template(
+        template_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PositionTemplateView:
+        record = await _runtime(request).workforce.get_template(subject, template_id)
+        return _position_template_view(record)
+
+    @app.get(
+        "/api/v1/position-templates/{template_id}/versions",
+        response_model=PositionTemplateVersionList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["position-templates"],
+    )
+    async def list_position_template_versions(
+        template_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PositionTemplateVersionList:
+        records = await _runtime(request).workforce.list_template_versions(subject, template_id)
+        return PositionTemplateVersionList(
+            items=[_position_template_version_view(record) for record in records],
+            total=len(records),
+        )
+
+    @app.post(
+        "/api/v1/position-templates/{template_id}/versions",
+        response_model=PositionTemplateVersionView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["position-templates"],
+    )
+    async def create_position_template_version(
+        template_id: UUID,
+        request: Request,
+        payload: CreatePositionTemplateVersionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PositionTemplateVersionView:
+        record = await _runtime(request).workforce.create_template_version(
+            subject,
+            template_id,
+            expected_current_version=payload.expected_current_version,
+            name=payload.name,
+            responsibilities=payload.responsibilities,
+            schema_version=payload.schema_version,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _position_template_version_view(record)
+
+    @app.get(
+        "/api/v1/positions",
+        response_model=PositionList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["positions"],
+    )
+    async def list_positions(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> PositionList:
+        page = await _runtime(request).workforce.list_positions(subject, limit=limit, cursor=cursor)
+        return _position_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/positions",
+        response_model=PositionView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["positions"],
+    )
+    async def create_position(
+        request: Request,
+        payload: CreatePositionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PositionView:
+        record = await _runtime(request).workforce.create_position(
+            subject,
+            organization_id=payload.organization_id,
+            template_id=payload.template_id,
+            template_version=payload.template_version,
+            business_key=payload.business_key,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _position_view(record)
+
+    @app.get(
+        "/api/v1/positions/{position_id}",
+        response_model=PositionView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["positions"],
+    )
+    async def get_position(
+        position_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PositionView:
+        record = await _runtime(request).workforce.get_position(subject, position_id)
+        return _position_view(record)
+
+    @app.patch(
+        "/api/v1/positions/{position_id}",
+        response_model=PositionView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["positions"],
+    )
+    async def update_position(
+        position_id: UUID,
+        request: Request,
+        payload: UpdatePositionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PositionView:
+        record = await _runtime(request).workforce.update_position(
+            subject,
+            position_id,
+            expected_version=payload.expected_version,
+            status=payload.status,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _position_view(record)
+
+    @app.get(
+        "/api/v1/digital-employees",
+        response_model=DigitalEmployeeList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["digital-employees"],
+    )
+    async def list_digital_employees(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> DigitalEmployeeList:
+        page = await _runtime(request).workforce.list_digital_employees(
+            subject, limit=limit, cursor=cursor
+        )
+        return _digital_employee_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/digital-employees",
+        response_model=DigitalEmployeeView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["digital-employees"],
+    )
+    async def create_digital_employee(
+        request: Request,
+        payload: CreateDigitalEmployeeRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> DigitalEmployeeView:
+        record = await _runtime(request).workforce.create_digital_employee(
+            subject,
+            business_key=payload.business_key,
+            display_name=payload.display_name,
+            owner_principal_id=payload.owner_principal_id,
+            position_id=payload.position_id,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _digital_employee_view(record)
+
+    @app.get(
+        "/api/v1/digital-employees/{employee_id}",
+        response_model=DigitalEmployeeView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["digital-employees"],
+    )
+    async def get_digital_employee(
+        employee_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> DigitalEmployeeView:
+        record = await _runtime(request).workforce.get_digital_employee(subject, employee_id)
+        return _digital_employee_view(record)
+
+    @app.patch(
+        "/api/v1/digital-employees/{employee_id}",
+        response_model=DigitalEmployeeView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["digital-employees"],
+    )
+    async def update_digital_employee(
+        employee_id: UUID,
+        request: Request,
+        payload: UpdateDigitalEmployeeRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> DigitalEmployeeView:
+        record = await _runtime(request).workforce.update_digital_employee(
+            subject,
+            employee_id,
+            expected_version=payload.expected_version,
+            owner_principal_id=payload.owner_principal_id,
+            position_id=payload.position_id,
+            status=payload.status,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _digital_employee_view(record)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
@@ -1634,6 +1943,88 @@ def _role_assignment_list(
 ) -> RoleAssignmentList:
     return RoleAssignmentList(
         items=[_role_assignment_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _position_template_view(record: PositionTemplateRecord) -> PositionTemplateView:
+    return PositionTemplateView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        current_version=record.current_version,
+        status=cast(ResourceStatus, record.status),
+    )
+
+
+def _position_template_version_view(
+    record: PositionTemplateVersionRecord,
+) -> PositionTemplateVersionView:
+    return PositionTemplateVersionView(
+        template_id=record.template_id,
+        version=record.version,
+        name=record.name,
+        responsibilities=list(record.responsibilities),
+        schema_version=record.schema_version,
+        checksum=record.checksum,
+    )
+
+
+def _position_template_list(
+    records: tuple[PositionTemplateRecord, ...], total: int, next_cursor: str | None
+) -> PositionTemplateList:
+    return PositionTemplateList(
+        items=[_position_template_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _position_view(record: PositionRecord) -> PositionView:
+    return PositionView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        organization_id=record.organization_id,
+        template_id=record.template_id,
+        template_version=record.template_version,
+        business_key=record.business_key,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _position_list(
+    records: tuple[PositionRecord, ...], total: int, next_cursor: str | None
+) -> PositionList:
+    return PositionList(
+        items=[_position_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _digital_employee_view(record: DigitalEmployeeRecord) -> DigitalEmployeeView:
+    return DigitalEmployeeView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        principal_id=record.principal_id,
+        display_name=record.display_name,
+        owner_principal_id=record.owner_principal_id,
+        position_id=record.position_id,
+        organization_id=record.organization_id,
+        active_release_id=record.active_release_id,
+        business_key=record.business_key,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _digital_employee_list(
+    records: tuple[DigitalEmployeeRecord, ...], total: int, next_cursor: str | None
+) -> DigitalEmployeeList:
+    return DigitalEmployeeList(
+        items=[_digital_employee_view(record) for record in records],
         total=total,
         next_cursor=next_cursor,
     )

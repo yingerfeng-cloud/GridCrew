@@ -12,6 +12,7 @@ from gridcrew_application import (
     AuthorizationService,
     IdentityService,
     PlatformService,
+    WorkforceService,
 )
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
@@ -32,6 +33,7 @@ from gridcrew_persistence import (
     SqlIdentityStore,
     SqlPlatformStore,
     SqlSecurityAuditWriter,
+    SqlWorkforceStore,
     create_database_engine,
 )
 from gridcrew_temporal_workflows import (
@@ -62,6 +64,7 @@ class ApiRuntime(Protocol):
     authorization: AuthorizationService
     identity: IdentityService
     platform: PlatformService
+    workforce: WorkforceService
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
 
@@ -95,6 +98,10 @@ class InfrastructureRuntime:
         self.access_control = AccessControlService(
             self.authorization,
             SqlAccessControlStore.from_engine(self.engine),
+        )
+        self.workforce = WorkforceService(
+            self.authorization,
+            SqlWorkforceStore.from_engine(self.engine),
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)

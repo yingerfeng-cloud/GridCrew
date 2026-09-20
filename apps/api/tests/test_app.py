@@ -19,6 +19,7 @@ from gridcrew_application import (
     PlatformService,
     ServiceIdentityRecord,
     VersionConflict,
+    WorkforceService,
 )
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
@@ -108,6 +109,7 @@ class FakeRuntime:
         self.access_control = cast(AccessControlService, object())
         self.identity = cast(IdentityService, FakeIdentity())
         self.platform = cast(PlatformService, FakePlatform())
+        self.workforce = cast(WorkforceService, object())
         self.available = available
         self.dependencies_called = 0
 
@@ -451,6 +453,13 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/permission-policies/{policy_id}/versions",
         "/api/v1/role-assignments",
         "/api/v1/role-assignments/{assignment_id}",
+        "/api/v1/position-templates",
+        "/api/v1/position-templates/{template_id}",
+        "/api/v1/position-templates/{template_id}/versions",
+        "/api/v1/positions",
+        "/api/v1/positions/{position_id}",
+        "/api/v1/digital-employees",
+        "/api/v1/digital-employees/{employee_id}",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
@@ -466,6 +475,10 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "AccessRoleView",
         "PermissionPolicyView",
         "PolicyVersionView",
+        "PositionTemplateView",
+        "PositionTemplateVersionView",
+        "PositionView",
+        "DigitalEmployeeView",
         "RoleAssignmentView",
         "ScopedMembershipView",
         "ServiceIdentityView",

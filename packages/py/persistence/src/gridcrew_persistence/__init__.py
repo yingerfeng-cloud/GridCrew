@@ -22,6 +22,7 @@ from gridcrew_persistence.models import (
 from gridcrew_persistence.platform import SqlPlatformStore
 from gridcrew_persistence.repository import ScopedRepository
 from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
+from gridcrew_persistence.workforce import SqlWorkforceStore
 
 __all__ = [
     "AccessibleTenant",
@@ -39,6 +40,7 @@ __all__ = [
     "SqlIdentityStore",
     "SqlPlatformStore",
     "SqlSecurityAuditWriter",
+    "SqlWorkforceStore",
     "StoredLoginTransaction",
     "Tenant",
     "TenantMembership",

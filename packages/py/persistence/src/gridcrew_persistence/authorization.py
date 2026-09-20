@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.models import (
     AccessRole,
+    DigitalEmployee,
     Organization,
     PermissionPolicyVersion,
     Principal,
@@ -67,6 +68,16 @@ class SqlAuthorizationReader:
             )
             if membership is None:
                 return None
+            if actor_type is ActorType.DIGITAL_EMPLOYEE:
+                employee_id = await session.scalar(
+                    select(DigitalEmployee.id).where(
+                        DigitalEmployee.tenant_id == tenant_id,
+                        DigitalEmployee.principal_id == principal_id,
+                        DigitalEmployee.status == "active",
+                    )
+                )
+                if employee_id is None:
+                    return None
 
             rows = (
                 await session.execute(

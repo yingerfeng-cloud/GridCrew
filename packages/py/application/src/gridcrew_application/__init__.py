@@ -60,6 +60,14 @@ from gridcrew_application.policy import (
     validate_policy_document,
 )
 from gridcrew_application.ports import Repository, UnitOfWork
+from gridcrew_application.workforce import (
+    DigitalEmployeeRecord,
+    PositionRecord,
+    PositionTemplateRecord,
+    PositionTemplateVersionRecord,
+    WorkforceService,
+    WorkforceStore,
+)
 
 __all__ = [
     "ACTION_CATALOG",
@@ -79,6 +87,7 @@ __all__ = [
     "AuthorizationService",
     "AuthorizationSnapshot",
     "AuthorizationSubject",
+    "DigitalEmployeeRecord",
     "IdempotencyConflict",
     "IdentityService",
     "IdentityStore",
@@ -94,6 +103,9 @@ __all__ = [
     "PolicyGrant",
     "PolicyReferenceRecord",
     "PolicyVersionRecord",
+    "PositionRecord",
+    "PositionTemplateRecord",
+    "PositionTemplateVersionRecord",
     "PrincipalRecord",
     "Repository",
     "ResourceAttributes",
@@ -108,6 +120,8 @@ __all__ = [
     "TenantRecord",
     "UnitOfWork",
     "VersionConflict",
+    "WorkforceService",
+    "WorkforceStore",
     "WorkspaceRecord",
     "evaluate",
     "mutation_metadata",

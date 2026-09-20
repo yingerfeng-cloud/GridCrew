@@ -2,11 +2,13 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_contracts import (
+    CreateDigitalEmployeeRequest,
     CreateOrganizationRequest,
     CreatePermissionPolicyRequest,
     CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
     CurrentPrincipal,
+    DigitalEmployeeView,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
@@ -114,6 +116,29 @@ def test_role_assignment_contract_rejects_client_tenant() -> None:
                 "reason": "Attempt to choose an authority tenant",
             }
         )
+
+
+def test_digital_employee_create_contract_rejects_runtime_authority_fields() -> None:
+    with pytest.raises(ValidationError):
+        CreateDigitalEmployeeRequest.model_validate(
+            {
+                "business_key": "dispatcher-01",
+                "display_name": "Dispatcher 01",
+                "owner_principal_id": uuid4(),
+                "position_id": uuid4(),
+                "reason": "Create a governed employee",
+                "active_release_id": uuid4(),
+                "role_id": uuid4(),
+                "tenant_id": uuid4(),
+            }
+        )
+
+
+def test_digital_employee_response_exposes_no_embedded_role() -> None:
+    properties = DigitalEmployeeView.model_json_schema()["properties"]
+
+    assert "role_id" not in properties
+    assert properties["active_release_id"]["anyOf"][1]["type"] == "null"
 
 
 @pytest.fixture
