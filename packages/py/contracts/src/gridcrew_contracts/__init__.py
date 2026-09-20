@@ -1,5 +1,23 @@
 """Stable GridCrew boundary schemas."""
 
+from gridcrew_contracts.access_control import (
+    AccessRoleList,
+    AccessRoleView,
+    CreateAccessRoleRequest,
+    CreatePermissionPolicyRequest,
+    CreatePermissionPolicyVersionRequest,
+    CreateRoleAssignmentRequest,
+    PermissionPolicyDetail,
+    PermissionPolicyList,
+    PermissionPolicyView,
+    PolicyReference,
+    PolicyVersionList,
+    PolicyVersionView,
+    RoleAssignmentList,
+    RoleAssignmentView,
+    UpdateAccessRoleRequest,
+    UpdateRoleAssignmentRequest,
+)
 from gridcrew_contracts.errors import ErrorBody, ErrorEnvelope
 from gridcrew_contracts.events import EventEnvelope
 from gridcrew_contracts.health import (
@@ -51,10 +69,16 @@ from gridcrew_contracts.smoke import (
 )
 
 __all__ = [
+    "AccessRoleList",
+    "AccessRoleView",
     "ArtifactProbeInput",
     "ArtifactProbeResult",
+    "CreateAccessRoleRequest",
     "CreateMembershipRequest",
     "CreateOrganizationRequest",
+    "CreatePermissionPolicyRequest",
+    "CreatePermissionPolicyVersionRequest",
+    "CreateRoleAssignmentRequest",
     "CreateServiceIdentityRequest",
     "CreateWorkspaceRequest",
     "CurrentPrincipal",
@@ -67,9 +91,17 @@ __all__ = [
     "LogoutResult",
     "OrganizationList",
     "OrganizationView",
+    "PermissionPolicyDetail",
+    "PermissionPolicyList",
+    "PermissionPolicyView",
+    "PolicyReference",
+    "PolicyVersionList",
+    "PolicyVersionView",
     "PrincipalList",
     "PrincipalView",
     "ResourceStatus",
+    "RoleAssignmentList",
+    "RoleAssignmentView",
     "ScopedMembershipList",
     "ScopedMembershipView",
     "SelectTenantRequest",
@@ -85,9 +117,11 @@ __all__ = [
     "TenantView",
     "ToolProbeInput",
     "ToolProbeResult",
+    "UpdateAccessRoleRequest",
     "UpdateMembershipRequest",
     "UpdateOrganizationRequest",
     "UpdatePrincipalMembershipRequest",
+    "UpdateRoleAssignmentRequest",
     "UpdateServiceIdentityRequest",
     "UpdateTenantRequest",
     "UpdateWorkspaceRequest",

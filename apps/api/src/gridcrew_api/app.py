@@ -15,14 +15,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from gridcrew_application import (
+    AccessRoleRecord,
     Action,
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationSubject,
     OrganizationRecord,
+    PermissionPolicyRecord,
     PlatformApplicationError,
+    PolicyReferenceRecord,
+    PolicyVersionRecord,
     PrincipalRecord,
     ResourceScope,
+    RoleAssignmentRecord,
     ScopedMembershipRecord,
     ServiceIdentityRecord,
     TenantRecord,
@@ -30,8 +35,14 @@ from gridcrew_application import (
 )
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
+    AccessRoleList,
+    AccessRoleView,
+    CreateAccessRoleRequest,
     CreateMembershipRequest,
     CreateOrganizationRequest,
+    CreatePermissionPolicyRequest,
+    CreatePermissionPolicyVersionRequest,
+    CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
     CreateWorkspaceRequest,
     CurrentPrincipal,
@@ -43,9 +54,17 @@ from gridcrew_contracts import (
     LogoutResult,
     OrganizationList,
     OrganizationView,
+    PermissionPolicyDetail,
+    PermissionPolicyList,
+    PermissionPolicyView,
+    PolicyReference,
+    PolicyVersionList,
+    PolicyVersionView,
     PrincipalList,
     PrincipalView,
     ResourceStatus,
+    RoleAssignmentList,
+    RoleAssignmentView,
     ScopedMembershipList,
     ScopedMembershipView,
     SelectTenantRequest,
@@ -58,9 +77,11 @@ from gridcrew_contracts import (
     TenantAccess,
     TenantList,
     TenantView,
+    UpdateAccessRoleRequest,
     UpdateMembershipRequest,
     UpdateOrganizationRequest,
     UpdatePrincipalMembershipRequest,
+    UpdateRoleAssignmentRequest,
     UpdateServiceIdentityRequest,
     UpdateTenantRequest,
     UpdateWorkspaceRequest,
@@ -969,6 +990,303 @@ def _register_routes(app: FastAPI) -> None:
         return _service_identity_view(record)
 
     @app.get(
+        "/api/v1/access-roles",
+        response_model=AccessRoleList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["access-roles"],
+    )
+    async def list_access_roles(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> AccessRoleList:
+        page = await _runtime(request).access_control.list_roles(
+            subject, limit=limit, cursor=cursor
+        )
+        return _access_role_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/access-roles",
+        response_model=AccessRoleView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["access-roles"],
+    )
+    async def create_access_role(
+        request: Request,
+        payload: CreateAccessRoleRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> AccessRoleView:
+        record = await _runtime(request).access_control.create_role(
+            subject,
+            business_key=payload.business_key,
+            name=payload.name,
+            policy_bindings=tuple(
+                PolicyReferenceRecord(item.policy_id, item.policy_version)
+                for item in payload.policy_bindings
+            ),
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _access_role_view(record)
+
+    @app.get(
+        "/api/v1/access-roles/{role_id}",
+        response_model=AccessRoleView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["access-roles"],
+    )
+    async def get_access_role(
+        role_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> AccessRoleView:
+        record = await _runtime(request).access_control.get_role(subject, role_id)
+        return _access_role_view(record)
+
+    @app.patch(
+        "/api/v1/access-roles/{role_id}",
+        response_model=AccessRoleView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["access-roles"],
+    )
+    async def update_access_role(
+        role_id: UUID,
+        request: Request,
+        payload: UpdateAccessRoleRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> AccessRoleView:
+        record = await _runtime(request).access_control.update_role(
+            subject,
+            role_id,
+            expected_version=payload.expected_version,
+            name=payload.name,
+            status=payload.status,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _access_role_view(record)
+
+    @app.get(
+        "/api/v1/permission-policies",
+        response_model=PermissionPolicyList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["permission-policies"],
+    )
+    async def list_permission_policies(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> PermissionPolicyList:
+        page = await _runtime(request).access_control.list_policies(
+            subject, limit=limit, cursor=cursor
+        )
+        return _permission_policy_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/permission-policies",
+        response_model=PermissionPolicyDetail,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["permission-policies"],
+    )
+    async def create_permission_policy(
+        request: Request,
+        payload: CreatePermissionPolicyRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PermissionPolicyDetail:
+        policy, version = await _runtime(request).access_control.create_policy(
+            subject,
+            business_key=payload.business_key,
+            effect=payload.effect,
+            actions=payload.actions,
+            conditions=payload.conditions,
+            schema_version=payload.schema_version,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return PermissionPolicyDetail(
+            policy=_permission_policy_view(policy),
+            version=_policy_version_view(version),
+        )
+
+    @app.get(
+        "/api/v1/permission-policies/{policy_id}",
+        response_model=PermissionPolicyView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["permission-policies"],
+    )
+    async def get_permission_policy(
+        policy_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PermissionPolicyView:
+        record = await _runtime(request).access_control.get_policy(subject, policy_id)
+        return _permission_policy_view(record)
+
+    @app.get(
+        "/api/v1/permission-policies/{policy_id}/versions",
+        response_model=PolicyVersionList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["permission-policies"],
+    )
+    async def list_permission_policy_versions(
+        policy_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PolicyVersionList:
+        records = await _runtime(request).access_control.list_policy_versions(subject, policy_id)
+        return PolicyVersionList(
+            items=[_policy_version_view(record) for record in records], total=len(records)
+        )
+
+    @app.post(
+        "/api/v1/permission-policies/{policy_id}/versions",
+        response_model=PolicyVersionView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["permission-policies"],
+    )
+    async def create_permission_policy_version(
+        policy_id: UUID,
+        request: Request,
+        payload: CreatePermissionPolicyVersionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PolicyVersionView:
+        record = await _runtime(request).access_control.create_policy_version(
+            subject,
+            policy_id,
+            expected_current_version=payload.expected_current_version,
+            effect=payload.effect,
+            actions=payload.actions,
+            conditions=payload.conditions,
+            schema_version=payload.schema_version,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _policy_version_view(record)
+
+    @app.get(
+        "/api/v1/role-assignments",
+        response_model=RoleAssignmentList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["role-assignments"],
+    )
+    async def list_role_assignments(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> RoleAssignmentList:
+        page = await _runtime(request).access_control.list_role_assignments(
+            subject, limit=limit, cursor=cursor
+        )
+        return _role_assignment_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/role-assignments",
+        response_model=RoleAssignmentView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["role-assignments"],
+    )
+    async def create_role_assignment(
+        request: Request,
+        payload: CreateRoleAssignmentRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> RoleAssignmentView:
+        record = await _runtime(request).access_control.create_role_assignment(
+            subject,
+            principal_id=payload.principal_id,
+            role_id=payload.role_id,
+            scope_type=payload.scope_type,
+            organization_id=payload.organization_id,
+            workspace_id=payload.workspace_id,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _role_assignment_view(record)
+
+    @app.get(
+        "/api/v1/role-assignments/{assignment_id}",
+        response_model=RoleAssignmentView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["role-assignments"],
+    )
+    async def get_role_assignment(
+        assignment_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> RoleAssignmentView:
+        record = await _runtime(request).access_control.get_role_assignment(subject, assignment_id)
+        return _role_assignment_view(record)
+
+    @app.patch(
+        "/api/v1/role-assignments/{assignment_id}",
+        response_model=RoleAssignmentView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["role-assignments"],
+    )
+    async def update_role_assignment(
+        assignment_id: UUID,
+        request: Request,
+        payload: UpdateRoleAssignmentRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> RoleAssignmentView:
+        record = await _runtime(request).access_control.update_role_assignment(
+            subject,
+            assignment_id,
+            expected_version=payload.expected_version,
+            status=payload.status,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _role_assignment_view(record)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
@@ -1233,6 +1551,89 @@ def _service_identity_list(
 ) -> ServiceIdentityList:
     return ServiceIdentityList(
         items=[_service_identity_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _access_role_view(record: AccessRoleRecord) -> AccessRoleView:
+    return AccessRoleView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        name=record.name,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+        policy_bindings=[
+            PolicyReference(
+                policy_id=reference.policy_id,
+                policy_version=reference.policy_version,
+            )
+            for reference in record.policy_bindings
+        ],
+    )
+
+
+def _access_role_list(
+    records: tuple[AccessRoleRecord, ...], total: int, next_cursor: str | None
+) -> AccessRoleList:
+    return AccessRoleList(
+        items=[_access_role_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _permission_policy_view(record: PermissionPolicyRecord) -> PermissionPolicyView:
+    return PermissionPolicyView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        current_version=record.current_version,
+    )
+
+
+def _permission_policy_list(
+    records: tuple[PermissionPolicyRecord, ...], total: int, next_cursor: str | None
+) -> PermissionPolicyList:
+    return PermissionPolicyList(
+        items=[_permission_policy_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _policy_version_view(record: PolicyVersionRecord) -> PolicyVersionView:
+    return PolicyVersionView(
+        policy_id=record.policy_id,
+        version=record.version,
+        effect=cast(Any, record.effect),
+        actions=list(record.actions),
+        conditions=dict(record.conditions),
+        schema_version=record.schema_version,
+        checksum=record.checksum,
+    )
+
+
+def _role_assignment_view(record: RoleAssignmentRecord) -> RoleAssignmentView:
+    return RoleAssignmentView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        principal_id=record.principal_id,
+        role_id=record.role_id,
+        scope_type=cast(Any, record.scope_type),
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _role_assignment_list(
+    records: tuple[RoleAssignmentRecord, ...], total: int, next_cursor: str | None
+) -> RoleAssignmentList:
+    return RoleAssignmentList(
+        items=[_role_assignment_view(record) for record in records],
         total=total,
         next_cursor=next_cursor,
     )

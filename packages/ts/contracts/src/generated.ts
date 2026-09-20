@@ -4,6 +4,42 @@
  */
 
 export interface paths {
+  "/api/v1/access-roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Access Roles */
+    get: operations["list_access_roles_api_v1_access_roles_get"];
+    put?: never;
+    /** Create Access Role */
+    post: operations["create_access_role_api_v1_access_roles_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/access-roles/{role_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Access Role */
+    get: operations["get_access_role_api_v1_access_roles__role_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Access Role */
+    patch: operations["update_access_role_api_v1_access_roles__role_id__patch"];
+    trace?: never;
+  };
   "/api/v1/me": {
     parameters: {
       query?: never;
@@ -126,6 +162,59 @@ export interface paths {
     patch: operations["update_organization_membership_api_v1_organizations__organization_id__members__principal_id__patch"];
     trace?: never;
   };
+  "/api/v1/permission-policies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Permission Policies */
+    get: operations["list_permission_policies_api_v1_permission_policies_get"];
+    put?: never;
+    /** Create Permission Policy */
+    post: operations["create_permission_policy_api_v1_permission_policies_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/permission-policies/{policy_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Permission Policy */
+    get: operations["get_permission_policy_api_v1_permission_policies__policy_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/permission-policies/{policy_id}/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Permission Policy Versions */
+    get: operations["list_permission_policy_versions_api_v1_permission_policies__policy_id__versions_get"];
+    put?: never;
+    /** Create Permission Policy Version */
+    post: operations["create_permission_policy_version_api_v1_permission_policies__policy_id__versions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/principals": {
     parameters: {
       query?: never;
@@ -159,6 +248,42 @@ export interface paths {
     head?: never;
     /** Update Principal Membership */
     patch: operations["update_principal_membership_api_v1_principals__principal_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/role-assignments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Role Assignments */
+    get: operations["list_role_assignments_api_v1_role_assignments_get"];
+    put?: never;
+    /** Create Role Assignment */
+    post: operations["create_role_assignment_api_v1_role_assignments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/role-assignments/{assignment_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Role Assignment */
+    get: operations["get_role_assignment_api_v1_role_assignments__assignment_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Role Assignment */
+    patch: operations["update_role_assignment_api_v1_role_assignments__assignment_id__patch"];
     trace?: never;
   };
   "/api/v1/service-identities": {
@@ -461,6 +586,52 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AccessRoleList */
+    AccessRoleList: {
+      /** Items */
+      items: components["schemas"]["AccessRoleView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** AccessRoleView */
+    AccessRoleView: {
+      /** Business Key */
+      business_key: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Policy Bindings */
+      policy_bindings: components["schemas"]["PolicyReference"][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** CreateAccessRoleRequest */
+    CreateAccessRoleRequest: {
+      /** Business Key */
+      business_key: string;
+      /** Name */
+      name: string;
+      /** Policy Bindings */
+      policy_bindings: components["schemas"]["PolicyReference"][];
+      /** Reason */
+      reason: string;
+    };
     /** CreateMembershipRequest */
     CreateMembershipRequest: {
       /**
@@ -477,6 +648,76 @@ export interface components {
       name: string;
       /** Parent Id */
       parent_id?: string | null;
+    };
+    /** CreatePermissionPolicyRequest */
+    CreatePermissionPolicyRequest: {
+      /** Actions */
+      actions: string[];
+      /** Business Key */
+      business_key: string;
+      /** Conditions */
+      conditions?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: "allow" | "deny";
+      /** Reason */
+      reason: string;
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number;
+    };
+    /** CreatePermissionPolicyVersionRequest */
+    CreatePermissionPolicyVersionRequest: {
+      /** Actions */
+      actions: string[];
+      /** Conditions */
+      conditions?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: "allow" | "deny";
+      /** Expected Current Version */
+      expected_current_version: number;
+      /** Reason */
+      reason: string;
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number;
+    };
+    /** CreateRoleAssignmentRequest */
+    CreateRoleAssignmentRequest: {
+      /** Organization Id */
+      organization_id?: string | null;
+      /**
+       * Principal Id
+       * Format: uuid
+       */
+      principal_id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Role Id
+       * Format: uuid
+       */
+      role_id: string;
+      /**
+       * Scope Type
+       * @enum {string}
+       */
+      scope_type: "tenant" | "organization" | "workspace";
+      /** Workspace Id */
+      workspace_id?: string | null;
     };
     /** CreateServiceIdentityRequest */
     CreateServiceIdentityRequest: {
@@ -669,6 +910,79 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** PermissionPolicyDetail */
+    PermissionPolicyDetail: {
+      policy: components["schemas"]["PermissionPolicyView"];
+      version: components["schemas"]["PolicyVersionView"];
+    };
+    /** PermissionPolicyList */
+    PermissionPolicyList: {
+      /** Items */
+      items: components["schemas"]["PermissionPolicyView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** PermissionPolicyView */
+    PermissionPolicyView: {
+      /** Business Key */
+      business_key: string;
+      /** Current Version */
+      current_version: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** PolicyReference */
+    PolicyReference: {
+      /**
+       * Policy Id
+       * Format: uuid
+       */
+      policy_id: string;
+      /** Policy Version */
+      policy_version: number;
+    };
+    /** PolicyVersionList */
+    PolicyVersionList: {
+      /** Items */
+      items: components["schemas"]["PolicyVersionView"][];
+      /** Total */
+      total: number;
+    };
+    /** PolicyVersionView */
+    PolicyVersionView: {
+      /** Actions */
+      actions: string[];
+      /** Checksum */
+      checksum: string;
+      /** Conditions */
+      conditions: {
+        [key: string]: unknown;
+      };
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: "allow" | "deny";
+      /**
+       * Policy Id
+       * Format: uuid
+       */
+      policy_id: string;
+      /** Schema Version */
+      schema_version: number;
+      /** Version */
+      version: number;
+    };
     /** PrincipalList */
     PrincipalList: {
       /** Items */
@@ -703,6 +1017,54 @@ export interface components {
       status: "active" | "disabled";
       /** Version */
       version: number;
+    };
+    /** RoleAssignmentList */
+    RoleAssignmentList: {
+      /** Items */
+      items: components["schemas"]["RoleAssignmentView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** RoleAssignmentView */
+    RoleAssignmentView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Organization Id */
+      organization_id: string | null;
+      /**
+       * Principal Id
+       * Format: uuid
+       */
+      principal_id: string;
+      /**
+       * Role Id
+       * Format: uuid
+       */
+      role_id: string;
+      /**
+       * Scope Type
+       * @enum {string}
+       */
+      scope_type: "tenant" | "organization" | "workspace";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+      /** Workspace Id */
+      workspace_id: string | null;
     };
     /** ScopedMembershipList */
     ScopedMembershipList: {
@@ -892,6 +1254,17 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** UpdateAccessRoleRequest */
+    UpdateAccessRoleRequest: {
+      /** Expected Version */
+      expected_version: number;
+      /** Name */
+      name?: string | null;
+      /** Reason */
+      reason: string;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
     /** UpdateMembershipRequest */
     UpdateMembershipRequest: {
       /** Expected Version */
@@ -915,6 +1288,18 @@ export interface components {
     UpdatePrincipalMembershipRequest: {
       /** Expected Version */
       expected_version: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+    };
+    /** UpdateRoleAssignmentRequest */
+    UpdateRoleAssignmentRequest: {
+      /** Expected Version */
+      expected_version: number;
+      /** Reason */
+      reason: string;
       /**
        * Status
        * @enum {string}
@@ -1008,6 +1393,258 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_access_roles_api_v1_access_roles_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccessRoleList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_access_role_api_v1_access_roles_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAccessRoleRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccessRoleView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_access_role_api_v1_access_roles__role_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        role_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccessRoleView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_access_role_api_v1_access_roles__role_id__patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        role_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAccessRoleRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccessRoleView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   current_principal_api_v1_me_get: {
     parameters: {
       query?: never;
@@ -1568,6 +2205,307 @@ export interface operations {
       };
     };
   };
+  list_permission_policies_api_v1_permission_policies_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PermissionPolicyList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_permission_policy_api_v1_permission_policies_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePermissionPolicyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PermissionPolicyDetail"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_permission_policy_api_v1_permission_policies__policy_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        policy_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PermissionPolicyView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_permission_policy_versions_api_v1_permission_policies__policy_id__versions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        policy_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PolicyVersionList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_permission_policy_version_api_v1_permission_policies__policy_id__versions_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        policy_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePermissionPolicyVersionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PolicyVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_principals_api_v1_principals_get: {
     parameters: {
       query?: {
@@ -1701,6 +2639,258 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PrincipalView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_role_assignments_api_v1_role_assignments_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleAssignmentList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_role_assignment_api_v1_role_assignments_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateRoleAssignmentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleAssignmentView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_role_assignment_api_v1_role_assignments__assignment_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        assignment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleAssignmentView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_role_assignment_api_v1_role_assignments__assignment_id__patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        assignment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateRoleAssignmentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleAssignmentView"];
         };
       };
       /** @description Unauthorized */

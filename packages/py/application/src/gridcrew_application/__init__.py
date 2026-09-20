@@ -1,5 +1,17 @@
 """GridCrew application-layer contracts and ports."""
 
+from gridcrew_application.access_control import (
+    NON_DELEGABLE_ACTIONS,
+    SYSTEM_POLICY_KEYS,
+    SYSTEM_ROLE_KEYS,
+    AccessControlService,
+    AccessControlStore,
+    AccessRoleRecord,
+    PermissionPolicyRecord,
+    PolicyReferenceRecord,
+    PolicyVersionRecord,
+    RoleAssignmentRecord,
+)
 from gridcrew_application.authorization import (
     ActorContext,
     AuthenticationMethod,
@@ -51,6 +63,12 @@ from gridcrew_application.ports import Repository, UnitOfWork
 
 __all__ = [
     "ACTION_CATALOG",
+    "NON_DELEGABLE_ACTIONS",
+    "SYSTEM_POLICY_KEYS",
+    "SYSTEM_ROLE_KEYS",
+    "AccessControlService",
+    "AccessControlStore",
+    "AccessRoleRecord",
     "Action",
     "ActorContext",
     "AuthenticationMethod",
@@ -69,16 +87,20 @@ __all__ = [
     "MutationMetadata",
     "OrganizationRecord",
     "Page",
+    "PermissionPolicyRecord",
     "PlatformApplicationError",
     "PlatformService",
     "PlatformStore",
     "PolicyGrant",
+    "PolicyReferenceRecord",
+    "PolicyVersionRecord",
     "PrincipalRecord",
     "Repository",
     "ResourceAttributes",
     "ResourceConflict",
     "ResourceNotFound",
     "ResourceScope",
+    "RoleAssignmentRecord",
     "ScopeType",
     "ScopedMembershipRecord",
     "SecurityAuditWriter",

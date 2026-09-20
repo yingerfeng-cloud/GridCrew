@@ -76,7 +76,7 @@ async def append_change(
             object_id=object_id,
             before_summary=before,
             after_summary=result,
-            reason=None,
+            reason=metadata.reason,
             result="success",
             policy_versions=list(metadata.policy_versions),
             schema_version=1,

@@ -441,6 +441,16 @@ class RoleAssignment(TimestampMixin, Base):
     __tablename__ = "role_assignments"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_role_assignments_tenant_id_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "principal_id",
+            "role_id",
+            "scope_type",
+            "organization_id",
+            "workspace_id",
+            name="uq_role_assignments_effective_scope",
+            postgresql_nulls_not_distinct=True,
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "principal_id"],
             ["tenant_memberships.tenant_id", "tenant_memberships.principal_id"],

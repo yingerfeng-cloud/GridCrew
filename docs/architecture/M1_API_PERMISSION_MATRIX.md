@@ -47,6 +47,8 @@
 
 Tenant 创建、平台级 Tenant 列表、租户所有权转移、同级管理员授予、全量导出、任意 Outbox/Inbox/Projection 写入没有公共 API。开发/测试初始租户通过显式受控命令建立，并被生产环境守卫拒绝。
 
+AccessRole 创建时必须显式锁定一个或多个不可变 PolicyVersion；M1 的角色 PATCH 只允许名称和启停，不原地替换权限绑定。策略新增版本只推进策略的 `current_version`，既有角色仍锁定原版本；采用新策略版本需要创建新的受限角色。`tenant_admin` 授予、系统基线角色/策略修改、自授权，以及委派 `role:manage`、`policy:manage`、`role_assignment:manage` 的公共入口全部关闭。角色、策略和授权变更必须提交非空 reason，成功事务将 reason 写入 AuditEvent。
+
 ## 3. 角色基线
 
 以下是每个租户初始化的可重复基线，实际权限由不可变 PolicyVersion 定义。

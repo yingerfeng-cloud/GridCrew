@@ -121,6 +121,7 @@ class MutationMetadata:
     idempotency_key: str
     request_digest: str
     policy_versions: tuple[str, ...]
+    reason: str | None = None
 
 
 class PlatformStore(Protocol):
@@ -571,6 +572,8 @@ def mutation_metadata(
     action: Action,
     idempotency_key: str,
     payload: dict[str, object],
+    *,
+    reason: str | None = None,
 ) -> MutationMetadata:
     normalized_key = idempotency_key.strip()
     if not normalized_key or len(normalized_key) > 128:
@@ -585,6 +588,7 @@ def mutation_metadata(
         idempotency_key=bound_key,
         request_digest=request_digest,
         policy_versions=decision.policy_versions,
+        reason=reason,
     )
 
 

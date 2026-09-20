@@ -43,7 +43,7 @@
 | `permission_policies` | tenant_id, id, business_key, current_version | 稳定身份；current_version 只指向同策略不可变版本 |
 | `permission_policy_versions` | tenant_id, policy_id, version, effect, actions, conditions, checksum | `(tenant_id, policy_id, version)` 唯一；发布后不可改；固定条件 Schema |
 | `role_policy_bindings` | tenant_id, role_id, policy_id, policy_version | 显式锁定策略版本；全部复合外键同租户 |
-| `role_assignments` | tenant_id, principal_id, role_id, scope_type, organization_id, workspace_id, status, version | scope CHECK 确保仅对应字段出现；范围引用同租户；不得自提权；version 用于撤销/恢复乐观锁 |
+| `role_assignments` | tenant_id, principal_id, role_id, scope_type, organization_id, workspace_id, status, version | scope CHECK 确保仅对应字段出现；同一主体/角色/有效范围组合唯一且 NULL 不区分；范围引用同租户；不得自提权；version 用于撤销/恢复乐观锁 |
 | `position_templates` | tenant_id, id, business_key, current_version, status | M1 只实现租户模板；不预置行业岗位包 |
 | `position_template_versions` | tenant_id, template_id, version, name, responsibility fields, checksum | 不可变；不包含 AccessRole 或权限策略 |
 | `positions` | tenant_id, id, organization_id, template_id/version, business_key, status, version | 实例锁定模板版本；不自动授予权限 |

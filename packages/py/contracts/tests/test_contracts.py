@@ -3,6 +3,8 @@ from uuid import uuid4
 import pytest
 from gridcrew_contracts import (
     CreateOrganizationRequest,
+    CreatePermissionPolicyRequest,
+    CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
     CurrentPrincipal,
     ErrorBody,
@@ -88,6 +90,30 @@ def test_service_identity_response_never_exposes_credentials() -> None:
     schema = ServiceIdentityView.model_json_schema()
 
     assert "credential_ref" not in schema["properties"]
+
+
+def test_permission_policy_changes_require_an_audit_reason() -> None:
+    with pytest.raises(ValidationError):
+        CreatePermissionPolicyRequest.model_validate(
+            {
+                "business_key": "observer",
+                "effect": "allow",
+                "actions": ["workspace:read"],
+            }
+        )
+
+
+def test_role_assignment_contract_rejects_client_tenant() -> None:
+    with pytest.raises(ValidationError):
+        CreateRoleAssignmentRequest.model_validate(
+            {
+                "principal_id": uuid4(),
+                "role_id": uuid4(),
+                "scope_type": "tenant",
+                "tenant_id": uuid4(),
+                "reason": "Attempt to choose an authority tenant",
+            }
+        )
 
 
 @pytest.fixture

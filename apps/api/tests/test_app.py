@@ -11,6 +11,7 @@ from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
+    AccessControlService,
     AuthorizationDecision,
     AuthorizationService,
     IdentityService,
@@ -104,6 +105,7 @@ class FakeRuntime:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
         self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
+        self.access_control = cast(AccessControlService, object())
         self.identity = cast(IdentityService, FakeIdentity())
         self.platform = cast(PlatformService, FakePlatform())
         self.available = available
@@ -392,6 +394,26 @@ def test_service_identity_create_rejects_client_controlled_identity_scope() -> N
     assert response.json()["error"]["code"] == "GC-API-VALIDATION"
 
 
+def test_role_assignment_rejects_client_controlled_tenant_scope() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/role-assignments",
+            headers={"Idempotency-Key": "spoofed-role-assignment"},
+            json={
+                "principal_id": str(uuid4()),
+                "role_id": str(uuid4()),
+                "scope_type": "tenant",
+                "tenant_id": str(uuid4()),
+                "reason": "Attempt to choose an authority tenant",
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "GC-API-VALIDATION"
+
+
 def test_openapi_contains_m0_and_m1_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
@@ -422,6 +444,13 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/workspaces/{workspace_id}/members/{principal_id}",
         "/api/v1/service-identities",
         "/api/v1/service-identities/{service_identity_id}",
+        "/api/v1/access-roles",
+        "/api/v1/access-roles/{role_id}",
+        "/api/v1/permission-policies",
+        "/api/v1/permission-policies/{policy_id}",
+        "/api/v1/permission-policies/{policy_id}/versions",
+        "/api/v1/role-assignments",
+        "/api/v1/role-assignments/{assignment_id}",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
@@ -434,6 +463,10 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "HealthResponse",
         "LogoutResult",
         "PrincipalView",
+        "AccessRoleView",
+        "PermissionPolicyView",
+        "PolicyVersionView",
+        "RoleAssignmentView",
         "ScopedMembershipView",
         "ServiceIdentityView",
         "SmokeWorkflowResult",

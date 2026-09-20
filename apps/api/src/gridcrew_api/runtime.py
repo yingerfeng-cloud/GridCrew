@@ -7,7 +7,12 @@ from collections.abc import Sequence
 from datetime import timedelta
 from typing import Protocol
 
-from gridcrew_application import AuthorizationService, IdentityService, PlatformService
+from gridcrew_application import (
+    AccessControlService,
+    AuthorizationService,
+    IdentityService,
+    PlatformService,
+)
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -22,6 +27,7 @@ from gridcrew_observability import ObservabilityRuntime, configure_observability
 from gridcrew_persistence import (
     AuthenticationStore,
     DatabaseProbe,
+    SqlAccessControlStore,
     SqlAuthorizationReader,
     SqlIdentityStore,
     SqlPlatformStore,
@@ -50,6 +56,7 @@ logger = get_logger(__name__)
 
 
 class ApiRuntime(Protocol):
+    access_control: AccessControlService
     observability: ObservabilityRuntime
     authentication: AuthenticationRuntime
     authorization: AuthorizationService
@@ -84,6 +91,10 @@ class InfrastructureRuntime:
         self.identity = IdentityService(
             self.authorization,
             SqlIdentityStore.from_engine(self.engine),
+        )
+        self.access_control = AccessControlService(
+            self.authorization,
+            SqlAccessControlStore.from_engine(self.engine),
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)

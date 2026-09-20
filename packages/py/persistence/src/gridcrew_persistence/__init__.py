@@ -1,5 +1,6 @@
 """GridCrew PostgreSQL adapters."""
 
+from gridcrew_persistence.access_control import SqlAccessControlStore
 from gridcrew_persistence.authentication import (
     AccessibleTenant,
     AuthenticatedIdentity,
@@ -32,6 +33,7 @@ __all__ = [
     "PlatformMetadata",
     "Principal",
     "ScopedRepository",
+    "SqlAccessControlStore",
     "SqlAlchemyUnitOfWork",
     "SqlAuthorizationReader",
     "SqlIdentityStore",

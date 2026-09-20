@@ -78,7 +78,7 @@
 
 ### 第 3 轮：授权与审计
 
-执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间以及身份/成员/服务身份的授权 CRUD、不透明游标、授权后计数、乐观锁、并发幂等及“业务事实 + Audit + Outbox”单事务垂直切片已通过真实数据库门禁；角色/策略授予子集、岗位与 DigitalEmployee 用例/API 继续实施。
+执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份，以及角色/不可变策略版本/授权与撤销的 API 和持久化切片已通过真实数据库门禁；岗位、DigitalEmployee 与 Audit 只读 API 继续实施。
 
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
@@ -219,4 +219,13 @@
 - 身份真实集成覆盖跨租户 detail/list 拒绝、成员绑定与停用、陈旧版本拒绝、幂等重放、服务身份创建/禁用后认证即时失效、成功变更 Audit/Outbox 数量及敏感凭据不落事件。
 - API/契约回归：29 passed；服务身份客户端不能提交 issuer/tenant，响应契约没有 credential 字段，新增端点已经进入 OpenAPI 和 TypeScript 生成物。
 
-下一步：继续第 3 轮角色/策略管理及授予子集反例，然后实现岗位与 DigitalEmployee 用例/API；本记录不把尚未完成的授权矩阵伪装为已完成。
+角色/策略检查点增量：
+
+- 新增 AccessRole、PermissionPolicy/不可变版本和 RoleAssignment 的授权用例、真实 PostgreSQL 持久化及 API；角色创建锁定明确策略版本，策略推进 `current_version` 不静默改变既有角色权限。
+- 公共管理面逐动作、逐范围执行 grant-subset：拒绝组织范围扩大到租户、拒绝授予调用者不具备的动作，并关闭自授权、`tenant_admin` 同级授权、系统基线修改及 `role/policy/role_assignment:manage` 再委派。
+- 权限变更请求强制非空 reason；成功事实、Audit 与 Outbox 同事务写入，提权拒绝进入独立 SecurityAudit。RoleAssignment 的主体/角色/有效范围使用 `UNIQUE NULLS NOT DISTINCT` 防止不同幂等键创建重复授权。
+- `python scripts/gridcrew.py check`：通过；108 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（102 个源文件）、OpenAPI/TypeScript 可重复生成、构建、安全、许可证和严格源基线全部通过。
+- 第 3 轮联合隔离 PostgreSQL 回归：11 passed；覆盖迁移往返、双租户、身份成员、事务审计、策略版本、授权即时生效/撤销、范围扩大、自授、同级管理员、重复授权和陈旧版本反例；`alembic check` 无模型漂移。
+- 角色/策略 API 与契约回归：32 passed；客户端不能提交 authority tenant，权限修改缺少 reason 会被拒绝，新增路由和模型已进入生成契约。
+
+下一步：继续第 3 轮岗位、DigitalEmployee 与 Audit 只读用例/API，随后执行完整两租户四角色矩阵；本记录不把尚未完成的授权矩阵伪装为已完成。

@@ -163,6 +163,25 @@ class AuthorizationService:
         )
         return snapshot.context if snapshot else None, decision
 
+    async def record_denial(
+        self,
+        *,
+        context: ActorContext | None,
+        category: str,
+        source_fingerprint: str,
+        correlation_id: str,
+        trace_id: str,
+    ) -> None:
+        """Record an application-level security guard rejection independently."""
+
+        await self._audit_writer.record_denial(
+            context=context,
+            category=category,
+            source_fingerprint=source_fingerprint,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+        )
+
     async def load_trusted_snapshot(
         self,
         *,
