@@ -1,6 +1,6 @@
 # GridCrew 源资料清单
 
-本清单记录权威产品源和用户提供的任务书归档源。归档移动后的 SHA-256 必须一致；权威 Word、原型业务内容和 M0 正式任务书不得修改。
+本清单记录权威产品源、用户提供的任务书归档源，以及经用户授权编写并下发的正式任务书。归档移动后的 SHA-256 必须一致；权威 Word、原型业务内容和 M0 正式任务书不得修改。M1 V1.0 为本轮授权编制版本，后续范围变更须经用户批准并保留版本记录。
 
 | 文件名 | 相对路径 | 类型 | 版本 | 大小 | SHA-256 | 权威性 | 用途 | 本任务允许修改 |
 |---|---|---|---|---:|---|---|---|---|
@@ -22,5 +22,6 @@
 | 原型 V3.1 员工详情预览 | docs/product/prototype/GridCrew_高保真原型_V3.1_交付包/预览图/05_employee_detail.png | PNG | V3.1 | 263564 | 9659D05D14E2479D9858E18AB05EAA1C1EF4BD9ABE7F37C3146B7C72E9E7A433 | 是 | 数字员工详情视觉参考 | 否 |
 | 原型 V3.1 员工编辑预览 | docs/product/prototype/GridCrew_高保真原型_V3.1_交付包/预览图/06_employee_edit_drawer.png | PNG | V3.1 | 222688 | FF5E202CD9115D62AD98C61208D53CAE0AE331EC457D2E9AAAB568F82FA92911 | 是 | 数字员工编辑视觉参考 | 否 |
 | M-1 任务书 | docs/tasks/GridCrew_M-1_编码前启动准备与治理基线建立任务书.md | Markdown | M-1 | 25655 | C4737D34787BD2F46EBC4A71980248E10381B1484CC1A2B4B4C82C2442CD80E4 | 是 | M-1 审计归档 | 否 |
-| M-1C 任务书 | docs/tasks/GridCrew_M-1C_编码前收口整改与M0基线冻结任务书.md | Markdown | M-1C | 17423 | 6A40F6E4EC30AF40D05A70D40E0743E96B2CFEBB0FE6BF3F100219DB4AD2082D | 是 | 本轮执行依据 | 否 |
+| M-1C 任务书 | docs/tasks/GridCrew_M-1C_编码前收口整改与M0基线冻结任务书.md | Markdown | M-1C | 17423 | 6A40F6E4EC30AF40D05A70D40E0743E96B2CFEBB0FE6BF3F100219DB4AD2082D | 是 | M-1C 审计归档 | 否 |
 | M0 正式任务书 | docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md | Markdown | M0 | 27560 | 32F426E13782DD17CA407B82C2DC1B4689F2AF2686C7BAA6F7ADE638A2DAB955 | 是 | M0 唯一正式执行依据 | 否 |
+| M1 正式任务书 | docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md | Markdown | M1 V1.0 | 33514 | 9C045DD923EC1A0E0E4FA7341E4FC29062D5C310B1D311A6EF1EC91A7E0DB239 | 是 | 用户授权编写并下发的 M1 执行依据 | 否，变更须批准 |

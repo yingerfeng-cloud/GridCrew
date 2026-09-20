@@ -56,9 +56,10 @@ pnpm test:e2e
 
 - [项目文档索引](docs/index.md)
 - [架构与模块边界](docs/architecture/index.md)
-- [当前正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md)
+- [当前正式任务书：M1 平台基础与核心领域模型](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
+- [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)
 - [技术栈基线](docs/architecture/TECH_STACK_BASELINE.md)
 
 ## 下一步
 
-M0 完成后必须停止。只有 M0 独立验收通过后，才可以编写并下发 GridCrew M1 正式任务书；本仓库不会自动进入 M1。
+M0 已于 2026-09-20 独立验收通过，M1 正式任务书已下发、待开工。当前可运行能力仍为 M0 工程骨架，M1 实现尚未开始；收到开工指令后先执行任务书第 0 轮，完成 M1 后停止并等待独立验收。

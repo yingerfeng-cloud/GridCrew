@@ -18,11 +18,11 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M0：终局架构冻结与工程骨架
 
-- 唯一正式任务书：[GridCrew M0：终局架构冻结与工程骨架正式任务书](GridCrew_M0_终局架构冻结与工程骨架正式任务书.md)。本总纲不替代该文件，M0 尚未开始。
+- 唯一正式任务书：[GridCrew M0：终局架构冻结与工程骨架正式任务书](GridCrew_M0_终局架构冻结与工程骨架正式任务书.md)。本总纲不替代该文件；M0 已完成并通过[独立验收](GridCrew_M0_独立验收报告.md)。
 
 - 目标：建立最终可演进工程骨架。
 - 前置条件：M-1 基线通过。
-- 范围：技术版本、Monorepo、Web/API/Worker、Temporal、PostgreSQL、MinIO、OpenTelemetry、CI 和质量门禁。
+- 范围：技术版本、Monorepo、Web/API/Worker、Temporal、PostgreSQL、S3 兼容对象存储（已冻结为 SeaweedFS）、OpenTelemetry、CI 和质量门禁。
 - 交付物：可验证工程骨架、开发说明、最小真实 Temporal 健康工作流。
 - 不包含内容：完整业务页面、业务 Skill、客户系统接入。
 - 测试：格式化、Lint、类型检查、单测、架构测试和最小 E2E。
@@ -30,17 +30,18 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 - 完成定义：M0 任务书全部验收项通过。
 - 下一阶段进入条件：M0 独立验收完成。
 
-### M1：核心领域模型、身份与基础数据
+### M1：平台基础与核心领域模型
 
-- 目标：建立租户、组织、身份、员工、权限和核心对象基础。
-- 前置条件：M0 通过。
-- 范围：领域 Schema、迁移、IAM 边界、RBAC+ABAC 基础。
-- 交付物：核心领域模型、权限策略骨架、基础测试。
-- 不包含内容：完整 Agent 能力和业务 Skill。
-- 测试：租户隔离、权限、迁移回滚、契约测试。
-- 架构门禁：所有核心对象包含租户范围。
-- 完成定义：核心对象可被后续任务引用。
-- 下一阶段进入条件：Temporal 任务对象依赖已满足。
+- 正式任务书：[GridCrew M1：平台基础与核心领域模型正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)，V1.0 已下发，待开工。本节为摘要，不替代正式任务书和完整开发计划第 7.1 节。
+- 目标：建立可供后续里程碑直接复用的身份、数据、权限与平台基础服务。
+- 前置条件：M0 独立验收通过，已满足。
+- 范围：租户/组织/用户/服务身份、真实 OIDC、基础 RBAC+ABAC、核心领域与迁移、审计与 Outbox/投影、Artifact/Evidence 与文件安全、可观测性、环境/密钥边界和备份恢复。
+- 交付物：真实基础服务、最小验收界面、自动化测试、开发/恢复手册及可追踪验收报告。
+- 不包含内容：正式任务和审批工作流、员工可执行发布、完整 Agent/能力体系、客户系统接入和完整业务页面。
+- 测试：真实身份与跨租户拒绝、权限/提权反例、迁移与事务、重复/乱序事件、真实文件校验、浏览器闭环、隔离恢复及 M0 回归。
+- 架构门禁：Temporal 唯一执行权威；核心对象与关联受租户范围约束；Position/AccessRole、DigitalEmployee/EmployeeRelease、Artifact/Evidence 分离。
+- 完成定义：正式任务书 M1-01—12 验收项全部通过；未实现能力不伪装完成。
+- 下一阶段进入条件：M1 实施完成后停止，独立验收通过，再编写并下发 M2 正式任务书。
 
 ### M2：Temporal 可靠执行内核
 

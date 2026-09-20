@@ -1,10 +1,11 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M0 (Implementation Complete; Independent Acceptance Pending)
+Current Milestone: M1 (Task Issued; Implementation Not Started)
 M-1: Completed
 M-1C: Completed
-M0: Implementation Complete; Independent Acceptance Pending
+M0: Independently Accepted (2026-09-20)
+M1: Task Issued; Awaiting Kickoff
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -17,6 +18,12 @@ Git Baseline: Committed on main
 ## 权威与阶段边界
 
 用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并完成第 0—8 轮执行。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
+
+2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。本轮按用户授权下发 [M1 正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)，实现尚未开始；收到开工指令后从第 0 轮开始。M1 完成后停止并等待独立验收，不自动进入 M2。
+
+## M0 实施历史
+
+以下为各轮当时的实施记录；历史“进入下一轮”及“等待独立验收”描述不代表当前状态，当前状态以上节和独立验收报告为准。
 
 M0 第 0 轮已完成：本机工具链、Docker、Git、指定依赖主版本和关键镜像摘要均已核查，[技术栈基线](docs/architecture/TECH_STACK_BASELINE.md) 已冻结。
 
