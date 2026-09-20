@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import cast
+from typing import Any, cast
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from gridcrew_api import create_app
+from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
@@ -20,10 +22,22 @@ from gridcrew_contracts import (
 from gridcrew_observability import ObservabilityRuntime, create_noop_observability
 from pydantic import SecretStr
 
+AUTH_TENANT_ID = uuid4()
+AUTH_HEADERS = {
+    "Authorization": "Bearer unit-test-token",
+    "X-GridCrew-Tenant-ID": str(AUTH_TENANT_ID),
+}
+
+
+class FakeAuthentication:
+    async def authenticate_service(self, **_: object) -> object:
+        return object()
+
 
 class FakeRuntime:
     def __init__(self, *, available: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
+        self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
         self.available = available
         self.dependencies_called = 0
 
@@ -48,17 +62,34 @@ class FakeRuntime:
 
 
 def settings(*, production: bool = False) -> Settings:
+    overrides: dict[str, Any] = {}
+    if production:
+        base_url = "https://gridcrew.example"
+        overrides = {
+            "oidc_issuer": f"{base_url}/realms/gridcrew",
+            "oidc_authorization_endpoint": f"{base_url}/oidc/auth",
+            "oidc_token_endpoint": f"{base_url}/oidc/token",
+            "oidc_jwks_uri": f"{base_url}/oidc/certs",
+            "oidc_end_session_endpoint": f"{base_url}/oidc/logout",
+            "oidc_client_secret": SecretStr("test-client-secret"),
+            "api_public_base_url": base_url,
+            "web_base_url": base_url,
+            "cors_origins": base_url,
+        }
     return Settings(
         env=Environment.PRODUCTION if production else Environment.TEST,
         database_url=SecretStr("postgresql+asyncpg://gridcrew:password@localhost/gridcrew"),
         s3_access_key=SecretStr("access"),
         s3_secret_key=SecretStr("secret"),
+        **overrides,
     )
 
 
 def test_liveness_does_not_check_external_dependencies() -> None:
     runtime = FakeRuntime()
-    with TestClient(create_app(settings(), runtime_override=runtime)) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
         response = client.get(
             "/health/live",
             headers={"X-Correlation-ID": "client-correlation", "X-Request-ID": "client-request"},
@@ -73,7 +104,9 @@ def test_liveness_does_not_check_external_dependencies() -> None:
 
 def test_readiness_returns_503_when_required_dependency_is_down() -> None:
     runtime = FakeRuntime(available=False)
-    with TestClient(create_app(settings(), runtime_override=runtime)) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
         response = client.get("/health/ready")
         document = client.get("/openapi.json").json()
 
@@ -94,7 +127,9 @@ def test_readiness_returns_503_when_required_dependency_is_down() -> None:
     [("GET", "/api/v1/unknown", 404), ("POST", "/health/live", 405)],
 )
 def test_router_errors_use_uniform_envelope(method: str, path: str, status: int) -> None:
-    with TestClient(create_app(settings(), runtime_override=FakeRuntime())) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
         response = client.request(method, path, headers={"X-Correlation-ID": "router-error"})
 
     assert response.status_code == status
@@ -114,7 +149,9 @@ def test_smoke_dependency_errors_match_documented_contract(status: int) -> None:
         ) -> SmokeWorkflowResult:
             raise GridCrewError("GC-TEMPORAL-TEST", "Dependency failed", status_code=status)
 
-    with TestClient(create_app(settings(), runtime_override=UnavailableRuntime())) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=UnavailableRuntime()), headers=AUTH_HEADERS
+    ) as client:
         response = client.post("/api/v1/system/smoke/temporal", json={})
         document = client.get("/openapi.json").json()
 
@@ -129,7 +166,9 @@ def test_smoke_dependency_errors_match_documented_contract(status: int) -> None:
 
 
 def test_smoke_failure_uses_uniform_error_envelope() -> None:
-    with TestClient(create_app(settings(), runtime_override=FakeRuntime())) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
         response = client.post(
             "/api/v1/system/smoke/temporal",
             json={"fail_tool_attempts": 0},
@@ -141,7 +180,9 @@ def test_smoke_failure_uses_uniform_error_envelope() -> None:
 
 
 def test_validation_failure_uses_uniform_error_envelope() -> None:
-    with TestClient(create_app(settings(), runtime_override=FakeRuntime())) as client:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
         response = client.post(
             "/api/v1/system/smoke/temporal",
             json={"fail_tool_attempts": 99},
@@ -154,7 +195,8 @@ def test_validation_failure_uses_uniform_error_envelope() -> None:
 
 def test_production_disables_smoke_endpoint_by_default() -> None:
     with TestClient(
-        create_app(settings(production=True), runtime_override=FakeRuntime())
+        create_app(settings(production=True), runtime_override=FakeRuntime()),
+        headers=AUTH_HEADERS,
     ) as client:
         response = client.post("/api/v1/system/smoke/temporal", json={})
 
@@ -162,21 +204,44 @@ def test_production_disables_smoke_endpoint_by_default() -> None:
     assert response.json()["error"]["code"] == "GC-API-SMOKE-DISABLED"
 
 
-def test_openapi_contains_m0_endpoints() -> None:
+def test_system_routes_require_authentication() -> None:
     with TestClient(create_app(settings(), runtime_override=FakeRuntime())) as client:
+        response = client.get("/api/v1/system/info")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "GC-AUTH-REQUIRED"
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_openapi_contains_m0_endpoints() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
         document = client.get("/openapi.json").json()
 
     assert {
         "/health/live",
         "/health/ready",
+        "/auth/login",
+        "/auth/callback",
+        "/auth/logout",
+        "/api/v1/me",
+        "/api/v1/me/tenants",
+        "/api/v1/me/selected-tenant",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
     }.issubset(document["paths"])
     schemas = document["components"]["schemas"]
-    assert {"ErrorEnvelope", "EventEnvelope", "HealthResponse", "SmokeWorkflowResult"}.issubset(
-        schemas
-    )
+    assert {
+        "CurrentPrincipal",
+        "ErrorEnvelope",
+        "EventEnvelope",
+        "HealthResponse",
+        "LogoutResult",
+        "SmokeWorkflowResult",
+        "TenantAccess",
+    }.issubset(schemas)
     assert (
         document["paths"]["/api/v1/system/smoke/temporal"]["post"]["responses"]["422"]["content"][
             "application/json"

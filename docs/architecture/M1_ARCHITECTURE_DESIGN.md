@@ -1,6 +1,6 @@
 # GridCrew M1 平台基础架构设计
 
-状态：M1 第 0 轮冻结  
+状态：M1 第 0 轮冻结；第 2 轮实现核对通过
 日期：2026-09-20  
 依据：[M1 正式任务书](../tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
 
@@ -67,7 +67,7 @@ Browser -> GET /auth/login
 IdP     -> GET /auth/callback
 API     -> 校验 state/nonce/PKCE、issuer/audience/签名/时间
         -> 映射 ExternalIdentity -> Principal
-        -> 创建服务端 Session -> Set-Cookie: gc_session=<opaque>
+        -> 创建服务端 Session -> Set-Cookie: gridcrew_session=<opaque>
 Browser -> Cookie 调用 API；Access/Refresh/ID Token 不进入浏览器存储
 ```
 
@@ -78,8 +78,10 @@ Browser -> Cookie 调用 API；Access/Refresh/ID Token 不进入浏览器存储
 - 会话空闲超时默认 30 分钟、绝对时长默认 8 小时，均可配置并有上限；认证或成员禁用后请求立即失败，不依赖旧会话中的角色快照。
 - `POST /auth/logout` 先撤销 GridCrew Session，再按 IdP 能力执行 RP-Initiated Logout；本地会话撤销成功不依赖 IdP 可用性。
 - 响应使用 `Cache-Control: no-store`；Token、授权码、state、nonce、session 和 CSRF 值不得写入日志、Trace、URL 查询回显或前端持久化。
+- Uvicorn 原始访问日志关闭，由 GridCrew 结构化中间件只记录 route template；因此回调 URL 中的 `code`、`state` 和其他查询参数不会落入访问日志。
 
 浏览器与 API 在开发环境为不同端口，因此 CORS 仅允许配置中的精确 Web origin、允许凭据，并显式列出方法和请求头。通配来源与凭据组合永久禁止。
+Cookie 鉴权的状态修改请求还必须同时通过精确 `Origin` 检查和 CSRF 校验；Bearer 服务调用不复用浏览器 CSRF 机制。
 
 ### 2.3 服务主体
 

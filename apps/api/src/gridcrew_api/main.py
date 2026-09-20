@@ -9,4 +9,5 @@ def run() -> None:
         factory=True,
         host="0.0.0.0",  # noqa: S104 - Compose binds the published port to loopback only.
         port=8000,
+        access_log=False,  # Callback code/state must never appear in default access logs.
     )

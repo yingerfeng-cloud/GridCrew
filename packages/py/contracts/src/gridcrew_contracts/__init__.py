@@ -9,6 +9,13 @@ from gridcrew_contracts.health import (
     ServiceStatus,
     SystemInfo,
 )
+from gridcrew_contracts.identity import (
+    CurrentPrincipal,
+    LogoutResult,
+    SelectTenantRequest,
+    TenantAccess,
+    TenantList,
+)
 from gridcrew_contracts.smoke import (
     ArtifactProbeInput,
     ArtifactProbeResult,
@@ -22,17 +29,22 @@ from gridcrew_contracts.smoke import (
 __all__ = [
     "ArtifactProbeInput",
     "ArtifactProbeResult",
+    "CurrentPrincipal",
     "DependencyName",
     "DependencyStatus",
     "ErrorBody",
     "ErrorEnvelope",
     "EventEnvelope",
     "HealthResponse",
+    "LogoutResult",
+    "SelectTenantRequest",
     "ServiceStatus",
     "SmokeRequest",
     "SmokeWorkflowInput",
     "SmokeWorkflowResult",
     "SystemInfo",
+    "TenantAccess",
+    "TenantList",
     "ToolProbeInput",
     "ToolProbeResult",
 ]

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 import { ErrorBoundary } from "./ErrorBoundary";
+import { AccountPage } from "./AccountPage";
 import { HealthPage } from "./HealthPage";
 import { NotFoundPage } from "./NotFoundPage";
 import "./styles.css";
@@ -37,10 +38,11 @@ export function App() {
                     </span>
                     <span>GridCrew</span>
                   </div>
-                  <span className="header-meta">电力行业数字员工协作平台 · M0</span>
+                  <span className="header-meta">电力行业数字员工协作平台 · M1</span>
                 </header>
                 <Routes>
-                  <Route path="/" element={<Navigate replace to="/health" />} />
+                  <Route path="/" element={<Navigate replace to="/account" />} />
+                  <Route path="/account" element={<AccountPage />} />
                   <Route path="/health" element={<HealthPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>

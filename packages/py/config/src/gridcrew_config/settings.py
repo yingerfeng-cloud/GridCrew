@@ -6,8 +6,9 @@ import os
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,6 +46,33 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str = "http://127.0.0.1:4317"
     cors_origins: str = "http://127.0.0.1:5173"
     enable_smoke_endpoint: bool | None = None
+    oidc_issuer: str = "http://127.0.0.1:8081/realms/gridcrew-local"
+    oidc_authorization_endpoint: str = (
+        "http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/auth"
+    )
+    oidc_token_endpoint: str = (
+        "http://keycloak:8080/realms/gridcrew-local/protocol/openid-connect/token"  # noqa: S105
+    )
+    oidc_jwks_uri: str = "http://keycloak:8080/realms/gridcrew-local/protocol/openid-connect/certs"
+    oidc_end_session_endpoint: str | None = (
+        "http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/logout"
+    )
+    oidc_client_id: str = "gridcrew-web"
+    oidc_client_secret: SecretStr | None = Field(default=None, repr=False)
+    oidc_api_audience: str = "gridcrew-api"
+    oidc_allowed_algorithms: str = "RS256"
+    oidc_enable_test_provider: bool = False
+    oidc_provider_mode: Literal["external", "test-start-dev"] = "external"
+    api_public_base_url: str = "http://127.0.0.1:8000"
+    web_base_url: str = "http://127.0.0.1:5173"
+    session_cookie_name: str = "gridcrew_session"
+    login_binding_cookie_name: str = "gridcrew_login_binding"
+    login_transaction_ttl_seconds: int = Field(default=300, ge=60, le=600)
+    session_idle_ttl_seconds: int = Field(default=1800, ge=300, le=3600)
+    session_absolute_ttl_seconds: int = Field(default=28800, ge=3600, le=43200)
+    oidc_jwks_cache_ttl_seconds: int = Field(default=300, ge=30, le=3600)
+    oidc_http_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    oidc_clock_skew_seconds: int = Field(default=30, ge=0, le=120)
 
     @field_validator("log_level")
     @classmethod
@@ -53,6 +81,49 @@ class Settings(BaseSettings):
         if normalized not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
             raise ValueError("must be a standard Python log level")
         return normalized
+
+    @field_validator("oidc_issuer")
+    @classmethod
+    def normalize_oidc_issuer(cls, value: str) -> str:
+        return value.rstrip("/")
+
+    @field_validator("oidc_allowed_algorithms")
+    @classmethod
+    def validate_oidc_algorithms(cls, value: str) -> str:
+        algorithms = [item.strip() for item in value.split(",") if item.strip()]
+        if not algorithms or any(item == "none" or item.startswith("HS") for item in algorithms):
+            raise ValueError("must contain only asymmetric signature algorithms")
+        return ",".join(algorithms)
+
+    @model_validator(mode="after")
+    def enforce_security_boundaries(self) -> Settings:
+        if self.session_idle_ttl_seconds > self.session_absolute_ttl_seconds:
+            raise ValueError("session idle TTL cannot exceed absolute TTL")
+        if "*" in self.cors_origin_list:
+            raise ValueError("wildcard CORS origins are not allowed")
+        if self.env is Environment.PRODUCTION:
+            if self.enable_smoke_endpoint:
+                raise ValueError("the smoke endpoint cannot be enabled in production")
+            if self.oidc_enable_test_provider:
+                raise ValueError("the test identity provider cannot be enabled in production")
+            if self.oidc_provider_mode != "external":
+                raise ValueError("start-dev identity providers cannot be used in production")
+            if self.oidc_client_secret is None:
+                raise ValueError("OIDC client secret is required in production")
+            secure_urls = [
+                self.oidc_issuer,
+                self.oidc_authorization_endpoint,
+                self.oidc_token_endpoint,
+                self.oidc_jwks_uri,
+                self.api_public_base_url,
+                self.web_base_url,
+                *self.cors_origin_list,
+            ]
+            if self.oidc_end_session_endpoint:
+                secure_urls.append(self.oidc_end_session_endpoint)
+            if any(not value.startswith("https://") for value in secure_urls):
+                raise ValueError("production identity, browser, and CORS URLs must use HTTPS")
+        return self
 
     @property
     def smoke_endpoint_enabled(self) -> bool:
@@ -63,6 +134,18 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def oidc_algorithm_list(self) -> list[str]:
+        return [item.strip() for item in self.oidc_allowed_algorithms.split(",") if item.strip()]
+
+    @property
+    def oidc_redirect_uri(self) -> str:
+        return f"{self.api_public_base_url.rstrip('/')}/auth/callback"
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.env is Environment.PRODUCTION
 
 
 @lru_cache(maxsize=1)

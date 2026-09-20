@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—1 轮完成，进入第 2 轮
+状态：第 0—2 轮完成，进入第 3 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -59,6 +59,8 @@
 
 ### 第 2 轮：真实身份
 
+执行状态：已完成；真实 Keycloak、PostgreSQL、OIDC Token 与 Chrome 闭环均通过。
+
 1. 为现有 PostgreSQL 初始化独立 Keycloak database/user；Compose 加入 digest 锁定的 Keycloak 与幂等初始化任务。
 2. 完成 Settings 安全边界、真实 code+PKCE/state/nonce 登录、服务端 Session、CSRF、退出和当前主体 API。
 3. 实现 service bearer 验证、JWKS 缓存/有界刷新、外部身份映射和成员启停检查。
@@ -70,7 +72,7 @@
 - `apps/api/tests/test_session_csrf.py`
 - `tests/integration/test_oidc_human_login.py`
 - `tests/integration/test_oidc_service_identity.py`
-- `apps/web/e2e/m1-login.spec.ts`
+- `tests/e2e/m1-login.spec.ts`
 
 真实反例：签名、算法、issuer、audience、exp/nbf/iat、用途、state/nonce/PKCE、unknown kid、Keycloak 不可用、禁用身份、退出重放。
 
@@ -166,7 +168,7 @@
 | DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
 | 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
 
-若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 2 轮的问题。
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 3 轮的问题。
 
 ## 7. 执行记录
 
@@ -185,4 +187,19 @@
 - `alembic check`：`No new upgrade operations detected`；已实测空库→head、M0→M1、M1→M0→M1，以及跨租户引用、Repository 越界、组织祖先环、服务主体类型、乐观锁、不可变版本和数据库角色权限反例。
 - Docker Hub/GCR 首次拉取出现 TLS 超时，改从 AWS 公共缓存取得同一官方镜像摘要后继续；临时数据库使用 tmpfs，验收后容器已删除，未创建或修改现有项目卷。
 
-下一步：第 2 轮真实身份。Keycloak 部署、测试 realm、OIDC code+PKCE/state/nonce、服务端 Session、CSRF、service bearer 与认证反例尚未实现，不在本轮伪装完成。
+### 第 2 轮：真实身份（2026-09-20）
+
+- Compose 新增 digest 锁定的 Keycloak 26.7.4、独立 Keycloak database/user 和幂等 `keycloak-init`；realm 模板不保存真实 Secret，初始化任务更新浏览器客户端、映射服务客户端、未映射服务反例客户端及两个测试用户。
+- API 实现 Authorization Code + PKCE/state/nonce、一次性登录事务、固定 issuer/audience/algorithm 的 ID/Access Token 验证、有界 JWKS 刷新、服务端 Session、CSRF、精确 Origin/CORS、租户选择和先本地后 IdP 的退出。
+- 外部身份只能映射已有 Principal；人类主体和服务主体每次请求均重新检查启用状态与 TenantMembership。受控本地引导脚本显式建立测试映射，生产和未启用测试 IdP 时拒绝运行。
+- Web 新增真实身份/租户页面；健康页状态修改使用会话 CSRF。Uvicorn 原始访问日志关闭，结构化日志只记录 route template，避免 OIDC 回调 `code/state` 查询串落盘。
+- 集成夹具显式分离 `GRIDCREW_TEST_DATABASE_URL` 迁移身份与 `GRIDCREW_TEST_APP_DATABASE_URL` 应用身份，防止用高权限连接掩盖认证存储权限问题。
+
+验证证据：
+
+- 完整非集成 Python：88 passed、11 deselected；Web 组件：5 passed；Ruff format/check、strict mypy、ESLint、生产构建、密钥扫描和 382 个 Node/69 个 Python 包许可证门禁通过。
+- 隔离 Keycloak 初始化连续运行成功；完整 integration 标记集：10 passed、1 skipped。skip 是未启动完整 M0 API/Worker/S3/Temporal 时既有平台 Smoke 的显式前置条件；本轮两项真实 OIDC 集成均执行并通过。
+- 人类身份走真实 Keycloak 登录页面、Authorization Code 交换和 PKCE/nonce，随后用最小权限应用连接创建并撤销 Session；服务身份走真实 client credentials，独立且有效但未映射的第二客户端被拒绝，已映射服务被禁用后立即拒绝。
+- 本机 Chrome 真实执行登录—当前租户—退出：1 passed；API 日志抽查只含 `/auth/callback` route template，不含授权码或 state。
+
+下一步：第 3 轮授权与审计。ActorContext、固定动作目录、默认拒绝策略、平台基础对象用例/API、授权成功 Audit + Outbox 原子写入及拒绝 SecurityAudit 尚未实现，不在本轮伪装完成。

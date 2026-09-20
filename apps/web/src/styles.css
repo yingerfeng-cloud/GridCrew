@@ -80,6 +80,26 @@ body {
   padding: 56px 0 40px;
 }
 
+.account-page {
+  width: min(720px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 72px 0 40px;
+}
+
+.account-card {
+  border-color: #e6ebf1;
+  box-shadow: 0 20px 55px rgba(23, 35, 60, 0.08);
+}
+
+.account-card h1 {
+  margin: 10px 0 8px;
+}
+
+.account-controls,
+.account-controls .ant-select {
+  width: 100%;
+}
+
 .health-hero,
 .section-heading,
 .dependency-card__topline,

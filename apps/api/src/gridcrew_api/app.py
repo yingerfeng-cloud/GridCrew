@@ -6,28 +6,35 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from time import perf_counter
 from typing import Any, cast
+from urllib.parse import urlencode
 from uuid import uuid4
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
+    CurrentPrincipal,
     DependencyStatus,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
     HealthResponse,
+    LogoutResult,
+    SelectTenantRequest,
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowResult,
     SystemInfo,
+    TenantAccess,
+    TenantList,
 )
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
+from gridcrew_api.authentication import authenticate_request, validate_browser_mutation
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.runtime import ApiRuntime, create_runtime
 
@@ -63,9 +70,17 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_origin_list,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Correlation-ID", "X-Request-ID", "Traceparent"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Traceparent",
+            "X-Correlation-ID",
+            "X-CSRF-Token",
+            "X-GridCrew-Tenant-ID",
+            "X-Request-ID",
+        ],
     )
     _register_exception_handlers(app)
     _register_middleware(app)
@@ -98,8 +113,8 @@ def _register_middleware(app: FastAPI) -> None:
         request_id = request.headers.get("x-request-id") or str(uuid4())
         runtime: ApiRuntime = request.app.state.runtime
         with runtime.observability.tracer.start_as_current_span(
-            f"{request.method} {request.url.path}"
-        ):
+            f"{request.method} HTTP request"
+        ) as span:
             trace_id = current_trace_id(str(uuid4()).replace("-", ""))
             request.state.correlation_id = correlation_id
             request.state.request_id = request_id
@@ -114,7 +129,10 @@ def _register_middleware(app: FastAPI) -> None:
                 return response
             finally:
                 duration_ms = (perf_counter() - started) * 1000
-                attributes = {"http.method": request.method, "http.route": request.url.path}
+                route = request.scope.get("route")
+                route_template = getattr(route, "path", None) or "unmatched"
+                span.update_name(f"{request.method} {route_template}")
+                attributes = {"http.method": request.method, "http.route": route_template}
                 runtime.observability.request_counter.add(1, attributes)
                 runtime.observability.request_duration_ms.record(duration_ms, attributes)
                 logger.info(
@@ -136,13 +154,16 @@ def _register_middleware(app: FastAPI) -> None:
 def _register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(GridCrewError)
     async def gridcrew_error(request: Request, error: GridCrewError) -> JSONResponse:
-        return _error_response(
+        response = _error_response(
             request,
             status_code=error.status_code,
             code=error.code,
             message=error.message,
             details=error.details,
         )
+        if error.status_code == 401:
+            response.headers["WWW-Authenticate"] = "Bearer"
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -207,10 +228,143 @@ def _register_routes(app: FastAPI) -> None:
         return _health_response(request, status=status, dependencies=dependencies)
 
     @app.get(
+        "/auth/login",
+        responses={302: {"description": "Redirect to the configured identity provider"}},
+        tags=["authentication"],
+    )
+    async def login(request: Request) -> RedirectResponse:
+        start = await _runtime(request).authentication.begin_login()
+        settings: Settings = request.app.state.settings
+        response = RedirectResponse(start.authorization_url, status_code=302)
+        response.set_cookie(
+            settings.login_binding_cookie_name,
+            start.browser_binding,
+            max_age=settings.login_transaction_ttl_seconds,
+            httponly=True,
+            secure=settings.secure_cookies,
+            samesite="lax",
+            path="/auth",
+        )
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.get(
+        "/auth/callback",
+        responses={302: {"description": "Login completed"}, 401: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def callback(request: Request, code: str, state: str) -> RedirectResponse:
+        settings: Settings = request.app.state.settings
+        session = await _runtime(request).authentication.complete_login(
+            code=code,
+            state=state,
+            browser_binding=request.cookies.get(settings.login_binding_cookie_name),
+        )
+        response = RedirectResponse(settings.web_base_url, status_code=302)
+        response.set_cookie(
+            settings.session_cookie_name,
+            session.session_token,
+            max_age=settings.session_absolute_ttl_seconds,
+            httponly=True,
+            secure=settings.secure_cookies,
+            samesite="lax",
+            path="/",
+        )
+        response.delete_cookie(settings.login_binding_cookie_name, path="/auth")
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.post(
+        "/auth/logout",
+        response_model=LogoutResult,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def logout(request: Request, response: Response) -> LogoutResult:
+        validate_browser_mutation(request)
+        settings: Settings = request.app.state.settings
+        session_token = request.cookies.get(settings.session_cookie_name)
+        if not session_token:
+            raise GridCrewError("GC-AUTH-REQUIRED", "Authentication is required", status_code=401)
+        await _runtime(request).authentication.logout(
+            session_token=session_token,
+            csrf_token=request.headers.get("x-csrf-token"),
+        )
+        response.delete_cookie(settings.session_cookie_name, path="/")
+        response.headers["Cache-Control"] = "no-store"
+        idp_logout_url = None
+        if settings.oidc_end_session_endpoint:
+            query = urlencode(
+                {
+                    "client_id": settings.oidc_client_id,
+                    "post_logout_redirect_uri": settings.web_base_url,
+                }
+            )
+            idp_logout_url = f"{settings.oidc_end_session_endpoint}?{query}"
+        return LogoutResult(idp_logout_url=idp_logout_url)
+
+    @app.get(
+        "/api/v1/me",
+        response_model=CurrentPrincipal,
+        responses={401: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def current_principal(request: Request, response: Response) -> CurrentPrincipal:
+        settings: Settings = request.app.state.settings
+        session_token = request.cookies.get(settings.session_cookie_name)
+        identity = await _runtime(request).authentication.authenticate_browser(
+            session_token=session_token
+        )
+        if session_token is None:  # guarded by authenticate_browser; narrows the type.
+            raise AssertionError("session token missing after successful authentication")
+        csrf_token = await _runtime(request).authentication.rotate_csrf(session_token=session_token)
+        response.headers["Cache-Control"] = "no-store"
+        return _current_principal(identity, csrf_token=csrf_token)
+
+    @app.get(
+        "/api/v1/me/tenants",
+        response_model=TenantList,
+        responses={401: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def current_tenants(request: Request, response: Response) -> TenantList:
+        settings: Settings = request.app.state.settings
+        identity = await _runtime(request).authentication.authenticate_browser(
+            session_token=request.cookies.get(settings.session_cookie_name)
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return TenantList(tenants=_tenant_access(identity))
+
+    @app.put(
+        "/api/v1/me/selected-tenant",
+        response_model=CurrentPrincipal,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def select_tenant(
+        request: Request, response: Response, payload: SelectTenantRequest
+    ) -> CurrentPrincipal:
+        validate_browser_mutation(request)
+        settings: Settings = request.app.state.settings
+        session_token = request.cookies.get(settings.session_cookie_name)
+        if session_token is None:
+            raise GridCrewError("GC-AUTH-REQUIRED", "Authentication is required", status_code=401)
+        identity = await _runtime(request).authentication.select_tenant(
+            session_token=session_token,
+            csrf_token=request.headers.get("x-csrf-token"),
+            tenant_id=payload.tenant_id,
+        )
+        csrf_token = await _runtime(request).authentication.rotate_csrf(session_token=session_token)
+        response.headers["Cache-Control"] = "no-store"
+        return _current_principal(identity, csrf_token=csrf_token)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
-        responses={500: ERROR_RESPONSE},
+        responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
         tags=["system"],
+        dependencies=[Depends(authenticate_request)],
     )
     async def system_info(request: Request) -> SystemInfo:
         settings: Settings = request.app.state.settings
@@ -224,8 +378,9 @@ def _register_routes(app: FastAPI) -> None:
     @app.get(
         "/api/v1/system/dependencies",
         response_model=HealthResponse,
-        responses={500: ERROR_RESPONSE},
+        responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
         tags=["system"],
+        dependencies=[Depends(authenticate_request)],
     )
     async def system_dependencies(request: Request) -> HealthResponse:
         dependencies = await _runtime(request).dependencies()
@@ -240,6 +395,8 @@ def _register_routes(app: FastAPI) -> None:
         response_model=SmokeWorkflowResult,
         responses={
             404: ERROR_RESPONSE,
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
             422: ERROR_RESPONSE,
             500: ERROR_RESPONSE,
             502: ERROR_RESPONSE,
@@ -247,6 +404,7 @@ def _register_routes(app: FastAPI) -> None:
             504: ERROR_RESPONSE,
         },
         tags=["system"],
+        dependencies=[Depends(authenticate_request)],
     )
     async def temporal_smoke(request: Request, payload: SmokeRequest) -> SmokeWorkflowResult:
         settings: Settings = request.app.state.settings
@@ -265,6 +423,28 @@ def _register_routes(app: FastAPI) -> None:
 
 def _runtime(request: Request) -> ApiRuntime:
     return cast(ApiRuntime, request.app.state.runtime)
+
+
+def _tenant_access(identity: Any) -> list[TenantAccess]:
+    return [
+        TenantAccess(
+            tenant_id=tenant.tenant_id,
+            business_key=tenant.business_key,
+            name=tenant.name,
+        )
+        for tenant in identity.tenants
+    ]
+
+
+def _current_principal(identity: Any, *, csrf_token: str) -> CurrentPrincipal:
+    return CurrentPrincipal(
+        principal_id=identity.principal_id,
+        actor_type=identity.actor_type,
+        display_name=identity.display_name,
+        selected_tenant_id=identity.selected_tenant_id,
+        tenants=_tenant_access(identity),
+        csrf_token=csrf_token,
+    )
 
 
 def _health_response(

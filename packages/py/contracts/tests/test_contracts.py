@@ -1,7 +1,14 @@
 from uuid import uuid4
 
 import pytest
-from gridcrew_contracts import ErrorBody, ErrorEnvelope, EventEnvelope, SmokeRequest
+from gridcrew_contracts import (
+    CurrentPrincipal,
+    ErrorBody,
+    ErrorEnvelope,
+    EventEnvelope,
+    SmokeRequest,
+    TenantAccess,
+)
 from pydantic import ValidationError
 
 
@@ -26,6 +33,20 @@ def test_error_envelope_rejects_unscoped_code() -> None:
 def test_smoke_request_rejects_unbounded_retry_demo() -> None:
     with pytest.raises(ValidationError):
         SmokeRequest(request_id=uuid4(), fail_tool_attempts=6)
+
+
+def test_current_principal_contract_keeps_tenant_selection_explicit() -> None:
+    tenant_id = uuid4()
+    principal = CurrentPrincipal(
+        principal_id=uuid4(),
+        actor_type="human",
+        display_name="Local member",
+        selected_tenant_id=tenant_id,
+        tenants=[TenantAccess(tenant_id=tenant_id, business_key="local", name="Local")],
+        csrf_token="opaque-csrf",
+    )
+
+    assert principal.selected_tenant_id == principal.tenants[0].tenant_id
 
 
 @pytest.fixture

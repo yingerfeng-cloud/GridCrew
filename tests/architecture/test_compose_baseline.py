@@ -77,3 +77,31 @@ def test_compose_requires_explicit_smoke_opt_in() -> None:
     assert environment["GRIDCREW_ENABLE_SMOKE_ENDPOINT"] == (
         "${GRIDCREW_ENABLE_SMOKE_ENDPOINT:-false}"
     )
+
+
+def test_keycloak_has_an_isolated_database_and_idempotent_init_boundary() -> None:
+    services = compose_document()["services"]
+    keycloak = services["keycloak"]
+    initializer = services["keycloak-init"]
+    init_script = (ROOT / "infra/postgres/init/001-create-databases.sh").read_text(encoding="utf-8")
+
+    assert keycloak["environment"]["KC_DB_USERNAME"] == "keycloak"
+    assert keycloak["command"] == ["start-dev", "--import-realm"]
+    assert keycloak["environment"]["KC_HOSTNAME"] == "http://127.0.0.1:8081"
+    assert initializer["restart"] == "no"
+    assert initializer["depends_on"]["keycloak"]["condition"] == "service_healthy"
+    assert services["api"]["depends_on"]["keycloak-init"]["condition"] == (
+        "service_completed_successfully"
+    )
+    assert "CREATE USER keycloak" in init_script
+    assert "CREATE DATABASE keycloak OWNER keycloak" in init_script
+    assert "GRANT CONNECT ON DATABASE keycloak TO keycloak" in init_script
+    assert "GRANT CONNECT ON DATABASE keycloak TO gridcrew" not in init_script
+
+
+def test_keycloak_secrets_are_environment_placeholders() -> None:
+    realm = (ROOT / "infra/keycloak/gridcrew-local-realm.json").read_text(encoding="utf-8")
+
+    assert '"secret": "${GRIDCREW_OIDC_CLIENT_SECRET}"' in realm
+    assert '"value": "${GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD}"' in realm
+    assert "change-me" not in realm

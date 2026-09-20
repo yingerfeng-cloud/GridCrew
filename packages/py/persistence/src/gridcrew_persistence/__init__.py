@@ -1,5 +1,11 @@
 """GridCrew PostgreSQL adapters."""
 
+from gridcrew_persistence.authentication import (
+    AccessibleTenant,
+    AuthenticatedIdentity,
+    AuthenticationStore,
+    StoredLoginTransaction,
+)
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
 from gridcrew_persistence.models import (
     Base,
@@ -14,6 +20,9 @@ from gridcrew_persistence.repository import ScopedRepository
 from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
 
 __all__ = [
+    "AccessibleTenant",
+    "AuthenticatedIdentity",
+    "AuthenticationStore",
     "Base",
     "DatabaseProbe",
     "Organization",
@@ -21,6 +30,7 @@ __all__ = [
     "Principal",
     "ScopedRepository",
     "SqlAlchemyUnitOfWork",
+    "StoredLoginTransaction",
     "Tenant",
     "TenantMembership",
     "Workspace",

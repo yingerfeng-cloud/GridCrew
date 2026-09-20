@@ -18,7 +18,7 @@ from gridcrew_contracts import (
 )
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import ObservabilityRuntime, configure_observability, get_logger
-from gridcrew_persistence import DatabaseProbe, create_database_engine
+from gridcrew_persistence import AuthenticationStore, DatabaseProbe, create_database_engine
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -34,6 +34,7 @@ from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 
+from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.errors import GridCrewError
 
 logger = get_logger(__name__)
@@ -41,6 +42,7 @@ logger = get_logger(__name__)
 
 class ApiRuntime(Protocol):
     observability: ObservabilityRuntime
+    authentication: AuthenticationRuntime
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
 
@@ -56,6 +58,9 @@ class InfrastructureRuntime:
         self.settings = settings
         self.observability = configure_observability(settings)
         self.engine = create_database_engine(settings)
+        self.authentication = AuthenticationService(
+            settings, AuthenticationStore.from_engine(self.engine)
+        )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)
         self.object_store_probe = ObjectStoreProbe(self.object_store)
@@ -226,6 +231,7 @@ class InfrastructureRuntime:
         return result
 
     async def close(self) -> None:
+        await self.authentication.close()
         await self.engine.dispose()
         self.observability.shutdown()
 

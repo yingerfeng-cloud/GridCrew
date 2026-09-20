@@ -1,6 +1,9 @@
 import type {
+  CurrentPrincipal,
   ErrorEnvelope,
   HealthResponse,
+  LogoutResult,
+  SelectTenantRequest,
   SmokeRequest,
   SmokeWorkflowResult,
   SystemInfo,
@@ -25,6 +28,7 @@ export class GridCrewApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    credentials: "include",
     headers: {
       Accept: "application/json",
       ...init?.headers,
@@ -49,6 +53,32 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+export function loginUrl(): string {
+  return `${API_BASE_URL}/auth/login`;
+}
+
+export function getCurrentPrincipal(): Promise<CurrentPrincipal> {
+  return request<CurrentPrincipal>("/api/v1/me");
+}
+
+export function selectTenant(
+  payload: SelectTenantRequest,
+  csrfToken: string,
+): Promise<CurrentPrincipal> {
+  return request<CurrentPrincipal>("/api/v1/me/selected-tenant", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function logout(csrfToken: string): Promise<LogoutResult> {
+  return request<LogoutResult>("/auth/logout", {
+    method: "POST",
+    headers: { "X-CSRF-Token": csrfToken },
+  });
+}
+
 export function getHealth(): Promise<HealthResponse> {
   return request<HealthResponse>("/health/ready");
 }
@@ -59,10 +89,14 @@ export function getSystemInfo(): Promise<SystemInfo> {
 
 export function runTemporalSmoke(
   payload: SmokeRequest = { fail_tool_attempts: 1 },
+  csrfToken?: string,
 ): Promise<SmokeWorkflowResult> {
   return request<SmokeWorkflowResult>("/api/v1/system/smoke/temporal", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+    },
     body: JSON.stringify(payload),
   });
 }

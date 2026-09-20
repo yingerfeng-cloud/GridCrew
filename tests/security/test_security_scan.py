@@ -32,3 +32,11 @@ def test_secret_scanner_rejects_known_token_shape(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "possible GitHub token" in result.stdout
+
+
+def test_api_disables_query_string_access_logs() -> None:
+    """OIDC callback codes and state must not be emitted by Uvicorn access logs."""
+
+    entrypoint = Path("apps/api/src/gridcrew_api/main.py").read_text(encoding="utf-8")
+
+    assert "access_log=False" in entrypoint

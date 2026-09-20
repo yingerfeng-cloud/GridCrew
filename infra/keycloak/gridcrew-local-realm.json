@@ -1,0 +1,123 @@
+{
+  "realm": "gridcrew-local",
+  "enabled": true,
+  "displayName": "GridCrew Local",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "id": "11000000-0000-4000-8000-000000000001",
+      "clientId": "gridcrew-api",
+      "name": "GridCrew API audience",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "id": "11000000-0000-4000-8000-000000000002",
+      "clientId": "gridcrew-web",
+      "name": "GridCrew browser BFF",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${GRIDCREW_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["http://127.0.0.1:8000/auth/callback"],
+      "webOrigins": ["http://127.0.0.1:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:5173/*"
+      }
+    },
+    {
+      "id": "11000000-0000-4000-8000-000000000003",
+      "clientId": "gridcrew-local-service",
+      "name": "GridCrew local service fixture",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "gridcrew-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "gridcrew-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "11000000-0000-4000-8000-000000000004",
+      "clientId": "gridcrew-local-service-denied",
+      "name": "GridCrew unmapped service negative fixture",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "gridcrew-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "gridcrew-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "22000000-0000-4000-8000-000000000001",
+      "username": "local-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "local-admin@gridcrew.invalid",
+      "firstName": "Local",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000002",
+      "username": "local-member",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "local-member@gridcrew.invalid",
+      "firstName": "Local",
+      "lastName": "Member",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

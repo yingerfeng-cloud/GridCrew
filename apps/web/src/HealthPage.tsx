@@ -9,7 +9,13 @@ import { Alert, Button, Card, Descriptions, Empty, Skeleton, Space, Tag, Typogra
 import { useState } from "react";
 
 import webPackage from "../package.json";
-import { GridCrewApiError, getHealth, getSystemInfo, runTemporalSmoke } from "./api";
+import {
+  GridCrewApiError,
+  getCurrentPrincipal,
+  getHealth,
+  getSystemInfo,
+  runTemporalSmoke,
+} from "./api";
 
 const { Paragraph, Text, Title } = Typography;
 const RECENT_SMOKE_KEY = "gridcrew.recent-smoke-result";
@@ -80,9 +86,10 @@ function errorDescription(error: Error | null): string {
 export function HealthPage() {
   const [recentSmoke, setRecentSmoke] = useState<SmokeWorkflowResult | null>(readRecentSmoke);
   const health = useQuery({ queryKey: ["health"], queryFn: getHealth, refetchInterval: 15_000 });
+  const principal = useQuery({ queryKey: ["current-principal"], queryFn: getCurrentPrincipal });
   const systemInfo = useQuery({ queryKey: ["system-info"], queryFn: getSystemInfo });
   const smoke = useMutation({
-    mutationFn: () => runTemporalSmoke({ fail_tool_attempts: 1 }),
+    mutationFn: () => runTemporalSmoke({ fail_tool_attempts: 1 }, principal.data?.csrf_token),
     onSuccess: (result) => {
       window.localStorage.setItem(RECENT_SMOKE_KEY, JSON.stringify(result));
       setRecentSmoke(result);
@@ -110,7 +117,7 @@ export function HealthPage() {
             type="primary"
             onClick={() => smoke.mutate()}
             loading={smoke.isPending}
-            disabled={systemInfo.data?.smoke_endpoint_enabled === false}
+            disabled={!principal.data || systemInfo.data?.smoke_endpoint_enabled === false}
           >
             运行平台烟雾测试
           </Button>

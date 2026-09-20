@@ -20,6 +20,19 @@ def required_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GRIDCREW_S3_SECRET_KEY", "storage-secret")
 
 
+def production_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    base_url = "https://gridcrew.example"
+    monkeypatch.setenv("GRIDCREW_OIDC_CLIENT_SECRET", "client-secret")
+    monkeypatch.setenv("GRIDCREW_OIDC_ISSUER", f"{base_url}/realms/gridcrew")
+    monkeypatch.setenv("GRIDCREW_OIDC_AUTHORIZATION_ENDPOINT", f"{base_url}/oidc/auth")
+    monkeypatch.setenv("GRIDCREW_OIDC_TOKEN_ENDPOINT", f"{base_url}/oidc/token")
+    monkeypatch.setenv("GRIDCREW_OIDC_JWKS_URI", f"{base_url}/oidc/certs")
+    monkeypatch.setenv("GRIDCREW_OIDC_END_SESSION_ENDPOINT", f"{base_url}/oidc/logout")
+    monkeypatch.setenv("GRIDCREW_API_PUBLIC_BASE_URL", base_url)
+    monkeypatch.setenv("GRIDCREW_WEB_BASE_URL", base_url)
+    monkeypatch.setenv("GRIDCREW_CORS_ORIGINS", base_url)
+
+
 def test_settings_redact_secrets_and_parse_cors(monkeypatch: pytest.MonkeyPatch) -> None:
     required_environment(monkeypatch)
     monkeypatch.setenv("GRIDCREW_CORS_ORIGINS", "https://one.example, https://two.example")
@@ -35,18 +48,48 @@ def test_settings_redact_secrets_and_parse_cors(monkeypatch: pytest.MonkeyPatch)
 
 def test_production_disables_smoke_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     required_environment(monkeypatch)
+    production_environment(monkeypatch)
     monkeypatch.setenv("GRIDCREW_ENV", Environment.PRODUCTION.value)
     monkeypatch.delenv("GRIDCREW_ENABLE_SMOKE_ENDPOINT", raising=False)
 
     assert load_settings().smoke_endpoint_enabled is False
 
 
-def test_explicit_production_smoke_setting_is_honored(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_production_rejects_dangerous_auth_and_smoke_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     required_environment(monkeypatch)
     monkeypatch.setenv("GRIDCREW_ENV", Environment.PRODUCTION.value)
     monkeypatch.setenv("GRIDCREW_ENABLE_SMOKE_ENDPOINT", "true")
 
-    assert load_settings().smoke_endpoint_enabled is True
+    with pytest.raises(ValidationError, match="smoke endpoint"):
+        load_settings()
+
+
+def test_production_requires_https_and_oidc_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    required_environment(monkeypatch)
+    monkeypatch.setenv("GRIDCREW_ENV", Environment.PRODUCTION.value)
+
+    with pytest.raises(ValidationError, match="OIDC client secret"):
+        load_settings()
+
+
+def test_production_rejects_start_dev_identity_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    required_environment(monkeypatch)
+    production_environment(monkeypatch)
+    monkeypatch.setenv("GRIDCREW_ENV", Environment.PRODUCTION.value)
+    monkeypatch.setenv("GRIDCREW_OIDC_PROVIDER_MODE", "test-start-dev")
+
+    with pytest.raises(ValidationError, match="start-dev"):
+        load_settings()
+
+
+def test_rejects_symmetric_oidc_algorithms(monkeypatch: pytest.MonkeyPatch) -> None:
+    required_environment(monkeypatch)
+    monkeypatch.setenv("GRIDCREW_OIDC_ALLOWED_ALGORITHMS", "RS256,HS256")
+
+    with pytest.raises(ValidationError, match="asymmetric"):
+        load_settings()
 
 
 def test_missing_required_settings_are_clear(monkeypatch: pytest.MonkeyPatch) -> None:

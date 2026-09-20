@@ -1,0 +1,301 @@
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Sequence
+from datetime import datetime
+from typing import Any, cast
+from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from gridcrew_api import create_app
+from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService, OidcProvider
+from gridcrew_api.errors import GridCrewError
+from gridcrew_config import Environment, Settings
+from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
+from gridcrew_observability import ObservabilityRuntime, create_noop_observability
+from gridcrew_persistence import (
+    AccessibleTenant,
+    AuthenticatedIdentity,
+    AuthenticationStore,
+    StoredLoginTransaction,
+)
+from pydantic import SecretStr
+
+
+def digest(value: str) -> bytes:
+    return hashlib.sha256(value.encode()).digest()
+
+
+class StubProvider:
+    def __init__(self) -> None:
+        self.nonce = ""
+        self.verifier = ""
+
+    def authorization_url(self, *, state: str, nonce: str, verifier: str) -> str:
+        self.nonce = nonce
+        self.verifier = verifier
+        return f"https://identity.invalid/auth?state={state}&code_challenge=derived"
+
+    async def exchange_code(self, *, code: str, verifier: str, redirect_uri: str) -> str:
+        assert code == "authorization-code"
+        assert verifier == self.verifier
+        assert redirect_uri.endswith("/auth/callback")
+        return "signed-id-token"
+
+    async def verify_id_token(self, token: str, *, nonce: str) -> dict[str, Any]:
+        assert token == "signed-id-token"  # noqa: S105 -- synthetic token fixture
+        assert nonce == self.nonce
+        return {"sub": "external-human"}
+
+    async def close(self) -> None:
+        pass
+
+
+class StubStore:
+    def __init__(self, identity: AuthenticatedIdentity) -> None:
+        self.identity = identity
+        self.login: dict[str, Any] | None = None
+        self.login_consumed = False
+        self.session_hash: bytes | None = None
+        self.csrf_hash: bytes | None = None
+        self.revoked = False
+
+    async def create_login_transaction(self, **values: Any) -> None:
+        self.login = values
+
+    async def consume_login_transaction(
+        self, *, state_hash: bytes, browser_binding_hash: bytes, now: datetime
+    ) -> StoredLoginTransaction | None:
+        del now
+        if self.login is None or self.login_consumed:
+            return None
+        if state_hash != self.login["state_hash"]:
+            return None
+        if browser_binding_hash != self.login["browser_binding_hash"]:
+            return None
+        self.login_consumed = True
+        return StoredLoginTransaction(
+            nonce=self.login["nonce"],
+            pkce_verifier=self.login["pkce_verifier"],
+            redirect_uri=self.login["redirect_uri"],
+        )
+
+    async def resolve_human_identity(self, **_: Any) -> AuthenticatedIdentity:
+        return self.identity
+
+    async def create_browser_session(self, **values: Any) -> None:
+        self.session_hash = values["session_hash"]
+        self.csrf_hash = values["csrf_hash"]
+        self.revoked = False
+
+    async def authenticate_browser_session(
+        self, *, session_hash: bytes, **_: Any
+    ) -> AuthenticatedIdentity | None:
+        if self.revoked or session_hash != self.session_hash:
+            return None
+        return AuthenticatedIdentity(
+            principal_id=self.identity.principal_id,
+            actor_type=self.identity.actor_type,
+            display_name=self.identity.display_name,
+            selected_tenant_id=self.identity.selected_tenant_id,
+            tenants=self.identity.tenants,
+            csrf_hash=self.csrf_hash,
+        )
+
+    async def rotate_csrf(self, *, session_hash: bytes, csrf_hash: bytes, **_: Any) -> bool:
+        if self.revoked or session_hash != self.session_hash:
+            return False
+        self.csrf_hash = csrf_hash
+        return True
+
+    async def select_tenant(self, *, session_hash: bytes, tenant_id: object, **_: Any) -> bool:
+        if self.revoked or session_hash != self.session_hash:
+            return False
+        allowed = {tenant.tenant_id for tenant in self.identity.tenants}
+        if tenant_id not in allowed:
+            return False
+        self.identity = AuthenticatedIdentity(
+            principal_id=self.identity.principal_id,
+            actor_type=self.identity.actor_type,
+            display_name=self.identity.display_name,
+            selected_tenant_id=cast(Any, tenant_id),
+            tenants=self.identity.tenants,
+        )
+        return True
+
+    async def revoke_session(self, *, session_hash: bytes, **_: Any) -> bool:
+        if session_hash != self.session_hash or self.revoked:
+            return False
+        self.revoked = True
+        return True
+
+
+def api_settings() -> Settings:
+    return Settings(
+        env=Environment.TEST,
+        database_url=SecretStr("postgresql+asyncpg://gridcrew:test@localhost/gridcrew_test"),
+        s3_access_key=SecretStr("access"),
+        s3_secret_key=SecretStr("secret"),
+        oidc_client_secret=SecretStr("client-secret"),
+    )
+
+
+def identity() -> AuthenticatedIdentity:
+    tenant = AccessibleTenant(tenant_id=uuid4(), business_key="tenant-a", name="Tenant A")
+    return AuthenticatedIdentity(
+        principal_id=uuid4(),
+        actor_type="human",
+        display_name="Local Admin",
+        selected_tenant_id=tenant.tenant_id,
+        tenants=(tenant,),
+    )
+
+
+async def test_login_state_binding_and_pkce_are_one_time() -> None:
+    store = StubStore(identity())
+    provider = StubProvider()
+    service = AuthenticationService(
+        api_settings(),
+        cast(AuthenticationStore, store),
+        cast(OidcProvider, provider),
+    )
+
+    start = await service.begin_login()
+    query = parse_qs(urlparse(start.authorization_url).query)
+    state = query["state"][0]
+    assert provider.verifier not in start.authorization_url
+    assert store.login is not None
+    assert store.login["state_hash"] == digest(state)
+    assert store.login["browser_binding_hash"] == digest(start.browser_binding)
+
+    session = await service.complete_login(
+        code="authorization-code",
+        state=state,
+        browser_binding=start.browser_binding,
+    )
+    assert session.identity.principal_id == store.identity.principal_id
+    assert store.session_hash == digest(session.session_token)
+    assert store.csrf_hash == digest(session.csrf_token)
+
+    with pytest.raises(GridCrewError) as replay:
+        await service.complete_login(
+            code="authorization-code",
+            state=state,
+            browser_binding=start.browser_binding,
+        )
+    assert replay.value.code == "GC-AUTH-LOGIN-TRANSACTION"
+
+
+async def test_wrong_browser_binding_is_denied_and_consumes_nothing() -> None:
+    store = StubStore(identity())
+    service = AuthenticationService(
+        api_settings(),
+        cast(AuthenticationStore, store),
+        cast(OidcProvider, StubProvider()),
+    )
+    start = await service.begin_login()
+    state = parse_qs(urlparse(start.authorization_url).query)["state"][0]
+
+    with pytest.raises(GridCrewError) as error:
+        await service.complete_login(
+            code="authorization-code", state=state, browser_binding="wrong-browser"
+        )
+
+    assert error.value.status_code == 401
+    assert store.login_consumed is False
+
+
+class ApiRuntimeStub:
+    def __init__(self, authentication: AuthenticationService) -> None:
+        self.authentication = cast(AuthenticationRuntime, authentication)
+        self.observability = cast(ObservabilityRuntime, create_noop_observability())
+
+    async def dependencies(self) -> Sequence[DependencyStatus]:
+        return []
+
+    async def execute_smoke(
+        self, request: SmokeRequest, *, correlation_id: str, trace_id: str
+    ) -> SmokeWorkflowResult:
+        raise AssertionError("not used")
+
+    async def close(self) -> None:
+        pass
+
+
+def test_me_csrf_tenant_selection_logout_and_replay() -> None:
+    current_identity = identity()
+    store = StubStore(current_identity)
+    store.session_hash = digest("browser-session")
+    store.csrf_hash = digest("initial-csrf")
+    service = AuthenticationService(
+        api_settings(),
+        cast(AuthenticationStore, store),
+        cast(OidcProvider, StubProvider()),
+    )
+    runtime = ApiRuntimeStub(service)
+
+    with TestClient(create_app(api_settings(), runtime_override=runtime)) as client:
+        client.cookies.set(api_settings().session_cookie_name, "browser-session")
+        me = client.get("/api/v1/me")
+        assert me.status_code == 200
+        csrf = me.json()["csrf_token"]
+        assert me.headers["Cache-Control"] == "no-store"
+
+        missing_csrf = client.put(
+            "/api/v1/me/selected-tenant",
+            json={"tenant_id": str(current_identity.selected_tenant_id)},
+            headers={"Origin": "http://127.0.0.1:5173"},
+        )
+        assert missing_csrf.status_code == 403
+        assert missing_csrf.json()["error"]["code"] == "GC-AUTH-CSRF"
+
+        selected = client.put(
+            "/api/v1/me/selected-tenant",
+            json={"tenant_id": str(current_identity.selected_tenant_id)},
+            headers={"X-CSRF-Token": csrf, "Origin": "http://127.0.0.1:5173"},
+        )
+        assert selected.status_code == 200
+        rotated_csrf = selected.json()["csrf_token"]
+        assert rotated_csrf != csrf
+
+        logout = client.post(
+            "/auth/logout",
+            headers={
+                "X-CSRF-Token": rotated_csrf,
+                "Origin": "http://127.0.0.1:5173",
+            },
+        )
+        assert logout.status_code == 200
+        client.cookies.set(api_settings().session_cookie_name, "browser-session")
+        replay = client.post(
+            "/auth/logout",
+            headers={
+                "X-CSRF-Token": rotated_csrf,
+                "Origin": "http://127.0.0.1:5173",
+            },
+        )
+        assert replay.status_code == 401
+
+
+def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> None:
+    current_identity = identity()
+    store = StubStore(current_identity)
+    store.session_hash = digest("browser-session")
+    store.csrf_hash = digest("valid-csrf")
+    service = AuthenticationService(
+        api_settings(),
+        cast(AuthenticationStore, store),
+        cast(OidcProvider, StubProvider()),
+    )
+    with TestClient(create_app(api_settings(), runtime_override=ApiRuntimeStub(service))) as client:
+        client.cookies.set(api_settings().session_cookie_name, "browser-session")
+        response = client.post(
+            "/auth/logout",
+            headers={"X-CSRF-Token": "valid-csrf", "Origin": "https://attacker.invalid"},
+        )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "GC-AUTH-CSRF-ORIGIN"
+    assert store.revoked is False

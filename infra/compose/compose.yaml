@@ -14,6 +14,19 @@ x-gridcrew-app-environment: &gridcrew-app-environment
   GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT: ${GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
   GRIDCREW_CORS_ORIGINS: ${GRIDCREW_CORS_ORIGINS:-http://127.0.0.1:5173}
   GRIDCREW_ENABLE_SMOKE_ENDPOINT: ${GRIDCREW_ENABLE_SMOKE_ENDPOINT:-false}
+  GRIDCREW_OIDC_ISSUER: ${GRIDCREW_OIDC_ISSUER:-http://127.0.0.1:8081/realms/gridcrew-local}
+  GRIDCREW_OIDC_AUTHORIZATION_ENDPOINT: ${GRIDCREW_OIDC_AUTHORIZATION_ENDPOINT:-http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/auth}
+  GRIDCREW_OIDC_TOKEN_ENDPOINT: ${GRIDCREW_OIDC_TOKEN_ENDPOINT:-http://keycloak:8080/realms/gridcrew-local/protocol/openid-connect/token}
+  GRIDCREW_OIDC_JWKS_URI: ${GRIDCREW_OIDC_JWKS_URI:-http://keycloak:8080/realms/gridcrew-local/protocol/openid-connect/certs}
+  GRIDCREW_OIDC_END_SESSION_ENDPOINT: ${GRIDCREW_OIDC_END_SESSION_ENDPOINT:-http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/logout}
+  GRIDCREW_OIDC_CLIENT_ID: gridcrew-web
+  GRIDCREW_OIDC_CLIENT_SECRET: ${GRIDCREW_OIDC_CLIENT_SECRET:?GRIDCREW_OIDC_CLIENT_SECRET is required}
+  GRIDCREW_OIDC_API_AUDIENCE: gridcrew-api
+  GRIDCREW_OIDC_ALLOWED_ALGORITHMS: RS256
+  GRIDCREW_OIDC_ENABLE_TEST_PROVIDER: "true"
+  GRIDCREW_OIDC_PROVIDER_MODE: test-start-dev
+  GRIDCREW_API_PUBLIC_BASE_URL: ${GRIDCREW_API_PUBLIC_BASE_URL:-http://127.0.0.1:8000}
+  GRIDCREW_WEB_BASE_URL: ${GRIDCREW_WEB_BASE_URL:-http://127.0.0.1:5173}
 
 x-gridcrew-app-service: &gridcrew-app-service
   build:
@@ -35,6 +48,7 @@ services:
       GRIDCREW_POSTGRES_PASSWORD: ${GRIDCREW_POSTGRES_PASSWORD:?GRIDCREW_POSTGRES_PASSWORD is required}
       GRIDCREW_MIGRATION_POSTGRES_PASSWORD: ${GRIDCREW_MIGRATION_POSTGRES_PASSWORD:?GRIDCREW_MIGRATION_POSTGRES_PASSWORD is required}
       GRIDCREW_TEMPORAL_POSTGRES_PASSWORD: ${GRIDCREW_TEMPORAL_POSTGRES_PASSWORD:?GRIDCREW_TEMPORAL_POSTGRES_PASSWORD is required}
+      GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD: ${GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD:?GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD is required}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -45,6 +59,64 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    networks: [gridcrew]
+
+  keycloak:
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.7.4}@sha256:82a77884f3af238beab1e7afd63b5f530e1b5c0590bd7aa60b40a40463e29b2c
+    restart: unless-stopped
+    profiles: [core]
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD:?GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD is required}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${GRIDCREW_KEYCLOAK_ADMIN_USERNAME:-gridcrew-bootstrap}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${GRIDCREW_KEYCLOAK_ADMIN_PASSWORD:?GRIDCREW_KEYCLOAK_ADMIN_PASSWORD is required}
+      KC_HOSTNAME: http://127.0.0.1:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      GRIDCREW_OIDC_CLIENT_SECRET: ${GRIDCREW_OIDC_CLIENT_SECRET:?GRIDCREW_OIDC_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET: ${GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET:?GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET: ${GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET:?GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD: ${GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD:?GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD is required}
+      GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD: ${GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD:?GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD is required}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ../keycloak/gridcrew-local-realm.json:/opt/keycloak/data/import/gridcrew-local-realm.json:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q UP <&3'",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [gridcrew]
+
+  keycloak-init:
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.7.4}@sha256:82a77884f3af238beab1e7afd63b5f530e1b5c0590bd7aa60b40a40463e29b2c
+    profiles: [core]
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${GRIDCREW_KEYCLOAK_ADMIN_USERNAME:-gridcrew-bootstrap}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${GRIDCREW_KEYCLOAK_ADMIN_PASSWORD:?GRIDCREW_KEYCLOAK_ADMIN_PASSWORD is required}
+      GRIDCREW_OIDC_CLIENT_SECRET: ${GRIDCREW_OIDC_CLIENT_SECRET:?GRIDCREW_OIDC_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET: ${GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET:?GRIDCREW_KEYCLOAK_SERVICE_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET: ${GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET:?GRIDCREW_KEYCLOAK_DENIED_SERVICE_CLIENT_SECRET is required}
+      GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD: ${GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD:?GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD is required}
+      GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD: ${GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD:?GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD is required}
+    entrypoint: ["/bin/bash", "/opt/gridcrew/initialize.sh"]
+    volumes:
+      - ../keycloak/initialize.sh:/opt/gridcrew/initialize.sh:ro
+    restart: "no"
     networks: [gridcrew]
 
   temporal-schema:
@@ -201,6 +273,8 @@ services:
       GRIDCREW_SERVICE_NAME: gridcrew-api
     depends_on:
       migrate:
+        condition: service_completed_successfully
+      keycloak-init:
         condition: service_completed_successfully
       temporal-namespace:
         condition: service_completed_successfully

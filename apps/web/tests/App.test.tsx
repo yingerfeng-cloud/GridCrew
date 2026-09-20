@@ -43,6 +43,21 @@ const smokeResult = {
   completed_at: "2026-09-19T00:00:01Z",
 };
 
+const currentPrincipal = {
+  principal_id: "22000000-0000-4000-8000-000000000001",
+  actor_type: "human",
+  display_name: "Local Admin",
+  selected_tenant_id: "33000000-0000-4000-8000-000000000001",
+  tenants: [
+    {
+      tenant_id: "33000000-0000-4000-8000-000000000001",
+      business_key: "local",
+      name: "GridCrew Local",
+    },
+  ],
+  csrf_token: "csrf-token",
+};
+
 function jsonResponse(body: object, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -54,6 +69,7 @@ function installSuccessfulApi(): ReturnType<typeof vi.fn> {
   const fetchMock = vi.fn((input: string | URL | Request) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (url.endsWith("/health/ready")) return Promise.resolve(jsonResponse(healthResponse));
+    if (url.endsWith("/api/v1/me")) return Promise.resolve(jsonResponse(currentPrincipal));
     if (url.endsWith("/api/v1/system/info")) return Promise.resolve(jsonResponse(systemInfo));
     if (url.endsWith("/api/v1/system/smoke/temporal")) {
       return Promise.resolve(jsonResponse(smokeResult));
@@ -94,7 +110,9 @@ describe("App", () => {
     installSuccessfulApi();
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "运行平台烟雾测试" }));
+    const smokeButton = await screen.findByRole("button", { name: "运行平台烟雾测试" });
+    await waitFor(() => expect(smokeButton).toBeEnabled());
+    fireEvent.click(smokeButton);
 
     expect(await screen.findByText("gridcrew-smoke-test")).toBeInTheDocument();
     expect(screen.getByText("run-test")).toBeInTheDocument();
@@ -118,6 +136,17 @@ describe("App", () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByText("页面不存在")).toBeInTheDocument());
-    expect(screen.getByText("当前 M0 只提供平台健康工作台。")).toBeInTheDocument();
+    expect(screen.getByText("当前 M1 提供身份入口与平台健康工作台。")).toBeInTheDocument();
+  });
+
+  it("shows the authenticated principal and database-backed tenant", async () => {
+    installSuccessfulApi();
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Local Admin" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "当前租户" })).toBeInTheDocument();
+    expect(screen.getByText("GridCrew Local")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "退出登录" })).toBeInTheDocument();
   });
 });
