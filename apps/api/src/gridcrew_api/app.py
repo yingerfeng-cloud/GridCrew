@@ -21,13 +21,18 @@ from gridcrew_application import (
     AuthorizationSubject,
     OrganizationRecord,
     PlatformApplicationError,
+    PrincipalRecord,
     ResourceScope,
+    ScopedMembershipRecord,
+    ServiceIdentityRecord,
     TenantRecord,
     WorkspaceRecord,
 )
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
+    CreateMembershipRequest,
     CreateOrganizationRequest,
+    CreateServiceIdentityRequest,
     CreateWorkspaceRequest,
     CurrentPrincipal,
     DependencyStatus,
@@ -38,8 +43,14 @@ from gridcrew_contracts import (
     LogoutResult,
     OrganizationList,
     OrganizationView,
+    PrincipalList,
+    PrincipalView,
     ResourceStatus,
+    ScopedMembershipList,
+    ScopedMembershipView,
     SelectTenantRequest,
+    ServiceIdentityList,
+    ServiceIdentityView,
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowResult,
@@ -47,7 +58,10 @@ from gridcrew_contracts import (
     TenantAccess,
     TenantList,
     TenantView,
+    UpdateMembershipRequest,
     UpdateOrganizationRequest,
+    UpdatePrincipalMembershipRequest,
+    UpdateServiceIdentityRequest,
     UpdateTenantRequest,
     UpdateWorkspaceRequest,
     WorkspaceList,
@@ -617,6 +631,344 @@ def _register_routes(app: FastAPI) -> None:
         return _workspace_view(record)
 
     @app.get(
+        "/api/v1/principals",
+        response_model=PrincipalList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["identities"],
+    )
+    async def list_principals(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        actor_type: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> PrincipalList:
+        page = await _runtime(request).identity.list_principals(
+            subject, actor_type=actor_type, limit=limit, cursor=cursor
+        )
+        return _principal_list(page.items, page.total, page.next_cursor)
+
+    @app.get(
+        "/api/v1/users",
+        response_model=PrincipalList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["identities"],
+    )
+    async def list_users(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> PrincipalList:
+        page = await _runtime(request).identity.list_principals(
+            subject, actor_type="human", limit=limit, cursor=cursor
+        )
+        return _principal_list(page.items, page.total, page.next_cursor)
+
+    @app.get(
+        "/api/v1/principals/{principal_id}",
+        response_model=PrincipalView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["identities"],
+    )
+    @app.get(
+        "/api/v1/users/{principal_id}",
+        response_model=PrincipalView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["identities"],
+    )
+    async def get_principal(
+        principal_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> PrincipalView:
+        record = await _runtime(request).identity.get_principal(subject, principal_id)
+        return _principal_view(record)
+
+    @app.patch(
+        "/api/v1/principals/{principal_id}",
+        response_model=PrincipalView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["identities"],
+    )
+    @app.patch(
+        "/api/v1/users/{principal_id}",
+        response_model=PrincipalView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["identities"],
+    )
+    async def update_principal_membership(
+        principal_id: UUID,
+        request: Request,
+        payload: UpdatePrincipalMembershipRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> PrincipalView:
+        record = await _runtime(request).identity.update_principal_membership(
+            subject,
+            principal_id,
+            expected_version=payload.expected_version,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _principal_view(record)
+
+    @app.get(
+        "/api/v1/organizations/{organization_id}/members",
+        response_model=ScopedMembershipList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["organization-memberships"],
+    )
+    async def list_organization_memberships(
+        organization_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ScopedMembershipList:
+        page = await _runtime(request).identity.list_organization_memberships(
+            subject, organization_id, limit=limit, cursor=cursor
+        )
+        return _membership_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/organizations/{organization_id}/members",
+        response_model=ScopedMembershipView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["organization-memberships"],
+    )
+    async def create_organization_membership(
+        organization_id: UUID,
+        request: Request,
+        payload: CreateMembershipRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScopedMembershipView:
+        record = await _runtime(request).identity.create_organization_membership(
+            subject,
+            organization_id,
+            principal_id=payload.principal_id,
+            idempotency_key=idempotency_key,
+        )
+        return _membership_view(record)
+
+    @app.patch(
+        "/api/v1/organizations/{organization_id}/members/{principal_id}",
+        response_model=ScopedMembershipView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["organization-memberships"],
+    )
+    async def update_organization_membership(
+        organization_id: UUID,
+        principal_id: UUID,
+        request: Request,
+        payload: UpdateMembershipRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScopedMembershipView:
+        record = await _runtime(request).identity.update_organization_membership(
+            subject,
+            organization_id,
+            principal_id,
+            expected_version=payload.expected_version,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _membership_view(record)
+
+    @app.get(
+        "/api/v1/workspaces/{workspace_id}/members",
+        response_model=ScopedMembershipList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["workspace-memberships"],
+    )
+    async def list_workspace_memberships(
+        workspace_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ScopedMembershipList:
+        page = await _runtime(request).identity.list_workspace_memberships(
+            subject, workspace_id, limit=limit, cursor=cursor
+        )
+        return _membership_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/workspaces/{workspace_id}/members",
+        response_model=ScopedMembershipView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["workspace-memberships"],
+    )
+    async def create_workspace_membership(
+        workspace_id: UUID,
+        request: Request,
+        payload: CreateMembershipRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScopedMembershipView:
+        record = await _runtime(request).identity.create_workspace_membership(
+            subject,
+            workspace_id,
+            principal_id=payload.principal_id,
+            idempotency_key=idempotency_key,
+        )
+        return _membership_view(record)
+
+    @app.patch(
+        "/api/v1/workspaces/{workspace_id}/members/{principal_id}",
+        response_model=ScopedMembershipView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["workspace-memberships"],
+    )
+    async def update_workspace_membership(
+        workspace_id: UUID,
+        principal_id: UUID,
+        request: Request,
+        payload: UpdateMembershipRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScopedMembershipView:
+        record = await _runtime(request).identity.update_workspace_membership(
+            subject,
+            workspace_id,
+            principal_id,
+            expected_version=payload.expected_version,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _membership_view(record)
+
+    @app.get(
+        "/api/v1/service-identities",
+        response_model=ServiceIdentityList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["service-identities"],
+    )
+    async def list_service_identities(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ServiceIdentityList:
+        page = await _runtime(request).identity.list_service_identities(
+            subject, limit=limit, cursor=cursor
+        )
+        return _service_identity_list(page.items, page.total, page.next_cursor)
+
+    @app.post(
+        "/api/v1/service-identities",
+        response_model=ServiceIdentityView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["service-identities"],
+    )
+    async def create_service_identity(
+        request: Request,
+        payload: CreateServiceIdentityRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ServiceIdentityView:
+        settings: Settings = request.app.state.settings
+        record = await _runtime(request).identity.create_service_identity(
+            subject,
+            issuer=settings.oidc_issuer,
+            external_subject=payload.external_subject,
+            business_key=payload.business_key,
+            display_name=payload.display_name,
+            credential_ref=payload.credential_ref,
+            purpose=payload.purpose,
+            idempotency_key=idempotency_key,
+        )
+        return _service_identity_view(record)
+
+    @app.get(
+        "/api/v1/service-identities/{service_identity_id}",
+        response_model=ServiceIdentityView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["service-identities"],
+    )
+    async def get_service_identity(
+        service_identity_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ServiceIdentityView:
+        record = await _runtime(request).identity.get_service_identity(subject, service_identity_id)
+        return _service_identity_view(record)
+
+    @app.patch(
+        "/api/v1/service-identities/{service_identity_id}",
+        response_model=ServiceIdentityView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["service-identities"],
+    )
+    async def update_service_identity(
+        service_identity_id: UUID,
+        request: Request,
+        payload: UpdateServiceIdentityRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ServiceIdentityView:
+        record = await _runtime(request).identity.update_service_identity(
+            subject,
+            service_identity_id,
+            expected_version=payload.expected_version,
+            purpose=payload.purpose,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _service_identity_view(record)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
@@ -817,6 +1169,72 @@ def _workspace_view(record: WorkspaceRecord) -> WorkspaceView:
         name=record.name,
         status=cast(ResourceStatus, record.status),
         version=record.version,
+    )
+
+
+def _principal_view(record: PrincipalRecord) -> PrincipalView:
+    return PrincipalView(
+        id=record.id,
+        actor_type=record.actor_type,
+        display_name=record.display_name,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+        membership_status=cast(ResourceStatus, record.membership_status),
+        membership_version=record.membership_version,
+    )
+
+
+def _principal_list(
+    records: tuple[PrincipalRecord, ...], total: int, next_cursor: str | None
+) -> PrincipalList:
+    return PrincipalList(
+        items=[_principal_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _membership_view(record: ScopedMembershipRecord) -> ScopedMembershipView:
+    return ScopedMembershipView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        scope_id=record.scope_id,
+        principal_id=record.principal_id,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _membership_list(
+    records: tuple[ScopedMembershipRecord, ...], total: int, next_cursor: str | None
+) -> ScopedMembershipList:
+    return ScopedMembershipList(
+        items=[_membership_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
+    )
+
+
+def _service_identity_view(record: ServiceIdentityRecord) -> ServiceIdentityView:
+    return ServiceIdentityView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        principal_id=record.principal_id,
+        business_key=record.business_key,
+        display_name=record.display_name,
+        purpose=record.purpose,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _service_identity_list(
+    records: tuple[ServiceIdentityRecord, ...], total: int, next_cursor: str | None
+) -> ServiceIdentityList:
+    return ServiceIdentityList(
+        items=[_service_identity_view(record) for record in records],
+        total=total,
+        next_cursor=next_cursor,
     )
 
 

@@ -231,7 +231,7 @@ class PlatformService:
             expected_version=expected_version,
             name=name,
             status=status,
-            metadata=_mutation_metadata(
+            metadata=mutation_metadata(
                 context,
                 decision,
                 Action.TENANT_UPDATE,
@@ -306,7 +306,7 @@ class PlatformService:
             business_key=business_key,
             name=name,
             parent_id=parent_id,
-            metadata=_mutation_metadata(
+            metadata=mutation_metadata(
                 context,
                 decision,
                 Action.ORGANIZATION_CREATE,
@@ -343,7 +343,7 @@ class PlatformService:
             expected_version=expected_version,
             name=name,
             status=status,
-            metadata=_mutation_metadata(
+            metadata=mutation_metadata(
                 context,
                 decision,
                 Action.ORGANIZATION_UPDATE,
@@ -424,7 +424,7 @@ class PlatformService:
             organization_id=organization.id,
             business_key=business_key,
             name=name,
-            metadata=_mutation_metadata(
+            metadata=mutation_metadata(
                 context,
                 decision,
                 Action.WORKSPACE_CREATE,
@@ -466,7 +466,7 @@ class PlatformService:
             expected_version=expected_version,
             name=name,
             status=status,
-            metadata=_mutation_metadata(
+            metadata=mutation_metadata(
                 context,
                 decision,
                 Action.WORKSPACE_UPDATE,
@@ -565,7 +565,7 @@ class PlatformService:
         return snapshot, decision
 
 
-def _mutation_metadata(
+def mutation_metadata(
     context: ActorContext,
     decision: AuthorizationDecision,
     action: Action,

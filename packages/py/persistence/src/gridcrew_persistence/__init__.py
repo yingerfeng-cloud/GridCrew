@@ -8,6 +8,7 @@ from gridcrew_persistence.authentication import (
 )
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
+from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.models import (
     Base,
     Organization,
@@ -33,6 +34,7 @@ __all__ = [
     "ScopedRepository",
     "SqlAlchemyUnitOfWork",
     "SqlAuthorizationReader",
+    "SqlIdentityStore",
     "SqlPlatformStore",
     "SqlSecurityAuditWriter",
     "StoredLoginTransaction",

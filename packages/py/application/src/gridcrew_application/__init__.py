@@ -8,6 +8,13 @@ from gridcrew_application.authorization import (
     ResourceScope,
     ScopeType,
 )
+from gridcrew_application.identity import (
+    IdentityService,
+    IdentityStore,
+    PrincipalRecord,
+    ScopedMembershipRecord,
+    ServiceIdentityRecord,
+)
 from gridcrew_application.platform import (
     AuthorizationDenied,
     AuthorizationSubject,
@@ -25,6 +32,7 @@ from gridcrew_application.platform import (
     TenantRecord,
     VersionConflict,
     WorkspaceRecord,
+    mutation_metadata,
 )
 from gridcrew_application.policy import (
     ACTION_CATALOG,
@@ -54,6 +62,8 @@ __all__ = [
     "AuthorizationSnapshot",
     "AuthorizationSubject",
     "IdempotencyConflict",
+    "IdentityService",
+    "IdentityStore",
     "InvalidCursor",
     "InvalidMutation",
     "MutationMetadata",
@@ -63,18 +73,22 @@ __all__ = [
     "PlatformService",
     "PlatformStore",
     "PolicyGrant",
+    "PrincipalRecord",
     "Repository",
     "ResourceAttributes",
     "ResourceConflict",
     "ResourceNotFound",
     "ResourceScope",
     "ScopeType",
+    "ScopedMembershipRecord",
     "SecurityAuditWriter",
+    "ServiceIdentityRecord",
     "TenantRecord",
     "UnitOfWork",
     "VersionConflict",
     "WorkspaceRecord",
     "evaluate",
+    "mutation_metadata",
     "policy_checksum",
     "validate_policy_document",
 ]

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService, OidcProvider
 from gridcrew_api.errors import GridCrewError
-from gridcrew_application import AuthorizationService, PlatformService
+from gridcrew_application import AuthorizationService, IdentityService, PlatformService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
 from gridcrew_observability import ObservabilityRuntime, create_noop_observability
@@ -212,6 +212,7 @@ class ApiRuntimeStub:
     def __init__(self, authentication: AuthenticationService) -> None:
         self.authentication = cast(AuthenticationRuntime, authentication)
         self.authorization = cast(AuthorizationService, object())
+        self.identity = cast(IdentityService, object())
         self.platform = cast(PlatformService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
 

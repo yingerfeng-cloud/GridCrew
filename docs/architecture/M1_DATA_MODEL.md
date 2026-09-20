@@ -27,9 +27,9 @@
 | `service_identities` | tenant_id, principal_id, business_key, credential_ref, purpose, status, version | Principal 类型必须为 service；凭据只存引用；同租户 business_key 唯一 |
 | `tenant_memberships` | tenant_id, principal_id, status, version | `(tenant_id, principal_id)` 唯一；Principal 可加入多个 Tenant |
 | `organizations` | tenant_id, id, business_key, parent_id, name, status, version | parent 复合外键同租户；禁止自环及祖先环；根节点 parent 为空 |
-| `organization_memberships` | tenant_id, organization_id, principal_id, status | 成员必须同时是启用 TenantMembership；三者组合唯一 |
+| `organization_memberships` | tenant_id, organization_id, principal_id, status, version | 成员必须同时是启用 TenantMembership；三者组合唯一；version 用于状态更新乐观锁 |
 | `workspaces` | tenant_id, id, organization_id, business_key, name, status, version | Organization 复合外键同租户；M1 不含 Channel/Message |
-| `workspace_memberships` | tenant_id, workspace_id, principal_id, status | 主体必须是启用 TenantMembership；组合唯一 |
+| `workspace_memberships` | tenant_id, workspace_id, principal_id, status, version | 主体必须是启用 TenantMembership；组合唯一；version 用于状态更新乐观锁 |
 | `browser_login_transactions` | state_hash, browser_binding_hash, nonce, pkce_verifier, expires_at, consumed_at | 短期一次性；无 Token；消费使用原子更新；定期受控清理 |
 | `browser_sessions` | id, session_hash, principal_id, selected_tenant_id, csrf_hash, idle/absolute expiry, revoked_at | 原始 Cookie/CSRF 不入库；selected tenant 必须有有效 membership |
 
@@ -43,7 +43,7 @@
 | `permission_policies` | tenant_id, id, business_key, current_version | 稳定身份；current_version 只指向同策略不可变版本 |
 | `permission_policy_versions` | tenant_id, policy_id, version, effect, actions, conditions, checksum | `(tenant_id, policy_id, version)` 唯一；发布后不可改；固定条件 Schema |
 | `role_policy_bindings` | tenant_id, role_id, policy_id, policy_version | 显式锁定策略版本；全部复合外键同租户 |
-| `role_assignments` | tenant_id, principal_id, role_id, scope_type, organization_id, workspace_id, status | scope CHECK 确保仅对应字段出现；范围引用同租户；不得自提权 |
+| `role_assignments` | tenant_id, principal_id, role_id, scope_type, organization_id, workspace_id, status, version | scope CHECK 确保仅对应字段出现；范围引用同租户；不得自提权；version 用于撤销/恢复乐观锁 |
 | `position_templates` | tenant_id, id, business_key, current_version, status | M1 只实现租户模板；不预置行业岗位包 |
 | `position_template_versions` | tenant_id, template_id, version, name, responsibility fields, checksum | 不可变；不包含 AccessRole 或权限策略 |
 | `positions` | tenant_id, id, organization_id, template_id/version, business_key, status, version | 实例锁定模板版本；不自动授予权限 |

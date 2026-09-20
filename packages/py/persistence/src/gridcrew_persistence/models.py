@@ -218,6 +218,7 @@ class OrganizationMembership(TimestampMixin, Base):
         CheckConstraint(
             "status IN ('active', 'disabled')", name="ck_organization_memberships_status"
         ),
+        CheckConstraint("version >= 1", name="ck_organization_memberships_version"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -225,7 +226,10 @@ class OrganizationMembership(TimestampMixin, Base):
     organization_id: Mapped[UUID] = mapped_column(nullable=False)
     principal_id: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     created_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
+
+    __mapper_args__ = {"version_id_col": version}  # noqa: RUF012
 
 
 class Workspace(TimestampMixin, Base):
@@ -273,6 +277,7 @@ class WorkspaceMembership(TimestampMixin, Base):
             name="fk_workspace_memberships_tenant_membership",
         ),
         CheckConstraint("status IN ('active', 'disabled')", name="ck_workspace_memberships_status"),
+        CheckConstraint("version >= 1", name="ck_workspace_memberships_version"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -280,7 +285,10 @@ class WorkspaceMembership(TimestampMixin, Base):
     workspace_id: Mapped[UUID] = mapped_column(nullable=False)
     principal_id: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     created_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
+
+    __mapper_args__ = {"version_id_col": version}  # noqa: RUF012
 
 
 class BrowserLoginTransaction(Base):
@@ -462,6 +470,7 @@ class RoleAssignment(TimestampMixin, Base):
             name="ck_role_assignments_scope",
         ),
         CheckConstraint("status IN ('active', 'disabled')", name="ck_role_assignments_status"),
+        CheckConstraint("version >= 1", name="ck_role_assignments_version"),
         Index("ix_role_assignments_principal", "tenant_id", "principal_id", "status"),
     )
 
@@ -473,8 +482,11 @@ class RoleAssignment(TimestampMixin, Base):
     organization_id: Mapped[UUID | None] = mapped_column()
     workspace_id: Mapped[UUID | None] = mapped_column()
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     created_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     updated_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
+
+    __mapper_args__ = {"version_id_col": version}  # noqa: RUF012
 
 
 class PositionTemplate(TimestampMixin, Base):

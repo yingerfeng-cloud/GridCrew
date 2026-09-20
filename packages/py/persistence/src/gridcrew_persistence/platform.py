@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
 from typing import cast
 from uuid import UUID, uuid4
 
 from gridcrew_application import (
     ActorContext,
-    IdempotencyConflict,
     MutationMetadata,
     OrganizationRecord,
     ResourceConflict,
@@ -18,18 +16,13 @@ from gridcrew_application import (
     VersionConflict,
     WorkspaceRecord,
 )
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm.exc import StaleDataError
 
-from gridcrew_persistence.models import (
-    AuditEvent,
-    Organization,
-    OutboxEvent,
-    Tenant,
-    Workspace,
-)
+from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
+from gridcrew_persistence.models import Organization, Tenant, Workspace
 
 
 class SqlPlatformStore:
@@ -62,8 +55,8 @@ class SqlPlatformStore:
     ) -> TenantRecord:
         try:
             async with self._session_factory() as session, session.begin():
-                await _lock_idempotency(session, context, metadata)
-                replay = await _replay(session, context, metadata, "tenant")
+                await lock_idempotency(session, context, metadata)
+                replay = await replay_result(session, context, metadata, "tenant")
                 if replay is not None:
                     return _tenant_from_payload(replay)
                 model = await session.scalar(
@@ -82,12 +75,14 @@ class SqlPlatformStore:
                 await session.flush()
                 result = _tenant_record(model)
                 self._fail("after_fact")
-                await _append_change(
+                await append_change(
                     session,
                     context=context,
                     metadata=metadata,
                     object_type="tenant",
-                    record=result,
+                    object_id=result.id,
+                    object_version=result.version,
+                    result=_record_payload(result),
                     before=before,
                     organization_id=None,
                     workspace_id=None,
@@ -132,8 +127,8 @@ class SqlPlatformStore:
     ) -> OrganizationRecord:
         try:
             async with self._session_factory() as session, session.begin():
-                await _lock_idempotency(session, context, metadata)
-                replay = await _replay(session, context, metadata, "organization")
+                await lock_idempotency(session, context, metadata)
+                replay = await replay_result(session, context, metadata, "organization")
                 if replay is not None:
                     return _organization_from_payload(replay)
                 model = Organization(
@@ -151,12 +146,14 @@ class SqlPlatformStore:
                 await session.flush()
                 result = _organization_record(model)
                 self._fail("after_fact")
-                await _append_change(
+                await append_change(
                     session,
                     context=context,
                     metadata=metadata,
                     object_type="organization",
-                    record=result,
+                    object_id=result.id,
+                    object_version=result.version,
+                    result=_record_payload(result),
                     before=None,
                     organization_id=result.id,
                     workspace_id=None,
@@ -177,8 +174,8 @@ class SqlPlatformStore:
     ) -> OrganizationRecord:
         try:
             async with self._session_factory() as session, session.begin():
-                await _lock_idempotency(session, context, metadata)
-                replay = await _replay(session, context, metadata, "organization")
+                await lock_idempotency(session, context, metadata)
+                replay = await replay_result(session, context, metadata, "organization")
                 if replay is not None:
                     return _organization_from_payload(replay)
                 model = await session.scalar(
@@ -202,12 +199,14 @@ class SqlPlatformStore:
                 await session.flush()
                 result = _organization_record(model)
                 self._fail("after_fact")
-                await _append_change(
+                await append_change(
                     session,
                     context=context,
                     metadata=metadata,
                     object_type="organization",
-                    record=result,
+                    object_id=result.id,
+                    object_version=result.version,
+                    result=_record_payload(result),
                     before=before,
                     organization_id=result.id,
                     workspace_id=None,
@@ -250,8 +249,8 @@ class SqlPlatformStore:
     ) -> WorkspaceRecord:
         try:
             async with self._session_factory() as session, session.begin():
-                await _lock_idempotency(session, context, metadata)
-                replay = await _replay(session, context, metadata, "workspace")
+                await lock_idempotency(session, context, metadata)
+                replay = await replay_result(session, context, metadata, "workspace")
                 if replay is not None:
                     return _workspace_from_payload(replay)
                 model = Workspace(
@@ -269,12 +268,14 @@ class SqlPlatformStore:
                 await session.flush()
                 result = _workspace_record(model)
                 self._fail("after_fact")
-                await _append_change(
+                await append_change(
                     session,
                     context=context,
                     metadata=metadata,
                     object_type="workspace",
-                    record=result,
+                    object_id=result.id,
+                    object_version=result.version,
+                    result=_record_payload(result),
                     before=None,
                     organization_id=result.organization_id,
                     workspace_id=result.id,
@@ -295,8 +296,8 @@ class SqlPlatformStore:
     ) -> WorkspaceRecord:
         try:
             async with self._session_factory() as session, session.begin():
-                await _lock_idempotency(session, context, metadata)
-                replay = await _replay(session, context, metadata, "workspace")
+                await lock_idempotency(session, context, metadata)
+                replay = await replay_result(session, context, metadata, "workspace")
                 if replay is not None:
                     return _workspace_from_payload(replay)
                 model = await session.scalar(
@@ -320,12 +321,14 @@ class SqlPlatformStore:
                 await session.flush()
                 result = _workspace_record(model)
                 self._fail("after_fact")
-                await _append_change(
+                await append_change(
                     session,
                     context=context,
                     metadata=metadata,
                     object_type="workspace",
-                    record=result,
+                    object_id=result.id,
+                    object_version=result.version,
+                    result=_record_payload(result),
                     before=before,
                     organization_id=result.organization_id,
                     workspace_id=result.id,
@@ -339,112 +342,6 @@ class SqlPlatformStore:
     def _fail(self, stage: str) -> None:
         if self._failure_injector:
             self._failure_injector(stage)
-
-
-async def _replay(
-    session: AsyncSession,
-    context: ActorContext,
-    metadata: MutationMetadata,
-    object_type: str,
-) -> dict[str, object] | None:
-    event = await session.scalar(
-        select(OutboxEvent).where(
-            OutboxEvent.tenant_id == context.tenant_id,
-            OutboxEvent.idempotency_key == metadata.idempotency_key,
-        )
-    )
-    if event is None:
-        return None
-    if (
-        event.aggregate_type != object_type
-        or event.payload.get("request_digest") != metadata.request_digest
-    ):
-        raise IdempotencyConflict("Idempotency-Key was already used for another request")
-    result = event.payload.get("result")
-    if not isinstance(result, dict):
-        raise IdempotencyConflict("persisted idempotency result is invalid")
-    return cast(dict[str, object], result)
-
-
-async def _lock_idempotency(
-    session: AsyncSession,
-    context: ActorContext,
-    metadata: MutationMetadata,
-) -> None:
-    """Serialize retries for one tenant-bound key until the transaction commits."""
-
-    await session.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
-        {"key": f"{context.tenant_id}:{metadata.idempotency_key}"},
-    )
-
-
-async def _append_change(
-    session: AsyncSession,
-    *,
-    context: ActorContext,
-    metadata: MutationMetadata,
-    object_type: str,
-    record: TenantRecord | OrganizationRecord | WorkspaceRecord,
-    before: dict[str, object] | None,
-    organization_id: UUID | None,
-    workspace_id: UUID | None,
-) -> None:
-    now = datetime.now(UTC)
-    result = _record_payload(record)
-    session.add(
-        AuditEvent(
-            id=uuid4(),
-            tenant_id=context.tenant_id,
-            actor_id=context.principal_id,
-            actor_type=context.actor_type.value,
-            action=metadata.action,
-            object_type=object_type,
-            object_id=record.id,
-            before_summary=before,
-            after_summary=result,
-            reason=None,
-            result="success",
-            policy_versions=list(metadata.policy_versions),
-            schema_version=1,
-            correlation_id=context.correlation_id,
-            trace_id=context.trace_id,
-            occurred_at=now,
-        )
-    )
-    session.add(
-        OutboxEvent(
-            event_id=uuid4(),
-            event_type=f"gridcrew.{metadata.action.replace(':', '.')}.v1",
-            schema_version=1,
-            tenant_id=context.tenant_id,
-            organization_id=organization_id,
-            workspace_id=workspace_id,
-            actor_id=context.principal_id,
-            actor_type=context.actor_type.value,
-            occurred_at=now,
-            producer="gridcrew-api",
-            correlation_id=context.correlation_id,
-            causation_id=None,
-            trace_id=context.trace_id,
-            idempotency_key=metadata.idempotency_key,
-            aggregate_type=object_type,
-            aggregate_id=record.id,
-            aggregate_version=record.version,
-            payload={
-                "aggregate_id": str(record.id),
-                "aggregate_version": record.version,
-                "request_digest": metadata.request_digest,
-                "result": result,
-            },
-            status="pending",
-            attempt_count=0,
-            available_at=now,
-            lease_owner=None,
-            lease_expires_at=None,
-            last_error_code=None,
-        )
-    )
 
 
 def _tenant_record(model: Tenant) -> TenantRecord:

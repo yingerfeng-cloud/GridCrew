@@ -78,7 +78,7 @@
 
 ### 第 3 轮：授权与审计
 
-执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间的授权 CRUD、不透明游标、授权后计数、乐观锁、并发幂等及“业务事实 + Audit + Outbox”单事务垂直切片已通过真实数据库门禁；身份/成员、角色/策略授予子集、岗位与 DigitalEmployee 用例/API 继续实施。
+执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间以及身份/成员/服务身份的授权 CRUD、不透明游标、授权后计数、乐观锁、并发幂等及“业务事实 + Audit + Outbox”单事务垂直切片已通过真实数据库门禁；角色/策略授予子集、岗位与 DigitalEmployee 用例/API 继续实施。
 
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
@@ -204,4 +204,19 @@
 - 人类身份走真实 Keycloak 登录页面、Authorization Code 交换和 PKCE/nonce，随后用最小权限应用连接创建并撤销 Session；服务身份走真实 client credentials，独立且有效但未映射的第二客户端被拒绝，已映射服务被禁用后立即拒绝。
 - 本机 Chrome 真实执行登录—当前租户—退出：1 passed；API 日志抽查只含 `/auth/callback` route template，不含授权码或 state。
 
-下一步：第 3 轮授权与审计。ActorContext、固定动作目录、默认拒绝策略、平台基础对象用例/API、授权成功 Audit + Outbox 原子写入及拒绝 SecurityAudit 尚未实现，不在本轮伪装完成。
+### 第 3 轮：授权与审计（进行中，2026-09-21）
+
+- 已完成固定动作目录、策略结构/摘要/默认拒绝求值器、真实 PostgreSQL 授权快照、独立拒绝 SecurityAudit 和四角色本地基线；平台租户、组织、空间完成授权 CRUD 垂直切片。
+- 身份切片新增 Principal/用户查询与租户成员启停、组织/空间成员绑定启停、ServiceIdentity 创建/查询/启停；外部 issuer 只能来自服务配置，租户来自认证主体，响应、Audit 和 Outbox 均不暴露 `credential_ref`。
+- `organization_memberships`、`workspace_memberships` 与 `role_assignments` 补齐数据库级版本列、正数约束和 ORM compare-and-swap 配置，使冻结 API 的 `expected_version` 在真实持久化层生效。
+- ServiceIdentity 创建在同一事务内按 Principal → TenantMembership → ExternalIdentity/ServiceIdentity 的外键层次显式刷新；创建或禁用后，既有 AuthenticationStore 立即按权威事实接受或拒绝服务主体。
+- 平台和身份持久化共用幂等锁、结果重放与 Audit/Outbox 追加写组件；同一幂等键不产生第二份业务事实或技术事件。
+
+当前验证证据：
+
+- `python scripts/gridcrew.py check`：通过；105 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（97 个源文件）、OpenAPI/TypeScript 可重复生成、构建、密钥扫描、许可证和严格源基线全部通过。
+- 隔离 PostgreSQL 联合执行迁移、约束、双租户平台切片、审计原子性与身份成员切片：10 passed；`alembic check` 返回 `No new upgrade operations detected`。
+- 身份真实集成覆盖跨租户 detail/list 拒绝、成员绑定与停用、陈旧版本拒绝、幂等重放、服务身份创建/禁用后认证即时失效、成功变更 Audit/Outbox 数量及敏感凭据不落事件。
+- API/契约回归：29 passed；服务身份客户端不能提交 issuer/tenant，响应契约没有 credential 字段，新增端点已经进入 OpenAPI 和 TypeScript 生成物。
+
+下一步：继续第 3 轮角色/策略管理及授予子集反例，然后实现岗位与 DigitalEmployee 用例/API；本记录不把尚未完成的授权矩阵伪装为已完成。

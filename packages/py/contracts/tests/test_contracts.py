@@ -3,10 +3,12 @@ from uuid import uuid4
 import pytest
 from gridcrew_contracts import (
     CreateOrganizationRequest,
+    CreateServiceIdentityRequest,
     CurrentPrincipal,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
+    ServiceIdentityView,
     SmokeRequest,
     TenantAccess,
     UpdateOrganizationRequest,
@@ -65,6 +67,27 @@ def test_platform_create_contract_rejects_unknown_fields() -> None:
 def test_platform_update_contract_requires_positive_expected_version() -> None:
     with pytest.raises(ValidationError):
         UpdateOrganizationRequest(expected_version=0, name="Operations")
+
+
+def test_service_identity_create_contract_rejects_authority_fields() -> None:
+    with pytest.raises(ValidationError):
+        CreateServiceIdentityRequest.model_validate(
+            {
+                "external_subject": "dispatcher",
+                "business_key": "dispatcher",
+                "display_name": "Dispatcher",
+                "credential_ref": "vault://gridcrew/dispatcher",
+                "purpose": "Dispatch approved work",
+                "issuer": "https://attacker.example/issuer",
+                "tenant_id": uuid4(),
+            }
+        )
+
+
+def test_service_identity_response_never_exposes_credentials() -> None:
+    schema = ServiceIdentityView.model_json_schema()
+
+    assert "credential_ref" not in schema["properties"]
 
 
 @pytest.fixture

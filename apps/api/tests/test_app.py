@@ -13,8 +13,10 @@ from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
     AuthorizationDecision,
     AuthorizationService,
+    IdentityService,
     OrganizationRecord,
     PlatformService,
+    ServiceIdentityRecord,
     VersionConflict,
 )
 from gridcrew_config import Environment, Settings
@@ -76,11 +78,33 @@ class FakePlatform:
         return self.created
 
 
+class FakeIdentity:
+    def __init__(self) -> None:
+        self.create_values: dict[str, object] | None = None
+
+    async def create_service_identity(
+        self, subject: object, **values: object
+    ) -> ServiceIdentityRecord:
+        del subject
+        self.create_values = values
+        return ServiceIdentityRecord(
+            id=uuid4(),
+            tenant_id=AUTH_TENANT_ID,
+            principal_id=uuid4(),
+            business_key=cast(str, values["business_key"]),
+            display_name=cast(str, values["display_name"]),
+            purpose=cast(str, values["purpose"]),
+            status="active",
+            version=1,
+        )
+
+
 class FakeRuntime:
     def __init__(self, *, available: bool = True, authorized: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
         self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
+        self.identity = cast(IdentityService, FakeIdentity())
         self.platform = cast(PlatformService, FakePlatform())
         self.available = available
         self.dependencies_called = 0
@@ -320,7 +344,55 @@ def test_platform_errors_use_the_uniform_error_envelope() -> None:
     assert response.json()["error"]["code"] == "GC-CONFLICT-VERSION"
 
 
-def test_openapi_contains_m0_endpoints() -> None:
+def test_service_identity_create_uses_configured_issuer_and_hides_credential() -> None:
+    runtime = FakeRuntime()
+    identity = cast(FakeIdentity, runtime.identity)
+    configured_settings = settings()
+    with TestClient(
+        create_app(configured_settings, runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/service-identities",
+            headers={"Idempotency-Key": "create-dispatcher"},
+            json={
+                "external_subject": "dispatcher@gridcrew.test",
+                "business_key": "dispatcher",
+                "display_name": "Dispatcher",
+                "credential_ref": "vault://gridcrew/dispatcher",
+                "purpose": "Dispatch approved work",
+            },
+        )
+
+    assert response.status_code == 201
+    assert "credential_ref" not in response.json()
+    assert identity.create_values is not None
+    assert identity.create_values["issuer"] == configured_settings.oidc_issuer
+    assert identity.create_values["credential_ref"] == "vault://gridcrew/dispatcher"
+
+
+def test_service_identity_create_rejects_client_controlled_identity_scope() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/service-identities",
+            headers={"Idempotency-Key": "spoofed-service"},
+            json={
+                "external_subject": "spoofed",
+                "business_key": "spoofed",
+                "display_name": "Spoofed",
+                "credential_ref": "vault://spoofed",
+                "purpose": "Spoof tenant scope",
+                "issuer": "https://attacker.example/issuer",
+                "tenant_id": str(uuid4()),
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "GC-API-VALIDATION"
+
+
+def test_openapi_contains_m0_and_m1_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
     ) as client:
@@ -340,6 +412,16 @@ def test_openapi_contains_m0_endpoints() -> None:
         "/api/v1/organizations/{organization_id}",
         "/api/v1/workspaces",
         "/api/v1/workspaces/{workspace_id}",
+        "/api/v1/principals",
+        "/api/v1/principals/{principal_id}",
+        "/api/v1/users",
+        "/api/v1/users/{principal_id}",
+        "/api/v1/organizations/{organization_id}/members",
+        "/api/v1/organizations/{organization_id}/members/{principal_id}",
+        "/api/v1/workspaces/{workspace_id}/members",
+        "/api/v1/workspaces/{workspace_id}/members/{principal_id}",
+        "/api/v1/service-identities",
+        "/api/v1/service-identities/{service_identity_id}",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
@@ -351,6 +433,9 @@ def test_openapi_contains_m0_endpoints() -> None:
         "EventEnvelope",
         "HealthResponse",
         "LogoutResult",
+        "PrincipalView",
+        "ScopedMembershipView",
+        "ServiceIdentityView",
         "SmokeWorkflowResult",
         "TenantAccess",
     }.issubset(schemas)
