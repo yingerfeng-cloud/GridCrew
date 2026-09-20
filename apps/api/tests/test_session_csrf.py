@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService, OidcProvider
 from gridcrew_api.errors import GridCrewError
+from gridcrew_application import AuthorizationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
 from gridcrew_observability import ObservabilityRuntime, create_noop_observability
@@ -210,6 +211,7 @@ async def test_wrong_browser_binding_is_denied_and_consumes_nothing() -> None:
 class ApiRuntimeStub:
     def __init__(self, authentication: AuthenticationService) -> None:
         self.authentication = cast(AuthenticationRuntime, authentication)
+        self.authorization = cast(AuthorizationService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
 
     async def dependencies(self) -> Sequence[DependencyStatus]:

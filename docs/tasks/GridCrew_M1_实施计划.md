@@ -78,6 +78,8 @@
 
 ### 第 3 轮：授权与审计
 
+执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成第一阶段实现，基础对象用例/API 和成功事务审计仍在继续。
+
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
 3. 所有成功业务修改同事务写 Audit + Outbox；拒绝使用独立 SecurityAudit。

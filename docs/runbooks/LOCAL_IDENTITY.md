@@ -27,10 +27,11 @@ IdP 主体不会自动获得 GridCrew 租户或权限。使用上一步的服务
 GRIDCREW_OIDC_ENABLE_TEST_PROVIDER=true \
 python scripts/bootstrap_local_identity.py \
   --human '22000000-0000-4000-8000-000000000001=Local Admin=local-admin@gridcrew.invalid' \
+  --human '22000000-0000-4000-8000-000000000002=Local Member=local-member@gridcrew.invalid' \
   --service-subject '<service-account-user id>'
 ```
 
-脚本使用当前 `.env` 中的数据库和 issuer 配置，可重复执行；生产环境或未启用测试 IdP 时会拒绝运行。未知主体不会即时注册，未映射、禁用或失去成员关系的主体始终拒绝访问。
+脚本使用当前 `.env` 中的数据库和 issuer 配置，可重复执行；它同时建立 `tenant_admin`、`member`、`audit_reader`、`service_subject` 四类不可变基线策略，并只给固定本地管理员、普通成员和映射服务主体分配相应角色。生产环境或未启用测试 IdP 时会拒绝运行。未知主体不会即时注册，未映射、禁用或失去成员关系的主体始终拒绝访问。
 
 ## 3. 登录与验证
 

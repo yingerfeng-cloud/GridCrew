@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from time import perf_counter
@@ -13,6 +14,12 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from gridcrew_application import (
+    Action,
+    AuthenticationMethod,
+    AuthorizationRequest,
+    ResourceScope,
+)
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     CurrentPrincipal,
@@ -30,6 +37,7 @@ from gridcrew_contracts import (
     TenantAccess,
     TenantList,
 )
+from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
@@ -364,7 +372,7 @@ def _register_routes(app: FastAPI) -> None:
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
         tags=["system"],
-        dependencies=[Depends(authenticate_request)],
+        dependencies=[Depends(_authorize_system_request)],
     )
     async def system_info(request: Request) -> SystemInfo:
         settings: Settings = request.app.state.settings
@@ -380,7 +388,7 @@ def _register_routes(app: FastAPI) -> None:
         response_model=HealthResponse,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
         tags=["system"],
-        dependencies=[Depends(authenticate_request)],
+        dependencies=[Depends(_authorize_system_request)],
     )
     async def system_dependencies(request: Request) -> HealthResponse:
         dependencies = await _runtime(request).dependencies()
@@ -404,7 +412,7 @@ def _register_routes(app: FastAPI) -> None:
             504: ERROR_RESPONSE,
         },
         tags=["system"],
-        dependencies=[Depends(authenticate_request)],
+        dependencies=[Depends(_authorize_system_request)],
     )
     async def temporal_smoke(request: Request, payload: SmokeRequest) -> SmokeWorkflowResult:
         settings: Settings = request.app.state.settings
@@ -423,6 +431,57 @@ def _register_routes(app: FastAPI) -> None:
 
 def _runtime(request: Request) -> ApiRuntime:
     return cast(ApiRuntime, request.app.state.runtime)
+
+
+async def _authorize_system_request(
+    request: Request,
+    identity: Any = Depends(authenticate_request),  # noqa: B008 - FastAPI dependency marker
+) -> Any:
+    tenant_id = identity.selected_tenant_id
+    if tenant_id is None:
+        raise GridCrewError(
+            "GC-AUTHZ-TENANT-REQUIRED",
+            "An active tenant must be selected",
+            status_code=403,
+        )
+    try:
+        actor_type = ActorType(identity.actor_type)
+        authentication_method = AuthenticationMethod(request.state.authentication_method)
+    except ValueError as error:
+        raise GridCrewError(
+            "GC-AUTHZ-CONTEXT-INVALID",
+            "The authorization context is invalid",
+            status_code=403,
+        ) from error
+    context, decision = await _runtime(request).authorization.authorize(
+        principal_id=identity.principal_id,
+        actor_type=actor_type,
+        authentication_method=authentication_method,
+        tenant_id=tenant_id,
+        request=AuthorizationRequest(
+            action=Action.SYSTEM_DIAGNOSE.value,
+            resource_type="system",
+            resource_id=None,
+            scope=ResourceScope(tenant_id=tenant_id),
+        ),
+        source_fingerprint=_source_fingerprint(request),
+        correlation_id=_request_value(request, "correlation_id"),
+        trace_id=_request_value(request, "trace_id"),
+    )
+    if not decision.allowed or context is None:
+        raise GridCrewError(
+            "GC-AUTHZ-DENIED",
+            "The requested action is not allowed",
+            status_code=403,
+        )
+    request.state.actor_context = context
+    return context
+
+
+def _source_fingerprint(request: Request) -> str:
+    client_host = request.client.host if request.client else "unknown"
+    user_agent = request.headers.get("user-agent", "")[:256]
+    return hashlib.sha256(f"{client_host}|{user_agent}".encode()).hexdigest()
 
 
 def _tenant_access(identity: Any) -> list[TenantAccess]:

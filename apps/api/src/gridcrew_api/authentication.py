@@ -402,6 +402,7 @@ async def authenticate_request(request: Request) -> AuthenticatedIdentity:
     authentication: AuthenticationRuntime = runtime.authentication
     session_token = request.cookies.get(request.app.state.settings.session_cookie_name)
     if session_token:
+        request.state.authentication_method = "browser_session"
         csrf_token = None
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             validate_browser_mutation(request)
@@ -410,6 +411,7 @@ async def authenticate_request(request: Request) -> AuthenticatedIdentity:
             session_token=session_token, csrf_token=csrf_token
         )
     else:
+        request.state.authentication_method = "service_bearer"
         authorization = request.headers.get("authorization", "")
         scheme, _, bearer_token = authorization.partition(" ")
         tenant_value = request.headers.get("x-gridcrew-tenant-id")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from types import SimpleNamespace
 from typing import Any, cast
 from uuid import uuid4
 
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
+from gridcrew_application import AuthorizationDecision, AuthorizationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -31,13 +33,30 @@ AUTH_HEADERS = {
 
 class FakeAuthentication:
     async def authenticate_service(self, **_: object) -> object:
-        return object()
+        return SimpleNamespace(
+            principal_id=uuid4(),
+            actor_type="service",
+            selected_tenant_id=AUTH_TENANT_ID,
+        )
+
+
+class FakeAuthorization:
+    def __init__(self, *, allowed: bool = True) -> None:
+        self.allowed = allowed
+
+    async def authorize(self, **_: object) -> tuple[object, AuthorizationDecision]:
+        return object(), AuthorizationDecision(
+            self.allowed,
+            ("test:1",),
+            "policy_allow" if self.allowed else "no_matching_policy",
+        )
 
 
 class FakeRuntime:
-    def __init__(self, *, available: bool = True) -> None:
+    def __init__(self, *, available: bool = True, authorized: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
+        self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
         self.available = available
         self.dependencies_called = 0
 
@@ -211,6 +230,17 @@ def test_system_routes_require_authentication() -> None:
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "GC-AUTH-REQUIRED"
     assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_system_routes_require_system_diagnose_permission() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime(authorized=False)),
+        headers=AUTH_HEADERS,
+    ) as client:
+        response = client.get("/api/v1/system/info")
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "GC-AUTHZ-DENIED"
 
 
 def test_openapi_contains_m0_endpoints() -> None:

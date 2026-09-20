@@ -1,0 +1,232 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import cast
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import (
+    Action,
+    ActorContext,
+    AuthenticationMethod,
+    AuthorizationRequest,
+    AuthorizationService,
+    AuthorizationSnapshot,
+    PolicyGrant,
+    ResourceAttributes,
+    ResourceScope,
+    ScopeType,
+    evaluate,
+    policy_checksum,
+    validate_policy_document,
+)
+from gridcrew_application.policy import AuthorizationReader, SecurityAuditWriter
+from gridcrew_domain import ActorType
+
+
+def context(
+    *, tenant_id: UUID | None = None, actor_type: ActorType = ActorType.HUMAN
+) -> ActorContext:
+    return ActorContext(
+        principal_id=uuid4(),
+        actor_type=actor_type,
+        authentication_method=AuthenticationMethod.BROWSER_SESSION,
+        tenant_id=tenant_id or uuid4(),
+        membership_id=uuid4(),
+        correlation_id="request-1",
+        trace_id="1" * 32,
+    )
+
+
+def grant(
+    *,
+    action: Action,
+    effect: str = "allow",
+    conditions: dict[str, object] | None = None,
+    scope_type: ScopeType = ScopeType.TENANT,
+    organizations: frozenset[UUID] = frozenset(),
+    workspaces: frozenset[UUID] = frozenset(),
+) -> PolicyGrant:
+    policy_id = uuid4()
+    actions = (action.value,)
+    policy_conditions = conditions or {}
+    return PolicyGrant(
+        policy_id=policy_id,
+        version=1,
+        effect=effect,
+        actions=actions,
+        conditions=policy_conditions,
+        schema_version=1,
+        checksum=policy_checksum(
+            effect=effect,
+            actions=actions,
+            conditions=policy_conditions,
+        ),
+        scope_type=scope_type,
+        organization_scope=organizations,
+        workspace_scope=workspaces,
+    )
+
+
+def request(
+    context: ActorContext,
+    action: Action = Action.WORKSPACE_READ,
+    *,
+    organization_id: UUID | None = None,
+    workspace_id: UUID | None = None,
+    resource_id: UUID | None = None,
+) -> AuthorizationRequest:
+    return AuthorizationRequest(
+        action=action.value,
+        resource_type="workspace",
+        resource_id=resource_id,
+        scope=ResourceScope(
+            tenant_id=context.tenant_id,
+            organization_id=organization_id,
+            workspace_id=workspace_id,
+        ),
+    )
+
+
+def test_default_deny_and_explicit_deny_precedes_allow() -> None:
+    actor = context()
+    missing = evaluate(AuthorizationSnapshot(actor, ()), request(actor))
+    assert missing.allowed is False
+    assert missing.reason_code == "no_matching_policy"
+
+    allowed = grant(action=Action.WORKSPACE_READ)
+    denied = grant(action=Action.WORKSPACE_READ, effect="deny")
+    decision = evaluate(AuthorizationSnapshot(actor, (allowed, denied)), request(actor))
+    assert decision.allowed is False
+    assert decision.reason_code == "explicit_deny"
+    assert decision.policy_versions == (denied.reference,)
+
+
+def test_unknown_actions_conditions_and_bad_checksums_fail_closed() -> None:
+    actor = context()
+    unknown_action = AuthorizationRequest(
+        action="workspace:superuser",
+        resource_type="workspace",
+        resource_id=uuid4(),
+        scope=ResourceScope(tenant_id=actor.tenant_id),
+    )
+    assert (
+        evaluate(AuthorizationSnapshot(actor, ()), unknown_action).reason_code == "unknown_action"
+    )
+
+    with pytest.raises(ValueError, match="unknown condition"):
+        validate_policy_document(
+            effect="allow",
+            actions=[Action.WORKSPACE_READ.value],
+            conditions={"python_expression": "True"},
+            schema_version=1,
+        )
+
+    corrupted = replace(grant(action=Action.WORKSPACE_READ), checksum="0" * 64)
+    decision = evaluate(AuthorizationSnapshot(actor, (corrupted,)), request(actor))
+    assert decision.allowed is False
+    assert decision.reason_code == "invalid_policy"
+
+
+def test_tenant_organization_and_workspace_scopes_do_not_expand() -> None:
+    actor = context()
+    organization_id = uuid4()
+    workspace_id = uuid4()
+    other_workspace = uuid4()
+    organization_grant = grant(
+        action=Action.WORKSPACE_READ,
+        scope_type=ScopeType.ORGANIZATION,
+        conditions={"organization": "assignment"},
+        organizations=frozenset({organization_id}),
+        workspaces=frozenset({workspace_id}),
+    )
+    snapshot = AuthorizationSnapshot(actor, (organization_grant,))
+
+    assert evaluate(
+        snapshot,
+        request(
+            actor,
+            organization_id=organization_id,
+            workspace_id=workspace_id,
+            resource_id=workspace_id,
+        ),
+    ).allowed
+    assert not evaluate(
+        snapshot,
+        request(
+            actor,
+            organization_id=organization_id,
+            workspace_id=other_workspace,
+            resource_id=other_workspace,
+        ),
+    ).allowed
+
+    other_tenant = replace(
+        request(actor, resource_id=workspace_id),
+        scope=ResourceScope(tenant_id=uuid4(), workspace_id=workspace_id),
+    )
+    assert evaluate(snapshot, other_tenant).reason_code == "tenant_mismatch"
+
+
+def test_fixed_actor_owner_and_status_conditions_use_trusted_attributes() -> None:
+    actor = context(actor_type=ActorType.HUMAN)
+    scoped = grant(
+        action=Action.ARTIFACT_READ,
+        conditions={
+            "actor_type": ["human"],
+            "resource_owner": "actor",
+            "resource_status": ["active"],
+        },
+    )
+    authorization_request = request(actor, Action.ARTIFACT_READ, resource_id=uuid4())
+
+    assert evaluate(
+        AuthorizationSnapshot(actor, (scoped,)),
+        authorization_request,
+        ResourceAttributes(owner_principal_id=actor.principal_id, status="active"),
+    ).allowed
+    assert not evaluate(
+        AuthorizationSnapshot(actor, (scoped,)),
+        authorization_request,
+        ResourceAttributes(owner_principal_id=uuid4(), status="active"),
+    ).allowed
+
+
+class Reader:
+    def __init__(self, snapshot: AuthorizationSnapshot | None) -> None:
+        self.snapshot = snapshot
+
+    async def load(self, **_: object) -> AuthorizationSnapshot | None:
+        return self.snapshot
+
+
+class AuditWriter:
+    def __init__(self) -> None:
+        self.categories: list[str] = []
+
+    async def record_denial(self, *, category: str, **_: object) -> None:
+        self.categories.append(category)
+
+
+async def test_authorization_service_records_denial_outside_business_transaction() -> None:
+    actor = context()
+    writer = AuditWriter()
+    service = AuthorizationService(
+        cast(AuthorizationReader, Reader(AuthorizationSnapshot(actor, ()))),
+        cast(SecurityAuditWriter, writer),
+    )
+
+    resolved, decision = await service.authorize(
+        principal_id=actor.principal_id,
+        actor_type=actor.actor_type,
+        authentication_method=actor.authentication_method,
+        tenant_id=actor.tenant_id,
+        request=request(actor),
+        source_fingerprint="fingerprint",
+        correlation_id=actor.correlation_id,
+        trace_id=actor.trace_id,
+    )
+
+    assert resolved == actor
+    assert decision.allowed is False
+    assert writer.categories == ["authorization:no_matching_policy"]
