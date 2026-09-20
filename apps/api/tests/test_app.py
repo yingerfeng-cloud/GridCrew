@@ -10,7 +10,13 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
-from gridcrew_application import AuthorizationDecision, AuthorizationService
+from gridcrew_application import (
+    AuthorizationDecision,
+    AuthorizationService,
+    OrganizationRecord,
+    PlatformService,
+    VersionConflict,
+)
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -52,11 +58,30 @@ class FakeAuthorization:
         )
 
 
+class FakePlatform:
+    def __init__(self) -> None:
+        self.created: OrganizationRecord | None = None
+
+    async def create_organization(self, subject: object, **values: object) -> OrganizationRecord:
+        del subject
+        self.created = OrganizationRecord(
+            id=uuid4(),
+            tenant_id=AUTH_TENANT_ID,
+            business_key=cast(str, values["business_key"]),
+            name=cast(str, values["name"]),
+            parent_id=cast(Any, values["parent_id"]),
+            status="active",
+            version=1,
+        )
+        return self.created
+
+
 class FakeRuntime:
     def __init__(self, *, available: bool = True, authorized: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())
         self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
+        self.platform = cast(PlatformService, FakePlatform())
         self.available = available
         self.dependencies_called = 0
 
@@ -243,6 +268,58 @@ def test_system_routes_require_system_diagnose_permission() -> None:
     assert response.json()["error"]["code"] == "GC-AUTHZ-DENIED"
 
 
+def test_platform_create_organization_uses_authenticated_tenant() -> None:
+    runtime = FakeRuntime()
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/organizations",
+            headers={"Idempotency-Key": "create-operations"},
+            json={"business_key": "operations", "name": "Operations"},
+        )
+
+    assert response.status_code == 201
+    assert response.json()["tenant_id"] == str(AUTH_TENANT_ID)
+    assert response.json()["business_key"] == "operations"
+
+
+def test_platform_write_requires_idempotency_key() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/organizations",
+            json={"business_key": "operations", "name": "Operations"},
+        )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "GC-API-VALIDATION"
+
+
+def test_platform_errors_use_the_uniform_error_envelope() -> None:
+    class ConflictingPlatform(FakePlatform):
+        async def create_organization(
+            self, subject: object, **values: object
+        ) -> OrganizationRecord:
+            del subject, values
+            raise VersionConflict("organization version does not match")
+
+    runtime = FakeRuntime()
+    runtime.platform = cast(PlatformService, ConflictingPlatform())
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            "/api/v1/organizations",
+            headers={"Idempotency-Key": "conflict"},
+            json={"business_key": "operations", "name": "Operations"},
+        )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "GC-CONFLICT-VERSION"
+
+
 def test_openapi_contains_m0_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
@@ -258,6 +335,11 @@ def test_openapi_contains_m0_endpoints() -> None:
         "/api/v1/me",
         "/api/v1/me/tenants",
         "/api/v1/me/selected-tenant",
+        "/api/v1/tenants/{tenant_id}",
+        "/api/v1/organizations",
+        "/api/v1/organizations/{organization_id}",
+        "/api/v1/workspaces",
+        "/api/v1/workspaces/{workspace_id}",
         "/api/v1/system/info",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",

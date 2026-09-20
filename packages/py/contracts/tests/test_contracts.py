@@ -2,12 +2,14 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_contracts import (
+    CreateOrganizationRequest,
     CurrentPrincipal,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
     SmokeRequest,
     TenantAccess,
+    UpdateOrganizationRequest,
 )
 from pydantic import ValidationError
 
@@ -47,6 +49,22 @@ def test_current_principal_contract_keeps_tenant_selection_explicit() -> None:
     )
 
     assert principal.selected_tenant_id == principal.tenants[0].tenant_id
+
+
+def test_platform_create_contract_rejects_unknown_fields() -> None:
+    with pytest.raises(ValidationError):
+        CreateOrganizationRequest.model_validate(
+            {
+                "business_key": "operations",
+                "name": "Operations",
+                "tenant_id": uuid4(),
+            }
+        )
+
+
+def test_platform_update_contract_requires_positive_expected_version() -> None:
+    with pytest.raises(ValidationError):
+        UpdateOrganizationRequest(expected_version=0, name="Operations")
 
 
 @pytest.fixture

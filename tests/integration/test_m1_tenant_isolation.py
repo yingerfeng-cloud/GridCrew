@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 from pathlib import Path
@@ -14,11 +15,15 @@ from gridcrew_application import (
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationService,
+    AuthorizationSubject,
+    InvalidCursor,
+    PlatformService,
+    ResourceNotFound,
     ResourceScope,
     policy_checksum,
 )
 from gridcrew_domain import ActorType
-from gridcrew_persistence import SqlAuthorizationReader, SqlSecurityAuditWriter
+from gridcrew_persistence import SqlAuthorizationReader, SqlPlatformStore, SqlSecurityAuditWriter
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -56,8 +61,10 @@ async def test_authorization_snapshot_and_denial_audit_are_tenant_scoped(
     membership_a = uuid4()
     membership_b = uuid4()
     organization_a = uuid4()
+    organization_a_other = uuid4()
     organization_b = uuid4()
     workspace_a = uuid4()
+    workspace_a_other = uuid4()
     workspace_b = uuid4()
     role_id = uuid4()
     policy_id = uuid4()
@@ -112,10 +119,12 @@ async def test_authorization_snapshot_and_denial_audit_are_tenant_scoped(
                     "INSERT INTO organizations "
                     "(id, tenant_id, business_key, name, status, version, created_by, updated_by) "
                     "VALUES (:oa, :ta, 'root', 'Root A', 'active', 1, :system, :system), "
+                    "(:oao, :ta, 'other', 'Other A', 'active', 1, :system, :system), "
                     "(:ob, :tb, 'root', 'Root B', 'active', 1, :system, :system)"
                 ),
                 {
                     "oa": organization_a,
+                    "oao": organization_a_other,
                     "ta": tenant_a,
                     "ob": organization_b,
                     "tb": tenant_b,
@@ -128,12 +137,15 @@ async def test_authorization_snapshot_and_denial_audit_are_tenant_scoped(
                     "(id, tenant_id, organization_id, business_key, name, status, version, "
                     "created_by, updated_by) VALUES "
                     "(:wa, :ta, :oa, 'workspace', 'Workspace A', 'active', 1, :system, :system), "
+                    "(:wao, :ta, :oao, 'other', 'Other A', 'active', 1, :system, :system), "
                     "(:wb, :tb, :ob, 'workspace', 'Workspace B', 'active', 1, :system, :system)"
                 ),
                 {
                     "wa": workspace_a,
+                    "wao": workspace_a_other,
                     "ta": tenant_a,
                     "oa": organization_a,
+                    "oao": organization_a_other,
                     "wb": workspace_b,
                     "tb": tenant_b,
                     "ob": organization_b,
@@ -239,6 +251,30 @@ async def test_authorization_snapshot_and_denial_audit_are_tenant_scoped(
         assert own_context.organization_scope == frozenset({organization_a})
         assert own_context.workspace_scope == frozenset({workspace_a})
         assert own_decision.allowed
+
+        platform = PlatformService(
+            authorization,
+            SqlPlatformStore.from_engine(application_engine),
+        )
+        subject = AuthorizationSubject(
+            principal_id=principal_a,
+            actor_type=ActorType.HUMAN,
+            authentication_method=AuthenticationMethod.BROWSER_SESSION,
+            tenant_id=tenant_a,
+            source_fingerprint="integration",
+            correlation_id="authorized-list",
+            trace_id="d" * 32,
+        )
+        page = await platform.list_workspaces(subject, limit=10, cursor=None)
+        assert [item.id for item in page.items] == [workspace_a]
+        assert page.total == 1
+        assert page.next_cursor is None
+
+        cross_tenant_cursor = base64.urlsafe_b64encode(workspace_b.bytes).rstrip(b"=").decode()
+        with pytest.raises(InvalidCursor):
+            await platform.list_workspaces(subject, limit=10, cursor=cross_tenant_cursor)
+        with pytest.raises(ResourceNotFound):
+            await platform.get_workspace(subject, workspace_b)
 
         _, cross_tenant = await authorization.authorize(
             principal_id=principal_a,

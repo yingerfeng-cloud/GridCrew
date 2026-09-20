@@ -16,6 +16,19 @@ from gridcrew_contracts.identity import (
     TenantAccess,
     TenantList,
 )
+from gridcrew_contracts.platform import (
+    CreateOrganizationRequest,
+    CreateWorkspaceRequest,
+    OrganizationList,
+    OrganizationView,
+    ResourceStatus,
+    TenantView,
+    UpdateOrganizationRequest,
+    UpdateTenantRequest,
+    UpdateWorkspaceRequest,
+    WorkspaceList,
+    WorkspaceView,
+)
 from gridcrew_contracts.smoke import (
     ArtifactProbeInput,
     ArtifactProbeResult,
@@ -29,6 +42,8 @@ from gridcrew_contracts.smoke import (
 __all__ = [
     "ArtifactProbeInput",
     "ArtifactProbeResult",
+    "CreateOrganizationRequest",
+    "CreateWorkspaceRequest",
     "CurrentPrincipal",
     "DependencyName",
     "DependencyStatus",
@@ -37,6 +52,9 @@ __all__ = [
     "EventEnvelope",
     "HealthResponse",
     "LogoutResult",
+    "OrganizationList",
+    "OrganizationView",
+    "ResourceStatus",
     "SelectTenantRequest",
     "ServiceStatus",
     "SmokeRequest",
@@ -45,6 +63,12 @@ __all__ = [
     "SystemInfo",
     "TenantAccess",
     "TenantList",
+    "TenantView",
     "ToolProbeInput",
     "ToolProbeResult",
+    "UpdateOrganizationRequest",
+    "UpdateTenantRequest",
+    "UpdateWorkspaceRequest",
+    "WorkspaceList",
+    "WorkspaceView",
 ]

@@ -150,6 +150,63 @@ class AuthorizationService:
         correlation_id: str,
         trace_id: str,
     ) -> tuple[ActorContext | None, AuthorizationDecision]:
+        snapshot, decision = await self.authorize_with_snapshot(
+            principal_id=principal_id,
+            actor_type=actor_type,
+            authentication_method=authentication_method,
+            tenant_id=tenant_id,
+            request=request,
+            resource=resource,
+            source_fingerprint=source_fingerprint,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+        )
+        return snapshot.context if snapshot else None, decision
+
+    async def load_trusted_snapshot(
+        self,
+        *,
+        principal_id: UUID,
+        actor_type: ActorType,
+        authentication_method: AuthenticationMethod,
+        tenant_id: UUID,
+        source_fingerprint: str,
+        correlation_id: str,
+        trace_id: str,
+    ) -> AuthorizationSnapshot | None:
+        """Load grants for authorization-aware list filtering without a synthetic resource."""
+
+        snapshot = await self._reader.load(
+            principal_id=principal_id,
+            actor_type=actor_type,
+            authentication_method=authentication_method,
+            tenant_id=tenant_id,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+        )
+        if snapshot is None:
+            await self._audit_writer.record_denial(
+                context=None,
+                category="authorization:membership_not_enabled",
+                source_fingerprint=source_fingerprint,
+                correlation_id=correlation_id,
+                trace_id=trace_id,
+            )
+        return snapshot
+
+    async def authorize_with_snapshot(
+        self,
+        *,
+        principal_id: UUID,
+        actor_type: ActorType,
+        authentication_method: AuthenticationMethod,
+        tenant_id: UUID,
+        request: AuthorizationRequest,
+        resource: ResourceAttributes | None = None,
+        source_fingerprint: str,
+        correlation_id: str,
+        trace_id: str,
+    ) -> tuple[AuthorizationSnapshot | None, AuthorizationDecision]:
         snapshot = await self._reader.load(
             principal_id=principal_id,
             actor_type=actor_type,
@@ -172,7 +229,7 @@ class AuthorizationService:
                 correlation_id=correlation_id,
                 trace_id=trace_id,
             )
-        return context, decision
+        return snapshot, decision
 
 
 def validate_policy_document(

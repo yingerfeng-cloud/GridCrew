@@ -6,11 +6,11 @@ import hashlib
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from time import perf_counter
-from typing import Any, cast
+from typing import Annotated, Any, cast
 from urllib.parse import urlencode
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -18,10 +18,17 @@ from gridcrew_application import (
     Action,
     AuthenticationMethod,
     AuthorizationRequest,
+    AuthorizationSubject,
+    OrganizationRecord,
+    PlatformApplicationError,
     ResourceScope,
+    TenantRecord,
+    WorkspaceRecord,
 )
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
+    CreateOrganizationRequest,
+    CreateWorkspaceRequest,
     CurrentPrincipal,
     DependencyStatus,
     ErrorBody,
@@ -29,6 +36,9 @@ from gridcrew_contracts import (
     EventEnvelope,
     HealthResponse,
     LogoutResult,
+    OrganizationList,
+    OrganizationView,
+    ResourceStatus,
     SelectTenantRequest,
     ServiceStatus,
     SmokeRequest,
@@ -36,6 +46,12 @@ from gridcrew_contracts import (
     SystemInfo,
     TenantAccess,
     TenantList,
+    TenantView,
+    UpdateOrganizationRequest,
+    UpdateTenantRequest,
+    UpdateWorkspaceRequest,
+    WorkspaceList,
+    WorkspaceView,
 )
 from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
@@ -79,10 +95,11 @@ def create_app(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
         allow_headers=[
             "Authorization",
             "Content-Type",
+            "Idempotency-Key",
             "Traceparent",
             "X-Correlation-ID",
             "X-CSRF-Token",
@@ -172,6 +189,15 @@ def _register_exception_handlers(app: FastAPI) -> None:
         if error.status_code == 401:
             response.headers["WWW-Authenticate"] = "Bearer"
         return response
+
+    @app.exception_handler(PlatformApplicationError)
+    async def platform_error(request: Request, error: PlatformApplicationError) -> JSONResponse:
+        return _error_response(
+            request,
+            status_code=error.status_code,
+            code=error.code,
+            message=str(error),
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -368,6 +394,229 @@ def _register_routes(app: FastAPI) -> None:
         return _current_principal(identity, csrf_token=csrf_token)
 
     @app.get(
+        "/api/v1/tenants/{tenant_id}",
+        response_model=TenantView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tenants"],
+    )
+    async def get_tenant(
+        tenant_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> TenantView:
+        record = await _runtime(request).platform.get_tenant(subject, tenant_id)
+        return _tenant_view(record)
+
+    @app.patch(
+        "/api/v1/tenants/{tenant_id}",
+        response_model=TenantView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tenants"],
+    )
+    async def update_tenant(
+        tenant_id: UUID,
+        request: Request,
+        payload: UpdateTenantRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> TenantView:
+        record = await _runtime(request).platform.update_tenant(
+            subject,
+            tenant_id,
+            expected_version=payload.expected_version,
+            name=payload.name,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _tenant_view(record)
+
+    @app.get(
+        "/api/v1/organizations",
+        response_model=OrganizationList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["organizations"],
+    )
+    async def list_organizations(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> OrganizationList:
+        page = await _runtime(request).platform.list_organizations(
+            subject, limit=limit, cursor=cursor
+        )
+        return OrganizationList(
+            items=[_organization_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/organizations",
+        response_model=OrganizationView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["organizations"],
+    )
+    async def create_organization(
+        request: Request,
+        payload: CreateOrganizationRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> OrganizationView:
+        record = await _runtime(request).platform.create_organization(
+            subject,
+            business_key=payload.business_key,
+            name=payload.name,
+            parent_id=payload.parent_id,
+            idempotency_key=idempotency_key,
+        )
+        return _organization_view(record)
+
+    @app.get(
+        "/api/v1/organizations/{organization_id}",
+        response_model=OrganizationView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["organizations"],
+    )
+    async def get_organization(
+        organization_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> OrganizationView:
+        record = await _runtime(request).platform.get_organization(subject, organization_id)
+        return _organization_view(record)
+
+    @app.patch(
+        "/api/v1/organizations/{organization_id}",
+        response_model=OrganizationView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["organizations"],
+    )
+    async def update_organization(
+        organization_id: UUID,
+        request: Request,
+        payload: UpdateOrganizationRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> OrganizationView:
+        record = await _runtime(request).platform.update_organization(
+            subject,
+            organization_id,
+            expected_version=payload.expected_version,
+            name=payload.name,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _organization_view(record)
+
+    @app.get(
+        "/api/v1/workspaces",
+        response_model=WorkspaceList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["workspaces"],
+    )
+    async def list_workspaces(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> WorkspaceList:
+        page = await _runtime(request).platform.list_workspaces(subject, limit=limit, cursor=cursor)
+        return WorkspaceList(
+            items=[_workspace_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/workspaces",
+        response_model=WorkspaceView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["workspaces"],
+    )
+    async def create_workspace(
+        request: Request,
+        payload: CreateWorkspaceRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> WorkspaceView:
+        record = await _runtime(request).platform.create_workspace(
+            subject,
+            organization_id=payload.organization_id,
+            business_key=payload.business_key,
+            name=payload.name,
+            idempotency_key=idempotency_key,
+        )
+        return _workspace_view(record)
+
+    @app.get(
+        "/api/v1/workspaces/{workspace_id}",
+        response_model=WorkspaceView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["workspaces"],
+    )
+    async def get_workspace(
+        workspace_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> WorkspaceView:
+        record = await _runtime(request).platform.get_workspace(subject, workspace_id)
+        return _workspace_view(record)
+
+    @app.patch(
+        "/api/v1/workspaces/{workspace_id}",
+        response_model=WorkspaceView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["workspaces"],
+    )
+    async def update_workspace(
+        workspace_id: UUID,
+        request: Request,
+        payload: UpdateWorkspaceRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> WorkspaceView:
+        record = await _runtime(request).platform.update_workspace(
+            subject,
+            workspace_id,
+            expected_version=payload.expected_version,
+            name=payload.name,
+            status=payload.status,
+            idempotency_key=idempotency_key,
+        )
+        return _workspace_view(record)
+
+    @app.get(
         "/api/v1/system/info",
         response_model=SystemInfo,
         responses={401: ERROR_RESPONSE, 500: ERROR_RESPONSE},
@@ -431,6 +680,37 @@ def _register_routes(app: FastAPI) -> None:
 
 def _runtime(request: Request) -> ApiRuntime:
     return cast(ApiRuntime, request.app.state.runtime)
+
+
+async def _platform_subject(
+    request: Request,
+    identity: Any = Depends(authenticate_request),  # noqa: B008 - FastAPI dependency marker
+) -> AuthorizationSubject:
+    tenant_id = identity.selected_tenant_id
+    if tenant_id is None:
+        raise GridCrewError(
+            "GC-AUTHZ-TENANT-REQUIRED",
+            "An active tenant must be selected",
+            status_code=403,
+        )
+    try:
+        actor_type = ActorType(identity.actor_type)
+        authentication_method = AuthenticationMethod(request.state.authentication_method)
+    except ValueError as error:
+        raise GridCrewError(
+            "GC-AUTHZ-CONTEXT-INVALID",
+            "The authorization context is invalid",
+            status_code=403,
+        ) from error
+    return AuthorizationSubject(
+        principal_id=identity.principal_id,
+        actor_type=actor_type,
+        authentication_method=authentication_method,
+        tenant_id=tenant_id,
+        source_fingerprint=_source_fingerprint(request),
+        correlation_id=_request_value(request, "correlation_id"),
+        trace_id=_request_value(request, "trace_id"),
+    )
 
 
 async def _authorize_system_request(
@@ -503,6 +783,40 @@ def _current_principal(identity: Any, *, csrf_token: str) -> CurrentPrincipal:
         selected_tenant_id=identity.selected_tenant_id,
         tenants=_tenant_access(identity),
         csrf_token=csrf_token,
+    )
+
+
+def _tenant_view(record: TenantRecord) -> TenantView:
+    return TenantView(
+        id=record.id,
+        business_key=record.business_key,
+        name=record.name,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _organization_view(record: OrganizationRecord) -> OrganizationView:
+    return OrganizationView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        name=record.name,
+        parent_id=record.parent_id,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
+    )
+
+
+def _workspace_view(record: WorkspaceRecord) -> WorkspaceView:
+    return WorkspaceView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        organization_id=record.organization_id,
+        business_key=record.business_key,
+        name=record.name,
+        status=cast(ResourceStatus, record.status),
+        version=record.version,
     )
 
 
