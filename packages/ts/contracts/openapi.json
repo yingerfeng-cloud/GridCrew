@@ -106,6 +106,33 @@
       "EventEnvelope": {
         "additionalProperties": false,
         "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_type": {
+            "title": "Actor Type",
+            "type": "string"
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Causation Id"
+          },
           "correlation_id": {
             "title": "Correlation Id",
             "type": "string"
@@ -119,15 +146,26 @@
             "title": "Event Type",
             "type": "string"
           },
-          "event_version": {
-            "minimum": 1,
-            "title": "Event Version",
-            "type": "integer"
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
           },
           "occurred_at": {
             "format": "date-time",
             "title": "Occurred At",
             "type": "string"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
           },
           "payload": {
             "additionalProperties": true,
@@ -137,6 +175,11 @@
           "producer": {
             "title": "Producer",
             "type": "string"
+          },
+          "schema_version": {
+            "minimum": 1,
+            "title": "Schema Version",
+            "type": "integer"
           },
           "tenant_id": {
             "anyOf": [
@@ -148,22 +191,40 @@
                 "type": "null"
               }
             ],
-            "default": null,
             "title": "Tenant Id"
           },
           "trace_id": {
             "title": "Trace Id",
             "type": "string"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
           }
         },
         "required": [
           "event_id",
           "event_type",
-          "event_version",
+          "schema_version",
+          "tenant_id",
+          "organization_id",
+          "workspace_id",
+          "actor_id",
+          "actor_type",
           "occurred_at",
           "producer",
           "correlation_id",
+          "causation_id",
           "trace_id",
+          "idempotency_key",
           "payload"
         ],
         "title": "EventEnvelope",

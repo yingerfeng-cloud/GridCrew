@@ -12,10 +12,17 @@ from gridcrew_contracts.base import ContractModel
 class EventEnvelope(ContractModel):
     event_id: UUID
     event_type: str
-    event_version: int = Field(ge=1)
+    schema_version: int = Field(ge=1)
+    # Scope fields are explicit even for M0's non-business system events.
+    tenant_id: UUID | None
+    organization_id: UUID | None
+    workspace_id: UUID | None
+    actor_id: UUID | None
+    actor_type: str
     occurred_at: datetime
     producer: str
-    tenant_id: UUID | None = None
     correlation_id: str
+    causation_id: str | None
     trace_id: str
+    idempotency_key: str
     payload: dict[str, Any]

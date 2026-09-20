@@ -136,6 +136,12 @@ export interface components {
     };
     /** EventEnvelope */
     EventEnvelope: {
+      /** Actor Id */
+      actor_id: string | null;
+      /** Actor Type */
+      actor_type: string;
+      /** Causation Id */
+      causation_id: string | null;
       /** Correlation Id */
       correlation_id: string;
       /**
@@ -145,26 +151,29 @@ export interface components {
       event_id: string;
       /** Event Type */
       event_type: string;
-      /** Event Version */
-      event_version: number;
+      /** Idempotency Key */
+      idempotency_key: string;
       /**
        * Occurred At
        * Format: date-time
        */
       occurred_at: string;
+      /** Organization Id */
+      organization_id: string | null;
       /** Payload */
       payload: {
         [key: string]: unknown;
       };
       /** Producer */
       producer: string;
-      /**
-       * Tenant Id
-       * @default null
-       */
+      /** Schema Version */
+      schema_version: number;
+      /** Tenant Id */
       tenant_id: string | null;
       /** Trace Id */
       trace_id: string;
+      /** Workspace Id */
+      workspace_id: string | null;
     };
     /** HealthResponse */
     HealthResponse: {

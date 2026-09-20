@@ -1,7 +1,7 @@
 from uuid import uuid4
 
 import pytest
-from gridcrew_contracts import ErrorBody, ErrorEnvelope, SmokeRequest
+from gridcrew_contracts import ErrorBody, ErrorEnvelope, EventEnvelope, SmokeRequest
 from pydantic import ValidationError
 
 
@@ -26,3 +26,44 @@ def test_error_envelope_rejects_unscoped_code() -> None:
 def test_smoke_request_rejects_unbounded_retry_demo() -> None:
     with pytest.raises(ValidationError):
         SmokeRequest(request_id=uuid4(), fail_tool_attempts=6)
+
+
+@pytest.fixture
+def system_event() -> dict[str, object]:
+    return {
+        "event_id": str(uuid4()),
+        "event_type": "gridcrew.platform.smoke.completed",
+        "schema_version": 1,
+        "tenant_id": None,
+        "organization_id": None,
+        "workspace_id": None,
+        "actor_id": None,
+        "actor_type": "system",
+        "occurred_at": "2026-09-20T00:00:00Z",
+        "correlation_id": "correlation",
+        "causation_id": None,
+        "trace_id": "00000000000000000000000000000001",
+        "idempotency_key": "smoke-request-1",
+        "producer": "gridcrew-api",
+        "payload": {},
+    }
+
+
+def test_event_envelope_requires_every_frozen_catalog_field(
+    system_event: dict[str, object],
+) -> None:
+    required = set(EventEnvelope.model_json_schema()["required"])
+    assert set(system_event) <= required
+
+
+def test_event_envelope_round_trips_explicit_system_scope(system_event: dict[str, object]) -> None:
+    envelope = EventEnvelope.model_validate(system_event)
+
+    assert envelope.model_dump(mode="json") == system_event
+
+
+def test_event_envelope_rejects_noncanonical_version_name(system_event: dict[str, object]) -> None:
+    system_event["event_version"] = system_event.pop("schema_version")
+
+    with pytest.raises(ValidationError):
+        EventEnvelope.model_validate(system_event)
