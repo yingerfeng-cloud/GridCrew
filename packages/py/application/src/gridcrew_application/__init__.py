@@ -1,6 +1,7 @@
 """GridCrew application-layer contracts and ports."""
 
 from gridcrew_application.access_control import (
+    BASELINE_ROLE_ACTIONS,
     NON_DELEGABLE_ACTIONS,
     SYSTEM_POLICY_KEYS,
     SYSTEM_ROLE_KEYS,
@@ -72,6 +73,7 @@ from gridcrew_application.workforce import (
 
 __all__ = [
     "ACTION_CATALOG",
+    "BASELINE_ROLE_ACTIONS",
     "NON_DELEGABLE_ACTIONS",
     "SYSTEM_POLICY_KEYS",
     "SYSTEM_ROLE_KEYS",

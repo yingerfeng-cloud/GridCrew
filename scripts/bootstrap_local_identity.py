@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from gridcrew_application import ACTION_CATALOG, Action, policy_checksum
+from gridcrew_application import BASELINE_ROLE_ACTIONS, policy_checksum
 from gridcrew_config import Environment, load_settings
 from gridcrew_persistence import create_database_engine
 from sqlalchemy import text
@@ -25,53 +25,6 @@ class HumanSeed:
 SYSTEM_ID = uuid5(NAMESPACE_URL, "gridcrew:local:bootstrap-system")
 TENANT_ID = uuid5(NAMESPACE_URL, "gridcrew:local:tenant")
 LOCAL_ADMIN_SUBJECT = "22000000-0000-4000-8000-000000000001"
-BASELINE_ROLE_ACTIONS = {
-    "tenant_admin": tuple(sorted(ACTION_CATALOG)),
-    "member": tuple(
-        sorted(
-            {
-                Action.TENANT_READ.value,
-                Action.ORGANIZATION_READ.value,
-                Action.WORKSPACE_READ.value,
-                Action.POSITION_TEMPLATE_READ.value,
-                Action.POSITION_READ.value,
-                Action.DIGITAL_EMPLOYEE_READ.value,
-                Action.ARTIFACT_READ.value,
-                Action.ARTIFACT_CREATE.value,
-                Action.ARTIFACT_CREATE_VERSION.value,
-                Action.ARTIFACT_DOWNLOAD.value,
-                Action.EVIDENCE_READ.value,
-                Action.EVIDENCE_CREATE.value,
-                Action.ARTIFACT_EVIDENCE_LINK.value,
-                Action.ARTIFACT_EVIDENCE_UNLINK.value,
-            }
-        )
-    ),
-    "audit_reader": tuple(
-        sorted(
-            {
-                Action.TENANT_READ.value,
-                Action.ORGANIZATION_READ.value,
-                Action.WORKSPACE_READ.value,
-                Action.EVIDENCE_READ.value,
-                Action.AUDIT_READ.value,
-            }
-        )
-    ),
-    "service_subject": tuple(
-        sorted(
-            {
-                Action.SYSTEM_DIAGNOSE.value,
-                Action.ARTIFACT_READ.value,
-                Action.ARTIFACT_CREATE.value,
-                Action.ARTIFACT_CREATE_VERSION.value,
-                Action.ARTIFACT_DOWNLOAD.value,
-                Action.EVIDENCE_READ.value,
-                Action.EVIDENCE_CREATE.value,
-            }
-        )
-    ),
-}
 
 
 def parse_human(value: str) -> HumanSeed:

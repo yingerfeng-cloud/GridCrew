@@ -26,6 +26,7 @@ from gridcrew_application.platform import (
     mutation_metadata,
 )
 from gridcrew_application.policy import (
+    ACTION_CATALOG,
     Action,
     AuthorizationService,
     AuthorizationSnapshot,
@@ -36,6 +37,53 @@ from gridcrew_application.policy import (
 
 SYSTEM_ROLE_KEYS = frozenset({"tenant_admin", "member", "audit_reader", "service_subject"})
 SYSTEM_POLICY_KEYS = frozenset(f"{key}-baseline" for key in SYSTEM_ROLE_KEYS)
+BASELINE_ROLE_ACTIONS = {
+    "tenant_admin": tuple(sorted(ACTION_CATALOG)),
+    "member": tuple(
+        sorted(
+            {
+                Action.TENANT_READ.value,
+                Action.ORGANIZATION_READ.value,
+                Action.WORKSPACE_READ.value,
+                Action.POSITION_TEMPLATE_READ.value,
+                Action.POSITION_READ.value,
+                Action.DIGITAL_EMPLOYEE_READ.value,
+                Action.ARTIFACT_READ.value,
+                Action.ARTIFACT_CREATE.value,
+                Action.ARTIFACT_CREATE_VERSION.value,
+                Action.ARTIFACT_DOWNLOAD.value,
+                Action.EVIDENCE_READ.value,
+                Action.EVIDENCE_CREATE.value,
+                Action.ARTIFACT_EVIDENCE_LINK.value,
+                Action.ARTIFACT_EVIDENCE_UNLINK.value,
+            }
+        )
+    ),
+    "audit_reader": tuple(
+        sorted(
+            {
+                Action.TENANT_READ.value,
+                Action.ORGANIZATION_READ.value,
+                Action.WORKSPACE_READ.value,
+                Action.EVIDENCE_READ.value,
+                Action.AUDIT_READ.value,
+            }
+        )
+    ),
+    "service_subject": tuple(
+        sorted(
+            {
+                Action.SYSTEM_DIAGNOSE.value,
+                Action.ARTIFACT_READ.value,
+                Action.ARTIFACT_CREATE.value,
+                Action.ARTIFACT_CREATE_VERSION.value,
+                Action.ARTIFACT_DOWNLOAD.value,
+                Action.EVIDENCE_READ.value,
+                Action.EVIDENCE_CREATE.value,
+            }
+        )
+    ),
+}
 NON_DELEGABLE_ACTIONS = frozenset(
     {
         Action.ROLE_MANAGE.value,

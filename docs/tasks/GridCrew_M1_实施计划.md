@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—2 轮完成，进入第 3 轮
+状态：第 0—3 轮完成，进入第 4 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -78,7 +78,7 @@
 
 ### 第 3 轮：授权与审计
 
-执行状态：进行中；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与本地四角色基线已完成。租户、组织、空间、身份/成员/服务身份、角色/不可变策略版本/授权与撤销、岗位模板/岗位/DigitalEmployee，以及 Audit 范围只读 API 和持久化切片已通过真实数据库门禁；完整授权矩阵继续实施。
+执行状态：已完成；固定动作、策略校验/摘要、默认拒绝求值、真实 PostgreSQL 授权快照、拒绝安全审计与四角色基线已完成。租户、组织、空间、身份/成员/服务身份、角色/不可变策略版本/授权与撤销、岗位模板/岗位/DigitalEmployee，以及 Audit 范围只读 API 和持久化切片均通过真实数据库与完整授权矩阵门禁。
 
 1. 构建 ActorContext、固定动作目录、PolicyVersion Schema 和默认拒绝授权器。
 2. 实现租户、组织、空间、身份、角色/策略、岗位与 DigitalEmployee 用例及 API。
@@ -247,4 +247,12 @@ Audit 只读检查点增量：
 - 第 3 轮联合隔离 PostgreSQL 回归：14 passed、3 skipped；三项 skip 均需要本检查点未启动的真实 Keycloak 登录凭据或完整 API 跨服务地址。Audit 集成额外核对分页不重复、受控筛选、组织/空间范围和 Audit/Outbox 范围逐条一致。
 - `alembic check` 返回 `No new upgrade operations detected`；迁移空库→head、M0→head 和回退往返均进入联合回归。
 
-下一步：完成第 3 轮两租户四角色授权矩阵并形成轮次收口；本记录不把尚未完成的授权矩阵伪装为已完成。
+第 3 轮授权矩阵收口：
+
+- 四角色动作定义上移为 application 层唯一 `BASELINE_ROLE_ACTIONS`；本地身份初始化和正式矩阵测试复用同一权威值，避免脚本与服务边界各维护一份权限清单。
+- 两租户四角色矩阵执行 22 个代表性判定：tenant_admin 的租户内管理、member 的组织内读取、audit_reader 的范围审计/Evidence 读取、service_subject 的空间内 Artifact/Evidence 能力均按预期允许；同租户范围越界、未授动作、IAM/审计提权和跨租户访问全部默认拒绝，拒绝数量与 SecurityAudit 逐条一致。
+- detail/list/count/cursor 和跨租户 UUID 由租户隔离、岗位与 Audit 集成覆盖；nested relation 由组织/空间成员集成覆盖；update、乐观锁与 idempotency 由平台、身份、角色/策略和员工集成覆盖。冻结 API 没有 search 或 bulk 入口，本轮明确记为不适用，不以未实现能力冒充覆盖。
+- 第 3 轮最终隔离 PostgreSQL 套件：15 passed、3 skipped；三项 skip 分别要求本轮收口未启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于授权/审计数据库门禁。
+- 最终 `python scripts/gridcrew.py check`：111 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（112 个源文件）、契约可重复生成、生产构建、安全扫描、许可证和严格源基线全部通过。
+
+下一步：进入第 4 轮技术事件，实现 Outbox claim/lease/retry/isolation/replay、Inbox 去重和基础对象投影；不得把 publisher 演变成任务或审批执行引擎。
