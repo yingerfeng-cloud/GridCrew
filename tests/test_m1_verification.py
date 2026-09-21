@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import base64
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,8 @@ from scripts.verification_support import (
     load_env_file,
 )
 from scripts.verify_m1 import REQUIRED_SECRETS, validate_environment
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _token(payload: dict[str, str]) -> str:
@@ -71,3 +75,25 @@ def test_verifier_rejects_default_or_placeholder_projects(tmp_path: Path) -> Non
             env_file,
             {**values, "GRIDCREW_POSTGRES_PASSWORD": "change-me"},
         )
+
+
+def test_environment_generator_is_directly_executable(tmp_path: Path) -> None:
+    output = tmp_path / "direct.env"
+    completed = subprocess.run(  # noqa: S603 - fixed local test command
+        [
+            sys.executable,
+            "scripts/generate_m1_verification_env.py",
+            "--output",
+            str(output),
+            "--project-name",
+            "gridcrew-m1-direct",
+            "--postgres-port",
+            "15432",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert load_env_file(output)["GRIDCREW_COMPOSE_PROJECT_NAME"] == "gridcrew-m1-direct"

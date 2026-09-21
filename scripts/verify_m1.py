@@ -14,7 +14,11 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from scripts.verification_support import (
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.verification_support import (  # noqa: E402
     VerificationConfigurationError,
     jwt_subject,
     load_env_file,
@@ -23,7 +27,6 @@ from scripts.verification_support import (
     service_access_token,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = ROOT / "infra/compose/compose.yaml"
 PROFILES = ("--profile", "core", "--profile", "observability", "--profile", "web")
 PROJECT_PATTERN = re.compile(r"^gridcrew-m1-[a-z0-9][a-z0-9-]{0,39}$")

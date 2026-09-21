@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -13,9 +14,12 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from scripts.verification_support import load_env_file, service_access_token
-
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.verification_support import load_env_file, service_access_token  # noqa: E402
+
 COMPOSE_FILE = ROOT / "infra/compose/compose.yaml"
 
 

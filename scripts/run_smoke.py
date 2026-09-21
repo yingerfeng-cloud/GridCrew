@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import httpx
 from gridcrew_contracts import SmokeWorkflowResult
 
-from scripts.verification_support import load_env_file, service_access_token
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.verification_support import load_env_file, service_access_token  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:

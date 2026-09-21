@@ -6,11 +6,15 @@ import argparse
 import os
 import re
 import secrets
+import sys
 from pathlib import Path
 
-from scripts.verification_support import load_env_file
-
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.verification_support import load_env_file  # noqa: E402
+
 PROJECT_PATTERN = re.compile(r"^gridcrew-m1-[a-z0-9][a-z0-9-]{0,39}$")
 
 
