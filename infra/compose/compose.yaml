@@ -12,6 +12,7 @@ x-gridcrew-app-environment: &gridcrew-app-environment
   GRIDCREW_S3_SECRET_KEY: ${GRIDCREW_S3_SECRET_KEY:?GRIDCREW_S3_SECRET_KEY is required}
   GRIDCREW_S3_BUCKET: ${GRIDCREW_S3_BUCKET:-gridcrew-local}
   GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT: ${GRIDCREW_OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
+  GRIDCREW_OTEL_PROMETHEUS_METRICS_URL: ${GRIDCREW_OTEL_PROMETHEUS_METRICS_URL:-http://otel-collector:8889/metrics}
   GRIDCREW_EVENT_PUBLISHER_POLL_INTERVAL_SECONDS: ${GRIDCREW_EVENT_PUBLISHER_POLL_INTERVAL_SECONDS:-1}
   GRIDCREW_EVENT_PUBLISHER_BATCH_SIZE: ${GRIDCREW_EVENT_PUBLISHER_BATCH_SIZE:-50}
   GRIDCREW_EVENT_PUBLISHER_LEASE_SECONDS: ${GRIDCREW_EVENT_PUBLISHER_LEASE_SECONDS:-30}
@@ -57,7 +58,7 @@ services:
       GRIDCREW_TEMPORAL_POSTGRES_PASSWORD: ${GRIDCREW_TEMPORAL_POSTGRES_PASSWORD:?GRIDCREW_TEMPORAL_POSTGRES_PASSWORD is required}
       GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD: ${GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD:?GRIDCREW_KEYCLOAK_POSTGRES_PASSWORD is required}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${GRIDCREW_POSTGRES_PORT:-5432}:5432"
     volumes:
       - gridcrew-postgres:/var/lib/postgresql
       - ../postgres/init/001-create-databases.sh:/docker-entrypoint-initdb.d/001-create-databases.sh:ro
@@ -222,8 +223,8 @@ services:
       GRIDCREW_S3_SECRET_KEY: ${GRIDCREW_S3_SECRET_KEY:?GRIDCREW_S3_SECRET_KEY is required}
     entrypoint: ["/bin/sh", "/etc/gridcrew/start.sh"]
     ports:
-      - "127.0.0.1:8333:8333"
-      - "127.0.0.1:9333:9333"
+      - "127.0.0.1:${GRIDCREW_S3_PORT:-8333}:8333"
+      - "127.0.0.1:${GRIDCREW_SEAWEED_MASTER_PORT:-9333}:9333"
     volumes:
       - gridcrew-seaweedfs:/data
       - ../seaweedfs/start.sh:/etc/gridcrew/start.sh:ro
@@ -411,5 +412,5 @@ volumes:
 
 networks:
   gridcrew:
-    name: gridcrew
+    name: ${GRIDCREW_COMPOSE_NETWORK_NAME:-gridcrew}
     driver: bridge

@@ -1,12 +1,21 @@
 import type {
+  ArtifactList,
+  ArtifactUploadView,
+  ArtifactVersionList,
+  ArtifactView,
+  CurrentAuthorizationScope,
   CurrentPrincipal,
   ErrorEnvelope,
+  EvidenceList,
   HealthResponse,
   LogoutResult,
+  OrganizationList,
+  ObservabilitySnapshot,
   SelectTenantRequest,
   SmokeRequest,
   SmokeWorkflowResult,
   SystemInfo,
+  WorkspaceList,
 } from "@gridcrew/contracts";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000").replace(
@@ -25,7 +34,7 @@ export class GridCrewApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function apiResponse(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: "include",
@@ -50,7 +59,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       throw new GridCrewApiError(fallback, "GC-WEB-HTTP");
     }
   }
+  return response;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await apiResponse(path, init);
   return (await response.json()) as T;
+}
+
+function idempotencyKey(): string {
+  return crypto.randomUUID();
 }
 
 export function loginUrl(): string {
@@ -59,6 +77,84 @@ export function loginUrl(): string {
 
 export function getCurrentPrincipal(): Promise<CurrentPrincipal> {
   return request<CurrentPrincipal>("/api/v1/me");
+}
+
+export function getCurrentAuthorizationScope(): Promise<CurrentAuthorizationScope> {
+  return request<CurrentAuthorizationScope>("/api/v1/me/authorization-scope");
+}
+
+export function listOrganizations(): Promise<OrganizationList> {
+  return request<OrganizationList>("/api/v1/organizations?limit=100");
+}
+
+export function listWorkspaces(): Promise<WorkspaceList> {
+  return request<WorkspaceList>("/api/v1/workspaces?limit=100");
+}
+
+export function listArtifacts(): Promise<ArtifactList> {
+  return request<ArtifactList>("/api/v1/artifacts?limit=100");
+}
+
+export function listEvidence(): Promise<EvidenceList> {
+  return request<EvidenceList>("/api/v1/evidence?limit=100");
+}
+
+export function getObservabilitySnapshot(): Promise<ObservabilitySnapshot> {
+  return request<ObservabilitySnapshot>("/api/v1/system/observability/metrics");
+}
+
+export function listArtifactVersions(artifactId: string): Promise<ArtifactVersionList> {
+  return request<ArtifactVersionList>(`/api/v1/artifacts/${artifactId}/versions`);
+}
+
+export function createArtifact(
+  payload: {
+    workspace_id: string;
+    business_key: string;
+    title: string;
+  },
+  csrfToken: string,
+): Promise<ArtifactView> {
+  return request<ArtifactView>("/api/v1/artifacts", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey(),
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function uploadArtifactVersion(
+  artifactId: string,
+  file: File,
+  csrfToken: string,
+): Promise<ArtifactUploadView> {
+  const body = new FormData();
+  body.append("file", file, file.name);
+  return request<ArtifactUploadView>(`/api/v1/artifacts/${artifactId}/versions`, {
+    method: "POST",
+    headers: {
+      "Idempotency-Key": idempotencyKey(),
+      "X-CSRF-Token": csrfToken,
+    },
+    body,
+  });
+}
+
+export async function downloadArtifactVersion(
+  artifactId: string,
+  version: number,
+): Promise<{ blob: Blob; filename: string; checksum: string | null }> {
+  const response = await apiResponse(`/api/v1/artifacts/${artifactId}/versions/${version}/content`);
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `artifact-${version}`;
+  return {
+    blob: await response.blob(),
+    filename,
+    checksum: response.headers.get("X-Checksum-SHA256"),
+  };
 }
 
 export function selectTenant(

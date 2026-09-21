@@ -21,3 +21,6 @@ def test_runtime_exposes_service_and_request_metric_instruments() -> None:
     assert runtime.service_start_counter is not None
     assert runtime.request_counter is not None
     assert runtime.request_duration_ms is not None
+    assert runtime.authorization_counter is not None
+    assert runtime.artifact_operation_counter is not None
+    assert runtime.artifact_operation_duration_ms is not None

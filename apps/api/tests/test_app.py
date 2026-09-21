@@ -14,6 +14,7 @@ from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
     AccessControlService,
+    ActorContext,
     ArtifactDownload,
     ArtifactRecord,
     ArtifactService,
@@ -22,10 +23,13 @@ from gridcrew_application import (
     AuditService,
     AuthorizationDecision,
     AuthorizationService,
+    AuthorizationSnapshot,
     EvidenceRecord,
     IdentityService,
     OrganizationRecord,
     PlatformService,
+    PolicyGrant,
+    ScopeType,
     ServiceIdentityRecord,
     VersionConflict,
     WorkforceService,
@@ -40,7 +44,11 @@ from gridcrew_contracts import (
     SmokeRequest,
     SmokeWorkflowResult,
 )
-from gridcrew_observability import ObservabilityRuntime, create_noop_observability
+from gridcrew_observability import (
+    ObservabilityRuntime,
+    PrometheusSample,
+    create_noop_observability,
+)
 from pydantic import SecretStr
 
 AUTH_TENANT_ID = uuid4()
@@ -68,6 +76,33 @@ class FakeAuthorization:
             self.allowed,
             ("test:1",),
             "policy_allow" if self.allowed else "no_matching_policy",
+        )
+
+    async def load_trusted_snapshot(self, **values: Any) -> AuthorizationSnapshot:
+        context = ActorContext(
+            principal_id=cast(Any, values["principal_id"]),
+            actor_type=cast(Any, values["actor_type"]),
+            authentication_method=cast(Any, values["authentication_method"]),
+            tenant_id=cast(Any, values["tenant_id"]),
+            membership_id=uuid4(),
+            policy_versions=("test:1",),
+            correlation_id=cast(str, values["correlation_id"]),
+            trace_id=cast(str, values["trace_id"]),
+        )
+        return AuthorizationSnapshot(
+            context=context,
+            grants=(
+                PolicyGrant(
+                    policy_id=uuid4(),
+                    version=1,
+                    effect="allow",
+                    actions=("system:diagnose", "artifact:read"),
+                    conditions={},
+                    schema_version=1,
+                    checksum="a" * 64,
+                    scope_type=ScopeType.TENANT,
+                ),
+            ),
         )
 
 
@@ -221,6 +256,15 @@ class FakeRuntime:
             DependencyStatus(name=DependencyName.S3, status=status),
             DependencyStatus(name=DependencyName.OTEL, status=ServiceStatus.OK),
         ]
+
+    async def query_observability_metrics(self) -> tuple[PrometheusSample, ...]:
+        return (
+            PrometheusSample(
+                name="gridcrew_http_server_requests_total",
+                labels={"result": "success"},
+                value=2,
+            ),
+        )
 
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str
@@ -393,6 +437,26 @@ def test_system_routes_require_system_diagnose_permission() -> None:
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "GC-AUTHZ-DENIED"
+
+
+def test_current_scope_and_observability_return_only_bounded_operational_data() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
+        scope = client.get("/api/v1/me/authorization-scope")
+        metrics = client.get("/api/v1/system/observability/metrics")
+
+    assert scope.status_code == 200
+    assert scope.headers["Cache-Control"] == "no-store"
+    assert scope.json()["action_candidates"] == ["artifact:read", "system:diagnose"]
+    assert metrics.status_code == 200
+    assert metrics.json()["samples"] == [
+        {
+            "name": "gridcrew_http_server_requests_total",
+            "labels": {"result": "success"},
+            "value": 2.0,
+        }
+    ]
 
 
 def test_platform_create_organization_uses_authenticated_tenant() -> None:
@@ -569,6 +633,7 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/auth/callback",
         "/auth/logout",
         "/api/v1/me",
+        "/api/v1/me/authorization-scope",
         "/api/v1/me/tenants",
         "/api/v1/me/selected-tenant",
         "/api/v1/tenants/{tenant_id}",
@@ -611,16 +676,20 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/audit-events",
         "/api/v1/audit-events/{audit_event_id}",
         "/api/v1/system/info",
+        "/api/v1/system/observability/metrics",
         "/api/v1/system/dependencies",
         "/api/v1/system/smoke/temporal",
     }.issubset(document["paths"])
     schemas = document["components"]["schemas"]
     assert {
         "CurrentPrincipal",
+        "CurrentAuthorizationScope",
         "ErrorEnvelope",
         "EventEnvelope",
         "HealthResponse",
         "LogoutResult",
+        "MetricSampleView",
+        "ObservabilitySnapshot",
         "PrincipalView",
         "AccessRoleView",
         "PermissionPolicyView",

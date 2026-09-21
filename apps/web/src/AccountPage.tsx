@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Card, Select, Skeleton, Space, Typography } from "antd";
 
 import { GridCrewApiError, getCurrentPrincipal, loginUrl, logout, selectTenant } from "./api";
+import { PlatformWorkspace } from "./PlatformWorkspace";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -66,7 +67,7 @@ export function AccountPage() {
   }
 
   return (
-    <main id="main-content" className="account-page">
+    <main id="main-content" className="platform-page">
       <Card className="account-card">
         <Text className="eyebrow">AUTHENTICATED PRINCIPAL</Text>
         <Title level={1}>{principal.data.display_name}</Title>
@@ -97,6 +98,7 @@ export function AccountPage() {
           </Button>
         </Space>
       </Card>
+      <PlatformWorkspace principal={principal.data} />
     </main>
   );
 }

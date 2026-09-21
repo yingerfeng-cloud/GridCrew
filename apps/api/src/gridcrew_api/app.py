@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from time import perf_counter
 from typing import Annotated, Any, cast
 from urllib.parse import urlencode
@@ -71,6 +71,7 @@ from gridcrew_contracts import (
     CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
     CreateWorkspaceRequest,
+    CurrentAuthorizationScope,
     CurrentPrincipal,
     DependencyStatus,
     DigitalEmployeeList,
@@ -82,6 +83,8 @@ from gridcrew_contracts import (
     EvidenceView,
     HealthResponse,
     LogoutResult,
+    MetricSampleView,
+    ObservabilitySnapshot,
     OrganizationList,
     OrganizationView,
     PermissionPolicyDetail,
@@ -181,6 +184,13 @@ def create_app(
             "X-GridCrew-Tenant-ID",
             "X-Request-ID",
         ],
+        expose_headers=[
+            "Content-Disposition",
+            "X-Checksum-SHA256",
+            "X-Correlation-ID",
+            "X-Request-ID",
+            "X-Trace-ID",
+        ],
     )
     _register_exception_handlers(app)
     _register_middleware(app)
@@ -209,6 +219,7 @@ def _register_middleware(app: FastAPI) -> None:
     @app.middleware("http")
     async def request_context(request: Request, call_next: RequestResponseEndpoint) -> Response:
         started = perf_counter()
+        response_status = 500
         correlation_id = request.headers.get("x-correlation-id") or str(uuid4())
         request_id = request.headers.get("x-request-id") or str(uuid4())
         runtime: ApiRuntime = request.app.state.runtime
@@ -226,15 +237,52 @@ def _register_middleware(app: FastAPI) -> None:
             )
             try:
                 response = await call_next(request)
+                response_status = response.status_code
                 return response
             finally:
                 duration_ms = (perf_counter() - started) * 1000
                 route = request.scope.get("route")
                 route_template = getattr(route, "path", None) or "unmatched"
                 span.update_name(f"{request.method} {route_template}")
-                attributes = {"http.method": request.method, "http.route": route_template}
+                result = _http_result(response_status)
+                attributes = {
+                    "http.method": request.method,
+                    "http.route": route_template,
+                    "http.response.status_code": response_status,
+                    "result": result,
+                }
+                span.set_attribute("http.request.method", request.method)
+                span.set_attribute("http.route", route_template)
+                span.set_attribute("http.response.status_code", response_status)
                 runtime.observability.request_counter.add(1, attributes)
                 runtime.observability.request_duration_ms.record(duration_ms, attributes)
+                actor = getattr(request.state, "actor", None)
+                if response_status in {401, 403}:
+                    runtime.observability.authorization_counter.add(
+                        1,
+                        {
+                            "result": "denied",
+                            "actor_type": str(getattr(actor, "actor_type", "unknown")),
+                        },
+                    )
+                elif actor is not None and route_template.startswith("/api/v1/"):
+                    runtime.observability.authorization_counter.add(
+                        1,
+                        {
+                            "result": "allowed",
+                            "actor_type": str(getattr(actor, "actor_type", "unknown")),
+                        },
+                    )
+                artifact_operation = _artifact_operation(request.method, route_template)
+                if artifact_operation is not None:
+                    artifact_attributes = {
+                        "operation": artifact_operation,
+                        "result": result,
+                    }
+                    runtime.observability.artifact_operation_counter.add(1, artifact_attributes)
+                    runtime.observability.artifact_operation_duration_ms.record(
+                        duration_ms, artifact_attributes
+                    )
                 logger.info(
                     "http_request_completed", **attributes, duration_ms=round(duration_ms, 3)
                 )
@@ -444,6 +492,56 @@ def _register_routes(app: FastAPI) -> None:
         )
         response.headers["Cache-Control"] = "no-store"
         return TenantList(tenants=_tenant_access(identity))
+
+    @app.get(
+        "/api/v1/me/authorization-scope",
+        response_model=CurrentAuthorizationScope,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE},
+        tags=["authentication"],
+    )
+    async def current_authorization_scope(
+        request: Request,
+        response: Response,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CurrentAuthorizationScope:
+        snapshot = await _runtime(request).authorization.load_trusted_snapshot(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if snapshot is None:
+            raise GridCrewError(
+                "GC-AUTHZ-DENIED",
+                "The requested action is not allowed",
+                status_code=403,
+            )
+        denied_actions = {
+            action
+            for grant in snapshot.grants
+            if grant.effect == "deny"
+            for action in grant.actions
+        }
+        action_candidates = sorted(
+            {
+                action
+                for grant in snapshot.grants
+                if grant.effect == "allow"
+                for action in grant.actions
+                if action not in denied_actions
+            }
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return CurrentAuthorizationScope(
+            tenant_id=snapshot.context.tenant_id,
+            action_candidates=action_candidates,
+            organization_ids=sorted(snapshot.context.organization_scope, key=str),
+            workspace_ids=sorted(snapshot.context.workspace_scope, key=str),
+            policy_versions=list(snapshot.context.policy_versions),
+        )
 
     @app.put(
         "/api/v1/me/selected-tenant",
@@ -1970,6 +2068,23 @@ def _register_routes(app: FastAPI) -> None:
             dependencies=dependencies,
         )
 
+    @app.get(
+        "/api/v1/system/observability/metrics",
+        response_model=ObservabilitySnapshot,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 503: ERROR_RESPONSE},
+        tags=["system"],
+        dependencies=[Depends(_authorize_system_request)],
+    )
+    async def system_observability_metrics(request: Request) -> ObservabilitySnapshot:
+        samples = await _runtime(request).query_observability_metrics()
+        return ObservabilitySnapshot(
+            collected_at=datetime.now(UTC),
+            samples=[
+                MetricSampleView(name=sample.name, labels=sample.labels, value=sample.value)
+                for sample in samples
+            ],
+        )
+
     @app.post(
         "/api/v1/system/smoke/temporal",
         response_model=SmokeWorkflowResult,
@@ -2518,6 +2633,26 @@ def _aggregate_status(dependencies: Sequence[DependencyStatus]) -> ServiceStatus
 
 def _request_value(request: Request, name: str) -> str:
     return str(getattr(request.state, name, "unknown"))
+
+
+def _http_result(status_code: int) -> str:
+    if status_code < 400:
+        return "success"
+    if status_code < 500:
+        return "client_error"
+    return "server_error"
+
+
+def _artifact_operation(method: str, route_template: str) -> str | None:
+    if route_template == "/api/v1/artifacts/{artifact_id}/versions" and method == "POST":
+        return "upload"
+    if route_template == "/api/v1/artifacts/{artifact_id}/versions/{version}/content":
+        return "download"
+    if route_template.startswith("/api/v1/artifacts"):
+        return "write" if method in {"POST", "PUT", "PATCH"} else "read"
+    if route_template.startswith("/api/v1/evidence"):
+        return "evidence_write" if method in {"POST", "PUT", "PATCH"} else "evidence_read"
+    return None
 
 
 def _error_response(

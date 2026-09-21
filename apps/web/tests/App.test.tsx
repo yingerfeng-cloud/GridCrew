@@ -57,6 +57,52 @@ const currentPrincipal = {
   ],
   csrf_token: "csrf-token",
 };
+const organizationId = "44000000-0000-4000-8000-000000000001";
+const workspaceId = "55000000-0000-4000-8000-000000000001";
+
+const organizationList = {
+  items: [
+    {
+      id: organizationId,
+      tenant_id: currentPrincipal.selected_tenant_id,
+      business_key: "operations",
+      name: "运行中心",
+      parent_id: null,
+      status: "active",
+      version: 1,
+    },
+  ],
+  total: 1,
+  next_cursor: null,
+};
+
+const workspaceList = {
+  items: [
+    {
+      id: workspaceId,
+      tenant_id: currentPrincipal.selected_tenant_id,
+      organization_id: organizationId,
+      business_key: "daily",
+      name: "日报空间",
+      status: "active",
+      version: 1,
+    },
+  ],
+  total: 1,
+  next_cursor: null,
+};
+
+const artifact = {
+  id: "66000000-0000-4000-8000-000000000001",
+  tenant_id: currentPrincipal.selected_tenant_id,
+  organization_id: organizationId,
+  workspace_id: workspaceId,
+  business_key: "daily-report",
+  title: "真实日报",
+  status: "active",
+  current_version: 1,
+  version: 1,
+};
 
 function jsonResponse(body: object, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -70,6 +116,74 @@ function installSuccessfulApi(): ReturnType<typeof vi.fn> {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (url.endsWith("/health/ready")) return Promise.resolve(jsonResponse(healthResponse));
     if (url.endsWith("/api/v1/me")) return Promise.resolve(jsonResponse(currentPrincipal));
+    if (url.endsWith("/api/v1/me/authorization-scope")) {
+      return Promise.resolve(
+        jsonResponse({
+          tenant_id: currentPrincipal.selected_tenant_id,
+          action_candidates: ["artifact:read", "artifact:create_version"],
+          organization_ids: [organizationId],
+          workspace_ids: [workspaceId],
+          policy_versions: ["policy:1"],
+        }),
+      );
+    }
+    if (url.includes("/api/v1/organizations?")) {
+      return Promise.resolve(jsonResponse(organizationList));
+    }
+    if (url.includes("/api/v1/workspaces?")) {
+      return Promise.resolve(jsonResponse(workspaceList));
+    }
+    if (url.includes("/api/v1/artifacts?") && !url.includes("/versions")) {
+      return Promise.resolve(jsonResponse({ items: [artifact], total: 1, next_cursor: null }));
+    }
+    if (url.endsWith(`/api/v1/artifacts/${artifact.id}/versions`)) {
+      return Promise.resolve(
+        jsonResponse({
+          items: [
+            {
+              artifact_id: artifact.id,
+              version: 1,
+              checksum: "a".repeat(64),
+              size_bytes: 19,
+              media_type: "application/json",
+              storage_status: "available",
+              scan_status: "not_scanned",
+              created_by: currentPrincipal.principal_id,
+            },
+          ],
+          total: 1,
+        }),
+      );
+    }
+    if (url.includes("/api/v1/evidence?")) {
+      return Promise.resolve(
+        jsonResponse({
+          items: [
+            {
+              id: "77000000-0000-4000-8000-000000000001",
+              tenant_id: currentPrincipal.selected_tenant_id,
+              organization_id: organizationId,
+              workspace_id: workspaceId,
+              source_kind: "user_upload",
+              source: "report.json",
+              request_id: "request-1",
+              service_or_model_version: "gridcrew-api:0.0.0",
+              data_time: null,
+              checksum: "a".repeat(64),
+              verification_status: "verified",
+              verification_details: {},
+              schema_version: 1,
+              actor_id: currentPrincipal.principal_id,
+              correlation_id: "correlation",
+              trace_id: "a".repeat(32),
+              created_at: "2026-09-21T00:00:00Z",
+            },
+          ],
+          total: 1,
+          next_cursor: null,
+        }),
+      );
+    }
     if (url.endsWith("/api/v1/system/info")) return Promise.resolve(jsonResponse(systemInfo));
     if (url.endsWith("/api/v1/system/smoke/temporal")) {
       return Promise.resolve(jsonResponse(smokeResult));
@@ -148,5 +262,9 @@ describe("App", () => {
     expect(screen.getByRole("combobox", { name: "当前租户" })).toBeInTheDocument();
     expect(screen.getByText("GridCrew Local")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "退出登录" })).toBeInTheDocument();
+    expect(await screen.findByText("运行中心")).toBeInTheDocument();
+    expect(screen.getByText("日报空间")).toBeInTheDocument();
+    expect(screen.getByText("真实日报 · daily-report")).toBeInTheDocument();
+    expect(screen.getByText(/report.json/)).toBeInTheDocument();
   });
 });

@@ -28,6 +28,9 @@ class ObservabilityRuntime:
     service_start_counter: Counter
     request_counter: Counter
     request_duration_ms: Histogram
+    authorization_counter: Counter
+    artifact_operation_counter: Counter
+    artifact_operation_duration_ms: Histogram
     trace_provider: TracerProvider
     meter_provider: MeterProvider
 
@@ -48,6 +51,9 @@ class NoopObservabilityRuntime:
     service_start_counter: Counter
     request_counter: Counter
     request_duration_ms: Histogram
+    authorization_counter: Counter
+    artifact_operation_counter: Counter
+    artifact_operation_duration_ms: Histogram
     trace_provider: _NoopProvider
     meter_provider: _NoopProvider
 
@@ -63,6 +69,11 @@ def create_noop_observability() -> NoopObservabilityRuntime:
         service_start_counter=meter.create_counter("gridcrew.service.starts"),
         request_counter=meter.create_counter("gridcrew.http.server.requests"),
         request_duration_ms=meter.create_histogram("gridcrew.http.server.duration"),
+        authorization_counter=meter.create_counter("gridcrew.authorization.decisions"),
+        artifact_operation_counter=meter.create_counter("gridcrew.artifact.operations"),
+        artifact_operation_duration_ms=meter.create_histogram(
+            "gridcrew.artifact.operation.duration"
+        ),
         trace_provider=_NoopProvider(),
         meter_provider=_NoopProvider(),
     )
@@ -108,6 +119,21 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
         ),
         request_duration_ms=meter.create_histogram(
             "gridcrew.http.server.duration", unit="ms", description="HTTP request duration"
+        ),
+        authorization_counter=meter.create_counter(
+            "gridcrew.authorization.decisions",
+            unit="{decision}",
+            description="Authorization outcomes at the HTTP security boundary",
+        ),
+        artifact_operation_counter=meter.create_counter(
+            "gridcrew.artifact.operations",
+            unit="{operation}",
+            description="Artifact operation outcomes",
+        ),
+        artifact_operation_duration_ms=meter.create_histogram(
+            "gridcrew.artifact.operation.duration",
+            unit="ms",
+            description="Artifact operation duration",
         ),
         trace_provider=trace_provider,
         meter_provider=meter_provider,

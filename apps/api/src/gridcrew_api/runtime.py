@@ -26,7 +26,13 @@ from gridcrew_contracts import (
     SmokeWorkflowResult,
 )
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
-from gridcrew_observability import ObservabilityRuntime, configure_observability, get_logger
+from gridcrew_observability import (
+    ObservabilityRuntime,
+    PrometheusSample,
+    configure_observability,
+    get_logger,
+    query_gridcrew_metrics,
+)
 from gridcrew_persistence import (
     AuthenticationStore,
     DatabaseProbe,
@@ -77,6 +83,8 @@ class ApiRuntime(Protocol):
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str
     ) -> SmokeWorkflowResult: ...
+
+    async def query_observability_metrics(self) -> tuple[PrometheusSample, ...]: ...
 
     async def close(self) -> None: ...
 
@@ -288,6 +296,19 @@ class InfrastructureRuntime:
                 details={"workflow_id": workflow_id},
             ) from error
         return result
+
+    async def query_observability_metrics(self) -> tuple[PrometheusSample, ...]:
+        try:
+            return await asyncio.to_thread(
+                query_gridcrew_metrics,
+                self.settings.otel_prometheus_metrics_url,
+            )
+        except Exception as error:
+            raise GridCrewError(
+                "GC-OBSERVABILITY-UNAVAILABLE",
+                "The metrics query endpoint is unavailable",
+                status_code=503,
+            ) from error
 
     async def close(self) -> None:
         await self.authentication.close()

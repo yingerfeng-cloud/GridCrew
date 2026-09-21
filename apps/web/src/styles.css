@@ -86,6 +86,44 @@ body {
   padding: 72px 0 40px;
 }
 
+.platform-page {
+  display: grid;
+  gap: 28px;
+  width: min(1280px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 48px 0 56px;
+}
+
+.platform-grid {
+  display: grid;
+  gap: 28px;
+}
+
+.platform-section h2 {
+  margin: 6px 0 0;
+}
+
+.object-grid,
+.artifact-workflow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.artifact-workflow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.form-stack,
+.form-stack .ant-select {
+  width: 100%;
+}
+
+.scope-note {
+  margin: 16px 0 0;
+}
+
 .account-card {
   border-color: #e6ebf1;
   box-shadow: 0 20px 55px rgba(23, 35, 60, 0.08);
@@ -191,6 +229,10 @@ code {
     align-items: flex-start;
     flex-direction: column;
   }
+
+  .artifact-workflow {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 560px) {
@@ -209,6 +251,15 @@ code {
   }
 
   .dependency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .platform-page {
+    width: min(100% - 28px, 1280px);
+    padding-top: 28px;
+  }
+
+  .object-grid {
     grid-template-columns: 1fr;
   }
 

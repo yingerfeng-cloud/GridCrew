@@ -25,6 +25,8 @@ class HumanSeed:
 SYSTEM_ID = uuid5(NAMESPACE_URL, "gridcrew:local:bootstrap-system")
 TENANT_ID = uuid5(NAMESPACE_URL, "gridcrew:local:tenant")
 LOCAL_ADMIN_SUBJECT = "22000000-0000-4000-8000-000000000001"
+LOCAL_ORGANIZATION_ID = uuid5(NAMESPACE_URL, "gridcrew:local:test-organization")
+LOCAL_WORKSPACE_ID = uuid5(NAMESPACE_URL, "gridcrew:local:test-workspace")
 
 
 def parse_human(value: str) -> HumanSeed:
@@ -67,6 +69,7 @@ async def bootstrap(humans: list[HumanSeed], service_subject: str) -> None:
             service_principal = await _seed_service(
                 connection, settings.oidc_issuer, service_subject
             )
+            await _seed_platform_fixture(connection)
             await _seed_authorization_baseline(
                 connection,
                 human_principals=human_principals,
@@ -74,6 +77,35 @@ async def bootstrap(humans: list[HumanSeed], service_subject: str) -> None:
             )
     finally:
         await engine.dispose()
+
+
+async def _seed_platform_fixture(connection: AsyncConnection) -> None:
+    await connection.execute(
+        text(
+            "INSERT INTO organizations "
+            "(id, tenant_id, business_key, name, parent_id, status, version, created_by, "
+            "updated_by) VALUES "
+            "(:id, :tenant, 'local-test-operations', 'Local Test Operations', NULL, "
+            "'active', 1, :actor, :actor) ON CONFLICT (id) DO NOTHING"
+        ),
+        {"id": LOCAL_ORGANIZATION_ID, "tenant": TENANT_ID, "actor": SYSTEM_ID},
+    )
+    await connection.execute(
+        text(
+            "INSERT INTO workspaces "
+            "(id, tenant_id, organization_id, business_key, name, status, version, "
+            "created_by, updated_by) VALUES "
+            "(:id, :tenant, :organization, 'local-test-artifacts', "
+            "'Local Test Artifact Workspace', 'active', 1, :actor, :actor) "
+            "ON CONFLICT (id) DO NOTHING"
+        ),
+        {
+            "id": LOCAL_WORKSPACE_ID,
+            "tenant": TENANT_ID,
+            "organization": LOCAL_ORGANIZATION_ID,
+            "actor": SYSTEM_ID,
+        },
+    )
 
 
 async def _seed_human(connection: AsyncConnection, issuer: str, human: HumanSeed) -> UUID:

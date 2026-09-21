@@ -31,7 +31,7 @@ python scripts/bootstrap_local_identity.py \
   --service-subject '<service-account-user id>'
 ```
 
-脚本使用当前 `.env` 中的数据库和 issuer 配置，可重复执行；它同时建立 `tenant_admin`、`member`、`audit_reader`、`service_subject` 四类不可变基线策略，并只给固定本地管理员、普通成员和映射服务主体分配相应角色。生产环境或未启用测试 IdP 时会拒绝运行。未知主体不会即时注册，未映射、禁用或失去成员关系的主体始终拒绝访问。
+脚本使用当前 `.env` 中的数据库和 issuer 配置，可重复执行；它同时建立 `tenant_admin`、`member`、`audit_reader`、`service_subject` 四类不可变基线策略，并只给固定本地管理员、普通成员和映射服务主体分配相应角色。为真实浏览器闭环，它还建立名称带 `Local Test` 的测试组织与 Artifact 空间；这些对象明确是开发 fixture，不代表客户数据或已发布资产。生产环境或未启用测试 IdP 时会拒绝运行。未知主体不会即时注册，未映射、禁用或失去成员关系的主体始终拒绝访问。
 
 ## 3. 登录与验证
 

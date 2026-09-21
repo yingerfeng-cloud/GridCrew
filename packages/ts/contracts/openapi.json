@@ -1266,6 +1266,55 @@
         "title": "CreateWorkspaceRequest",
         "type": "object"
       },
+      "CurrentAuthorizationScope": {
+        "additionalProperties": false,
+        "properties": {
+          "action_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Action Candidates",
+            "type": "array"
+          },
+          "organization_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Organization Ids",
+            "type": "array"
+          },
+          "policy_versions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policy Versions",
+            "type": "array"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "workspace_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Workspace Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "action_candidates",
+          "organization_ids",
+          "workspace_ids",
+          "policy_versions"
+        ],
+        "title": "CurrentAuthorizationScope",
+        "type": "object"
+      },
       "CurrentPrincipal": {
         "additionalProperties": false,
         "properties": {
@@ -1923,6 +1972,57 @@
           }
         },
         "title": "LogoutResult",
+        "type": "object"
+      },
+      "MetricSampleView": {
+        "additionalProperties": false,
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "labels",
+          "value"
+        ],
+        "title": "MetricSampleView",
+        "type": "object"
+      },
+      "ObservabilitySnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "collected_at": {
+            "format": "date-time",
+            "title": "Collected At",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/MetricSampleView"
+            },
+            "maxItems": 500,
+            "title": "Samples",
+            "type": "array"
+          }
+        },
+        "required": [
+          "collected_at",
+          "samples"
+        ],
+        "title": "ObservabilitySnapshot",
         "type": "object"
       },
       "OrganizationList": {
@@ -5590,6 +5690,47 @@
         ]
       }
     },
+    "/api/v1/me/authorization-scope": {
+      "get": {
+        "operationId": "current_authorization_scope_api_v1_me_authorization_scope_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentAuthorizationScope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Current Authorization Scope",
+        "tags": [
+          "authentication"
+        ]
+      }
+    },
     "/api/v1/me/selected-tenant": {
       "put": {
         "operationId": "select_tenant_api_v1_me_selected_tenant_put",
@@ -8512,6 +8653,57 @@
           }
         },
         "summary": "System Info",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/observability/metrics": {
+      "get": {
+        "operationId": "system_observability_metrics_api_v1_system_observability_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservabilitySnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "System Observability Metrics",
         "tags": [
           "system"
         ]

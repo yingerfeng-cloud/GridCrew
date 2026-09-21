@@ -43,7 +43,14 @@ async def run_publisher(settings: Settings, *, stop: asyncio.Event | None = None
         while not stop_event.is_set():
             started = perf_counter()
             try:
-                result = await service.run_once(worker_id)
+                with observability.tracer.start_as_current_span(
+                    "gridcrew outbox delivery batch"
+                ) as span:
+                    result = await service.run_once(worker_id)
+                    span.set_attribute("gridcrew.events.claimed", result.claimed)
+                    span.set_attribute("gridcrew.events.delivered", result.delivered)
+                    span.set_attribute("gridcrew.events.retried", result.retried)
+                    span.set_attribute("gridcrew.events.quarantined", result.quarantined)
                 duration_ms = (perf_counter() - started) * 1000
                 metrics.record_run(result, duration_ms)
                 metrics.record_backlog(await store.backlog())

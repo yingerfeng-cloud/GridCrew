@@ -266,6 +266,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/authorization-scope": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Current Authorization Scope */
+    get: operations["current_authorization_scope_api_v1_me_authorization_scope_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/selected-tenant": {
     parameters: {
       query?: never;
@@ -646,6 +663,23 @@ export interface paths {
     };
     /** System Info */
     get: operations["system_info_api_v1_system_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/system/observability/metrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** System Observability Metrics */
+    get: operations["system_observability_metrics_api_v1_system_observability_metrics_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1379,6 +1413,22 @@ export interface components {
        */
       organization_id: string;
     };
+    /** CurrentAuthorizationScope */
+    CurrentAuthorizationScope: {
+      /** Action Candidates */
+      action_candidates: string[];
+      /** Organization Ids */
+      organization_ids: string[];
+      /** Policy Versions */
+      policy_versions: string[];
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Workspace Ids */
+      workspace_ids: string[];
+    };
     /** CurrentPrincipal */
     CurrentPrincipal: {
       /** Actor Type */
@@ -1627,6 +1677,27 @@ export interface components {
        * @default true
        */
       revoked: boolean;
+    };
+    /** MetricSampleView */
+    MetricSampleView: {
+      /** Labels */
+      labels: {
+        [key: string]: string;
+      };
+      /** Name */
+      name: string;
+      /** Value */
+      value: number;
+    };
+    /** ObservabilitySnapshot */
+    ObservabilitySnapshot: {
+      /**
+       * Collected At
+       * Format: date-time
+       */
+      collected_at: string;
+      /** Samples */
+      samples: components["schemas"]["MetricSampleView"][];
     };
     /** OrganizationList */
     OrganizationList: {
@@ -3653,6 +3724,44 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  current_authorization_scope_api_v1_me_authorization_scope_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CurrentAuthorizationScope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -5791,6 +5900,53 @@ export interface operations {
       };
       /** @description Internal Server Error */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  system_observability_metrics_api_v1_system_observability_metrics_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObservabilitySnapshot"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };

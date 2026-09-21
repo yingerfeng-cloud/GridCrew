@@ -23,7 +23,11 @@ from gridcrew_application import (
 )
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
-from gridcrew_observability import ObservabilityRuntime, create_noop_observability
+from gridcrew_observability import (
+    ObservabilityRuntime,
+    PrometheusSample,
+    create_noop_observability,
+)
 from gridcrew_persistence import (
     AccessibleTenant,
     AuthenticatedIdentity,
@@ -234,6 +238,9 @@ class ApiRuntimeStub:
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str
     ) -> SmokeWorkflowResult:
+        raise AssertionError("not used")
+
+    async def query_observability_metrics(self) -> tuple[PrometheusSample, ...]:
         raise AssertionError("not used")
 
     async def close(self) -> None:

@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—5 轮完成；按用户要求停止，未进入第 6 轮
+状态：第 0—6 轮完成；停在第 6 轮收口点，未进入第 7 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -119,12 +119,14 @@
 
 ### 第 6 轮：可用性与运维
 
+执行状态：已完成；真实浏览器、真实指标/追踪敏感比对，以及独立 Compose 项目空目标恢复和恢复后重新登录均通过。
+
 1. Web 完成登录/退出、租户选择、当前范围、基础对象轻量界面和 Artifact 上传—下载—Evidence 查看。
 2. 增加授权、Outbox、Artifact 的 Trace/指标/真实看板查询与敏感值比对检查。
 3. 完成开发身份、权限、事件重放、文件对账、备份与恢复手册。
 4. 实现协调备份与空目标恢复命令，输出可复核 manifest。
 
-门禁测试：`apps/web/e2e/m1-platform.spec.ts`、`tests/integration/test_m1_observability.py`、`tests/integration/test_m1_backup_restore.py`；恢复环境必须重新登录、越权拒绝并核验文件摘要。
+门禁测试：`tests/e2e/m1-platform.spec.ts`、`tests/e2e/m1-restored-environment.spec.ts`、`tests/integration/test_m1_observability.py`、`tests/integration/test_m1_backup_restore.py`；恢复环境必须重新登录、越权拒绝并核验文件摘要。
 
 ### 第 7 轮：验收与收口
 
@@ -174,7 +176,7 @@
 | DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
 | 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
 
-若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 5 轮的问题。
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 6 轮的问题。
 
 ## 7. 执行记录
 
@@ -292,4 +294,21 @@ Audit 只读检查点增量：
 - M1 联合 integration 回归：22 passed、3 skipped；skip 仍分别要求未在本停点启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于第 5 轮 PostgreSQL/S3 门禁。`alembic check` 返回 `No new upgrade operations detected`。
 - `python scripts/gridcrew.py check`：130 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（132 个源文件）、OpenAPI/TypeScript 可重复生成、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。远程 CI 本轮未运行，不以本地结果冒充远程证据。
 
-停点：按用户明确要求，第 5 轮完成后停止。第 6 轮 Web、真实指标/看板、备份恢复与完整运维收口尚未开始。
+### 第 6 轮：可用性与运维（2026-09-21）
+
+- Web 在真实 BFF Session 上提供登录/退出、租户选择、服务端授权候选范围、组织/空间、Artifact 创建与不可变版本上传/下载、Evidence 台账和受 `system:diagnose` 保护的实时指标视图；没有引入静态业务数据或客户端授权判断。
+- 新增当前授权范围和运维指标 API/OpenAPI/TypeScript 契约。HTTP 授权结果、Artifact 操作耗时/结果及 Outbox 投递批次进入 OTLP；Prometheus 查询适配器只接受受信任部署地址、限制响应大小/样本数并过滤为 GridCrew 低基数安全标签。
+- 真实敏感标记比较覆盖指标、Jaeger Trace、Audit/SecurityAudit/Outbox/Evidence、API 容器日志和 Web 构建，未发现 Token 片段、文件名或正文泄漏；指标视图查询真实 Collector 数据而非固定统计值。
+- 新增协调备份/恢复命令和 IAM、备份恢复手册。命令只从环境读取凭据，停写后导出 GridCrew/Keycloak PostgreSQL 与 S3，生成逐库/逐对象 SHA-256 manifest；恢复默认拒绝源目标指纹相同、非空数据库/桶、损坏 archive 和重复回执。
+- 恢复演练使用独立 Compose 项目、网络及全新 PostgreSQL/S3 数据卷。备份 ID `ab53e157-c97e-43a3-a288-7abac0329b0c`：33 张 GridCrew 表、100 张 Keycloak 表、schema `0009_artifact_security_scope`、6 个对象/240 bytes；备份 0.898 秒，恢复及逐表/逐对象核验 1.319 秒。该结果只代表本机 M1 测试数据，不构成生产 RPO/RTO 承诺。
+- 恢复环境使用全新浏览器 Session 重新登录恢复的 Keycloak，读取恢复租户/组织/空间和 Evidence，下载历史 ArtifactVersion 并与 manifest SHA-256/大小一致；普通成员执行管理员写入返回 `403 GC-AUTHZ-DENIED`。Evidence 关联无孤儿，Outbox/Inbox 去重键无重复，非空目标二次恢复被拒绝。
+
+验证证据：
+
+- `tests/e2e/m1-platform.spec.ts`：1 passed；真实管理员登录、范围、上传、Evidence、下载正文/摘要、退出及成员越权拒绝闭环通过。
+- `tests/integration/test_m1_observability.py`：1 passed；真实 Collector/Jaeger/PostgreSQL/容器日志/前端构建敏感比对通过。
+- `tests/integration/test_m1_backup_restore.py`：1 passed；停写一致备份、独立空目标恢复、行数/关联/去重/对象摘要及非空目标拒绝通过。
+- `tests/e2e/m1-restored-environment.spec.ts`：1 passed；恢复后的重新登录、范围、Evidence、历史文件摘要和越权拒绝通过。
+- `python scripts/gridcrew.py check`：134 项非集成 Python、8 项前端/TypeScript 测试、契约可重复生成、Ruff、strict mypy（140 个源文件）、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。远程 CI 未运行，不以本地结果冒充远程证据。
+
+停点：第 6 轮已完成并停止。第 7 轮 `verify-m1`、全新克隆/完整 M1-01—12 验收和最终报告尚未开始，不自动进入第 7 轮或 M2。

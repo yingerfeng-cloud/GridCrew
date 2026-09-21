@@ -45,6 +45,7 @@ from gridcrew_contracts.health import (
 from gridcrew_contracts.identity import (
     CreateMembershipRequest,
     CreateServiceIdentityRequest,
+    CurrentAuthorizationScope,
     CurrentPrincipal,
     LogoutResult,
     PrincipalList,
@@ -60,6 +61,7 @@ from gridcrew_contracts.identity import (
     UpdatePrincipalMembershipRequest,
     UpdateServiceIdentityRequest,
 )
+from gridcrew_contracts.observability import MetricSampleView, ObservabilitySnapshot
 from gridcrew_contracts.platform import (
     CreateOrganizationRequest,
     CreateWorkspaceRequest,
@@ -128,6 +130,7 @@ __all__ = [
     "CreateRoleAssignmentRequest",
     "CreateServiceIdentityRequest",
     "CreateWorkspaceRequest",
+    "CurrentAuthorizationScope",
     "CurrentPrincipal",
     "DependencyName",
     "DependencyStatus",
@@ -140,6 +143,8 @@ __all__ = [
     "EvidenceView",
     "HealthResponse",
     "LogoutResult",
+    "MetricSampleView",
+    "ObservabilitySnapshot",
     "OrganizationList",
     "OrganizationView",
     "PermissionPolicyDetail",

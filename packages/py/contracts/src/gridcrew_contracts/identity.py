@@ -25,6 +25,14 @@ class CurrentPrincipal(ContractModel):
     csrf_token: str
 
 
+class CurrentAuthorizationScope(ContractModel):
+    tenant_id: UUID
+    action_candidates: list[str]
+    organization_ids: list[UUID]
+    workspace_ids: list[UUID]
+    policy_versions: list[str]
+
+
 class TenantList(ContractModel):
     tenants: list[TenantAccess]
 
