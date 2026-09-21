@@ -20,6 +20,7 @@ exec /usr/bin/weed server \
   -dir=/data \
   -ip=seaweedfs \
   -master.port=9333 \
+  -volume.max=100 \
   -volume.port=8080 \
   -filer.port=8888 \
   -s3 \

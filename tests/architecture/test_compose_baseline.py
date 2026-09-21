@@ -119,3 +119,9 @@ def test_keycloak_secrets_are_environment_placeholders() -> None:
     assert '"secret": "${GRIDCREW_OIDC_CLIENT_SECRET}"' in realm
     assert '"value": "${GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD}"' in realm
     assert "change-me" not in realm
+
+
+def test_seaweedfs_has_explicit_bounded_local_volume_capacity() -> None:
+    start_script = (ROOT / "infra/seaweedfs/start.sh").read_text(encoding="utf-8")
+
+    assert "-volume.max=100" in start_script
