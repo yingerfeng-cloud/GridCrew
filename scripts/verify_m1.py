@@ -216,6 +216,13 @@ def bootstrap_local_identity(
         "postgresql+asyncpg://gridcrew:"
         f"{environment['GRIDCREW_POSTGRES_PASSWORD']}@127.0.0.1:{postgres_port}/gridcrew"
     )
+    bootstrap_environment.update(
+        {
+            "GRIDCREW_ENV": "test",
+            "GRIDCREW_OIDC_ENABLE_TEST_PROVIDER": "true",
+            "GRIDCREW_OIDC_PROVIDER_MODE": "test-start-dev",
+        }
+    )
     run(
         "Bootstrap the controlled local identities and tenant fixture",
         [

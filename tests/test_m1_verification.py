@@ -17,6 +17,7 @@ from scripts.verification_support import (
 from scripts.verify_m1 import (
     REQUIRED_RUNNING_SERVICES,
     REQUIRED_SECRETS,
+    bootstrap_local_identity,
     require_services,
     static_check_environment,
     validate_environment,
@@ -137,3 +138,26 @@ def test_static_gate_does_not_inherit_runtime_gridcrew_settings(
 
     assert environment["PATH"] == "/trusted-tools"
     assert not any(name.startswith("GRIDCREW_") for name in environment)
+
+
+def test_identity_bootstrap_explicitly_enables_only_the_test_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    executed: dict[str, str] = {}
+
+    def capture(
+        _label: str, _command: list[str], *, environment: dict[str, str] | None = None
+    ) -> None:
+        assert environment is not None
+        executed.update(environment)
+
+    monkeypatch.setattr("scripts.verify_m1.run", capture)
+    bootstrap_local_identity(
+        {"GRIDCREW_POSTGRES_PASSWORD": "generated", "PATH": "/trusted-tools"},
+        _token({"sub": "service-subject"}),
+        15432,
+    )
+
+    assert executed["GRIDCREW_ENV"] == "test"
+    assert executed["GRIDCREW_OIDC_ENABLE_TEST_PROVIDER"] == "true"
+    assert executed["GRIDCREW_OIDC_PROVIDER_MODE"] == "test-start-dev"
