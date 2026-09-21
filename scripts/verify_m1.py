@@ -422,6 +422,8 @@ def verify_backup_restore(
             [
                 "uv",
                 "run",
+                "python",
+                "-m",
                 "pytest",
                 "-p",
                 "scripts.pytest_no_skip",
@@ -524,6 +526,8 @@ def main() -> int:
         [
             "uv",
             "run",
+            "python",
+            "-m",
             "pytest",
             "-p",
             "scripts.pytest_no_skip",

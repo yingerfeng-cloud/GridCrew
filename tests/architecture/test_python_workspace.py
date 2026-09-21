@@ -52,5 +52,6 @@ def test_m1_verification_is_a_first_class_workspace_command() -> None:
 
     assert '"verify-m1": verify_m1' in runner
     assert "scripts.pytest_no_skip" in verifier
+    assert verifier.count('"pytest",') == 2
     assert "test_m1_backup_restore.py" in verifier
     assert "m1-restored-environment.spec.ts" in verifier
