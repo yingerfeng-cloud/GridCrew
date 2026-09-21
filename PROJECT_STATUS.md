@@ -1,11 +1,11 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M1 (In Progress; Round 2 Complete)
+Current Milestone: M1 (Implementation Complete; Pending Independent Acceptance)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
-M1: In Progress; Rounds 0-2 Complete
+M1: Rounds 0-7 Complete; Pending Independent Acceptance
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -19,7 +19,14 @@ Git Baseline: Committed on main
 
 用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并完成第 0—8 轮执行。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
 
-2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。本轮按用户授权执行 [M1 正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)：第 0 轮已冻结实施计划与设计基线；第 1 轮已完成领域/应用边界、32 表 metadata、三段线性迁移、租户作用域 Repository/UoW、复合约束、组织环路、乐观锁、不可变版本和独立迁移身份；第 2 轮已完成真实 Keycloak、OIDC Code + PKCE、人类/服务主体映射、服务端 Session、CSRF、租户选择与退出，并通过真实数据库、令牌和 Chrome 闭环验收。下一步进入第 3 轮授权与审计。M1 完成后停止并等待独立验收，不自动进入 M2。
+2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。M1 随后按 [正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)完成第 0—7 轮：领域与迁移、真实人类/服务身份、租户授权与审计、技术事件、Artifact/Evidence、最小界面与运维以及最终验收均已收口。提交 `1e1eb46` 在全新克隆、独立 Compose project 和空卷中通过 0 skip 全量验收、M0 Smoke、Worker 恢复、真实浏览器和隔离备份恢复；临时资源已清理，用户既有卷未变。完整证据见 [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)。当前停止并等待 M1 独立验收，不自动进入 M2。
+
+## M1 实施结果
+
+- 身份与权限：真实 Keycloak OIDC code+PKCE、client credentials、服务端 Session/CSRF、双租户多主体和默认拒绝 RBAC+ABAC 已完成。
+- 平台事实：Tenant、Organization、Workspace、Principal、Role/Policy、Position、DigitalEmployee、Artifact/Evidence、Audit/Outbox/Inbox 已完成；没有 Task、Approval 或 EmployeeRelease 发布表。
+- 可靠性：同事务事实/Audit/Outbox、独立 publisher、幂等投影、真实 S3 文件流水线、协调备份与空隔离目标恢复已完成。
+- 验收：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成和 4 项 Playwright 全部通过，0 skip；远程 CI 未运行。
 
 ## M0 实施历史
 

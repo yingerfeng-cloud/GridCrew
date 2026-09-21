@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—6 轮完成；停在第 6 轮收口点，未进入第 7 轮
+状态：第 0—7 轮完成；实施完成，待独立验收；未进入 M2
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -130,6 +130,8 @@
 
 ### 第 7 轮：验收与收口
 
+执行状态：已完成；最终干净克隆验证提交 `1e1eb46`，完整 M1 验收 0 skip，临时 Compose 项目、数据卷和克隆均已清理。
+
 1. 实现 `python scripts/gridcrew.py verify-m1`，缺失真实依赖或出现 skip 必须非零退出。
 2. 在全新克隆、全新 Compose project 和空数据卷执行锁定安装、迁移、M0 全量回归、M1-01—12、Worker 恢复、真实浏览器和隔离恢复。
 3. 核对原 GridCrew/其他项目数据卷不变，清理本轮临时资源。
@@ -176,7 +178,7 @@
 | DB/S3 部分失败 | staging/finalize/reconcile、稳定 operation_id | 无法在不伪造原子性的情况下恢复 |
 | 备份覆盖用户数据 | 显式隔离目标、非空拒绝、Compose project 标识 | 目标归属无法确认或会触及现有卷 |
 
-若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。当前无阻断 M1 第 6 轮的问题。
+若遇到正式任务书列明的权威冲突、架构变化、权限放宽、许可证不兼容、客户/生产数据风险，停止相应轮次并报告。M1 实施已收口，当前无阻断独立验收的问题。
 
 ## 7. 执行记录
 
@@ -311,4 +313,16 @@ Audit 只读检查点增量：
 - `tests/e2e/m1-restored-environment.spec.ts`：1 passed；恢复后的重新登录、范围、Evidence、历史文件摘要和越权拒绝通过。
 - `python scripts/gridcrew.py check`：134 项非集成 Python、8 项前端/TypeScript 测试、契约可重复生成、Ruff、strict mypy（140 个源文件）、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。远程 CI 未运行，不以本地结果冒充远程证据。
 
-停点：第 6 轮已完成并停止。第 7 轮 `verify-m1`、全新克隆/完整 M1-01—12 验收和最终报告尚未开始，不自动进入第 7 轮或 M2。
+### 第 7 轮：验收与收口（2026-09-21）
+
+- 新增不可跳过的 `python scripts/gridcrew.py verify-m1` 验收编排及 CI 集成门禁；必需服务、真实依赖或测试出现 skip 时均非零退出。
+- 在提交 `1e1eb46` 的全新临时克隆、独立 `gridcrew-m1-round7` Compose project 和空 PostgreSQL/SeaweedFS 卷中完成锁定依赖、构建、迁移、全门禁、真实身份/租户/授权/事件/Artifact 集成、M0 Temporal Smoke、Worker 恢复及真实浏览器闭环。
+- 在自动创建的空 `gridcrew-m1-round7-restore` 隔离目标完成 GridCrew/Keycloak PostgreSQL 与 S3 协调备份、恢复、逐表/逐对象校验和恢复后重新登录；恢复项目自动清理，源项目随后显式带卷清理。
+- 最终 `verify-m1`：144 项非集成 Python、8 项前端/TypeScript、26 项真实 M0/M1 集成、1 项独立备份恢复集成、3 项源环境 Playwright 和 1 项恢复环境 Playwright 全部通过，0 skip；严格基线、Ruff、mypy、Secret 和许可证门禁通过。
+- 最终 Smoke Workflow ID `gridcrew-smoke-6a0bc590-bd5c-4e4d-bdc2-9b03eac8c2f2`，Run ID `01a0c45c-c86d-743d-96ec-cfe2c342f002`；Worker 恢复 Workflow ID `gridcrew-smoke-3e3f68da-a935-4800-ac21-811844fcac8a`，Run ID `01a0c45c-d9d8-74f6-b157-e3312802b132`。
+- 验收收据 backup ID `af3cbe7e-f9e4-4059-90ad-2ba918519ad3`：schema `0009_artifact_security_scope`、33 张 GridCrew 表、100 张 Keycloak 表、1 个对象且摘要一致；备份 0.821 秒、恢复 1.196 秒、总验收 142.306 秒；未保留敏感归档。
+- 最终清理后 Docker 容器与卷清单恢复到验收前基线；既有 `gridcrew-m1-round3a-postgres-1` 仍为原容器 `22274f5441c1` 且健康。远程 CI 未运行，不以本地成功冒充远程证据。
+
+完整证据、问题修复链与 M1-01—12 对照见[执行与验收报告](GridCrew_M1_执行与验收报告.md)。
+
+停点：M1 第 0—7 轮实施完成，状态为“实施完成，待独立验收”。当前停止，不进入 M2。

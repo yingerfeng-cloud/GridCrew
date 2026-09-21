@@ -1,6 +1,6 @@
 # GridCrew
 
-GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。当前仓库正在实施 **M1 平台基础与核心领域模型**：M0 运行骨架已经独立验收，M1 第 0—3 轮已建立核心领域/迁移、真实 OIDC 人类与服务身份、服务端 Session、CSRF、租户选择、RBAC+ABAC、基础对象管理和范围化审计边界。技术事件、文件与 Evidence 仍按后续轮次实施，尚未提供正式任务或审批能力。
+GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0 运行骨架已经独立验收；**M1 平台基础与核心领域模型**第 0—7 轮已实施完成并通过本地全新克隆/空卷验收，当前等待独立验收。仓库已具备真实 OIDC、租户/组织/空间、多主体与 RBAC+ABAC、审计/Outbox、Artifact/Evidence、最小管理界面、可观测性和隔离备份恢复能力；尚未提供 M2 正式任务、审批、定时或补偿能力。
 
 ## 一键开始
 
@@ -49,8 +49,11 @@ Temporal 是唯一可靠执行权威。PostgreSQL 只保存平台技术数据和
 python scripts/gridcrew.py test
 python scripts/gridcrew.py check
 python scripts/gridcrew.py security
+python scripts/gridcrew.py verify-m1
 pnpm test:e2e
 ```
+
+`verify-m1` 是里程碑验收入口，只能使用专属 Compose project、非占位配置和可清理的隔离数据卷；日常开发不要对共享环境执行。
 
 常见故障首先运行 `python scripts/gridcrew.py doctor` 与 `python scripts/gridcrew.py status`。首次使用本地登录还需按[本地身份与 OIDC](docs/runbooks/LOCAL_IDENTITY.md)建立受控 GridCrew 映射；详细操作见[开发文档](docs/development/index.md)和[运行手册](docs/runbooks/index.md)。
 
@@ -59,9 +62,10 @@ pnpm test:e2e
 - [项目文档索引](docs/index.md)
 - [架构与模块边界](docs/architecture/index.md)
 - [当前正式任务书：M1 平台基础与核心领域模型](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
+- [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)
 - [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)
 - [技术栈基线](docs/architecture/TECH_STACK_BASELINE.md)
 
 ## 下一步
 
-M0 已于 2026-09-20 独立验收通过。M1 已完成第 0 轮设计冻结、第 1 轮领域/迁移、第 2 轮真实身份和第 3 轮授权/审计，下一步进入第 4 轮技术事件；完成 M1 后停止并等待独立验收。
+M0 已于 2026-09-20 独立验收通过。M1 已于 2026-09-21 完成第 0—7 轮实施和本地最终验收，当前停止。唯一下一步是 M1 独立验收；独立验收通过并取得新授权前不进入 M2。
