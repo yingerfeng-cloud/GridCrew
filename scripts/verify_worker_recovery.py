@@ -12,7 +12,7 @@ import time
 import urllib.request
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
@@ -45,7 +45,7 @@ def compose(env_file: Path, *arguments: str) -> None:
     subprocess.run(compose_command(env_file, *arguments), cwd=ROOT, check=True)
 
 
-def smoke_request(api_url: str, token: str, result: dict[str, Any]) -> None:
+def smoke_request(api_url: str, token: str, tenant_id: str, result: dict[str, Any]) -> None:
     request_id = uuid4()
     body = json.dumps({"request_id": str(request_id), "fail_tool_attempts": 0}).encode()
     request = urllib.request.Request(  # noqa: S310 - loopback URL supplied by the test runner
@@ -54,6 +54,7 @@ def smoke_request(api_url: str, token: str, result: dict[str, Any]) -> None:
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
+            "X-GridCrew-Tenant-ID": tenant_id,
             "X-Correlation-ID": f"worker-recovery-{request_id}",
         },
         method="POST",
@@ -72,18 +73,29 @@ def main() -> int:
         type=Path,
         default=Path(os.environ.get("GRIDCREW_ENV_FILE", ROOT / ".env")),
     )
+    parser.add_argument("--tenant-id")
     args = parser.parse_args()
     env_file = args.env_file.resolve()
     if not env_file.is_file():
         raise SystemExit(f"Environment file is missing: {env_file}")
-    token = service_access_token(load_env_file(env_file))
+    values = load_env_file(env_file)
+    token = service_access_token(values)
+    tenant_id = (
+        args.tenant_id
+        or os.environ.get("GRIDCREW_INTEGRATION_TENANT_ID")
+        or values.get("GRIDCREW_LOCAL_TENANT_ID")
+    )
+    try:
+        tenant_id = str(UUID(str(tenant_id)))
+    except (TypeError, ValueError) as invalid_tenant:
+        raise SystemExit("a valid verification tenant ID is required") from invalid_tenant
 
     result: dict[str, Any] = {}
     error: list[Exception] = []
 
     def execute() -> None:
         try:
-            smoke_request(args.api_url, token, result)
+            smoke_request(args.api_url, token, tenant_id, result)
         except Exception as caught:  # pragma: no cover - reported by the integration runner
             error.append(caught)
 

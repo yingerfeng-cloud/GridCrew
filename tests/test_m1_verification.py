@@ -13,6 +13,7 @@ from scripts.verification_support import (
     VerificationConfigurationError,
     jwt_subject,
     load_env_file,
+    merged_environment,
 )
 from scripts.verify_m1 import (
     REQUIRED_RUNNING_SERVICES,
@@ -43,6 +44,10 @@ def test_environment_loader_and_token_subject_are_strict(tmp_path: Path) -> None
     with pytest.raises(VerificationConfigurationError, match="valid subject"):
         jwt_subject("not-a-jwt")
 
+    loopback_environment = merged_environment({"NO_PROXY": "internal.example"})
+    assert loopback_environment["NO_PROXY"].startswith("127.0.0.1,localhost,::1,")
+    assert loopback_environment["no_proxy"].startswith("127.0.0.1,localhost,::1")
+
 
 def test_generator_creates_an_owned_non_placeholder_environment(tmp_path: Path) -> None:
     output = tmp_path / "m1.env"
@@ -60,6 +65,7 @@ def test_generator_creates_an_owned_non_placeholder_environment(tmp_path: Path) 
     assert values["GRIDCREW_COMPOSE_PROJECT_NAME"] == "gridcrew-m1-test"
     assert values["GRIDCREW_COMPOSE_NETWORK_NAME"] == "gridcrew-m1-test-net"
     assert values["GRIDCREW_POSTGRES_PORT"] == "15432"
+    assert values["GRIDCREW_LOCAL_TENANT_ID"] == "ad104a6e-62b5-5382-b8d9-68acd5bf958c"
     assert not any("change-me" in value for value in values.values())
     assert output.stat().st_mode & 0o777 == 0o600
 

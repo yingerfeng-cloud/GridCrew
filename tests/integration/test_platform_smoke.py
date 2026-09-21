@@ -22,13 +22,23 @@ def bearer_token() -> str:
     return value
 
 
+def tenant_id() -> str:
+    value = os.environ.get("GRIDCREW_INTEGRATION_TENANT_ID")
+    if not value:
+        pytest.skip("GRIDCREW_INTEGRATION_TENANT_ID is required for real integration tests")
+    return value
+
+
 @pytest.mark.integration
 def test_real_api_temporal_postgresql_and_s3_path_is_idempotent() -> None:
     base_url = api_url()
     request_id = uuid4()
     correlation_id = f"integration-{request_id}"
     payload = {"request_id": str(request_id), "fail_tool_attempts": 1}
-    authorization = {"Authorization": f"Bearer {bearer_token()}"}
+    authorization = {
+        "Authorization": f"Bearer {bearer_token()}",
+        "X-GridCrew-Tenant-ID": tenant_id(),
+    }
 
     with httpx.Client(base_url=base_url, timeout=120) as client:
         health_response = client.get("/health/ready")

@@ -44,6 +44,10 @@ def load_env_file(path: Path) -> dict[str, str]:
 def merged_environment(values: Mapping[str, str]) -> dict[str, str]:
     environment = dict(os.environ)
     environment.update(values)
+    loopback = "127.0.0.1,localhost,::1"
+    for name in ("NO_PROXY", "no_proxy"):
+        existing = environment.get(name, "")
+        environment[name] = f"{loopback},{existing}" if existing else loopback
     return environment
 
 

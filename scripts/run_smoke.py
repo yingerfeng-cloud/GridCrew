@@ -30,13 +30,24 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(os.environ.get("GRIDCREW_ENV_FILE", ".env")),
     )
+    parser.add_argument("--tenant-id")
     return parser.parse_args()
 
 
 def main() -> int:
     arguments = parse_args()
     request_id = arguments.request_id or uuid4()
-    token = service_access_token(load_env_file(arguments.env_file.resolve()))
+    values = load_env_file(arguments.env_file.resolve())
+    token = service_access_token(values)
+    tenant_id = (
+        arguments.tenant_id
+        or os.environ.get("GRIDCREW_INTEGRATION_TENANT_ID")
+        or values.get("GRIDCREW_LOCAL_TENANT_ID")
+    )
+    try:
+        tenant_id = str(UUID(str(tenant_id)))
+    except (TypeError, ValueError) as invalid_tenant:
+        raise SystemExit("a valid verification tenant ID is required") from invalid_tenant
     response = httpx.post(
         f"{arguments.api_url.rstrip('/')}/api/v1/system/smoke/temporal",
         json={
@@ -45,6 +56,7 @@ def main() -> int:
         },
         headers={
             "Authorization": f"Bearer {token}",
+            "X-GridCrew-Tenant-ID": tenant_id,
             "X-Correlation-ID": f"gridcrew-smoke-{request_id}",
         },
         timeout=120,
