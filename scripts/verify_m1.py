@@ -160,9 +160,12 @@ def require_services(env_file: Path) -> None:
         "http://127.0.0.1:5173/health",
         "http://127.0.0.1:8081/realms/gridcrew-local/.well-known/openid-configuration",
         "http://127.0.0.1:8889/metrics",
-        "http://127.0.0.1:16686/api/services",
+        "http://127.0.0.1:16686/",
     ):
-        require_http_ok(endpoint)
+        try:
+            require_http_ok(endpoint)
+        except OSError as error:
+            raise VerificationError(f"required endpoint is not ready: {endpoint}") from error
     print("All API, Web, IdP, metrics, and trace prerequisites are reachable.")
 
 

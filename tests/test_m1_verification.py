@@ -14,7 +14,12 @@ from scripts.verification_support import (
     jwt_subject,
     load_env_file,
 )
-from scripts.verify_m1 import REQUIRED_SECRETS, validate_environment
+from scripts.verify_m1 import (
+    REQUIRED_RUNNING_SERVICES,
+    REQUIRED_SECRETS,
+    require_services,
+    validate_environment,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,3 +102,24 @@ def test_environment_generator_is_directly_executable(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stderr
     assert load_env_file(output)["GRIDCREW_COMPOSE_PROJECT_NAME"] == "gridcrew-m1-direct"
+
+
+def test_service_preflight_uses_jaeger_root_not_empty_services_api(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    endpoints: list[str] = []
+    monkeypatch.setattr(
+        "scripts.verify_m1.compose",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout="\n".join(sorted(REQUIRED_RUNNING_SERVICES)),
+            stderr="",
+        ),
+    )
+    monkeypatch.setattr("scripts.verify_m1.require_http_ok", endpoints.append)
+
+    require_services(tmp_path / "ignored.env")
+
+    assert "http://127.0.0.1:16686/" in endpoints
+    assert "http://127.0.0.1:16686/api/services" not in endpoints
