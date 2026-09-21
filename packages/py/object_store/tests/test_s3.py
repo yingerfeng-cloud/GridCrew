@@ -12,6 +12,7 @@ from pydantic import SecretStr
 class FakeS3Client:
     def __init__(self) -> None:
         self.objects: dict[str, bytes] = {}
+        self.metadata: dict[str, dict[str, object]] = {}
 
     def head_bucket(self, **kwargs: Any) -> dict[str, Any]:
         return {}
@@ -21,13 +22,29 @@ class FakeS3Client:
 
     def put_object(self, **kwargs: Any) -> dict[str, Any]:
         self.objects[kwargs["Key"]] = kwargs["Body"]
+        self.metadata[kwargs["Key"]] = {
+            "ContentLength": len(kwargs["Body"]),
+            "ContentType": kwargs["ContentType"],
+            "Metadata": kwargs["Metadata"],
+        }
         return {}
 
     def get_object(self, **kwargs: Any) -> dict[str, Any]:
         return {"Body": BytesIO(self.objects[kwargs["Key"]])}
 
+    def copy_object(self, **kwargs: Any) -> dict[str, Any]:
+        source = kwargs["CopySource"]["Key"]
+        destination = kwargs["Key"]
+        self.objects[destination] = self.objects[source]
+        self.metadata[destination] = dict(self.metadata[source])
+        return {}
+
+    def head_object(self, **kwargs: Any) -> dict[str, Any]:
+        return self.metadata[kwargs["Key"]]
+
     def delete_object(self, **kwargs: Any) -> dict[str, Any]:
         self.objects.pop(kwargs["Key"])
+        self.metadata.pop(kwargs["Key"], None)
         return {}
 
 
@@ -48,6 +65,26 @@ def test_object_store_round_trip() -> None:
     assert store.get_bytes("system/smoke/request/payload.json") == b'{"ok":true}'
     store.delete("system/smoke/request/payload.json")
     assert client.objects == {}
+
+
+def test_object_store_preserves_checksum_metadata_across_copy() -> None:
+    client = FakeS3Client()
+    store = S3ObjectStore(settings(), client=client)
+    checksum = "a" * 64
+
+    store.put_bytes(
+        "test/tenants/t1/_staging/upload-1",
+        b"content",
+        media_type="text/plain",
+        checksum=checksum,
+    )
+    store.copy(
+        "test/tenants/t1/_staging/upload-1",
+        "test/tenants/t1/artifacts/a1/1/content.txt",
+    )
+
+    info = store.head("test/tenants/t1/artifacts/a1/1/content.txt")
+    assert (info.size_bytes, info.media_type, info.checksum) == (7, "text/plain", checksum)
 
 
 def test_key_builder_supports_environment_and_tenant_scope() -> None:

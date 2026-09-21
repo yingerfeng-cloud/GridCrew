@@ -9,6 +9,7 @@ from typing import Protocol
 
 from gridcrew_application import (
     AccessControlService,
+    ArtifactService,
     AuditService,
     AuthorizationService,
     IdentityService,
@@ -30,6 +31,7 @@ from gridcrew_persistence import (
     AuthenticationStore,
     DatabaseProbe,
     SqlAccessControlStore,
+    SqlArtifactStore,
     SqlAuditStore,
     SqlAuthorizationReader,
     SqlIdentityStore,
@@ -62,6 +64,7 @@ logger = get_logger(__name__)
 class ApiRuntime(Protocol):
     access_control: AccessControlService
     audit: AuditService
+    artifacts: ArtifactService
     observability: ObservabilityRuntime
     authentication: AuthenticationRuntime
     authorization: AuthorizationService
@@ -112,6 +115,13 @@ class InfrastructureRuntime:
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)
+        self.artifacts = ArtifactService(
+            self.authorization,
+            SqlArtifactStore.from_engine(self.engine),
+            self.object_store,
+            environment=settings.env.value,
+            max_upload_bytes=settings.artifact_max_upload_bytes,
+        )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None
 

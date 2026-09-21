@@ -1,7 +1,7 @@
 # GridCrew M1：平台基础与核心领域模型实施计划
 
 版本：V1.0  
-状态：第 0—4 轮完成，进入第 5 轮
+状态：第 0—5 轮完成；按用户要求停止，未进入第 6 轮
 开工日期：2026-09-20  
 执行基线：`b3a623f`（M1 任务书下发），M0 整改截至 `76f117d`
 
@@ -108,6 +108,8 @@
 
 ### 第 5 轮：Artifact 与 Evidence
 
+执行状态：已完成；真实 PostgreSQL + SeaweedFS 正常流水线、部分失败恢复、受控对账、跨租户与双端授权门禁均通过。
+
 1. 实现 Artifact/Version、Evidence/Link、Upload 操作与同租户复合约束。
 2. 实现流式大小限制、内容校验、SHA-256、S3 staging/finalize/reconcile 和不可变版本。
 3. 实现逐次授权下载、安全响应头与双端 Evidence 关联授权。
@@ -206,7 +208,7 @@
 - 人类身份走真实 Keycloak 登录页面、Authorization Code 交换和 PKCE/nonce，随后用最小权限应用连接创建并撤销 Session；服务身份走真实 client credentials，独立且有效但未映射的第二客户端被拒绝，已映射服务被禁用后立即拒绝。
 - 本机 Chrome 真实执行登录—当前租户—退出：1 passed；API 日志抽查只含 `/auth/callback` route template，不含授权码或 state。
 
-### 第 3 轮：授权与审计（进行中，2026-09-21）
+### 第 3 轮：授权与审计（2026-09-21）
 
 - 已完成固定动作目录、策略结构/摘要/默认拒绝求值器、真实 PostgreSQL 授权快照、独立拒绝 SecurityAudit 和四角色本地基线；平台租户、组织、空间完成授权 CRUD 垂直切片。
 - 身份切片新增 Principal/用户查询与租户成员启停、组织/空间成员绑定启停、ServiceIdentity 创建/查询/启停；外部 issuer 只能来自服务配置，租户来自认证主体，响应、Audit 和 Outbox 均不暴露 `credential_ref`。
@@ -272,4 +274,22 @@ Audit 只读检查点增量：
 - M1 联合 integration 标记套件：18 passed、3 skipped；三项 skip 仍分别要求未在本检查点启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于第 4 轮事件门禁。
 - `python scripts/gridcrew.py check`：115 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（120 个源文件）、OpenAPI/TypeScript 可重复生成、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。
 
-下一步：进入第 5 轮 Artifact 与 Evidence，实现真实 S3 上传/下载、流式安全校验、不可变版本、独立 Evidence、逐次授权和部分失败对账；不把文件提交协议扩展成第二套任务状态机。
+### 第 5 轮：Artifact 与 Evidence（2026-09-21）
+
+- 新增 Artifact 应用与持久化切片、REST/OpenAPI/TypeScript 契约：成果创建/列表/详情、不可变版本列表与 multipart 上传、逐次授权下载、Evidence 追加创建/列表/详情，以及 ArtifactEvidenceLink 创建和追加撤销。API 不返回 S3 object key 或 staging key。
+- 上传按分块计数执行 10 MiB 有界限制，服务端计算 SHA-256；仅接受扩展名、声明类型与实际内容一致的 UTF-8 文本、可解析 JSON 和 PDF 签名文件。空文件、超限、类型伪装、路径穿越、错误摘要均有反例。
+- S3 使用 tenant-bound deterministic staging key，数据库事务写 pending ArtifactVersion、独立 Evidence/Link、Audit 与 Outbox；finalize 后重新核对 S3 size、media type 和 `sha256` 元数据，才标记 available/committed。并发上传序列化分配版本，较早请求晚完成不会回退 current_version。
+- 上传自动 Evidence 保存真实系统校验，恶意文件扫描明确为 `not_scanned`；用户独立创建的 Evidence 明确为 `unverified`，用户声明与系统核验字段分离，不伪造 Task/Run 引用。
+- 下载每次重新授权并重新计算正文 SHA-256，响应强制 attachment、生成式安全文件名、`nosniff` 和 `no-store, private`。Artifact/Evidence 关联创建与撤销除动作权限外分别检查两端读取权限，不通过关联传播文件访问权。
+- 新增 tenant-bound 受控对账命令与[运行手册](../runbooks/ARTIFACT_EVIDENCE.md)：只允许有效 human tenant_admin 对一个已知 operation 恢复 `pending_storage`，逐对象核验后追加 `artifact:reconcile` AuditEvent；不扫描桶、不通配删除、不建立第二套任务状态机。
+- `projection_checkpoints` 主键补入 `aggregate_type`，避免 Artifact 与 ArtifactVersion 共享聚合 UUID 时发生 checkpoint 碰撞；ArtifactVersion 增加显式扫描状态，Evidence 增加同租户组织/空间授权范围。
+
+验证证据：
+
+- 第 5 轮真实 PostgreSQL + SeaweedFS 联合门禁：4 passed；覆盖真实上传/下载与摘要、自动 Evidence、`not_scanned`、幂等重试、并发版本、S3 staging 成功后数据库失败重试、数据库提交后 finalize 失败的受控对账、范围列表裁剪、双端关联授权、跨租户不可见和追加撤销。
+- API/契约回归验证 multipart 分块入口不暴露存储 key，下载安全响应头完整；OpenAPI 与 TypeScript 契约已重新生成。
+- 单元反例覆盖空文件、超限、错误扩展名/媒体类型、非法 UTF-8、无 PDF 签名、无效 JSON、路径型文件名和错误预期摘要。
+- M1 联合 integration 回归：22 passed、3 skipped；skip 仍分别要求未在本停点启动的真实 Keycloak 人类凭据、服务客户端和完整跨服务 API 地址，不属于第 5 轮 PostgreSQL/S3 门禁。`alembic check` 返回 `No new upgrade operations detected`。
+- `python scripts/gridcrew.py check`：130 项非集成 Python 测试、8 项前端/TypeScript 测试、Ruff、strict mypy（132 个源文件）、OpenAPI/TypeScript 可重复生成、生产构建、安全扫描、382 个 Node/69 个 Python 包许可证和严格源基线全部通过。远程 CI 本轮未运行，不以本地结果冒充远程证据。
+
+停点：按用户明确要求，第 5 轮完成后停止。第 6 轮 Web、真实指标/看板、备份恢复与完整运维收口尚未开始。

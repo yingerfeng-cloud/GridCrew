@@ -79,6 +79,7 @@ class Settings(BaseSettings):
     event_publisher_max_attempts: int = Field(default=5, ge=1, le=20)
     event_publisher_base_backoff_seconds: float = Field(default=1.0, gt=0, le=300)
     event_publisher_max_backoff_seconds: float = Field(default=60.0, gt=0, le=3600)
+    artifact_max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=100 * 1024 * 1024)
 
     @field_validator("log_level")
     @classmethod

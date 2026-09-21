@@ -11,18 +11,23 @@ from typing import Annotated, Any, cast
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi import Depends, FastAPI, File, Form, Header, Query, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from gridcrew_application import (
     AccessRoleRecord,
     Action,
+    ArtifactEvidenceLinkRecord,
+    ArtifactRecord,
+    ArtifactUploadRecord,
+    ArtifactVersionRecord,
     AuditEventRecord,
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationSubject,
     DigitalEmployeeRecord,
+    EvidenceRecord,
     OrganizationRecord,
     PermissionPolicyRecord,
     PlatformApplicationError,
@@ -43,10 +48,19 @@ from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     AccessRoleList,
     AccessRoleView,
+    ArtifactEvidenceLinkView,
+    ArtifactList,
+    ArtifactUploadView,
+    ArtifactVersionList,
+    ArtifactVersionView,
+    ArtifactView,
     AuditEventList,
     AuditEventView,
     CreateAccessRoleRequest,
+    CreateArtifactEvidenceLinkRequest,
+    CreateArtifactRequest,
     CreateDigitalEmployeeRequest,
+    CreateEvidenceRequest,
     CreateMembershipRequest,
     CreateOrganizationRequest,
     CreatePermissionPolicyRequest,
@@ -64,6 +78,8 @@ from gridcrew_contracts import (
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
+    EvidenceList,
+    EvidenceView,
     HealthResponse,
     LogoutResult,
     OrganizationList,
@@ -84,6 +100,7 @@ from gridcrew_contracts import (
     PrincipalList,
     PrincipalView,
     ResourceStatus,
+    RevokeArtifactEvidenceLinkRequest,
     RoleAssignmentList,
     RoleAssignmentView,
     ScopedMembershipList,
@@ -1600,6 +1617,282 @@ def _register_routes(app: FastAPI) -> None:
         return _digital_employee_view(record)
 
     @app.get(
+        "/api/v1/artifacts",
+        response_model=ArtifactList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["artifacts"],
+    )
+    async def list_artifacts(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ArtifactList:
+        page = await _runtime(request).artifacts.list_artifacts(subject, limit=limit, cursor=cursor)
+        return ArtifactList(
+            items=[_artifact_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/artifacts",
+        response_model=ArtifactView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["artifacts"],
+    )
+    async def create_artifact(
+        request: Request,
+        payload: CreateArtifactRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ArtifactView:
+        record = await _runtime(request).artifacts.create_artifact(
+            subject,
+            workspace_id=payload.workspace_id,
+            business_key=payload.business_key,
+            title=payload.title,
+            idempotency_key=idempotency_key,
+        )
+        return _artifact_view(record)
+
+    @app.get(
+        "/api/v1/artifacts/{artifact_id}",
+        response_model=ArtifactView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["artifacts"],
+    )
+    async def get_artifact(
+        artifact_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ArtifactView:
+        return _artifact_view(await _runtime(request).artifacts.get_artifact(subject, artifact_id))
+
+    @app.get(
+        "/api/v1/artifacts/{artifact_id}/versions",
+        response_model=ArtifactVersionList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["artifacts"],
+    )
+    async def list_artifact_versions(
+        artifact_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ArtifactVersionList:
+        records = await _runtime(request).artifacts.list_versions(subject, artifact_id)
+        return ArtifactVersionList(
+            items=[_artifact_version_view(record) for record in records], total=len(records)
+        )
+
+    @app.post(
+        "/api/v1/artifacts/{artifact_id}/versions",
+        response_model=ArtifactUploadView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            413: ERROR_RESPONSE,
+            415: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+            503: ERROR_RESPONSE,
+        },
+        tags=["artifacts"],
+    )
+    async def upload_artifact_version(
+        artifact_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+        file: Annotated[UploadFile, File()],
+        expected_checksum: Annotated[str | None, Form()] = None,
+    ) -> ArtifactUploadView:
+        async def chunks() -> AsyncIterator[bytes]:
+            while chunk := await file.read(64 * 1024):
+                yield chunk
+
+        try:
+            record = await _runtime(request).artifacts.upload_version(
+                subject,
+                artifact_id,
+                filename=file.filename or "",
+                media_type=file.content_type or "",
+                chunks=chunks(),
+                expected_checksum=expected_checksum,
+                idempotency_key=idempotency_key,
+            )
+        finally:
+            await file.close()
+        return _artifact_upload_view(record)
+
+    @app.get(
+        "/api/v1/artifacts/{artifact_id}/versions/{version}/content",
+        responses={
+            200: {
+                "content": {"application/octet-stream": {}},
+                "description": "Authorized attachment download",
+            },
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+            503: ERROR_RESPONSE,
+        },
+        tags=["artifacts"],
+    )
+    async def download_artifact_version(
+        artifact_id: UUID,
+        version: int,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> StreamingResponse:
+        download = await _runtime(request).artifacts.download(subject, artifact_id, version)
+
+        async def body() -> AsyncIterator[bytes]:
+            yield download.content
+
+        return StreamingResponse(
+            body(),
+            media_type=download.media_type,
+            headers={
+                "Cache-Control": "no-store, private",
+                "Content-Disposition": f'attachment; filename="{download.filename}"',
+                "Content-Length": str(download.size_bytes),
+                "X-Content-Type-Options": "nosniff",
+                "X-Checksum-SHA256": download.checksum,
+            },
+        )
+
+    @app.get(
+        "/api/v1/evidence",
+        response_model=EvidenceList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["evidence"],
+    )
+    async def list_evidence(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> EvidenceList:
+        page = await _runtime(request).artifacts.list_evidence(subject, limit=limit, cursor=cursor)
+        return EvidenceList(
+            items=[_evidence_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/evidence",
+        response_model=EvidenceView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["evidence"],
+    )
+    async def create_evidence(
+        request: Request,
+        payload: CreateEvidenceRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> EvidenceView:
+        record = await _runtime(request).artifacts.create_evidence(
+            subject,
+            workspace_id=payload.workspace_id,
+            source_kind=payload.source_kind,
+            source=payload.source,
+            request_id=payload.request_id,
+            service_or_model_version=payload.service_or_model_version,
+            data_time=payload.data_time,
+            checksum=payload.checksum,
+            idempotency_key=idempotency_key,
+        )
+        return _evidence_view(record)
+
+    @app.get(
+        "/api/v1/evidence/{evidence_id}",
+        response_model=EvidenceView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["evidence"],
+    )
+    async def get_evidence(
+        evidence_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> EvidenceView:
+        return _evidence_view(await _runtime(request).artifacts.get_evidence(subject, evidence_id))
+
+    @app.post(
+        "/api/v1/artifact-evidence-links",
+        response_model=ArtifactEvidenceLinkView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["artifact-evidence-links"],
+    )
+    async def create_artifact_evidence_link(
+        request: Request,
+        payload: CreateArtifactEvidenceLinkRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ArtifactEvidenceLinkView:
+        record = await _runtime(request).artifacts.create_evidence_link(
+            subject,
+            artifact_id=payload.artifact_id,
+            artifact_version=payload.artifact_version,
+            evidence_id=payload.evidence_id,
+            relation_type=payload.relation_type,
+            idempotency_key=idempotency_key,
+        )
+        return _artifact_evidence_link_view(record)
+
+    @app.patch(
+        "/api/v1/artifact-evidence-links/{link_id}",
+        response_model=ArtifactEvidenceLinkView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["artifact-evidence-links"],
+    )
+    async def revoke_artifact_evidence_link(
+        link_id: UUID,
+        request: Request,
+        payload: RevokeArtifactEvidenceLinkRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ArtifactEvidenceLinkView:
+        record = await _runtime(request).artifacts.revoke_evidence_link(
+            subject,
+            link_id,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _artifact_evidence_link_view(record)
+
+    @app.get(
         "/api/v1/audit-events",
         response_model=AuditEventList,
         responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
@@ -2078,6 +2371,84 @@ def _digital_employee_list(
         items=[_digital_employee_view(record) for record in records],
         total=total,
         next_cursor=next_cursor,
+    )
+
+
+def _artifact_view(record: ArtifactRecord) -> ArtifactView:
+    return ArtifactView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        business_key=record.business_key,
+        title=record.title,
+        status=record.status,
+        current_version=record.current_version,
+        version=record.version,
+    )
+
+
+def _artifact_version_view(record: ArtifactVersionRecord) -> ArtifactVersionView:
+    return ArtifactVersionView(
+        artifact_id=record.artifact_id,
+        version=record.version,
+        checksum=record.checksum,
+        size_bytes=record.size_bytes,
+        media_type=record.media_type,
+        storage_status=cast(Any, record.storage_status),
+        scan_status=cast(Any, record.scan_status),
+        created_by=record.created_by,
+    )
+
+
+def _evidence_view(record: EvidenceRecord) -> EvidenceView:
+    return EvidenceView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        source_kind=record.source_kind,
+        source=record.source,
+        request_id=record.request_id,
+        service_or_model_version=record.service_or_model_version,
+        data_time=record.data_time,
+        checksum=record.checksum,
+        verification_status=cast(Any, record.verification_status),
+        verification_details=record.verification_details,
+        schema_version=record.schema_version,
+        actor_id=record.actor_id,
+        correlation_id=record.correlation_id,
+        trace_id=record.trace_id,
+        created_at=record.created_at,
+    )
+
+
+def _artifact_upload_view(record: ArtifactUploadRecord) -> ArtifactUploadView:
+    return ArtifactUploadView(
+        upload_id=record.upload_id,
+        operation_id=record.operation_id,
+        state=cast(Any, record.state),
+        artifact=_artifact_view(record.artifact),
+        artifact_version=_artifact_version_view(record.artifact_version),
+        evidence=_evidence_view(record.evidence),
+    )
+
+
+def _artifact_evidence_link_view(
+    record: ArtifactEvidenceLinkRecord,
+) -> ArtifactEvidenceLinkView:
+    return ArtifactEvidenceLinkView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        artifact_id=record.artifact_id,
+        artifact_version=record.artifact_version,
+        evidence_id=record.evidence_id,
+        relation_type=record.relation_type,
+        status=cast(Any, record.status),
+        created_by=record.created_by,
+        revoked_by=record.revoked_by,
+        revoked_at=record.revoked_at,
+        created_at=record.created_at,
     )
 
 

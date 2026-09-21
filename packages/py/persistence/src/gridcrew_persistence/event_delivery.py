@@ -35,7 +35,11 @@ from gridcrew_persistence.models import (
 BASIC_AGGREGATE_TYPES = frozenset(
     {
         "access_role",
+        "artifact",
+        "artifact_evidence_link",
+        "artifact_version",
         "digital_employee",
+        "evidence",
         "organization",
         "organization_membership",
         "permission_policy",
@@ -331,6 +335,7 @@ class SqlBasicProjectionConsumer:
                 .values(
                     tenant_id=event.tenant_id,
                     projector_name=self.name,
+                    aggregate_type=event.aggregate_type,
                     aggregate_id=event.aggregate_id,
                     applied_version=event.aggregate_version,
                     updated_at=event.occurred_at,
@@ -339,6 +344,7 @@ class SqlBasicProjectionConsumer:
                     index_elements=[
                         ProjectionCheckpoint.tenant_id,
                         ProjectionCheckpoint.projector_name,
+                        ProjectionCheckpoint.aggregate_type,
                         ProjectionCheckpoint.aggregate_id,
                     ]
                 )
@@ -351,6 +357,7 @@ class SqlBasicProjectionConsumer:
                     .where(
                         ProjectionCheckpoint.tenant_id == event.tenant_id,
                         ProjectionCheckpoint.projector_name == self.name,
+                        ProjectionCheckpoint.aggregate_type == event.aggregate_type,
                         ProjectionCheckpoint.aggregate_id == event.aggregate_id,
                     )
                     .with_for_update()

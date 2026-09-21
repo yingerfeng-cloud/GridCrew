@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
 from uuid import uuid4
@@ -12,9 +14,15 @@ from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
     AccessControlService,
+    ArtifactDownload,
+    ArtifactRecord,
+    ArtifactService,
+    ArtifactUploadRecord,
+    ArtifactVersionRecord,
     AuditService,
     AuthorizationDecision,
     AuthorizationService,
+    EvidenceRecord,
     IdentityService,
     OrganizationRecord,
     PlatformService,
@@ -102,6 +110,94 @@ class FakeIdentity:
         )
 
 
+class FakeArtifacts:
+    def __init__(self) -> None:
+        self.payload = b'{"report":"api"}'
+        self.artifact_id = uuid4()
+        self.evidence_id = uuid4()
+
+    async def upload_version(self, subject: object, artifact_id: object, **values: Any) -> object:
+        del subject
+        assert artifact_id == self.artifact_id
+        chunks = values["chunks"]
+        content = b"".join([chunk async for chunk in chunks])
+        assert content == self.payload
+        checksum = hashlib.sha256(content).hexdigest()
+        artifact = self._artifact()
+        version = self._version(checksum)
+        return ArtifactUploadRecord(
+            upload_id=uuid4(),
+            operation_id=uuid4(),
+            actor_id=uuid4(),
+            artifact=artifact,
+            artifact_version=version,
+            evidence=self._evidence(checksum),
+            state="committed",
+            staging_key="test/hidden/staging",
+            filename="report.json",
+            request_digest="f" * 64,
+        )
+
+    async def download(self, subject: object, artifact_id: object, version: int) -> object:
+        del subject
+        assert artifact_id == self.artifact_id
+        assert version == 1
+        return ArtifactDownload(
+            filename=f"artifact-{self.artifact_id}-v1.json",
+            media_type="application/json",
+            checksum=hashlib.sha256(self.payload).hexdigest(),
+            size_bytes=len(self.payload),
+            content=self.payload,
+        )
+
+    def _artifact(self) -> ArtifactRecord:
+        return ArtifactRecord(
+            id=self.artifact_id,
+            tenant_id=AUTH_TENANT_ID,
+            organization_id=uuid4(),
+            workspace_id=uuid4(),
+            business_key="api-report",
+            title="API report",
+            status="active",
+            current_version=1,
+            version=1,
+        )
+
+    def _version(self, checksum: str) -> ArtifactVersionRecord:
+        return ArtifactVersionRecord(
+            artifact_id=self.artifact_id,
+            version=1,
+            object_key="test/hidden/final",
+            checksum=checksum,
+            size_bytes=len(self.payload),
+            media_type="application/json",
+            storage_status="available",
+            scan_status="not_scanned",
+            created_by=uuid4(),
+        )
+
+    def _evidence(self, checksum: str) -> EvidenceRecord:
+        return EvidenceRecord(
+            id=self.evidence_id,
+            tenant_id=AUTH_TENANT_ID,
+            organization_id=uuid4(),
+            workspace_id=uuid4(),
+            source_kind="user_upload",
+            source="report.json",
+            request_id="api-upload",
+            service_or_model_version="gridcrew-api:0.0.0",
+            data_time=None,
+            checksum=checksum,
+            verification_status="verified",
+            verification_details={"system_verification": {"malware_scan": "not_scanned"}},
+            schema_version=1,
+            actor_id=uuid4(),
+            correlation_id="api-artifact",
+            trace_id="a" * 32,
+            created_at=datetime.now(UTC),
+        )
+
+
 class FakeRuntime:
     def __init__(self, *, available: bool = True, authorized: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
@@ -109,6 +205,7 @@ class FakeRuntime:
         self.authorization = cast(AuthorizationService, FakeAuthorization(allowed=authorized))
         self.access_control = cast(AccessControlService, object())
         self.audit = cast(AuditService, object())
+        self.artifacts = cast(ArtifactService, FakeArtifacts())
         self.identity = cast(IdentityService, FakeIdentity())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
@@ -350,6 +447,47 @@ def test_platform_errors_use_the_uniform_error_envelope() -> None:
     assert response.json()["error"]["code"] == "GC-CONFLICT-VERSION"
 
 
+def test_artifact_upload_contract_hides_storage_keys_and_marks_scan_state() -> None:
+    runtime = FakeRuntime()
+    artifacts = cast(FakeArtifacts, runtime.artifacts)
+    checksum = hashlib.sha256(artifacts.payload).hexdigest()
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(
+            f"/api/v1/artifacts/{artifacts.artifact_id}/versions",
+            headers={"Idempotency-Key": "api-upload"},
+            files={"file": ("report.json", artifacts.payload, "application/json")},
+            data={"expected_checksum": checksum},
+        )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["state"] == "committed"
+    assert body["artifact_version"]["scan_status"] == "not_scanned"
+    assert body["evidence"]["verification_details"]["system_verification"] == {
+        "malware_scan": "not_scanned"
+    }
+    assert "object_key" not in body["artifact_version"]
+    assert "staging_key" not in body
+
+
+def test_artifact_download_is_a_non_cacheable_nosniff_attachment() -> None:
+    runtime = FakeRuntime()
+    artifacts = cast(FakeArtifacts, runtime.artifacts)
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.get(f"/api/v1/artifacts/{artifacts.artifact_id}/versions/1/content")
+
+    assert response.status_code == 200
+    assert response.content == artifacts.payload
+    assert response.headers["Cache-Control"] == "no-store, private"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["Content-Disposition"].startswith("attachment;")
+    assert response.headers["X-Checksum-SHA256"] == hashlib.sha256(artifacts.payload).hexdigest()
+
+
 def test_service_identity_create_uses_configured_issuer_and_hides_credential() -> None:
     runtime = FakeRuntime()
     identity = cast(FakeIdentity, runtime.identity)
@@ -462,6 +600,14 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/positions/{position_id}",
         "/api/v1/digital-employees",
         "/api/v1/digital-employees/{employee_id}",
+        "/api/v1/artifacts",
+        "/api/v1/artifacts/{artifact_id}",
+        "/api/v1/artifacts/{artifact_id}/versions",
+        "/api/v1/artifacts/{artifact_id}/versions/{version}/content",
+        "/api/v1/evidence",
+        "/api/v1/evidence/{evidence_id}",
+        "/api/v1/artifact-evidence-links",
+        "/api/v1/artifact-evidence-links/{link_id}",
         "/api/v1/audit-events",
         "/api/v1/audit-events/{audit_event_id}",
         "/api/v1/system/info",
@@ -484,6 +630,11 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "PositionView",
         "DigitalEmployeeView",
         "AuditEventView",
+        "ArtifactEvidenceLinkView",
+        "ArtifactUploadView",
+        "ArtifactVersionView",
+        "ArtifactView",
+        "EvidenceView",
         "RoleAssignmentView",
         "ScopedMembershipView",
         "ServiceIdentityView",

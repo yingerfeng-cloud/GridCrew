@@ -730,6 +730,10 @@ class ArtifactVersion(Base):
             "storage_status IN ('pending_storage', 'available', 'failed')",
             name="ck_artifact_versions_storage_status",
         ),
+        CheckConstraint(
+            "scan_status IN ('not_scanned', 'clean', 'blocked', 'failed')",
+            name="ck_artifact_versions_scan_status",
+        ),
     )
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
@@ -740,6 +744,9 @@ class ArtifactVersion(Base):
     size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
     media_type: Mapped[str] = mapped_column(String(128), nullable=False)
     storage_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    scan_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="not_scanned", server_default="not_scanned"
+    )
     created_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -750,16 +757,44 @@ class Evidence(Base):
     __tablename__ = "evidence"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_evidence_tenant_id_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "organization_id"],
+            ["organizations.tenant_id", "organizations.id"],
+            name="fk_evidence_organization",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "workspace_id"],
+            ["workspaces.tenant_id", "workspaces.id"],
+            name="fk_evidence_workspace",
+        ),
+        CheckConstraint(
+            "(workspace_id IS NULL AND organization_id IS NULL) OR workspace_id IS NOT NULL",
+            name="ck_evidence_scope",
+        ),
         CheckConstraint("schema_version >= 1", name="ck_evidence_schema"),
         CheckConstraint(
             "verification_status IN ('unverified', 'verified', 'failed')",
             name="ck_evidence_verification_status",
         ),
         Index("ix_evidence_tenant_created", "tenant_id", "created_at"),
+        Index(
+            "ix_evidence_organization_created",
+            "tenant_id",
+            "organization_id",
+            "created_at",
+        ),
+        Index(
+            "ix_evidence_workspace_created",
+            "tenant_id",
+            "workspace_id",
+            "created_at",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+    organization_id: Mapped[UUID | None] = mapped_column()
+    workspace_id: Mapped[UUID | None] = mapped_column()
     source_kind: Mapped[str] = mapped_column(String(64), nullable=False)
     source: Mapped[str] = mapped_column(String(1024), nullable=False)
     request_id: Mapped[str | None] = mapped_column(String(256))
@@ -955,6 +990,9 @@ class ProjectionCheckpoint(Base):
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
     projector_name: Mapped[str] = mapped_column(String(256), primary_key=True)
+    aggregate_type: Mapped[str] = mapped_column(
+        String(128), primary_key=True, default="legacy", server_default="legacy"
+    )
     aggregate_id: Mapped[UUID] = mapped_column(primary_key=True)
     applied_version: Mapped[int] = mapped_column(Integer, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(

@@ -21,6 +21,10 @@ class S3Client(Protocol):
 
     def get_object(self, **kwargs: Any) -> dict[str, Any]: ...
 
+    def copy_object(self, **kwargs: Any) -> dict[str, Any]: ...
+
+    def head_object(self, **kwargs: Any) -> dict[str, Any]: ...
+
     def delete_object(self, **kwargs: Any) -> dict[str, Any]: ...
 
 
@@ -73,11 +77,40 @@ class S3ObjectStore:
             self._client.create_bucket(Bucket=self.bucket)
 
     def put_json(self, key: str, payload: bytes) -> None:
+        self.put_bytes(key, payload, media_type="application/json")
+
+    def put_bytes(
+        self,
+        key: str,
+        payload: bytes,
+        *,
+        media_type: str,
+        checksum: str | None = None,
+    ) -> None:
+        metadata = {"sha256": checksum} if checksum else {}
         self._client.put_object(
             Bucket=self.bucket,
             Key=key,
             Body=payload,
-            ContentType="application/json",
+            ContentType=media_type,
+            Metadata=metadata,
+        )
+
+    def copy(self, source_key: str, destination_key: str) -> None:
+        self._client.copy_object(
+            Bucket=self.bucket,
+            CopySource={"Bucket": self.bucket, "Key": source_key},
+            Key=destination_key,
+            MetadataDirective="COPY",
+        )
+
+    def head(self, key: str) -> StoredObjectInfo:
+        response = self._client.head_object(Bucket=self.bucket, Key=key)
+        metadata = response.get("Metadata") or {}
+        return StoredObjectInfo(
+            size_bytes=int(response["ContentLength"]),
+            media_type=str(response.get("ContentType") or "application/octet-stream"),
+            checksum=metadata.get("sha256"),
         )
 
     def get_bytes(self, key: str) -> bytes:
@@ -87,6 +120,13 @@ class S3ObjectStore:
 
     def delete(self, key: str) -> None:
         self._client.delete_object(Bucket=self.bucket, Key=key)
+
+
+@dataclass(frozen=True, slots=True)
+class StoredObjectInfo:
+    size_bytes: int
+    media_type: str
+    checksum: str | None
 
 
 @dataclass(frozen=True, slots=True)

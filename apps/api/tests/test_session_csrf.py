@@ -14,6 +14,7 @@ from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationSer
 from gridcrew_api.errors import GridCrewError
 from gridcrew_application import (
     AccessControlService,
+    ArtifactService,
     AuditService,
     AuthorizationService,
     IdentityService,
@@ -221,6 +222,7 @@ class ApiRuntimeStub:
         self.authorization = cast(AuthorizationService, object())
         self.access_control = cast(AccessControlService, object())
         self.audit = cast(AuditService, object())
+        self.artifacts = cast(ArtifactService, object())
         self.identity = cast(IdentityService, object())
         self.platform = cast(PlatformService, object())
         self.workforce = cast(WorkforceService, object())
