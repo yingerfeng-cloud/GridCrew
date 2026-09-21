@@ -139,6 +139,10 @@ def validate_environment(env_file: Path, values: Mapping[str, str]) -> tuple[str
     return project, postgres_port
 
 
+def static_check_environment() -> dict[str, str]:
+    return {name: value for name, value in os.environ.items() if not name.startswith("GRIDCREW_")}
+
+
 def require_services(env_file: Path) -> None:
     completed = compose(
         "Inspect running services",
@@ -500,7 +504,7 @@ def main() -> int:
     run(
         "Run the complete static, unit, security, license, and baseline gate",
         [sys.executable, "scripts/gridcrew.py", "check"],
-        environment=environment,
+        environment=static_check_environment(),
     )
 
     token = service_access_token(values)

@@ -18,6 +18,7 @@ from scripts.verify_m1 import (
     REQUIRED_RUNNING_SERVICES,
     REQUIRED_SECRETS,
     require_services,
+    static_check_environment,
     validate_environment,
 )
 
@@ -123,3 +124,16 @@ def test_service_preflight_uses_jaeger_root_not_empty_services_api(
 
     assert "http://127.0.0.1:16686/" in endpoints
     assert "http://127.0.0.1:16686/api/services" not in endpoints
+
+
+def test_static_gate_does_not_inherit_runtime_gridcrew_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GRIDCREW_ENABLE_SMOKE_ENDPOINT", "true")
+    monkeypatch.setenv("GRIDCREW_DATABASE_URL", "sensitive-runtime-value")
+    monkeypatch.setenv("PATH", "/trusted-tools")
+
+    environment = static_check_environment()
+
+    assert environment["PATH"] == "/trusted-tools"
+    assert not any(name.startswith("GRIDCREW_") for name in environment)
