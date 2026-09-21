@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from scripts.verification_support import load_env_file, service_access_token
+
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = ROOT / "infra/compose/compose.yaml"
 
@@ -39,7 +41,7 @@ def compose(env_file: Path, *arguments: str) -> None:
     subprocess.run(compose_command(env_file, *arguments), cwd=ROOT, check=True)
 
 
-def smoke_request(api_url: str, result: dict[str, Any]) -> None:
+def smoke_request(api_url: str, token: str, result: dict[str, Any]) -> None:
     request_id = uuid4()
     body = json.dumps({"request_id": str(request_id), "fail_tool_attempts": 0}).encode()
     request = urllib.request.Request(  # noqa: S310 - loopback URL supplied by the test runner
@@ -47,6 +49,7 @@ def smoke_request(api_url: str, result: dict[str, Any]) -> None:
         data=body,
         headers={
             "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
             "X-Correlation-ID": f"worker-recovery-{request_id}",
         },
         method="POST",
@@ -69,13 +72,14 @@ def main() -> int:
     env_file = args.env_file.resolve()
     if not env_file.is_file():
         raise SystemExit(f"Environment file is missing: {env_file}")
+    token = service_access_token(load_env_file(env_file))
 
     result: dict[str, Any] = {}
     error: list[Exception] = []
 
     def execute() -> None:
         try:
-            smoke_request(args.api_url, result)
+            smoke_request(args.api_url, token, result)
         except Exception as caught:  # pragma: no cover - reported by the integration runner
             error.append(caught)
 

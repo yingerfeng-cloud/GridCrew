@@ -1,4 +1,4 @@
-# GridCrew M0 开始开发
+# GridCrew 开始开发
 
 ## 前置工具
 
@@ -16,6 +16,8 @@ python scripts/gridcrew.py migrate
 python scripts/gridcrew.py smoke
 ```
 
+`smoke` 需要本地 Keycloak 已完成初始化，且 GridCrew 中已按[本地身份运行手册](../runbooks/LOCAL_IDENTITY.md)建立服务主体映射；系统诊断接口不接受匿名调用。
+
 `up` 会启动 Web、API、Agent/Tool/Artifact Workers、PostgreSQL、Temporal、SeaweedFS、OTel Collector 和 Jaeger，并等待服务健康。所有宿主机端口只绑定 `127.0.0.1`。
 
 ## 开发入口
@@ -30,4 +32,4 @@ python scripts/gridcrew.py smoke
 
 ## 开始修改前
 
-依次阅读根 `AGENTS.md`、`docs/index.md`、相关目录索引、当前正式任务书、架构基线和相关 ADR。任何新业务模型、第二套状态机或架构基线变化都不属于 M0。
+依次阅读根 `AGENTS.md`、`docs/index.md`、相关目录索引、当前正式任务书、架构基线和相关 ADR。任何新业务模型、第二套状态机或架构基线变化都必须由当前里程碑任务书和 ADR 明确授权。

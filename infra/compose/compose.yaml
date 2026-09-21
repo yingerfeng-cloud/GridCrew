@@ -1,4 +1,4 @@
-name: gridcrew
+name: ${GRIDCREW_COMPOSE_PROJECT_NAME:-gridcrew}
 
 x-gridcrew-app-environment: &gridcrew-app-environment
   GRIDCREW_ENV: ${GRIDCREW_ENV:-development}

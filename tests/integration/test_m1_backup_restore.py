@@ -63,7 +63,7 @@ async def test_coordinated_backup_restores_only_to_empty_isolated_target(
 
     manifest = await create_backup(
         output=backup,
-        environment_id="m1-round6-source",
+        environment_id=os.environ.get("GRIDCREW_M1_BACKUP_SOURCE_ID", "m1-round6-source"),
         writes_stopped=True,
         docker_network=docker_network,
     )
@@ -81,7 +81,9 @@ async def test_coordinated_backup_restores_only_to_empty_isolated_target(
 
     receipt = await restore_backup(
         backup=backup,
-        target_environment_id="m1-round6-isolated-restore",
+        target_environment_id=os.environ.get(
+            "GRIDCREW_M1_BACKUP_TARGET_ID", "m1-round6-isolated-restore"
+        ),
         confirmation=EMPTY_TARGET_CONFIRMATION,
         receipt=receipt_path,
         docker_network=docker_network,

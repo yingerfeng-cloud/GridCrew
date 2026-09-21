@@ -20,7 +20,12 @@ test("completes real OIDC login, tenant context, and logout", async ({ page }) =
   await expect(page.getByRole("combobox", { name: "当前租户" })).toBeVisible();
   await expect(page.getByText("GridCrew Local")).toBeVisible();
 
+  const logoutResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/auth/logout" && response.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "退出登录" }).click();
+  expect((await logoutResponse).status()).toBe(200);
   const confirmation = page.getByRole("button", { name: /log out/i });
   if (await confirmation.isVisible().catch(() => false)) {
     await confirmation.click();

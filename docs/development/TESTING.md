@@ -1,4 +1,4 @@
-# GridCrew M0 测试分层
+# GridCrew 测试与 M1 验收
 
 ## 快速回归
 
@@ -33,11 +33,29 @@ python scripts/verify_worker_recovery.py --env-file .env
 
 集成层覆盖迁移升级/降级/再升级、API → Temporal → 跨 Worker → PostgreSQL/S3、Activity 重试、Workflow ID 幂等，以及 Tool Worker 停止后恢复。缺少显式环境变量时集成测试会跳过，避免普通测试误连环境。
 
+## M1 最终验收
+
+必须使用全新克隆和专属 Compose project。环境生成器只写入 git 忽略文件，随机生成本次凭据，并拒绝覆盖已有文件：
+
+```bash
+python scripts/generate_m1_verification_env.py \
+  --output .env.m1-verify \
+  --project-name gridcrew-m1-acceptance \
+  --postgres-port 15432
+export GRIDCREW_ENV_FILE="$PWD/.env.m1-verify"
+python scripts/gridcrew.py bootstrap
+pnpm --filter @gridcrew/web exec playwright install chromium
+python scripts/gridcrew.py up
+python scripts/gridcrew.py verify-m1
+```
+
+验收入口先检查完整服务、迁移和全量 `check`，再引导受控身份/租户 fixture，执行全部真实 integration、认证 M0 Smoke、Worker 恢复及三个浏览器闭环。之后它短暂停写源环境，将 PostgreSQL、Keycloak 与 S3 恢复到独立空项目，运行恢复后浏览器验收，删除目标项目及其卷并恢复源服务。任何 pytest skip、Playwright skip、依赖缺失或清理/恢复失败均以非零退出；敏感 dump 只在临时目录存在，最终仅保留无凭据回执。
+
 ## 门禁对应关系
 
 - `frontend`：格式、Lint、类型、Vitest、构建；
 - `python`：Ruff、mypy、pytest、Workflow Replay；
 - `architecture`：Python/TS 依赖边界与 Compose 安全基线；
 - `contracts`：OpenAPI 与生成 TS 漂移；
-- `integration-smoke`：真实基础设施、迁移、浏览器与恢复；
+- `integration-smoke`：使用 `verify-m1` 验证真实基础设施、迁移、身份、文件/事件、浏览器、Worker 恢复与隔离恢复；
 - `security-and-license`：Secret 与第三方许可证。

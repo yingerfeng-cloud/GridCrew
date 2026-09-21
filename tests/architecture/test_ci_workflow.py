@@ -43,3 +43,12 @@ def test_integration_stack_always_has_a_cleanup_step() -> None:
     steps = workflow_document()["jobs"]["integration-smoke"]["steps"]
     cleanup = next(step for step in steps if step.get("name") == "Stop integration stack")
     assert cleanup["if"] == "always()"
+
+
+def test_integration_gate_runs_the_non_skippable_m1_verifier() -> None:
+    steps = workflow_document()["jobs"]["integration-smoke"]["steps"]
+    commands = "\n".join(str(step.get("run", "")) for step in steps)
+
+    assert "generate_m1_verification_env.py" in commands
+    assert "playwright install --with-deps chromium" in commands
+    assert "python scripts/gridcrew.py verify-m1" in commands

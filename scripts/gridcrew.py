@@ -128,6 +128,10 @@ def check(_: argparse.Namespace) -> None:
     )
 
 
+def verify_m1(_: argparse.Namespace) -> None:
+    run([sys.executable, "scripts/verify_m1.py"])
+
+
 COMMANDS = {
     "doctor": doctor,
     "bootstrap": bootstrap,
@@ -139,6 +143,7 @@ COMMANDS = {
     "test": test,
     "check": check,
     "security": security,
+    "verify-m1": verify_m1,
 }
 
 

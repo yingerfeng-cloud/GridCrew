@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test("shows real platform health and completes the Temporal smoke path", async ({ page }) => {
+  const credential = process.env.GRIDCREW_KEYCLOAK_LOCAL_ADMIN_PASSWORD;
+  test.skip(!credential, "real administrator credentials are required");
+
+  await page.goto("/account");
+  await page.getByRole("button", { name: "使用组织身份登录" }).click();
+  await page.getByLabel("Username or email").fill("local-admin");
+  await page.getByLabel("Password", { exact: true }).fill(credential ?? "");
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
   await page.goto("/health");
 
   await expect(page.getByRole("heading", { name: "平台健康工作台" })).toBeVisible();

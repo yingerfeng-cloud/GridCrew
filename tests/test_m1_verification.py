@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import base64
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.generate_m1_verification_env import generate
+from scripts.verification_support import (
+    VerificationConfigurationError,
+    jwt_subject,
+    load_env_file,
+)
+from scripts.verify_m1 import REQUIRED_SECRETS, validate_environment
+
+
+def _token(payload: dict[str, str]) -> str:
+    encoded = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    return f"header.{encoded}.signature"
+
+
+def test_environment_loader_and_token_subject_are_strict(tmp_path: Path) -> None:
+    environment = tmp_path / "verification.env"
+    environment.write_text("SAFE=value\nQUOTED='local value'\n", encoding="utf-8")
+    assert load_env_file(environment) == {"SAFE": "value", "QUOTED": "local value"}
+    assert jwt_subject(_token({"sub": "service-subject"})) == "service-subject"
+
+    environment.write_text("export UNSAFE=value\n", encoding="utf-8")
+    with pytest.raises(VerificationConfigurationError, match="unsupported environment syntax"):
+        load_env_file(environment)
+    with pytest.raises(VerificationConfigurationError, match="valid subject"):
+        jwt_subject("not-a-jwt")
+
+
+def test_generator_creates_an_owned_non_placeholder_environment(tmp_path: Path) -> None:
+    output = tmp_path / "m1.env"
+    generate(
+        output=output,
+        project_name="gridcrew-m1-test",
+        postgres_port=15432,
+        postgres_image=None,
+        temporal_server_image=None,
+        temporal_admin_tools_image=None,
+        temporal_ui_image=None,
+        postgres_client_image=None,
+    )
+    values = load_env_file(output)
+    assert values["GRIDCREW_COMPOSE_PROJECT_NAME"] == "gridcrew-m1-test"
+    assert values["GRIDCREW_COMPOSE_NETWORK_NAME"] == "gridcrew-m1-test-net"
+    assert values["GRIDCREW_POSTGRES_PORT"] == "15432"
+    assert not any("change-me" in value for value in values.values())
+    assert output.stat().st_mode & 0o777 == 0o600
+
+
+def test_verifier_rejects_default_or_placeholder_projects(tmp_path: Path) -> None:
+    env_file = tmp_path / "m1.env"
+    values = {name: "generated-value" for name in REQUIRED_SECRETS}
+    values.update(
+        {
+            "GRIDCREW_COMPOSE_PROJECT_NAME": "gridcrew-m1-acceptance",
+            "GRIDCREW_POSTGRES_PORT": "15432",
+        }
+    )
+    assert validate_environment(env_file, values) == ("gridcrew-m1-acceptance", 15432)
+
+    with pytest.raises(VerificationConfigurationError, match="dedicated"):
+        validate_environment(env_file, {**values, "GRIDCREW_COMPOSE_PROJECT_NAME": "gridcrew"})
+    with pytest.raises(VerificationConfigurationError, match="placeholder"):
+        validate_environment(
+            env_file,
+            {**values, "GRIDCREW_POSTGRES_PASSWORD": "change-me"},
+        )

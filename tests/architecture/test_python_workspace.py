@@ -44,3 +44,13 @@ def test_local_license_gate_runs_inside_the_locked_environment() -> None:
 
     assert '["uv", "run", "python", "scripts/license_gate.py"]' in runner
     assert '[sys.executable, "scripts/license_gate.py"]' not in runner
+
+
+def test_m1_verification_is_a_first_class_workspace_command() -> None:
+    runner = (ROOT / "scripts/gridcrew.py").read_text(encoding="utf-8")
+    verifier = (ROOT / "scripts/verify_m1.py").read_text(encoding="utf-8")
+
+    assert '"verify-m1": verify_m1' in runner
+    assert "scripts.pytest_no_skip" in verifier
+    assert "test_m1_backup_restore.py" in verifier
+    assert "m1-restored-environment.spec.ts" in verifier
