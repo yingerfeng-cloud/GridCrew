@@ -1,11 +1,11 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M1 (Implementation Complete; Pending Independent Acceptance)
+Current Milestone: M1 (Independently Accepted; Awaiting Next Authorization)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
-M1: Rounds 0-7 Complete; Pending Independent Acceptance
+M1: Independently Accepted (2026-09-22)
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -19,14 +19,17 @@ Git Baseline: Committed on main
 
 用户提供的 [M0 正式任务书](docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 是 M0 唯一执行依据，已原样归档并完成第 0—8 轮执行。历史 [M0 范围摘要](docs/tasks/archive/GridCrew_M0_范围摘要_V0.1_已废止.md) 已废止。原型 V2.2 保留历史权威链，V3.1 作为最新批准的交互参考纳入基线。
 
-2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。M1 随后按 [正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)完成第 0—7 轮：领域与迁移、真实人类/服务身份、租户授权与审计、技术事件、Artifact/Evidence、最小界面与运维以及最终验收均已收口。提交 `1e1eb46` 在全新克隆、独立 Compose project 和空卷中通过 0 skip 全量验收、M0 Smoke、Worker 恢复、真实浏览器和隔离备份恢复；临时资源已清理，用户既有卷未变。完整证据见 [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)。当前停止并等待 M1 独立验收，不自动进入 M2。
+2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。M1 随后按 [正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)完成第 0—7 轮：领域与迁移、真实人类/服务身份、租户授权与审计、技术事件、Artifact/Evidence、最小界面与运维以及最终验收均已收口。实施证据见 [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)。
 
-## M1 实施结果
+2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过；当前停止，未获得 M2 开工授权。
+
+## M1 验收结果
 
 - 身份与权限：真实 Keycloak OIDC code+PKCE、client credentials、服务端 Session/CSRF、双租户多主体和默认拒绝 RBAC+ABAC 已完成。
 - 平台事实：Tenant、Organization、Workspace、Principal、Role/Policy、Position、DigitalEmployee、Artifact/Evidence、Audit/Outbox/Inbox 已完成；没有 Task、Approval 或 EmployeeRelease 发布表。
 - 可靠性：同事务事实/Audit/Outbox、独立 publisher、幂等投影、真实 S3 文件流水线、协调备份与空隔离目标恢复已完成。
 - 验收：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成和 4 项 Playwright 全部通过，0 skip；远程 CI 未运行。
+- 独立抽查：实际库无 Task/Approval/EmployeeRelease 发布表；应用角色无 CREATE、DELETE 或 TRUNCATE 权限；匿名 S3 为 403；核心服务非 root；SeaweedFS `-volume.max=100` 生效。
 
 ## M0 实施历史
 

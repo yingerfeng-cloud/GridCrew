@@ -24,4 +24,4 @@
 | M-1 任务书 | docs/tasks/GridCrew_M-1_编码前启动准备与治理基线建立任务书.md | Markdown | M-1 | 25655 | C4737D34787BD2F46EBC4A71980248E10381B1484CC1A2B4B4C82C2442CD80E4 | 是 | M-1 审计归档 | 否 |
 | M-1C 任务书 | docs/tasks/GridCrew_M-1C_编码前收口整改与M0基线冻结任务书.md | Markdown | M-1C | 17423 | 6A40F6E4EC30AF40D05A70D40E0743E96B2CFEBB0FE6BF3F100219DB4AD2082D | 是 | M-1C 审计归档 | 否 |
 | M0 正式任务书 | docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md | Markdown | M0 | 27560 | 32F426E13782DD17CA407B82C2DC1B4689F2AF2686C7BAA6F7ADE638A2DAB955 | 是 | M0 唯一正式执行依据 | 否 |
-| M1 正式任务书 | docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md | Markdown | M1 V1.0 | 33615 | ACFFEC45C302A4811F16B4E747BF0F88FF58AE6BF869CA5AE3876FA74E41AFC2 | 是 | 用户授权编写并下发的 M1 执行依据 | 仅执行状态与证据链接；范围变更须批准 |
+| M1 正式任务书 | docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md | Markdown | M1 V1.0 | 33647 | ED328ACDDD3F383A842A11A0A66B00C327A4ECE3B0F25F774CA9C81BD34D3965 | 是 | 用户授权编写并下发的 M1 执行依据 | 仅执行状态与证据链接；范围变更须批准 |
