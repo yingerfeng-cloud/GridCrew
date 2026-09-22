@@ -10,6 +10,9 @@
 - [M1 平台基础架构设计](M1_ARCHITECTURE_DESIGN.md)
 - [M1 数据模型冻结](M1_DATA_MODEL.md)
 - [M1 API 与权限矩阵](M1_API_PERMISSION_MATRIX.md)
+- [M2 Temporal 可靠执行内核架构设计](M2_ARCHITECTURE_DESIGN.md)
+- [M2 数据模型冻结](M2_DATA_MODEL.md)
+- [M2 API 与权限矩阵](M2_API_PERMISSION_MATRIX.md)
 - [术语表](GLOSSARY.md)
 - [开放问题](OPEN_QUESTIONS.md)
 - [ADR 索引](adr/index.md)
@@ -18,4 +21,4 @@
 
 M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/GridCrew_M1_独立验收报告.md)。M1 第 0—7 轮实现均落实本目录已接受决策，没有形成第二套执行内核。
 
-[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)已编制，实施尚未启动。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 已获用户批准，仅将最小不可变员工运行快照与开发/验收受控导入前置至 M2；完整发布仍属 M3，Temporal 唯一执行权威不变。具体设计冻结与业务实现需另行开工授权。
+[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)已获实施授权；S0 设计已冻结。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 仅将最小不可变员工运行快照与开发/验收受控导入前置至 M2；完整发布仍属 M3，Temporal 唯一执行权威不变。S1—S7 必须按阶段门禁推进，S7 后停止并交由 S8 独立验收。
