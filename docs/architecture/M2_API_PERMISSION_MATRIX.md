@@ -9,7 +9,7 @@ M2 沿用 `/api/v1`、OIDC BFF Session、service bearer、CSRF、Origin、统一
 
 | 动作 | 典型主体 | 额外约束 |
 |---|---|---|
-| `employee_release:import_acceptance` | tenant_admin / 受控验收服务 | 仅 development/acceptance；production 拒绝；不激活员工 |
+| `employee_release:import_acceptance` | tenant_admin / 受控验收服务 | 仅 `development`/`test`（验收运行使用 `test`）；`production` 拒绝；不激活员工 |
 | `employee_release:read` | tenant_admin、范围内 member/service | 同 tenant、员工可见、不可读取快照敏感正文 |
 | `task:create/read/cancel` | 范围内 member/service | workspace/organization scope；cancel 只是请求 |
 | `task:provide_input` | 明确责任人或受控代理 | 当前轮次、schema、期限、再鉴权 |

@@ -48,6 +48,7 @@ BASELINE_ROLE_ACTIONS = {
                 Action.POSITION_TEMPLATE_READ.value,
                 Action.POSITION_READ.value,
                 Action.DIGITAL_EMPLOYEE_READ.value,
+                Action.EMPLOYEE_RELEASE_READ.value,
                 Action.ARTIFACT_READ.value,
                 Action.ARTIFACT_CREATE.value,
                 Action.ARTIFACT_CREATE_VERSION.value,

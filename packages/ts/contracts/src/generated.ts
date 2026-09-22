@@ -214,6 +214,57 @@ export interface paths {
     patch: operations["update_digital_employee_api_v1_digital_employees__employee_id__patch"];
     trace?: never;
   };
+  "/api/v1/employee-releases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Employee Releases */
+    get: operations["list_employee_releases_api_v1_employee_releases_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-releases/acceptance-imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import Acceptance Employee Release */
+    post: operations["import_acceptance_employee_release_api_v1_employee_releases_acceptance_imports_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-releases/{release_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Employee Release */
+    get: operations["get_employee_release_api_v1_employee_releases__release_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evidence": {
     parameters: {
       query?: never;
@@ -1524,6 +1575,70 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** EmployeeReleaseList */
+    EmployeeReleaseList: {
+      /** Items */
+      items: components["schemas"]["EmployeeReleaseView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** EmployeeReleaseView */
+    EmployeeReleaseView: {
+      /** Checksum */
+      checksum: string;
+      /** Dependency Manifest */
+      dependency_manifest: {
+        [key: string]: unknown;
+      };
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Input Schema */
+      input_schema: {
+        [key: string]: unknown;
+      };
+      /** Output Schema */
+      output_schema: {
+        [key: string]: unknown;
+      };
+      /** Policy References */
+      policy_references: string[];
+      /** Release Version */
+      release_version: number;
+      /**
+       * Source Kind
+       * @constant
+       */
+      source_kind: "acceptance_import";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "executable" | "revoked";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Workflow Build Id */
+      workflow_build_id: string;
+      /** Workflow Contract Version */
+      workflow_contract_version: number;
+      /**
+       * Workflow Type
+       * @constant
+       */
+      workflow_type: "DigitalEmployeeTaskWorkflow";
+    };
     /** ErrorBody */
     ErrorBody: {
       /** Code */
@@ -1667,6 +1782,20 @@ export interface components {
       trace_id: string;
       /** Version */
       version: string;
+    };
+    /** ImportAcceptanceEmployeeReleaseRequest */
+    ImportAcceptanceEmployeeReleaseRequest: {
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /** Policy References */
+      policy_references: string[];
+      /** Reason */
+      reason: string;
+      /** Release Version */
+      release_version: number;
     };
     /** LogoutResult */
     LogoutResult: {
@@ -3521,6 +3650,185 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_employee_releases_api_v1_employee_releases_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeReleaseList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  import_acceptance_employee_release_api_v1_employee_releases_acceptance_imports_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportAcceptanceEmployeeReleaseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeReleaseView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_employee_release_api_v1_employee_releases__release_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeReleaseView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

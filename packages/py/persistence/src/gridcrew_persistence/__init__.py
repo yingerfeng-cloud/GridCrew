@@ -17,6 +17,7 @@ from gridcrew_persistence.event_delivery import (
     SqlOutboxDeliveryStore,
     SqlOutboxReplayStore,
 )
+from gridcrew_persistence.execution import SqlExecutionFactStore
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.models import (
     Base,
@@ -49,6 +50,7 @@ __all__ = [
     "SqlAuditStore",
     "SqlAuthorizationReader",
     "SqlBasicProjectionConsumer",
+    "SqlExecutionFactStore",
     "SqlIdentityStore",
     "SqlOutboxDeliveryStore",
     "SqlOutboxReplayStore",

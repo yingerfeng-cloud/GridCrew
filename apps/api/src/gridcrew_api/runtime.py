@@ -12,6 +12,7 @@ from gridcrew_application import (
     ArtifactService,
     AuditService,
     AuthorizationService,
+    ExecutionFactService,
     IdentityService,
     PlatformService,
     WorkforceService,
@@ -40,6 +41,7 @@ from gridcrew_persistence import (
     SqlArtifactStore,
     SqlAuditStore,
     SqlAuthorizationReader,
+    SqlExecutionFactStore,
     SqlIdentityStore,
     SqlPlatformStore,
     SqlSecurityAuditWriter,
@@ -74,6 +76,7 @@ class ApiRuntime(Protocol):
     observability: ObservabilityRuntime
     authentication: AuthenticationRuntime
     authorization: AuthorizationService
+    execution: ExecutionFactService
     identity: IdentityService
     platform: PlatformService
     workforce: WorkforceService
@@ -120,6 +123,11 @@ class InfrastructureRuntime:
         self.workforce = WorkforceService(
             self.authorization,
             SqlWorkforceStore.from_engine(self.engine),
+        )
+        self.execution = ExecutionFactService(
+            self.authorization,
+            SqlExecutionFactStore.from_engine(self.engine),
+            environment=settings.env.value,
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)

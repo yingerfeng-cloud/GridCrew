@@ -1,7 +1,7 @@
 # GridCrew M2：Temporal 可靠执行内核实施计划
 
 版本：V1.0  
-状态：S0 设计冻结完成；S1 待开始；未进入 S8/M3  
+状态：S0、S1 已完成；S2 待开始；未进入 S8/M3
 开工日期：2026-09-22  
 输入提交：`a841bb79038a735da8e6e56d91679c23de220242`（M2 任务书与验收标准）  
 M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
@@ -16,7 +16,7 @@ M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
 - 既有 Temporal Server `1.31.2`、Python SDK `1.30.0`、PostgreSQL `18.4` 能支撑 M2，无需新增/升级依赖。
 - S0 未发现与任务书、架构基线或 ADR 冲突，不需要新增 ADR。
 
-S0 输出提交使用提交主题 `docs(m2): freeze S0 execution design`；确切 hash 在 S1 首次记录时回填，避免在提交正文中产生自引用 hash 循环。
+S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 
 ## 2. 冻结设计索引
 
@@ -38,9 +38,9 @@ S0 输出提交使用提交主题 `docs(m2): freeze S0 execution design`；确�
 
 | 阶段 | 状态 | 预期阶段提交主题 | 进入下一阶段的硬门禁 |
 |---|---|---|---|
-| S0 设计冻结 | 已完成，待提交 | `docs(m2): freeze S0 execution design` | M1 check 全绿；SDK 探针全绿；M2-01 通过；19 项均有证据计划 |
-| S1 领域与契约 | 待开始 | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
-| S2 正式任务闭环 | 未开始 | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
+| S0 设计冻结 | 已完成：`e4a9358` | `docs(m2): freeze S0 execution design` | M1 check 全绿；SDK 探针全绿；M2-01 通过；19 项均有证据计划 |
+| S1 领域与契约 | 已完成，待阶段提交 | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
+| S2 正式任务闭环 | 待开始 | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
 | S3 补参与审批 | 未开始 | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
 | S4 定时执行 | 未开始 | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
 | S5 故障与接管 | 未开始 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
@@ -105,7 +105,7 @@ S0 输出提交使用提交主题 `docs(m2): freeze S0 execution design`；确�
 | 编号 | 阶段 | 自动化/运行证据 | S0 状态 |
 |---|---|---|---|
 | M2-01 | S0/S7 | 基线/导入边界、三 Workflow/队列注册、依赖锁、范围扫描 | S0 通过：D01/设计/SDK 探针；S7 待总核 |
-| M2-02 | S1 | 迁移往返、model drift、快照解析/不可变/撤销/跨租户/production 反例 | 已规划 |
+| M2-02 | S1 | 迁移往返、model drift、快照解析/不可变/撤销/跨租户/production 反例 | S1 通过：真实 PostgreSQL 18.4 往返、零漂移、不可变/单向撤销、受控导入与 production fail-closed |
 | M2-03 | S2/S5 | 提交前后、start 成功丢回执、HTTP timeout、补送竞态、同键异参 | 已规划 |
 | M2-04 | S2 | 真实输入字节/hash → 计算 → 输出字节/hash → Evidence → History close | 已规划 |
 | M2-05 | S3/S6 | Query 只读、Signal/Update 回执、重复/并发/续 Run 命令 | 已规划 |
@@ -116,7 +116,7 @@ S0 输出提交使用提交主题 `docs(m2): freeze S0 execution design`；确�
 | M2-10 | S5 | 等待/执行/副作用后取消，真实补偿、补偿失败恢复 | 已规划 |
 | M2-11 | S3/S5 | 预定义接管动作 + reason/auth/receipt；任意改状态/脚本拒绝 | 已规划 |
 | M2-12 | S2/S5/S6 | 重复/乱序/多轮同状态/旧 Run/publisher/DB 中断/终态对账 | 已规划 |
-| M2-13 | S1—S7 | 双租户多主体全路由、Worker/管理面反例 | 已规划 |
+| M2-13 | S1—S7 | 双租户多主体全路由、Worker/管理面反例 | S1 数据/权限部分通过：复合租户外键、应用角色 append-only 权限；全路由/Worker/管理面待后续 |
 | M2-14 | S2—S7 | Artifact/Evidence/Audit/Outbox/hash/审批/回执关联与不可覆盖 | 已规划 |
 | M2-15 | S6 | 实际 Trace/指标/日志脱敏/健康/优雅退出/积压发现 | 已规划 |
 | M2-16 | S3/S6 | Replay、时间跳跃、Continue-As-New、跨 Run 去重、跨 build 续跑 | S0 SDK 能力通过；业务证据待后续 |
@@ -154,9 +154,45 @@ Schedule 真实 RPC 在官方时间跳跃测试服务返回 `UNIMPLEMENTED`，�
 
 剩余问题：无阻断项。非阻断技术风险是后续表/接口较多，S1 必须按 `0010`—`0012` 分组并通过真实 PostgreSQL 约束/迁移门禁，不允许用 SQLite/Mock 缩减。
 
-S1 前置条件：S0 阶段提交完成且工作区干净；先记录 S0 hash，然后只实施冻结的事实/契约/迁移和受控导入，不提前注册正式 Workflow 或把表存在当作 M2-02 全部完成。
+S1 前置条件已满足并完成。S1 没有注册正式 Workflow、没有启动业务任务，也没有把数据库表或验收导入接口冒充任务闭环。
 
-## 8. 停止条件
+## 8. S1 实际交付与验证证据
+
+执行日期：2026-09-22。输入提交：`e4a9358`。输出提交主题：`feat(m2): complete S1 domain contracts and migrations`；确切 hash 由 S2 首次记录回填，避免提交自引用。
+
+交付：
+
+- 新增纯 Domain 执行事实和值对象；Domain 未引用 Temporal SDK、SQLAlchemy 或 FastAPI。
+- 新增 Application 受控验收导入用例及固定工作流身份、schema、依赖清单、快照摘要、production fail-closed；新增 `employee_release:*`、`task:*`、`approval:*`、`schedule:*`、`execution:*` 固定 action，普通 member 只增加发布读取权。
+- 线性新增 `0010_m2_employee_releases_tasks`、`0011_m2_commands_approvals`、`0012_m2_schedules_execution`，覆盖 Release/Task/执行链/dispatch/命令回执/补参/审批/Schedule/投影/operation/补偿事实；没有重写 M1 迁移。
+- 新增 PostgreSQL store 和 EmployeeRelease 列表/详情/受控导入 API；生成 OpenAPI 与 TypeScript 契约。公共接口不接收执行状态、namespace、task queue 或任意 Workflow 类型。
+- 新增领域、应用、迁移、租户约束、不可变/单向撤销、应用身份权限与幂等受控导入测试。
+
+| 命令/门禁 | 退出码 | 结果 |
+|---|---:|---|
+| M2 S1 单元/API 定向测试 | 0 | `29 passed`；包含组织范围列表先裁剪再计数反例 |
+| Python 非 integration/e2e 全量回归（允许本机 Temporal test service） | 0 | `153 passed, 30 deselected, 0 skipped` |
+| M1+M2 迁移与数据库约束联跑 | 0 | `10 passed`；包含空库→M2、M1→M2、M2→M1→M2、M1 数据保留、跨租户/不可变/权限/导入反例 |
+| `alembic check` 对 PostgreSQL 18.4 | 0 | `No new upgrade operations detected` |
+| `pnpm check` | 0 | 生成契约可复现；TypeScript/前端 `8 passed`；lint/typecheck/build 通过 |
+| `ruff format --check .`、`ruff check .`、`mypy .` | 0 | `157 source files` 类型检查通过 |
+| `python scripts/gridcrew.py check`（允许本机 Temporal test service） | 0 | TS/前端 `8 passed`；Python `153 passed, 30 deselected, 0 skipped`；Ruff/mypy/contracts/build/security/license/严格基线通过 |
+
+S1 数据库实证使用已有隔离 `gridcrew_test`（PostgreSQL `18.4`）及独立 migrator/application 身份。初次 drift 检查发现 `workflow_execution_runs` 复合主键与同列唯一约束重复；在 S1 内移除冗余约束后复查为零漂移。降级至 M1 会删除全部 M2 表及其中数据，因此正式降级前必须先备份 M2 数据；迁移测试只使用可清理隔离库。
+
+决策：
+
+1. `EmployeeRelease` 保存完整不可变快照和规范 SHA-256；policy references 使用真实 `(tenant_id, policy_id, version)` 外键，不创建占位依赖。
+2. 验收导入只在 `development`/`test` 开放，服务端固定唯一 M2 文件核验工作流身份；生产环境在授权和写库前拒绝。
+3. Release 只允许从 executable 单向撤销，撤销后整行不可再改写；S1 不增加激活员工或完整发布 API。
+4. 执行、命令、审批、计划和 operation 表当前只是事实/约束；业务推进仍等待 S2—S5 的 Temporal Workflow/Activity，不在数据库中实现状态机。
+5. 三段迁移按依赖域拆分且保持线性；M1 的 `active_release_id IS NULL` 约束不在 S1 偷改，正式 Task 直接冻结 `employee_release_id`。
+
+遗留：无 S1 阻断项。Vite chunk 建议和 Starlette 上游弃用警告延续自 M1；未升级依赖。受控导入尚未用于正式执行，三类正式 Workflow、队列消费者、Task API/投影/Artifact 闭环属于 S2 及后续。
+
+S2 前置：S1 阶段提交完成且工作区干净；先回填 S1 确切 hash，再实现唯一启动与真实文件闭环。S2 必须复用本阶段固定的 Release、Task、dispatch 和执行链事实，不得新增第二套执行权威或提前实现 S3 补参/审批。
+
+## 9. 停止条件
 
 - 需要完整 M3 发布/装配、Agent Runtime、模型/工具/客户系统能力或改变核心版本时停止。
 - 需要生产凭据、客户网络、高风险真实副作用、破坏现有容器/卷或放宽服务端权限时停止。

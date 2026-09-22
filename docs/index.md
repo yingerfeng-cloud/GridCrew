@@ -14,7 +14,7 @@
 
 当前 Release 为 R1。M-1 与 M-1C 已完成治理收口；V3.1 原型已作为最新交互参考纳入源资料基线；M0 已完成实施及[独立验收](tasks/GridCrew_M0_独立验收报告.md)。[M1：平台基础与核心领域模型](tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)第 0—7 轮已实施完成，并于 2026-09-22 通过[独立验收](tasks/GridCrew_M1_独立验收报告.md)。
 
-[M2：Temporal 可靠执行内核正式任务书](tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md) V1.0 已获 S0—S7 实施授权；[实施计划](tasks/GridCrew_M2_实施计划.md)记录 S0 设计冻结、阶段提交与 M2-01—20 证据追踪，当前 S1 待开始。[ADR-012](architecture/adr/ADR-012-m2-minimal-executable-release.md) 的最小员工运行快照前置范围保持不变；S7 后冻结候选并停止，S8 独立验收另行执行，不进入 M3。
+[M2：Temporal 可靠执行内核正式任务书](tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md) V1.0 已获 S0—S7 实施授权；[实施计划](tasks/GridCrew_M2_实施计划.md)记录 S0 设计冻结、S1 事实/契约/迁移、阶段提交与 M2-01—20 证据追踪，当前 S2 待开始。[ADR-012](architecture/adr/ADR-012-m2-minimal-executable-release.md) 的最小员工运行快照前置范围保持不变；S7 后冻结候选并停止，S8 独立验收另行执行，不进入 M3。
 
 ## 权威源
 

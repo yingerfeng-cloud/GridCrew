@@ -25,6 +25,7 @@ from gridcrew_application import (
     AuthorizationService,
     AuthorizationSnapshot,
     EvidenceRecord,
+    ExecutionFactService,
     IdentityService,
     OrganizationRecord,
     PlatformService,
@@ -242,6 +243,7 @@ class FakeRuntime:
         self.audit = cast(AuditService, object())
         self.artifacts = cast(ArtifactService, FakeArtifacts())
         self.identity = cast(IdentityService, FakeIdentity())
+        self.execution = cast(ExecutionFactService, object())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
         self.available = available
@@ -620,7 +622,7 @@ def test_role_assignment_rejects_client_controlled_tenant_scope() -> None:
     assert response.json()["error"]["code"] == "GC-API-VALIDATION"
 
 
-def test_openapi_contains_m0_and_m1_endpoints() -> None:
+def test_openapi_contains_m0_m1_and_m2_s1_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
     ) as client:
@@ -665,6 +667,9 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
         "/api/v1/positions/{position_id}",
         "/api/v1/digital-employees",
         "/api/v1/digital-employees/{employee_id}",
+        "/api/v1/employee-releases",
+        "/api/v1/employee-releases/acceptance-imports",
+        "/api/v1/employee-releases/{release_id}",
         "/api/v1/artifacts",
         "/api/v1/artifacts/{artifact_id}",
         "/api/v1/artifacts/{artifact_id}/versions",
@@ -684,9 +689,12 @@ def test_openapi_contains_m0_and_m1_endpoints() -> None:
     assert {
         "CurrentPrincipal",
         "CurrentAuthorizationScope",
+        "EmployeeReleaseList",
+        "EmployeeReleaseView",
         "ErrorEnvelope",
         "EventEnvelope",
         "HealthResponse",
+        "ImportAcceptanceEmployeeReleaseRequest",
         "LogoutResult",
         "MetricSampleView",
         "ObservabilitySnapshot",

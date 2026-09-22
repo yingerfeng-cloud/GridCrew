@@ -206,7 +206,7 @@ Temporal Server `1.31.2`、Python SDK `1.30.0`、PostgreSQL `18.4` 保持不变�
 
 ## 13. 生产与验收边界
 
-- ADR-012 导入器只在显式 development/acceptance 环境、受控身份和固定内置 Workflow 下开放；production fail closed。
+- ADR-012 导入器只在显式 `development`/`test` 环境（验收运行使用 `test`）、受控身份和固定内置 Workflow 下开放；`production` fail closed。
 - M2 不激活 `DigitalEmployee.active_release_id`，不新增发布中心、Skill/Tool/Connector Registry 或模型调用。
 - 验收 UI 只覆盖真实任务、补参/审批、取消、Schedule 和结果/Evidence，不扩展为 M4 完整任务中心。
 - 任何需要客户网络、生产凭证、高风险真实外部写入、破坏现有环境或放宽权限的验证都停止请求授权。

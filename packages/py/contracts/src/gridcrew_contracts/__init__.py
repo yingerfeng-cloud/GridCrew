@@ -35,6 +35,11 @@ from gridcrew_contracts.artifacts import (
 from gridcrew_contracts.audit import AuditEventList, AuditEventView
 from gridcrew_contracts.errors import ErrorBody, ErrorEnvelope
 from gridcrew_contracts.events import EventEnvelope
+from gridcrew_contracts.execution import (
+    EmployeeReleaseList,
+    EmployeeReleaseView,
+    ImportAcceptanceEmployeeReleaseRequest,
+)
 from gridcrew_contracts.health import (
     DependencyName,
     DependencyStatus,
@@ -136,12 +141,15 @@ __all__ = [
     "DependencyStatus",
     "DigitalEmployeeList",
     "DigitalEmployeeView",
+    "EmployeeReleaseList",
+    "EmployeeReleaseView",
     "ErrorBody",
     "ErrorEnvelope",
     "EventEnvelope",
     "EvidenceList",
     "EvidenceView",
     "HealthResponse",
+    "ImportAcceptanceEmployeeReleaseRequest",
     "LogoutResult",
     "MetricSampleView",
     "ObservabilitySnapshot",

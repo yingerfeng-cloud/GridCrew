@@ -27,6 +27,7 @@ from gridcrew_application import (
     AuthorizationRequest,
     AuthorizationSubject,
     DigitalEmployeeRecord,
+    EmployeeReleaseRecord,
     EvidenceRecord,
     OrganizationRecord,
     PermissionPolicyRecord,
@@ -76,12 +77,15 @@ from gridcrew_contracts import (
     DependencyStatus,
     DigitalEmployeeList,
     DigitalEmployeeView,
+    EmployeeReleaseList,
+    EmployeeReleaseView,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
     EvidenceList,
     EvidenceView,
     HealthResponse,
+    ImportAcceptanceEmployeeReleaseRequest,
     LogoutResult,
     MetricSampleView,
     ObservabilitySnapshot,
@@ -1715,6 +1719,70 @@ def _register_routes(app: FastAPI) -> None:
         return _digital_employee_view(record)
 
     @app.get(
+        "/api/v1/employee-releases",
+        response_model=EmployeeReleaseList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["employee-releases"],
+    )
+    async def list_employee_releases(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> EmployeeReleaseList:
+        page = await _runtime(request).execution.list_employee_releases(
+            subject, limit=limit, cursor=cursor
+        )
+        return EmployeeReleaseList(
+            items=[_employee_release_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/employee-releases/acceptance-imports",
+        response_model=EmployeeReleaseView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["employee-releases"],
+    )
+    async def import_acceptance_employee_release(
+        request: Request,
+        payload: ImportAcceptanceEmployeeReleaseRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> EmployeeReleaseView:
+        record = await _runtime(request).execution.import_acceptance_release(
+            subject,
+            employee_id=payload.employee_id,
+            release_version=payload.release_version,
+            policy_references=payload.policy_references,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _employee_release_view(record)
+
+    @app.get(
+        "/api/v1/employee-releases/{release_id}",
+        response_model=EmployeeReleaseView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["employee-releases"],
+    )
+    async def get_employee_release(
+        release_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> EmployeeReleaseView:
+        record = await _runtime(request).execution.get_employee_release(subject, release_id)
+        return _employee_release_view(record)
+
+    @app.get(
         "/api/v1/artifacts",
         response_model=ArtifactList,
         responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
@@ -2486,6 +2554,25 @@ def _digital_employee_list(
         items=[_digital_employee_view(record) for record in records],
         total=total,
         next_cursor=next_cursor,
+    )
+
+
+def _employee_release_view(record: EmployeeReleaseRecord) -> EmployeeReleaseView:
+    return EmployeeReleaseView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        employee_id=record.employee_id,
+        release_version=record.release_version,
+        workflow_type=cast(Any, record.workflow_type),
+        workflow_build_id=record.workflow_build_id,
+        workflow_contract_version=record.workflow_contract_version,
+        input_schema=dict(record.input_schema),
+        output_schema=dict(record.output_schema),
+        policy_references=list(record.policy_references),
+        dependency_manifest=dict(record.dependency_manifest),
+        checksum=record.checksum,
+        source_kind=cast(Any, record.source_kind),
+        status=cast(Any, record.status),
     )
 
 
