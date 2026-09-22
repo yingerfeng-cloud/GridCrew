@@ -32,7 +32,7 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M1：平台基础与核心领域模型
 
-- 正式任务书：[GridCrew M1：平台基础与核心领域模型正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)，V1.0 第 0—7 轮实施完成并于 2026-09-22 通过[独立验收](GridCrew_M1_独立验收报告.md)；当前停止在 M1 边界，尚未获得 M2 开工授权。本节为摘要，不替代正式任务书和完整开发计划第 7.1 节。
+- 正式任务书：[GridCrew M1：平台基础与核心领域模型正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)，V1.0 第 0—7 轮实施完成并于 2026-09-22 通过[独立验收](GridCrew_M1_独立验收报告.md)；M2 已进入任务书编制但尚未获得开工授权。本节为摘要，不替代正式任务书和完整开发计划第 7.1 节。
 - 目标：建立可供后续里程碑直接复用的身份、数据、权限与平台基础服务。
 - 前置条件：M0 独立验收通过，已满足。
 - 范围：租户/组织/用户/服务身份、真实 OIDC、基础 RBAC+ABAC、核心领域与迁移、审计与 Outbox/投影、Artifact/Evidence 与文件安全、可观测性、环境/密钥边界和备份恢复。
@@ -45,21 +45,23 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M2：Temporal 可靠执行内核
 
-- 目标：让正式任务具备可靠执行、等待、重试、补偿和恢复。
-- 前置条件：M1 核心对象可用。
-- 范围：Workflow/Activity 契约、Task 与 Workflow Execution Reference、补参、审批等待、失败恢复。
-- 交付物：真实 Temporal 执行链路和恢复演练。
-- 不包含内容：业务 Skill 完整实现。
-- 测试：重启恢复、重试、长等待、失败接管。
-- 架构门禁：PostgreSQL 不承载任务状态机。
-- 完成定义：最小正式任务可通过 Temporal 完成。
-- 下一阶段进入条件：Agent Runtime 可安全接入。
+- 正式任务书：[GridCrew M2：Temporal 可靠执行内核正式任务书](GridCrew_M2_Temporal可靠执行内核正式任务书.md)，V1.0 已编制；[阶段拆分与验收标准](GridCrew_M2_阶段拆分与验收标准.md)同步，全部阶段未开始。
+- 目标：正式任务可靠执行、等待补参/审批、定时触发、重试/取消/补偿及持久恢复，产生真实成果与证据。
+- 前置条件：M1 独立验收已通过；M2-D01 最小运行快照前置范围已获用户批准并记入 ADR-012；业务实现仍待明确授权。
+- 范围：Namespace/队列/Worker；DigitalEmployeeTaskWorkflow、HumanApprovalWorkflow、ScheduledEmployeeWorkflow；Task 与执行链、命令回执、Signal/Update/Query、审批/输入轮次、Schedule、可信投影与受控接管。
+- 交付物：真实文件核验执行闭环、最小验收界面、测试与运行手册、包含 Temporal 持久层的恢复演练和独立验收报告。
+- 不包含内容：完整 M3 员工装配/发布、Agent/模型/能力注册、M4 完整协作页面、客户系统或高风险生产执行；最小运行快照不冒充正式生产发布。
+- 阶段：S0 设计冻结 → S1 领域/契约 → S2 任务闭环 → S3 补参/审批 → S4 定时 → S5 故障/补偿 → S6 兼容/灾备 → S7 候选收口 → S8 独立验收。
+- 测试：确定性/Replay、时间跳跃、幂等与回执丢失、消息竞态、Worker 重启、Schedule 重叠/补跑、权限撤销、取消/补偿、Continue-As-New/Worker 兼容、隔离恢复及 M0/M1 全量回归。
+- 架构门禁：Temporal 为唯一执行权威，PostgreSQL 仅事实/投影，不形成第二套执行、定时或审批内核；所有版本/命令/副作用受范围、权限和审计约束。
+- 完成定义：M2-01—20 全部通过，真实全流程 0 skip/0 unexpected，全新克隆/空卷独立验收通过并正式收口。
+- 下一阶段进入条件：M2 独立验收通过，再编写 M3 正式任务书并获得明确授权；不自动进入 M3。
 
 ### M3：Agent Runtime、Model Gateway 和 Skill 体系
 
 - 目标：建立智能运行、模型调用和能力注册治理。
 - 前置条件：M2 可执行内核通过。
-- 范围：Agent Run、Model Gateway、Skill Registry、Skill Run、评测基础。
+- 范围：员工装配与完整发布（沿 M2 最小快照同一模型扩展）、Agent Run、Model Gateway、Skill Registry、Skill Run、评测基础；以完整开发计划和未来 M3 正式任务书为准。
 - 交付物：可审计 Agent 运行和 Skill 调用链路。
 - 不包含内容：把外部 AI 平台作为内核。
 - 测试：模型调用隔离、Skill 契约、失败处理。

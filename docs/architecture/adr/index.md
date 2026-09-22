@@ -12,3 +12,4 @@
 - [ADR-009 Agent Runtime 与 Temporal 职责边界](ADR-009-agent-runtime-boundary.md)
 - [ADR-010 外部 AI 平台作为 Skill 提供者](ADR-010-external-ai-platforms-as-skill-providers.md)
 - [ADR-011 领域身份、权限与执行边界](ADR-011-domain-identity-and-execution-boundaries.md)
+- [ADR-012 M2 最小可执行员工快照与 M3 发布能力边界](ADR-012-m2-minimal-executable-release.md) - Accepted，用户于 2026-09-22 批准最小前置范围；不代表 M2 开工。

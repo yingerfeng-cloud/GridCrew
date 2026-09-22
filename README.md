@@ -61,7 +61,9 @@ pnpm test:e2e
 
 - [项目文档索引](docs/index.md)
 - [架构与模块边界](docs/architecture/index.md)
-- [当前正式任务书：M1 平台基础与核心领域模型](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
+- [当前正式任务书：M2 Temporal 可靠执行内核（已编制，未开工）](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)
+- [M2 阶段拆分与验收标准](docs/tasks/GridCrew_M2_阶段拆分与验收标准.md)
+- [M1 平台基础与核心领域模型任务书（已验收）](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
 - [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)
 - [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)
 - [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)
@@ -69,4 +71,4 @@ pnpm test:e2e
 
 ## 下一步
 
-M0 已于 2026-09-20 独立验收通过；M1 已于 2026-09-22 独立验收通过。当前停止在 M1 边界；收到新的明确授权并具备正式任务书前，不编写或执行 M2。
+M0 已于 2026-09-20 独立验收通过；M1 已于 2026-09-22 独立验收通过。M2 任务书 V1.0 与阶段/验收标准已编制，最小员工运行快照前置范围已获批准，完整员工装配与发布仍属 M3。当前仅完成文档，S0—S8 均未启动；收到明确开工授权后再进入 S0。
