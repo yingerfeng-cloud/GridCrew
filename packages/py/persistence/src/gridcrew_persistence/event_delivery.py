@@ -47,6 +47,7 @@ BASIC_AGGREGATE_TYPES = frozenset(
         "position_template",
         "role_assignment",
         "service_identity",
+        "task",
         "tenant",
         "tenant_membership",
         "workspace",

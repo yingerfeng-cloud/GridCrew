@@ -381,6 +381,24 @@ services:
       timeout: 5s
       retries: 12
 
+  dispatcher:
+    <<: *gridcrew-app-service
+    image: gridcrew/dispatcher:0.0.0
+    command: ["gridcrew-dispatcher"]
+    environment:
+      <<: *gridcrew-app-environment
+      GRIDCREW_SERVICE_NAME: gridcrew-dispatcher
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      temporal-namespace:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
   web:
     build:
       context: ../..

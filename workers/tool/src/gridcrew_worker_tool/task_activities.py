@@ -1,0 +1,78 @@
+"""Control-plane Activities for the M2 Task workflow."""
+
+from __future__ import annotations
+
+from gridcrew_contracts import (
+    PrepareTaskActivityResult,
+    RecordTaskResultInput,
+    TaskWorkflowInput,
+)
+from gridcrew_persistence import SqlTaskActivityStore
+from gridcrew_temporal_workflows import (
+    TASK_PREPARE_ACTIVITY_NAME,
+    TASK_RECORD_RESULT_ACTIVITY_NAME,
+)
+from temporalio import activity
+from temporalio.exceptions import ApplicationError
+
+
+class TaskControlActivities:
+    def __init__(self, store: SqlTaskActivityStore) -> None:
+        self._store = store
+
+    @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
+    async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat({"phase": "validate-task", "task_id": str(request.task_id)})
+        try:
+            return await self._store.prepare_task(
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+            )
+        except ApplicationError:
+            raise
+        except Exception as error:
+            raise _activity_error(error) from error
+
+    @activity.defn(name=TASK_RECORD_RESULT_ACTIVITY_NAME)
+    async def record_result(self, request: RecordTaskResultInput) -> PrepareTaskActivityResult:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat({"phase": "record-result", "task_id": str(request.request.task_id)})
+        try:
+            return await self._store.record_result(
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+            )
+        except ApplicationError:
+            raise
+        except Exception as error:
+            raise _activity_error(error) from error
+
+
+def _execution_identity() -> tuple[str, str, str]:
+    info = activity.info()
+    if info.workflow_id is None or info.workflow_run_id is None:
+        raise ApplicationError(
+            "Activity has no Workflow identity",
+            type="GridCrewInvalidTaskFact",
+            non_retryable=True,
+        )
+    return info.workflow_namespace or info.namespace, info.workflow_id, info.workflow_run_id
+
+
+def _activity_error(error: Exception) -> ApplicationError:
+    error_type = type(error).__name__
+    non_retryable = error_type in {
+        "InvalidMutation",
+        "ResourceConflict",
+        "ResourceNotFound",
+    }
+    return ApplicationError(
+        "Task control Activity failed",
+        type="GridCrewInvalidTaskFact" if non_retryable else "GridCrewTaskControlUnavailable",
+        non_retryable=non_retryable,
+    )

@@ -42,7 +42,9 @@ from gridcrew_application import (
     RoleAssignmentRecord,
     ScopedMembershipRecord,
     ServiceIdentityRecord,
+    TaskRecord,
     TenantRecord,
+    WorkflowExecutionRecord,
     WorkspaceRecord,
 )
 from gridcrew_config import Settings, load_settings
@@ -71,6 +73,7 @@ from gridcrew_contracts import (
     CreatePositionTemplateVersionRequest,
     CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
+    CreateTaskRequest,
     CreateWorkspaceRequest,
     CurrentAuthorizationScope,
     CurrentPrincipal,
@@ -84,6 +87,7 @@ from gridcrew_contracts import (
     EventEnvelope,
     EvidenceList,
     EvidenceView,
+    ExecutionProjectionView,
     HealthResponse,
     ImportAcceptanceEmployeeReleaseRequest,
     LogoutResult,
@@ -119,6 +123,10 @@ from gridcrew_contracts import (
     SmokeRequest,
     SmokeWorkflowResult,
     SystemInfo,
+    TaskDeliverableView,
+    TaskInputArtifactView,
+    TaskList,
+    TaskView,
     TenantAccess,
     TenantList,
     TenantView,
@@ -132,6 +140,8 @@ from gridcrew_contracts import (
     UpdateServiceIdentityRequest,
     UpdateTenantRequest,
     UpdateWorkspaceRequest,
+    WorkflowExecutionRunView,
+    WorkflowExecutionView,
     WorkspaceList,
     WorkspaceView,
 )
@@ -1783,6 +1793,88 @@ def _register_routes(app: FastAPI) -> None:
         return _employee_release_view(record)
 
     @app.get(
+        "/api/v1/tasks",
+        response_model=TaskList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def list_tasks(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> TaskList:
+        page = await _runtime(request).tasks.list_tasks(subject, limit=limit, cursor=cursor)
+        return TaskList(
+            items=[_task_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/tasks",
+        response_model=TaskView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+    )
+    async def create_task(
+        request: Request,
+        payload: CreateTaskRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> TaskView:
+        record = await _runtime(request).tasks.create_task(
+            subject,
+            business_key=payload.business_key,
+            workspace_id=payload.workspace_id,
+            employee_release_id=payload.employee_release_id,
+            goal=payload.goal,
+            risk_level=payload.risk_level,
+            artifact_id=payload.artifact_id,
+            artifact_version=payload.artifact_version,
+            expected_checksum=payload.expected_checksum,
+            require_approval=payload.require_approval,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _task_view(record)
+
+    @app.get(
+        "/api/v1/tasks/{task_id}",
+        response_model=TaskView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def get_task(
+        task_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> TaskView:
+        return _task_view(await _runtime(request).tasks.get_task(subject, task_id))
+
+    @app.get(
+        "/api/v1/tasks/{task_id}/execution",
+        response_model=WorkflowExecutionView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def get_task_execution(
+        task_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> WorkflowExecutionView:
+        return _workflow_execution_view(
+            await _runtime(request).tasks.get_execution(subject, task_id)
+        )
+
+    @app.get(
         "/api/v1/artifacts",
         response_model=ArtifactList,
         responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
@@ -2573,6 +2665,90 @@ def _employee_release_view(record: EmployeeReleaseRecord) -> EmployeeReleaseView
         checksum=record.checksum,
         source_kind=cast(Any, record.source_kind),
         status=cast(Any, record.status),
+    )
+
+
+def _task_view(record: TaskRecord) -> TaskView:
+    return TaskView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        requester_principal_id=record.requester_principal_id,
+        owner_principal_id=record.owner_principal_id,
+        employee_release_id=record.employee_release_id,
+        goal=record.goal,
+        risk_level=cast(Any, record.risk_level),
+        input_manifest=record.input_manifest,
+        input_digest=record.input_digest,
+        version=record.version,
+        created_at=record.created_at,
+        dispatch_id=record.dispatch_id,
+        dispatch_status=cast(Any, record.dispatch_status),
+        inputs=[
+            TaskInputArtifactView(
+                artifact_id=item.artifact_id,
+                artifact_version=item.artifact_version,
+                input_role=cast(Any, item.input_role),
+            )
+            for item in record.inputs
+        ],
+        deliverables=[
+            TaskDeliverableView(
+                artifact_id=item.artifact_id,
+                artifact_version=item.artifact_version,
+                relation_type=cast(Any, item.relation_type),
+                checksum=item.checksum,
+                evidence_id=item.evidence_id,
+            )
+            for item in record.deliverables
+        ],
+        execution=(
+            ExecutionProjectionView(
+                state=record.execution.state,
+                detail_code=record.execution.detail_code,
+                namespace=record.execution.namespace,
+                workflow_id=record.execution.workflow_id,
+                run_id=record.execution.run_id,
+                run_generation=record.execution.run_generation,
+                run_sequence=record.execution.run_sequence,
+                chain_sequence=record.execution.chain_sequence,
+                progress=record.execution.progress,
+                source=record.execution.source,
+                observed_at=record.execution.observed_at,
+                synchronized_at=record.execution.synchronized_at,
+                sync_status=cast(Any, record.execution.sync_status),
+            )
+            if record.execution is not None
+            else None
+        ),
+    )
+
+
+def _workflow_execution_view(record: WorkflowExecutionRecord) -> WorkflowExecutionView:
+    return WorkflowExecutionView(
+        task_id=record.task_id,
+        namespace=record.namespace,
+        workflow_id=record.workflow_id,
+        workflow_type=cast(Any, record.workflow_type),
+        task_queue=record.task_queue,
+        first_run_id=record.first_run_id,
+        current_run_id=record.current_run_id,
+        current_generation=record.current_generation,
+        worker_build_id=record.worker_build_id,
+        runs=[
+            WorkflowExecutionRunView(
+                run_generation=item.run_generation,
+                run_id=item.run_id,
+                parent_run_id=item.parent_run_id,
+                worker_build_id=item.worker_build_id,
+                started_at=item.started_at,
+                closed_at=item.closed_at,
+                close_status=item.close_status,
+            )
+            for item in record.runs
+        ],
     )
 
 

@@ -1,1 +1,1 @@
-"""Cross-package GridCrew verification suites."""
+"""GridCrew repository tests."""

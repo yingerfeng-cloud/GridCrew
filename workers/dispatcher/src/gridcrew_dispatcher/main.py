@@ -1,0 +1,183 @@
+"""Independent authorized Temporal dispatch and close reconciliation process."""
+
+from __future__ import annotations
+
+import asyncio
+import socket
+from datetime import timedelta
+from uuid import uuid4
+
+from gridcrew_application import (
+    AuthorizationService,
+    OpenWorkflowExecution,
+    StartDispatch,
+    TemporalDispatchService,
+    WorkflowCloseReceipt,
+    WorkflowStartReceipt,
+)
+from gridcrew_config import Settings, load_settings
+from gridcrew_contracts import TaskWorkflowInput
+from gridcrew_observability import configure_observability, get_logger
+from gridcrew_persistence import (
+    SqlAuthorizationReader,
+    SqlSecurityAuditWriter,
+    SqlTemporalDispatchStore,
+    create_database_engine,
+)
+from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkflow
+from temporalio.client import Client
+from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
+from temporalio.contrib.opentelemetry import TracingInterceptor
+from temporalio.exceptions import WorkflowAlreadyStartedError
+from temporalio.service import RPCError, RPCStatusCode
+
+logger = get_logger(__name__)
+
+
+class TemporalTaskClient:
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    async def start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt:
+        payload = dispatch.payload
+        workflow_id = str(payload["workflow_id"])
+        request = TaskWorkflowInput(
+            tenant_id=dispatch.tenant_id,
+            task_id=dispatch.task_id,
+            correlation_id=str(payload["correlation_id"]),
+            trace_id=str(payload["trace_id"]),
+        )
+        try:
+            handle = await asyncio.wait_for(
+                self._client.start_workflow(
+                    DigitalEmployeeTaskWorkflow.run,
+                    request,
+                    id=workflow_id,
+                    task_queue=str(payload["task_queue"]),
+                    execution_timeout=timedelta(minutes=10),
+                    task_timeout=timedelta(seconds=10),
+                    id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                    id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+                    memo={
+                        "gridcrew_tenant_id": str(dispatch.tenant_id),
+                        "gridcrew_task_id": str(dispatch.task_id),
+                        "gridcrew_release_checksum": dispatch.release_checksum,
+                        "gridcrew_input_digest": str(payload["input_digest"]),
+                    },
+                    request_eager_start=False,
+                ),
+                timeout=10,
+            )
+        except WorkflowAlreadyStartedError:
+            handle = self._client.get_workflow_handle(workflow_id)
+        description = await asyncio.wait_for(handle.describe(), timeout=10)
+        memo = await description.memo()
+        if (
+            description.id != workflow_id
+            or description.workflow_type != payload["workflow_type"]
+            or description.task_queue != payload["task_queue"]
+            or memo.get("gridcrew_tenant_id") != str(dispatch.tenant_id)
+            or memo.get("gridcrew_task_id") != str(dispatch.task_id)
+            or memo.get("gridcrew_release_checksum") != dispatch.release_checksum
+            or memo.get("gridcrew_input_digest") != payload["input_digest"]
+        ):
+            raise ValueError("Temporal workflow identity does not match persisted start command")
+        return WorkflowStartReceipt(
+            namespace=description.namespace,
+            workflow_id=description.id,
+            run_id=description.run_id,
+            workflow_type=description.workflow_type,
+            task_queue=description.task_queue,
+            worker_build_id=str(payload["workflow_build_id"]),
+            started_at=description.start_time,
+        )
+
+    async def describe_close(self, execution: OpenWorkflowExecution) -> WorkflowCloseReceipt | None:
+        handle = self._client.get_workflow_handle(
+            execution.workflow_id,
+            run_id=execution.run_id,
+        )
+        try:
+            description = await asyncio.wait_for(handle.describe(), timeout=10)
+        except RPCError as error:
+            if error.status is RPCStatusCode.NOT_FOUND:
+                return None
+            raise
+        if description.close_time is None or description.status is None:
+            return None
+        close_status = {
+            "completed": "completed",
+            "failed": "failed",
+            "timed_out": "timed_out",
+            "canceled": "cancelled",
+            "terminated": "terminated",
+        }.get(description.status.name.lower())
+        if close_status is None:
+            return None
+        history = await asyncio.wait_for(handle.fetch_history(), timeout=10)
+        if not history.events:
+            return None
+        return WorkflowCloseReceipt(
+            close_status=close_status,
+            closed_at=description.close_time,
+            close_event_id=history.events[-1].event_id,
+        )
+
+
+async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
+    observability = configure_observability(settings)
+    engine = create_database_engine(settings)
+    client = await Client.connect(
+        settings.temporal_address,
+        namespace=settings.temporal_namespace,
+        api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
+        tls=True if settings.temporal_api_key else False,
+        data_converter=DATA_CONVERTER,
+        interceptors=[TracingInterceptor(observability.tracer)],
+    )
+    service = TemporalDispatchService(
+        AuthorizationService(
+            SqlAuthorizationReader.from_engine(engine),
+            SqlSecurityAuditWriter.from_engine(engine),
+        ),
+        SqlTemporalDispatchStore.from_engine(engine),
+        TemporalTaskClient(client),
+        environment=settings.env.value,
+        batch_size=min(settings.event_publisher_batch_size, 20),
+        lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+    )
+    worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
+    stop_event = stop or asyncio.Event()
+    logger.info("temporal_dispatcher_started")
+    try:
+        while not stop_event.is_set():
+            try:
+                result = await service.run_once(worker_id)
+                closed = await service.reconcile_closed(limit=20)
+                if result.claimed or closed:
+                    logger.info(
+                        "temporal_dispatch_batch_completed",
+                        claimed=result.claimed,
+                        acknowledged=result.acknowledged,
+                        retried=result.retried,
+                        outcome_unknown=result.outcome_unknown,
+                        rejected=result.rejected,
+                        closed=closed,
+                    )
+            except Exception:
+                logger.exception("temporal_dispatch_batch_failed")
+            try:
+                await asyncio.wait_for(
+                    stop_event.wait(),
+                    timeout=settings.event_publisher_poll_interval_seconds,
+                )
+            except TimeoutError:
+                pass
+    finally:
+        logger.info("temporal_dispatcher_stopped")
+        await engine.dispose()
+        observability.shutdown()
+
+
+def run() -> None:
+    asyncio.run(run_dispatcher(load_settings()))

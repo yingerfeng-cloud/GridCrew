@@ -11,6 +11,7 @@ from gridcrew_persistence.authentication import (
 )
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
+from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.event_delivery import (
     BASIC_AGGREGATE_TYPES,
     SqlBasicProjectionConsumer,
@@ -30,6 +31,8 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.platform import SqlPlatformStore
 from gridcrew_persistence.repository import ScopedRepository
+from gridcrew_persistence.task_activities import SqlTaskActivityStore, TaskInspectionSource
+from gridcrew_persistence.tasks import SqlTaskStore
 from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
 from gridcrew_persistence.workforce import SqlWorkforceStore
 
@@ -56,8 +59,12 @@ __all__ = [
     "SqlOutboxReplayStore",
     "SqlPlatformStore",
     "SqlSecurityAuditWriter",
+    "SqlTaskActivityStore",
+    "SqlTaskStore",
+    "SqlTemporalDispatchStore",
     "SqlWorkforceStore",
     "StoredLoginTransaction",
+    "TaskInspectionSource",
     "Tenant",
     "TenantMembership",
     "Workspace",

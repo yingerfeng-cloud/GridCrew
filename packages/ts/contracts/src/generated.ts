@@ -756,6 +756,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Tasks */
+    get: operations["list_tasks_api_v1_tasks_get"];
+    put?: never;
+    /** Create Task */
+    post: operations["create_task_api_v1_tasks_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Task */
+    get: operations["get_task_api_v1_tasks__task_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}/execution": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Task Execution */
+    get: operations["get_task_execution_api_v1_tasks__task_id__execution_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tenants/{tenant_id}": {
     parameters: {
       query?: never;
@@ -1452,6 +1504,44 @@ export interface components {
       /** Purpose */
       purpose: string;
     };
+    /** CreateTaskRequest */
+    CreateTaskRequest: {
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /** Business Key */
+      business_key: string;
+      /**
+       * Employee Release Id
+       * Format: uuid
+       */
+      employee_release_id: string;
+      /** Expected Checksum */
+      expected_checksum: string;
+      /** Goal */
+      goal: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Require Approval
+       * @default false
+       */
+      require_approval: boolean;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
     /** CreateWorkspaceRequest */
     CreateWorkspaceRequest: {
       /** Business Key */
@@ -1761,6 +1851,44 @@ export interface components {
       verification_status: "unverified" | "verified" | "failed";
       /** Workspace Id */
       workspace_id: string | null;
+    };
+    /** ExecutionProjectionView */
+    ExecutionProjectionView: {
+      /** Chain Sequence */
+      chain_sequence: number;
+      /** Detail Code */
+      detail_code: string | null;
+      /** Namespace */
+      namespace: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /** Progress */
+      progress: number;
+      /** Run Generation */
+      run_generation: number;
+      /** Run Id */
+      run_id: string;
+      /** Run Sequence */
+      run_sequence: number;
+      /** Source */
+      source: string;
+      /** State */
+      state: string;
+      /**
+       * Sync Status
+       * @enum {string}
+       */
+      sync_status: "current" | "stale" | "unknown";
+      /**
+       * Synchronized At
+       * Format: date-time
+       */
+      synchronized_at: string;
+      /** Workflow Id */
+      workflow_id: string;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -2285,6 +2413,133 @@ export interface components {
       /** Smoke Endpoint Enabled */
       smoke_endpoint_enabled: boolean;
     };
+    /** TaskDeliverableView */
+    TaskDeliverableView: {
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /** Checksum */
+      checksum: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      /**
+       * Relation Type
+       * @constant
+       */
+      relation_type: "verification_result";
+    };
+    /** TaskInputArtifactView */
+    TaskInputArtifactView: {
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /**
+       * Input Role
+       * @constant
+       */
+      input_role: "primary";
+    };
+    /** TaskList */
+    TaskList: {
+      /** Items */
+      items: components["schemas"]["TaskView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** TaskView */
+    TaskView: {
+      /** Business Key */
+      business_key: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Deliverables */
+      deliverables: components["schemas"]["TaskDeliverableView"][];
+      /**
+       * Dispatch Id
+       * Format: uuid
+       */
+      dispatch_id: string;
+      /**
+       * Dispatch Status
+       * @enum {string}
+       */
+      dispatch_status:
+        | "pending"
+        | "leased"
+        | "acknowledged"
+        | "rejected"
+        | "outcome_unknown"
+        | "quarantined";
+      /**
+       * Employee Release Id
+       * Format: uuid
+       */
+      employee_release_id: string;
+      execution: components["schemas"]["ExecutionProjectionView"] | null;
+      /** Goal */
+      goal: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Input Digest */
+      input_digest: string;
+      /** Input Manifest */
+      input_manifest: {
+        [key: string]: unknown;
+      };
+      /** Inputs */
+      inputs: components["schemas"]["TaskInputArtifactView"][];
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /**
+       * Owner Principal Id
+       * Format: uuid
+       */
+      owner_principal_id: string;
+      /**
+       * Requester Principal Id
+       * Format: uuid
+       */
+      requester_principal_id: string;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
     /** TenantAccess */
     TenantAccess: {
       /** Business Key */
@@ -2437,6 +2692,55 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** WorkflowExecutionRunView */
+    WorkflowExecutionRunView: {
+      /** Close Status */
+      close_status: string | null;
+      /** Closed At */
+      closed_at: string | null;
+      /** Parent Run Id */
+      parent_run_id: string | null;
+      /** Run Generation */
+      run_generation: number;
+      /** Run Id */
+      run_id: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /** Worker Build Id */
+      worker_build_id: string;
+    };
+    /** WorkflowExecutionView */
+    WorkflowExecutionView: {
+      /** Current Generation */
+      current_generation: number;
+      /** Current Run Id */
+      current_run_id: string;
+      /** First Run Id */
+      first_run_id: string;
+      /** Namespace */
+      namespace: string;
+      /** Runs */
+      runs: components["schemas"]["WorkflowExecutionRunView"][];
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /** Task Queue */
+      task_queue: string;
+      /** Worker Build Id */
+      worker_build_id: string;
+      /** Workflow Id */
+      workflow_id: string;
+      /**
+       * Workflow Type
+       * @constant
+       */
+      workflow_type: "DigitalEmployeeTaskWorkflow";
     };
     /** WorkspaceList */
     WorkspaceList: {
@@ -6356,6 +6660,243 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_tasks_api_v1_tasks_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_task_api_v1_tasks_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTaskRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_task_api_v1_tasks__task_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_task_execution_api_v1_tasks__task_id__execution_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkflowExecutionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

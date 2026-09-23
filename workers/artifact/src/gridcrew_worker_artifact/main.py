@@ -7,7 +7,12 @@ import asyncio
 from gridcrew_config import Settings, load_settings
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_observability import configure_observability
-from gridcrew_temporal_workflows import ARTIFACT_TASK_QUEUE, DATA_CONVERTER
+from gridcrew_persistence import SqlTaskActivityStore, create_database_engine
+from gridcrew_temporal_workflows import (
+    ARTIFACT_TASK_QUEUE,
+    DATA_CONVERTER,
+    TASK_ARTIFACT_TASK_QUEUE,
+)
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
@@ -28,15 +33,27 @@ async def run_worker(settings: Settings) -> None:
         data_converter=DATA_CONVERTER,
         interceptors=[TracingInterceptor(observability.tracer)],
     )
-    activities = ArtifactActivities(object_store, settings.service_name)
-    worker = Worker(
+    engine = create_database_engine(settings)
+    activities = ArtifactActivities(
+        object_store,
+        settings.service_name,
+        SqlTaskActivityStore.from_engine(engine),
+        environment=settings.env.value,
+    )
+    smoke_worker = Worker(
         client,
         task_queue=ARTIFACT_TASK_QUEUE,
         activities=[activities.round_trip_object],
     )
+    task_worker = Worker(
+        client,
+        task_queue=TASK_ARTIFACT_TASK_QUEUE,
+        activities=[activities.inspect_task_artifact],
+    )
     try:
-        await worker.run()
+        await asyncio.gather(smoke_worker.run(), task_worker.run())
     finally:
+        await engine.dispose()
         observability.shutdown()
 
 

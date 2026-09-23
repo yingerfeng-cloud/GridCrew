@@ -9,6 +9,8 @@ from gridcrew_observability import configure_observability
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     DATA_CONVERTER,
+    TASK_WORKFLOW_TASK_QUEUE,
+    DigitalEmployeeTaskWorkflow,
     GridCrewPlatformSmokeWorkflow,
 )
 from temporalio.client import Client
@@ -26,13 +28,21 @@ async def run_worker(settings: Settings) -> None:
         data_converter=DATA_CONVERTER,
         interceptors=[TracingInterceptor(observability.tracer)],
     )
-    worker = Worker(
+    smoke_worker = Worker(
         client,
         task_queue=AGENT_TASK_QUEUE,
         workflows=[GridCrewPlatformSmokeWorkflow],
     )
+    workflow_worker = Worker(
+        client,
+        task_queue=TASK_WORKFLOW_TASK_QUEUE,
+        workflows=[DigitalEmployeeTaskWorkflow],
+    )
     try:
-        await worker.run()
+        await asyncio.gather(
+            smoke_worker.run(),
+            workflow_worker.run(),
+        )
     finally:
         observability.shutdown()
 

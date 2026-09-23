@@ -20,6 +20,7 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     PlatformService,
+    TaskService,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
@@ -229,6 +230,7 @@ class ApiRuntimeStub:
         self.audit = cast(AuditService, object())
         self.artifacts = cast(ArtifactService, object())
         self.execution = cast(ExecutionFactService, object())
+        self.tasks = cast(TaskService, object())
         self.identity = cast(IdentityService, object())
         self.platform = cast(PlatformService, object())
         self.workforce = cast(WorkforceService, object())

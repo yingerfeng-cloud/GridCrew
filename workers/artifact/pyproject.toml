@@ -8,6 +8,7 @@ dependencies = [
   "gridcrew-contracts",
   "gridcrew-object-store",
   "gridcrew-observability",
+  "gridcrew-persistence",
   "temporalio==1.30.0",
 ]
 
@@ -16,6 +17,7 @@ gridcrew-config = { workspace = true }
 gridcrew-contracts = { workspace = true }
 gridcrew-object-store = { workspace = true }
 gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
 
 [project.scripts]
 gridcrew-worker-artifact = "gridcrew_worker_artifact.main:run"

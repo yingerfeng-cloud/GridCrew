@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -38,3 +39,150 @@ class EmployeeReleaseList(ContractModel):
     items: list[EmployeeReleaseView]
     total: int = Field(ge=0)
     next_cursor: str | None
+
+
+TaskRiskLevel = Literal["low", "medium", "high", "critical"]
+
+
+class CreateTaskRequest(ContractModel):
+    business_key: str = Field(min_length=1, max_length=128, pattern="^[a-z0-9][a-z0-9-]*$")
+    workspace_id: UUID
+    employee_release_id: UUID
+    goal: str = Field(min_length=1, max_length=2000)
+    risk_level: TaskRiskLevel
+    artifact_id: UUID
+    artifact_version: int = Field(ge=1)
+    expected_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    require_approval: bool = False
+    reason: str = Field(min_length=1, max_length=512)
+
+
+class TaskInputArtifactView(ContractModel):
+    artifact_id: UUID
+    artifact_version: int = Field(ge=1)
+    input_role: Literal["primary"]
+
+
+class TaskDeliverableView(ContractModel):
+    artifact_id: UUID
+    artifact_version: int = Field(ge=1)
+    relation_type: Literal["verification_result"]
+    checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    evidence_id: UUID
+
+
+class ExecutionProjectionView(ContractModel):
+    state: str
+    detail_code: str | None
+    namespace: str
+    workflow_id: str
+    run_id: str
+    run_generation: int = Field(ge=1)
+    run_sequence: int = Field(ge=1)
+    chain_sequence: int = Field(ge=1)
+    progress: int = Field(ge=0, le=100)
+    source: str
+    observed_at: datetime
+    synchronized_at: datetime
+    sync_status: Literal["current", "stale", "unknown"]
+
+
+class TaskView(ContractModel):
+    id: UUID
+    tenant_id: UUID
+    business_key: str
+    organization_id: UUID
+    workspace_id: UUID
+    requester_principal_id: UUID
+    owner_principal_id: UUID
+    employee_release_id: UUID
+    goal: str
+    risk_level: TaskRiskLevel
+    input_manifest: dict[str, Any]
+    input_digest: str = Field(pattern="^[0-9a-f]{64}$")
+    version: int = Field(ge=1)
+    created_at: datetime
+    dispatch_id: UUID
+    dispatch_status: Literal[
+        "pending", "leased", "acknowledged", "rejected", "outcome_unknown", "quarantined"
+    ]
+    inputs: list[TaskInputArtifactView]
+    deliverables: list[TaskDeliverableView]
+    execution: ExecutionProjectionView | None
+
+
+class TaskList(ContractModel):
+    items: list[TaskView]
+    total: int = Field(ge=0)
+    next_cursor: str | None
+
+
+class WorkflowExecutionRunView(ContractModel):
+    run_generation: int = Field(ge=1)
+    run_id: str
+    parent_run_id: str | None
+    worker_build_id: str
+    started_at: datetime
+    closed_at: datetime | None
+    close_status: str | None
+
+
+class WorkflowExecutionView(ContractModel):
+    task_id: UUID
+    namespace: str
+    workflow_id: str
+    workflow_type: Literal["DigitalEmployeeTaskWorkflow"]
+    task_queue: str
+    first_run_id: str
+    current_run_id: str
+    current_generation: int = Field(ge=1)
+    worker_build_id: str
+    runs: list[WorkflowExecutionRunView]
+
+
+class TaskWorkflowInput(ContractModel):
+    schema_version: Literal[1] = 1
+    tenant_id: UUID
+    task_id: UUID
+    correlation_id: str
+    trace_id: str
+
+
+class PrepareTaskActivityResult(ContractModel):
+    task_id: UUID
+    input_digest: str = Field(pattern="^[0-9a-f]{64}$")
+    employee_release_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    input_count: int = Field(ge=1)
+
+
+class InspectTaskArtifactResult(ContractModel):
+    task_id: UUID
+    source_artifact_id: UUID
+    source_artifact_version: int = Field(ge=1)
+    output_artifact_id: UUID
+    output_artifact_version: int = Field(ge=1)
+    evidence_id: UUID
+    source_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    byte_count: int = Field(ge=1)
+    content_summary: dict[str, Any]
+    operation_id: UUID
+
+
+class RecordTaskResultInput(ContractModel):
+    request: TaskWorkflowInput
+    result: InspectTaskArtifactResult
+
+
+class TaskWorkflowResult(ContractModel):
+    tenant_id: UUID
+    task_id: UUID
+    workflow_id: str
+    run_id: str
+    source_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_artifact_id: UUID
+    output_artifact_version: int = Field(ge=1)
+    output_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    evidence_id: UUID
+    byte_count: int = Field(ge=1)
+    content_summary: dict[str, Any]

@@ -8,6 +8,7 @@ members = [
     "gridcrew-application",
     "gridcrew-config",
     "gridcrew-contracts",
+    "gridcrew-dispatcher",
     "gridcrew-domain",
     "gridcrew-event-publisher",
     "gridcrew-object-store",
@@ -333,6 +334,31 @@ dependencies = [
 requires-dist = [{ name = "pydantic", specifier = ">=2.13,<2.14" }]
 
 [[package]]
+name = "gridcrew-dispatcher"
+version = "0.0.0"
+source = { editable = "workers/dispatcher" }
+dependencies = [
+    { name = "gridcrew-application" },
+    { name = "gridcrew-config" },
+    { name = "gridcrew-contracts" },
+    { name = "gridcrew-observability" },
+    { name = "gridcrew-persistence" },
+    { name = "gridcrew-temporal-workflows" },
+    { name = "temporalio" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "gridcrew-application", editable = "packages/py/application" },
+    { name = "gridcrew-config", editable = "packages/py/config" },
+    { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-observability", editable = "packages/py/observability" },
+    { name = "gridcrew-persistence", editable = "packages/py/persistence" },
+    { name = "gridcrew-temporal-workflows", editable = "packages/py/temporal_workflows" },
+    { name = "temporalio", specifier = "==1.30.0" },
+]
+
+[[package]]
 name = "gridcrew-domain"
 version = "0.0.0"
 source = { editable = "packages/py/domain" }
@@ -475,6 +501,7 @@ dependencies = [
     { name = "gridcrew-contracts" },
     { name = "gridcrew-object-store" },
     { name = "gridcrew-observability" },
+    { name = "gridcrew-persistence" },
     { name = "temporalio" },
 ]
 
@@ -484,6 +511,7 @@ requires-dist = [
     { name = "gridcrew-contracts", editable = "packages/py/contracts" },
     { name = "gridcrew-object-store", editable = "packages/py/object_store" },
     { name = "gridcrew-observability", editable = "packages/py/observability" },
+    { name = "gridcrew-persistence", editable = "packages/py/persistence" },
     { name = "temporalio", specifier = "==1.30.0" },
 ]
 
@@ -517,6 +545,7 @@ dependencies = [
     { name = "gridcrew-application" },
     { name = "gridcrew-config" },
     { name = "gridcrew-contracts" },
+    { name = "gridcrew-dispatcher" },
     { name = "gridcrew-domain" },
     { name = "gridcrew-event-publisher" },
     { name = "gridcrew-object-store" },
@@ -545,6 +574,7 @@ requires-dist = [
     { name = "gridcrew-application", editable = "packages/py/application" },
     { name = "gridcrew-config", editable = "packages/py/config" },
     { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-dispatcher", editable = "workers/dispatcher" },
     { name = "gridcrew-domain", editable = "packages/py/domain" },
     { name = "gridcrew-event-publisher", editable = "workers/event_publisher" },
     { name = "gridcrew-object-store", editable = "packages/py/object_store" },

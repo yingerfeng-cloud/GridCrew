@@ -37,6 +37,29 @@ BUILTIN_TASK_WORKFLOW = "DigitalEmployeeTaskWorkflow"
 BUILTIN_TASK_WORKFLOW_BUILD = "gridcrew-m2-file-verifier-v1"
 BUILTIN_TASK_CONTRACT_VERSION = 1
 ACCEPTANCE_IMPORT_ENVIRONMENTS = frozenset({"development", "test"})
+BUILTIN_TASK_INPUT_SCHEMA: Mapping[str, object] = {
+    "schema_version": 1,
+    "type": "object",
+    "required": ["artifact_id", "artifact_version", "expected_checksum"],
+    "properties": {
+        "artifact_id": {"type": "string", "format": "uuid"},
+        "artifact_version": {"type": "integer", "minimum": 1},
+        "expected_checksum": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "require_approval": {"type": "boolean"},
+    },
+    "additionalProperties": False,
+}
+BUILTIN_TASK_OUTPUT_SCHEMA: Mapping[str, object] = {
+    "schema_version": 1,
+    "type": "object",
+    "required": ["source_checksum", "byte_count", "content_summary"],
+    "properties": {
+        "source_checksum": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "content_summary": {"type": "object"},
+    },
+    "additionalProperties": False,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,29 +219,8 @@ class ExecutionFactService:
             "digital_employee",
             employee_id,
         )
-        input_schema: Mapping[str, object] = {
-            "schema_version": 1,
-            "type": "object",
-            "required": ["artifact_id", "artifact_version", "expected_checksum"],
-            "properties": {
-                "artifact_id": {"type": "string", "format": "uuid"},
-                "artifact_version": {"type": "integer", "minimum": 1},
-                "expected_checksum": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                "require_approval": {"type": "boolean"},
-            },
-            "additionalProperties": False,
-        }
-        output_schema: Mapping[str, object] = {
-            "schema_version": 1,
-            "type": "object",
-            "required": ["source_checksum", "byte_count", "content_summary"],
-            "properties": {
-                "source_checksum": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                "byte_count": {"type": "integer", "minimum": 1},
-                "content_summary": {"type": "object"},
-            },
-            "additionalProperties": False,
-        }
+        input_schema = BUILTIN_TASK_INPUT_SCHEMA
+        output_schema = BUILTIN_TASK_OUTPUT_SCHEMA
         dependency_manifest: Mapping[str, object] = {
             "schema_version": 1,
             "skills": [],

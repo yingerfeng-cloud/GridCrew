@@ -1,7 +1,7 @@
 # GridCrew M2：Temporal 可靠执行内核实施计划
 
 版本：V1.0  
-状态：S0、S1 已完成；S2 待开始；未进入 S8/M3
+状态：S0—S2 已完成；S3 待开始；未进入 S8/M3
 开工日期：2026-09-22  
 输入提交：`a841bb79038a735da8e6e56d91679c23de220242`（M2 任务书与验收标准）  
 M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
@@ -39,8 +39,8 @@ S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 | 阶段 | 状态 | 预期阶段提交主题 | 进入下一阶段的硬门禁 |
 |---|---|---|---|
 | S0 设计冻结 | 已完成：`e4a9358` | `docs(m2): freeze S0 execution design` | M1 check 全绿；SDK 探针全绿；M2-01 通过；19 项均有证据计划 |
-| S1 领域与契约 | 已完成，待阶段提交 | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
-| S2 正式任务闭环 | 待开始 | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
+| S1 领域与契约 | 已完成：`2ee3b56` | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
+| S2 正式任务闭环 | 已完成：本阶段提交 | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
 | S3 补参与审批 | 未开始 | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
 | S4 定时执行 | 未开始 | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
 | S5 故障与接管 | 未开始 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
@@ -158,7 +158,7 @@ S1 前置条件已满足并完成。S1 没有注册正式 Workflow、没有启�
 
 ## 8. S1 实际交付与验证证据
 
-执行日期：2026-09-22。输入提交：`e4a9358`。输出提交主题：`feat(m2): complete S1 domain contracts and migrations`；确切 hash 由 S2 首次记录回填，避免提交自引用。
+执行日期：2026-09-22。输入提交：`e4a9358`。输出提交：`2ee3b56`（`feat(m2): complete S1 domain contracts and migrations`）。
 
 交付：
 
@@ -190,9 +190,39 @@ S1 数据库实证使用已有隔离 `gridcrew_test`（PostgreSQL `18.4`）及�
 
 遗留：无 S1 阻断项。Vite chunk 建议和 Starlette 上游弃用警告延续自 M1；未升级依赖。受控导入尚未用于正式执行，三类正式 Workflow、队列消费者、Task API/投影/Artifact 闭环属于 S2 及后续。
 
-S2 前置：S1 阶段提交完成且工作区干净；先回填 S1 确切 hash，再实现唯一启动与真实文件闭环。S2 必须复用本阶段固定的 Release、Task、dispatch 和执行链事实，不得新增第二套执行权威或提前实现 S3 补参/审批。
+S2 前置已满足：S1 阶段提交完成且工作区干净；已回填 S1 确切 hash。S2 复用固定的 Release、Task、dispatch 和执行链事实，未新增第二套执行权威，也未提前实现 S3 补参/审批。
 
-## 9. 停止条件
+## 9. S2 实际交付、决策与验证证据
+
+执行日期：2026-09-23。输入提交：`2ee3b56`。输出提交：包含本节的 `feat(m2): complete S2 reliable task delivery` 阶段提交；S3 开工时回填其确切 hash。
+
+交付：
+
+- 新增 Task 创建/列表/详情/执行详情 API、OpenAPI/TypeScript 生成契约、tenant/workspace 授权和生产环境验收导入拒绝。Task、输入引用、唯一启动 dispatch、Audit/Outbox 在同一 PostgreSQL 事务提交；响应在派发前明确为 pending。
+- 独立 Dispatcher 进程认领、重验授权/运行快照、使用稳定 Workflow ID 启动或查找 Temporal、核对身份/Run，并从真实 History 关闭事实更新投影。M1 事件 publisher 保持独立；Agent/Tool/Artifact Worker 分别消费冻结的 workflow/control/artifact 队列，M0 Smoke 保留原队列。
+- `DigitalEmployeeTaskWorkflow` 从可信输入事实读取真实 S3 文件字节，校验大小与 SHA-256，按固定 schema 生成确定性 JSON，核验写回字节，再提交 ArtifactVersion、Evidence、关联、ActivityOperation 和 TaskDeliverable。结果审计与 Outbox 同事务；History close 是终态事实来源。
+- 对派发时的权限撤销、生产环境验收导入、无效引用 fail-closed 并留下拒绝审计；Temporal 引用暂时不可见时不擅自宣布成功。
+
+| S2 门禁/证据 | 退出码 | 结果 |
+|---|---:|---|
+| 隔离 PostgreSQL 18.4 + SeaweedFS 4.47 + 真实 Keycloak 26.7.4 + Temporal SDK 测试服务：`pytest tests/integration/test_m2_task_delivery.py -q` | 0 | `8 passed, 0 skipped`；真实 OIDC Authorization Code/PKCE、浏览器会话、Task→文件字节→History/Run→输出 hash/Evidence、跨租户拒绝、同键重试/异参冲突、提交前冲突、启动后丢回执、HTTP 超时、双派发竞态、撤权和 production 拒绝 |
+| S1 快照/租户/权限集成回归：`pytest tests/integration/test_m2_execution_facts.py -q` | 0 | `2 passed` |
+| `alembic -c migrations/alembic.ini check`（隔离 PostgreSQL） | 0 | `No new upgrade operations detected` |
+| `.venv/bin/python scripts/gridcrew.py check`（本地 Temporal 测试服务可启动） | 0 | OpenAPI/TS 可复现；前端/TS `8 passed`；Python `153 passed, 38 deselected, 0 skipped`；Ruff/mypy/安全/许可证/严格基线通过 |
+| `git diff --check` | 0 | 无空白错误 |
+
+以上 `38 deselected` 是常规 check 明确不运行的 integration/e2e 标记，不是跳过；S2 的 8 项隔离集成用例另行执行且 0 skip。测试凭据均为临时假值，仅在本机回环测试容器使用，未写入仓库。S2 没有增加或升级运行依赖；新增 Dispatcher 是冻结架构要求的独立技术进程，已纳入工作区与 Compose 检查。架构检查曾发现控制 Activity 被放入 Agent Worker、派发误与 M1 publisher 合并，均在本阶段改为 Tool Worker 与独立 Dispatcher 后复验通过，没有更改架构基线。
+
+决策：
+
+1. 对同一个任务只使用稳定 Workflow ID；未知启动结果通过同 ID 再查/再送和 memo 身份核对恢复，不以数据库推演执行状态。
+2. ActivityOperation 使用确定性 ID 与持久回执，成果提交和 Audit/Outbox 同事务；输出对象键只对应当前任务的版本化成果。
+3. S2 仅交付固定的无需补参/审批文件核验；请求审批的 Task 明确拒绝，待 S3 正式命令与等待机制落地。
+4. 查询不到已记录的 Temporal Run 时保持未知，不把 `NOT_FOUND` 当作终态；History 保留与投影滞后告警留给 S6。
+
+遗留：无 S2 阶段阻断项。Activity 晚到/取消、重复乱序投影和真实补偿由 S5 验证；长等待、跨 build Replay、真实 Server 持久恢复及运行监控由 S3/S6 验证；最小真实浏览器 UI 与全新空卷总门禁由 S7 验证。S2 的基础投影和幂等证据不等于 M2-03/09/12/14 的最终合取验收。S3 前置：本阶段独立提交完成且工作区干净，回填 S2 确切 hash 后再开始补参与审批；不得把当前低风险文件核验扩展成通用 M3 发布能力。
+
+## 10. 停止条件
 
 - 需要完整 M3 发布/装配、Agent Runtime、模型/工具/客户系统能力或改变核心版本时停止。
 - 需要生产凭据、客户网络、高风险真实副作用、破坏现有容器/卷或放宽服务端权限时停止。

@@ -15,6 +15,7 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     PlatformService,
+    TaskService,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
@@ -45,6 +46,7 @@ from gridcrew_persistence import (
     SqlIdentityStore,
     SqlPlatformStore,
     SqlSecurityAuditWriter,
+    SqlTaskStore,
     SqlWorkforceStore,
     create_database_engine,
 )
@@ -79,6 +81,7 @@ class ApiRuntime(Protocol):
     execution: ExecutionFactService
     identity: IdentityService
     platform: PlatformService
+    tasks: TaskService
     workforce: WorkforceService
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
@@ -127,6 +130,11 @@ class InfrastructureRuntime:
         self.execution = ExecutionFactService(
             self.authorization,
             SqlExecutionFactStore.from_engine(self.engine),
+            environment=settings.env.value,
+        )
+        self.tasks = TaskService(
+            self.authorization,
+            SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
         )
         self.database_probe = DatabaseProbe(self.engine)

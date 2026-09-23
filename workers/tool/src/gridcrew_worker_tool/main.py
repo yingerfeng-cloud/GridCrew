@@ -6,13 +6,14 @@ import asyncio
 
 from gridcrew_config import Settings, load_settings
 from gridcrew_observability import configure_observability
-from gridcrew_persistence import DatabaseProbe, create_database_engine
-from gridcrew_temporal_workflows import DATA_CONVERTER, TOOL_TASK_QUEUE
+from gridcrew_persistence import DatabaseProbe, SqlTaskActivityStore, create_database_engine
+from gridcrew_temporal_workflows import DATA_CONVERTER, TASK_CONTROL_TASK_QUEUE, TOOL_TASK_QUEUE
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_tool.activities import ToolActivities
+from gridcrew_worker_tool.task_activities import TaskControlActivities
 
 
 async def run_worker(settings: Settings) -> None:
@@ -27,13 +28,19 @@ async def run_worker(settings: Settings) -> None:
         interceptors=[TracingInterceptor(observability.tracer)],
     )
     activities = ToolActivities(DatabaseProbe(engine), settings.service_name)
-    worker = Worker(
+    task_activities = TaskControlActivities(SqlTaskActivityStore.from_engine(engine))
+    smoke_worker = Worker(
         client,
         task_queue=TOOL_TASK_QUEUE,
         activities=[activities.probe_postgresql],
     )
+    control_worker = Worker(
+        client,
+        task_queue=TASK_CONTROL_TASK_QUEUE,
+        activities=[task_activities.prepare_task, task_activities.record_result],
+    )
     try:
-        await worker.run()
+        await asyncio.gather(smoke_worker.run(), control_worker.run())
     finally:
         await engine.dispose()
         observability.shutdown()

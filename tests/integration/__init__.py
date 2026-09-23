@@ -1,1 +1,1 @@
-"""Infrastructure-backed GridCrew integration suites."""
+"""Real infrastructure integration tests."""
