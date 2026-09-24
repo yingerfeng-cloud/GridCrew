@@ -27,6 +27,7 @@ import {
   listWorkspaces,
   uploadArtifactVersion,
 } from "./api";
+import { TaskReview } from "./TaskReview";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -149,6 +150,7 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
 
   return (
     <div className="platform-grid" aria-label="GridCrew 最小平台界面">
+      <TaskReview principal={principal} />
       <section className="platform-section platform-section--wide">
         <div className="section-heading">
           <div>

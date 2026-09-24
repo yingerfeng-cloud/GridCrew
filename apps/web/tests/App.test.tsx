@@ -59,6 +59,8 @@ const currentPrincipal = {
 };
 const organizationId = "44000000-0000-4000-8000-000000000001";
 const workspaceId = "55000000-0000-4000-8000-000000000001";
+const taskId = "88000000-0000-4000-8000-000000000001";
+const approvalId = "99000000-0000-4000-8000-000000000001";
 
 const organizationList = {
   items: [
@@ -111,9 +113,74 @@ function jsonResponse(body: object, status = 200): Response {
   });
 }
 
-function installSuccessfulApi(): ReturnType<typeof vi.fn> {
-  const fetchMock = vi.fn((input: string | URL | Request) => {
+function installSuccessfulApi(options: { pendingInput?: boolean } = {}): ReturnType<typeof vi.fn> {
+  const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (
+      url.endsWith(`/api/v1/tasks/${taskId}/input-requests/1/revisions`) &&
+      init?.method === "POST"
+    ) {
+      if (typeof init.body !== "string") throw new Error("Input revision body must be JSON");
+      const body = JSON.parse(init.body) as { command_id: string };
+      return Promise.resolve(
+        jsonResponse(
+          {
+            tenant_id: currentPrincipal.selected_tenant_id,
+            task_id: taskId,
+            command_id: body.command_id,
+            command_type: "provide_input",
+            target_input_round: 1,
+            target_approval_round: null,
+            phase: "persisted",
+            result_code: null,
+            result_summary: {},
+            run_id: "run-test",
+            run_generation: 1,
+            accepted_at: null,
+            completed_at: null,
+            receipt_sequence: 1,
+          },
+          202,
+        ),
+      );
+    }
+    if (
+      url.endsWith(`/api/v1/approvals/${approvalId}/rounds/1/decisions`) &&
+      init?.method === "POST"
+    ) {
+      if (typeof init.body !== "string") throw new Error("Approval body must be JSON");
+      const body = JSON.parse(init.body) as { command_id: string };
+      return Promise.resolve(
+        jsonResponse(
+          {
+            tenant_id: currentPrincipal.selected_tenant_id,
+            task_id: taskId,
+            command_id: body.command_id,
+            command_type: "approval_decide",
+            target_input_round: null,
+            target_approval_round: 1,
+            phase: "persisted",
+            result_code: null,
+            result_summary: {},
+            run_id: "run-test",
+            run_generation: 1,
+            accepted_at: null,
+            completed_at: null,
+            receipt_sequence: 1,
+          },
+          202,
+        ),
+      );
+    }
+    if (url.includes(`/api/v1/tasks/${taskId}/commands/`) && url.endsWith("/receipt")) {
+      return Promise.resolve(
+        jsonResponse({
+          phase: "completed",
+          result_code: "approved",
+          result_summary: { decision: "approved" },
+        }),
+      );
+    }
     if (url.endsWith("/health/ready")) return Promise.resolve(jsonResponse(healthResponse));
     if (url.endsWith("/api/v1/me")) return Promise.resolve(jsonResponse(currentPrincipal));
     if (url.endsWith("/api/v1/me/authorization-scope")) {
@@ -135,6 +202,62 @@ function installSuccessfulApi(): ReturnType<typeof vi.fn> {
     }
     if (url.includes("/api/v1/artifacts?") && !url.includes("/versions")) {
       return Promise.resolve(jsonResponse({ items: [artifact], total: 1, next_cursor: null }));
+    }
+    if (url.includes("/api/v1/tasks?")) {
+      return Promise.resolve(
+        jsonResponse({
+          items: [{ id: taskId, business_key: "inspection-1", goal: "核验文件" }],
+          total: 1,
+          next_cursor: null,
+        }),
+      );
+    }
+    if (url.endsWith(`/api/v1/tasks/${taskId}/input-requests`)) {
+      return Promise.resolve(
+        jsonResponse({
+          items: options.pendingInput
+            ? [
+                {
+                  id: "aa000000-0000-4000-8000-000000000001",
+                  task_id: taskId,
+                  round: 1,
+                  schema: { type: "object" },
+                  assignee_principal_id: currentPrincipal.principal_id,
+                  deadline_at: "2026-09-25T00:00:00Z",
+                  close_reason: null,
+                  closed_at: null,
+                  revisions: [],
+                },
+              ]
+            : [],
+        }),
+      );
+    }
+    if (url.endsWith("/api/v1/approvals")) {
+      return Promise.resolve(
+        jsonResponse({
+          items: [
+            {
+              id: approvalId,
+              task_id: taskId,
+              approval_type: "task_result",
+              rounds: [
+                {
+                  round: 1,
+                  target_action: "task:deliver_result",
+                  subject_digest: "a".repeat(64),
+                  risk_level: "high",
+                  approver_principal_id: currentPrincipal.principal_id,
+                  escalation_principal_id: null,
+                  deadline_at: "2026-09-25T00:00:00Z",
+                  status_view: "pending",
+                  decision: null,
+                },
+              ],
+            },
+          ],
+        }),
+      );
     }
     if (url.endsWith(`/api/v1/artifacts/${artifact.id}/versions`)) {
       return Promise.resolve(
@@ -266,5 +389,110 @@ describe("App", () => {
     expect(screen.getByText("日报空间")).toBeInTheDocument();
     expect(screen.getByText("真实日报 · daily-report")).toBeInTheDocument();
     expect(screen.getByText(/report.json/)).toBeInTheDocument();
+    expect(await screen.findByText("任务补参与审批")).toBeInTheDocument();
+    expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
+    expect(screen.queryByText(/命令被接收不代表业务已完成/)).not.toBeInTheDocument();
+  });
+
+  it("submits a human approval with CSRF and displays a separate final receipt", async () => {
+    const fetchMock = installSuccessfulApi();
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "审批原因" }), {
+      target: { value: "已核对来源和摘要" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "提交审批命令" }));
+
+    expect(await screen.findByText("最近命令回执")).toBeInTheDocument();
+    expect(await screen.findByText("approved")).toBeInTheDocument();
+    const approvalCall = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input).endsWith(`/api/v1/approvals/${approvalId}/rounds/1/decisions`) &&
+        (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(approvalCall).toBeDefined();
+    expect(approvalCall?.[1]).toMatchObject({
+      headers: { "X-CSRF-Token": "csrf-token" },
+    });
+  });
+
+  it("submits a pending input revision with CSRF and keeps its receipt separate", async () => {
+    const fetchMock = installSuccessfulApi({ pendingInput: true });
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    fireEvent.mouseDown(await screen.findByRole("combobox", { name: "选择任务" }));
+    fireEvent.click(await screen.findByText("inspection-1 · 核验文件"));
+    fireEvent.change(await screen.findByRole("textbox", { name: "补充说明" }), {
+      target: { value: "现场复核完成" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "补充原因" }), {
+      target: { value: "第一轮审批要求补充" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "提交补参命令" }));
+
+    expect(await screen.findByText("最近命令回执")).toBeInTheDocument();
+    const inputCall = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input).endsWith(`/api/v1/tasks/${taskId}/input-requests/1/revisions`) &&
+        (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(inputCall).toBeDefined();
+    expect(inputCall?.[1]).toMatchObject({
+      headers: { "X-CSRF-Token": "csrf-token" },
+    });
+    expect(JSON.parse((inputCall?.[1] as RequestInit).body as string)).toMatchObject({
+      values: { review_context: "现场复核完成" },
+      reason: "第一轮审批要求补充",
+    });
+  });
+
+  it("queries and retries an uncertain approval using the original command ID", async () => {
+    const successfulFetch = installSuccessfulApi() as unknown as (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    const approvalBodies: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: string | URL | Request, init?: RequestInit) => {
+        const url =
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (
+          url.endsWith(`/api/v1/approvals/${approvalId}/rounds/1/decisions`) &&
+          init?.method === "POST"
+        ) {
+          if (typeof init.body !== "string") throw new Error("Approval body must be JSON");
+          approvalBodies.push(init.body);
+          if (approvalBodies.length === 1) return Promise.reject(new Error("reply lost"));
+        }
+        if (
+          url.includes(`/api/v1/tasks/${taskId}/commands/`) &&
+          url.endsWith("/receipt") &&
+          approvalBodies.length < 2
+        ) {
+          return Promise.resolve(jsonResponse({}, 404));
+        }
+        return successfulFetch(input, init);
+      }),
+    );
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "审批原因" }), {
+      target: { value: "已核对来源和摘要" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "提交审批命令" }));
+    const retry = await screen.findByRole("button", { name: "用原命令 ID 重试审批" });
+    expect(screen.getByRole("button", { name: "提交审批命令" })).toBeDisabled();
+    fireEvent.click(retry);
+    await waitFor(() => expect(approvalBodies).toHaveLength(2));
+    const [firstBody, retriedBody] = approvalBodies;
+    if (!firstBody || !retriedBody) throw new Error("Expected two approval requests");
+    expect(JSON.parse(firstBody)).toEqual(JSON.parse(retriedBody));
+    expect(await screen.findByText("approved")).toBeInTheDocument();
   });
 });

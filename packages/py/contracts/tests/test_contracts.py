@@ -1,22 +1,28 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_contracts import (
+    ApprovalConditions,
     AuditEventView,
     CreateDigitalEmployeeRequest,
     CreateOrganizationRequest,
     CreatePermissionPolicyRequest,
     CreateRoleAssignmentRequest,
     CreateServiceIdentityRequest,
+    CreateTaskRequest,
     CurrentPrincipal,
     DigitalEmployeeView,
     ErrorBody,
     ErrorEnvelope,
     EventEnvelope,
+    PrepareTaskActivityResult,
     ServiceIdentityView,
     SmokeRequest,
+    SubmitApprovalDecisionRequest,
+    SubmitInputRevisionRequest,
     TenantAccess,
     UpdateOrganizationRequest,
+    approval_subject_digest,
 )
 from pydantic import ValidationError
 
@@ -189,3 +195,107 @@ def test_event_envelope_rejects_noncanonical_version_name(system_event: dict[str
 
     with pytest.raises(ValidationError):
         EventEnvelope.model_validate(system_event)
+
+
+def test_s3_approval_conditions_are_fixed_and_machine_verifiable() -> None:
+    valid = SubmitApprovalDecisionRequest(
+        command_id=uuid4(),
+        decision="conditionally_approved",
+        conditions=ApprovalConditions(max_output_bytes=2048),
+        reason="Approve only the bounded result",
+    )
+    assert valid.conditions is not None
+    assert valid.conditions.max_output_bytes == 2048
+    with pytest.raises(ValidationError):
+        SubmitApprovalDecisionRequest.model_validate(
+            {
+                "command_id": str(uuid4()),
+                "decision": "conditionally_approved",
+                "conditions": {"free_text": "looks fine"},
+                "reason": "Unverifiable condition",
+            }
+        )
+    with pytest.raises(ValidationError):
+        SubmitApprovalDecisionRequest(
+            command_id=uuid4(),
+            decision="approved",
+            conditions=ApprovalConditions(max_output_bytes=2048),
+            reason="Conditions cannot hide under unconditional approval",
+        )
+
+
+def test_s3_input_contract_rejects_authority_and_unbounded_values() -> None:
+    with pytest.raises(ValidationError):
+        SubmitInputRevisionRequest.model_validate(
+            {
+                "command_id": str(uuid4()),
+                "values": {"review_context": "Valid context", "execution_authorized": True},
+                "reason": "Attempt to bypass approval",
+            }
+        )
+    with pytest.raises(ValidationError):
+        SubmitInputRevisionRequest.model_validate(
+            {
+                "command_id": str(uuid4()),
+                "values": {"review_context": "x" * 513},
+                "reason": "Oversized input",
+            }
+        )
+
+
+def test_s3_prepare_result_decodes_s2_history_without_new_branch() -> None:
+    result = PrepareTaskActivityResult.model_validate(
+        {
+            "task_id": str(uuid4()),
+            "input_digest": "a" * 64,
+            "employee_release_checksum": "b" * 64,
+            "input_count": 1,
+        }
+    )
+    assert result.review_context_required is False
+    assert result.approval_required is False
+
+
+def test_s3_task_create_never_accepts_client_requester_identity() -> None:
+    with pytest.raises(ValidationError):
+        CreateTaskRequest.model_validate(
+            {
+                "business_key": "s3-spoof",
+                "workspace_id": str(uuid4()),
+                "employee_release_id": str(uuid4()),
+                "goal": "Verify bytes",
+                "risk_level": "low",
+                "artifact_id": str(uuid4()),
+                "artifact_version": 1,
+                "expected_checksum": "a" * 64,
+                "requester_principal_id": str(uuid4()),
+                "reason": "Attempt to choose requester",
+            }
+        )
+
+
+def test_approval_subject_digest_changes_with_round_or_input_revision() -> None:
+    tenant_id, task_id, revision_id = uuid4(), uuid4(), uuid4()
+
+    def digest(
+        *,
+        round: int = 1,
+        revision: UUID | None = None,
+        input_digest: str = "a" * 64,
+        output_checksum: str = "c" * 64,
+    ) -> str:
+        return approval_subject_digest(
+            tenant_id=tenant_id,
+            task_id=task_id,
+            round=round,
+            input_digest=input_digest,
+            input_revision_id=revision,
+            source_checksum="b" * 64,
+            output_checksum=output_checksum,
+            output_size_bytes=120,
+        )
+
+    first = digest()
+    assert first != digest(round=2)
+    assert first != digest(revision=revision_id, input_digest="d" * 64)
+    assert first != digest(output_checksum="e" * 64)

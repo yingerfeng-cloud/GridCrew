@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from gridcrew_application import (
     AccessRoleRecord,
     Action,
+    ApprovalDetailRecord,
     ArtifactEvidenceLinkRecord,
     ArtifactRecord,
     ArtifactUploadRecord,
@@ -26,9 +27,11 @@ from gridcrew_application import (
     AuthenticationMethod,
     AuthorizationRequest,
     AuthorizationSubject,
+    CommandReceiptRecord,
     DigitalEmployeeRecord,
     EmployeeReleaseRecord,
     EvidenceRecord,
+    InputRequestDetailRecord,
     OrganizationRecord,
     PermissionPolicyRecord,
     PlatformApplicationError,
@@ -51,6 +54,9 @@ from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     AccessRoleList,
     AccessRoleView,
+    ApprovalList,
+    ApprovalRoundView,
+    ApprovalView,
     ArtifactEvidenceLinkView,
     ArtifactList,
     ArtifactUploadView,
@@ -59,6 +65,7 @@ from gridcrew_contracts import (
     ArtifactView,
     AuditEventList,
     AuditEventView,
+    CommandReceiptView,
     CreateAccessRoleRequest,
     CreateArtifactEvidenceLinkRequest,
     CreateArtifactRequest,
@@ -90,6 +97,9 @@ from gridcrew_contracts import (
     ExecutionProjectionView,
     HealthResponse,
     ImportAcceptanceEmployeeReleaseRequest,
+    InputRequestList,
+    InputRequestView,
+    InputRevisionView,
     LogoutResult,
     MetricSampleView,
     ObservabilitySnapshot,
@@ -111,6 +121,7 @@ from gridcrew_contracts import (
     PrincipalList,
     PrincipalView,
     ResourceStatus,
+    ReviewContextValues,
     RevokeArtifactEvidenceLinkRequest,
     RoleAssignmentList,
     RoleAssignmentView,
@@ -122,6 +133,8 @@ from gridcrew_contracts import (
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowResult,
+    SubmitApprovalDecisionRequest,
+    SubmitInputRevisionRequest,
     SystemInfo,
     TaskDeliverableView,
     TaskInputArtifactView,
@@ -1841,6 +1854,8 @@ def _register_routes(app: FastAPI) -> None:
             artifact_version=payload.artifact_version,
             expected_checksum=payload.expected_checksum,
             require_approval=payload.require_approval,
+            approver_principal_id=payload.approver_principal_id,
+            escalation_principal_id=payload.escalation_principal_id,
             reason=payload.reason,
             idempotency_key=idempotency_key,
         )
@@ -1872,6 +1887,129 @@ def _register_routes(app: FastAPI) -> None:
     ) -> WorkflowExecutionView:
         return _workflow_execution_view(
             await _runtime(request).tasks.get_execution(subject, task_id)
+        )
+
+    @app.get(
+        "/api/v1/tasks/{task_id}/input-requests",
+        response_model=InputRequestList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def list_task_input_requests(
+        task_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> InputRequestList:
+        records = await _runtime(request).task_commands.list_input_requests(subject, task_id)
+        return InputRequestList(items=[_input_request_view(item) for item in records])
+
+    @app.get(
+        "/api/v1/approvals",
+        response_model=ApprovalList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE},
+        tags=["approvals"],
+    )
+    async def list_approvals(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ApprovalList:
+        records = await _runtime(request).task_commands.list_approvals(subject)
+        return ApprovalList(items=[_approval_view(item) for item in records])
+
+    @app.get(
+        "/api/v1/approvals/{approval_id}",
+        response_model=ApprovalView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["approvals"],
+    )
+    async def get_approval(
+        approval_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ApprovalView:
+        return _approval_view(
+            await _runtime(request).task_commands.get_approval(subject, approval_id)
+        )
+
+    @app.post(
+        "/api/v1/tasks/{task_id}/input-requests/{round}/revisions",
+        response_model=CommandReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+    )
+    async def submit_input_revision(
+        task_id: UUID,
+        round: int,
+        request: Request,
+        payload: SubmitInputRevisionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CommandReceiptView:
+        record = await _runtime(request).task_commands.submit_input_revision(
+            subject,
+            task_id=task_id,
+            round=round,
+            command_id=payload.command_id,
+            review_context=payload.values.review_context,
+            reason=payload.reason,
+        )
+        return _command_receipt_view(record)
+
+    @app.post(
+        "/api/v1/approvals/{approval_id}/rounds/{round}/decisions",
+        response_model=CommandReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["approvals"],
+    )
+    async def submit_approval_decision(
+        approval_id: UUID,
+        round: int,
+        request: Request,
+        payload: SubmitApprovalDecisionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CommandReceiptView:
+        record = await _runtime(request).task_commands.submit_approval_decision(
+            subject,
+            approval_id=approval_id,
+            round=round,
+            command_id=payload.command_id,
+            decision_kind=payload.decision,
+            conditions=payload.conditions.model_dump(exclude_none=True)
+            if payload.conditions is not None
+            else None,
+            reason=payload.reason,
+        )
+        return _command_receipt_view(record)
+
+    @app.get(
+        "/api/v1/tasks/{task_id}/commands/{command_id}/receipt",
+        response_model=CommandReceiptView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def get_task_command_receipt(
+        task_id: UUID,
+        command_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CommandReceiptView:
+        return _command_receipt_view(
+            await _runtime(request).task_commands.get_receipt(
+                subject, task_id=task_id, command_id=command_id
+            )
         )
 
     @app.get(
@@ -2723,6 +2861,76 @@ def _task_view(record: TaskRecord) -> TaskView:
             if record.execution is not None
             else None
         ),
+    )
+
+
+def _input_request_view(record: InputRequestDetailRecord) -> InputRequestView:
+    request = record.request
+    return InputRequestView.model_validate(
+        {
+            "id": request.id,
+            "task_id": request.task_id,
+            "round": request.round,
+            "schema": request.schema,
+            "assignee_principal_id": request.assignee_principal_id,
+            "deadline_at": request.deadline_at,
+            "close_reason": request.close_reason,
+            "closed_at": request.closed_at,
+            "revisions": [
+                InputRevisionView(
+                    id=item.id,
+                    request_id=item.request_id,
+                    round=item.round,
+                    revision=item.revision,
+                    submitted_by=item.submitted_by,
+                    values=ReviewContextValues.model_validate(item.values),
+                    input_digest=item.input_digest,
+                    created_at=item.created_at,
+                )
+                for item in record.revisions
+            ],
+        }
+    )
+
+
+def _approval_view(record: ApprovalDetailRecord) -> ApprovalView:
+    return ApprovalView(
+        id=record.id,
+        task_id=record.task_id,
+        approval_type=record.approval_type,
+        rounds=[
+            ApprovalRoundView(
+                round=item.round,
+                target_action=item.target_action,
+                subject_digest=item.subject_digest,
+                risk_level=cast(Any, item.risk_level),
+                approver_principal_id=item.approver_principal_id,
+                escalation_principal_id=item.escalation_principal_id,
+                deadline_at=item.deadline_at,
+                status_view=item.status_view,
+                decision=cast(Any, item.decision),
+            )
+            for item in record.rounds
+        ],
+    )
+
+
+def _command_receipt_view(record: CommandReceiptRecord) -> CommandReceiptView:
+    return CommandReceiptView(
+        tenant_id=record.tenant_id,
+        task_id=record.task_id,
+        command_id=record.command_id,
+        command_type=cast(Any, record.command_type),
+        target_input_round=record.target_input_round,
+        target_approval_round=record.target_approval_round,
+        phase=cast(Any, record.phase),
+        result_code=record.result_code,
+        result_summary=record.result_summary,
+        run_id=record.run_id,
+        run_generation=record.run_generation,
+        accepted_at=record.accepted_at,
+        completed_at=record.completed_at,
+        receipt_sequence=record.receipt_sequence,
     )
 
 

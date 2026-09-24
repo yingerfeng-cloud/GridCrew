@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import Field
 
 from gridcrew_contracts.base import ContractModel
+from gridcrew_contracts.task_commands import ApprovalWorkflowOutcome
 
 
 class ImportAcceptanceEmployeeReleaseRequest(ContractModel):
@@ -54,6 +55,8 @@ class CreateTaskRequest(ContractModel):
     artifact_version: int = Field(ge=1)
     expected_checksum: str = Field(pattern="^[0-9a-f]{64}$")
     require_approval: bool = False
+    approver_principal_id: UUID | None = None
+    escalation_principal_id: UUID | None = None
     reason: str = Field(min_length=1, max_length=512)
 
 
@@ -153,6 +156,12 @@ class PrepareTaskActivityResult(ContractModel):
     input_digest: str = Field(pattern="^[0-9a-f]{64}$")
     employee_release_checksum: str = Field(pattern="^[0-9a-f]{64}$")
     input_count: int = Field(ge=1)
+    review_context_required: bool = False
+    approval_required: bool = False
+    risk_level: TaskRiskLevel = "low"
+    approver_principal_id: UUID | None = None
+    escalation_principal_id: UUID | None = None
+    requester_principal_id: UUID | None = None
 
 
 class InspectTaskArtifactResult(ContractModel):
@@ -167,6 +176,21 @@ class InspectTaskArtifactResult(ContractModel):
     byte_count: int = Field(ge=1)
     content_summary: dict[str, Any]
     operation_id: UUID
+
+
+class StageTaskArtifactResult(ContractModel):
+    task_id: UUID
+    source_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_size_bytes: int = Field(ge=1, le=10485760)
+    byte_count: int = Field(ge=1)
+    content_summary: dict[str, Any]
+
+
+class CommitApprovedTaskInput(ContractModel):
+    request: TaskWorkflowInput
+    stage: StageTaskArtifactResult
+    approval: ApprovalWorkflowOutcome
 
 
 class RecordTaskResultInput(ContractModel):

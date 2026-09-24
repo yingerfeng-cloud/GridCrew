@@ -6,13 +6,21 @@ import asyncio
 
 from gridcrew_config import Settings, load_settings
 from gridcrew_observability import configure_observability
-from gridcrew_persistence import DatabaseProbe, SqlTaskActivityStore, create_database_engine
+from gridcrew_persistence import (
+    DatabaseProbe,
+    SqlApprovalActivityStore,
+    SqlInputActivityStore,
+    SqlTaskActivityStore,
+    create_database_engine,
+)
 from gridcrew_temporal_workflows import DATA_CONVERTER, TASK_CONTROL_TASK_QUEUE, TOOL_TASK_QUEUE
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_tool.activities import ToolActivities
+from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
+from gridcrew_worker_tool.input_activities import InputControlActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
 
 
@@ -29,6 +37,8 @@ async def run_worker(settings: Settings) -> None:
     )
     activities = ToolActivities(DatabaseProbe(engine), settings.service_name)
     task_activities = TaskControlActivities(SqlTaskActivityStore.from_engine(engine))
+    approval_activities = ApprovalControlActivities(SqlApprovalActivityStore.from_engine(engine))
+    input_activities = InputControlActivities(SqlInputActivityStore.from_engine(engine))
     smoke_worker = Worker(
         client,
         task_queue=TOOL_TASK_QUEUE,
@@ -37,7 +47,16 @@ async def run_worker(settings: Settings) -> None:
     control_worker = Worker(
         client,
         task_queue=TASK_CONTROL_TASK_QUEUE,
-        activities=[task_activities.prepare_task, task_activities.record_result],
+        activities=[
+            task_activities.prepare_task,
+            task_activities.record_result,
+            approval_activities.begin_approval,
+            approval_activities.decide_approval,
+            approval_activities.timeout_approval,
+            input_activities.open_input,
+            input_activities.accept_input,
+            input_activities.timeout_input,
+        ],
     )
     try:
         await asyncio.gather(smoke_worker.run(), control_worker.run())

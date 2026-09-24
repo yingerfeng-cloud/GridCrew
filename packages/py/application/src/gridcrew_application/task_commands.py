@@ -1,0 +1,408 @@
+"""S3 human command boundary: authorize, bind rounds, then durably enqueue."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from gridcrew_domain import ActorType
+
+from gridcrew_application.authorization import (
+    ActorContext,
+    AuthorizationDecision,
+    AuthorizationRequest,
+    ResourceScope,
+)
+from gridcrew_application.platform import (
+    AuthorizationDenied,
+    AuthorizationSubject,
+    InvalidMutation,
+    MutationMetadata,
+    ResourceNotFound,
+    mutation_metadata,
+)
+from gridcrew_application.policy import (
+    Action,
+    AuthorizationService,
+    ResourceAttributes,
+)
+from gridcrew_application.tasks import TaskRecord, TaskStore
+
+REVIEW_CONTEXT_SCHEMA: dict[str, object] = {
+    "type": "object",
+    "required": ["review_context"],
+    "properties": {"review_context": {"type": "string", "minLength": 1, "maxLength": 512}},
+    "additionalProperties": False,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class InputRequestRecord:
+    id: UUID
+    task_id: UUID
+    round: int
+    schema: dict[str, object]
+    baseline_input_digest: str
+    assignee_principal_id: UUID
+    deadline_at: datetime
+    close_reason: str | None
+    closed_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class InputRevisionRecord:
+    id: UUID
+    request_id: UUID
+    round: int
+    revision: int
+    submitted_by: UUID
+    values: dict[str, object]
+    input_digest: str
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class InputRequestDetailRecord:
+    request: InputRequestRecord
+    revisions: tuple[InputRevisionRecord, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalRoundRecord:
+    approval_id: UUID
+    task_id: UUID
+    round: int
+    target_action: str
+    subject_digest: str
+    risk_level: str
+    approver_principal_id: UUID
+    escalation_principal_id: UUID | None
+    deadline_at: datetime
+    status_view: str
+    decision: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalDetailRecord:
+    id: UUID
+    task_id: UUID
+    approval_type: str
+    rounds: tuple[ApprovalRoundRecord, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CommandReceiptRecord:
+    tenant_id: UUID
+    task_id: UUID
+    command_id: UUID
+    command_type: str
+    target_input_round: int | None
+    target_approval_round: int | None
+    phase: str
+    result_code: str | None
+    result_summary: dict[str, object]
+    run_id: str | None
+    run_generation: int
+    accepted_at: datetime | None
+    completed_at: datetime | None
+    receipt_sequence: int
+
+
+class TaskCommandStore(Protocol):
+    async def list_input_requests(
+        self, tenant_id: UUID, task_id: UUID
+    ) -> tuple[InputRequestDetailRecord, ...]: ...
+
+    async def list_approvals(
+        self, tenant_id: UUID, principal_id: UUID
+    ) -> tuple[ApprovalDetailRecord, ...]: ...
+
+    async def get_approval(
+        self, tenant_id: UUID, approval_id: UUID
+    ) -> ApprovalDetailRecord | None: ...
+
+    async def get_input_request(
+        self, tenant_id: UUID, task_id: UUID, round: int
+    ) -> InputRequestRecord | None: ...
+
+    async def get_approval_round(
+        self, tenant_id: UUID, approval_id: UUID, round: int
+    ) -> ApprovalRoundRecord | None: ...
+
+    async def persist_command(
+        self,
+        *,
+        context: ActorContext,
+        task: TaskRecord,
+        command_id: UUID,
+        command_type: str,
+        target_input_round: int | None,
+        target_approval_round: int | None,
+        approval_id: UUID | None,
+        payload: dict[str, object],
+        metadata: MutationMetadata,
+    ) -> CommandReceiptRecord: ...
+
+    async def get_receipt(
+        self, tenant_id: UUID, task_id: UUID, command_id: UUID
+    ) -> CommandReceiptRecord | None: ...
+
+
+class TaskCommandService:
+    def __init__(
+        self,
+        authorization: AuthorizationService,
+        tasks: TaskStore,
+        commands: TaskCommandStore,
+    ) -> None:
+        self._authorization = authorization
+        self._tasks = tasks
+        self._commands = commands
+
+    async def list_input_requests(
+        self, subject: AuthorizationSubject, task_id: UUID
+    ) -> tuple[InputRequestDetailRecord, ...]:
+        task = await self._task(subject, task_id)
+        await self._require(subject, task, Action.TASK_READ)
+        return await self._commands.list_input_requests(subject.tenant_id, task_id)
+
+    async def list_approvals(
+        self, subject: AuthorizationSubject
+    ) -> tuple[ApprovalDetailRecord, ...]:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("approval inbox requires a human principal")
+        candidates = await self._commands.list_approvals(subject.tenant_id, subject.principal_id)
+        visible: list[ApprovalDetailRecord] = []
+        for candidate in candidates:
+            task = await self._task(subject, candidate.task_id)
+            try:
+                await self._require(subject, task, Action.APPROVAL_READ, candidate.id)
+            except AuthorizationDenied:
+                continue
+            visible.append(candidate)
+        return tuple(visible)
+
+    async def get_approval(
+        self, subject: AuthorizationSubject, approval_id: UUID
+    ) -> ApprovalDetailRecord:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("approval inbox requires a human principal")
+        approval = await self._commands.get_approval(subject.tenant_id, approval_id)
+        if approval is None or not any(
+            item.approver_principal_id == subject.principal_id for item in approval.rounds
+        ):
+            raise ResourceNotFound("approval not found")
+        task = await self._task(subject, approval.task_id)
+        await self._require(subject, task, Action.APPROVAL_READ, approval_id)
+        return approval
+
+    async def submit_input_revision(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        task_id: UUID,
+        round: int,
+        command_id: UUID,
+        review_context: str,
+        reason: str,
+    ) -> CommandReceiptRecord:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("human input requires a human principal")
+        if round < 1:
+            raise InvalidMutation("input round must be positive")
+        task = await self._task(subject, task_id)
+        request = await self._commands.get_input_request(subject.tenant_id, task_id, round)
+        if request is None:
+            raise ResourceNotFound("input request not found")
+        if request.assignee_principal_id != subject.principal_id:
+            raise AuthorizationDenied("input is assigned to another principal")
+        if request.schema != REVIEW_CONTEXT_SCHEMA:
+            raise InvalidMutation("input request schema is not supported")
+        values = {"review_context": _bounded(review_context, "review_context", 512)}
+        normalized_reason = _bounded(reason, "reason", 512)
+        context, decision = await self._require(subject, task, Action.TASK_PROVIDE_INPUT)
+        payload: dict[str, object] = {
+            "values": values,
+            "reason": normalized_reason,
+        }
+        metadata = mutation_metadata(
+            context,
+            decision,
+            Action.TASK_PROVIDE_INPUT,
+            str(command_id),
+            {
+                "task_id": str(task_id),
+                "organization_id": str(task.organization_id),
+                "workspace_id": str(task.workspace_id),
+                "round": round,
+                "command_id": str(command_id),
+                "actor_id": str(context.principal_id),
+                "payload": payload,
+            },
+            reason=normalized_reason,
+        )
+        return await self._commands.persist_command(
+            context=context,
+            task=task,
+            command_id=command_id,
+            command_type="provide_input",
+            target_input_round=round,
+            target_approval_round=None,
+            approval_id=None,
+            payload=payload,
+            metadata=metadata,
+        )
+
+    async def submit_approval_decision(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        approval_id: UUID,
+        round: int,
+        command_id: UUID,
+        decision_kind: str,
+        conditions: dict[str, object] | None,
+        reason: str,
+    ) -> CommandReceiptRecord:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("approval requires a human principal")
+        if round < 1:
+            raise InvalidMutation("approval round must be positive")
+        approval = await self._commands.get_approval_round(subject.tenant_id, approval_id, round)
+        if approval is None:
+            raise ResourceNotFound("approval round not found")
+        task = await self._task(subject, approval.task_id)
+        if subject.principal_id == task.requester_principal_id:
+            raise AuthorizationDenied("the requester cannot approve their own task")
+        if approval.approver_principal_id != subject.principal_id:
+            raise AuthorizationDenied("approval is assigned to another principal")
+        _approval_conditions(decision_kind, conditions)
+        normalized_reason = _bounded(reason, "reason", 512)
+        context, auth = await self._require(
+            subject, task, Action.APPROVAL_DECIDE, resource_id=approval_id
+        )
+        payload: dict[str, object] = {
+            "approval_id": str(approval_id),
+            "decision": decision_kind,
+            "conditions": conditions or {},
+            "reason": normalized_reason,
+            "subject_digest": approval.subject_digest,
+        }
+        metadata = mutation_metadata(
+            context,
+            auth,
+            Action.APPROVAL_DECIDE,
+            str(command_id),
+            {
+                "task_id": str(task.id),
+                "organization_id": str(task.organization_id),
+                "workspace_id": str(task.workspace_id),
+                "approval_id": str(approval_id),
+                "round": round,
+                "command_id": str(command_id),
+                "actor_id": str(context.principal_id),
+                "payload": payload,
+            },
+            reason=normalized_reason,
+        )
+        return await self._commands.persist_command(
+            context=context,
+            task=task,
+            command_id=command_id,
+            command_type="approval_decide",
+            target_input_round=None,
+            target_approval_round=round,
+            approval_id=approval_id,
+            payload=payload,
+            metadata=metadata,
+        )
+
+    async def get_receipt(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        task_id: UUID,
+        command_id: UUID,
+    ) -> CommandReceiptRecord:
+        task = await self._task(subject, task_id)
+        await self._require(subject, task, Action.TASK_READ)
+        receipt = await self._commands.get_receipt(subject.tenant_id, task_id, command_id)
+        if receipt is None:
+            raise ResourceNotFound("command receipt not found")
+        return receipt
+
+    async def _task(self, subject: AuthorizationSubject, task_id: UUID) -> TaskRecord:
+        task = await self._tasks.get_task(subject.tenant_id, task_id)
+        if task is None:
+            raise ResourceNotFound("task not found")
+        return task
+
+    async def _require(
+        self,
+        subject: AuthorizationSubject,
+        task: TaskRecord,
+        action: Action,
+        resource_id: UUID | None = None,
+    ) -> tuple[ActorContext, AuthorizationDecision]:
+        context, decision = await self._authorization.authorize(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            request=AuthorizationRequest(
+                action=action.value,
+                resource_type="task" if action is not Action.APPROVAL_DECIDE else "approval",
+                resource_id=resource_id or task.id,
+                scope=ResourceScope(
+                    subject.tenant_id,
+                    organization_id=task.organization_id,
+                    workspace_id=task.workspace_id,
+                ),
+            ),
+            resource=ResourceAttributes(
+                owner_principal_id=task.owner_principal_id,
+                status=task.execution.state if task.execution else "pending",
+            ),
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if context is None or not decision.allowed:
+            raise AuthorizationDenied("the requested action is not allowed")
+        return context, decision
+
+
+def _bounded(value: str, field: str, maximum: int) -> str:
+    normalized = value.strip()
+    if not normalized or len(normalized) > maximum or "\x00" in normalized:
+        raise InvalidMutation(f"{field} must be non-blank and at most {maximum} characters")
+    return normalized
+
+
+def _approval_conditions(decision: str, conditions: dict[str, object] | None) -> None:
+    if decision not in {"approved", "rejected", "changes_requested", "conditionally_approved"}:
+        raise InvalidMutation("approval decision is not supported")
+    if decision != "conditionally_approved":
+        if conditions is not None:
+            raise InvalidMutation("conditions require conditional approval")
+        return
+    if (
+        not conditions
+        or set(conditions) - {"require_source_checksum", "max_output_bytes"}
+        or all(value is None for value in conditions.values())
+    ):
+        raise InvalidMutation("approval conditions must be fixed and verifiable")
+    checksum = conditions.get("require_source_checksum")
+    if checksum is not None and (
+        not isinstance(checksum, str)
+        or len(checksum) != 64
+        or any(character not in "0123456789abcdef" for character in checksum)
+    ):
+        raise InvalidMutation("source checksum condition is invalid")
+    max_bytes = conditions.get("max_output_bytes")
+    if max_bytes is not None and (
+        type(max_bytes) is not int or max_bytes < 1 or max_bytes > 10485760
+    ):
+        raise InvalidMutation("output byte limit condition is invalid")

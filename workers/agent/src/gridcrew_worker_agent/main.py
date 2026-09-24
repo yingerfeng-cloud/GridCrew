@@ -12,6 +12,7 @@ from gridcrew_temporal_workflows import (
     TASK_WORKFLOW_TASK_QUEUE,
     DigitalEmployeeTaskWorkflow,
     GridCrewPlatformSmokeWorkflow,
+    HumanApprovalWorkflow,
 )
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
@@ -36,7 +37,7 @@ async def run_worker(settings: Settings) -> None:
     workflow_worker = Worker(
         client,
         task_queue=TASK_WORKFLOW_TASK_QUEUE,
-        workflows=[DigitalEmployeeTaskWorkflow],
+        workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
     )
     try:
         await asyncio.gather(

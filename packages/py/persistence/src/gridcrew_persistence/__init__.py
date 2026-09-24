@@ -1,6 +1,7 @@
 """GridCrew PostgreSQL adapters."""
 
 from gridcrew_persistence.access_control import SqlAccessControlStore
+from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
 from gridcrew_persistence.artifacts import SqlArtifactStore
 from gridcrew_persistence.audit import SqlAuditStore
 from gridcrew_persistence.authentication import (
@@ -20,6 +21,7 @@ from gridcrew_persistence.event_delivery import (
 )
 from gridcrew_persistence.execution import SqlExecutionFactStore
 from gridcrew_persistence.identity import SqlIdentityStore
+from gridcrew_persistence.input_activities import SqlInputActivityStore
 from gridcrew_persistence.models import (
     Base,
     Organization,
@@ -32,6 +34,7 @@ from gridcrew_persistence.models import (
 from gridcrew_persistence.platform import SqlPlatformStore
 from gridcrew_persistence.repository import ScopedRepository
 from gridcrew_persistence.task_activities import SqlTaskActivityStore, TaskInspectionSource
+from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from gridcrew_persistence.tasks import SqlTaskStore
 from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
 from gridcrew_persistence.workforce import SqlWorkforceStore
@@ -49,17 +52,20 @@ __all__ = [
     "ScopedRepository",
     "SqlAccessControlStore",
     "SqlAlchemyUnitOfWork",
+    "SqlApprovalActivityStore",
     "SqlArtifactStore",
     "SqlAuditStore",
     "SqlAuthorizationReader",
     "SqlBasicProjectionConsumer",
     "SqlExecutionFactStore",
     "SqlIdentityStore",
+    "SqlInputActivityStore",
     "SqlOutboxDeliveryStore",
     "SqlOutboxReplayStore",
     "SqlPlatformStore",
     "SqlSecurityAuditWriter",
     "SqlTaskActivityStore",
+    "SqlTaskCommandStore",
     "SqlTaskStore",
     "SqlTemporalDispatchStore",
     "SqlWorkforceStore",

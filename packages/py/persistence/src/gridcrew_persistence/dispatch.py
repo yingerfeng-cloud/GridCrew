@@ -13,14 +13,17 @@ from gridcrew_application import (
     WorkflowStartReceipt,
 )
 from gridcrew_domain import ActorType
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.models import (
+    Approval,
+    ApprovalRound,
     AuditEvent,
     EmployeeRelease,
     ExecutionProjection,
     ExecutionTimelineEvent,
+    InputRequest,
     OutboxEvent,
     Principal,
     Task,
@@ -363,6 +366,32 @@ class SqlTemporalDispatchStore:
             run.closed_at = receipt.closed_at
             run.close_status = receipt.close_status
             run.close_event_id = receipt.close_event_id
+            if receipt.close_status == "cancelled":
+                # The parent Temporal close is authoritative. These rows are
+                # query/command guards, not a second cancellation engine.
+                await session.execute(
+                    update(ApprovalRound)
+                    .where(
+                        ApprovalRound.tenant_id == execution.tenant_id,
+                        ApprovalRound.approval_id.in_(
+                            select(Approval.id).where(
+                                Approval.tenant_id == execution.tenant_id,
+                                Approval.task_id == execution.task_id,
+                            )
+                        ),
+                        ApprovalRound.status_view == "pending",
+                    )
+                    .values(status_view="cancelled")
+                )
+                await session.execute(
+                    update(InputRequest)
+                    .where(
+                        InputRequest.tenant_id == execution.tenant_id,
+                        InputRequest.task_id == execution.task_id,
+                        InputRequest.close_reason.is_(None),
+                    )
+                    .values(close_reason="cancelled", closed_at=receipt.closed_at)
+                )
             await _append_execution_event(
                 session,
                 tenant_id=execution.tenant_id,

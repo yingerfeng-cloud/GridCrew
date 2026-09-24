@@ -1,7 +1,7 @@
 # GridCrew M2：Temporal 可靠执行内核实施计划
 
 版本：V1.0  
-状态：S0—S2 已完成；S3 待开始；未进入 S8/M3
+状态：S0—S3 已完成；S4 待开始；未进入 S8/M3
 开工日期：2026-09-22  
 输入提交：`a841bb79038a735da8e6e56d91679c23de220242`（M2 任务书与验收标准）  
 M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
@@ -40,8 +40,8 @@ S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 |---|---|---|---|
 | S0 设计冻结 | 已完成：`e4a9358` | `docs(m2): freeze S0 execution design` | M1 check 全绿；SDK 探针全绿；M2-01 通过；19 项均有证据计划 |
 | S1 领域与契约 | 已完成：`2ee3b56` | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
-| S2 正式任务闭环 | 已完成：本阶段提交 | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
-| S3 补参与审批 | 未开始 | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
+| S2 正式任务闭环 | 已完成：`1f384f3` | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
+| S3 补参与审批 | 门禁通过；阶段提交见 Git 历史，确切 hash 由 S4 开工记录回填 | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
 | S4 定时执行 | 未开始 | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
 | S5 故障与接管 | 未开始 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
 | S6 兼容与恢复 | 未开始 | `feat(m2): complete S6 replay observability and recovery` | M2-05/12/15—17；真实历史、跨 build、空目标恢复全绿 |
@@ -108,20 +108,20 @@ S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 | M2-02 | S1 | 迁移往返、model drift、快照解析/不可变/撤销/跨租户/production 反例 | S1 通过：真实 PostgreSQL 18.4 往返、零漂移、不可变/单向撤销、受控导入与 production fail-closed |
 | M2-03 | S2/S5 | 提交前后、start 成功丢回执、HTTP timeout、补送竞态、同键异参 | 已规划 |
 | M2-04 | S2 | 真实输入字节/hash → 计算 → 输出字节/hash → Evidence → History close | 已规划 |
-| M2-05 | S3/S6 | Query 只读、Signal/Update 回执、重复/并发/续 Run 命令 | 已规划 |
-| M2-06 | S3 | 多轮补参、旧轮次/权限撤销/超时竞态、Worker 重启 | 已规划 |
-| M2-07 | S3/S5 | 五类审批结果、自审批/越权/重审/再鉴权/父子取消 | 已规划 |
+| M2-05 | S3/S6 | Query 只读、Signal/Update 回执、重复/并发/续 Run 命令 | S3 消息/回执/幂等与并发通过；跨 Run 续接归 S6 |
+| M2-06 | S3 | 多轮补参、旧轮次/权限撤销/超时竞态、Worker 重启 | S3 通过：真实多轮、新摘要、过期/并发、Worker 停启 |
+| M2-07 | S3/S5 | 五类审批结果、自审批/越权/重审/再鉴权/父子取消 | S3 五类结果、权限与取消竞态通过；故障补偿归 S5 |
 | M2-08 | S4 | 真实 Schedule、Skip/BufferOne、时区/有效期/catch-up/backfill/竞态 | 已规划 |
 | M2-09 | S2/S5 | retry/heartbeat/timeout/cancel/late attempt、已落地丢回执 | 已规划 |
 | M2-10 | S5 | 等待/执行/副作用后取消，真实补偿、补偿失败恢复 | 已规划 |
-| M2-11 | S3/S5 | 预定义接管动作 + reason/auth/receipt；任意改状态/脚本拒绝 | 已规划 |
+| M2-11 | S3/S5 | 预定义接管动作 + reason/auth/receipt；任意改状态/脚本拒绝 | S3 仅补参/审批受控命令通过；故障恢复动作归 S5 |
 | M2-12 | S2/S5/S6 | 重复/乱序/多轮同状态/旧 Run/publisher/DB 中断/终态对账 | 已规划 |
 | M2-13 | S1—S7 | 双租户多主体全路由、Worker/管理面反例 | S1 数据/权限部分通过：复合租户外键、应用角色 append-only 权限；全路由/Worker/管理面待后续 |
 | M2-14 | S2—S7 | Artifact/Evidence/Audit/Outbox/hash/审批/回执关联与不可覆盖 | 已规划 |
 | M2-15 | S6 | 实际 Trace/指标/日志脱敏/健康/优雅退出/积压发现 | 已规划 |
-| M2-16 | S3/S6 | Replay、时间跳跃、Continue-As-New、跨 Run 去重、跨 build 续跑 | S0 SDK 能力通过；业务证据待后续 |
+| M2-16 | S3/S6 | Replay、时间跳跃、Continue-As-New、跨 Run 去重、跨 build 续跑 | S3 当前 History Replay/时间跳跃通过；旧构建续跑和历史样本归 S6 |
 | M2-17 | S6/S7 | 含 Temporal 协调备份、空目标恢复、等待续跑/成果/补偿/Schedule | 已规划 |
-| M2-18 | S3/S4/S7 | OpenAPI/TS、真实 OIDC 多用户浏览器、刷新/重登 | 已规划 |
+| M2-18 | S3/S4/S7 | OpenAPI/TS、真实 OIDC 多用户浏览器、刷新/重登 | S3 契约与双用户审批浏览器通过；补参/取消/计划完整浏览器总门禁归 S7 |
 | M2-19 | S7/S8 | M0/M1 回归、新克隆/空卷、全门禁 0 skip/0 unexpected | S0 M1 非集成回归通过；最终待 S7 |
 | M2-20 | S8 | 独立审查/复验/清理/哈希/干净 Git | 本轮不执行；仅准备输入 |
 
@@ -194,7 +194,7 @@ S2 前置已满足：S1 阶段提交完成且工作区干净；已回填 S1 确�
 
 ## 9. S2 实际交付、决策与验证证据
 
-执行日期：2026-09-23。输入提交：`2ee3b56`。输出提交：包含本节的 `feat(m2): complete S2 reliable task delivery` 阶段提交；S3 开工时回填其确切 hash。
+执行日期：2026-09-23。输入提交：`2ee3b56`。输出提交：`1f384f3`（`feat(m2): complete S2 reliable task delivery`）。
 
 交付：
 
@@ -222,7 +222,24 @@ S2 前置已满足：S1 阶段提交完成且工作区干净；已回填 S1 确�
 
 遗留：无 S2 阶段阻断项。Activity 晚到/取消、重复乱序投影和真实补偿由 S5 验证；长等待、跨 build Replay、真实 Server 持久恢复及运行监控由 S3/S6 验证；最小真实浏览器 UI 与全新空卷总门禁由 S7 验证。S2 的基础投影和幂等证据不等于 M2-03/09/12/14 的最终合取验收。S3 前置：本阶段独立提交完成且工作区干净，回填 S2 确切 hash 后再开始补参与审批；不得把当前低风险文件核验扩展成通用 M3 发布能力。
 
-## 10. 停止条件
+## 10. S3 实施、门禁与交接记录
+
+开工日期：2026-09-23。输入提交：`1f384f3`，开工时工作区干净。S3 仅实施冻结的补参/审批/命令与最小验收界面；S4 Schedule、S5 补偿、S6 灾备和 M3 发布能力均未进入。
+
+关键实现约束：S2 无审批路径在 Workflow History 中已有固定 Activity 顺序，S3 的等待分支必须保持旧 History 可重放；有审批路径须在成果正式提交前由 Temporal 子 Workflow 作出决定，并在实际交付前重新核验权限与结构化条件。命令的数据库记录只承担事实/可靠传输，不能成为决定下一步骤的状态机。
+
+2026-09-24 门禁结论：S3 实现和阶段检查通过；本节随 S3 单独提交。S4 只能在该提交形成、工作区干净并回填确切 hash 后开工。
+
+- 修改清单：`packages/py/contracts` 的命令/审批/输入契约；`packages/py/application` 的授权命令、持久传输与 Task 创建边界；`packages/py/persistence` 的审批/补参 Activity、命令/回执、取消投影与交付再鉴权；`packages/py/temporal_workflows` 的父子 Workflow/Query/Signal/Update；`workers/{agent,tool,artifact,dispatcher}` 的正式队列与 Activity/Update 发送；`apps/api` 的服务端会话接口；`apps/web` 和 `packages/ts/contracts` 的最小待办/回执界面与生成契约；`tests`、`scripts/verify_m2_s3_integration.py` 及本阶段文档。未触碰 S4 Schedule、S5 补偿或 M3 能力。
+- 实现与决定：InputRequest/Revision 和审批轮次只追加；审批对象摘要绑定输入和核验结果，退回后新轮次必须重新批准。命令先以 `command_id`/摘要和租户作用域持久化，Temporal Update 决定胜者；Query 严格只读，Signal 只通知、不代替业务决定。审计/Outbox 随已接受的审批/补参事实同事务写入。批准后、实际交付前重新核验当前权限和固定条件；普通 API 不暴露任意状态修改、脚本或 Temporal 管理调用。
+- 竞态取舍：不可变事实表不用 `FOR UPDATE`，同一命令以事务级 advisory lock 串行，轮次行作当前关闭保护；移除 Task 冗余行锁解决迟到命令与交付的真实死锁。父流程取消以 Temporal close 为权威，投影关闭待办；与 Update 同到时允许命令发送结果暂时未知，由后续 Dispatcher 依据终态轮次/已接受事实形成完成或拒绝回执，不把“发送成功”等同“执行完成”。Temporal 对被取消 Update handler 发出 `TMPRL1102` 警告，测试明确核验最终回执和零重复交付，不隐藏该警告。浏览器在 HTTP 结果不确定时保留原 `command_id`、查询回执并使用同一 ID/请求正文重试。
+- 真实集成证据：隔离 Compose 项目 `gridcrew-m1-m2s3` 上的 PostgreSQL 18.4、SeaweedFS 4.47、Temporal 1.31.2、Keycloak 26.7.4 和真实 Chrome；`scripts/verify_m2_s3_integration.py` 对 S2/S3 文件运行 24 项、0 skip 全通过。覆盖批准、驳回、退回补参后第二轮、结构化条件、一天超时升级、补参超时/迟到与 timer 同到、Worker 全部停启、父子取消和决定竞态、相反决定、自审批/异租户/撤权、成功后丢 Update 回执、同 ID 重复与异参冲突。逐项核对真实对象字节、Temporal 父子 History/Replay、SQL 决定/回执/Artifact/Evidence、审计和 Outbox；双 OIDC 用户的 HTTP/CSRF/刷新，以及真实浏览器审批/退出重登/权限隔离均通过。
+- 时间跳跃证据：最终代码在 Temporal 时间跳跃测试服务运行基础批准、退回补参、超时升级、输入超时 4 项均通过；补参与 deadline 并发的独立第 5 项通过，没有真实睡眠一天。当前 S2 无审批 Activity 顺序与 `1f384f3` 相同，新增 Prepare 返回字段有默认值，S2 无审批真实 History 在当前 Worker 回放通过；跨旧 build 的归档真实 History/等待任务续跑仍是 S6 门禁，不在 S3 冒称完成。
+- 代码/仓库检查：`ruff check`、`ruff format --check`、mypy 184 个源文件、Python 非集成 172 项/0 skip、Web 单元 8 项、OpenAPI/TS 重生成、Prettier/ESLint/typecheck/build、安全扫描、许可证门禁通过；`scripts/gridcrew.py check` 最终命令与退出码在本阶段提交前复验。Vite 大 chunk 和第三方 websocket/anyio 弃用提示为非阻断警告；隔离测试未启动 OTEL 收集器，采集器连接警告不作为观测能力验收（S6 负责）。
+
+S3 阶段剩余阻断项：无。后续未完成项不在本阶段偷换：S4 真实 Schedule；S5 故障补偿/恢复命令；S6 跨 build/Continue-As-New、四类归档 History、观测/灾备；S7 完整新克隆空卷、浏览器和 20 项合取总门禁。S8 仍须独立上下文验收，S7 后冻结并停止，不进入 M3。
+
+## 11. 停止条件
 
 - 需要完整 M3 发布/装配、Agent Runtime、模型/工具/客户系统能力或改变核心版本时停止。
 - 需要生产凭据、客户网络、高风险真实副作用、破坏现有容器/卷或放宽服务端权限时停止。

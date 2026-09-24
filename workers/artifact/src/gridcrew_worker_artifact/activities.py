@@ -7,10 +7,13 @@ import hashlib
 import json
 from typing import Any
 
+from gridcrew_application import InvalidMutation
 from gridcrew_contracts import (
     ArtifactProbeInput,
     ArtifactProbeResult,
+    CommitApprovedTaskInput,
     InspectTaskArtifactResult,
+    StageTaskArtifactResult,
     TaskWorkflowInput,
 )
 from gridcrew_object_store import S3ObjectStore, build_object_key
@@ -18,7 +21,9 @@ from gridcrew_observability import bind_context, clear_context, get_logger
 from gridcrew_persistence import SqlTaskActivityStore
 from gridcrew_temporal_workflows import (
     ARTIFACT_ACTIVITY_NAME,
+    TASK_COMMIT_APPROVED_ACTIVITY_NAME,
     TASK_INSPECT_ARTIFACT_ACTIVITY_NAME,
+    TASK_STAGE_ARTIFACT_ACTIVITY_NAME,
 )
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
@@ -116,6 +121,12 @@ class ArtifactActivities:
                 workflow_id=info.workflow_id,
                 run_id=info.workflow_run_id,
             )
+            if source.approval_required:
+                raise ApplicationError(
+                    "Approval-gated task cannot use immediate delivery",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
             if source.existing_result is not None:
                 return source.existing_result
             activity.heartbeat({"phase": "read-source", "operation_id": str(source.operation_id)})
@@ -187,6 +198,246 @@ class ArtifactActivities:
         except Exception as error:
             raise ApplicationError(
                 "Task Artifact Activity failed",
+                type="GridCrewTaskArtifactUnavailable",
+                non_retryable=False,
+            ) from error
+        finally:
+            clear_context()
+
+    @activity.defn(name=TASK_STAGE_ARTIFACT_ACTIVITY_NAME)
+    async def stage_task_artifact(self, request: TaskWorkflowInput) -> StageTaskArtifactResult:
+        """Inspect real bytes without creating a deliverable before human approval."""
+
+        if self._task_store is None:
+            raise ApplicationError(
+                "Task Activity persistence is unavailable",
+                type="GridCrewTaskArtifactUnavailable",
+                non_retryable=False,
+            )
+        info = activity.info()
+        if info.workflow_id is None or info.workflow_run_id is None:
+            raise ApplicationError(
+                "Activity has no Workflow identity",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        bind_context(correlation_id=request.correlation_id, trace_id=request.trace_id)
+        try:
+            activity.heartbeat({"phase": "load-approval-input", "task_id": str(request.task_id)})
+            source = await self._task_store.load_inspection(
+                request,
+                namespace=info.workflow_namespace or info.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+            )
+            if not source.approval_required or source.existing_result is not None:
+                raise ApplicationError(
+                    "Approval stage does not match the Task lifecycle",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            activity.heartbeat({"phase": "read-approval-input", "task_id": str(request.task_id)})
+            content = await asyncio.to_thread(self._object_store.get_bytes, source.object_key)
+            if (
+                hashlib.sha256(content).hexdigest() != source.checksum
+                or len(content) != source.size_bytes
+            ):
+                raise ApplicationError(
+                    "Persisted ArtifactVersion does not match stored bytes",
+                    type="GridCrewChecksumMismatch",
+                    non_retryable=True,
+                )
+            summary = _content_summary(source.media_type, content)
+            output = json.dumps(
+                {
+                    "source_checksum": source.checksum,
+                    "byte_count": source.size_bytes,
+                    "content_summary": summary,
+                },
+                ensure_ascii=True,
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode()
+            return StageTaskArtifactResult(
+                task_id=request.task_id,
+                source_checksum=source.checksum,
+                output_checksum=hashlib.sha256(output).hexdigest(),
+                output_size_bytes=len(output),
+                byte_count=source.size_bytes,
+                content_summary=summary,
+            )
+        except ApplicationError:
+            raise
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ApplicationError(
+                "Artifact content does not match its media type",
+                type="GridCrewUnsupportedMediaType",
+                non_retryable=True,
+            ) from error
+        except Exception as error:
+            raise ApplicationError(
+                "Task approval stage failed",
+                type="GridCrewTaskArtifactUnavailable",
+                non_retryable=False,
+            ) from error
+        finally:
+            clear_context()
+
+    @activity.defn(name=TASK_COMMIT_APPROVED_ACTIVITY_NAME)
+    async def commit_approved_task(
+        self, payload: CommitApprovedTaskInput
+    ) -> InspectTaskArtifactResult:
+        """Re-read and commit exact approved bytes only after server-side reauthorization."""
+
+        if self._task_store is None:
+            raise ApplicationError(
+                "Task Activity persistence is unavailable",
+                type="GridCrewTaskArtifactUnavailable",
+                non_retryable=False,
+            )
+        info = activity.info()
+        if info.workflow_id is None or info.workflow_run_id is None:
+            raise ApplicationError(
+                "Activity has no Workflow identity",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        request = payload.request
+        stage = payload.stage
+        approval = payload.approval
+        bind_context(correlation_id=request.correlation_id, trace_id=request.trace_id)
+        try:
+            activity.heartbeat({"phase": "load-approved-input", "task_id": str(request.task_id)})
+            source = await self._task_store.load_inspection(
+                request,
+                namespace=info.workflow_namespace or info.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+            )
+            if not source.approval_required:
+                raise ApplicationError(
+                    "Approved commit targets an ungated Task",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            if source.existing_result is not None:
+                return source.existing_result
+            activity.heartbeat({"phase": "verify-approved-bytes", "task_id": str(request.task_id)})
+            content = await asyncio.to_thread(self._object_store.get_bytes, source.object_key)
+            if (
+                hashlib.sha256(content).hexdigest() != source.checksum
+                or len(content) != source.size_bytes
+            ):
+                raise ApplicationError(
+                    "Persisted ArtifactVersion does not match stored bytes",
+                    type="GridCrewChecksumMismatch",
+                    non_retryable=True,
+                )
+            summary = _content_summary(source.media_type, content)
+            output = json.dumps(
+                {
+                    "source_checksum": source.checksum,
+                    "byte_count": source.size_bytes,
+                    "content_summary": summary,
+                },
+                ensure_ascii=True,
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode()
+            output_checksum = hashlib.sha256(output).hexdigest()
+            if (
+                stage.task_id != request.task_id
+                or stage.source_checksum != source.checksum
+                or stage.byte_count != source.size_bytes
+                or stage.content_summary != summary
+                or stage.output_checksum != output_checksum
+                or stage.output_size_bytes != len(output)
+            ):
+                raise ApplicationError(
+                    "Approved result differs from the staged result",
+                    type="GridCrewChecksumMismatch",
+                    non_retryable=True,
+                )
+            if approval.conditions is not None and (
+                (
+                    approval.conditions.require_source_checksum is not None
+                    and approval.conditions.require_source_checksum != source.checksum
+                )
+                or (
+                    approval.conditions.max_output_bytes is not None
+                    and len(output) > approval.conditions.max_output_bytes
+                )
+            ):
+                raise ApplicationError(
+                    "Approval condition was not satisfied",
+                    type="GridCrewAuthorizationDenied",
+                    non_retryable=True,
+                )
+            output_key = build_object_key(
+                f"artifacts/task-{request.task_id.hex}/verification-result-v1.json",
+                environment=self._environment,
+                tenant_id=str(request.tenant_id),
+            )
+            await self._task_store.authorize_approved_write(
+                request,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+                source=source,
+                approved=approval,
+                stage=stage,
+                output_checksum=output_checksum,
+                output_size_bytes=len(output),
+            )
+            activity.heartbeat({"phase": "write-approved-result", "task_id": str(request.task_id)})
+            await asyncio.to_thread(
+                self._object_store.put_bytes,
+                output_key,
+                output,
+                media_type="application/json",
+                checksum=output_checksum,
+            )
+            stored = await asyncio.to_thread(self._object_store.head, output_key)
+            if (
+                stored.size_bytes != len(output)
+                or stored.media_type != "application/json"
+                or stored.checksum != output_checksum
+            ):
+                raise ApplicationError(
+                    "Approved output bytes could not be verified",
+                    type="GridCrewChecksumMismatch",
+                    non_retryable=True,
+                )
+            activity.heartbeat({"phase": "commit-approved-result", "task_id": str(request.task_id)})
+            return await self._task_store.commit_inspection(
+                request,
+                namespace=info.workflow_namespace or info.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+                source=source,
+                output_object_key=output_key,
+                output_checksum=output_checksum,
+                output_size_bytes=len(output),
+                content_summary=summary,
+                approved=approval,
+                stage=stage,
+            )
+        except ApplicationError:
+            raise
+        except InvalidMutation as error:
+            raise ApplicationError(
+                "Approved Task authority or evidence is invalid",
+                type="GridCrewAuthorizationDenied",
+                non_retryable=True,
+            ) from error
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ApplicationError(
+                "Artifact content does not match its media type",
+                type="GridCrewUnsupportedMediaType",
+                non_retryable=True,
+            ) from error
+        except Exception as error:
+            raise ApplicationError(
+                "Approved Task Artifact Activity failed",
                 type="GridCrewTaskArtifactUnavailable",
                 non_retryable=False,
             ) from error

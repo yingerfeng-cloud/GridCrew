@@ -35,6 +35,7 @@ from gridcrew_persistence.models import (
 BASIC_AGGREGATE_TYPES = frozenset(
     {
         "access_role",
+        "approval",
         "artifact",
         "artifact_evidence_link",
         "artifact_version",
@@ -48,6 +49,7 @@ BASIC_AGGREGATE_TYPES = frozenset(
         "role_assignment",
         "service_identity",
         "task",
+        "task_command",
         "tenant",
         "tenant_membership",
         "workspace",

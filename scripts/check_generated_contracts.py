@@ -54,7 +54,17 @@ def main() -> int:
                 str(generated_types),
             ]
         )
-        run([pnpm, "exec", "prettier", "--write", str(generated_types)])
+        run(
+            [
+                pnpm,
+                "exec",
+                "prettier",
+                "--config",
+                str(ROOT / ".prettierrc.json"),
+                "--write",
+                str(generated_types),
+            ]
+        )
         assert_identical(TRACKED_OPENAPI, generated_openapi)
         assert_identical(TRACKED_TYPES, generated_types)
 

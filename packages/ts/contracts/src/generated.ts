@@ -40,6 +40,57 @@ export interface paths {
     patch: operations["update_access_role_api_v1_access_roles__role_id__patch"];
     trace?: never;
   };
+  "/api/v1/approvals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Approvals */
+    get: operations["list_approvals_api_v1_approvals_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/approvals/{approval_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Approval */
+    get: operations["get_approval_api_v1_approvals__approval_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/approvals/{approval_id}/rounds/{round}/decisions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Approval Decision */
+    post: operations["submit_approval_decision_api_v1_approvals__approval_id__rounds__round__decisions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/artifact-evidence-links": {
     parameters: {
       query?: never;
@@ -791,6 +842,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tasks/{task_id}/commands/{command_id}/receipt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Task Command Receipt */
+    get: operations["get_task_command_receipt_api_v1_tasks__task_id__commands__command_id__receipt_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tasks/{task_id}/execution": {
     parameters: {
       query?: never;
@@ -802,6 +870,40 @@ export interface paths {
     get: operations["get_task_execution_api_v1_tasks__task_id__execution_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}/input-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Task Input Requests */
+    get: operations["list_task_input_requests_api_v1_tasks__task_id__input_requests_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}/input-requests/{round}/revisions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Input Revision */
+    post: operations["submit_input_revision_api_v1_tasks__task_id__input_requests__round__revisions_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1056,6 +1158,67 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** ApprovalConditions */
+    ApprovalConditions: {
+      /** Max Output Bytes */
+      max_output_bytes?: number | null;
+      /** Require Source Checksum */
+      require_source_checksum?: string | null;
+    };
+    /** ApprovalList */
+    ApprovalList: {
+      /** Items */
+      items: components["schemas"]["ApprovalView"][];
+    };
+    /** ApprovalRoundView */
+    ApprovalRoundView: {
+      /**
+       * Approver Principal Id
+       * Format: uuid
+       */
+      approver_principal_id: string;
+      /**
+       * Deadline At
+       * Format: date-time
+       */
+      deadline_at: string;
+      /** Decision */
+      decision:
+        | ("approved" | "rejected" | "changes_requested" | "conditionally_approved" | "timed_out")
+        | null;
+      /** Escalation Principal Id */
+      escalation_principal_id: string | null;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /** Round */
+      round: number;
+      /** Status View */
+      status_view: string;
+      /** Subject Digest */
+      subject_digest: string;
+      /** Target Action */
+      target_action: string;
+    };
+    /** ApprovalView */
+    ApprovalView: {
+      /** Approval Type */
+      approval_type: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Rounds */
+      rounds: components["schemas"]["ApprovalRoundView"][];
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
     /** ArtifactEvidenceLinkView */
     ArtifactEvidenceLinkView: {
       /**
@@ -1276,6 +1439,60 @@ export interface components {
       expected_checksum?: string | null;
       /** File */
       file: string;
+    };
+    /** CommandReceiptView */
+    CommandReceiptView: {
+      /** Accepted At */
+      accepted_at: string | null;
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Command Type
+       * @enum {string}
+       */
+      command_type: "provide_input" | "approval_decide";
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase:
+        | "persisted"
+        | "delivery_unknown"
+        | "accepted"
+        | "processing"
+        | "completed"
+        | "rejected";
+      /** Receipt Sequence */
+      receipt_sequence: number;
+      /** Result Code */
+      result_code: string | null;
+      /** Result Summary */
+      result_summary: {
+        [key: string]: unknown;
+      };
+      /** Run Generation */
+      run_generation: number;
+      /** Run Id */
+      run_id: string | null;
+      /** Target Approval Round */
+      target_approval_round: number | null;
+      /** Target Input Round */
+      target_input_round: number | null;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** CreateAccessRoleRequest */
     CreateAccessRoleRequest: {
@@ -1506,6 +1723,8 @@ export interface components {
     };
     /** CreateTaskRequest */
     CreateTaskRequest: {
+      /** Approver Principal Id */
+      approver_principal_id?: string | null;
       /**
        * Artifact Id
        * Format: uuid
@@ -1520,6 +1739,8 @@ export interface components {
        * Format: uuid
        */
       employee_release_id: string;
+      /** Escalation Principal Id */
+      escalation_principal_id?: string | null;
       /** Expected Checksum */
       expected_checksum: string;
       /** Goal */
@@ -1925,6 +2146,76 @@ export interface components {
       /** Release Version */
       release_version: number;
     };
+    /** InputRequestList */
+    InputRequestList: {
+      /** Items */
+      items: components["schemas"]["InputRequestView"][];
+    };
+    /** InputRequestView */
+    InputRequestView: {
+      /**
+       * Assignee Principal Id
+       * Format: uuid
+       */
+      assignee_principal_id: string;
+      /** Close Reason */
+      close_reason: ("provided" | "timed_out" | "cancelled") | null;
+      /** Closed At */
+      closed_at: string | null;
+      /**
+       * Deadline At
+       * Format: date-time
+       */
+      deadline_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Revisions */
+      revisions: components["schemas"]["InputRevisionView"][];
+      /** Round */
+      round: number;
+      /** Schema */
+      schema: {
+        [key: string]: unknown;
+      };
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
+    /** InputRevisionView */
+    InputRevisionView: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Input Digest */
+      input_digest: string;
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      /** Revision */
+      revision: number;
+      /** Round */
+      round: number;
+      /**
+       * Submitted By
+       * Format: uuid
+       */
+      submitted_by: string;
+      values: components["schemas"]["ReviewContextValues"];
+    };
     /** LogoutResult */
     LogoutResult: {
       /** Idp Logout Url */
@@ -2203,6 +2494,11 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** ReviewContextValues */
+    ReviewContextValues: {
+      /** Review Context */
+      review_context: string;
+    };
     /** RevokeArtifactEvidenceLinkRequest */
     RevokeArtifactEvidenceLinkRequest: {
       /** Reason */
@@ -2396,6 +2692,33 @@ export interface components {
       trace_id: string;
       /** Workflow Id */
       workflow_id: string;
+    };
+    /** SubmitApprovalDecisionRequest */
+    SubmitApprovalDecisionRequest: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      conditions?: components["schemas"]["ApprovalConditions"] | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: "approved" | "rejected" | "changes_requested" | "conditionally_approved";
+      /** Reason */
+      reason: string;
+    };
+    /** SubmitInputRevisionRequest */
+    SubmitInputRevisionRequest: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Reason */
+      reason: string;
+      values: components["schemas"]["ReviewContextValues"];
     };
     /** SystemInfo */
     SystemInfo: {
@@ -2992,6 +3315,174 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AccessRoleView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_approvals_api_v1_approvals_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_approval_api_v1_approvals__approval_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_approval_decision_api_v1_approvals__approval_id__rounds__round__decisions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+        round: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitApprovalDecisionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommandReceiptView"];
         };
       };
       /** @description Unauthorized */
@@ -6843,6 +7334,65 @@ export interface operations {
       };
     };
   };
+  get_task_command_receipt_api_v1_tasks__task_id__commands__command_id__receipt_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+        command_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommandReceiptView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_task_execution_api_v1_tasks__task_id__execution_get: {
     parameters: {
       query?: never;
@@ -6897,6 +7447,136 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_task_input_requests_api_v1_tasks__task_id__input_requests_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InputRequestList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_input_revision_api_v1_tasks__task_id__input_requests__round__revisions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+        round: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitInputRevisionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommandReceiptView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };

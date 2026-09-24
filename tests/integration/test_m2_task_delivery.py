@@ -258,10 +258,14 @@ async def _real_oidc_subject(
     application_engine: AsyncEngine,
     settings: Settings,
     ids: dict[str, UUID],
+    *,
+    principal_key: str = "owner",
+    username: str = "local-member",
+    credential_env_name: str = "GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD",
 ) -> AuthorizationSubject:
     keycloak_url = os.environ.get("GRIDCREW_TEST_KEYCLOAK_URL")
     client_secret = os.environ.get("GRIDCREW_OIDC_CLIENT_SECRET")
-    password = os.environ.get("GRIDCREW_KEYCLOAK_LOCAL_MEMBER_PASSWORD")
+    password = os.environ.get(credential_env_name)
     if not keycloak_url or not client_secret or not password:
         pytest.skip("real Keycloak OIDC test endpoint and credentials are required")
     issuer = f"{keycloak_url.rstrip('/')}/realms/gridcrew-local"
@@ -296,7 +300,7 @@ async def _real_oidc_subject(
             login = await client.post(
                 urljoin(str(login_page.url), parser.action),
                 data={
-                    "username": "local-member",
+                    "username": username,
                     "password": password,
                     "credentialId": "",
                 },
@@ -325,7 +329,7 @@ async def _real_oidc_subject(
                 "id": uuid4(),
                 "issuer": issuer,
                 "subject": subject,
-                "principal": ids["owner"],
+                "principal": ids[principal_key],
             },
         )
     authentication = AuthenticationStore.from_engine(application_engine)
@@ -335,7 +339,7 @@ async def _real_oidc_subject(
         now=datetime.now(UTC),
     )
     assert identity is not None
-    assert identity.principal_id == ids["owner"]
+    assert identity.principal_id == ids[principal_key]
     assert identity.selected_tenant_id == ids["tenant"]
     session_token = secrets.token_urlsafe(32)
     csrf_token = secrets.token_urlsafe(32)
@@ -355,7 +359,7 @@ async def _real_oidc_subject(
         next_idle_expires_at=now + timedelta(minutes=30),
     )
     assert authenticated is not None
-    assert authenticated.principal_id == ids["owner"]
+    assert authenticated.principal_id == ids[principal_key]
     assert authenticated.selected_tenant_id == ids["tenant"]
     return AuthorizationSubject(
         principal_id=authenticated.principal_id,

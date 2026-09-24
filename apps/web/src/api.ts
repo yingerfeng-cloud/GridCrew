@@ -3,11 +3,14 @@ import type {
   ArtifactUploadView,
   ArtifactVersionList,
   ArtifactView,
+  ApprovalList,
+  CommandReceiptView,
   CurrentAuthorizationScope,
   CurrentPrincipal,
   ErrorEnvelope,
   EvidenceList,
   HealthResponse,
+  InputRequestList,
   LogoutResult,
   OrganizationList,
   ObservabilitySnapshot,
@@ -15,6 +18,7 @@ import type {
   SmokeRequest,
   SmokeWorkflowResult,
   SystemInfo,
+  TaskList,
   WorkspaceList,
 } from "@gridcrew/contracts";
 
@@ -97,6 +101,57 @@ export function listArtifacts(): Promise<ArtifactList> {
 
 export function listEvidence(): Promise<EvidenceList> {
   return request<EvidenceList>("/api/v1/evidence?limit=100");
+}
+
+export function listTasks(): Promise<TaskList> {
+  return request<TaskList>("/api/v1/tasks?limit=100");
+}
+
+export function listInputRequests(taskId: string): Promise<InputRequestList> {
+  return request<InputRequestList>(`/api/v1/tasks/${taskId}/input-requests`);
+}
+
+export function listApprovals(): Promise<ApprovalList> {
+  return request<ApprovalList>("/api/v1/approvals");
+}
+
+export function submitInputRevision(
+  taskId: string,
+  round: number,
+  reviewContext: string,
+  reason: string,
+  csrfToken: string,
+  commandId: string,
+): Promise<CommandReceiptView> {
+  return request<CommandReceiptView>(`/api/v1/tasks/${taskId}/input-requests/${round}/revisions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+    body: JSON.stringify({
+      command_id: commandId,
+      values: { review_context: reviewContext },
+      reason,
+    }),
+  });
+}
+
+export function submitApprovalDecision(
+  approvalId: string,
+  round: number,
+  decision: "approved" | "rejected" | "changes_requested" | "conditionally_approved",
+  reason: string,
+  csrfToken: string,
+  commandId: string,
+  conditions?: { require_source_checksum?: string; max_output_bytes?: number },
+): Promise<CommandReceiptView> {
+  return request<CommandReceiptView>(`/api/v1/approvals/${approvalId}/rounds/${round}/decisions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+    body: JSON.stringify({ command_id: commandId, decision, reason, conditions }),
+  });
+}
+
+export function getCommandReceipt(taskId: string, commandId: string): Promise<CommandReceiptView> {
+  return request<CommandReceiptView>(`/api/v1/tasks/${taskId}/commands/${commandId}/receipt`);
 }
 
 export function getObservabilitySnapshot(): Promise<ObservabilitySnapshot> {

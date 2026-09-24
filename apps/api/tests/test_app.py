@@ -32,6 +32,7 @@ from gridcrew_application import (
     PolicyGrant,
     ScopeType,
     ServiceIdentityRecord,
+    TaskCommandService,
     TaskService,
     VersionConflict,
     WorkforceService,
@@ -246,6 +247,7 @@ class FakeRuntime:
         self.identity = cast(IdentityService, FakeIdentity())
         self.execution = cast(ExecutionFactService, object())
         self.tasks = cast(TaskService, object())
+        self.task_commands = cast(TaskCommandService, object())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
         self.available = available
@@ -624,6 +626,31 @@ def test_role_assignment_rejects_client_controlled_tenant_scope() -> None:
     assert response.json()["error"]["code"] == "GC-API-VALIDATION"
 
 
+def test_s3_command_contract_rejects_client_authority_and_unbounded_conditions() -> None:
+    with TestClient(
+        create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
+    ) as client:
+        input_response = client.post(
+            f"/api/v1/tasks/{uuid4()}/input-requests/1/revisions",
+            json={
+                "command_id": str(uuid4()),
+                "values": {"review_context": "Reviewed", "tenant_id": str(uuid4())},
+                "reason": "Supplement",
+            },
+        )
+        approval_response = client.post(
+            f"/api/v1/approvals/{uuid4()}/rounds/1/decisions",
+            json={
+                "command_id": str(uuid4()),
+                "decision": "conditionally_approved",
+                "conditions": {"expression": "true"},
+                "reason": "Unbounded condition",
+            },
+        )
+    assert input_response.status_code == 422
+    assert approval_response.status_code == 422
+
+
 def test_openapi_contains_m0_m1_and_m2_s2_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS
@@ -675,6 +702,12 @@ def test_openapi_contains_m0_m1_and_m2_s2_endpoints() -> None:
         "/api/v1/tasks",
         "/api/v1/tasks/{task_id}",
         "/api/v1/tasks/{task_id}/execution",
+        "/api/v1/tasks/{task_id}/input-requests",
+        "/api/v1/tasks/{task_id}/input-requests/{round}/revisions",
+        "/api/v1/tasks/{task_id}/commands/{command_id}/receipt",
+        "/api/v1/approvals",
+        "/api/v1/approvals/{approval_id}",
+        "/api/v1/approvals/{approval_id}/rounds/{round}/decisions",
         "/api/v1/artifacts",
         "/api/v1/artifacts/{artifact_id}",
         "/api/v1/artifacts/{artifact_id}/versions",
@@ -691,6 +724,11 @@ def test_openapi_contains_m0_m1_and_m2_s2_endpoints() -> None:
         "/api/v1/system/smoke/temporal",
     }.issubset(document["paths"])
     schemas = document["components"]["schemas"]
+    assert {
+        "CommandReceiptView",
+        "SubmitInputRevisionRequest",
+        "SubmitApprovalDecisionRequest",
+    } <= set(schemas)
     assert {
         "CurrentPrincipal",
         "CurrentAuthorizationScope",

@@ -15,6 +15,7 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     PlatformService,
+    TaskCommandService,
     TaskService,
     WorkforceService,
 )
@@ -46,6 +47,7 @@ from gridcrew_persistence import (
     SqlIdentityStore,
     SqlPlatformStore,
     SqlSecurityAuditWriter,
+    SqlTaskCommandStore,
     SqlTaskStore,
     SqlWorkforceStore,
     create_database_engine,
@@ -82,6 +84,7 @@ class ApiRuntime(Protocol):
     identity: IdentityService
     platform: PlatformService
     tasks: TaskService
+    task_commands: TaskCommandService
     workforce: WorkforceService
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
@@ -136,6 +139,11 @@ class InfrastructureRuntime:
             self.authorization,
             SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
+        )
+        self.task_commands = TaskCommandService(
+            self.authorization,
+            SqlTaskStore.from_engine(self.engine),
+            SqlTaskCommandStore.from_engine(self.engine),
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)

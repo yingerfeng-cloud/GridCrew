@@ -48,7 +48,11 @@ async def run_worker(settings: Settings) -> None:
     task_worker = Worker(
         client,
         task_queue=TASK_ARTIFACT_TASK_QUEUE,
-        activities=[activities.inspect_task_artifact],
+        activities=[
+            activities.inspect_task_artifact,
+            activities.stage_task_artifact,
+            activities.commit_approved_task,
+        ],
     )
     try:
         await asyncio.gather(smoke_worker.run(), task_worker.run())

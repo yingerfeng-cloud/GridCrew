@@ -204,6 +204,8 @@ class TaskService:
         artifact_version: int,
         expected_checksum: str,
         require_approval: bool,
+        approver_principal_id: UUID | None = None,
+        escalation_principal_id: UUID | None = None,
         reason: str,
         idempotency_key: str,
     ) -> TaskRecord:
@@ -215,8 +217,21 @@ class TaskService:
         if artifact_version < 1:
             raise InvalidMutation("artifact_version must be at least 1")
         checksum = _checksum(expected_checksum)
-        if require_approval:
-            raise InvalidMutation("approval-gated tasks are introduced in M2 S3")
+        if risk_level in {"high", "critical"} and not require_approval:
+            raise InvalidMutation("high-risk tasks require approval before delivery")
+        if require_approval and approver_principal_id is None:
+            raise InvalidMutation("approval-gated tasks require an explicit approver")
+        if not require_approval and (
+            approver_principal_id is not None or escalation_principal_id is not None
+        ):
+            raise InvalidMutation("approval principals require an approval-gated task")
+        if approver_principal_id == subject.principal_id:
+            raise AuthorizationDenied("the requester cannot approve their own task")
+        if escalation_principal_id is not None and escalation_principal_id in {
+            subject.principal_id,
+            approver_principal_id,
+        }:
+            raise AuthorizationDenied("the escalation principal must be independent")
         source = await self._store.resolve_creation_source(
             tenant_id=subject.tenant_id,
             workspace_id=workspace_id,
@@ -251,8 +266,12 @@ class TaskService:
                 "size_bytes": source.artifact_size_bytes,
                 "media_type": source.artifact_media_type,
             },
-            "require_approval": False,
+            "require_approval": require_approval,
         }
+        if require_approval:
+            input_manifest["approver_principal_id"] = str(approver_principal_id)
+            if escalation_principal_id is not None:
+                input_manifest["escalation_principal_id"] = str(escalation_principal_id)
         input_digest = _digest(input_manifest)
         return await self._store.create_task(
             context=context,

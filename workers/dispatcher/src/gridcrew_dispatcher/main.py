@@ -11,21 +11,30 @@ from gridcrew_application import (
     AuthorizationService,
     OpenWorkflowExecution,
     StartDispatch,
+    TemporalCommandDispatchService,
     TemporalDispatchService,
+    UpdateDeliveryResult,
+    UpdateDispatch,
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
 )
 from gridcrew_config import Settings, load_settings
-from gridcrew_contracts import TaskWorkflowInput
+from gridcrew_contracts import (
+    ApprovalCommandMessage,
+    CommandProcessingResult,
+    InputCommandMessage,
+    TaskWorkflowInput,
+)
 from gridcrew_observability import configure_observability, get_logger
 from gridcrew_persistence import (
     SqlAuthorizationReader,
     SqlSecurityAuditWriter,
+    SqlTaskCommandStore,
     SqlTemporalDispatchStore,
     create_database_engine,
 )
 from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkflow
-from temporalio.client import Client
+from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
@@ -54,7 +63,9 @@ class TemporalTaskClient:
                     request,
                     id=workflow_id,
                     task_queue=str(payload["task_queue"]),
-                    execution_timeout=timedelta(minutes=10),
+                    # S3 approval/input waits use Workflow timers, not long-running Activities.
+                    # A whole-execution timeout would incorrectly close a legitimate wait.
+                    execution_timeout=None,
                     task_timeout=timedelta(seconds=10),
                     id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
                     id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
@@ -124,6 +135,56 @@ class TemporalTaskClient:
         )
 
 
+class TemporalCommandClient:
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    async def execute_update(self, dispatch: UpdateDispatch) -> UpdateDeliveryResult:
+        if dispatch.command_type == "provide_input":
+            message: InputCommandMessage | ApprovalCommandMessage = (
+                InputCommandMessage.model_validate(
+                    {
+                        "tenant_id": dispatch.tenant_id,
+                        "task_id": dispatch.task_id,
+                        "command_id": dispatch.command_id,
+                        "round": dispatch.payload["round"],
+                    }
+                )
+            )
+            update_name = "provide_input"
+        elif dispatch.command_type == "approval_decide":
+            message = ApprovalCommandMessage.model_validate(
+                {
+                    "tenant_id": dispatch.tenant_id,
+                    "task_id": dispatch.task_id,
+                    "approval_id": dispatch.payload["approval_id"],
+                    "command_id": dispatch.command_id,
+                    "round": dispatch.payload["round"],
+                }
+            )
+            update_name = "decide"
+        else:
+            raise ValueError("unsupported persisted Temporal Update command")
+        handle = self._client.get_workflow_handle(dispatch.workflow_id)
+        try:
+            result: CommandProcessingResult = await handle.execute_update(
+                update_name,
+                message,
+                id=str(dispatch.command_id),
+                result_type=CommandProcessingResult,
+                rpc_timeout=timedelta(seconds=20),
+            )
+        except WorkflowUpdateRPCTimeoutOrCancelledError as error:
+            raise TimeoutError("Temporal Update outcome is unknown") from error
+        if result.command_id != dispatch.command_id:
+            raise ValueError("Temporal Update returned another command identity")
+        return UpdateDeliveryResult(
+            phase=result.phase,
+            result_code=result.result_code,
+            result_summary=result.result_summary,
+        )
+
+
 async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
     observability = configure_observability(settings)
     engine = create_database_engine(settings)
@@ -146,6 +207,12 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
+    command_service = TemporalCommandDispatchService(
+        SqlTaskCommandStore.from_engine(engine),
+        TemporalCommandClient(client),
+        batch_size=min(settings.event_publisher_batch_size, 20),
+        lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+    )
     worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
     stop_event = stop or asyncio.Event()
     logger.info("temporal_dispatcher_started")
@@ -153,8 +220,9 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
         while not stop_event.is_set():
             try:
                 result = await service.run_once(worker_id)
+                commands = await command_service.run_once(worker_id)
                 closed = await service.reconcile_closed(limit=20)
-                if result.claimed or closed:
+                if result.claimed or commands.claimed or closed:
                     logger.info(
                         "temporal_dispatch_batch_completed",
                         claimed=result.claimed,
@@ -163,6 +231,10 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
                         outcome_unknown=result.outcome_unknown,
                         rejected=result.rejected,
                         closed=closed,
+                        command_claimed=commands.claimed,
+                        command_acknowledged=commands.acknowledged,
+                        command_outcome_unknown=commands.outcome_unknown,
+                        command_rejected=commands.rejected,
                     )
             except Exception:
                 logger.exception("temporal_dispatch_batch_failed")
