@@ -96,6 +96,18 @@ class SqlTaskStore:
             )
             return await _task_record(session, task) if task is not None else None
 
+    async def get_task_by_business_key(
+        self, tenant_id: UUID, business_key: str
+    ) -> TaskRecord | None:
+        async with self._session_factory() as session:
+            task = await session.scalar(
+                select(Task).where(
+                    Task.tenant_id == tenant_id,
+                    Task.business_key == business_key,
+                )
+            )
+            return await _task_record(session, task) if task is not None else None
+
     async def get_execution(self, tenant_id: UUID, task_id: UUID) -> WorkflowExecutionRecord | None:
         async with self._session_factory() as session:
             chain = await session.scalar(

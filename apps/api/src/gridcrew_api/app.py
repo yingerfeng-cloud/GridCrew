@@ -43,6 +43,9 @@ from gridcrew_application import (
     PrincipalRecord,
     ResourceScope,
     RoleAssignmentRecord,
+    ScheduleControlReceiptRecord,
+    ScheduleOccurrenceRecord,
+    ScheduleRecord,
     ScopedMembershipRecord,
     ServiceIdentityRecord,
     TaskRecord,
@@ -79,6 +82,8 @@ from gridcrew_contracts import (
     CreatePositionTemplateRequest,
     CreatePositionTemplateVersionRequest,
     CreateRoleAssignmentRequest,
+    CreateScheduleRequest,
+    CreateScheduleRevisionRequest,
     CreateServiceIdentityRequest,
     CreateTaskRequest,
     CreateWorkspaceRequest,
@@ -125,6 +130,15 @@ from gridcrew_contracts import (
     RevokeArtifactEvidenceLinkRequest,
     RoleAssignmentList,
     RoleAssignmentView,
+    ScheduleBackfillRequest,
+    ScheduleControlReceiptView,
+    ScheduleList,
+    ScheduleOccurrenceList,
+    ScheduleOccurrenceView,
+    ScheduleRevisionView,
+    ScheduleSyncView,
+    ScheduleVersionCommand,
+    ScheduleView,
     ScopedMembershipList,
     ScopedMembershipView,
     SelectTenantRequest,
@@ -200,7 +214,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=[
             "Authorization",
             "Content-Type",
@@ -1806,6 +1820,308 @@ def _register_routes(app: FastAPI) -> None:
         return _employee_release_view(record)
 
     @app.get(
+        "/api/v1/schedules",
+        response_model=ScheduleList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
+        tags=["schedules"],
+    )
+    async def list_schedules(
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ScheduleList:
+        page = await _runtime(request).schedules.list_schedules(subject, limit=limit, cursor=cursor)
+        return ScheduleList(
+            items=[_schedule_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/schedules",
+        response_model=ScheduleView,
+        status_code=201,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def create_schedule(
+        request: Request,
+        payload: CreateScheduleRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleView:
+        record = await _runtime(request).schedules.create_schedule(
+            subject,
+            business_key=payload.business_key,
+            workspace_id=payload.workspace_id,
+            employee_release_id=payload.employee_release_id,
+            service_principal_id=payload.service_principal_id,
+            spec=payload.spec,
+            task_template=payload.task_template,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _schedule_view(record)
+
+    @app.get(
+        "/api/v1/schedules/{schedule_id}",
+        response_model=ScheduleView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["schedules"],
+    )
+    async def get_schedule(
+        schedule_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ScheduleView:
+        return _schedule_view(await _runtime(request).schedules.get_schedule(subject, schedule_id))
+
+    @app.get(
+        "/api/v1/schedules/{schedule_id}/sync",
+        response_model=ScheduleSyncView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["schedules"],
+    )
+    async def get_schedule_sync(
+        schedule_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ScheduleSyncView:
+        record = await _runtime(request).schedules.get_schedule(subject, schedule_id)
+        return await _runtime(request).inspect_schedule(record)
+
+    @app.get(
+        "/api/v1/schedules/{schedule_id}/runs",
+        response_model=ScheduleOccurrenceList,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def list_schedule_runs(
+        schedule_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: str | None = None,
+    ) -> ScheduleOccurrenceList:
+        page = await _runtime(request).schedules.list_runs(
+            subject, schedule_id, limit=limit, cursor=cursor
+        )
+        return ScheduleOccurrenceList(
+            items=[_schedule_occurrence_view(record) for record in page.items],
+            total=page.total,
+            next_cursor=page.next_cursor,
+        )
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/revisions",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def create_schedule_revision(
+        schedule_id: UUID,
+        request: Request,
+        payload: CreateScheduleRevisionRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        record = await _runtime(request).schedules.request_revision(
+            subject,
+            schedule_id,
+            expected_version=payload.expected_version,
+            spec=payload.spec,
+            task_template=payload.task_template,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _schedule_control_receipt_view(record)
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/enable",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def enable_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleVersionCommand,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        return await _request_schedule_control(
+            request, subject, schedule_id, payload, idempotency_key, "enable"
+        )
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/pause",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def pause_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleVersionCommand,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        return await _request_schedule_control(
+            request, subject, schedule_id, payload, idempotency_key, "pause"
+        )
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/resume",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def resume_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleVersionCommand,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        return await _request_schedule_control(
+            request, subject, schedule_id, payload, idempotency_key, "resume"
+        )
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/trigger",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def trigger_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleVersionCommand,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        record = await _runtime(request).schedules.request_trigger(
+            subject,
+            schedule_id,
+            expected_version=payload.expected_version,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _schedule_control_receipt_view(record)
+
+    @app.post(
+        "/api/v1/schedules/{schedule_id}/backfills",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def backfill_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleBackfillRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        record = await _runtime(request).schedules.request_backfill(
+            subject,
+            schedule_id,
+            expected_version=payload.expected_version,
+            start_at=payload.start_at,
+            end_at=payload.end_at,
+            reason=payload.reason,
+            idempotency_key=idempotency_key,
+        )
+        return _schedule_control_receipt_view(record)
+
+    @app.delete(
+        "/api/v1/schedules/{schedule_id}",
+        response_model=ScheduleControlReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+    )
+    async def delete_schedule(
+        schedule_id: UUID,
+        request: Request,
+        payload: ScheduleVersionCommand,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    ) -> ScheduleControlReceiptView:
+        return await _request_schedule_control(
+            request, subject, schedule_id, payload, idempotency_key, "delete"
+        )
+
+    @app.get(
+        "/api/v1/schedules/{schedule_id}/control-receipts/{command_id}",
+        response_model=ScheduleControlReceiptView,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["schedules"],
+    )
+    async def get_schedule_control_receipt(
+        schedule_id: UUID,
+        command_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> ScheduleControlReceiptView:
+        record = await _runtime(request).schedules.get_control_receipt(
+            subject, schedule_id, command_id
+        )
+        return _schedule_control_receipt_view(record)
+
+    @app.get(
         "/api/v1/tasks",
         response_model=TaskList,
         responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 422: ERROR_RESPONSE},
@@ -2861,6 +3177,78 @@ def _task_view(record: TaskRecord) -> TaskView:
             if record.execution is not None
             else None
         ),
+    )
+
+
+def _schedule_view(record: ScheduleRecord) -> ScheduleView:
+    return ScheduleView(
+        id=record.id,
+        tenant_id=record.tenant_id,
+        business_key=record.business_key,
+        organization_id=record.organization_id,
+        workspace_id=record.workspace_id,
+        temporal_schedule_id=record.temporal_schedule_id,
+        employee_release_id=record.employee_release_id,
+        service_principal_id=record.service_principal_id,
+        status=cast(Any, record.status),
+        current_revision=ScheduleRevisionView(
+            revision=record.current_revision,
+            spec=record.spec,
+            task_template=record.task_template,
+            input_digest=record.input_digest,
+            created_by=record.revision_created_by,
+            created_at=record.revision_created_at,
+        ),
+        version=record.version,
+        created_at=record.created_at,
+        temporal_sync_status=cast(Any, record.temporal_sync_status),
+    )
+
+
+async def _request_schedule_control(
+    request: Request,
+    subject: AuthorizationSubject,
+    schedule_id: UUID,
+    payload: ScheduleVersionCommand,
+    idempotency_key: str,
+    operation: str,
+) -> ScheduleControlReceiptView:
+    record = await _runtime(request).schedules.request_state_control(
+        subject,
+        schedule_id,
+        operation=operation,
+        expected_version=payload.expected_version,
+        reason=payload.reason,
+        idempotency_key=idempotency_key,
+    )
+    return _schedule_control_receipt_view(record)
+
+
+def _schedule_control_receipt_view(
+    record: ScheduleControlReceiptRecord,
+) -> ScheduleControlReceiptView:
+    return ScheduleControlReceiptView(
+        schedule_id=record.schedule_id,
+        command_id=record.command_id,
+        operation=cast(Any, record.operation),
+        status=cast(Any, record.status),
+        requested_version=record.requested_version,
+        temporal_request_id=record.temporal_request_id,
+        error_code=record.error_code,
+    )
+
+
+def _schedule_occurrence_view(record: ScheduleOccurrenceRecord) -> ScheduleOccurrenceView:
+    return ScheduleOccurrenceView(
+        schedule_id=record.schedule_id,
+        occurrence_key=record.occurrence_key,
+        scheduled_at=record.scheduled_at,
+        trigger_kind=cast(Any, record.trigger_kind),
+        task_id=record.task_id,
+        workflow_id=record.workflow_id,
+        run_id=record.run_id,
+        result=record.result,
+        created_at=record.created_at,
     )
 
 

@@ -28,6 +28,7 @@ from gridcrew_persistence.models import (
     RoleAssignment,
     RolePolicyBinding,
     SecurityAuditEvent,
+    ServiceIdentity,
     Tenant,
     TenantMembership,
     Workspace,
@@ -68,6 +69,16 @@ class SqlAuthorizationReader:
             )
             if membership is None:
                 return None
+            if actor_type is ActorType.SERVICE:
+                service_identity_id = await session.scalar(
+                    select(ServiceIdentity.id).where(
+                        ServiceIdentity.tenant_id == tenant_id,
+                        ServiceIdentity.principal_id == principal_id,
+                        ServiceIdentity.status == "active",
+                    )
+                )
+                if service_identity_id is None:
+                    return None
             if actor_type is ActorType.DIGITAL_EMPLOYEE:
                 employee_id = await session.scalar(
                     select(DigitalEmployee.id).where(

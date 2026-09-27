@@ -40,6 +40,7 @@ from gridcrew_application import (
     task_workflow_id,
 )
 from gridcrew_config import Environment, Settings
+from gridcrew_contracts import ApprovalWorkflowOutcome, TaskWorkflowResult
 from gridcrew_dispatcher.main import TemporalCommandClient, TemporalTaskClient
 from gridcrew_domain import ActorType
 from gridcrew_object_store import S3ObjectStore, build_object_key
@@ -606,15 +607,15 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                     started = await start_dispatcher.run_once("s3-start")
                     assert started.acknowledged >= 1
                     workflow_id = task_workflow_id(ids["tenant"], task.id)
-                    task_handle = environment.client.get_workflow_handle_for(
-                        DigitalEmployeeTaskWorkflow.run, workflow_id
+                    task_handle = environment.client.get_workflow_handle(
+                        workflow_id, result_type=TaskWorkflowResult
                     )
                     approval_id, subject_digest = await _wait_for_round(
                         application_engine, task.id, 1
                     )
                     child_id = f"gc-approval-v1-{ids['tenant'].hex}-{task.id.hex}-r1"
-                    child_handle = environment.client.get_workflow_handle_for(
-                        HumanApprovalWorkflow.run, child_id
+                    child_handle = environment.client.get_workflow_handle(
+                        child_id, result_type=ApprovalWorkflowOutcome
                     )
                     before_query = await task_handle.fetch_history()
                     assert (await child_handle.query(HumanApprovalWorkflow.state))[
@@ -774,9 +775,9 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                             application_engine, task.id, 2
                         )
                         assert final_approval_id == approval_id
-                        final_child_handle = environment.client.get_workflow_handle_for(
-                            HumanApprovalWorkflow.run,
+                        final_child_handle = environment.client.get_workflow_handle(
                             f"gc-approval-v1-{ids['tenant'].hex}-{task.id.hex}-r2",
+                            result_type=ApprovalWorkflowOutcome,
                         )
                         final_command_id = uuid4()
                         await commands.submit_approval_decision(

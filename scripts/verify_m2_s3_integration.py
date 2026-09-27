@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument("--postgres-port", type=int, required=True)
+    parser.add_argument("--database-name", default="gridcrew_test")
     parser.add_argument("--s3-port", type=int, required=True)
     parser.add_argument("--temporal-address")
     parser.add_argument("--keycloak-url")
@@ -27,6 +29,8 @@ def main() -> int:
     args = parser.parse_args()
     if not 1024 <= args.postgres_port <= 65535 or not 1024 <= args.s3_port <= 65535:
         parser.error("test service ports must be unprivileged TCP ports")
+    if not re.fullmatch(r"gridcrew_test(?:_[a-z0-9_]+)?", args.database_name):
+        parser.error("database name must identify an isolated gridcrew_test database")
     values = load_env_file(args.env_file)
     environment = merged_environment(values)
     environment.update(
@@ -34,12 +38,12 @@ def main() -> int:
             "GRIDCREW_TEST_DATABASE_URL": (
                 "postgresql+asyncpg://gridcrew_migrator:"
                 f"{values['GRIDCREW_MIGRATION_POSTGRES_PASSWORD']}"
-                f"@127.0.0.1:{args.postgres_port}/gridcrew_test"
+                f"@127.0.0.1:{args.postgres_port}/{args.database_name}"
             ),
             "GRIDCREW_TEST_APP_DATABASE_URL": (
                 "postgresql+asyncpg://gridcrew:"
                 f"{values['GRIDCREW_POSTGRES_PASSWORD']}"
-                f"@127.0.0.1:{args.postgres_port}/gridcrew_test"
+                f"@127.0.0.1:{args.postgres_port}/{args.database_name}"
             ),
             "GRIDCREW_TEST_S3_ENDPOINT": f"http://127.0.0.1:{args.s3_port}",
             "GRIDCREW_TEST_S3_ACCESS_KEY": values["GRIDCREW_S3_ACCESS_KEY"],

@@ -43,6 +43,7 @@ from gridcrew_application.execution import (
     BUILTIN_TASK_WORKFLOW_BUILD,
 )
 from gridcrew_config import Environment, Settings
+from gridcrew_contracts import TaskWorkflowResult
 from gridcrew_dispatcher.main import TemporalTaskClient
 from gridcrew_domain import ActorType
 from gridcrew_object_store import S3ObjectStore
@@ -829,8 +830,8 @@ async def test_real_artifact_bytes_temporal_history_and_closed_fact_agree(
                     elif failure_mode == "none":
                         assert dispatch_result.acknowledged >= 1
                     workflow_id = task_workflow_id(ids["tenant"], created.id)
-                    handle = environment.client.get_workflow_handle_for(
-                        DigitalEmployeeTaskWorkflow.run, workflow_id
+                    handle = environment.client.get_workflow_handle(
+                        workflow_id, result_type=TaskWorkflowResult
                     )
                     result = await asyncio.wait_for(handle.result(), timeout=30)
                     history = await handle.fetch_history()

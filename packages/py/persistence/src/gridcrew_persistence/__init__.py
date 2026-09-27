@@ -33,6 +33,12 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.platform import SqlPlatformStore
 from gridcrew_persistence.repository import ScopedRepository
+from gridcrew_persistence.schedules import (
+    ScheduleCreateCommand,
+    ScheduleStateCommand,
+    SqlScheduleControlStore,
+    SqlScheduleStore,
+)
 from gridcrew_persistence.task_activities import SqlTaskActivityStore, TaskInspectionSource
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from gridcrew_persistence.tasks import SqlTaskStore
@@ -49,6 +55,8 @@ __all__ = [
     "Organization",
     "PlatformMetadata",
     "Principal",
+    "ScheduleCreateCommand",
+    "ScheduleStateCommand",
     "ScopedRepository",
     "SqlAccessControlStore",
     "SqlAlchemyUnitOfWork",
@@ -63,6 +71,8 @@ __all__ = [
     "SqlOutboxDeliveryStore",
     "SqlOutboxReplayStore",
     "SqlPlatformStore",
+    "SqlScheduleControlStore",
+    "SqlScheduleStore",
     "SqlSecurityAuditWriter",
     "SqlTaskActivityStore",
     "SqlTaskCommandStore",

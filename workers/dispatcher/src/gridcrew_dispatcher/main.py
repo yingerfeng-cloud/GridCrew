@@ -28,8 +28,11 @@ from gridcrew_contracts import (
 from gridcrew_observability import configure_observability, get_logger
 from gridcrew_persistence import (
     SqlAuthorizationReader,
+    SqlScheduleControlStore,
+    SqlScheduleStore,
     SqlSecurityAuditWriter,
     SqlTaskCommandStore,
+    SqlTaskStore,
     SqlTemporalDispatchStore,
     create_database_engine,
 )
@@ -39,6 +42,12 @@ from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
+
+from gridcrew_dispatcher.schedule_client import TemporalScheduleClient
+from gridcrew_dispatcher.schedule_dispatch import (
+    ScheduleCreateDispatchService,
+    ScheduleStateDispatchService,
+)
 
 logger = get_logger(__name__)
 
@@ -213,6 +222,29 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
+    schedule_service = ScheduleCreateDispatchService(
+        AuthorizationService(
+            SqlAuthorizationReader.from_engine(engine),
+            SqlSecurityAuditWriter.from_engine(engine),
+        ),
+        SqlScheduleControlStore.from_engine(engine),
+        TemporalScheduleClient(client),
+        batch_size=min(settings.event_publisher_batch_size, 20),
+        lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+    )
+    schedule_state_service = ScheduleStateDispatchService(
+        AuthorizationService(
+            SqlAuthorizationReader.from_engine(engine),
+            SqlSecurityAuditWriter.from_engine(engine),
+        ),
+        SqlScheduleControlStore.from_engine(engine),
+        SqlScheduleStore.from_engine(engine),
+        SqlTaskStore.from_engine(engine),
+        TemporalScheduleClient(client),
+        environment=settings.env.value,
+        batch_size=min(settings.event_publisher_batch_size, 20),
+        lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+    )
     worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
     stop_event = stop or asyncio.Event()
     logger.info("temporal_dispatcher_started")
@@ -221,8 +253,16 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
             try:
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
+                schedules = await schedule_service.run_once(worker_id)
+                schedule_states = await schedule_state_service.run_once(worker_id)
                 closed = await service.reconcile_closed(limit=20)
-                if result.claimed or commands.claimed or closed:
+                if (
+                    result.claimed
+                    or commands.claimed
+                    or schedules.claimed
+                    or schedule_states.claimed
+                    or closed
+                ):
                     logger.info(
                         "temporal_dispatch_batch_completed",
                         claimed=result.claimed,
@@ -235,6 +275,16 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
                         command_acknowledged=commands.acknowledged,
                         command_outcome_unknown=commands.outcome_unknown,
                         command_rejected=commands.rejected,
+                        schedule_claimed=schedules.claimed,
+                        schedule_acknowledged=schedules.acknowledged,
+                        schedule_outcome_unknown=schedules.outcome_unknown,
+                        schedule_rejected=schedules.rejected,
+                        schedule_quarantined=schedules.quarantined,
+                        schedule_state_claimed=schedule_states.claimed,
+                        schedule_state_acknowledged=schedule_states.acknowledged,
+                        schedule_state_outcome_unknown=schedule_states.outcome_unknown,
+                        schedule_state_rejected=schedule_states.rejected,
+                        schedule_state_quarantined=schedule_states.quarantined,
                     )
             except Exception:
                 logger.exception("temporal_dispatch_batch_failed")

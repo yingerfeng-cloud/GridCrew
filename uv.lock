@@ -305,11 +305,15 @@ name = "gridcrew-application"
 version = "0.0.0"
 source = { editable = "packages/py/application" }
 dependencies = [
+    { name = "gridcrew-contracts" },
     { name = "gridcrew-domain" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "gridcrew-domain", editable = "packages/py/domain" }]
+requires-dist = [
+    { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-domain", editable = "packages/py/domain" },
+]
 
 [[package]]
 name = "gridcrew-config"
@@ -426,6 +430,7 @@ dependencies = [
     { name = "asyncpg" },
     { name = "gridcrew-application" },
     { name = "gridcrew-config" },
+    { name = "gridcrew-contracts" },
     { name = "gridcrew-domain" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
@@ -435,6 +440,7 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.30,<0.32" },
     { name = "gridcrew-application", editable = "packages/py/application" },
     { name = "gridcrew-config", editable = "packages/py/config" },
+    { name = "gridcrew-contracts", editable = "packages/py/contracts" },
     { name = "gridcrew-domain", editable = "packages/py/domain" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0,<2.1" },
 ]

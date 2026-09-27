@@ -1,0 +1,412 @@
+"""Idempotent Temporal creation of a paused, fixed-revision Schedule."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, datetime
+from uuid import UUID
+
+from google.protobuf.timestamp_pb2 import Timestamp
+from gridcrew_contracts import ScheduleSpecInput, ScheduleWorkflowInput
+from gridcrew_temporal_workflows import SCHEDULE_WORKFLOW_NAME, TASK_WORKFLOW_TASK_QUEUE
+from temporalio.api.common.v1 import Payload
+from temporalio.api.enums.v1 import ScheduleOverlapPolicy as ProtoScheduleOverlapPolicy
+from temporalio.api.schedule.v1 import BackfillRequest, SchedulePatch, TriggerImmediatelyRequest
+from temporalio.api.workflowservice.v1 import (
+    ListScheduleMatchingTimesRequest,
+    PatchScheduleRequest,
+    UpdateScheduleRequest,
+)
+from temporalio.client import (
+    Client,
+    Schedule,
+    ScheduleActionStartWorkflow,
+    ScheduleAlreadyRunningError,
+    ScheduleDescription,
+    ScheduleState,
+)
+from temporalio.service import RPCError, RPCStatusCode
+
+from gridcrew_dispatcher.schedule_spec import temporal_schedule_policy, temporal_schedule_spec
+
+
+class BackfillLimitExceeded(ValueError):
+    """The server-confirmed occurrence count exceeds the immutable plan limit."""
+
+
+class TemporalScheduleClient:
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    async def create_paused(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        spec: ScheduleSpecInput,
+        payload_hash: str,
+    ) -> None:
+        """Create once; an uncertain retry must verify the existing object."""
+        action_input = ScheduleWorkflowInput(
+            tenant_id=UUID(tenant_id),
+            schedule_id=UUID(schedule_id),
+            revision=revision,
+        )
+        schedule = Schedule(
+            action=ScheduleActionStartWorkflow(
+                SCHEDULE_WORKFLOW_NAME,
+                action_input.model_dump(mode="json"),
+                id=f"{temporal_schedule_id}-occurrence",
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+            ),
+            spec=temporal_schedule_spec(spec),
+            policy=temporal_schedule_policy(spec),
+            state=ScheduleState(paused=True, note="GridCrew: enable explicitly after creation"),
+        )
+        try:
+            await asyncio.wait_for(
+                self._client.create_schedule(
+                    temporal_schedule_id,
+                    schedule,
+                    memo={
+                        "gridcrew_tenant_id": tenant_id,
+                        "gridcrew_schedule_id": schedule_id,
+                        "gridcrew_revision": revision,
+                        "gridcrew_payload_hash": payload_hash,
+                    },
+                ),
+                timeout=10,
+            )
+        except ScheduleAlreadyRunningError:
+            pass
+        description = await asyncio.wait_for(
+            self._client.get_schedule_handle(temporal_schedule_id).describe(), timeout=10
+        )
+        memo = await description.memo()
+        if (
+            description.id != temporal_schedule_id
+            or memo.get("gridcrew_tenant_id") != tenant_id
+            or memo.get("gridcrew_schedule_id") != schedule_id
+            or memo.get("gridcrew_revision") != revision
+            or memo.get("gridcrew_payload_hash") != payload_hash
+        ):
+            raise ValueError("Temporal Schedule identity does not match the persisted command")
+        existing_action = description.schedule.action
+        if (
+            not isinstance(existing_action, ScheduleActionStartWorkflow)
+            or existing_action.workflow != SCHEDULE_WORKFLOW_NAME
+            or existing_action.id != f"{temporal_schedule_id}-occurrence"
+            or existing_action.task_queue != TASK_WORKFLOW_TASK_QUEUE
+        ):
+            raise ValueError("Temporal Schedule action does not match the persisted command")
+
+    async def apply_state(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        create_payload_hash: str,
+        operation: str,
+        request_id: str,
+    ) -> None:
+        """Patch with one stable request ID and verify Temporal's actual state."""
+        handle = self._client.get_schedule_handle(temporal_schedule_id)
+        try:
+            description = await asyncio.wait_for(handle.describe(), timeout=10)
+        except RPCError as error:
+            if operation == "delete" and error.status is RPCStatusCode.NOT_FOUND:
+                return
+            raise
+        _, workflow_input = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+        )
+        if workflow_input.revision != revision:
+            raise ValueError("Temporal Schedule action input has drifted")
+        if operation == "delete":
+            try:
+                await asyncio.wait_for(handle.delete(), timeout=10)
+            except RPCError as error:
+                if error.status is not RPCStatusCode.NOT_FOUND:
+                    raise
+            try:
+                await asyncio.wait_for(handle.describe(), timeout=10)
+            except RPCError as error:
+                if error.status is RPCStatusCode.NOT_FOUND:
+                    return
+                raise
+            raise ValueError("Temporal Schedule still exists after delete")
+        if operation not in {"enable", "pause", "resume"}:
+            raise ValueError("unsupported Schedule state command")
+        target_paused = operation == "pause"
+        if description.schedule.state.paused != target_paused:
+            note = f"GridCrew {operation} command {request_id}"
+            patch = SchedulePatch(pause=note) if target_paused else SchedulePatch(unpause=note)
+            request = PatchScheduleRequest(
+                namespace=self._client.namespace,
+                schedule_id=temporal_schedule_id,
+                patch=patch,
+                identity=self._client.identity,
+                request_id=request_id,
+            )
+            await asyncio.wait_for(
+                self._client.workflow_service.patch_schedule(request, retry=True), timeout=10
+            )
+        confirmed = await asyncio.wait_for(handle.describe(), timeout=10)
+        if confirmed.schedule.state.paused != target_paused:
+            raise ValueError("Temporal Schedule pause state did not match the command")
+
+    async def apply_revision(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        current_revision: int,
+        next_revision: int,
+        create_payload_hash: str,
+        spec: ScheduleSpecInput,
+        source_status: str,
+        request_id: str,
+    ) -> None:
+        """CAS-replace future action and timing, retaining already started runs."""
+        handle = self._client.get_schedule_handle(temporal_schedule_id)
+        description = await asyncio.wait_for(handle.describe(), timeout=10)
+        _, workflow_input = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+        )
+        expected_paused = source_status == "paused"
+        if (
+            source_status not in {"paused", "enabled"}
+            or description.schedule.state.paused != expected_paused
+        ):
+            raise ValueError("Temporal Schedule state drifted before revision")
+        if workflow_input.revision == current_revision:
+            action_input = ScheduleWorkflowInput(
+                tenant_id=UUID(tenant_id), schedule_id=UUID(schedule_id), revision=next_revision
+            )
+            updated_schedule = Schedule(
+                action=ScheduleActionStartWorkflow(
+                    SCHEDULE_WORKFLOW_NAME,
+                    action_input.model_dump(mode="json"),
+                    id=f"{temporal_schedule_id}-occurrence",
+                    task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                ),
+                spec=temporal_schedule_spec(spec),
+                policy=temporal_schedule_policy(spec),
+                state=description.schedule.state,
+            )
+            request = UpdateScheduleRequest(
+                namespace=self._client.namespace,
+                schedule_id=temporal_schedule_id,
+                schedule=await updated_schedule._to_proto(self._client),
+                conflict_token=description.raw_description.conflict_token,
+                identity=self._client.identity,
+                request_id=request_id,
+            )
+            await asyncio.wait_for(
+                self._client.workflow_service.update_schedule(request, retry=True), timeout=10
+            )
+        elif workflow_input.revision != next_revision:
+            raise ValueError("Temporal Schedule revision has drifted")
+        confirmed = await asyncio.wait_for(handle.describe(), timeout=10)
+        _, confirmed_input = await self._verify_owned(
+            confirmed,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+        )
+        mismatches = [
+            name
+            for name, matched in (
+                ("action_revision", confirmed_input.revision == next_revision),
+                ("pause_state", confirmed.schedule.state.paused == expected_paused),
+                (
+                    "spec",
+                    confirmed.schedule.spec._to_proto() == temporal_schedule_spec(spec)._to_proto(),
+                ),
+                ("policy", confirmed.schedule.policy == temporal_schedule_policy(spec)),
+            )
+            if not matched
+        ]
+        if mismatches:
+            raise ValueError(f"Temporal Schedule revision was not confirmed: {mismatches}")
+
+    async def trigger(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        create_payload_hash: str,
+        source_status: str,
+        spec: ScheduleSpecInput,
+        nominal_at: datetime,
+        request_id: str,
+    ) -> None:
+        """Send one explicitly identified manual action through Temporal Schedule."""
+        if nominal_at.tzinfo is None or nominal_at.microsecond != 0:
+            raise ValueError("manual Schedule occurrence must have a unique whole-second identity")
+        handle = self._client.get_schedule_handle(temporal_schedule_id)
+        description = await asyncio.wait_for(handle.describe(), timeout=10)
+        _, workflow_input = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+        )
+        if (
+            source_status not in {"paused", "enabled"}
+            or description.schedule.state.paused != (source_status == "paused")
+            or workflow_input.revision != revision
+            or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+            or description.schedule.policy != temporal_schedule_policy(spec)
+        ):
+            raise ValueError("Temporal Schedule state or revision drifted before trigger")
+        scheduled_time = Timestamp()
+        scheduled_time.FromDatetime(nominal_at.astimezone(UTC))
+        request = PatchScheduleRequest(
+            namespace=self._client.namespace,
+            schedule_id=temporal_schedule_id,
+            patch=SchedulePatch(
+                trigger_immediately=TriggerImmediatelyRequest(scheduled_time=scheduled_time)
+            ),
+            identity=self._client.identity,
+            request_id=request_id,
+        )
+        await asyncio.wait_for(
+            self._client.workflow_service.patch_schedule(request, retry=True), timeout=10
+        )
+
+    async def backfill(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        create_payload_hash: str,
+        source_status: str,
+        spec: ScheduleSpecInput,
+        start_at: datetime,
+        end_at: datetime,
+        max_occurrences: int,
+        request_id: str,
+    ) -> None:
+        if (
+            start_at.tzinfo is None
+            or end_at.tzinfo is None
+            or end_at <= start_at
+            or not 1 <= max_occurrences <= 100
+        ):
+            raise ValueError("backfill window or limit is invalid")
+        handle = self._client.get_schedule_handle(temporal_schedule_id)
+        description = await asyncio.wait_for(handle.describe(), timeout=10)
+        _, workflow_input = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+        )
+        if (
+            source_status not in {"paused", "enabled"}
+            or description.schedule.state.paused != (source_status == "paused")
+            or workflow_input.revision != revision
+            or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+            or description.schedule.policy != temporal_schedule_policy(spec)
+            or max_occurrences != spec.max_backfill_occurrences
+        ):
+            raise ValueError("Temporal Schedule state or revision drifted before backfill")
+        start = Timestamp()
+        start.FromDatetime(start_at.astimezone(UTC))
+        end = Timestamp()
+        end.FromDatetime(end_at.astimezone(UTC))
+        matching = await asyncio.wait_for(
+            self._client.workflow_service.list_schedule_matching_times(
+                ListScheduleMatchingTimesRequest(
+                    namespace=self._client.namespace,
+                    schedule_id=temporal_schedule_id,
+                    start_time=start,
+                    end_time=end,
+                ),
+                retry=True,
+            ),
+            timeout=10,
+        )
+        count = len(matching.start_time)
+        if count < 1 or count > max_occurrences:
+            raise BackfillLimitExceeded("backfill occurrence count is outside configured limit")
+        request = PatchScheduleRequest(
+            namespace=self._client.namespace,
+            schedule_id=temporal_schedule_id,
+            patch=SchedulePatch(
+                backfill_request=[
+                    BackfillRequest(
+                        start_time=start,
+                        end_time=end,
+                        overlap_policy=ProtoScheduleOverlapPolicy.SCHEDULE_OVERLAP_POLICY_SKIP
+                        if spec.overlap_policy == "skip"
+                        else ProtoScheduleOverlapPolicy.SCHEDULE_OVERLAP_POLICY_BUFFER_ONE,
+                    )
+                ]
+            ),
+            identity=self._client.identity,
+            request_id=request_id,
+        )
+        await asyncio.wait_for(
+            self._client.workflow_service.patch_schedule(request, retry=True), timeout=10
+        )
+
+    async def _verify_owned(
+        self,
+        description: ScheduleDescription,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        create_payload_hash: str,
+    ) -> tuple[dict[str, object], ScheduleWorkflowInput]:
+        memo = dict(await description.memo())
+        action = description.schedule.action
+        if (
+            description.id != temporal_schedule_id
+            or memo.get("gridcrew_tenant_id") != tenant_id
+            or memo.get("gridcrew_schedule_id") != schedule_id
+            or memo.get("gridcrew_payload_hash") != create_payload_hash
+            or not isinstance(action, ScheduleActionStartWorkflow)
+            or action.workflow != SCHEDULE_WORKFLOW_NAME
+            or action.id != f"{temporal_schedule_id}-occurrence"
+            or action.task_queue != TASK_WORKFLOW_TASK_QUEUE
+            or len(action.args) != 1
+        ):
+            raise ValueError("Temporal Schedule identity has drifted")
+        encoded_input = action.args[0]
+        if not isinstance(encoded_input, Payload):
+            raise ValueError("Temporal Schedule action input is not encoded")
+        try:
+            decoded_input = (
+                await self._client.data_converter.decode([encoded_input], [ScheduleWorkflowInput])
+            )[0]
+            workflow_input = ScheduleWorkflowInput.model_validate(decoded_input)
+        except (IndexError, ValueError, TypeError) as error:
+            raise ValueError("Temporal Schedule action input has drifted") from error
+        if workflow_input.tenant_id != UUID(tenant_id) or workflow_input.schedule_id != UUID(
+            schedule_id
+        ):
+            raise ValueError("Temporal Schedule action identity has drifted")
+        return memo, workflow_input

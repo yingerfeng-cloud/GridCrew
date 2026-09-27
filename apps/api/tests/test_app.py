@@ -28,8 +28,13 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     OrganizationRecord,
+    Page,
     PlatformService,
     PolicyGrant,
+    ScheduleControlReceiptRecord,
+    ScheduleOccurrenceRecord,
+    ScheduleRecord,
+    ScheduleService,
     ScopeType,
     ServiceIdentityRecord,
     TaskCommandService,
@@ -43,6 +48,9 @@ from gridcrew_contracts import (
     DependencyStatus,
     ErrorEnvelope,
     HealthResponse,
+    ScheduleControlReceiptView,
+    ScheduleOccurrenceList,
+    ScheduleSyncView,
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowResult,
@@ -247,6 +255,7 @@ class FakeRuntime:
         self.identity = cast(IdentityService, FakeIdentity())
         self.execution = cast(ExecutionFactService, object())
         self.tasks = cast(TaskService, object())
+        self.schedules = cast(ScheduleService, object())
         self.task_commands = cast(TaskCommandService, object())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
@@ -262,6 +271,10 @@ class FakeRuntime:
             DependencyStatus(name=DependencyName.S3, status=status),
             DependencyStatus(name=DependencyName.OTEL, status=ServiceStatus.OK),
         ]
+
+    async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+        del record
+        raise AssertionError("not used")
 
     async def query_observability_metrics(self) -> tuple[PrometheusSample, ...]:
         return (
@@ -304,6 +317,310 @@ def settings(*, production: bool = False) -> Settings:
         s3_secret_key=SecretStr("secret"),
         **overrides,
     )
+
+
+@pytest.mark.parametrize(
+    ("method", "suffix", "operation"),
+    [
+        ("POST", "/enable", "enable"),
+        ("POST", "/pause", "pause"),
+        ("POST", "/resume", "resume"),
+        ("DELETE", "", "delete"),
+    ],
+)
+def test_schedule_state_routes_return_queryable_pending_receipts(
+    method: str, suffix: str, operation: str
+) -> None:
+    schedule_id = uuid4()
+    command_id = uuid4()
+    calls: list[tuple[str, int, str]] = []
+
+    class FakeSchedules:
+        async def request_state_control(
+            self, _subject: object, _id: object, **values: Any
+        ) -> ScheduleControlReceiptRecord:
+            assert _id == schedule_id
+            calls.append(
+                (
+                    str(values["operation"]),
+                    int(values["expected_version"]),
+                    str(values["idempotency_key"]),
+                )
+            )
+            return ScheduleControlReceiptRecord(
+                schedule_id=schedule_id,
+                command_id=command_id,
+                operation=operation,
+                status="pending",
+                requested_version=3,
+                temporal_request_id=str(command_id),
+                error_code=None,
+            )
+
+        async def get_control_receipt(
+            self, _subject: object, _schedule_id: object, _command_id: object
+        ) -> ScheduleControlReceiptRecord:
+            assert (_schedule_id, _command_id) == (schedule_id, command_id)
+            return ScheduleControlReceiptRecord(
+                schedule_id=schedule_id,
+                command_id=command_id,
+                operation=operation,
+                status="acknowledged",
+                requested_version=3,
+                temporal_request_id=str(command_id),
+                error_code=None,
+            )
+
+    runtime = FakeRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    path = f"/api/v1/schedules/{schedule_id}"
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.request(
+            method,
+            f"{path}{suffix}",
+            headers={"Idempotency-Key": "s4-state-control"},
+            json={"expected_version": 3, "reason": "Verify persisted command receipt"},
+        )
+        receipt = client.get(f"{path}/control-receipts/{command_id}")
+        missing_key = client.request(
+            method,
+            f"{path}{suffix}",
+            json={"expected_version": 3, "reason": "Missing key"},
+        )
+
+    assert response.status_code == 202
+    assert ScheduleControlReceiptView.model_validate(response.json()).status == "pending"
+    assert receipt.status_code == 200
+    assert ScheduleControlReceiptView.model_validate(receipt.json()).status == "acknowledged"
+    assert missing_key.status_code == 422
+    assert calls == [(operation, 3, "s4-state-control")]
+
+
+def test_schedule_revision_route_requires_version_and_returns_receipt() -> None:
+    schedule_id = uuid4()
+    command_id = uuid4()
+    artifact_id = uuid4()
+    calls: list[tuple[int, str]] = []
+
+    class FakeSchedules:
+        async def request_revision(
+            self, _subject: object, _id: object, **values: Any
+        ) -> ScheduleControlReceiptRecord:
+            assert _id == schedule_id
+            calls.append((int(values["expected_version"]), str(values["idempotency_key"])))
+            assert values["spec"].time_zone == "Asia/Shanghai"
+            assert values["task_template"].artifact_id == artifact_id
+            return ScheduleControlReceiptRecord(
+                schedule_id=schedule_id,
+                command_id=command_id,
+                operation="revise",
+                status="pending",
+                requested_version=2,
+                temporal_request_id=str(command_id),
+                error_code=None,
+            )
+
+    runtime = FakeRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    payload = {
+        "expected_version": 2,
+        "spec": {
+            "timing": {"kind": "daily", "hour": 10, "minute": 15},
+            "time_zone": "Asia/Shanghai",
+        },
+        "task_template": {
+            "goal": "Verify a fixed artifact version",
+            "risk_level": "low",
+            "artifact_id": str(artifact_id),
+            "artifact_version": 1,
+            "expected_checksum": "a" * 64,
+        },
+        "reason": "Change future occurrences only",
+    }
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        path = f"/api/v1/schedules/{schedule_id}/revisions"
+        response = client.post(path, json=payload, headers={"Idempotency-Key": "s4-revision"})
+        invalid = client.post(
+            path,
+            json={**payload, "expected_version": 0},
+            headers={"Idempotency-Key": "s4-invalid-revision"},
+        )
+    assert response.status_code == 202
+    assert ScheduleControlReceiptView.model_validate(response.json()).operation == "revise"
+    assert invalid.status_code == 422
+    assert calls == [(2, "s4-revision")]
+
+
+def test_schedule_runs_route_returns_persisted_task_links() -> None:
+    schedule_id = uuid4()
+    task_id = uuid4()
+    now = datetime.now(UTC)
+
+    class FakeSchedules:
+        async def list_runs(
+            self, _subject: object, _id: object, **values: Any
+        ) -> Page[ScheduleOccurrenceRecord]:
+            assert _id == schedule_id
+            assert values == {"limit": 1, "cursor": None}
+            return Page(
+                items=(
+                    ScheduleOccurrenceRecord(
+                        id=uuid4(),
+                        schedule_id=schedule_id,
+                        occurrence_key="scheduled:2026-09-24T12:00:00+00:00",
+                        scheduled_at=now,
+                        trigger_kind="scheduled",
+                        task_id=task_id,
+                        workflow_id="test-workflow",
+                        run_id="test-run",
+                        result="completed",
+                        created_at=now,
+                    ),
+                ),
+                total=1,
+                next_cursor=None,
+            )
+
+    runtime = FakeRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.get(f"/api/v1/schedules/{schedule_id}/runs?limit=1")
+    assert response.status_code == 200
+    runs = ScheduleOccurrenceList.model_validate(response.json())
+    assert runs.total == 1
+    assert runs.items[0].task_id == task_id
+
+
+def test_schedule_sync_route_checks_read_scope_before_live_inspection() -> None:
+    schedule_id = uuid4()
+    observed_at = datetime.now(UTC)
+    calls: list[str] = []
+
+    class FakeSchedules:
+        async def get_schedule(self, _subject: object, _id: object) -> ScheduleRecord:
+            assert _id == schedule_id
+            calls.append("authorized")
+            return cast(ScheduleRecord, SimpleNamespace(id=schedule_id))
+
+    class SyncRuntime(FakeRuntime):
+        async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+            assert record.id == schedule_id
+            calls.append("inspected")
+            return ScheduleSyncView(
+                schedule_id=schedule_id,
+                status="drifted",
+                binding_status="paused",
+                temporal_status="enabled",
+                binding_revision=2,
+                temporal_revision=2,
+                observed_at=observed_at,
+                differences=["state"],
+            )
+
+    runtime = SyncRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.get(f"/api/v1/schedules/{schedule_id}/sync")
+    assert response.status_code == 200
+    assert ScheduleSyncView.model_validate(response.json()).differences == ["state"]
+    assert calls == ["authorized", "inspected"]
+
+
+def test_schedule_manual_trigger_route_returns_persisted_receipt() -> None:
+    schedule_id = uuid4()
+    command_id = uuid4()
+    calls: list[tuple[int, str]] = []
+
+    class FakeSchedules:
+        async def request_trigger(
+            self, _subject: object, _id: object, **values: Any
+        ) -> ScheduleControlReceiptRecord:
+            assert _id == schedule_id
+            calls.append((int(values["expected_version"]), str(values["idempotency_key"])))
+            return ScheduleControlReceiptRecord(
+                schedule_id=schedule_id,
+                command_id=command_id,
+                operation="trigger",
+                status="pending",
+                requested_version=3,
+                temporal_request_id=str(command_id),
+                error_code=None,
+            )
+
+    runtime = FakeRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        path = f"/api/v1/schedules/{schedule_id}/trigger"
+        response = client.post(
+            path,
+            json={"expected_version": 3, "reason": "Run a distinct manual occurrence"},
+            headers={"Idempotency-Key": "manual-trigger"},
+        )
+        missing_key = client.post(
+            path, json={"expected_version": 3, "reason": "Missing command identity"}
+        )
+    assert response.status_code == 202
+    assert ScheduleControlReceiptView.model_validate(response.json()).operation == "trigger"
+    assert missing_key.status_code == 422
+    assert calls == [(3, "manual-trigger")]
+
+
+def test_schedule_backfill_route_requires_bounded_window_and_identity() -> None:
+    schedule_id = uuid4()
+    command_id = uuid4()
+    calls: list[tuple[int, str]] = []
+
+    class FakeSchedules:
+        async def request_backfill(
+            self, _subject: object, _id: object, **values: Any
+        ) -> ScheduleControlReceiptRecord:
+            assert _id == schedule_id
+            assert values["end_at"] > values["start_at"]
+            calls.append((int(values["expected_version"]), str(values["idempotency_key"])))
+            return ScheduleControlReceiptRecord(
+                schedule_id=schedule_id,
+                command_id=command_id,
+                operation="backfill",
+                status="pending",
+                requested_version=4,
+                temporal_request_id=str(command_id),
+                error_code=None,
+            )
+
+    runtime = FakeRuntime()
+    runtime.schedules = cast(ScheduleService, FakeSchedules())
+    path = f"/api/v1/schedules/{schedule_id}/backfills"
+    payload = {
+        "expected_version": 4,
+        "reason": "Recover one bounded window",
+        "start_at": "2026-09-20T08:00:00Z",
+        "end_at": "2026-09-20T08:01:00Z",
+    }
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.post(path, json=payload, headers={"Idempotency-Key": "backfill-1"})
+        missing_key = client.post(path, json=payload)
+        unbounded = client.post(
+            path,
+            json={**payload, "end_at": "2026-09-20T07:59:00Z"},
+            headers={"Idempotency-Key": "backfill-2"},
+        )
+    assert response.status_code == 202
+    assert ScheduleControlReceiptView.model_validate(response.json()).operation == "backfill"
+    assert missing_key.status_code == 422
+    assert unbounded.status_code == 422
+    assert calls == [(4, "backfill-1")]
 
 
 def test_liveness_does_not_check_external_dependencies() -> None:

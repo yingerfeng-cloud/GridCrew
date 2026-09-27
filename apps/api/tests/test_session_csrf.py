@@ -20,12 +20,14 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     PlatformService,
+    ScheduleRecord,
+    ScheduleService,
     TaskCommandService,
     TaskService,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
-from gridcrew_contracts import DependencyStatus, SmokeRequest, SmokeWorkflowResult
+from gridcrew_contracts import DependencyStatus, ScheduleSyncView, SmokeRequest, SmokeWorkflowResult
 from gridcrew_observability import (
     ObservabilityRuntime,
     PrometheusSample,
@@ -232,6 +234,7 @@ class ApiRuntimeStub:
         self.artifacts = cast(ArtifactService, object())
         self.execution = cast(ExecutionFactService, object())
         self.tasks = cast(TaskService, object())
+        self.schedules = cast(ScheduleService, object())
         self.task_commands = cast(TaskCommandService, object())
         self.identity = cast(IdentityService, object())
         self.platform = cast(PlatformService, object())
@@ -240,6 +243,10 @@ class ApiRuntimeStub:
 
     async def dependencies(self) -> Sequence[DependencyStatus]:
         return []
+
+    async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+        del record
+        raise AssertionError("not used")
 
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str
@@ -328,3 +335,25 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "GC-AUTH-CSRF-ORIGIN"
     assert store.revoked is False
+
+
+def test_allowed_browser_origin_schedule_delete_preflight_is_allowed() -> None:
+    current_identity = identity()
+    service = AuthenticationService(
+        api_settings(),
+        cast(AuthenticationStore, StubStore(current_identity)),
+        cast(OidcProvider, StubProvider()),
+    )
+    with TestClient(create_app(api_settings(), runtime_override=ApiRuntimeStub(service))) as client:
+        response = client.options(
+            f"/api/v1/schedules/{uuid4()}",
+            headers={
+                "Origin": "http://127.0.0.1:5173",
+                "Access-Control-Request-Method": "DELETE",
+                "Access-Control-Request-Headers": "x-csrf-token,idempotency-key",
+            },
+        )
+
+    assert response.status_code == 200
+    assert "DELETE" in response.headers["access-control-allow-methods"]
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"

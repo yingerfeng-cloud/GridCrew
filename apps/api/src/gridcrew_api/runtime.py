@@ -15,6 +15,8 @@ from gridcrew_application import (
     ExecutionFactService,
     IdentityService,
     PlatformService,
+    ScheduleRecord,
+    ScheduleService,
     TaskCommandService,
     TaskService,
     WorkforceService,
@@ -23,6 +25,7 @@ from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
     DependencyStatus,
+    ScheduleSyncView,
     ServiceStatus,
     SmokeRequest,
     SmokeWorkflowInput,
@@ -46,6 +49,7 @@ from gridcrew_persistence import (
     SqlExecutionFactStore,
     SqlIdentityStore,
     SqlPlatformStore,
+    SqlScheduleStore,
     SqlSecurityAuditWriter,
     SqlTaskCommandStore,
     SqlTaskStore,
@@ -69,6 +73,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.schedule_inspector import inspect_schedule_sync
 
 logger = get_logger(__name__)
 
@@ -83,9 +88,12 @@ class ApiRuntime(Protocol):
     execution: ExecutionFactService
     identity: IdentityService
     platform: PlatformService
+    schedules: ScheduleService
     tasks: TaskService
     task_commands: TaskCommandService
     workforce: WorkforceService
+
+    async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
 
@@ -140,6 +148,12 @@ class InfrastructureRuntime:
             SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
         )
+        self.schedules = ScheduleService(
+            self.authorization,
+            SqlScheduleStore.from_engine(self.engine),
+            SqlTaskStore.from_engine(self.engine),
+            environment=settings.env.value,
+        )
         self.task_commands = TaskCommandService(
             self.authorization,
             SqlTaskStore.from_engine(self.engine),
@@ -188,6 +202,11 @@ class InfrastructureRuntime:
             )
         except Exception:
             self.temporal_client = None
+
+    async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+        if self.temporal_client is None:
+            await self._connect_temporal()
+        return await inspect_schedule_sync(record, self.temporal_client)
 
     async def dependencies(self) -> Sequence[DependencyStatus]:
         database_result, object_store_result = await asyncio.gather(

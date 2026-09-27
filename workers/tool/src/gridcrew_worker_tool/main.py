@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import asyncio
 
+from gridcrew_application import AuthorizationService, TaskService
 from gridcrew_config import Settings, load_settings
 from gridcrew_observability import configure_observability
 from gridcrew_persistence import (
     DatabaseProbe,
     SqlApprovalActivityStore,
+    SqlAuthorizationReader,
     SqlInputActivityStore,
+    SqlScheduleStore,
+    SqlSecurityAuditWriter,
     SqlTaskActivityStore,
+    SqlTaskStore,
     create_database_engine,
 )
 from gridcrew_temporal_workflows import DATA_CONVERTER, TASK_CONTROL_TASK_QUEUE, TOOL_TASK_QUEUE
@@ -21,6 +26,7 @@ from temporalio.worker import Worker
 from gridcrew_worker_tool.activities import ToolActivities
 from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
 from gridcrew_worker_tool.input_activities import InputControlActivities
+from gridcrew_worker_tool.schedule_activities import ScheduleControlActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
 
 
@@ -39,6 +45,20 @@ async def run_worker(settings: Settings) -> None:
     task_activities = TaskControlActivities(SqlTaskActivityStore.from_engine(engine))
     approval_activities = ApprovalControlActivities(SqlApprovalActivityStore.from_engine(engine))
     input_activities = InputControlActivities(SqlInputActivityStore.from_engine(engine))
+    task_store = SqlTaskStore.from_engine(engine)
+    schedule_activities = ScheduleControlActivities(
+        SqlScheduleStore.from_engine(engine),
+        task_store,
+        TaskService(
+            AuthorizationService(
+                SqlAuthorizationReader.from_engine(engine),
+                SqlSecurityAuditWriter.from_engine(engine),
+            ),
+            task_store,
+            environment=settings.env.value,
+        ),
+        client,
+    )
     smoke_worker = Worker(
         client,
         task_queue=TOOL_TASK_QUEUE,
@@ -56,6 +76,8 @@ async def run_worker(settings: Settings) -> None:
             input_activities.open_input,
             input_activities.accept_input,
             input_activities.timeout_input,
+            schedule_activities.start_occurrence,
+            schedule_activities.check_task,
         ],
     )
     try:

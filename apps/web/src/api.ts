@@ -7,6 +7,9 @@ import type {
   CommandReceiptView,
   CurrentAuthorizationScope,
   CurrentPrincipal,
+  CreateScheduleRequest,
+  CreateScheduleRevisionRequest,
+  EmployeeReleaseList,
   ErrorEnvelope,
   EvidenceList,
   HealthResponse,
@@ -14,11 +17,18 @@ import type {
   LogoutResult,
   OrganizationList,
   ObservabilitySnapshot,
+  ScheduleBackfillRequest,
+  ScheduleControlReceiptView,
+  ScheduleList,
+  ScheduleOccurrenceList,
+  ScheduleSyncView,
+  ScheduleView,
   SelectTenantRequest,
   SmokeRequest,
   SmokeWorkflowResult,
   SystemInfo,
   TaskList,
+  ServiceIdentityList,
   WorkspaceList,
 } from "@gridcrew/contracts";
 
@@ -105,6 +115,110 @@ export function listEvidence(): Promise<EvidenceList> {
 
 export function listTasks(): Promise<TaskList> {
   return request<TaskList>("/api/v1/tasks?limit=100");
+}
+
+export function listEmployeeReleases(): Promise<EmployeeReleaseList> {
+  return request<EmployeeReleaseList>("/api/v1/employee-releases?limit=100");
+}
+
+export function listServiceIdentities(): Promise<ServiceIdentityList> {
+  return request<ServiceIdentityList>("/api/v1/service-identities?limit=100");
+}
+
+export function listSchedules(): Promise<ScheduleList> {
+  return request<ScheduleList>("/api/v1/schedules?limit=100");
+}
+
+export function getSchedule(scheduleId: string): Promise<ScheduleView> {
+  return request<ScheduleView>(`/api/v1/schedules/${scheduleId}`);
+}
+
+export function getScheduleSync(scheduleId: string): Promise<ScheduleSyncView> {
+  return request<ScheduleSyncView>(`/api/v1/schedules/${scheduleId}/sync`);
+}
+
+export function listScheduleRuns(scheduleId: string): Promise<ScheduleOccurrenceList> {
+  return request<ScheduleOccurrenceList>(`/api/v1/schedules/${scheduleId}/runs?limit=100`);
+}
+
+export function getScheduleReceipt(
+  scheduleId: string,
+  commandId: string,
+): Promise<ScheduleControlReceiptView> {
+  return request<ScheduleControlReceiptView>(
+    `/api/v1/schedules/${scheduleId}/control-receipts/${commandId}`,
+  );
+}
+
+export function createSchedule(
+  payload: CreateScheduleRequest,
+  csrfToken: string,
+  key: string,
+): Promise<ScheduleView> {
+  return request<ScheduleView>("/api/v1/schedules", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function reviseSchedule(
+  scheduleId: string,
+  payload: CreateScheduleRevisionRequest,
+  csrfToken: string,
+  key: string,
+): Promise<ScheduleControlReceiptView> {
+  return request<ScheduleControlReceiptView>(`/api/v1/schedules/${scheduleId}/revisions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function controlSchedule(
+  scheduleId: string,
+  operation: "enable" | "pause" | "resume" | "delete" | "trigger",
+  expectedVersion: number,
+  reason: string,
+  csrfToken: string,
+  key: string,
+): Promise<ScheduleControlReceiptView> {
+  const method = operation === "delete" ? "DELETE" : "POST";
+  const path = operation === "delete" ? "" : `/${operation}`;
+  return request<ScheduleControlReceiptView>(`/api/v1/schedules/${scheduleId}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ expected_version: expectedVersion, reason }),
+  });
+}
+
+export function backfillSchedule(
+  scheduleId: string,
+  payload: ScheduleBackfillRequest,
+  csrfToken: string,
+  key: string,
+): Promise<ScheduleControlReceiptView> {
+  return request<ScheduleControlReceiptView>(`/api/v1/schedules/${scheduleId}/backfills`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
 }
 
 export function listInputRequests(taskId: string): Promise<InputRequestList> {

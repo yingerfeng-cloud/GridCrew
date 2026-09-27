@@ -54,6 +54,7 @@ M1 基线角色新增权限时仍执行 grant-subset 和 scope 检查。`member`
 |---|---|---|
 | `POST /schedules` | `schedule:manage` | 创建 paused binding/revision；201，不自动启用 |
 | `GET /schedules`、`/{id}`、`/{id}/runs` | `schedule:read` | 配置镜像、Temporal 同步状态、occurrence/Task 关联 |
+| `GET /schedules/{id}/sync` | `schedule:read` | 授权后按需对照真实 Temporal 与配置镜像，返回观测时间和差异，不驱动执行 |
 | `POST /schedules/{id}/revisions` | `schedule:manage` | If-Match/expected version；只影响未来发生 |
 | `POST /schedules/{id}/enable` | `schedule:enable` | 显式授权、再鉴权和 Audit；202 receipt |
 | `POST /schedules/{id}/pause`、`/resume` | `schedule:manage` / `schedule:enable` | 不取消已运行 Task；竞争结果可查询 |

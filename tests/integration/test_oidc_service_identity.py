@@ -13,8 +13,10 @@ from alembic import command
 from alembic.config import Config
 from gridcrew_api.authentication import AuthenticationService
 from gridcrew_api.errors import GridCrewError
+from gridcrew_application import AuthenticationMethod
 from gridcrew_config import Environment, Settings
-from gridcrew_persistence import AuthenticationStore
+from gridcrew_domain import ActorType
+from gridcrew_persistence import AuthenticationStore, SqlAuthorizationReader
 from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -47,7 +49,11 @@ async def test_real_service_token_maps_only_to_enabled_gridcrew_membership(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     database_url, keycloak_url, client_secret, denied_client_secret = integration_values()
-    migration_url = os.environ.get("GRIDCREW_TEST_MIGRATION_DATABASE_URL", database_url)
+    migration_url = (
+        os.environ.get("GRIDCREW_TEST_MIGRATION_DATABASE_URL")
+        or os.environ.get("GRIDCREW_TEST_DATABASE_URL")
+        or database_url
+    )
     monkeypatch.setenv("GRIDCREW_DATABASE_URL", migration_url)
     await asyncio.to_thread(
         command.upgrade, Config(os.path.join(ROOT, "migrations/alembic.ini")), "head"
@@ -89,6 +95,7 @@ async def test_real_service_token_maps_only_to_enabled_gridcrew_membership(
     fixture_engine = create_async_engine(migration_url)
     store = AuthenticationStore.from_engine(engine)
     service = AuthenticationService(settings, store)
+    authorization_reader = SqlAuthorizationReader.from_engine(engine)
     actor_id = uuid4()
     tenant_id = uuid4()
     principal_id = uuid4()
@@ -189,6 +196,17 @@ async def test_real_service_token_maps_only_to_enabled_gridcrew_membership(
         )
         assert identity.principal_id == principal_id
         assert identity.selected_tenant_id == tenant_id
+        assert (
+            await authorization_reader.load(
+                principal_id=principal_id,
+                actor_type=ActorType.SERVICE,
+                authentication_method=AuthenticationMethod.SERVICE_BEARER,
+                tenant_id=tenant_id,
+                correlation_id="s4-service-active",
+                trace_id="s4-service-active",
+            )
+            is not None
+        )
 
         with pytest.raises(GridCrewError, match="not enabled"):
             await service.authenticate_service(
@@ -202,6 +220,17 @@ async def test_real_service_token_maps_only_to_enabled_gridcrew_membership(
             )
         with pytest.raises(GridCrewError, match="not enabled"):
             await service.authenticate_service(bearer_token=access_token, tenant_id=tenant_id)
+        assert (
+            await authorization_reader.load(
+                principal_id=principal_id,
+                actor_type=ActorType.SERVICE,
+                authentication_method=AuthenticationMethod.SERVICE_BEARER,
+                tenant_id=tenant_id,
+                correlation_id="s4-service-disabled",
+                trace_id="s4-service-disabled",
+            )
+            is None
+        )
     finally:
         await service.close()
         async with fixture_engine.begin() as connection:

@@ -9,6 +9,9 @@ from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
     ARTIFACT_ACTIVITY_NAME,
     ARTIFACT_TASK_QUEUE,
+    SCHEDULE_CHECK_TASK_ACTIVITY_NAME,
+    SCHEDULE_START_OCCURRENCE_ACTIVITY_NAME,
+    SCHEDULE_WORKFLOW_NAME,
     SMOKE_WORKFLOW_NAME,
     TASK_ACCEPT_INPUT_ACTIVITY_NAME,
     TASK_ARTIFACT_TASK_QUEUE,
@@ -26,6 +29,7 @@ from gridcrew_temporal_workflows.constants import (
     TOOL_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.converter import DATA_CONVERTER
+from gridcrew_temporal_workflows.schedule import ScheduledEmployeeWorkflow
 from gridcrew_temporal_workflows.smoke import GridCrewPlatformSmokeWorkflow
 from gridcrew_temporal_workflows.task import DigitalEmployeeTaskWorkflow
 
@@ -38,6 +42,9 @@ __all__ = [
     "ARTIFACT_ACTIVITY_NAME",
     "ARTIFACT_TASK_QUEUE",
     "DATA_CONVERTER",
+    "SCHEDULE_CHECK_TASK_ACTIVITY_NAME",
+    "SCHEDULE_START_OCCURRENCE_ACTIVITY_NAME",
+    "SCHEDULE_WORKFLOW_NAME",
     "SMOKE_WORKFLOW_NAME",
     "TASK_ACCEPT_INPUT_ACTIVITY_NAME",
     "TASK_ARTIFACT_TASK_QUEUE",
@@ -56,4 +63,5 @@ __all__ = [
     "DigitalEmployeeTaskWorkflow",
     "GridCrewPlatformSmokeWorkflow",
     "HumanApprovalWorkflow",
+    "ScheduledEmployeeWorkflow",
 ]

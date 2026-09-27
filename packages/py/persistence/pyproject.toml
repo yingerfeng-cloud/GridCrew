@@ -7,6 +7,7 @@ dependencies = [
   "asyncpg>=0.30,<0.32",
   "gridcrew-application",
   "gridcrew-config",
+  "gridcrew-contracts",
   "gridcrew-domain",
   "sqlalchemy[asyncio]>=2.0,<2.1",
 ]
@@ -14,6 +15,7 @@ dependencies = [
 [tool.uv.sources]
 gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
 gridcrew-domain = { workspace = true }
 
 [build-system]

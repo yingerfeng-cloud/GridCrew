@@ -61,6 +61,8 @@ const organizationId = "44000000-0000-4000-8000-000000000001";
 const workspaceId = "55000000-0000-4000-8000-000000000001";
 const taskId = "88000000-0000-4000-8000-000000000001";
 const approvalId = "99000000-0000-4000-8000-000000000001";
+const scheduleId = "aa000000-0000-4000-8000-000000000001";
+const scheduleCommandId = "bb000000-0000-4000-8000-000000000001";
 
 const organizationList = {
   items: [
@@ -494,5 +496,114 @@ describe("App", () => {
     if (!firstBody || !retriedBody) throw new Error("Expected two approval requests");
     expect(JSON.parse(firstBody)).toEqual(JSON.parse(retriedBody));
     expect(await screen.findByText("approved")).toBeInTheDocument();
+  });
+
+  it("reads live Schedule drift and submits a versioned manual control", async () => {
+    const successfulFetch = installSuccessfulApi() as unknown as (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    const schedule = {
+      id: scheduleId,
+      business_key: "daily-check",
+      status: "paused",
+      version: 3,
+      current_revision: { task_template: { goal: "核验成果" } },
+    };
+    const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/api/v1/me/authorization-scope")) {
+        return Promise.resolve(
+          jsonResponse({
+            tenant_id: currentPrincipal.selected_tenant_id,
+            action_candidates: ["schedule:read", "schedule:trigger"],
+            organization_ids: [organizationId],
+            workspace_ids: [workspaceId],
+            policy_versions: ["policy:1"],
+          }),
+        );
+      }
+      if (url.endsWith("/api/v1/schedules?limit=100")) {
+        return Promise.resolve(jsonResponse({ items: [schedule], total: 1, next_cursor: null }));
+      }
+      if (url.endsWith(`/api/v1/schedules/${scheduleId}/sync`)) {
+        return Promise.resolve(
+          jsonResponse({
+            schedule_id: scheduleId,
+            status: "drifted",
+            binding_status: "paused",
+            temporal_status: "enabled",
+            binding_revision: 2,
+            temporal_revision: 2,
+            observed_at: "2026-09-24T15:00:00Z",
+            differences: ["state"],
+          }),
+        );
+      }
+      if (url.endsWith(`/api/v1/schedules/${scheduleId}/runs?limit=100`)) {
+        return Promise.resolve(jsonResponse({ items: [], total: 0, next_cursor: null }));
+      }
+      if (url.endsWith(`/api/v1/schedules/${scheduleId}/trigger`) && init?.method === "POST") {
+        return Promise.resolve(
+          jsonResponse(
+            {
+              schedule_id: scheduleId,
+              command_id: scheduleCommandId,
+              operation: "trigger",
+              status: "pending",
+              requested_version: 3,
+              temporal_request_id: scheduleCommandId,
+            },
+            202,
+          ),
+        );
+      }
+      if (url.endsWith(`/api/v1/schedules/${scheduleId}/control-receipts/${scheduleCommandId}`)) {
+        return Promise.resolve(
+          jsonResponse({
+            schedule_id: scheduleId,
+            command_id: scheduleCommandId,
+            operation: "trigger",
+            status: "acknowledged",
+            requested_version: 3,
+            temporal_request_id: scheduleCommandId,
+          }),
+        );
+      }
+      if (url.endsWith(`/api/v1/schedules/${scheduleId}`)) {
+        return Promise.resolve(jsonResponse(schedule));
+      }
+      return successfulFetch(input, init);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "定时计划" })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "daily-check" }));
+    expect(await screen.findByText("配置差异：state")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "删除计划" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "控制操作原因" }), {
+      target: { value: "人工核验一次" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "手动运行一次" }));
+    await waitFor(() => expect(screen.getByText(/控制回执/)).toBeInTheDocument());
+    const triggerCall = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        (typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+        ).endsWith(`/api/v1/schedules/${scheduleId}/trigger`) && init?.method === "POST",
+    );
+    expect(triggerCall).toBeDefined();
+    const headers = triggerCall?.[1]?.headers as Record<string, string> | undefined;
+    expect(headers?.["X-CSRF-Token"]).toBe("csrf-token");
+    expect(headers?.["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(JSON.parse((triggerCall?.[1] as RequestInit).body as string)).toEqual({
+      expected_version: 3,
+      reason: "人工核验一次",
+    });
   });
 });

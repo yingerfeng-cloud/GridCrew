@@ -1,7 +1,7 @@
 # GridCrew M2：Temporal 可靠执行内核实施计划
 
 版本：V1.0  
-状态：S0—S3 已完成；S4 待开始；未进入 S8/M3
+状态：S0—S4 已完成；S5 未开始；未进入 S8/M3
 开工日期：2026-09-22  
 输入提交：`a841bb79038a735da8e6e56d91679c23de220242`（M2 任务书与验收标准）  
 M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
@@ -41,8 +41,8 @@ S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 | S0 设计冻结 | 已完成：`e4a9358` | `docs(m2): freeze S0 execution design` | M1 check 全绿；SDK 探针全绿；M2-01 通过；19 项均有证据计划 |
 | S1 领域与契约 | 已完成：`2ee3b56` | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
 | S2 正式任务闭环 | 已完成：`1f384f3` | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
-| S3 补参与审批 | 门禁通过；阶段提交见 Git 历史，确切 hash 由 S4 开工记录回填 | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
-| S4 定时执行 | 未开始 | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
+| S3 补参与审批 | 已完成：`822dbff` | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
+| S4 定时执行 | 已完成（本阶段独立提交） | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
 | S5 故障与接管 | 未开始 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
 | S6 兼容与恢复 | 未开始 | `feat(m2): complete S6 replay observability and recovery` | M2-05/12/15—17；真实历史、跨 build、空目标恢复全绿 |
 | S7 集成与候选 | 未开始 | `chore(m2): freeze S7 acceptance candidate` | M2-01—19、0 skip/0 unexpected、新克隆/空卷；候选冻结 |
@@ -237,9 +237,83 @@ S2 前置已满足：S1 阶段提交完成且工作区干净；已回填 S1 确�
 - 时间跳跃证据：最终代码在 Temporal 时间跳跃测试服务运行基础批准、退回补参、超时升级、输入超时 4 项均通过；补参与 deadline 并发的独立第 5 项通过，没有真实睡眠一天。当前 S2 无审批 Activity 顺序与 `1f384f3` 相同，新增 Prepare 返回字段有默认值，S2 无审批真实 History 在当前 Worker 回放通过；跨旧 build 的归档真实 History/等待任务续跑仍是 S6 门禁，不在 S3 冒称完成。
 - 代码/仓库检查：`ruff check`、`ruff format --check`、mypy 184 个源文件、Python 非集成 172 项/0 skip、Web 单元 8 项、OpenAPI/TS 重生成、Prettier/ESLint/typecheck/build、安全扫描、许可证门禁通过；`scripts/gridcrew.py check` 最终命令与退出码在本阶段提交前复验。Vite 大 chunk 和第三方 websocket/anyio 弃用提示为非阻断警告；隔离测试未启动 OTEL 收集器，采集器连接警告不作为观测能力验收（S6 负责）。
 
-S3 阶段剩余阻断项：无。后续未完成项不在本阶段偷换：S4 真实 Schedule；S5 故障补偿/恢复命令；S6 跨 build/Continue-As-New、四类归档 History、观测/灾备；S7 完整新克隆空卷、浏览器和 20 项合取总门禁。S8 仍须独立上下文验收，S7 后冻结并停止，不进入 M3。
+S3 阶段剩余阻断项：无。S3 独立提交 `822dbff` 已形成，提交后工作区干净。后续未完成项不在本阶段偷换：S4 真实 Schedule；S5 故障补偿/恢复命令；S6 跨 build/Continue-As-New、四类归档 History、观测/灾备；S7 完整新克隆空卷、浏览器和 20 项合取总门禁。S8 仍须独立上下文验收，S7 后冻结并停止，不进入 M3。
 
-## 11. 停止条件
+## 11. S4 开工记录与待验证事项
+
+开工日期：2026-09-24。输入提交：`822dbff`，开工时工作区干净。S4 只实现已冻结的 Temporal Schedule 定时任务、配置管理、权限/回执及最小界面；S5 补偿、S6 灾备和 M3 完整发布均未进入。
+
+前置核对：已按 AGENTS.md 顺序复读任务书、M2 架构/数据/API 权限矩阵及 ADR-001/011/012。锁定的 Server 1.31.2 与 SDK 1.30.0 不升级；现有 `schedule_bindings`、`schedule_revisions`、`schedule_occurrences` 和专属 `schedule:*` 动作可复用。Temporal Schedule 是触发权威，数据库只能保存配置镜像、去重事实与查询投影，不能扫描 `next_run_at` 或成为第二个调度器。
+
+当前待验证：先核实锁定 SDK/真实 Server 的触发标识、更新/暂停/补跑语义和测试入口；再实施默认 paused 的配置与显式 enable、每次发生再鉴权及稳定 occurrence→唯一 Task 绑定。必须用真实 Server 验证 Skip/BufferOne、catch-up 上限、手动触发/补跑、回执丢失与管理竞争，并补 API/浏览器权限反例和阶段总门禁。全部通过后才可单独提交 S4、进入 S5。
+
+2026-09-24 S4 真实 Server 探针（`tests/integration/test_m2_schedule_sdk_probe.py`）：使用现有隔离 Compose 的 Temporal Server 1.31.2、锁定 Python SDK 1.30.0，`pytest -p scripts.pytest_no_skip` 结果 `8 passed, 0 skipped`。默认暂停的 Schedule 接受两次独立手动触发而仍保持暂停；两次发生有不同的 first-run ID 与带微秒的 `ScheduleInfo.recent_actions[].scheduled_at`，但可能在同一秒共用 Workflow ID。Workflow 的 `TemporalScheduledStartTime` 搜索属性被截成整秒，因此不能单靠 Workflow ID 或该属性认定发生唯一性。SDK 便捷 `trigger()` 每次会生成新请求 ID；以固定 `PatchScheduleRequest.request_id` 对同一触发命令重送两次，真实 Server 只产生一次 action。重复补跑同一时间窗会产生不同 first-run ID，却保留相同的整秒名义发生时间；正常周期动作的名义发生时间亦为整秒。故固定请求 ID 用于控制命令去重，`schedule_id + nominal_time` 用于周期/补跑逻辑发生去重，而手动新执行必须单独标识；不能把所有 Run ID 当成逻辑发生键。连续 11 次触发后 `num_actions=11` 而 `recent_actions` 仅留最近 10 条，证明它不能单独作为长期可靠的发生映射。真实阻塞 Workflow 上第二次触发按 `SKIP` 跳过，按 `BUFFER_ONE` 在首个完成后仅启动一个缓冲动作。每日 09:30 `America/New_York` 的真实匹配时间在 2026-11-01 DST 切换前后从 13:30Z 变为 14:30Z，本地时刻保持不变。溢出时的安全解析及同窗并发仍待设计/实证。探针不是 S4 门禁通过；尚无 Schedule 业务实现或 S4 提交。
+
+已增加 S4 严格边界契约（`packages/py/contracts/src/gridcrew_contracts/schedules.py`），最小节奏为有界 interval 或指定 IANA 时区的 daily calendar，允许的 overlap 仅 `skip/buffer_one`，默认 paused 与显式 enable 仍须由后续服务端逻辑保证。契约拒绝未知时区、无时区有效期、逆序窗口、无界 catch-up/backfill 及不经审批的高风险任务；`13 passed`。这只是输入防线，不等于授权、真实 Schedule 持久化或执行闭环。S4 剩余：应用/持久化与 Temporal 控制传输、包装 Workflow、发生映射/再鉴权、API/界面、真实端到端和阶段总门禁。
+
+已加入 `workers/dispatcher/src/gridcrew_dispatcher/schedule_spec.py` 的锁定 SDK 映射：有界 interval 或按本地时区的 daily calendar，显式 `SKIP/BUFFER_ONE` 与有界 catch-up，未加入 cron/抖动/无限并发。契约及映射合计 `15 passed`；全仓 mypy 增至 189 源文件通过。该映射尚未接上持久控制命令，因此不代表真实 Schedule 已由业务 API 管理。
+
+阶段中途检查（当时的快照，后续结果见本节末）：S4 探针 `8 passed, 0 skipped`；Python 非集成 `187 passed, 62 deselected, 0 skipped`；全仓 Ruff 格式/检查、mypy 189 源文件、安全扫描、许可证门禁、严格源基线、`git diff --check` 均通过，OpenAPI/TypeScript 生成契约检查可复现且无漂移。初次非集成运行受沙盒限制，Temporal 时间跳跃服务启动报 `Operation not permitted`，按本机回环权限复验全绿；这是环境权限，不是掩盖测试失败。当时完整 `scripts/gridcrew.py check` 因默认 PATH 选中 Node 24.19.0/pnpm 11.19.0 而拒绝；随后已找到仓库内锁定工具链并完成全量检查，见后续记录。
+
+实现约束补记：Schedule overlap 是对本次员工业务运行而不只是“创建 Task”这几毫秒生效；包装 `ScheduledEmployeeWorkflow` 若创建 Task 后立即结束，`SKIP/BUFFER_ONE` 虽在探针上成立，却会允许实际 Task 并行，不能作为 S4 完成。拟复用 S2 已授权、幂等的 Task 创建/独立启动路径：包装 Workflow 在 Activity 建立 Task 后，通过 Temporal timer + 短 Activity 查询该 Task 的 Temporal Workflow 终态，直到完成/失败/取消才结束自身；不读取数据库投影来驱动任务生命周期，也不持有长时间 Activity。这样既保持 Schedule 的 overlap 占用期覆盖真实业务运行，又不在数据库新增调度器或改变 S2 启动权威。此方案尚需真实 Server 故障/重叠验收；目前没有擅自修改 S2 启动路径或宣称重叠门禁已通过。
+
+服务身份撤销边界修正：`SqlAuthorizationReader` 原先对 service actor 只检查 `Principal`/`TenantMembership`，未检查 `ServiceIdentity.status`，内部定时 Activity 可能在服务身份停用后仍得到授权快照。已补同租户 active ServiceIdentity 检查；隔离 PostgreSQL 18.4 + 真实 Keycloak 26.7.4 的 `test_oidc_service_identity.py` 实证 active 可加载、disabled 拒绝，`1 passed, 0 skipped`。首次运行因该旧测试把应用 DB URL 当迁移身份，Alembic 读取 `alembic_version` 遭拒；测试改为优先使用独立 migrator URL 后复验通过，未提升应用数据库权限。后续 S4 occurrence Activity 仍须复用此实时授权，并补服务权限/员工撤销反例。
+
+2026-09-24 创建与投递增量：应用层 `ScheduleService` 已按 `schedule:manage` 核验管理者、按 `task:create` 核验独立 active 服务身份，固定 Release/Artifact 版本与 checksum；SQL 原子写入默认 `paused` 的绑定、不可变 revision、稳定命令 ID/请求摘要、审计和 outbox，幂等重放只返回同一对象。API 已接入创建/单项/列表查询并重新生成 OpenAPI/TS 契约。独立 dispatcher 从命令表领取有租约的创建命令，核对命令内容与不可变 revision，再检查引用和服务授权，在真实 Temporal 中创建 paused Schedule；若请求结果不确定则按 Schedule ID + memo/action 指纹核验既有对象，异物身份隔离，回执落库。命令表仅传输控制变更，不扫描 `next_run_at`、不驱动业务发生。隔离 PostgreSQL 18.4 + Temporal Server 1.31.2 的 `test_m2_schedule_create.py`：`1 passed, 0 skipped`，覆盖暂停创建、幂等、审计/outbox、真实投递、创建成功后模拟回执丢失的重送核验，以及服务身份在创建后/投递前撤销。真实 Schedule 探针增至 `9 passed, 0 skipped`，新增创建重试与身份冲突反例。上述只证明创建控制链，尚未提供启用或周期 Task，不能当作 S4 门禁通过。
+
+工具链纠正与阶段中途全量检查：仓库 `.tools/node/node-v24.18.0-darwin-arm64/bin`、`.tools/corepack`、`.tools/bin` 与 `.tools/uv-cache` 可提供锁定 Node/pnpm/uv。以这些路径运行 `scripts/gridcrew.py check`，在允许本机 Temporal 测试服务的环境中 `exit 0`：TS 合约/格式/lint/typecheck/test/build 全绿，Ruff 格式/检查全绿，mypy 194 源文件无问题，Python 非集成 `187 passed, 64 deselected`，安全/许可证/严格源基线全绿。此前默认 uv 缓存访问受沙盒限制、Temporal 本地测试服务启动受沙盒限制均通过仓库内缓存和受控本机权限解决；未变更依赖版本。TS 构建有既存 500 KB chunk 警告，非失败。现用 SDK 的严格类型检查要求两个既有集成测试改为按 ID 获取并显式指定 `result_type`；第一次未指定结果类型的真实回归产生 dict 而非契约对象，已修正，并以锁定前端工具链重跑 S2/S3 真实任务、审批及浏览器回归 `24 passed, 0 skipped`。未掩盖首次失败；S4 后续改动仍须重跑总门禁。
+
+当前决策及剩余风险：Schedule 创建后必须显式 enable；在 `ScheduledEmployeeWorkflow` 与 occurrence→Task 稳定绑定、实时再鉴权、终态等待及 Skip/BufferOne 业务占用期验证完成之前不暴露启用动作。还缺 update/pause/resume/delete/trigger/backfill 的版本化控制与竞争回执、发生分类/重复补跑映射、Schedule 状态漂移查询、前端多用户实证。S4 未提交，S5/S8/M3 均未进入。
+
+2026-09-24 发生链路增量：`ScheduledEmployeeWorkflow` 已注册到正式 Workflow 队列；受控 Activity 用真实 Temporal `ScheduleInfo.recent_actions` 的 first-run ID 核对本次动作，从服务端固定 revision 读取 Task 模板，按 `schedule_id + scheduled_at` 构造稳定业务发生键与 Task 幂等键，再走 S2 已实现的正式任务创建/独立启动链。包装 Workflow 用 Temporal timer 和短 Activity 核对真实 Task Workflow 关闭事实，直至 Task 完成/失败/取消才释放重叠占用；不靠数据库 `next_run_at` 驱动，也不把 Task 查询投影当作执行终态。若 Temporal 动作尚未索引则有界重试；超过最近动作窗口无法可信匹配时失败关闭，不臆造发生标识。Activity 若在 Task 事务提交后丢回执，先按稳定业务键核对固定范围、员工、输入和发起身份，再补 occurrence 关联；不因重试或重叠补跑创建第二任务。
+
+真实隔离 PostgreSQL 18.4 + Temporal 1.31.2 + SeaweedFS 的 `test_m2_schedule_create.py` 再验 `1 passed, 0 skipped`：计划触发→包装 Workflow→固定版本 Task→真实文件核验与交付→Temporal Task 关闭→包装 Workflow 关闭；同一名义时间窗两次 backfill 对应不同 Temporal Run 却只有一个 occurrence/Task；服务身份停用后的新触发以 Workflow 失败结束，没有第二 occurrence；创建成功但回执不确定的重送仍恢复同一 Schedule；身份在创建后、投递前停用仍拒绝创建。上述测试含真实服务器和字节，不是 Mock。当前测试用 SDK 在暂停计划上直接 trigger/backfill 来隔离发生链路；正式版本化管理 API 尚未接通，因此不是完整 S4 验收。既有 Schedule SDK 探针 `9 passed, 0 skipped`。以仓库锁定工具链复跑 `scripts/gridcrew.py check` 为 `exit 0`：TS 全检查/构建、Ruff、mypy 196 源文件、Python 非集成 `187 passed, 64 deselected`、安全/许可证/严格源基线全绿。S4 真实集成单独运行，不把默认排除集成用例的 `check` 冒充阶段全验收。
+
+未解风险：Temporal `recent_actions` 仅留最近 10 条，队列长期积压时当前实现会明确失败关闭，尚未证明丢失发生可安全恢复；backfill 动作在固定 Schedule action payload 中没有独立类别标记，当前 occurrence 暂记 `scheduled`，不能称“手动/补跑类别已完成”。显式 enable、配置更新/暂停/恢复/删除、手动命令稳定 request ID、有界补跑授权/数量、重叠策略覆盖真实业务运行的完整竞态、停用员工反例、状态漂移/运行列表和浏览器仍待完成；这些问题解决并全门禁通过前不提交 S4、不进入 S5。
+
+2026-09-24 S4 控制命令增量：已加入版本化 `enable/pause/resume/delete`，API 返回 202 命令回执并提供受 `schedule:read` 控制的回执查询；服务在请求时核验管理动作、固定 Release/Artifact 与独立服务身份，dispatcher 在实际调用 Temporal 前再次检查发起人及启用/恢复所需服务权限。SQL 仅持久化配置事实、不可变请求、审计、Outbox、租约及回执，不自行触发业务时钟；绑定状态/版本只在 Temporal 已验证目标状态后原子推进。并发命令在前一条未获确认时返回冲突；同一幂等键/内容重放返回同一命令，不同内容拒绝；Temporal 修改先成功但 SQL 回执丢失时，固定命令 ID 与真实状态核验可恢复。`DELETE` 只停止未来触发，保留绑定、revision、occurrence 和已有 Task 历史。该传输未改变 Temporal 为唯一执行权威的冻结架构，也没有进入 S5。
+
+验证证据：隔离 PostgreSQL 18.4 + Temporal Server 1.31.2 + SeaweedFS 的 `tests/integration/test_m2_schedule_create.py` 为 `1 passed, 0 skipped`，覆盖默认暂停、显式启用、暂停、恢复、删除、待处理命令竞争、回执丢失后的状态重送、服务身份撤销前的待处理恢复拒绝及既有真实 Task/文件与补跑去重链。API 四种状态路由/回执/必需幂等键的单元测试 `4 passed`；OpenAPI/TS 生成已更新并由合同漂移检查确认一致；`mypy .` 为 196 个源文件无错误，`git diff --check` 通过。真实测试第一次揭示 SDK 的 Schedule 描述中的 action 参数是编码 `Payload` 而非 dict，已改用锁定 data converter 解码并同时核对租户、Schedule 与 revision；第二次因隔离测试库保留前次失败的待处理命令，批量领取数量不是本用例独占，测试改为核对本命令回执而非假定全局队列空。阶段中途 `scripts/gridcrew.py check` 的 TypeScript、生成合同、构建均通过，Python 格式门禁曾因新代码换行不一致失败；已格式化并以单独 Ruff/mypy 复查，完整检查仍须重新执行，不能把中途结果写成全绿。
+
+当前剩余：`revisions` 更新和 Temporal 竞争、版本化手动 `trigger` 与有界 `backfills`（含可审计的手动/补跑 occurrence 分类）、Schedule 运行记录/漂移查询、真实重叠与停用员工反例、最小计划管理界面及多用户浏览器、完整全仓/隔离门禁。S4 当前仍未提交；全部通过且书面证据齐备之后才允许单独提交并转入 S5。
+
+随后修复格式与类型问题并使用仓库锁定工具链重新运行完整 `scripts/gridcrew.py check`：`exit 0`。生成合同、TypeScript lint/typecheck/test/build、Ruff、mypy 196 源文件、Python 非集成 `191 passed, 64 deselected, 0 skipped`、安全扫描、许可证和严格源基线均通过。`64 deselected` 是该入口按设计排除的 integration/e2e；上段真实集成另行执行。前端构建保留既存 500 KB chunk 警告，非失败。后续 S4 改动仍须重跑全部门禁。
+
+2026-09-24 S4 配置修订增量：`POST /schedules/{id}/revisions` 已按 `schedule:manage`、`expected_version`、独立服务身份 `task:create`、真实 Release/Artifact 与范围核验受理不可变 revision，先记审计/Outbox/固定控制命令，不立即推进 `current_revision`。dispatcher 在执行前再次核验发起人和服务身份，以 Temporal `UpdateScheduleRequest` 的固定 request ID、Describe 冲突令牌及保留原 paused/enabled 状态实施；仅在核验新的 action revision、Schedule spec/policy 和状态后原子推进绑定版本。被拒绝且未触达 Temporal 的命令不会永久阻止后续安全控制；结果未知或身份漂移仍阻止后续命令，不能盲目覆写。已有运行仍携带旧 action revision，从各自不可变模板创建 Task。
+
+锁定 Server 1.31.2 的真实修订试验首次返回 `memo updates are not supported on workflow-backed schedules`；未升级 SDK/Server，也未改架构。保留创建时的租户/Schedule/固定创建摘要 memo 作为所有权指纹，修订结果改由完整 action 输入与真实 spec/policy/状态等价核验；Temporal 会把日历范围由 list 规范化为 tuple，因此以协议值比较而非 Python 容器类型比较。隔离 PostgreSQL 18.4 + Temporal 1.31.2 + SeaweedFS 实测 `test_m2_schedule_create.py` 为 `1 passed, 0 skipped`：修订前已启动、但稍后才领取 Worker 的旧 occurrence 使用 revision 1 模板；修订成功后新 occurrence 使用 revision 2 模板和目标；模拟 Temporal 更新后 SQL 回执丢失，重送仍确认同一 revision；待处理修订阻止竞争控制，服务身份撤销拒绝待处理恢复，而被拒绝的恢复不妨碍获权删除并保留 Task 历史。API 修订路由和前述状态控制合计 `5 passed`；OpenAPI/TS 已重新生成；`mypy .` 为 196 源文件无错误。上述不替代待办的手动/补跑命令、重叠与多用户门禁，S4 未提交。
+
+配置修订增量后的完整 `scripts/gridcrew.py check` 再验 `exit 0`：生成合同、TypeScript lint/typecheck/test/build、Ruff、mypy 196 源文件、Python 非集成 `192 passed, 64 deselected, 0 skipped`、安全扫描、许可证及严格源基线均通过；隔离真实集成另行 `1 passed, 0 skipped`。阶段尚未满足 S4 所有门禁，不据此提交或进入 S5。
+
+S4 运行关联查询增量：`GET /schedules/{id}/runs` 先按 `schedule:read` 验证绑定可见性，再按租户和 Schedule ID 查询真实 `schedule_occurrences`，用数据库排序与有界游标分页返回 occurrence、Task、Workflow/Run 与结果；异租户即使知道 Schedule ID 也不能查到运行。API 单元测试中的 Schedule 路由为 `6 passed`，真实 PostgreSQL + Temporal + SeaweedFS 集成为 `1 passed, 0 skipped`，其中两条修订前/后的真实 Task 均能通过两页运行记录找回，异租户查询被拒绝。OpenAPI/TS 已再次生成，`mypy .` 196 源文件、Ruff 和 `git diff --check` 通过。尚未验证本次改动后的完整 `check`，也未完成手动触发/有界补跑的命令归属与类别区分；不能把 SDK 直接调用的探针当作管理 API 门禁。
+
+S4 手动触发和有界补跑增量：`POST /schedules/{id}/trigger` 采用 `schedule:trigger` 专属权限、稳定控制命令 ID 和 Temporal `PatchScheduleRequest.request_id`；每条新命令固定一个带微秒的名义时间，Activity 依据真实 Schedule action 的 first-run ID/名义时间与已持久命令对应，使用 `manual:<command_id>` 作为独立发生键，同一幂等请求只返回旧回执。锁定 Server 1.31.2 的真实探针证明固定名义时间保留微秒，隔离真实端到端证明两条不同手动命令形成两条独立 Task、同一命令重放不形成第三条。`POST /schedules/{id}/backfills` 采用 `schedule:backfill` 专属权限、明确历史起止、最多 31 天的窗口和修订内 `max_backfill_occurrences`（1—100），发送前由真实 Temporal `ListScheduleMatchingTimes` 计算精确发生数；0 个或超限拒绝，不调用 Patch。补跑使用固定 request ID、仅 `Skip/BufferOne` 的冻结策略；历史名义时间仍以 `schedule_id + scheduled_at` 去重，查询投影把新补跑标为 `backfill`，与手动新执行分离。隔离 PostgreSQL 18.4 + Temporal + SeaweedFS 的同一集成文件 `1 passed, 0 skipped`：两个不同补跑命令覆盖同一历史时间，仅一个 occurrence/Task 且文件交付真实完成；超出配置上限的六次匹配返回拒绝回执，后续删除不受其阻塞。Schedule API 路由单测 `8 passed`、Ruff 与 `mypy .` 196 源文件通过；修正一次新增导入顺序后复验。控制投递在实际执行前再次核验管理者、服务身份、Release/Artifact，并核对 Temporal 中的动作 revision、spec、policy 和启停状态，不接受漂移后触发。OpenAPI/TS 和完整阶段门禁仍需本次变更后重跑；S4 未提交。
+
+当前剩余：真实周期触发对业务运行时长的 Skip/BufferOne、catch-up/有效期与管理命令竞态、停用员工反例、`recent_actions` 仅十条的积压恢复策略、计划状态漂移查询、最小管理界面及多用户浏览器、完整隔离/全仓门禁；完成前不提交 S4、不进入 S5。
+
+手动/补跑增量后的全仓 `scripts/gridcrew.py check`（锁定 Node/pnpm/uv）再次 `exit 0`：OpenAPI/TS 可重生无漂移，前端 lint/typecheck/test/build，Ruff，mypy 196 源文件，Python 非集成 `195 passed, 64 deselected, 0 skipped`，安全/许可证及严格源基线均通过。上述 `64 deselected` 不代表真实集成；Schedule 集成另行运行。第一次误用 `gridcrew.py contracts-generate` 被参数解析拒绝，随后使用仓库实际 `pnpm contracts:generate` 正确生成并经全仓检查确认；未把误用记为代码通过。
+
+真实业务生命周期重叠门禁增量：在隔离 PostgreSQL + Temporal + SeaweedFS 的 `test_m2_schedule_create.py`，先让 Schedule 包装 Workflow 建立真实 Task，但故意暂缓 Task 启动投递；此时包装 Workflow 仍处于 Temporal running。`SKIP` 下第二条管理手动命令得到“Temporal 已接收”的回执，但 Server 的 `num_actions_skipped_overlap` 增加、`num_actions` 不增加，也不新增 occurrence；首个 Task 真正完成后包装 Workflow 才释放重叠槽。随后将同一计划修订为 `BUFFER_ONE`，在首个 Task 待投递期间连续再发两条控制命令，Server 仅在首个任务完成后启动一个缓冲 action，最终只新增两个而非三个 Task。该端到端用例在新增断言后 `1 passed, 0 skipped`，说明回执“已接收”与“已实际运行”必须由运行关联区分；不能把 ACK 误报成任务成功。此证据覆盖管理触发下的真实 Task 占用期，自动周期、catch-up 和停用员工仍须独立验收。
+
+真实时钟驱动补验：又在同一隔离集成中创建一个仅在未来一个 UTC 分钟有效的 daily Schedule，默认 paused 后由显式 enable 命令开启，不调用手动触发或 backfill；等待真实 Server 到点启动包装 Workflow，验证 `scheduled_at` 等于目标分钟、`trigger_kind=scheduled`，再经正式 Task 投递和对象存储完成文件交付，随后删除 Schedule 而不删除已完成任务。增量集成 `1 passed, 0 skipped`，耗时约 123 秒，是真正的时钟发生，不用静态 Mock 冒充。catch-up 停机恢复和员工停用反例仍未覆盖。
+
+发生标识可靠性修正：真实 SDK 探针第一次新增“原始 Workflow 历史保留手动触发微秒”的断言失败（`1 failed, 8 passed`）：`TemporalScheduledStartTime` 原始搜索属性确实只保存整秒，尽管 Schedule `recent_actions` 保存微秒；不能靠历史恢复旧设计的手动命令。随后在同一原始历史中确认 `TemporalScheduledById`、首运行 ID 和秒级名义时间都由 Server 保留，探针修正为实测事实后 `9 passed`。因此尚未提交的 S4 方案已改为：SQL 序列化分配每条手动命令唯一整秒，避开冻结 interval/daily 的自然发生槽，超过 5 分钟前瞻容量则拒绝；Workflow Activity 从不可变的 Temporal 启动历史验证 Schedule ID、Workflow/队列、首运行 ID 与发生秒，再和持久手动命令或补跑窗口对应，不再依赖最多十条的 `recent_actions`。锁定 Server 的 61 秒 interval 真实槽位探针及纯函数检查分别 `10 passed`、`3 passed`；修改后的完整 Schedule 业务集成 `1 passed, 0 skipped`，覆盖两条手动新执行、重复补跑、Skip/BufferOne 与时钟自动发生。该改动允许 Schedule 已删除时从历史还原原有发生，但“删除发生后、Worker 首次领取前”的竞态尚需专门实证；当前仍不可宣称 S4 门禁完成。
+
+删除竞态随后实证通过：创建默认暂停的计划，使用版本化管理命令触发并等待 Temporal 已启动包装 Workflow，但在 Activity Worker 启动前删除 Temporal Schedule；Worker 后续仅从不可变 Workflow 启动历史恢复计划 ID、首 Run ID 和整秒名义时间，与持久手动命令精确对应，产生一个真实 Task，完成文件交付，原运行不因删除而取消。该用例并入隔离集成后 `1 passed, 0 skipped`（约 78 秒）；`mypy .` 196 源文件、Ruff 同时通过。此证据解除旧 `recent_actions` 十条窗口和删除后无法 Describe 的发生归属依赖；不能推论其他未测的 catch-up/权限撤销/前端门禁已通过。
+
+状态漂移查询增量：将此前纯 SQL 的 `temporal_sync_status` 明确视为“最近控制回执投影”，修正被拒绝的超限补跑/撤销恢复不应误标为漂移；新增 `GET /schedules/{id}/sync`，必须先经过 `schedule:read` 的租户/范围授权，之后才用同一冻结 Schedule 映射按需读取真实 Temporal，对比创建所有权 memo、动作 Workflow/队列/输入 revision、spec、policy 和暂停状态，报告 `current/pending/unknown/drifted`、观测时间及差异码。SDK 映射移入现有共享 Temporal 包，dispatcher 保留兼容导入，未增加第二套执行内核或依赖版本。API 路由单测中的计划用例 `9 passed`，`mypy .` 198 源文件、Ruff 通过；隔离真实集成 `1 passed, 0 skipped`（约 69 秒）：外部直接把历史窗口已结束的暂停 Schedule 置为 enabled，按需查询确实报 `drifted/state`，恢复暂停后重新报 `current`，原补跑/任务链仍完成。OpenAPI/TypeScript 已生成，本轮完整全仓 `check` 尚需复跑。同步接口只做可信只读诊断，不用 PostgreSQL 状态驱动 Temporal 运行。
+
+2026-09-27 继续 S4：新增员工停用后的真实发生反例。保持服务主体 active，仅把绑定的 `digital_employees.status` 暂置 `disabled`，在锁定 Server 上直接触发原暂停计划；Schedule action 和包装 Workflow 实际出现并以失败关闭，但该计划 occurrence 数和租户 Task 数均不增加。恢复员工后原 Task/计划测试继续，最终 `test_m2_schedule_create.py` 复验 `1 passed, 0 skipped`。此反例与原服务身份撤销反例独立，证明每次发生进入 Activity 时会重新核验员工和服务主体，不能把控制命令的 ACK 当作新 Task。
+
+同日完成最小计划界面的真实浏览器门禁：现有 React 页可读真实配置、运行和 Temporal 同步状态，管理员用真实 Keycloak OIDC 登录，通过浏览器手动触发计划、观察 `acknowledged` 与实际 `completed` 分离、刷新后重读历史；另一名仅有 member 权限的用户登录后无计划管理区，直接请求同一计划 API 返回 403/404；管理员删除计划后原完成运行仍可见。浏览器与 PostgreSQL/Temporal/S3 Worker 同跑的隔离测试 `1 passed, 0 skipped`（约 131 秒）。首次浏览器验证发现本机 API 误继承容器内 Temporal 地址，`/sync` 报 `unknown`；验收设置改为明确回环地址后重新验证。随后页面删除暴露 API CORS 预检缺少 `DELETE`，实际浏览器 OPTIONS 400；在保留服务端 CSRF/Origin 检查的前提下仅增加已定义的 DELETE 方法，独立预检回归 `1 passed` 后端到端复验全绿。第一次失败和修复均保留在此，不冒充一次通过。
+
+同日新增 `scripts/verify_m2_s4_catchup.py`，只接受明确的隔离 Compose 项目、环境文件和匹配的 Temporal 容器名，异常路径也恢复同一服务并删除探针 Schedule。首次执行在停机前因探针 Workflow 模块顶层 `Path.resolve` 被 Temporal 沙箱拒绝，移除该顶层 I/O 后正式停机探针 `exit 0`：Server 1.31.2 在 `2026-09-27T14:41:58Z` 停止、`14:42:21Z` 恢复；2 秒 interval、10 秒 catch-up window 的计划动作由 2 增至 3，`num_actions_missed_catchup_window` 由 0 增至 6，说明超窗漏发被计数而未无界重跑。该探针只验证 Server 有界 catch-up 语义；业务契约仍限定 60—86400 秒并映射到同一 Temporal policy，人工补跑另受 31 天及 1—100 次限制。探针完成后 Temporal 容器为 `healthy`，原锁定 Server 的 SDK 探针 `10 passed, 0 skipped`。
+
+S4 阶段门禁收口（2026-09-27）：锁定工具链的 `scripts/gridcrew.py check` 为 `exit 0`，OpenAPI/TS 可重生、前端 lint/typecheck/test/build（2+1+12 项）、Ruff、mypy 199 源文件、Python 非集成 `198 passed, 65 deselected, 0 skipped`、安全/许可证/严格源基线全绿；`65 deselected` 是常规检查按设计排除的 integration/e2e，不冒充全量验收。S4 真实集成 `test_m2_schedule_create.py` 为 `1 passed, 0 skipped`，SDK 探针 `10 passed, 0 skipped`，真实浏览器测试包含在前者且本身 `1 expected, 0 skipped, 0 unexpected`。S2/S3/OIDC 在新建空隔离库 `gridcrew_test_s4_regression_20260927` 复验 `25 passed, 0 skipped`。保留的旧 `gridcrew_test` 曾在复跑这 25 项时 `21 failed, 4 passed`：只读核对发现其中累计 178 条未关闭执行投影，S2 对账默认取最早 50 条，被历史不可见的旧测试执行占住。新空库同一代码全过，故并非 S4 修改导致的 S2/S3 回归；但对账饥饿是真实的 S5 故障/投影对账待办，不删除旧库或隐瞒首次失败。`gridcrew-m1-m2s3` 项目、原有库/卷未清理或重建；新增空库只用于本次隔离复验，列入后续资源清单。
+
+S4 修改交接：`packages/py/contracts/application/persistence/temporal_workflows` 加入版本化 Schedule 契约、授权用例、控制传输/occurrence 事实和包装 Workflow；`workers/dispatcher/tool/agent` 接入正式队列及实时再鉴权；`apps/api` 增加计划/运行/同步/回执路由和 DELETE 浏览器预检；`apps/web` 增加最小管理页，`packages/ts/contracts` 同步生成契约；`tests/integration`、`tests/e2e`、`scripts/verify_m2_s4_catchup.py` 提供真实反例/恢复证据，原 S3 集成脚本仅增加受限的独立测试库参数，文档/索引同步。没有新持久化迁移、外部依赖版本升级或第二套定时执行内核。M2-08 的 S4 部分通过，M2-13/M2-18 的计划部分通过；完整多租户/浏览器/全量回归仍须 S7 合取复验。S4 无本阶段阻断项；S5 开工先复核本阶段提交哈希与干净工作区，重点处理投影陈旧执行饥饿、故障注入、取消/补偿/接管，不提前进入 S6/S8/M3。
+
+## 12. 停止条件
 
 - 需要完整 M3 发布/装配、Agent Runtime、模型/工具/客户系统能力或改变核心版本时停止。
 - 需要生产凭据、客户网络、高风险真实副作用、破坏现有容器/卷或放宽服务端权限时停止。
