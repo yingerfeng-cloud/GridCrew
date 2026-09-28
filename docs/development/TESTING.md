@@ -59,3 +59,9 @@ python scripts/gridcrew.py verify-m1
 - `contracts`：OpenAPI 与生成 TS 漂移；
 - `integration-smoke`：使用 `verify-m1` 验证真实基础设施、迁移、身份、文件/事件、浏览器、Worker 恢复与隔离恢复；
 - `security-and-license`：Secret 与第三方许可证。
+
+## M2 S5 既有隔离项目复验补记
+
+`scripts/verify_m2_s5_existing_project.py --project gridcrew-m1-m2s3 --database-name gridcrew_test_s4_regression_20260927 <tests/integration 文件...>` 只复用已核验的四个健康、未暂停回环服务和非空测试库；不创建/删除服务或卷，凭据不输出/落盘，0 skip 门禁必须保留。Worker 故障只结束用例自己创建的进程，DB/S3 暂停须精确项目/端口核验并 finally 恢复。
+
+`test_m2_projection_order.py` 的两代 Run 是 SQL 边界 fixture，不代表真实 Continue-As-New；`test_m2_s5_legacy_replay.py` 只读复验该保留环境的升级前 History，不能代替 S6 脱敏归档/跨 build 或 S7 全新克隆空卷。历史 fixture 专项恢复工具只处理实施计划固定记录的四个 Run，通过 live 恢复命令完成，不直接改执行状态。详细阶段证据见 [M2 实施计划](../tasks/GridCrew_M2_实施计划.md)。

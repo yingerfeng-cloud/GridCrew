@@ -53,6 +53,7 @@ from gridcrew_persistence import (
     SqlAuthorizationReader,
     SqlSecurityAuditWriter,
     SqlTaskActivityStore,
+    SqlTaskCompensationStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
 )
@@ -89,6 +90,7 @@ class _LostStartAcknowledgement(SqlTemporalDispatchStore):
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         super().__init__(session_factory)
         self.fail_once = True
+        self.fail_dispatch_id: UUID | None = None
 
     async def acknowledge_start(
         self,
@@ -98,7 +100,9 @@ class _LostStartAcknowledgement(SqlTemporalDispatchStore):
         receipt: WorkflowStartReceipt,
         now: datetime,
     ) -> None:
-        if self.fail_once:
+        if self.fail_once and (
+            self.fail_dispatch_id is None or dispatch_id == self.fail_dispatch_id
+        ):
             self.fail_once = False
             raise OSError("simulated lost acknowledgement after Temporal accepted start")
         await super().acknowledge_start(
@@ -118,13 +122,14 @@ class _UnexpectedTemporalStart:
 
 
 class _TimeoutAfterAcceptedStart:
-    def __init__(self, delegate: TemporalTaskClient) -> None:
+    def __init__(self, delegate: TemporalTaskClient, dispatch_id: UUID | None = None) -> None:
         self._delegate = delegate
         self.fail_once = True
+        self._dispatch_id = dispatch_id
 
     async def start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt:
         receipt = await self._delegate.start_or_find(dispatch)
-        if self.fail_once:
+        if self.fail_once and (self._dispatch_id is None or dispatch.id == self._dispatch_id):
             self.fail_once = False
             raise TimeoutError("simulated HTTP timeout after Temporal accepted start")
         return receipt
@@ -753,7 +758,9 @@ async def test_real_artifact_bytes_temporal_history_and_closed_fact_agree(
             download_dest_dir=temporal_test_server_cache,
         ) as environment:
             activity_store = SqlTaskActivityStore.from_engine(application_engine)
-            control_activities = TaskControlActivities(activity_store)
+            control_activities = TaskControlActivities(
+                activity_store, SqlTaskCompensationStore.from_engine(application_engine)
+            )
             artifact_activities = ArtifactActivities(
                 object_store,
                 "gridcrew-m2-s2-test",
@@ -775,6 +782,8 @@ async def test_real_artifact_bytes_temporal_history_and_closed_fact_agree(
                         activities=[
                             control_activities.prepare_task,
                             control_activities.record_result,
+                            control_activities.compensate_result,
+                            control_activities.mark_compensation_pending,
                         ],
                     )
                 )
@@ -791,11 +800,13 @@ async def test_real_artifact_bytes_temporal_history_and_closed_fact_agree(
                     else SqlTemporalDispatchStore.from_engine(application_engine)
                 )
                 temporal_client = TemporalTaskClient(environment.client)
+                if isinstance(dispatch_store, _LostStartAcknowledgement):
+                    dispatch_store.fail_dispatch_id = created.dispatch_id
                 dispatcher = TemporalDispatchService(
                     authorization,
                     dispatch_store,
                     (
-                        _TimeoutAfterAcceptedStart(temporal_client)
+                        _TimeoutAfterAcceptedStart(temporal_client, created.dispatch_id)
                         if failure_mode == "http_timeout"
                         else temporal_client
                     ),

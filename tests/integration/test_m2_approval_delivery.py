@@ -52,6 +52,7 @@ from gridcrew_persistence import (
     SqlSecurityAuditWriter,
     SqlTaskActivityStore,
     SqlTaskCommandStore,
+    SqlTaskCompensationStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
 )
@@ -159,6 +160,8 @@ async def _start_workers(
             activities=[
                 control.prepare_task,
                 control.record_result,
+                control.compensate_result,
+                control.mark_compensation_pending,
                 approval_control.begin_approval,
                 approval_control.decide_approval,
                 approval_control.timeout_approval,
@@ -573,7 +576,9 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
         )
         async with environment_factory as environment:
             task_activities = SqlTaskActivityStore.from_engine(application_engine)
-            control = TaskControlActivities(task_activities)
+            control = TaskControlActivities(
+                task_activities, SqlTaskCompensationStore.from_engine(application_engine)
+            )
             approval_control = ApprovalControlActivities(
                 SqlApprovalActivityStore.from_engine(application_engine)
             )

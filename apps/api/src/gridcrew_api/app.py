@@ -125,6 +125,7 @@ from gridcrew_contracts import (
     PositionView,
     PrincipalList,
     PrincipalView,
+    RequestTaskCancelRequest,
     ResourceStatus,
     ReviewContextValues,
     RevokeArtifactEvidenceLinkRequest,
@@ -153,6 +154,7 @@ from gridcrew_contracts import (
     TaskDeliverableView,
     TaskInputArtifactView,
     TaskList,
+    TaskRecoveryCommandRequest,
     TaskView,
     TenantAccess,
     TenantList,
@@ -2278,6 +2280,64 @@ def _register_routes(app: FastAPI) -> None:
         return _command_receipt_view(record)
 
     @app.post(
+        "/api/v1/tasks/{task_id}/cancel-requests",
+        response_model=CommandReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+    )
+    async def request_task_cancel(
+        task_id: UUID,
+        request: Request,
+        payload: RequestTaskCancelRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CommandReceiptView:
+        return _command_receipt_view(
+            await _runtime(request).task_commands.request_cancel(
+                subject,
+                task_id=task_id,
+                command_id=payload.command_id,
+                expected_projection_version=payload.expected_projection_version,
+                reason=payload.reason,
+            )
+        )
+
+    @app.post(
+        "/api/v1/tasks/{task_id}/recovery-commands",
+        response_model=CommandReceiptView,
+        status_code=202,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+    )
+    async def request_task_recovery(
+        task_id: UUID,
+        request: Request,
+        payload: TaskRecoveryCommandRequest,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> CommandReceiptView:
+        return _command_receipt_view(
+            await _runtime(request).task_commands.resume_compensation(
+                subject,
+                task_id=task_id,
+                command_id=payload.command_id,
+                expected_projection_version=payload.expected_projection_version,
+                reason=payload.reason,
+            )
+        )
+
+    @app.post(
         "/api/v1/approvals/{approval_id}/rounds/{round}/decisions",
         response_model=CommandReceiptView,
         status_code=202,
@@ -3155,6 +3215,8 @@ def _task_view(record: TaskRecord) -> TaskView:
                 relation_type=cast(Any, item.relation_type),
                 checksum=item.checksum,
                 evidence_id=item.evidence_id,
+                delivery_status=cast(Any, item.delivery_status),
+                compensation_operation_id=item.compensation_operation_id,
             )
             for item in record.deliverables
         ],

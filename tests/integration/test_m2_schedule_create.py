@@ -47,6 +47,7 @@ from gridcrew_persistence import (
     SqlScheduleStore,
     SqlSecurityAuditWriter,
     SqlTaskActivityStore,
+    SqlTaskCompensationStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
 )
@@ -693,7 +694,9 @@ async def test_schedule_create_is_paused_idempotent_and_rechecks_service_identit
         )
         task_store = SqlTaskStore.from_engine(application_engine)
         task_activity_store = SqlTaskActivityStore.from_engine(application_engine)
-        task_activities = TaskControlActivities(task_activity_store)
+        task_activities = TaskControlActivities(
+            task_activity_store, SqlTaskCompensationStore.from_engine(application_engine)
+        )
         schedule_activities = ScheduleControlActivities(
             SqlScheduleStore.from_engine(application_engine),
             task_store,
@@ -728,6 +731,8 @@ async def test_schedule_create_is_paused_idempotent_and_rechecks_service_identit
                         schedule_activities.start_occurrence,
                         schedule_activities.check_task,
                         task_activities.prepare_task,
+                        task_activities.compensate_result,
+                        task_activities.mark_compensation_pending,
                         task_activities.record_result,
                     ],
                 )

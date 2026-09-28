@@ -15,6 +15,8 @@ from gridcrew_persistence import (
     SqlScheduleStore,
     SqlSecurityAuditWriter,
     SqlTaskActivityStore,
+    SqlTaskCompensationStore,
+    SqlTaskLifecycleStore,
     SqlTaskStore,
     create_database_engine,
 )
@@ -28,6 +30,7 @@ from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
 from gridcrew_worker_tool.input_activities import InputControlActivities
 from gridcrew_worker_tool.schedule_activities import ScheduleControlActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
+from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
 
 
 async def run_worker(settings: Settings) -> None:
@@ -42,9 +45,12 @@ async def run_worker(settings: Settings) -> None:
         interceptors=[TracingInterceptor(observability.tracer)],
     )
     activities = ToolActivities(DatabaseProbe(engine), settings.service_name)
-    task_activities = TaskControlActivities(SqlTaskActivityStore.from_engine(engine))
+    task_activities = TaskControlActivities(
+        SqlTaskActivityStore.from_engine(engine), SqlTaskCompensationStore.from_engine(engine)
+    )
     approval_activities = ApprovalControlActivities(SqlApprovalActivityStore.from_engine(engine))
     input_activities = InputControlActivities(SqlInputActivityStore.from_engine(engine))
+    lifecycle = TaskLifecycleActivities(SqlTaskLifecycleStore.from_engine(engine), client)
     task_store = SqlTaskStore.from_engine(engine)
     schedule_activities = ScheduleControlActivities(
         SqlScheduleStore.from_engine(engine),
@@ -70,6 +76,11 @@ async def run_worker(settings: Settings) -> None:
         activities=[
             task_activities.prepare_task,
             task_activities.record_result,
+            task_activities.compensate_result,
+            task_activities.mark_compensation_pending,
+            lifecycle.request_cancel,
+            lifecycle.accept_recovery,
+            lifecycle.complete_recovery,
             approval_activities.begin_approval,
             approval_activities.decide_approval,
             approval_activities.timeout_approval,

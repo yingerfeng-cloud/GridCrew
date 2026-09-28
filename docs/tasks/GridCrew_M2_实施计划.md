@@ -1,7 +1,7 @@
 # GridCrew M2：Temporal 可靠执行内核实施计划
 
 版本：V1.0  
-状态：S0—S4 已完成；S5 未开始；未进入 S8/M3
+状态：S0—S5 已完成阶段门禁；S6 尚未开始；未冻结候选，未进入 S8/M3
 开工日期：2026-09-22  
 输入提交：`a841bb79038a735da8e6e56d91679c23de220242`（M2 任务书与验收标准）  
 M1 验收基线：实施候选 `18d74d2`，独立验收收口 `2e7e458`
@@ -42,8 +42,8 @@ S0 输出提交为 `e4a9358`（`docs(m2): freeze S0 execution design`）。
 | S1 领域与契约 | 已完成：`2ee3b56` | `feat(m2): complete S1 domain contracts and migrations` | M2-02、M2-13 数据/权限部分；迁移往返和反例全绿 |
 | S2 正式任务闭环 | 已完成：`1f384f3` | `feat(m2): complete S2 reliable task delivery` | M2-03/04 及 09/12/14 基础；真实文件/History/输出一致 |
 | S3 补参与审批 | 已完成：`822dbff` | `feat(m2): complete S3 input and approval commands` | M2-05/06/07 及 11/16/18 对应部分；竞态/重启全绿 |
-| S4 定时执行 | 已完成（本阶段独立提交） | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
-| S5 故障与接管 | 未开始 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
+| S4 定时执行 | 已完成：`1094834` | `feat(m2): complete S4 Temporal schedules` | M2-08 及计划权限/UI；真实 Schedule/重叠/补跑全绿 |
+| S5 故障与接管 | 已通过；本文件所在独立阶段提交 | `feat(m2): complete S5 failure compensation and recovery` | M2-03/07/09—12 故障部分；无未知副作用被误报 |
 | S6 兼容与恢复 | 未开始 | `feat(m2): complete S6 replay observability and recovery` | M2-05/12/15—17；真实历史、跨 build、空目标恢复全绿 |
 | S7 集成与候选 | 未开始 | `chore(m2): freeze S7 acceptance candidate` | M2-01—19、0 skip/0 unexpected、新克隆/空卷；候选冻结 |
 | S8 独立验收 | 明确不执行 | 由独立验收产生 | 本轮在 S7 后停止；不得自称 M2 正式验收通过 |
@@ -313,7 +313,97 @@ S4 阶段门禁收口（2026-09-27）：锁定工具链的 `scripts/gridcrew.py 
 
 S4 修改交接：`packages/py/contracts/application/persistence/temporal_workflows` 加入版本化 Schedule 契约、授权用例、控制传输/occurrence 事实和包装 Workflow；`workers/dispatcher/tool/agent` 接入正式队列及实时再鉴权；`apps/api` 增加计划/运行/同步/回执路由和 DELETE 浏览器预检；`apps/web` 增加最小管理页，`packages/ts/contracts` 同步生成契约；`tests/integration`、`tests/e2e`、`scripts/verify_m2_s4_catchup.py` 提供真实反例/恢复证据，原 S3 集成脚本仅增加受限的独立测试库参数，文档/索引同步。没有新持久化迁移、外部依赖版本升级或第二套定时执行内核。M2-08 的 S4 部分通过，M2-13/M2-18 的计划部分通过；完整多租户/浏览器/全量回归仍须 S7 合取复验。S4 无本阶段阻断项；S5 开工先复核本阶段提交哈希与干净工作区，重点处理投影陈旧执行饥饿、故障注入、取消/补偿/接管，不提前进入 S6/S8/M3。
 
-## 12. 停止条件
+## 12. S5 开工记录与待验证事项
+
+开工日期：2026-09-27。输入提交：`1094834`（S4 独立提交）；开工时工作区干净。S5 仅处理任务书已冻结的故障注入、取消/补偿、受控人工接管及投影对账，不前移 S6 历史发布/灾备或 M3 能力。
+
+首个真实故障线索来自 S4 交接：复用测试库有 178 条旧的未关闭执行 Run，其中部分 Temporal 测试服务 History 已不可见；`open_executions(limit=50)` 固定从最早 `started_at` 取数，使 21 个新 S2/S3 回归用例的关闭事实拿不到对账机会。新空库同一代码 `25 passed`，说明 S4 没造成新执行链行为回归，但固定前 50 条的对账饥饿是真实可靠性缺陷。S5 首先设计持久、公平的对账认领/退避与不可见 History 的明确不确定结果，验证旧记录不会饿死新关闭事实；不得推断 NOT_FOUND 即完成或直接删旧行来制造绿色。随后才推进 Activity 超时/Heartbeat/重试、故障回执、副作用补偿和受控恢复命令。
+
+开工时尚无 S5 代码或阶段验收结论；以下记录逐步更新。S5 门禁未通过前不提交、不进入 S6。
+
+2026-09-27 第一轮实现：线性迁移 `0013_m2_reconcile_fairness` 为每条真实执行 Run 增加最近对账尝试时间和部分索引；`open_executions` 在 PostgreSQL 事务中按未尝试优先/最久未尝试轮转，使用 `FOR UPDATE SKIP LOCKED` 并在领取时原子更新时间。这样旧不可见 History 仍保留且会被重试，但不能永远霸占固定前 50 条；新 Run 获得对账机会。Temporal 精确 Run Describe/History 返回 NOT_FOUND 或空 History 时，客户端抛出专用 `WorkflowHistoryUnavailable`，应用继续处理同批其他 Run，SQL 只把该 Run 对应查询投影的 `sync_status` 标为 `unknown`，不写 `completed/failed` 或关闭事实；后续真实关闭回执仍可恢复 `current`。这是对账元数据与查询镜像，不给数据库决定业务步骤的权力。
+
+验证：隔离 PostgreSQL 18.4 的新增测试 `test_m2_reconcile_fairness.py` 在 `0012→0013` 迁移后 `1 passed, 0 skipped`，三条旧/新 Run 中批量上限 2 仍轮转到第三条；缺失 History 仅将 `started/current` 变为 `started/unknown`，Run close_status 保持 NULL。应用层独立测试 `test_m2_close_reconciliation.py` 为 `1 passed`，证明一条缺失 History 不妨碍同批后续真实回执处理；`mypy .` 201 源文件无问题。测试中的合成 Run 仅用于数据库排序/未知投影反例，不被包装为真实 Temporal 执行成功。真实 Server 的丢回执/取消/补偿及全仓复验尚未进行，S5 未通过门禁、未提交。
+
+2026-09-27 真实积压验证：`scripts/verify_m2_s5_reconcile_backlog.py --env-file /private/tmp/gridcrew-m2-s3-run.env --postgres-port 25433 --database-name gridcrew_test --temporal-address 127.0.0.1:7233` 为 `exit 0`。保留的旧隔离库原有 178 条未关闭 Run，在 5 轮、每轮上限 50 的对账内全部取得尝试；69 条获得真实 Temporal 关闭回执，104 条查询投影明确为 unknown。没有删行、重建旧库或从 NOT_FOUND 推断完成。随后全仓 `scripts/gridcrew.py check` 为 `exit 0`（199 项 Python 非集成、66 deselected；15 项 TS 测试；mypy 203 源文件）。该结果只证明对账增量，不构成 S5 门禁通过。
+
+2026-09-28 错误分类增量：Artifact inspect/stage 的 InvalidMutation/ResourceConflict/ResourceNotFound 明确为 non-retryable；批准提交保留原授权错误语义，并补齐冲突/缺失事实分类。暂时依赖故障继续有界重试。Artifact Worker 单测 `7 passed`，含四项错误反例；全仓检查 `exit 0`（203 Python 非集成、66 deselected；15 TS 测试；mypy 203 源文件）。一次仅指定 Worker 路径的 mypy 因未加载同仓源码被当作无类型安装包而失败，仓库标准 `mypy .` 成功；一次全仓复验被自动审批服务额度错误拦截、未执行，重置时间后同命令通过，未绕过审批。
+
+取消/补偿实现增量：新 `SqlTaskCompensationStore` 仅接受固定核验操作及当前 Task/Namespace/Workflow/Run 关系；稳定补偿 ID/摘要和原 operation 锁保证重复返回原回执，领取与提交共用该锁。已落地 Artifact 停用并追加 CompensationReceipt/Audit/Outbox，ArtifactVersion、Evidence、TaskDeliverable 和对象字节全部保留；未开始的操作通过固定 claim fence 阻止晚到交付，不虚构外部写入。现行权限撤销可以阻止新交付，但不能阻止对该员工已拥有的可逆交付清理；不启用失效身份，也不提供任意目标/脚本/直接改状态入口。Workflow 使用稳定 patch `m2-s5-cancellation-compensation-v1` 保留旧 History 分支，等待在途 Activity 与审批子流程取消完成后 shield 清理。SDK 的 `is_cancelled_exception` 同时识别直接取消及 Activity/子流程包装取消。清理重试耗尽时 Workflow 保持 `compensation_pending`；若待处理投影也写失败则 Query 显示 `compensation_pending_projection_unknown`，不关闭为 Cancelled。当前尚无受控 resume_compensation 命令，因此失败恢复路径仍是明确未完成项，不能通过 S5 门禁。
+
+真实取消验证：`scripts/verify_m2_s5_existing_project.py --project gridcrew-m1-m2s3 --database-name gridcrew_test_s4_regression_20260927 tests/integration/test_m2_task_compensation.py` 为 `exit 0`、`1 passed, 0 skipped`（约 6.5 秒）。在真实 Server 1.31.2 上由正式 Workflow 实际读写 S3、落地 Artifact/Evidence 后，保持下一 Activity 可心跳等待并发原生取消；首次补偿已经提交后故意丢完成回执，第二次返回同一回执。断言仅一条补偿事实/专属审计/Outbox，Artifact 编辑版本只增一次，晚到领取与提交拒绝，成果字节/hash、不可变 Evidence 和历史交付仍在；终态来自真实 Canceled History 且该 History Replay 通过。它尚未证明普通业务取消 API、受控恢复、补偿失败后恢复或完整故障矩阵。
+
+首次失败与环境变化：临时环境文件在接续时已消失，但只读核验现有 `gridcrew-m1-m2s3` 四个服务仍 healthy，未操作用户 `round3a`。新增复验入口只接受该明确项目、gridcrew_test 前缀库、现有集成文件和唯一回环绑定，从容器环境在内存提取凭据，不输出/落盘凭据。初次新入口漏用既有 NO_PROXY 合并函数，S3 写入被本机代理断开；复用 `merged_environment` 后解除。首个取消测试补偿调用为 0，证实仅捕获 asyncio.CancelledError 不够；按锁定 SDK 的包装取消判定修正。第二次补偿真实完成，但测试硬编码 Artifact 编辑版本 2，而实际已交付版本为 2、补偿后为 3；改为实测前值加 1 验证重复不增版本后通过，不修改业务事实制造绿色。
+
+本增量修改清单：0013 迁移与 Run 元数据；application/persistence/dispatcher 对账；contracts 的内部清理结果；persistence Task operation fence/补偿适配器；Temporal Task 取消分支；Tool/Artifact Worker 与既有集成 Worker 注册；新增公平对账/取消补偿测试及秘密不落盘的既有项目复验入口；本计划与状态索引。未新增依赖、第二套执行内核或 M3 能力。S5 剩余：业务 cancel/recovery 命令及双重授权/并发前置条件，补偿失败与受控恢复，Worker/DB/S3 真实故障、原副作用回执丢失及晚到 attempt、重复/乱序和旧 Run 投影反例、完整回归与阶段单独提交。S6/S7/S8/M3 未进入。
+
+同日取消增量回归：新的既有项目入口从健康 Keycloak 容器在内存恢复原有验收身份配置，运行 `test_m2_task_delivery.py test_m2_approval_delivery.py test_oidc_service_identity.py test_m2_task_compensation.py`，结果 `26 passed, 0 skipped, exit 0`（85.87 秒）。包含真实双用户 OIDC/浏览器、S2 唯一启动/回执丢失、S3 批准/补参/取消竞态及新 S5 落地补偿。仍出现 S3 两条 `TMPRL1102`（子审批决定与取消、输入 deadline 与命令竞争的 unfinished handler）及第三方 websocket 弃用警告；测试验证持久回执/零重复交付，不关闭警告或隐瞒竞态。完善消息收尾/兼容和完整故障矩阵仍须后续阶段证据，26 项回归不替代 S5/S7 全量门禁。README/PROJECT_STATUS 原先仍描述 M2 仅编制未开工，已按真实阶段提交与实施计划同步，未将增量自测写成独立验收。
+
+增量全仓复验：代码/生成契约/前端门禁、Ruff、mypy 206 源文件、Python 非集成 `203 passed, 67 deselected`、安全/许可证通过；末尾严格基线首次拒绝两份仅更新执行状态的 M2 文档，因为源资料清单哈希尚未同步。按真实 SHA-256/字节数更新清单，不变更任务范围或验收标准；同步后的最终复验结果另行记录。S5 仍未通过阶段门禁或提交。
+
+同步后全仓同命令最终 `exit 0`：生成契约、前端 15 项/lint/typecheck/build、Ruff、mypy 206 源文件、Python `203 passed, 67 deselected`、安全/许可证和严格文档/归档/原型基线全部通过。随后公平对账测试改为保留其他旧 Run、在实测 open 数量决定的有界 sweep 内验证三条新测试 Run 的顺序与未知投影，而非依赖库内恰好只有本例三条；在原非空隔离库与真实取消补偿用例共同复验为 `2 passed, 0 skipped, exit 0`（8.09 秒），Ruff/mypy 同时通过。`git diff --check` 无问题。以上是 S5 已实现增量证据，不是 S5 阶段完成；工作区按要求保留未提交修改，待业务取消/授权恢复与完整故障门禁通过后才形成 S5 单独提交。下一实施重点为 cancel/recovery 持久命令、补偿失败受控恢复及撤销交付在查询界面的明确标识。
+
+2026-09-28 取消命令接入前的语义探针：锁定 Server 1.31.2 + SDK 1.30.0 上，从 Update 调 `get_external_workflow_handle(自身 Workflow ID, 精确 Run ID).cancel()` 被 Server 返回 `ExternalWorkflowExecutionNotFound`，首个假设用例真实失败，不能据此实现自取消。探针随后保留该否定断言并用 Client 原生取消确认回执/关闭事实，异常路径也仅清理本次唯一 probe。正式方案仍沿 S0 的 Update→授权 Activity→Temporal 执行边界：受信任控制 Activity 调用内部 Temporal Client 的精确 Run Cancel RPC；重试先核对 History 中与已接受 command_id 绑定的取消请求回执，无可核验回执时重新鉴权后补送；不把仅授权或 RPC 超时当成已取消。该实现不引入业务工具/外部客户系统、不增加服务或第二内核。补偿恢复只开放固定 `resume_compensation` 步骤，未知/任意状态、脚本或其他未实现动作拒绝；API/Activity 双重授权与投影并发版本仍须实证。本条是实现决策记录，不代表命令路径已完成。
+
+2026-09-28 命令实现增量：`cancel-requests` 与 `recovery-commands` 使用真实 OIDC BFF/CSRF、服务端主体、非空原因和严格正整数投影版本，返回 202 持久命令，不改变任务终态。消息绑定服务端精确 Run；API 和授权 Activity 各查当前权限/范围，并核对 Task 编辑版本及执行投影版本。固定补送期限为 15 分钟，阻止陈旧命令无界发送，不作为业务定时。新建 member 基线含 `task:cancel`，不授予接管；既有不可变策略不被改写。恢复要求人类操作者及明确 `task:recover` 授权，只开放 `resume_compensation`；其他未实现动作、任意状态/脚本及客户端 actor/tenant/Run/队列字段拒绝。
+
+取消证明细化：锁定 protobuf 的 CancelRequested History 没有 `reason` 字段，不能用 RPC reason 充当回执。受信任 SDK 服务接口用稳定 command_id 作 request_id/native identity；仅核验同精确 Run、同 identity、既有 accepted 命令的取消事件。无 History 证明时再鉴权后补送，有证明时仅修复已发生事实，不因随后撤权抹掉事实。dispatcher 可从精确 History 修复已接受取消命令的丢失回执。Workflow 等 handler、在途 Activity/审批子流程及真实补偿收尾后才原生取消关闭；取消 RPC ACK 不等于任务 cancelled，数据库不执行清理步骤。
+
+补偿失败现在由 Temporal 保持 pending wait（Query 可显示投影未知）。live Update 与授权 Activity 接受允许动作后才重试固定补偿；恢复成功回执核对 completed CompensationReceipt 与 compensated operation，再等待 handler 收尾关闭。查询 API 增加 `delivery_status=abandoned` 与稳定 `compensation_operation_id`，由真实补偿事实派生，不以普通 Artifact 停用推断补偿；历史 TaskDeliverable/ArtifactVersion/Evidence/对象字节保留。
+
+命令首次集成 `2 failed, 1 passed`：负向 HTTP 检查逐次建立/关闭观测 runtime，后置 record Activity 保持实际 20 秒 start / 2 分钟 schedule 上限；History 显示真实超时并 Failed，回执仍 persisted，未把 HTTP 202 写成取消成功。收窄取消前检查，将非法字段/同键异参检查移到已关闭执行（契约负向另单独覆盖），不放宽生产超时、不改数据库状态；三路径复验 `3 passed, 0 skipped, exit 0`（129.34 秒）。追加撤权和废弃标识后，同一保留项目/非空隔离库运行 `test_m2_task_compensation.py test_m2_cancel_update_probe.py test_m2_reconcile_fairness.py` 为 `6 passed, 0 skipped, exit 0`（217.89 秒）。四个补偿例覆盖原生取消、真实 member OIDC/API 命令、六次补偿失败后授权恢复、持久化后撤销角色；撤权例无该命令 CancelRequested，随后仅对本次测试执行清理取消。各真实关闭 History Replay 通过，核对唯一补偿/专属审计/Outbox、成果字节保留和晚到领取/提交拒绝。取消 RPC 已成功而最终 DB 回执故意丢失，重试核验原 History，断言一个 native 事件、两次回执核验。探针/公平对账各 1 项。它们不替代真实 Worker/DB/S3 停机故障矩阵。
+
+同日全仓 `scripts/gridcrew.py check` 为 `exit 0`：OpenAPI/TS 可重生，前端 15 项/lint/typecheck/build，Ruff、mypy 210 源文件，Python 非集成 `223 passed, 71 deselected`，安全/许可证/严格资料基线全过。20 项新契约负向涵盖布尔/字符串/小数投影版本、执行权威字段及未实现恢复动作。71 deselected 是常规排除集成/e2e，不称全量验收；大包提示及 Starlette 弃用警告保留。新投影关闭/重复边界及真实回归结果继续追加，不预写通过。
+
+当前 S5 未通过或提交。新增/扩展文件为 application lifecycle 用例与 cancel 动作、contracts/OpenAPI/TS、persistence 命令/lifecycle/补偿/废弃查询、Workflow/Tool/dispatcher/API 接入、探针/取消集成/契约反例及本计划。优先剩余：Worker/DB/S3 真正停机、原交付完成后回执丢失和实际晚到 attempt、重复/乱序及旧 Run 迟到审计/投影反例、超时重试表对齐、恢复失败/丢回执边界、完整 S5 回归和独立提交。未进入 S6/S7/S8/M3，不冻结候选。
+
+真实既有路径首次回归 `1 failed, 24 passed`（89.48 秒），唯一失败是 S2 ack_loss 二次补送领取为 0。只读核对发现本例启动记录已经 acknowledged、attempt_count=1；原测试把第一次丢回执施加于批次中任意最先记录，非空库可能先命中旧请求，不能证明本例丢回执。单独复验该用例 `1 passed, 7 deselected`（2.78 秒）。随后把 ack_loss/http_timeout 注入限定到本例精确 dispatch_id，断言不放宽；SQL 公平选择的合成 fixture 从建立时明确拒绝其自身 start 请求，防止作为真实执行发送，保留三条非终态选择记录，不删除其他旧事实。完整 `test_m2_task_delivery.py test_m2_approval_delivery.py test_oidc_service_identity.py` 最终 `25 passed, 0 skipped, exit 0`（95.47 秒）。S3 两条 `TMPRL1102` 和 websocket 弃用警告仍真实保留，消息收尾待办未因回归绿色关闭。
+
+新增投影防线：可信关闭必须匹配已确认链/Run；同 source_event 重复核对 Task、Run、状态、摘要和来源，同键异参拒绝；已关闭 Run 的晚到 Activity 不得覆盖。代际取真实 Run 行，不再硬编码 1；旧 Run 关闭只保存其自身关闭事实，不能覆盖当前投影或关闭新 Run 的输入/审批等待。完整低序列乱序与旧 Run 迟到审计仍未完成；上述防线在真实取消历史上的重复/异参/晚到反例继续复验，不预写结论。下一独立增量验证自己新建的 Artifact Worker 进程在真实 DB/S3 提交后退出、丢失回传，新 Worker 从原 operation 继续，绝不退出其他进程或用户容器。
+
+真实 owned Worker 故障：`test_m2_worker_fault.py` 第一次已完成原 Task 接续和 History Replay，但最终计数查询误用不存在的 `evidence.workflow_run_id`，测试 `1 failed`；按现有 Evidence 的稳定 `request_id=operation_id` 和实际 `gridcrew.task.result_delivered.v1` 事件修正查询，不改任何业务事实。复验 `1 passed, 0 skipped`（14.51 秒）。随后 child 环境收窄至应用 DB/Temporal/S3 和必要非秘密运行环境，迁移/OIDC 凭据不传给 Worker，并断言 History 中实际第二次 Activity attempt 的 last_failure 是 Heartbeat Timeout；与公平选择 fixture 合跑为 `2 passed, 0 skipped, exit 0`（14.70 秒）。独立 SQL/S3 先核验实际成果才退出自己创建的进程，新 Worker 读取原 operation 回执继续；一条 TaskDeliverable/Evidence/交付审计/Outbox，成果字节/hash 不变，终态来自 Completed History，Replay 通过。没有退出其他进程或容器。
+
+关闭投影反例的实际取消用例单独复验 `1 passed, 3 deselected, exit 0`（7.71 秒）：原精确取消关闭事件重复不增序列，同键异参拒绝，晚到 record Activity 无法覆盖 cancelled；废弃成果与补偿引用仍可查询。另三项仅按本次筛选排除，不称该轮全量复验。新增 DB/S3 14 秒暂停用例会再次核对项目标签、精确服务名/回环端口和健康状态，异常 finally/shield 恢复原服务；此时尚未得到结果，不预写通过。
+
+DB/S3 暂停首次组合 `2 failed, 1 passed`（46.08 秒）：服务已恢复且原 Task 接续完成，但 14 秒未满足所要求的 native Heartbeat 重试证明，因此仍按门禁失败，不将接续成功冒充故障重试通过。考虑 SDK 心跳节流后，将同一已核验隔离服务的暂停改为 24 秒，保持远短于冻结 schedule-to-close 上限；History 明确三例均为第二次 native attempt、Heartbeat Timeout，未知/权限错误不被改作可重试成功。24 秒组合仍先 `1 failed, 2 passed`（68.64 秒）：PostgreSQL 例真实 History 重试已证实，但 DB claim 计数为 1，首尝试未提交领取事务，不能把 Temporal attempt 数等同于已持久化 claim 数。修正计数语义，保留真实 History 至少二次尝试、唯一交付/Evidence/审计/Outbox 和成果字节断言；最终复验结果另行追加，未预写通过。
+
+资源收尾：只读列出最初失败取消探针后，核对唯一 `gc-s5-cancel-probe-a089fd83e93d418dbc8c92235e350524` / Run `01a0e59d-8b5c-71b6-86e1-1f9cccb23394` 及其独有 probe queue，再发原生取消；真实 Canceled History 保留并 Replay 通过。没有 Terminate、删除 History、修改业务 Task 或操作其他执行。
+
+24 秒故障组合最终 `3 passed, 0 skipped, exit 0`（68.44 秒）：owned Worker 退出、PostgreSQL 暂停、S3 暂停三例 History 均核验 second native attempt / Heartbeat Timeout，真实重试后各只有一份交付/Evidence/交付审计/Outbox，原 Task Completed、History Replay 和成果字节核验通过。Worker 与 S3 例 DB operation 的领取计数至少 2；DB 例首尝试未提交领取，允许 DB claim 为 1，但 native History 必须至少 2，不混同两种计数。异常 finally/shield 恢复原服务；事后只读核对四个原服务均 running=true、paused=false、healthy。未删库/卷、未操作 round3a；这是隔离开发故障演练，不是生产容灾认证。
+
+继续处理 S3 已知 unfinished handler：Task 与审批子 Workflow 增加独立稳定 handler-drain patch，旧 History 保留旧分支；运行成功/失败或原生取消时等待已接受 handler 收尾，关闭过程拒绝新补参/取消，但 pending 补偿仍可接受允许恢复。取消发生在正常收尾等待中仍由外层取消/补偿逻辑捕获，不让已落地成果漏补偿。当前正在复验两项真实竞态，不关闭警告、不预写通过。
+
+当前尚未完成：冻结超时/重试策略全面对齐、旧 Run/低序列乱序及迟到审计、恢复失败与回执丢失边界、完整 S5 合取复验和阶段独立提交。已通过上述 fault 增量不等于 S5 完成；S6—S8/M3 仍未进入。
+
+2026-09-28 接续复验：取消/审批与补参 deadline 两项真实竞态为 `2 passed, 14 deselected, exit 0`（5.30 秒），未出现此前两条 unfinished-handler 警告；审批时间跳跃单元 `1 passed`（0.79 秒）。首次筛选参数少了内部引号，测试入口报 `file not found: or`、未执行用例；正确引用后复验，未把首次错误计作通过。其余真实路径及旧 History 仍需回放/回归。
+
+正在补齐冻结策略和排序：Workflow 各自记录稳定 budgets/order patch，授权 10s/30s/3、投影 15s/1m/5、Artifact 60s/5m/4，补偿仍 60s/10m/6；旧 History 保留原预算分支。投影序号改为内部 Workflow 分配的稳定正整数，不从到达顺序/墙钟/状态文本推断；相同来源异参拒绝，低序列/旧 Run 只记幂等迟到审计。查询/API 不接受该执行权威字段。已 applied 的操作在再次读取对象前核验原回执结构、digest 和主体，缺失/不明回执拒绝，不发新写入。上述增量正在测试，尚未作为 S5 门禁通过证据。
+
+策略增量首次原生取消复验 `1 failed, 3 deselected`（17.33 秒）：缩短预算时移除了原 record Activity 的 Heartbeat 配置，取消无法经该观察窗及时送达，History 真实为 Activity timeout / Workflow Failed。恢复需要取消递送的授权/投影 Activity 的 5s Heartbeat，start/schedule/重试仍为冻结上限；无该用途的短 Activity 不增加心跳。该失败没有补造取消/已补偿事实，后续复验另记。
+
+取消递送恢复后原生路径 `1 failed, 3 deselected`（6.63 秒），实际取消、补偿已完成，唯一失败为旧断言仅匹配 operation fenced，而新关闭防线更早以 closed Run 拒绝。按真实执行边界更新断言并额外核对幂等迟到审计，不删除业务记录。四路径首次组合 `4 failed`（217.42 秒）：重构遗漏了一处旧回执解析名称，实际补偿 Activity 有界失败并保持 pending；pending Query 原先在投影写入返回前可见，测试同到观察到旧镜像。补齐统一回执核验，Query 在 pending 写 Activity 返回后发布 pending，写失败则明确 projection_unknown；测试 API runtime 在有限 Activity 窗口之前启动并复用，不放宽执行上限。修正后四路径及升级前真实 History 合跑 `5 passed, 0 skipped, exit 0`（54.79 秒）。升级前无 budgets/order marker 的真实普通成功、审批成功父子及取消 History 在新代码 Replay 通过；四类脱敏归档/跨 build 等完整兼容门禁仍属 S6。
+
+真实 SQL 排序增量：`test_m2_projection_order.py` 为 `1 passed, 0 skipped`（0.80 秒），真实 PostgreSQL 上核验同 Run 低序列、并发到达、同来源异参、同状态多轮、旧 Run 高序列/关闭只记迟到审计，投影和新 Run 不被覆盖、重复审计不增、迟到不发布成功投影 Outbox。两代 Run 是明确 SQL 边界 fixture，其 start 请求从建立时拒绝且队列不被 poll；不冒称真实 Continue-As-New（S6）。全仓类型检查 217 源文件、Ruff 通过；28 项策略/Temporal 时间跳跃/契约单元通过。最终总检查和其余集成尚待复验。
+
+失败用例资源收尾：只读识别该失败轮次的四个精确 Task/Run，使用 `scripts/verify_m2_s5_owned_pending_cleanup.py` 的固定名单与原隔离项目/测试库防线。首次只读查错将全局 Principal 当租户行，命令失败且未授角色/未修改状态；改从该测试空间创建主体核验 fixture system。随后仅在四个测试空间授测试操作员、经 application + live Workflow/Activity 双重授权提交固定 resume_compensation；四个原 Task 均获得 compensation_resumed 回执，实际 Canceled History/Replay 和原字节校验通过，未新建替代任务、未直接改状态/Terminate/删数据。固定名单 Task/Run：`79413b94-42a3-49d2-84c5-fea3f13f61bf` / `01a0e5ea-3f61-799f-9f5e-8f88d1251c97`；`25a4656f-b6d3-4567-a72b-11a2bd53fc50` / `01a0e5eb-3122-7e31-9c62-4ba53fabaa5c`；`078fe14f-9c94-4b5c-81dd-1c84eadeae77` / `01a0e5ec-22b9-78ec-84f5-91bcd35da85f`；`b41cc8de-aad8-494b-8abe-9d89c779b10a` / `01a0e5ec-9b3b-71d5-92f7-5a050450e132`。该专项工具不是全新库默认门禁，也不访问其他 Task。
+
+继续验证实际晚到 attempt 与恢复最终回执丢失。dispatcher 的恢复修复仅在精确 Run 原生 History 证明相同 Update、Workflow 选择的完成步骤及成功补偿 Activity，SQL 还须核验 accepted 命令与真实补偿 digest 后记已发生事实；不从投影/DB pending 放行新步骤。实现尚待相应反例实证，S5 未提交、S6—S8/M3 未进入。
+
+2026-09-28 S5 合取证据：六条真实取消/恢复路径、四类 owned Worker/DB/S3/晚到 attempt 故障、公平对账、SQL 排序、原生取消否定探针、升级前真实 History 共 `14 passed, 0 skipped, exit 0`（252.30 秒）。实际晚到例先核验 DB/S3 真实提交，第二 native attempt 完成后，原 attempt 用原真实回执向 Server 回传，原生 NOT_FOUND 拒绝；唯一交付/证据/审计/Outbox 和原字节仍核验，Replay 通过。History 逐项核验实际授权/投影/Artifact/补偿预算与尝试上限，非仅断言 helper 配置。恢复再次六次失败仍 pending，经第二个新版本命令恢复；补偿完成后最终回执 Activity 五次失败，Update 为已知 handler failure（首次错误按 unknown 分类断言失败），修正为实际 retried 且零 ACK/拒绝，精确关闭 History 修复原 accepted 命令成功，未重做补偿。两个路径先 `1 failed, 1 passed`（103.94 秒），修正丢回执例单独 `1 passed`（49.70 秒）；最终合取含两者全通过。注入进一步绑定本例 task_id，不干扰其他保留请求。
+
+既有阶段完整回归 `test_m2_task_delivery.py test_m2_approval_delivery.py test_oidc_service_identity.py test_m2_schedule_create.py test_m2_schedule_sdk_probe.py` 为 `36 passed, 0 skipped, exit 0`（212.68 秒），包含双用户真实 OIDC/浏览器、S3 审批/补参/时间跳跃/取消竞态与 S4 Schedule 创建/发生/控制/重叠/补跑及浏览器。无 unfinished-handler 警告；只保留第三方 websocket 弃用提示。策略/回执负向首次 5 项 fixture 漏必填 source artifact/version，均在构造时失败；补齐既有契约后 `5 passed`（0.32 秒），不修改业务事实。最终 `scripts/gridcrew.py check` 在该增量后 `exit 0`：前端 15 项/完整构建、生成契约、Ruff、mypy 218 源文件、Python `232 passed, 79 deselected`、安全/许可证/严格基线均过；79 deselected 为排除集成/e2e，不称跳过。另加本例真实 Outbox/Inbox 提交后 ACK 中断门禁，结果另记，不预写通过。
+
+运行手册已新增并索引，明确 202/取消请求/真正终态、pending/unknown、允许恢复/双重授权、历史废弃字节保留、正常取消与 Terminate 风险；原有不可变权限不自动改写。当前 S5 待新增 publisher 提交后中断反例结果及最后仓库复验/阶段独立提交，不进入 S6。
+
+S5 最终收尾：真实取消 Task 上的 Outbox/Inbox 提交后 ACK 中断与前述原生取消合跑 `1 passed, 5 deselected, exit 0`（9.62 秒）。实际 Inbox 事务先提交，Outbox 仍有租约，恢复后只重送同一 envelope、每事件只有一条 Inbox receipt，原执行投影的 Run/代际/序列/状态/关闭 source 全不变；只领取本例 Task 的事件，不操作其他测试记录。技术 publisher 的业务编辑版本 checkpoint 不作为执行排序或步骤权威。该反例补充已通过的 14 项合取，不替代 S6 Trace/灾备。
+
+最后代码与运行手册的全仓复验 `scripts/gridcrew.py check` 为 `exit 0`：前端 15 项/lint/typecheck/build，Ruff 格式/检查，mypy 219 源文件，Python `232 passed, 79 deselected`，生成契约、安全扫描 403 文件、许可证、严格资料/归档/原型基线全部通过。四个原隔离服务最终均 running=true、paused=false、healthy；未删库/卷、未操作用户 round3a。S5 门禁阻断项：无。以本阶段独立提交保存全部改动及证据；S6 在提交形成后才能开工。
+
+S5 修改文件归类：0013 对账公平迁移；application/contracts/API/OpenAPI/TS 取消与固定恢复契约；persistence 稳定 operation、真实补偿、命令回执/双重授权、废弃查询和排序/迟到审计；Workflow handler 收尾/patch/冻结 Activity 策略；Tool/Artifact/dispatcher 接入；真实故障、取消/恢复、对账/排序、旧 History 与回执负向测试/复验工具；运行手册、实施计划及状态/索引/源哈希。未新增或升级依赖，不引入第二执行内核，不进入 M3。
+
+后续必做且未完成：S6 真实 Continue-As-New、跨 build 等待/审批续跑、四类脱敏归档 History、真实 Trace/低基数指标/告警和包含 Temporal 的协调备份空目标续跑；S7 全新克隆/空卷、完整 20 项合取、最小浏览器收口与候选冻结。S8 仍必须独立上下文验收，不能将本阶段自测当成独立验收。
+
+## 13. 停止条件
 
 - 需要完整 M3 发布/装配、Agent Runtime、模型/工具/客户系统能力或改变核心版本时停止。
 - 需要生产凭据、客户网络、高风险真实副作用、破坏现有容器/卷或放宽服务端权限时停止。

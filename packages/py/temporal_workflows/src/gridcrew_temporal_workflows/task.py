@@ -4,38 +4,56 @@ from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
+from typing import Literal
 from uuid import NAMESPACE_URL, uuid5
 
 from gridcrew_contracts import (
     ApprovalWorkflowInput,
     ApprovalWorkflowOutcome,
+    AuthorizeTaskLifecycleCommandInput,
     CommandProcessingResult,
     CommitApprovedTaskInput,
+    CompensateTaskResult,
+    CompleteTaskRecoveryCommandInput,
     InputCommandMessage,
     InputRevisionOutcome,
     InspectTaskArtifactResult,
+    MarkTaskCompensationPendingInput,
     OpenInputRequestInput,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
     StageTaskArtifactResult,
+    TaskLifecycleCommandMessage,
     TaskWorkflowInput,
     TaskWorkflowResult,
     approval_subject_digest,
 )
 from temporalio import workflow
 from temporalio.common import RetryPolicy
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import (
+    ActivityError,
+    ApplicationError,
+    CancelledError,
+    ChildWorkflowError,
+    is_cancelled_exception,
+)
 
+from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
     TASK_ACCEPT_INPUT_ACTIVITY_NAME,
     TASK_ARTIFACT_TASK_QUEUE,
+    TASK_CANCEL_ACTIVITY_NAME,
     TASK_COMMIT_APPROVED_ACTIVITY_NAME,
+    TASK_COMPENSATE_ACTIVITY_NAME,
+    TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
     TASK_CONTROL_TASK_QUEUE,
     TASK_INSPECT_ARTIFACT_ACTIVITY_NAME,
     TASK_OPEN_INPUT_ACTIVITY_NAME,
     TASK_PREPARE_ACTIVITY_NAME,
     TASK_RECORD_RESULT_ACTIVITY_NAME,
+    TASK_RECOVERY_ACCEPT_ACTIVITY_NAME,
+    TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
     TASK_STAGE_ARTIFACT_ACTIVITY_NAME,
     TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
     TASK_WORKFLOW_NAME,
@@ -53,41 +71,144 @@ class DigitalEmployeeTaskWorkflow:
         self._input_request: OpenInputRequestInput | None = None
         self._input_outcome: InputRevisionOutcome | None = None
         self._input_lock = asyncio.Lock()
+        self._cleanup_enabled = False
+        self._drain_handlers = False
+        self._bounded_activities = False
+        self._sequenced_projection = False
+        self._projection_sequence = 1  # acknowledged Temporal start occupies sequence 1
+        self._closing = False
+        self._request: TaskWorkflowInput | None = None
+        self._lifecycle_lock = asyncio.Lock()
+        self._recovery_requested: TaskLifecycleCommandMessage | None = None
+        self._recovery_outcome: Literal["compensated", "pending"] | None = None
 
     @workflow.run
     async def run(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
+        self._request = request
+        self._cleanup_enabled = workflow.patched("m2-s5-cancellation-compensation-v1")
+        self._drain_handlers = workflow.patched("m2-s5-task-handler-drain-v1")
+        self._bounded_activities = workflow.patched("m2-s5-task-activity-budgets-v1")
+        self._sequenced_projection = workflow.patched("m2-s5-task-projection-order-v1")
+        try:
+            return await self._run_and_drain(request)
+        except (asyncio.CancelledError, ActivityError, CancelledError, ChildWorkflowError) as error:
+            if self._cleanup_enabled and is_cancelled_exception(error):
+                await asyncio.shield(self._compensate_cancelled_task(request))
+            raise
+
+    async def _run_and_drain(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
+        try:
+            result = await self._run_task(request)
+        except BaseException:
+            if self._drain_handlers:
+                self._closing = True
+                await workflow.wait_condition(workflow.all_handlers_finished)
+            raise
+        if self._drain_handlers:
+            self._closing = True
+            await workflow.wait_condition(workflow.all_handlers_finished)
+        return result
+
+    async def _compensate_cancelled_task(self, request: TaskWorkflowInput) -> None:
+        self._phase = "compensating"
+        await workflow.wait_condition(workflow.all_handlers_finished)
+        while True:
+            success = await self._attempt_compensation(request)
+            if self._recovery_requested is not None:
+                self._recovery_outcome = "compensated" if success else "pending"
+            if success:
+                self._phase = "compensated"
+                await workflow.wait_condition(workflow.all_handlers_finished)
+                return
+            # Database state never chooses the next step. Only a live authorized
+            # Workflow Update can release this Temporal wait for a fixed retry.
+            await workflow.wait_condition(lambda: self._recovery_requested is None)
+            await workflow.wait_condition(lambda: self._recovery_requested is not None)
+            self._phase = "compensating"
+
+    async def _attempt_compensation(self, request: TaskWorkflowInput) -> bool:
+        try:
+            await workflow.execute_activity(
+                TASK_COMPENSATE_ACTIVITY_NAME,
+                self._projection_request(request),
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=CompensateTaskResult,
+                schedule_to_close_timeout=timedelta(minutes=10),
+                start_to_close_timeout=timedelta(seconds=60),
+                heartbeat_timeout=timedelta(seconds=10),
+                retry_policy=RetryPolicy(
+                    initial_interval=timedelta(seconds=1),
+                    backoff_coefficient=2,
+                    maximum_interval=timedelta(seconds=10),
+                    maximum_attempts=6,
+                    non_retryable_error_types=["GridCrewInvalidTaskFact"],
+                ),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+        except ActivityError:
+            self._phase = "recording_compensation_pending"
+            try:
+                await workflow.execute_activity(
+                    TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
+                    MarkTaskCompensationPendingInput(
+                        request=self._projection_request(request),
+                        failure_code="compensation_activity_failed",
+                    ),
+                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    **activity_options(
+                        "projection", hardened=self._bounded_activities, legacy_heartbeat=True
+                    ),
+                )
+                self._phase = "compensation_pending"
+            except ActivityError:
+                self._phase = "compensation_pending_projection_unknown"
+            return False
+        return True
+
+    def _projection_request(self, request: TaskWorkflowInput) -> TaskWorkflowInput:
+        if not self._sequenced_projection:
+            return request
+        self._projection_sequence += 1
+        return request.model_copy(update={"projection_sequence": self._projection_sequence})
+
+    def _cancellation_type(self) -> workflow.ActivityCancellationType:
+        return (
+            workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED
+            if self._cleanup_enabled
+            else workflow.ActivityCancellationType.TRY_CANCEL
+        )
+
+    async def _run_task(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
         prepared: PrepareTaskActivityResult = await workflow.execute_activity(
             TASK_PREPARE_ACTIVITY_NAME,
-            request,
+            self._projection_request(request),
             task_queue=TASK_CONTROL_TASK_QUEUE,
             result_type=PrepareTaskActivityResult,
-            schedule_to_close_timeout=timedelta(minutes=2),
-            start_to_close_timeout=timedelta(seconds=20),
-            heartbeat_timeout=timedelta(seconds=5),
-            retry_policy=_retry_policy(),
+            **activity_options(
+                "verification", hardened=self._bounded_activities, legacy_heartbeat=True
+            ),
+            cancellation_type=self._cancellation_type(),
         )
         if prepared.approval_required:
             result = await self._approved_result(request, prepared)
         else:
             result = await workflow.execute_activity(
                 TASK_INSPECT_ARTIFACT_ACTIVITY_NAME,
-                request,
+                self._projection_request(request),
                 task_queue=TASK_ARTIFACT_TASK_QUEUE,
                 result_type=InspectTaskArtifactResult,
-                schedule_to_close_timeout=timedelta(minutes=5),
-                start_to_close_timeout=timedelta(minutes=2),
-                heartbeat_timeout=timedelta(seconds=10),
-                retry_policy=_retry_policy(),
+                **activity_options("artifact", hardened=self._bounded_activities),
+                cancellation_type=self._cancellation_type(),
             )
         await workflow.execute_activity(
             TASK_RECORD_RESULT_ACTIVITY_NAME,
-            RecordTaskResultInput(request=request, result=result),
+            RecordTaskResultInput(request=self._projection_request(request), result=result),
             task_queue=TASK_CONTROL_TASK_QUEUE,
             result_type=PrepareTaskActivityResult,
-            schedule_to_close_timeout=timedelta(minutes=2),
-            start_to_close_timeout=timedelta(seconds=20),
-            heartbeat_timeout=timedelta(seconds=5),
-            retry_policy=_retry_policy(),
+            **activity_options(
+                "projection", hardened=self._bounded_activities, legacy_heartbeat=True
+            ),
+            cancellation_type=self._cancellation_type(),
         )
         info = workflow.info()
         return TaskWorkflowResult(
@@ -121,10 +242,8 @@ class DigitalEmployeeTaskWorkflow:
             request,
             task_queue=TASK_ARTIFACT_TASK_QUEUE,
             result_type=StageTaskArtifactResult,
-            schedule_to_close_timeout=timedelta(minutes=5),
-            start_to_close_timeout=timedelta(minutes=2),
-            heartbeat_timeout=timedelta(seconds=10),
-            retry_policy=_retry_policy(),
+            **activity_options("artifact", hardened=self._bounded_activities),
+            cancellation_type=self._cancellation_type(),
         )
         approval_id = uuid5(
             NAMESPACE_URL,
@@ -176,6 +295,7 @@ class DigitalEmployeeTaskWorkflow:
                 id=child_id,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 result_type=ApprovalWorkflowOutcome,
+                cancellation_type=workflow.ChildWorkflowCancellationType.WAIT_CANCELLATION_COMPLETED,
             )
             if (
                 outcome.approval_id != approval_id
@@ -191,13 +311,13 @@ class DigitalEmployeeTaskWorkflow:
                 self._phase = "committing_approved_result"
                 committed: InspectTaskArtifactResult = await workflow.execute_activity(
                     TASK_COMMIT_APPROVED_ACTIVITY_NAME,
-                    CommitApprovedTaskInput(request=request, stage=stage, approval=outcome),
+                    CommitApprovedTaskInput(
+                        request=self._projection_request(request), stage=stage, approval=outcome
+                    ),
                     task_queue=TASK_ARTIFACT_TASK_QUEUE,
                     result_type=InspectTaskArtifactResult,
-                    schedule_to_close_timeout=timedelta(minutes=5),
-                    start_to_close_timeout=timedelta(minutes=2),
-                    heartbeat_timeout=timedelta(seconds=10),
-                    retry_policy=_retry_policy(),
+                    **activity_options("artifact", hardened=self._bounded_activities),
+                    cancellation_type=self._cancellation_type(),
                 )
                 return committed
             if outcome.decision == "timed_out" and round_number == 1:
@@ -226,9 +346,7 @@ class DigitalEmployeeTaskWorkflow:
                     opened,
                     task_queue=TASK_CONTROL_TASK_QUEUE,
                     result_type=OpenInputRequestInput,
-                    schedule_to_close_timeout=timedelta(minutes=2),
-                    start_to_close_timeout=timedelta(seconds=20),
-                    retry_policy=_retry_policy(),
+                    **activity_options("projection", hardened=self._bounded_activities),
                 )
                 self._input_request = opened
                 try:
@@ -244,9 +362,7 @@ class DigitalEmployeeTaskWorkflow:
                                 opened,
                                 task_queue=TASK_CONTROL_TASK_QUEUE,
                                 result_type=OpenInputRequestInput,
-                                schedule_to_close_timeout=timedelta(minutes=2),
-                                start_to_close_timeout=timedelta(seconds=20),
-                                retry_policy=_retry_policy(),
+                                **activity_options("projection", hardened=self._bounded_activities),
                             )
                             raise ApplicationError(
                                 "Input request timed out without a revision",
@@ -281,6 +397,93 @@ class DigitalEmployeeTaskWorkflow:
             raise RuntimeError("input wait closed without a durable revision")
         return self._input_outcome
 
+    @workflow.update(name="request_cancel")
+    async def request_cancel(self, message: TaskLifecycleCommandMessage) -> CommandProcessingResult:
+        async with self._lifecycle_lock:
+            result: CommandProcessingResult = await workflow.execute_activity(
+                TASK_CANCEL_ACTIVITY_NAME,
+                message,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=CommandProcessingResult,
+                schedule_to_close_timeout=timedelta(minutes=1),
+                start_to_close_timeout=timedelta(seconds=15 if self._bounded_activities else 30),
+                heartbeat_timeout=(None if self._bounded_activities else timedelta(seconds=10)),
+                retry_policy=_retry_policy(),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            return result
+
+    @request_cancel.validator
+    def validate_cancel(self, message: TaskLifecycleCommandMessage) -> None:
+        self._validate_lifecycle(message, "cancel")
+        if self._closing:
+            raise ValueError("Task is closing or already cancelling")
+
+    @workflow.update(name="resume_compensation")
+    async def resume_compensation(
+        self,
+        message: TaskLifecycleCommandMessage,
+    ) -> CommandProcessingResult:
+        async with self._lifecycle_lock:
+            result: CommandProcessingResult = await workflow.execute_activity(
+                TASK_RECOVERY_ACCEPT_ACTIVITY_NAME,
+                AuthorizeTaskLifecycleCommandInput(
+                    message=message,
+                    compensation_pending=(
+                        self._phase
+                        in {"compensation_pending", "compensation_pending_projection_unknown"}
+                    ),
+                ),
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=CommandProcessingResult,
+                schedule_to_close_timeout=timedelta(seconds=30),
+                start_to_close_timeout=timedelta(seconds=10),
+                retry_policy=RetryPolicy(
+                    maximum_attempts=3, non_retryable_error_types=["GridCrewInvalidTaskFact"]
+                ),
+            )
+            if result.phase != "accepted":
+                return result
+            self._recovery_outcome = None
+            self._recovery_requested = message
+            await workflow.wait_condition(lambda: self._recovery_outcome is not None)
+            outcome = self._resolved_recovery_outcome()
+            try:
+                completed: CommandProcessingResult = await workflow.execute_activity(
+                    TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
+                    CompleteTaskRecoveryCommandInput(message=message, outcome=outcome),
+                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    result_type=CommandProcessingResult,
+                    schedule_to_close_timeout=timedelta(minutes=1),
+                    start_to_close_timeout=timedelta(seconds=15),
+                    retry_policy=_retry_policy(),
+                )
+                return completed
+            finally:
+                self._recovery_requested = None
+
+    @resume_compensation.validator
+    def validate_recovery(self, message: TaskLifecycleCommandMessage) -> None:
+        self._validate_lifecycle(message, "resume_compensation")
+
+    def _resolved_recovery_outcome(self) -> Literal["compensated", "pending"]:
+        if self._recovery_outcome is None:
+            raise RuntimeError("recovery finished without its outcome")
+        return self._recovery_outcome
+
+    def _validate_lifecycle(self, message: TaskLifecycleCommandMessage, command_type: str) -> None:
+        request = self._request
+        if (
+            not self._cleanup_enabled
+            or request is None
+            or (
+                message.tenant_id != request.tenant_id
+                or message.task_id != request.task_id
+                or message.command_type != command_type
+            )
+        ):
+            raise ValueError("lifecycle command targets another Task or unsupported Workflow")
+
     @workflow.update(name="provide_input")
     async def provide_input(self, message: InputCommandMessage) -> CommandProcessingResult:
         async with self._input_lock:
@@ -289,9 +492,7 @@ class DigitalEmployeeTaskWorkflow:
                 message,
                 task_queue=TASK_CONTROL_TASK_QUEUE,
                 result_type=CommandProcessingResult,
-                schedule_to_close_timeout=timedelta(minutes=2),
-                start_to_close_timeout=timedelta(seconds=20),
-                retry_policy=_retry_policy(),
+                **activity_options("projection", hardened=self._bounded_activities),
             )
             if result.phase == "completed":
                 if result.input_revision is None:
@@ -303,7 +504,8 @@ class DigitalEmployeeTaskWorkflow:
     def validate_provide_input(self, message: InputCommandMessage) -> None:
         opened = self._input_request
         if (
-            opened is None
+            self._closing
+            or opened is None
             or message.tenant_id != opened.tenant_id
             or message.task_id != opened.task_id
             or message.round != opened.round

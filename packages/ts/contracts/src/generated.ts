@@ -1031,6 +1031,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tasks/{task_id}/cancel-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Task Cancel */
+    post: operations["request_task_cancel_api_v1_tasks__task_id__cancel_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tasks/{task_id}/commands/{command_id}/receipt": {
     parameters: {
       query?: never;
@@ -1093,6 +1110,23 @@ export interface paths {
     put?: never;
     /** Submit Input Revision */
     post: operations["submit_input_revision_api_v1_tasks__task_id__input_requests__round__revisions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}/recovery-commands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Task Recovery */
+    post: operations["request_task_recovery_api_v1_tasks__task_id__recovery_commands_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1642,7 +1676,7 @@ export interface components {
        * Command Type
        * @enum {string}
        */
-      command_type: "provide_input" | "approval_decide";
+      command_type: "provide_input" | "approval_decide" | "cancel" | "resume_compensation";
       /** Completed At */
       completed_at: string | null;
       /**
@@ -2738,6 +2772,18 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** RequestTaskCancelRequest */
+    RequestTaskCancelRequest: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Projection Version */
+      expected_projection_version: number;
+      /** Reason */
+      reason: string;
+    };
     /** ReviewContextValues */
     ReviewContextValues: {
       /** Review Context */
@@ -3286,6 +3332,14 @@ export interface components {
       artifact_version: number;
       /** Checksum */
       checksum: string;
+      /** Compensation Operation Id */
+      compensation_operation_id?: string | null;
+      /**
+       * Delivery Status
+       * @default delivered
+       * @enum {string}
+       */
+      delivery_status: "delivered" | "abandoned";
       /**
        * Evidence Id
        * Format: uuid
@@ -3320,6 +3374,23 @@ export interface components {
       next_cursor: string | null;
       /** Total */
       total: number;
+    };
+    /** TaskRecoveryCommandRequest */
+    TaskRecoveryCommandRequest: {
+      /**
+       * Action
+       * @constant
+       */
+      action: "resume_compensation";
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Projection Version */
+      expected_projection_version: number;
+      /** Reason */
+      reason: string;
     };
     /** TaskView */
     TaskView: {
@@ -8741,6 +8812,77 @@ export interface operations {
       };
     };
   };
+  request_task_cancel_api_v1_tasks__task_id__cancel_requests_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestTaskCancelRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommandReceiptView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_task_command_receipt_api_v1_tasks__task_id__commands__command_id__receipt_get: {
     parameters: {
       query?: never;
@@ -8929,6 +9071,77 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["SubmitInputRevisionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommandReceiptView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  request_task_recovery_api_v1_tasks__task_id__recovery_commands_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaskRecoveryCommandRequest"];
       };
     };
     responses: {

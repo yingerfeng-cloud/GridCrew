@@ -66,6 +66,10 @@ class WorkflowCloseReceipt:
     close_event_id: int
 
 
+class WorkflowHistoryUnavailable(Exception):
+    """The exact Temporal Run is not currently verifiable from its history."""
+
+
 @dataclass(frozen=True, slots=True)
 class DispatchRunResult:
     claimed: int
@@ -119,6 +123,8 @@ class TemporalDispatchStore(Protocol):
         execution: OpenWorkflowExecution,
         receipt: WorkflowCloseReceipt,
     ) -> None: ...
+
+    async def mark_history_unavailable(self, execution: OpenWorkflowExecution) -> None: ...
 
 
 class TemporalDispatchService:
@@ -201,7 +207,11 @@ class TemporalDispatchService:
     async def reconcile_closed(self, *, limit: int = 50) -> int:
         reconciled = 0
         for execution in await self._store.open_executions(limit=limit):
-            receipt = await self._client.describe_close(execution)
+            try:
+                receipt = await self._client.describe_close(execution)
+            except WorkflowHistoryUnavailable:
+                await self._store.mark_history_unavailable(execution)
+                continue
             if receipt is not None:
                 await self._store.record_close(execution, receipt)
                 reconciled += 1

@@ -35,12 +35,14 @@ from gridcrew_persistence.models import (
     ApprovalDecision,
     ApprovalRound,
     CommandReceipt,
+    ExecutionProjection,
     InputRequest,
     InputRevision,
     Task,
     TaskCommand,
     TemporalDispatchRecord,
     WorkflowExecutionChain,
+    WorkflowExecutionRun,
 )
 
 
@@ -247,6 +249,46 @@ class SqlTaskCommandStore:
                         "correlation_id": context.correlation_id,
                         "trace_id": context.trace_id,
                     }
+                elif command_type in {"cancel", "resume_compensation"}:
+                    projection = await session.scalar(
+                        select(ExecutionProjection)
+                        .where(
+                            ExecutionProjection.tenant_id == context.tenant_id,
+                            ExecutionProjection.task_id == task.id,
+                        )
+                        .with_for_update()
+                    )
+                    run = await session.scalar(
+                        select(WorkflowExecutionRun).where(
+                            WorkflowExecutionRun.tenant_id == context.tenant_id,
+                            WorkflowExecutionRun.task_id == task.id,
+                            WorkflowExecutionRun.run_id == chain.current_run_id,
+                        )
+                    )
+                    if (
+                        target_input_round is not None
+                        or target_approval_round is not None
+                        or approval_id is not None
+                        or projection is None
+                        or run is None
+                        or run.close_status is not None
+                        or projection.run_id != chain.current_run_id
+                        or projection.chain_sequence != payload.get("expected_projection_version")
+                    ):
+                        raise ResourceConflict("task execution or projection version changed")
+                    target_id, workflow_id = task.id, chain.workflow_id
+                    deadline_at = now + timedelta(minutes=15)
+                    dispatch_payload = {
+                        "schema_version": 1,
+                        "kind": command_type,
+                        "tenant_id": str(context.tenant_id),
+                        "task_id": str(task.id),
+                        "command_id": str(command_id),
+                        "workflow_id": workflow_id,
+                        "run_id": chain.current_run_id,
+                        "correlation_id": context.correlation_id,
+                        "trace_id": context.trace_id,
+                    }
                 else:
                     raise ResourceConflict("unsupported task command type")
                 command = TaskCommand(
@@ -416,7 +458,7 @@ class SqlTaskCommandStore:
                     or not isinstance(record.payload.get("workflow_id"), str)
                     or (
                         record.target_id != command.task_id
-                        if command.command_type == "provide_input"
+                        if command.command_type != "approval_decide"
                         else str(record.target_id) != command.payload.get("approval_id")
                     )
                 ):
@@ -434,6 +476,20 @@ class SqlTaskCommandStore:
                         chain is not None
                         and record.payload["workflow_id"] == chain.workflow_id
                         and record.payload.get("round") == command.target_input_round
+                    )
+                elif command.command_type in {"cancel", "resume_compensation"}:
+                    chain = await session.scalar(
+                        select(WorkflowExecutionChain).where(
+                            WorkflowExecutionChain.tenant_id == command.tenant_id,
+                            WorkflowExecutionChain.task_id == command.task_id,
+                        )
+                    )
+                    receipt = await _latest_receipt(session, command)
+                    target_valid = (
+                        chain is not None
+                        and record.payload["workflow_id"] == chain.workflow_id
+                        and record.payload.get("run_id") == receipt.run_id
+                        and receipt.run_generation <= chain.current_generation
                     )
                 else:
                     approval_round = await session.scalar(
@@ -650,6 +706,29 @@ async def _terminal_command_receipt(
 
 
 async def _closed_target_code(session: AsyncSession, command: TaskCommand) -> str | None:
+    if command.command_type in {"cancel", "resume_compensation"}:
+        latest = await _latest_receipt(session, command)
+        accepted = await session.scalar(
+            select(CommandReceipt.receipt_sequence)
+            .where(
+                CommandReceipt.tenant_id == command.tenant_id,
+                CommandReceipt.command_id == command.command_id,
+                CommandReceipt.phase == "accepted",
+            )
+            .limit(1)
+        )
+        # An accepted command may have lost its final reply. Only the trusted
+        # Temporal adapter may repair it from exact-Run History, even after close.
+        if accepted is not None:
+            return None
+        run = await session.scalar(
+            select(WorkflowExecutionRun).where(
+                WorkflowExecutionRun.tenant_id == command.tenant_id,
+                WorkflowExecutionRun.task_id == command.task_id,
+                WorkflowExecutionRun.run_id == latest.run_id,
+            )
+        )
+        return "task_run_closed" if run and run.close_status is not None else None
     if command.command_type == "approval_decide":
         approval_id = command.payload.get("approval_id")
         if not isinstance(approval_id, str) or command.target_approval_round is None:

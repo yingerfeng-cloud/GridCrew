@@ -8,6 +8,7 @@ from typing import cast
 from uuid import uuid4
 
 import pytest
+from gridcrew_application import InvalidMutation, ResourceConflict, ResourceNotFound
 from gridcrew_contracts import TaskWorkflowInput
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import SqlTaskActivityStore
@@ -128,4 +129,37 @@ async def test_immediate_delivery_rejects_approval_required_task(
     activities, object_store, request = _setup(monkeypatch)
     with pytest.raises(ApplicationError, match="cannot use immediate delivery"):
         await activities.inspect_task_artifact(request)
+    assert object_store.put_calls == 0
+
+
+@pytest.mark.parametrize(
+    ("failure", "expected_type", "non_retryable"),
+    [
+        (InvalidMutation("stale input"), "GridCrewInvalidTaskFact", True),
+        (ResourceConflict("stale operation"), "GridCrewInvalidTaskFact", True),
+        (ResourceNotFound("missing version"), "GridCrewInvalidTaskFact", True),
+        (
+            RuntimeError("database temporarily unavailable"),
+            "GridCrewTaskArtifactUnavailable",
+            False,
+        ),
+    ],
+)
+async def test_artifact_stage_classifies_permanent_and_transient_failures(
+    monkeypatch: pytest.MonkeyPatch,
+    failure: Exception,
+    expected_type: str,
+    non_retryable: bool,
+) -> None:
+    activities, object_store, request = _setup(monkeypatch)
+
+    async def fail_load(*_: object, **__: object) -> TaskInspectionSource:
+        raise failure
+
+    assert activities._task_store is not None
+    monkeypatch.setattr(activities._task_store, "load_inspection", fail_load)
+    with pytest.raises(ApplicationError) as raised:
+        await activities.stage_task_artifact(request)
+    assert raised.value.type == expected_type
+    assert raised.value.non_retryable is non_retryable
     assert object_store.put_calls == 0

@@ -61,6 +61,7 @@ from gridcrew_application.dispatch import (
     TemporalDispatchStore,
     TemporalStartClient,
     WorkflowCloseReceipt,
+    WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
 from gridcrew_application.events import (
@@ -310,6 +311,7 @@ __all__ = [
     "WorkflowCloseReceipt",
     "WorkflowExecutionRecord",
     "WorkflowExecutionRunRecord",
+    "WorkflowHistoryUnavailable",
     "WorkflowStartReceipt",
     "WorkforceService",
     "WorkforceStore",

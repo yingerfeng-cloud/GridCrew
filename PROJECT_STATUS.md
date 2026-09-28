@@ -1,12 +1,12 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 (Task Book Prepared; Implementation Not Started)
+Current Milestone: M2 (S0-S5 Gates Passed; S6 Not Started)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
-M2: Task Book V1.0 Prepared; Awaiting Implementation Authorization (2026-09-22)
+M2: S0-S7 Authorized; S5 Gate Passed; S8/M3 Not Authorized (2026-09-28)
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -15,7 +15,7 @@ Git Baseline: Committed on main
 - Position/AccessRole、DigitalEmployee/EmployeeRelease、Artifact/Evidence 均为不同语义对象。
 - Model Gateway 和 Tool Gateway 是外部调用的统一边界；Agent Runtime 不拥有企业任务生命周期。
 - 统一事件 Envelope、Outbox 发布链路、幂等与审计语义已在 M-1C 冻结。
-- ADR-012 已获用户批准：M2 仅前置最小不可变员工运行快照及开发/验收受控导入，完整员工装配与发布仍属 M3；此决策不授权开工。
+- ADR-012 已获用户批准：M2 仅前置最小不可变员工运行快照及开发/验收受控导入，完整员工装配与发布仍属 M3；用户后续已单独授权 S0—S7 实施，不包括 S8/M3。
 
 ## 权威与阶段边界
 
@@ -25,11 +25,11 @@ Git Baseline: Committed on main
 
 2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过，收口提交为 `2e7e458`；未获得 M2 开工授权。
 
-## M2 编制状态
+## M2 实施状态
 
 [M2：Temporal 可靠执行内核正式任务书](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md) V1.0 与[阶段拆分与验收标准](docs/tasks/GridCrew_M2_阶段拆分与验收标准.md)已编制：S0—S7 实施、S8 独立验收，共 20 项正式验收门禁。覆盖三类 Workflow、可靠命令、补参/审批、Schedule、取消/补偿、投影、历史兼容与包含 Temporal 的恢复演练。
 
-M2-D01 已由用户明确批准并记入 [ADR-012](docs/architecture/adr/ADR-012-m2-minimal-executable-release.md)。本轮仅修改文档；S0—S8 均未开始，无 M2 业务代码、迁移或运行验收结论。下一步需明确授权后才启动 S0；M2 独立验收通过后仍不得自动进入 M3。
+M2-D01 已由用户明确批准并记入 [ADR-012](docs/architecture/adr/ADR-012-m2-minimal-executable-release.md)。S0 `e4a9358`、S1 `2ee3b56`、S2 `1f384f3`、S3 `822dbff`、S4 `1094834` 已分别通过阶段门禁并提交；S5 已完成故障、取消、补偿与受控恢复门禁，由本次独立阶段提交保存，S6/S7 未开始。详细修改、失败/修复、验证证据和剩余问题见 [M2 实施计划](docs/tasks/GridCrew_M2_实施计划.md)第 12 节。S7 后必须冻结候选并停止，S8 独立验收另行执行，不进入 M3；当前不能宣称 M2 正式验收通过。
 
 ## M1 验收结果
 

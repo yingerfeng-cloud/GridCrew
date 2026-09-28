@@ -79,6 +79,8 @@ class TaskDeliverableRecord:
     relation_type: str
     checksum: str
     evidence_id: UUID
+    delivery_status: str = "delivered"
+    compensation_operation_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

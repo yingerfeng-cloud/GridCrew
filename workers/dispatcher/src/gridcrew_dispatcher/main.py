@@ -16,13 +16,17 @@ from gridcrew_application import (
     UpdateDeliveryResult,
     UpdateDispatch,
     WorkflowCloseReceipt,
+    WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     ApprovalCommandMessage,
     CommandProcessingResult,
+    CompensateTaskResult,
+    CompleteTaskRecoveryCommandInput,
     InputCommandMessage,
+    TaskLifecycleCommandMessage,
     TaskWorkflowInput,
 )
 from gridcrew_observability import configure_observability, get_logger
@@ -32,11 +36,18 @@ from gridcrew_persistence import (
     SqlScheduleStore,
     SqlSecurityAuditWriter,
     SqlTaskCommandStore,
+    SqlTaskLifecycleStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
     create_database_engine,
 )
-from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkflow
+from gridcrew_temporal_workflows import (
+    DATA_CONVERTER,
+    TASK_COMPENSATE_ACTIVITY_NAME,
+    TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
+    DigitalEmployeeTaskWorkflow,
+)
+from temporalio.api.enums.v1 import EventType
 from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 from temporalio.contrib.opentelemetry import TracingInterceptor
@@ -121,7 +132,7 @@ class TemporalTaskClient:
             description = await asyncio.wait_for(handle.describe(), timeout=10)
         except RPCError as error:
             if error.status is RPCStatusCode.NOT_FOUND:
-                return None
+                raise WorkflowHistoryUnavailable from error
             raise
         if description.close_time is None or description.status is None:
             return None
@@ -134,9 +145,14 @@ class TemporalTaskClient:
         }.get(description.status.name.lower())
         if close_status is None:
             return None
-        history = await asyncio.wait_for(handle.fetch_history(), timeout=10)
+        try:
+            history = await asyncio.wait_for(handle.fetch_history(), timeout=10)
+        except RPCError as error:
+            if error.status is RPCStatusCode.NOT_FOUND:
+                raise WorkflowHistoryUnavailable from error
+            raise
         if not history.events:
-            return None
+            raise WorkflowHistoryUnavailable("Temporal returned an empty close history")
         return WorkflowCloseReceipt(
             close_status=close_status,
             closed_at=description.close_time,
@@ -145,12 +161,13 @@ class TemporalTaskClient:
 
 
 class TemporalCommandClient:
-    def __init__(self, client: Client) -> None:
+    def __init__(self, client: Client, lifecycle: SqlTaskLifecycleStore | None = None) -> None:
         self._client = client
+        self._lifecycle = lifecycle
 
     async def execute_update(self, dispatch: UpdateDispatch) -> UpdateDeliveryResult:
         if dispatch.command_type == "provide_input":
-            message: InputCommandMessage | ApprovalCommandMessage = (
+            message: InputCommandMessage | ApprovalCommandMessage | TaskLifecycleCommandMessage = (
                 InputCommandMessage.model_validate(
                     {
                         "tenant_id": dispatch.tenant_id,
@@ -172,9 +189,62 @@ class TemporalCommandClient:
                 }
             )
             update_name = "decide"
+        elif dispatch.command_type in {"cancel", "resume_compensation"}:
+            message = TaskLifecycleCommandMessage.model_validate(
+                {
+                    "tenant_id": dispatch.tenant_id,
+                    "task_id": dispatch.task_id,
+                    "command_id": dispatch.command_id,
+                    "command_type": dispatch.command_type,
+                }
+            )
+            update_name = (
+                "request_cancel" if dispatch.command_type == "cancel" else "resume_compensation"
+            )
+            if dispatch.command_type == "cancel" and self._lifecycle is not None:
+                run_id = dispatch.payload.get("run_id")
+                if not isinstance(run_id, str) or not run_id:
+                    raise ValueError("cancel command has no exact Run binding")
+                history = await self._client.get_workflow_handle(
+                    dispatch.workflow_id, run_id=run_id
+                ).fetch_history(rpc_timeout=timedelta(seconds=10))
+                for event in history.events:
+                    if event.event_type == EventType.Value(
+                        "EVENT_TYPE_WORKFLOW_EXECUTION_CANCEL_REQUESTED"
+                    ) and (
+                        event.workflow_execution_cancel_requested_event_attributes.identity
+                        == f"gridcrew-command:{dispatch.command_id}"
+                    ):
+                        repaired = await self._lifecycle.finish_cancel(
+                            message,
+                            namespace=self._client.namespace,
+                            workflow_id=dispatch.workflow_id,
+                            run_id=run_id,
+                            cancel_event_id=event.event_id,
+                        )
+                        return UpdateDeliveryResult(
+                            phase=repaired.phase,
+                            result_code=repaired.result_code,
+                            result_summary=repaired.result_summary,
+                        )
+            elif self._lifecycle is not None:
+                repaired_recovery = await self._repair_recovery(dispatch, message)
+                if repaired_recovery is not None:
+                    return UpdateDeliveryResult(
+                        phase=repaired_recovery.phase,
+                        result_code=repaired_recovery.result_code,
+                        result_summary=repaired_recovery.result_summary,
+                    )
         else:
             raise ValueError("unsupported persisted Temporal Update command")
-        handle = self._client.get_workflow_handle(dispatch.workflow_id)
+        run_binding = (
+            dispatch.payload.get("run_id")
+            if dispatch.command_type in {"cancel", "resume_compensation"}
+            else None
+        )
+        handle = self._client.get_workflow_handle(
+            dispatch.workflow_id, run_id=run_binding if isinstance(run_binding, str) else None
+        )
         try:
             result: CommandProcessingResult = await handle.execute_update(
                 update_name,
@@ -187,11 +257,79 @@ class TemporalCommandClient:
             raise TimeoutError("Temporal Update outcome is unknown") from error
         if result.command_id != dispatch.command_id:
             raise ValueError("Temporal Update returned another command identity")
+        if result.phase not in {"completed", "rejected"}:
+            raise ValueError("Temporal Update returned a nonterminal command receipt")
         return UpdateDeliveryResult(
             phase=result.phase,
             result_code=result.result_code,
             result_summary=result.result_summary,
         )
+
+    async def _repair_recovery(
+        self, dispatch: UpdateDispatch, message: TaskLifecycleCommandMessage
+    ) -> CommandProcessingResult | None:
+        """Repair facts chosen by the live Update, never release a pending wait."""
+        if self._lifecycle is None:
+            return None
+        run_id = dispatch.payload.get("run_id")
+        if not isinstance(run_id, str) or not run_id:
+            raise ValueError("recovery command has no exact Run binding")
+        history = await self._client.get_workflow_handle(
+            dispatch.workflow_id, run_id=run_id
+        ).fetch_history(rpc_timeout=timedelta(seconds=10))
+        accepted_id: int | None = None
+        scheduled_compensation: set[int] = set()
+        compensation_completed = False
+        for event in history.events:
+            if event.event_type == EventType.Value("EVENT_TYPE_WORKFLOW_EXECUTION_UPDATE_ACCEPTED"):
+                accepted = event.workflow_execution_update_accepted_event_attributes
+                if (
+                    accepted.accepted_request.meta.update_id == str(message.command_id)
+                    and accepted.accepted_request.input.name == "resume_compensation"
+                ):
+                    accepted_id = event.event_id
+            if accepted_id is None or event.event_id <= accepted_id:
+                continue
+            if event.event_type == EventType.Value("EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"):
+                scheduled = event.activity_task_scheduled_event_attributes
+                if scheduled.activity_type.name == TASK_COMPENSATE_ACTIVITY_NAME:
+                    scheduled_compensation.add(event.event_id)
+                elif scheduled.activity_type.name == TASK_RECOVERY_COMPLETE_ACTIVITY_NAME:
+                    if len(scheduled.input.payloads) != 1:
+                        raise ValueError("recovery History has an invalid completion request")
+                    decoded = await self._client.data_converter.decode(
+                        scheduled.input.payloads, [CompleteTaskRecoveryCommandInput]
+                    )
+                    request = decoded[0]
+                    if not isinstance(request, CompleteTaskRecoveryCommandInput):
+                        raise ValueError("recovery History has another request type")
+                    if request.message != message:
+                        continue
+                    if request.outcome == "compensated" and not compensation_completed:
+                        raise ValueError("recovery History has no completed compensation Activity")
+                    return await self._lifecycle.finish_recovery(
+                        request,
+                        namespace=self._client.namespace,
+                        workflow_id=dispatch.workflow_id,
+                        run_id=run_id,
+                    )
+            elif event.event_type == EventType.Value("EVENT_TYPE_ACTIVITY_TASK_COMPLETED"):
+                completed = event.activity_task_completed_event_attributes
+                if completed.scheduled_event_id not in scheduled_compensation:
+                    continue
+                if len(completed.result.payloads) != 1:
+                    raise ValueError("compensation History has no typed receipt")
+                decoded_result = await self._client.data_converter.decode(
+                    completed.result.payloads, [CompensateTaskResult]
+                )
+                result = decoded_result[0]
+                if (
+                    not isinstance(result, CompensateTaskResult)
+                    or result.task_id != message.task_id
+                ):
+                    raise ValueError("compensation History targets another Task")
+                compensation_completed = True
+        return None
 
 
 async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
@@ -218,7 +356,7 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
     )
     command_service = TemporalCommandDispatchService(
         SqlTaskCommandStore.from_engine(engine),
-        TemporalCommandClient(client),
+        TemporalCommandClient(client, SqlTaskLifecycleStore.from_engine(engine)),
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )

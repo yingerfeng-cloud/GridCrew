@@ -813,7 +813,9 @@
           "command_type": {
             "enum": [
               "provide_input",
-              "approval_decide"
+              "approval_decide",
+              "cancel",
+              "resume_compensation"
             ],
             "title": "Command Type",
             "type": "string"
@@ -3611,6 +3613,34 @@
         "title": "PrincipalView",
         "type": "object"
       },
+      "RequestTaskCancelRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "command_id": {
+            "format": "uuid",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "expected_projection_version": {
+            "minimum": 1.0,
+            "title": "Expected Projection Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command_id",
+          "expected_projection_version",
+          "reason"
+        ],
+        "title": "RequestTaskCancelRequest",
+        "type": "object"
+      },
       "ReviewContextValues": {
         "additionalProperties": false,
         "properties": {
@@ -4835,6 +4865,27 @@
             "title": "Checksum",
             "type": "string"
           },
+          "compensation_operation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compensation Operation Id"
+          },
+          "delivery_status": {
+            "default": "delivered",
+            "enum": [
+              "delivered",
+              "abandoned"
+            ],
+            "title": "Delivery Status",
+            "type": "string"
+          },
           "evidence_id": {
             "format": "uuid",
             "title": "Evidence Id",
@@ -4916,6 +4967,40 @@
           "next_cursor"
         ],
         "title": "TaskList",
+        "type": "object"
+      },
+      "TaskRecoveryCommandRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "resume_compensation",
+            "title": "Action",
+            "type": "string"
+          },
+          "command_id": {
+            "format": "uuid",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "expected_projection_version": {
+            "minimum": 1.0,
+            "title": "Expected Projection Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command_id",
+          "action",
+          "expected_projection_version",
+          "reason"
+        ],
+        "title": "TaskRecoveryCommandRequest",
         "type": "object"
       },
       "TaskView": {
@@ -12820,6 +12905,99 @@
         ]
       }
     },
+    "/api/v1/tasks/{task_id}/cancel-requests": {
+      "post": {
+        "operationId": "request_task_cancel_api_v1_tasks__task_id__cancel_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTaskCancelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandReceiptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Request Task Cancel",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
     "/api/v1/tasks/{task_id}/commands/{command_id}/receipt": {
       "get": {
         "operationId": "get_task_command_receipt_api_v1_tasks__task_id__commands__command_id__receipt_get",
@@ -13146,6 +13324,99 @@
           }
         },
         "summary": "Submit Input Revision",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/{task_id}/recovery-commands": {
+      "post": {
+        "operationId": "request_task_recovery_api_v1_tasks__task_id__recovery_commands_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRecoveryCommandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandReceiptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Request Task Recovery",
         "tags": [
           "tasks"
         ]

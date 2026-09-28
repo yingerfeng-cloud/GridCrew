@@ -1241,6 +1241,7 @@ class WorkflowExecutionRun(Base):
     parent_run_id: Mapped[str | None] = mapped_column(String(64))
     worker_build_id: Mapped[str] = mapped_column(String(256), nullable=False)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_reconcile_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     close_status: Mapped[str | None] = mapped_column(String(32))
     close_event_id: Mapped[int | None] = mapped_column(BigInteger)

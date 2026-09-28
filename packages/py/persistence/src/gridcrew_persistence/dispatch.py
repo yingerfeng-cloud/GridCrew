@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 from gridcrew_application import (
     InvalidMutation,
     OpenWorkflowExecution,
+    ResourceConflict,
     StartDispatch,
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
@@ -309,7 +310,7 @@ class SqlTemporalDispatchStore:
             return dispatch.status
 
     async def open_executions(self, *, limit: int) -> tuple[OpenWorkflowExecution, ...]:
-        async with self._session_factory() as session:
+        async with self._session_factory() as session, session.begin():
             rows = (
                 await session.execute(
                     select(WorkflowExecutionChain, WorkflowExecutionRun)
@@ -323,10 +324,17 @@ class SqlTemporalDispatchStore:
                         ),
                     )
                     .where(WorkflowExecutionRun.close_status.is_(None))
-                    .order_by(WorkflowExecutionRun.started_at)
+                    .order_by(
+                        WorkflowExecutionRun.last_reconcile_attempt_at.asc().nulls_first(),
+                        WorkflowExecutionRun.started_at,
+                    )
                     .limit(limit)
+                    .with_for_update(of=WorkflowExecutionRun, skip_locked=True)
                 )
             ).all()
+            now = datetime.now(UTC)
+            for _, run in rows:
+                run.last_reconcile_attempt_at = now
             return tuple(
                 OpenWorkflowExecution(
                     tenant_id=chain.tenant_id,
@@ -344,6 +352,18 @@ class SqlTemporalDispatchStore:
         receipt: WorkflowCloseReceipt,
     ) -> None:
         async with self._session_factory() as session, session.begin():
+            chain = await session.scalar(
+                select(WorkflowExecutionChain)
+                .where(
+                    WorkflowExecutionChain.tenant_id == execution.tenant_id,
+                    WorkflowExecutionChain.task_id == execution.task_id,
+                    WorkflowExecutionChain.namespace == execution.namespace,
+                    WorkflowExecutionChain.workflow_id == execution.workflow_id,
+                )
+                .with_for_update()
+            )
+            if chain is None:
+                raise ResourceConflict("close receipt belongs to another execution chain")
             run = await session.scalar(
                 select(WorkflowExecutionRun)
                 .where(
@@ -353,7 +373,15 @@ class SqlTemporalDispatchStore:
                 )
                 .with_for_update()
             )
-            if run is None or run.close_status is not None:
+            if run is None:
+                raise ResourceConflict("close receipt has no acknowledged Task Run")
+            if run.close_status is not None:
+                if (
+                    run.close_status != receipt.close_status
+                    or run.close_event_id != receipt.close_event_id
+                    or run.closed_at != receipt.closed_at
+                ):
+                    raise ResourceConflict("verified Run close receipt changed")
                 return
             task = await session.scalar(
                 select(Task).where(
@@ -366,7 +394,7 @@ class SqlTemporalDispatchStore:
             run.closed_at = receipt.closed_at
             run.close_status = receipt.close_status
             run.close_event_id = receipt.close_event_id
-            if receipt.close_status == "cancelled":
+            if receipt.close_status == "cancelled" and chain.current_run_id == execution.run_id:
                 # The parent Temporal close is authoritative. These rows are
                 # query/command guards, not a second cancellation engine.
                 await session.execute(
@@ -410,6 +438,29 @@ class SqlTemporalDispatchStore:
                 detail_code=None,
             )
             await session.flush()
+
+    async def mark_history_unavailable(self, execution: OpenWorkflowExecution) -> None:
+        async with self._session_factory() as session, session.begin():
+            run = await session.scalar(
+                select(WorkflowExecutionRun).where(
+                    WorkflowExecutionRun.tenant_id == execution.tenant_id,
+                    WorkflowExecutionRun.task_id == execution.task_id,
+                    WorkflowExecutionRun.run_id == execution.run_id,
+                )
+            )
+            if run is None or run.close_status is not None:
+                return
+            projection = await session.scalar(
+                select(ExecutionProjection)
+                .where(
+                    ExecutionProjection.tenant_id == execution.tenant_id,
+                    ExecutionProjection.task_id == execution.task_id,
+                    ExecutionProjection.run_id == execution.run_id,
+                )
+                .with_for_update()
+            )
+            if projection is not None:
+                projection.sync_status = "unknown"
 
 
 async def _audit_dispatch_rejection(
@@ -465,15 +516,52 @@ async def _append_execution_event(
     correlation_id: str,
     trace_id: str,
     detail_code: str | None,
+    run_sequence: int | None = None,
 ) -> None:
+    chain = await session.scalar(
+        select(WorkflowExecutionChain)
+        .where(
+            WorkflowExecutionChain.tenant_id == tenant_id,
+            WorkflowExecutionChain.task_id == task_id,
+        )
+        .with_for_update()
+    )
+    if chain is None or chain.namespace != namespace or chain.workflow_id != workflow_id:
+        raise ResourceConflict("execution event belongs to another execution chain")
     existing = await session.scalar(
-        select(ExecutionTimelineEvent.id).where(
+        select(ExecutionTimelineEvent).where(
             ExecutionTimelineEvent.tenant_id == tenant_id,
             ExecutionTimelineEvent.source_event_id == source_event_id,
         )
     )
     if existing is not None:
+        if (
+            existing.task_id != task_id
+            or existing.run_id != run_id
+            or existing.event_type != state
+            or existing.summary
+            != {"state": state, "detail_code": detail_code, "progress": progress}
+            or existing.source != source
+            or (run_sequence is not None and existing.run_sequence != run_sequence)
+        ):
+            raise ResourceConflict("execution source event was reused with different contents")
         return
+    run = await session.scalar(
+        select(WorkflowExecutionRun).where(
+            WorkflowExecutionRun.tenant_id == tenant_id,
+            WorkflowExecutionRun.task_id == task_id,
+            WorkflowExecutionRun.run_id == run_id,
+        )
+    )
+    if (
+        chain is None
+        or run is None
+        or chain.namespace != namespace
+        or chain.workflow_id != workflow_id
+    ):
+        raise ResourceConflict("execution event has no acknowledged Task Run")
+    if run_sequence is not None and (type(run_sequence) is not int or run_sequence < 1):
+        raise ResourceConflict("execution event sequence is invalid")
     task = await session.scalar(select(Task).where(Task.tenant_id == tenant_id, Task.id == task_id))
     if task is None:
         return
@@ -488,8 +576,41 @@ async def _append_execution_event(
         )
         .with_for_update()
     )
+    if (
+        chain.current_run_id != run_id
+        or chain.current_generation != run.run_generation
+        or (run.close_status is not None and source != "temporal_history")
+        or (
+            projection is not None
+            and projection.run_generation == run.run_generation
+            and run_sequence is not None
+            and run_sequence <= projection.run_sequence
+        )
+    ):
+        await _audit_late_execution_event(
+            session,
+            task=task,
+            principal=principal,
+            namespace=namespace,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            run_generation=run.run_generation,
+            run_sequence=run_sequence,
+            state=state,
+            progress=progress,
+            source=source,
+            source_event_id=source_event_id,
+            detail_code=detail_code,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+        )
+        return
+    if run.close_status is not None and run.close_status != state:
+        raise ResourceConflict("close projection disagrees with the verified Run close")
     chain_sequence = projection.chain_sequence + 1 if projection else 1
-    run_sequence = projection.run_sequence + 1 if projection and projection.run_id == run_id else 1
+    run_sequence = run_sequence or (
+        projection.run_sequence + 1 if projection and projection.run_id == run_id else 1
+    )
     now = datetime.now(UTC)
     if projection is None:
         projection = ExecutionProjection(
@@ -500,7 +621,7 @@ async def _append_execution_event(
             namespace=namespace,
             workflow_id=workflow_id,
             run_id=run_id,
-            run_generation=1,
+            run_generation=run.run_generation,
             run_sequence=run_sequence,
             chain_sequence=chain_sequence,
             progress=progress,
@@ -515,6 +636,7 @@ async def _append_execution_event(
         projection.state = state
         projection.detail_code = detail_code
         projection.run_id = run_id
+        projection.run_generation = run.run_generation
         projection.run_sequence = run_sequence
         projection.chain_sequence = chain_sequence
         projection.progress = progress
@@ -530,7 +652,7 @@ async def _append_execution_event(
             task_id=task_id,
             chain_sequence=chain_sequence,
             run_id=run_id,
-            run_generation=1,
+            run_generation=run.run_generation,
             run_sequence=run_sequence,
             event_type=state,
             summary={"state": state, "detail_code": detail_code, "progress": progress},
@@ -601,4 +723,69 @@ async def _append_execution_event(
                 available_at=now,
             ),
         ]
+    )
+
+
+async def _audit_late_execution_event(
+    session: AsyncSession,
+    *,
+    task: Task,
+    principal: Principal,
+    namespace: str,
+    workflow_id: str,
+    run_id: str,
+    run_generation: int,
+    run_sequence: int | None,
+    state: str,
+    progress: int,
+    source: str,
+    source_event_id: str,
+    detail_code: str | None,
+    correlation_id: str,
+    trace_id: str,
+) -> None:
+    summary: dict[str, object] = {
+        "namespace": namespace,
+        "workflow_id": workflow_id,
+        "run_id": run_id,
+        "run_generation": run_generation,
+        "run_sequence": run_sequence,
+        "state": state,
+        "progress": progress,
+        "source": source,
+        "source_event_id": source_event_id,
+        "detail_code": detail_code,
+    }
+    existing = await session.scalar(
+        select(AuditEvent).where(
+            AuditEvent.tenant_id == task.tenant_id,
+            AuditEvent.action == "execution:late_event",
+            AuditEvent.after_summary["source_event_id"].as_string() == source_event_id,
+        )
+    )
+    if existing is not None:
+        if existing.object_id != task.id or existing.after_summary != summary:
+            raise ResourceConflict("late source event was reused with different contents")
+        return
+    session.add(
+        AuditEvent(
+            id=uuid4(),
+            tenant_id=task.tenant_id,
+            organization_id=task.organization_id,
+            workspace_id=task.workspace_id,
+            actor_id=principal.id,
+            actor_type=principal.actor_type,
+            action="execution:late_event",
+            object_type="task",
+            object_id=task.id,
+            before_summary=None,
+            after_summary=summary,
+            reason="late trusted execution event retained without projection mutation",
+            result="success",
+            policy_versions=["m2:trusted-execution-fact-v1"],
+            schema_version=1,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+            occurred_at=datetime.now(UTC),
+        )
     )

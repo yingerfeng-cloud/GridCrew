@@ -333,6 +333,94 @@ class TaskCommandService:
             raise ResourceNotFound("command receipt not found")
         return receipt
 
+    async def request_cancel(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        task_id: UUID,
+        command_id: UUID,
+        expected_projection_version: int,
+        reason: str,
+    ) -> CommandReceiptRecord:
+        return await self._persist_lifecycle_command(
+            subject,
+            task_id=task_id,
+            command_id=command_id,
+            command_type="cancel",
+            action=Action.TASK_CANCEL,
+            expected_projection_version=expected_projection_version,
+            reason=reason,
+        )
+
+    async def resume_compensation(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        task_id: UUID,
+        command_id: UUID,
+        expected_projection_version: int,
+        reason: str,
+    ) -> CommandReceiptRecord:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("compensation recovery requires a human operator")
+        return await self._persist_lifecycle_command(
+            subject,
+            task_id=task_id,
+            command_id=command_id,
+            command_type="resume_compensation",
+            action=Action.TASK_RECOVER,
+            expected_projection_version=expected_projection_version,
+            reason=reason,
+        )
+
+    async def _persist_lifecycle_command(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        task_id: UUID,
+        command_id: UUID,
+        command_type: str,
+        action: Action,
+        expected_projection_version: int,
+        reason: str,
+    ) -> CommandReceiptRecord:
+        if type(expected_projection_version) is not int or expected_projection_version < 1:
+            raise InvalidMutation("expected projection version must be positive")
+        task = await self._task(subject, task_id)
+        normalized_reason = _bounded(reason, "reason", 512)
+        context, decision = await self._require(subject, task, action)
+        payload: dict[str, object] = {
+            "expected_projection_version": expected_projection_version,
+            "reason": normalized_reason,
+        }
+        metadata = mutation_metadata(
+            context,
+            decision,
+            action,
+            str(command_id),
+            {
+                "task_id": str(task.id),
+                "organization_id": str(task.organization_id),
+                "workspace_id": str(task.workspace_id),
+                "command_type": command_type,
+                "command_id": str(command_id),
+                "actor_id": str(context.principal_id),
+                "payload": payload,
+            },
+            reason=normalized_reason,
+        )
+        return await self._commands.persist_command(
+            context=context,
+            task=task,
+            command_id=command_id,
+            command_type=command_type,
+            target_input_round=None,
+            target_approval_round=None,
+            approval_id=None,
+            payload=payload,
+            metadata=metadata,
+        )
+
     async def _task(self, subject: AuthorizationSubject, task_id: UUID) -> TaskRecord:
         task = await self._tasks.get_task(subject.tenant_id, task_id)
         if task is None:

@@ -51,6 +51,7 @@ BASELINE_ROLE_ACTIONS = {
                 Action.EMPLOYEE_RELEASE_READ.value,
                 Action.TASK_CREATE.value,
                 Action.TASK_READ.value,
+                Action.TASK_CANCEL.value,
                 Action.EXECUTION_READ.value,
                 Action.ARTIFACT_READ.value,
                 Action.ARTIFACT_CREATE.value,

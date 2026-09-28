@@ -41,6 +41,8 @@ from gridcrew_persistence.schedules import (
 )
 from gridcrew_persistence.task_activities import SqlTaskActivityStore, TaskInspectionSource
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
+from gridcrew_persistence.task_compensation import SqlTaskCompensationStore
+from gridcrew_persistence.task_lifecycle import SqlTaskLifecycleStore
 from gridcrew_persistence.tasks import SqlTaskStore
 from gridcrew_persistence.unit_of_work import SqlAlchemyUnitOfWork
 from gridcrew_persistence.workforce import SqlWorkforceStore
@@ -76,6 +78,8 @@ __all__ = [
     "SqlSecurityAuditWriter",
     "SqlTaskActivityStore",
     "SqlTaskCommandStore",
+    "SqlTaskCompensationStore",
+    "SqlTaskLifecycleStore",
     "SqlTaskStore",
     "SqlTemporalDispatchStore",
     "SqlWorkforceStore",

@@ -12,8 +12,9 @@ from gridcrew_contracts import (
     CommandProcessingResult,
 )
 from temporalio import workflow
-from temporalio.common import RetryPolicy
+from temporalio.exceptions import ActivityError, CancelledError, is_cancelled_exception
 
+from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_BEGIN_ACTIVITY_NAME,
     APPROVAL_DECIDE_ACTIVITY_NAME,
@@ -32,6 +33,8 @@ class HumanApprovalWorkflow:
         self._outcome: ApprovalWorkflowOutcome | None = None
         self._decision_lock = asyncio.Lock()
         self._notice_count = 0
+        self._closing = False
+        self._bounded_activities = False
 
     @workflow.signal(name="notice")
     def notice(self, command_id: str) -> None:
@@ -41,15 +44,24 @@ class HumanApprovalWorkflow:
 
     @workflow.run
     async def run(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowOutcome:
+        drain_on_cancel = workflow.patched("m2-s5-approval-handler-drain-v1")
+        self._bounded_activities = workflow.patched("m2-s5-approval-activity-budgets-v1")
+        try:
+            return await self._run_round(request)
+        except (asyncio.CancelledError, CancelledError, ActivityError) as error:
+            if drain_on_cancel and is_cancelled_exception(error):
+                self._closing = True
+                await asyncio.shield(workflow.wait_condition(workflow.all_handlers_finished))
+            raise
+
+    async def _run_round(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowOutcome:
         self._request = request
         await workflow.execute_activity(
             APPROVAL_BEGIN_ACTIVITY_NAME,
             request,
             task_queue=TASK_CONTROL_TASK_QUEUE,
             result_type=ApprovalWorkflowInput,
-            schedule_to_close_timeout=timedelta(minutes=2),
-            start_to_close_timeout=timedelta(seconds=20),
-            retry_policy=_retry_policy(),
+            **activity_options("projection", hardened=self._bounded_activities),
         )
         remaining = max(request.deadline_at - workflow.now(), timedelta(0))
         try:
@@ -62,9 +74,7 @@ class HumanApprovalWorkflow:
                         request,
                         task_queue=TASK_CONTROL_TASK_QUEUE,
                         result_type=ApprovalWorkflowOutcome,
-                        schedule_to_close_timeout=timedelta(minutes=2),
-                        start_to_close_timeout=timedelta(seconds=20),
-                        retry_policy=_retry_policy(),
+                        **activity_options("projection", hardened=self._bounded_activities),
                     )
         await workflow.wait_condition(workflow.all_handlers_finished)
         if self._outcome is None:
@@ -86,9 +96,7 @@ class HumanApprovalWorkflow:
                 message,
                 task_queue=TASK_CONTROL_TASK_QUEUE,
                 result_type=CommandProcessingResult,
-                schedule_to_close_timeout=timedelta(minutes=2),
-                start_to_close_timeout=timedelta(seconds=20),
-                retry_policy=_retry_policy(),
+                **activity_options("projection", hardened=self._bounded_activities),
             )
             if result.phase == "completed":
                 if result.approval_outcome is None:
@@ -100,7 +108,8 @@ class HumanApprovalWorkflow:
     def validate_decide(self, message: ApprovalCommandMessage) -> None:
         request = self._request
         if (
-            request is None
+            self._closing
+            or request is None
             or message.tenant_id != request.tenant_id
             or message.task_id != request.task_id
             or message.approval_id != request.approval_id
@@ -119,16 +128,3 @@ class HumanApprovalWorkflow:
             "decision": self._outcome.decision if self._outcome else None,
             "notice_count": self._notice_count,
         }
-
-
-def _retry_policy() -> RetryPolicy:
-    return RetryPolicy(
-        initial_interval=timedelta(seconds=1),
-        backoff_coefficient=2,
-        maximum_interval=timedelta(seconds=10),
-        maximum_attempts=5,
-        non_retryable_error_types=[
-            "GridCrewAuthorizationDenied",
-            "GridCrewInvalidTaskFact",
-        ],
-    )

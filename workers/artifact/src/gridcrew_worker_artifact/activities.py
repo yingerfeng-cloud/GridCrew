@@ -7,7 +7,7 @@ import hashlib
 import json
 from typing import Any
 
-from gridcrew_application import InvalidMutation
+from gridcrew_application import InvalidMutation, ResourceConflict, ResourceNotFound
 from gridcrew_contracts import (
     ArtifactProbeInput,
     ArtifactProbeResult,
@@ -195,6 +195,8 @@ class ArtifactActivities:
                 type="GridCrewUnsupportedMediaType",
                 non_retryable=True,
             ) from error
+        except (InvalidMutation, ResourceConflict, ResourceNotFound) as error:
+            raise _task_fact_error(error) from error
         except Exception as error:
             raise ApplicationError(
                 "Task Artifact Activity failed",
@@ -274,6 +276,8 @@ class ArtifactActivities:
                 type="GridCrewUnsupportedMediaType",
                 non_retryable=True,
             ) from error
+        except (InvalidMutation, ResourceConflict, ResourceNotFound) as error:
+            raise _task_fact_error(error) from error
         except Exception as error:
             raise ApplicationError(
                 "Task approval stage failed",
@@ -435,6 +439,8 @@ class ArtifactActivities:
                 type="GridCrewUnsupportedMediaType",
                 non_retryable=True,
             ) from error
+        except (ResourceConflict, ResourceNotFound) as error:
+            raise _task_fact_error(error) from error
         except Exception as error:
             raise ApplicationError(
                 "Approved Task Artifact Activity failed",
@@ -443,6 +449,14 @@ class ArtifactActivities:
             ) from error
         finally:
             clear_context()
+
+
+def _task_fact_error(error: Exception) -> ApplicationError:
+    return ApplicationError(
+        "Task Artifact fact or authority is invalid",
+        type="GridCrewInvalidTaskFact",
+        non_retryable=True,
+    )
 
 
 def _content_summary(media_type: str, content: bytes) -> dict[str, object]:

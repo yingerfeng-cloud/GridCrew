@@ -30,6 +30,19 @@ class SubmitInputRevisionRequest(ContractModel):
     reason: str = Field(min_length=1, max_length=512)
 
 
+class RequestTaskCancelRequest(ContractModel):
+    command_id: UUID
+    expected_projection_version: int = Field(ge=1, strict=True)
+    reason: str = Field(min_length=1, max_length=512)
+
+
+class TaskRecoveryCommandRequest(ContractModel):
+    command_id: UUID
+    action: Literal["resume_compensation"]
+    expected_projection_version: int = Field(ge=1, strict=True)
+    reason: str = Field(min_length=1, max_length=512)
+
+
 class ApprovalConditions(ContractModel):
     require_source_checksum: str | None = Field(default=None, pattern="^[0-9a-f]{64}$")
     max_output_bytes: int | None = Field(default=None, ge=1, le=10485760)
@@ -58,7 +71,7 @@ class CommandReceiptView(ContractModel):
     tenant_id: UUID
     task_id: UUID
     command_id: UUID
-    command_type: Literal["provide_input", "approval_decide"]
+    command_type: Literal["provide_input", "approval_decide", "cancel", "resume_compensation"]
     target_input_round: int | None
     target_approval_round: int | None
     phase: CommandPhase
@@ -132,6 +145,24 @@ class InputCommandMessage(ContractModel):
     round: int = Field(ge=1)
 
 
+class TaskLifecycleCommandMessage(ContractModel):
+    schema_version: Literal[1] = 1
+    tenant_id: UUID
+    task_id: UUID
+    command_id: UUID
+    command_type: Literal["cancel", "resume_compensation"]
+
+
+class AuthorizeTaskLifecycleCommandInput(ContractModel):
+    message: TaskLifecycleCommandMessage
+    compensation_pending: bool = False
+
+
+class CompleteTaskRecoveryCommandInput(ContractModel):
+    message: TaskLifecycleCommandMessage
+    outcome: Literal["compensated", "pending"]
+
+
 class OpenInputRequestInput(ContractModel):
     schema_version: Literal[1] = 1
     tenant_id: UUID
@@ -198,7 +229,7 @@ class ApprovalWorkflowOutcome(ContractModel):
 
 class CommandProcessingResult(ContractModel):
     command_id: UUID
-    phase: Literal["completed", "rejected"]
+    phase: Literal["accepted", "completed", "rejected"]
     result_code: str
     result_summary: dict[str, Any]
     approval_outcome: ApprovalWorkflowOutcome | None = None

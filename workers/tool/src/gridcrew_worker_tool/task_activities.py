@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from gridcrew_contracts import (
+    CompensateTaskResult,
+    MarkTaskCompensationPendingInput,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
     TaskWorkflowInput,
 )
-from gridcrew_persistence import SqlTaskActivityStore
+from gridcrew_persistence import SqlTaskActivityStore, SqlTaskCompensationStore
 from gridcrew_temporal_workflows import (
+    TASK_COMPENSATE_ACTIVITY_NAME,
+    TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
     TASK_PREPARE_ACTIVITY_NAME,
     TASK_RECORD_RESULT_ACTIVITY_NAME,
 )
@@ -17,8 +21,9 @@ from temporalio.exceptions import ApplicationError
 
 
 class TaskControlActivities:
-    def __init__(self, store: SqlTaskActivityStore) -> None:
+    def __init__(self, store: SqlTaskActivityStore, compensation: SqlTaskCompensationStore) -> None:
         self._store = store
+        self._compensation = compensation
 
     @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
     async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
@@ -49,6 +54,30 @@ class TaskControlActivities:
             )
         except ApplicationError:
             raise
+        except Exception as error:
+            raise _activity_error(error) from error
+
+    @activity.defn(name=TASK_COMPENSATE_ACTIVITY_NAME)
+    async def compensate_result(self, request: TaskWorkflowInput) -> CompensateTaskResult:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat({"phase": "compensate-result", "task_id": str(request.task_id)})
+        try:
+            return await self._compensation.compensate_inspection(
+                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
+        except Exception as error:
+            raise _activity_error(error) from error
+
+    @activity.defn(name=TASK_COMPENSATION_PENDING_ACTIVITY_NAME)
+    async def mark_compensation_pending(self, request: MarkTaskCompensationPendingInput) -> None:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat(
+            {"phase": "compensation-pending", "task_id": str(request.request.task_id)}
+        )
+        try:
+            await self._compensation.mark_pending(
+                request.request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
         except Exception as error:
             raise _activity_error(error) from error
 

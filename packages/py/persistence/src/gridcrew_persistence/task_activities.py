@@ -35,7 +35,8 @@ from gridcrew_contracts import (
 )
 from gridcrew_contracts.execution import TaskRiskLevel
 from gridcrew_domain import ActorType
-from sqlalchemy import select
+from pydantic import ValidationError
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
@@ -57,6 +58,7 @@ from gridcrew_persistence.models import (
     TaskDeliverable,
     TaskInputArtifact,
     WorkflowExecutionChain,
+    WorkflowExecutionRun,
 )
 
 _ACTIVITY_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/task-activity/v1")
@@ -129,6 +131,7 @@ class SqlTaskActivityStore:
                 correlation_id=request.correlation_id,
                 trace_id=request.trace_id,
                 detail_code=None,
+                run_sequence=request.projection_sequence,
             )
             return PrepareTaskActivityResult(
                 task_id=task.id,
@@ -154,16 +157,10 @@ class SqlTaskActivityStore:
         workflow_id: str,
         run_id: str,
     ) -> TaskInspectionSource:
-        operation_id = uuid5(_ACTIVITY_NAMESPACE, f"{request.tenant_id}:{request.task_id}:inspect")
-        request_hash = _digest(
-            {
-                "schema_version": request.schema_version,
-                "tenant_id": str(request.tenant_id),
-                "task_id": str(request.task_id),
-                "workflow_id": workflow_id,
-            }
-        )
+        operation_id = inspection_operation_id(request)
+        request_hash = inspection_request_hash(request, workflow_id)
         async with self._session_factory() as session, session.begin():
+            await lock_inspection_operation(session, operation_id)
             task, _, employee, inputs = await _validated_task(
                 session, request, workflow_id=workflow_id, run_id=run_id
             )
@@ -216,13 +213,21 @@ class SqlTaskActivityStore:
                     )
                 )
             else:
-                if operation.request_hash != request_hash:
+                if (
+                    operation.request_hash != request_hash
+                    or operation.task_id != request.task_id
+                    or operation.operation_type != "inspect_artifact"
+                    or operation.target_type != "artifact_version"
+                    or operation.target_id != primary.artifact_id
+                ):
                     raise ResourceConflict("activity operation request changed")
+                if operation.state not in {"claimed", "applied"}:
+                    raise ResourceConflict("activity operation is fenced from delivery")
+                if operation.state == "claimed" and operation.external_receipt is not None:
+                    raise ResourceConflict("unapplied operation has an unexpected receipt")
                 operation.attempt_count += 1
-                if operation.state == "applied" and operation.external_receipt is not None:
-                    existing_result = InspectTaskArtifactResult.model_validate(
-                        operation.external_receipt
-                    )
+                if operation.state == "applied":
+                    existing_result = _verified_operation_result(operation, request)
             await session.flush()
             return TaskInspectionSource(
                 operation_id=operation_id,
@@ -280,6 +285,7 @@ class SqlTaskActivityStore:
         if approved is not None:
             await self._reauthorize_delivery(request, source, approved)
         async with self._session_factory() as session, session.begin():
+            await lock_inspection_operation(session, source.operation_id)
             task, _, employee, _ = await _validated_task(
                 session, request, workflow_id=workflow_id, run_id=run_id
             )
@@ -308,9 +314,7 @@ class SqlTaskActivityStore:
             if operation is None or operation.request_hash != source.request_hash:
                 raise ResourceConflict("activity operation claim is invalid")
             if operation.state == "applied":
-                if operation.external_receipt is None:
-                    raise ResourceConflict("applied activity operation has no receipt")
-                return InspectTaskArtifactResult.model_validate(operation.external_receipt)
+                return _verified_operation_result(operation, request)
             if operation.state != "claimed":
                 raise ResourceConflict("activity operation is not claimable")
             artifact = await session.scalar(
@@ -423,6 +427,7 @@ class SqlTaskActivityStore:
                 correlation_id=request.correlation_id,
                 trace_id=request.trace_id,
                 detail_code=None,
+                run_sequence=request.projection_sequence,
             )
             await session.flush()
             return result
@@ -540,6 +545,7 @@ class SqlTaskActivityStore:
                 correlation_id=request.correlation_id,
                 trace_id=request.trace_id,
                 detail_code=None,
+                run_sequence=request.projection_sequence,
             )
             return PrepareTaskActivityResult(
                 task_id=task.id,
@@ -547,6 +553,25 @@ class SqlTaskActivityStore:
                 employee_release_checksum=release.checksum,
                 input_count=len(inputs),
             )
+
+
+def _verified_operation_result(
+    operation: ActivityOperation, request: TaskWorkflowInput
+) -> InspectTaskArtifactResult:
+    receipt = operation.external_receipt
+    if receipt is None or operation.result_digest != _digest(receipt):
+        raise ResourceConflict("applied activity operation has no verifiable receipt")
+    try:
+        result = InspectTaskArtifactResult.model_validate(receipt)
+    except ValidationError as error:
+        raise ResourceConflict("applied activity operation receipt is invalid") from error
+    if (
+        operation.task_id != request.task_id
+        or result.task_id != request.task_id
+        or result.operation_id != operation.operation_id
+    ):
+        raise ResourceConflict("activity receipt belongs to another operation")
+    return result
 
 
 async def _validated_task(
@@ -562,12 +587,14 @@ async def _validated_task(
     if task is None:
         raise ResourceNotFound("task not found")
     chain = await session.scalar(
-        select(WorkflowExecutionChain).where(
+        select(WorkflowExecutionChain)
+        .where(
             WorkflowExecutionChain.tenant_id == request.tenant_id,
             WorkflowExecutionChain.task_id == request.task_id,
             WorkflowExecutionChain.workflow_id == workflow_id,
             WorkflowExecutionChain.current_run_id == run_id,
         )
+        .with_for_update()
     )
     release = await session.scalar(
         select(EmployeeRelease).where(
@@ -599,6 +626,15 @@ async def _validated_task(
     )
     if chain is None:
         raise RuntimeError("workflow execution reference is pending acknowledgement")
+    run = await session.scalar(
+        select(WorkflowExecutionRun).where(
+            WorkflowExecutionRun.tenant_id == request.tenant_id,
+            WorkflowExecutionRun.task_id == request.task_id,
+            WorkflowExecutionRun.run_id == run_id,
+        )
+    )
+    if run is None or run.close_status is not None:
+        raise ResourceConflict("a late Activity cannot mutate a verified closed Run")
     if release is None or employee is None or not inputs:
         raise InvalidMutation("task execution facts are not executable")
     if _snapshot_checksum(release.snapshot) != release.checksum:
@@ -809,6 +845,27 @@ async def _append_deliverable_event(
 
 def _snapshot_checksum(snapshot: dict[str, object]) -> str:
     return _digest(snapshot)
+
+
+def inspection_operation_id(request: TaskWorkflowInput) -> UUID:
+    return uuid5(_ACTIVITY_NAMESPACE, f"{request.tenant_id}:{request.task_id}:inspect")
+
+
+def inspection_request_hash(request: TaskWorkflowInput, workflow_id: str) -> str:
+    return _digest(
+        {
+            "schema_version": request.schema_version,
+            "tenant_id": str(request.tenant_id),
+            "task_id": str(request.task_id),
+            "workflow_id": workflow_id,
+        }
+    )
+
+
+async def lock_inspection_operation(session: AsyncSession, operation_id: UUID) -> None:
+    # Lock even an absent claim so cancellation can fence a not-yet-started attempt.
+    key = int.from_bytes(hashlib.sha256(operation_id.bytes).digest()[:8], signed=True)
+    await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
 
 def _digest(value: dict[str, object]) -> str:

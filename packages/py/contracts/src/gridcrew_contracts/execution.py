@@ -72,6 +72,8 @@ class TaskDeliverableView(ContractModel):
     relation_type: Literal["verification_result"]
     checksum: str = Field(pattern="^[0-9a-f]{64}$")
     evidence_id: UUID
+    delivery_status: Literal["delivered", "abandoned"] = "delivered"
+    compensation_operation_id: UUID | None = None
 
 
 class ExecutionProjectionView(ContractModel):
@@ -149,6 +151,8 @@ class TaskWorkflowInput(ContractModel):
     task_id: UUID
     correlation_id: str
     trace_id: str
+    # Internal only: allocated by the owning Workflow, never accepted by Task APIs.
+    projection_sequence: int | None = Field(default=None, ge=1, strict=True)
 
 
 class PrepareTaskActivityResult(ContractModel):
@@ -196,6 +200,20 @@ class CommitApprovedTaskInput(ContractModel):
 class RecordTaskResultInput(ContractModel):
     request: TaskWorkflowInput
     result: InspectTaskArtifactResult
+
+
+class CompensateTaskResult(ContractModel):
+    task_id: UUID
+    original_operation_id: UUID
+    compensation_operation_id: UUID
+    outcome: Literal["abandoned", "no_delivery"]
+    output_artifact_id: UUID | None
+    evidence_id: UUID | None
+
+
+class MarkTaskCompensationPendingInput(ContractModel):
+    request: TaskWorkflowInput
+    failure_code: Literal["compensation_activity_failed"]
 
 
 class TaskWorkflowResult(ContractModel):

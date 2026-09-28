@@ -32,9 +32,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.models import (
+    ActivityOperation,
     Artifact,
     ArtifactEvidenceLink,
     ArtifactVersion,
+    CompensationReceipt,
     DigitalEmployee,
     EmployeeRelease,
     ExecutionProjection,
@@ -420,6 +422,29 @@ async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
             .order_by(TaskDeliverable.created_at, TaskDeliverable.artifact_id)
         )
     ).all()
+    abandoned = (
+        await session.execute(
+            select(CompensationReceipt, ActivityOperation)
+            .join(
+                ActivityOperation,
+                (ActivityOperation.tenant_id == CompensationReceipt.tenant_id)
+                & (ActivityOperation.operation_id == CompensationReceipt.original_operation_id),
+            )
+            .where(
+                CompensationReceipt.tenant_id == task.tenant_id,
+                CompensationReceipt.task_id == task.id,
+                CompensationReceipt.action == "abandon_verification_delivery",
+                CompensationReceipt.result == "completed",
+                ActivityOperation.task_id == task.id,
+                ActivityOperation.state == "compensated",
+            )
+        )
+    ).all()
+    compensation_by_artifact = {
+        str(operation.external_receipt["output_artifact_id"]): receipt.compensation_operation_id
+        for receipt, operation in abandoned
+        if operation.external_receipt is not None
+    }
     projection = await session.scalar(
         select(ExecutionProjection).where(
             ExecutionProjection.tenant_id == task.tenant_id,
@@ -458,6 +483,12 @@ async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
                 relation_type=deliverable.relation_type,
                 checksum=version.checksum,
                 evidence_id=link.evidence_id,
+                delivery_status="abandoned"
+                if str(deliverable.artifact_id) in compensation_by_artifact
+                else "delivered",
+                compensation_operation_id=compensation_by_artifact.get(
+                    str(deliverable.artifact_id)
+                ),
             )
             for deliverable, version, link in deliverable_rows
         ),
