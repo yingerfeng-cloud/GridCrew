@@ -60,9 +60,14 @@ from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
     DATA_CONVERTER,
+    TASK_ARTIFACT_TASK_QUEUE,
+    TASK_CONTROL_TASK_QUEUE,
+    TASK_WORKFLOW_TASK_QUEUE,
     TOOL_TASK_QUEUE,
     GridCrewPlatformSmokeWorkflow,
 )
+from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
@@ -192,6 +197,7 @@ class InfrastructureRuntime:
             self.temporal_client = await asyncio.wait_for(
                 Client.connect(
                     self.settings.temporal_address,
+                    runtime=safe_temporal_runtime(),
                     namespace=self.settings.temporal_namespace,
                     api_key=api_key,
                     tls=True if api_key else False,
@@ -261,31 +267,53 @@ class InfrastructureRuntime:
     async def _worker_statuses(self) -> list[DependencyStatus]:
         if self.temporal_client is None:
             return _unavailable_worker_statuses()
-        queue_types = [
-            (DependencyName.WORKER_AGENT, AGENT_TASK_QUEUE, "TASK_QUEUE_TYPE_WORKFLOW"),
-            (DependencyName.WORKER_TOOL, TOOL_TASK_QUEUE, "TASK_QUEUE_TYPE_ACTIVITY"),
-            (DependencyName.WORKER_ARTIFACT, ARTIFACT_TASK_QUEUE, "TASK_QUEUE_TYPE_ACTIVITY"),
+        queue_groups = [
+            (
+                DependencyName.WORKER_AGENT,
+                (AGENT_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE),
+                TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW,
+            ),
+            (
+                DependencyName.WORKER_TOOL,
+                (TOOL_TASK_QUEUE, TASK_CONTROL_TASK_QUEUE),
+                TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY,
+            ),
+            (
+                DependencyName.WORKER_ARTIFACT,
+                (ARTIFACT_TASK_QUEUE, TASK_ARTIFACT_TASK_QUEUE),
+                TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY,
+            ),
         ]
-        statuses: list[DependencyStatus] = []
-        for dependency_name, task_queue, task_queue_type in queue_types:
+        client = self.temporal_client
+
+        async def queue_ready(task_queue: str, kind: TaskQueueType.ValueType) -> bool:
             try:
                 response = await asyncio.wait_for(
-                    self.temporal_client.workflow_service.describe_task_queue(
+                    client.workflow_service.describe_task_queue(
                         DescribeTaskQueueRequest(
                             namespace=self.settings.temporal_namespace,
                             task_queue=TaskQueue(name=task_queue),
-                            task_queue_type=TaskQueueType.Value(task_queue_type),
+                            task_queue_type=kind,
                         )
                     ),
                     timeout=3,
                 )
-                status = ServiceStatus.OK if response.pollers else ServiceStatus.UNAVAILABLE
-                message = None if response.pollers else "no active poller"
+                return has_recent_native_poller(response)
             except Exception:
-                status = ServiceStatus.UNAVAILABLE
-                message = "task queue check failed"
-            statuses.append(DependencyStatus(name=dependency_name, status=status, message=message))
-        return statuses
+                return False
+
+        async def worker_status(
+            name: DependencyName, queues: tuple[str, str], kind: TaskQueueType.ValueType
+        ) -> DependencyStatus:
+            ready = all(await asyncio.gather(*(queue_ready(queue, kind) for queue in queues)))
+            return DependencyStatus(
+                name=name,
+                status=ServiceStatus.OK if ready else ServiceStatus.UNAVAILABLE,
+                message=None if ready else "required task queue has no recent poller",
+            )
+
+        # All six read-only checks run concurrently under their RPC deadline.
+        return list(await asyncio.gather(*(worker_status(*group) for group in queue_groups)))
 
     async def execute_smoke(
         self, request: SmokeRequest, *, correlation_id: str, trace_id: str

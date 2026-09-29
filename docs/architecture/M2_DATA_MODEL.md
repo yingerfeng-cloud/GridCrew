@@ -166,3 +166,11 @@ S1 计划线性迁移：
 - 快照、InputRevision、Decision、Timeline、Receipt、Evidence 不可覆盖/删除。
 - 普通应用角色不能直接改 execution projection、run 关闭事实或 operation 结果。
 - 同幂等键异参数、同 command ID 异摘要、旧 Run 高墙钟和 UUID 排序伪造均不能覆盖真实事实。
+
+## 11. S6 实施补记：实际 Worker 构建证据
+
+员工快照的 `workflow_build_id` 是不可变实现身份，不能用它冒称实际执行 Worker 的 SDK `build_id`。S1 首 Run 的旧 `worker_build_id` 曾保存快照身份；S6 不覆盖旧记录或补造历史，而以独立原生事实纠正观测口径。执行详情将该旧字段明确标为 deprecated；新增 `workflow_build_id` 从 Task 已绑定的 EmployeeRelease 读取，每个 Run 的 `worker_build_observations` 才是实际运行证据，空列表表示未观察到。
+
+新增 `workflow_worker_build_observations`：`tenant_id, task_id, run_id, event_id, build_id, observed_at`。主键为精确租户/Task/Run/原生事件；同键异构建/时间冲突，不可 UPDATE/DELETE。组合外键指向同租户同 Task 的 Run，不能将另一 Task 的真实 Run 当作自己的构建证据。reconciler 只核验 Started 的 Task/类型/队列和原生 WorkflowTaskCompleted 构建事件后追加；不改变执行投影、审批、路由或 Workflow 步骤。
+
+`0014` 承认 native continued_as_new 关闭，`0015` 追加构建观测，`0016` 强化组合 Run 外键；这三个 S6 revision 线性接续 S5，不重写既有迁移。空库允许往返；已有续 Run 关闭记录时 0014 的旧关闭约束拒绝降级，已有构建证据时 0015/0016 拒绝删除或削弱事实约束，事务回滚保留版本/记录。只在新建隔离临时库验证降级，既有任务库只前向升级。SQL 迁移 fixture 不作为真实执行或 Continue-As-New 证据。

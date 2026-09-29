@@ -75,6 +75,7 @@ class AuthorizationSubject:
     source_fingerprint: str
     correlation_id: str
     trace_id: str
+    trace_parent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

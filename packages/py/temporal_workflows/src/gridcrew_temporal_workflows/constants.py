@@ -21,6 +21,7 @@ TASK_COMPENSATION_PENDING_ACTIVITY_NAME = "gridcrew.execution.task.compensation_
 TASK_CANCEL_ACTIVITY_NAME = "gridcrew.execution.task.request_cancel.v1"
 TASK_RECOVERY_ACCEPT_ACTIVITY_NAME = "gridcrew.execution.task.accept_recovery.v1"
 TASK_RECOVERY_COMPLETE_ACTIVITY_NAME = "gridcrew.execution.task.complete_recovery.v1"
+TASK_REGISTER_RUN_ACTIVITY_NAME = "gridcrew.execution.task.register_continued_run.v1"
 SCHEDULE_WORKFLOW_NAME = "ScheduledEmployeeWorkflow"
 SCHEDULE_START_OCCURRENCE_ACTIVITY_NAME = "gridcrew.execution.schedule.start_occurrence.v1"
 SCHEDULE_CHECK_TASK_ACTIVITY_NAME = "gridcrew.execution.schedule.check_task.v1"

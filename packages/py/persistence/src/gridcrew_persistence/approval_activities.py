@@ -642,6 +642,14 @@ async def _append_receipt(
         .limit(1)
     )
     sequence = (current or 0) + 1
+    generation = await session.scalar(
+        select(WorkflowExecutionChain.current_generation).where(
+            WorkflowExecutionChain.tenant_id == command.tenant_id,
+            WorkflowExecutionChain.task_id == command.task_id,
+        )
+    )
+    if generation is None:
+        raise ValueError("approval receipt has no acknowledged parent Run generation")
     now = datetime.now(UTC)
     session.add(
         CommandReceipt(
@@ -652,7 +660,7 @@ async def _append_receipt(
             result_code=result_code,
             result_summary=summary,
             run_id=run_id,
-            run_generation=1,
+            run_generation=generation,
             accepted_at=now if phase in {"accepted", "processing", "completed"} else None,
             completed_at=now if phase in {"completed", "rejected"} else None,
             source_event_id=f"approval:{command.command_id}:{phase}:{sequence}",

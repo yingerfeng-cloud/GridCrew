@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "recorded_local_date": "2026-09-29",
+  "scope": "M2 S6 read-only execution metrics/local alerts and dispatcher lifecycle; partial stage only",
+  "base_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "s6_committed": false,
+  "candidate_commit": null,
+  "history_archive": false,
+  "s8_executed": false,
+  "m3_started": false,
+  "retention_note": "Owned namespaces retain native executions for one day; Collector/Jaeger are ephemeral. References are not a durable History archive or disaster-recovery proof.",
+  "dependencies": {
+    "compose_project": "gridcrew-m1-m2s3",
+    "regression_database": "gridcrew_test_s4_regression_20260927",
+    "observation_project": "gridcrew-m2-s6-observability",
+    "temporal_sdk": "1.30.0",
+    "versions_changed": false
+  },
+  "verification": {
+    "software": {
+      "passed": 93,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 0.67,
+      "business_proof": false
+    },
+    "strict_types": {
+      "source_files": 265,
+      "exit_code": 0
+    },
+    "real_trace_metrics": {
+      "file": "test_m2_trace_delivery.py",
+      "passed": 5,
+      "skipped": 0,
+      "deselected": 0,
+      "exit_code": 0,
+      "duration_seconds": 108.62,
+      "warnings": 2,
+      "current_process_resource_verified": true,
+      "output_bytes_hash_audit_outbox_replay_checked": true
+    },
+    "real_dispatcher": {
+      "file": "test_m2_dispatcher_observation.py",
+      "passed": 1,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 31.71,
+      "database": "gridcrew_test_s6_observation_451c95068025411a933e64dda53ba303",
+      "namespace": "s6-observation-7a996d3ee91d4cdeb038e3171f8181a3",
+      "tasks": 0,
+      "server_transaction_read_only": "on",
+      "known_components": ["transport", "native", "projection", "schedule"],
+      "natural_sigterm_exit_code": 0,
+      "stopped_available": 0,
+      "business_delivery_proof": false
+    },
+    "current_full_check": {
+      "exit_code": 0,
+      "python_passed": 396,
+      "python_deselected": 109,
+      "python_duration_seconds": 9.3,
+      "frontend_passed": 15,
+      "ruff_formatted_files": 353,
+      "mypy_sources": 265,
+      "security_source_files": 474,
+      "node_licenses": 382,
+      "python_licenses": 69,
+      "strict_baseline_passed": true,
+      "contracts_reproducible": true,
+      "warnings_retained": [
+        "Starlette BlockingPortal alias deprecation",
+        "Vite bundle size",
+        "Two upstream websocket deprecations in real-browser integration"
+      ],
+      "note": "Ordinary Python check explicitly excludes integration/e2e; six real integration cases ran separately. No S6 conjunctive pass claim."
+    },
+    "failures_retained": [
+      {
+        "scope": "runner argument rejection",
+        "exit_code": 2,
+        "tests_executed": 0,
+        "reason": "-k is not an argument accepted by the isolated wrapper; use pytest environment only for selection."
+      },
+      {
+        "scope": "first actual Collector query",
+        "failed": 1,
+        "deselected": 4,
+        "duration_seconds": 17.85,
+        "reason": "Strict parser rejected SDK/Collector resource/scope labels. Failure occurred before any formal Task creation; empty owned DB retained."
+      },
+      {
+        "scope": "single API preliminary proof",
+        "passed": 1,
+        "deselected": 4,
+        "duration_seconds": 65.92,
+        "note": "Superseded by the complete five-case run with exact current process resource correlation."
+      },
+      {
+        "scope": "first physical dispatcher fixture",
+        "failed": 1,
+        "duration_seconds": 1.37,
+        "reason": "Test passed unused worker_health_port=0, rejected by required Settings before dispatcher startup; fixed fixture to valid unused 9101, no product validation weakening."
+      }
+    ]
+  },
+  "actual_measurements": {
+    "pending_age_seconds": 60.825752,
+    "pending_age_alert_active": 1,
+    "agent_unavailable_read_and_export_seconds": 2.153480582870543,
+    "agent_unavailable_components": ["schedule", "transport"],
+    "same_original_task_run_resumed": true,
+    "native_schedule_nominal_delay_seconds": 40.456298,
+    "native_schedule_overlap_skipped": 1,
+    "native_schedule_actions": 1,
+    "extra_task_created": false,
+    "api_unmirrored_native_close_age_seconds": 0.003459,
+    "projection_alert_before_reconcile": 1,
+    "projection_alert_after_reconcile": 0,
+    "note": "Pending age uses unmodified DB creation time. Schedule action uses a real explicitly chosen past nominal time, not measured client network latency or production SLA. No synthetic epsilon ages. Agent unavailable duration includes the failed observation and actual Collector export/assertion, not solely wire RPC time."
+  },
+  "read_only_native_references": [
+    {
+      "case": "api-session",
+      "database": "gridcrew_test_s6_trace_5a3b494b3e424f1fb597acec107a344b",
+      "namespace": "s6-trace-598be3ee9e8c42f0ab8f9e626c5ecdd3",
+      "task_id": "55b102ad-960b-4d43-b9ee-05e098132a74",
+      "workflow_id": "gc-task-v1-27ebdc9fe6b848309dc4f29ae1ed0646-55b102ad960b4d43b9ee05e098132a74",
+      "start_trace_id": "049983689488fb00cca25f0ae4b43cdb",
+      "runs": [
+        {
+          "run_id": "01a0ea98-5e29-7021-a32e-b31bb2665119",
+          "generation": 1,
+          "native_status": "COMPLETED",
+          "sql_close_status": "completed"
+        }
+      ]
+    },
+    {
+      "case": "real-browser",
+      "database": "gridcrew_test_s6_trace_ca44803d8c774ead939a19432b682b69",
+      "namespace": "s6-trace-2c06e662b6134721a000a563396eedfe",
+      "task_id": "025dfdae-aace-4ea7-801a-6fd85993a618",
+      "workflow_id": "gc-task-v1-a4003bf0e37d445e9973760120c4990c-025dfdaeaace4ea7801a6fd85993a618",
+      "start_trace_id": "01ec45aba486870930af8f1ee9b3c862",
+      "runs": [
+        {
+          "run_id": "01a0ea98-80de-7cc3-84ef-a3ff66adba80",
+          "generation": 1,
+          "native_status": "COMPLETED",
+          "sql_close_status": "completed"
+        }
+      ]
+    },
+    {
+      "case": "continue-as-new",
+      "database": "gridcrew_test_s6_trace_0d3f5700d259442f8b96a03577dc2e65",
+      "namespace": "s6-trace-9ce8b2d9a013429dbaff378ac063adb1",
+      "task_id": "6986310e-0e62-4080-b1c3-5470c47c19a0",
+      "workflow_id": "gc-task-v1-ca350a7a7cc4480c86ea0c77e6d20fde-6986310e0e624080b1c35470c47c19a0",
+      "start_trace_id": "27ea3c71248e1592662a96cca57a82d0",
+      "runs": [
+        {
+          "run_id": "01a0ea98-b8b1-7254-a718-6320e53b8913",
+          "generation": 1,
+          "native_status": "CONTINUED_AS_NEW",
+          "sql_close_status": "continued_as_new"
+        },
+        {
+          "run_id": "1dbc8b15-91b5-4670-9125-ff3251c80bf6",
+          "generation": 2,
+          "native_status": "COMPLETED",
+          "sql_close_status": "completed"
+        }
+      ]
+    },
+    {
+      "case": "native-schedule",
+      "database": "gridcrew_test_s6_trace_059bc58d030b4a9db78ccb82d01825ec",
+      "namespace": "s6-trace-fe4798c270fb4cf7b3cc595aed822543",
+      "task_id": "b11a9964-0a70-48ee-b4d6-7966590418f7",
+      "workflow_id": "gc-task-v1-fa6272863e7c46c9a36f998d52b5c973-b11a99640a7048eeb4d67966590418f7",
+      "start_trace_id": "2a29df62584bf0ab53d91ee0f2c3475a",
+      "runs": [
+        {
+          "run_id": "01a0ea98-d4fa-75a8-ad50-84781a1c314e",
+          "generation": 1,
+          "native_status": "COMPLETED",
+          "sql_close_status": "completed"
+        }
+      ],
+      "schedules": [
+        {
+          "schedule_id": "b7910755-0541-44b2-b20d-f18a45f6a7ac",
+          "temporal_schedule_id": "gc-schedule-v1-fa6272863e7c46c9a36f998d52b5c973-b7910755054144b2b20df18a45f6a7ac",
+          "paused": true,
+          "num_actions": 1,
+          "overlap_skipped": 1,
+          "recent_delays_seconds": [40.456298]
+        }
+      ]
+    },
+    {
+      "case": "native-schedule-revoked",
+      "database": "gridcrew_test_s6_trace_9bf11af6c80646dba2c73cf12aff46d0",
+      "namespace": "s6-trace-36c1526ad90b4ea999e7600239497165",
+      "task_id": "c24ec793-df40-46fe-b127-56c050301247",
+      "workflow_id": "gc-task-v1-0e385c4bae384fa18fefc5ba75f84f3c-c24ec793df4046feb12756c050301247",
+      "start_trace_id": "3cf5b3dc6c30b6c43fc9aa5cb25f563c",
+      "runs": [
+        {
+          "run_id": "01a0ea98-f553-724c-8184-e689f212ec87",
+          "generation": 1,
+          "native_status": "FAILED",
+          "sql_close_status": "failed"
+        }
+      ],
+      "schedules": [
+        {
+          "schedule_id": "9a384257-548c-4a51-b782-612a1303987b",
+          "temporal_schedule_id": "gc-schedule-v1-0e385c4bae384fa18fefc5ba75f84f3c-9a384257548c4a51b782612a1303987b",
+          "paused": true,
+          "num_actions": 1,
+          "overlap_skipped": 1,
+          "recent_delays_seconds": [40.732395]
+        }
+      ],
+      "evidence_count": 0
+    }
+  ],
+  "read_only_audit": {
+    "tasks": 5,
+    "task_runs": 6,
+    "completed": 4,
+    "continued_as_new": 1,
+    "failed": 1,
+    "open_runs": 0,
+    "sql_native_mismatches": 0,
+    "paused_schedules": 2,
+    "execution_or_permission_writes": false
+  },
+  "final_resource_audit": {
+    "retained_services": 6,
+    "all_running_unpaused_healthy": true,
+    "matching_owned_verification_entries": 0,
+    "services_databases_or_history_deleted": false,
+    "initial_process_audit_error": "UnicodeDecodeError from ps output; read-only rerun with replacement decoding completed, no process mutation",
+    "staged_changes": false,
+    "head_unchanged": true
+  },
+  "remaining": [
+    "Actual waiting-input, retry, compensation pending/failure and failure alerts; actual dispatch unknown/quarantine observation evidence",
+    "Runtime native fatal and publisher lifecycle; whole dispatcher runtime guarantees",
+    "Coordinated GridCrew/Keycloak/S3/Temporal main+visibility backup, empty isolated restore of original completed/input/approval/compensation tasks and paused schedules",
+    "S6 conjunctive gate and separate commit, then S7 fresh environment candidate freeze; stop for independent S8, no M3"
+  ]
+}

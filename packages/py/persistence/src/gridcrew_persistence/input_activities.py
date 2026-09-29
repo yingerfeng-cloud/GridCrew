@@ -41,6 +41,7 @@ from gridcrew_persistence.models import (
     Task,
     TaskCommand,
     WorkflowExecutionChain,
+    WorkflowExecutionRun,
 )
 
 _INPUT_REQUEST_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/input-request/v1")
@@ -188,6 +189,12 @@ class SqlInputActivityStore:
             )
             if command is None:
                 raise ValueError("input command disappeared")
+            if (
+                command.task_id != message.task_id
+                or command.command_type != "provide_input"
+                or command.target_input_round != message.round
+            ):
+                raise ValueError("input command identity or round differs from its durable receipt")
             existing = await _terminal_receipt(session, command)
             if existing is not None:
                 return existing
@@ -438,6 +445,15 @@ async def _append_receipt(
         .limit(1)
     )
     sequence = (current or 0) + 1
+    generation = await session.scalar(
+        select(WorkflowExecutionRun.run_generation).where(
+            WorkflowExecutionRun.tenant_id == command.tenant_id,
+            WorkflowExecutionRun.task_id == command.task_id,
+            WorkflowExecutionRun.run_id == run_id,
+        )
+    )
+    if generation is None:
+        raise ValueError("input receipt has no acknowledged Run generation")
     now = datetime.now(UTC)
     session.add(
         CommandReceipt(
@@ -448,7 +464,7 @@ async def _append_receipt(
             result_code=result_code,
             result_summary={"round": command.target_input_round},
             run_id=run_id,
-            run_generation=1,
+            run_generation=generation,
             accepted_at=now if phase in {"accepted", "completed"} else None,
             completed_at=now if phase in {"completed", "rejected"} else None,
             source_event_id=f"input:{command.command_id}:{phase}:{sequence}",

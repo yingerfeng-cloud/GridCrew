@@ -26,6 +26,7 @@ from gridcrew_contracts import (
     StartScheduleOccurrenceInput,
 )
 from gridcrew_domain import ActorType
+from gridcrew_observability.tracing import current_trace_parent
 from gridcrew_persistence import SqlScheduleStore, SqlTaskStore
 from gridcrew_temporal_workflows import (
     SCHEDULE_CHECK_TASK_ACTIVITY_NAME,
@@ -121,6 +122,9 @@ class ScheduleControlActivities:
             digest = hashlib.sha256(
                 f"{request.tenant_id}:{request.schedule_id}:{occurrence_key}".encode()
             ).hexdigest()
+            # Only the real current Activity context crosses the persisted
+            # start transport. No fabricated parent from an execution UUID.
+            trace_parent = current_trace_parent()
             subject = AuthorizationSubject(
                 principal_id=schedule.service_principal_id,
                 actor_type=ActorType.SERVICE,
@@ -128,7 +132,8 @@ class ScheduleControlActivities:
                 tenant_id=request.tenant_id,
                 source_fingerprint=f"schedule-occurrence:{request.schedule_id.hex}"[:128],
                 correlation_id=f"schedule-{request.schedule_id.hex}-{digest[:16]}",
-                trace_id=request.run_id,
+                trace_id=trace_parent.split("-")[1] if trace_parent else request.run_id,
+                trace_parent=trace_parent,
             )
             business_key = f"schedule-{request.schedule_id.hex}-{digest[:32]}"
             task = await self._tasks.get_task_by_business_key(request.tenant_id, business_key)

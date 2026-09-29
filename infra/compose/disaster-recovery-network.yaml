@@ -1,0 +1,7 @@
+# Opt-in only for an explicitly approved, conflict-checked owned restore target.
+# Never included for the source or ordinary local services.
+networks:
+  gridcrew:
+    ipam:
+      config:
+        - subnet: ${GRIDCREW_M2_DR_EXPLICIT_SUBNET:?approved target subnet required}

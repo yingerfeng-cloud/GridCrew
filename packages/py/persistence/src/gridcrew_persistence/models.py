@@ -1221,6 +1221,7 @@ class WorkflowExecutionRun(Base):
     __tablename__ = "workflow_execution_runs"
     __table_args__ = (
         UniqueConstraint("run_id", name="uq_workflow_execution_runs_run_id"),
+        UniqueConstraint("tenant_id", "task_id", "run_id", name="uq_workflow_runs_scoped_run"),
         ForeignKeyConstraint(
             ["tenant_id", "task_id"],
             ["tasks.tenant_id", "tasks.id"],
@@ -1229,7 +1230,7 @@ class WorkflowExecutionRun(Base):
         CheckConstraint("run_generation >= 1", name="ck_workflow_execution_runs_generation"),
         CheckConstraint(
             "close_status IS NULL OR close_status IN "
-            "('completed', 'failed', 'timed_out', 'cancelled', 'terminated')",
+            "('completed', 'failed', 'timed_out', 'cancelled', 'terminated', 'continued_as_new')",
             name="ck_workflow_execution_runs_close_status",
         ),
     )
@@ -1245,6 +1246,47 @@ class WorkflowExecutionRun(Base):
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     close_status: Mapped[str | None] = mapped_column(String(32))
     close_event_id: Mapped[int | None] = mapped_column(BigInteger)
+
+
+Index(
+    "ix_workflow_execution_runs_reconcile_fairness",
+    WorkflowExecutionRun.last_reconcile_attempt_at.asc().nulls_first(),
+    WorkflowExecutionRun.started_at,
+    postgresql_where=WorkflowExecutionRun.close_status.is_(None),
+)
+
+
+class WorkflowWorkerBuildObservation(Base):
+    """Append-only native WorkflowTaskCompleted build facts, separate from release builds."""
+
+    __tablename__ = "workflow_worker_build_observations"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id", "run_id"],
+            [
+                "workflow_execution_runs.tenant_id",
+                "workflow_execution_runs.task_id",
+                "workflow_execution_runs.run_id",
+            ],
+            name="fk_worker_build_observations_run",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_worker_build_observations_task",
+        ),
+        CheckConstraint("event_id > 0", name="ck_worker_build_observations_event"),
+        CheckConstraint("length(build_id) > 0", name="ck_worker_build_observations_build"),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("workflow_execution_runs.run_id"), primary_key=True
+    )
+    event_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    build_id: Mapped[str] = mapped_column(String(256), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class TemporalDispatchRecord(Base):

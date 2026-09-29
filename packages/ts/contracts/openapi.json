@@ -5660,6 +5660,34 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WorkerBuildObservationView": {
+        "additionalProperties": false,
+        "properties": {
+          "build_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Build Id",
+            "type": "string"
+          },
+          "event_id": {
+            "minimum": 2.0,
+            "title": "Event Id",
+            "type": "integer"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "build_id",
+          "observed_at"
+        ],
+        "title": "WorkerBuildObservationView",
+        "type": "object"
+      },
       "WorkflowExecutionRunView": {
         "additionalProperties": false,
         "properties": {
@@ -5712,8 +5740,17 @@
             "type": "string"
           },
           "worker_build_id": {
+            "deprecated": true,
+            "description": "Legacy metadata, not native runtime evidence; use worker_build_observations.",
             "title": "Worker Build Id",
             "type": "string"
+          },
+          "worker_build_observations": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerBuildObservationView"
+            },
+            "title": "Worker Build Observations",
+            "type": "array"
           }
         },
         "required": [
@@ -5765,8 +5802,22 @@
             "type": "string"
           },
           "worker_build_id": {
+            "deprecated": true,
+            "description": "Legacy metadata, not native runtime evidence; see each Run's observations.",
             "title": "Worker Build Id",
             "type": "string"
+          },
+          "workflow_build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Immutable EmployeeRelease workflow implementation identity.",
+            "title": "Workflow Build Id"
           },
           "workflow_id": {
             "title": "Workflow Id",

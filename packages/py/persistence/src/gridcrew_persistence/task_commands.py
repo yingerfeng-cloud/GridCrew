@@ -291,6 +291,8 @@ class SqlTaskCommandStore:
                     }
                 else:
                     raise ResourceConflict("unsupported task command type")
+                if context.trace_parent is not None:
+                    dispatch_payload["trace_parent"] = context.trace_parent
                 command = TaskCommand(
                     tenant_id=context.tenant_id,
                     command_id=command_id,

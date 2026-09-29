@@ -20,6 +20,13 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import Tracer
 
+from gridcrew_observability.privacy import (
+    PrivacyLogFormatter,
+    PrivacySpanExporter,
+    redact_log_event,
+    safe_process_exception,
+)
+
 
 @dataclass(slots=True)
 class ObservabilityRuntime:
@@ -92,7 +99,9 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
     trace_provider = TracerProvider(resource=resource)
     trace_provider.add_span_processor(
         BatchSpanProcessor(
-            OTLPSpanExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
+            PrivacySpanExporter(
+                OTLPSpanExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
+            )
         )
     )
     trace.set_tracer_provider(trace_provider)
@@ -142,18 +151,28 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
 
 def _configure_logging(level: str) -> None:
     logging.basicConfig(stream=sys.stdout, level=level, format="%(message)s", force=True)
+    for handler in logging.getLogger().handlers:
+        handler.setFormatter(PrivacyLogFormatter())
+    # An uncaught dependency error must still exit nonzero, without Python's
+    # default hook printing its raw chained messages/stack or local credentials.
+    sys.excepthook = safe_process_exception
+    # HTTP client info/debug logs include raw OIDC URLs (state, nonce and
+    # one-use session codes). Keep only their warnings; API logs use templates.
+    for name in ("httpx", "httpx2", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
-            structlog.processors.StackInfoRenderer(),
-            structlog.processors.format_exc_info,
+            redact_log_event,
             structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(logging.getLevelName(level)),
         logger_factory=structlog.PrintLoggerFactory(file=sys.stdout),
-        cache_logger_on_first_use=True,
+        # A stopped runtime/capture must not leave module-level loggers bound
+        # to its closed output stream when a runtime starts in the same process.
+        cache_logger_on_first_use=False,
     )
 
 

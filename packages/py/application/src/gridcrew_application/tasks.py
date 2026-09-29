@@ -6,7 +6,7 @@ import base64
 import hashlib
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 from uuid import UUID
@@ -17,6 +17,7 @@ from gridcrew_application.authorization import (
     AuthorizationRequest,
     ResourceScope,
 )
+from gridcrew_application.dispatch import WorkerBuildObservation
 from gridcrew_application.execution import (
     BUILTIN_TASK_CONTRACT_VERSION,
     BUILTIN_TASK_WORKFLOW,
@@ -132,6 +133,7 @@ class WorkflowExecutionRunRecord:
     started_at: datetime
     closed_at: datetime | None
     close_status: str | None
+    worker_build_observations: tuple[WorkerBuildObservation, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +148,7 @@ class WorkflowExecutionRecord:
     current_generation: int
     worker_build_id: str
     runs: tuple[WorkflowExecutionRunRecord, ...]
+    workflow_build_id: str | None = None
 
 
 class TaskStore(Protocol):
@@ -415,7 +418,7 @@ class TaskService:
         )
         if context is None or not decision.allowed:
             raise AuthorizationDenied("the requested action is not allowed")
-        return context, decision
+        return replace(context, trace_parent=subject.trace_parent), decision
 
 
 def task_workflow_id(tenant_id: UUID, task_id: UUID) -> str:

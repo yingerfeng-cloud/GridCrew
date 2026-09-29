@@ -54,9 +54,11 @@ from gridcrew_persistence.models import (
     Evidence,
     InputRevision,
     OutboxEvent,
+    Principal,
     Task,
     TaskDeliverable,
     TaskInputArtifact,
+    TenantMembership,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
 )
@@ -438,24 +440,41 @@ class SqlTaskActivityStore:
         source: TaskInspectionSource,
         approved: ApprovalWorkflowOutcome,
     ) -> None:
+        # Scheduled Tasks have a service requester, never a human identity
+        # fabricated from its UUID. Resolve the current trusted, scoped fact;
+        # the existing authorization reader still validates active membership,
+        # service identity, grants and scope immediately before the write.
+        async with self._session_factory() as session:
+            requester_type = await session.scalar(
+                select(Principal.actor_type)
+                .join(TenantMembership, TenantMembership.principal_id == Principal.id)
+                .where(
+                    Principal.id == source.requester_principal_id,
+                    TenantMembership.tenant_id == request.tenant_id,
+                )
+            )
+        if requester_type not in {ActorType.HUMAN.value, ActorType.SERVICE.value}:
+            raise InvalidMutation("delivery requester identity is invalid")
         checks = (
             (
                 source.requester_principal_id,
+                ActorType(requester_type),
                 Action.TASK_CREATE,
                 "task",
                 request.task_id,
             ),
             (
                 approved.decided_by,
+                ActorType.HUMAN,
                 Action.APPROVAL_DECIDE,
                 "approval",
                 approved.approval_id,
             ),
         )
-        for principal_id, action, resource_type, resource_id in checks:
+        for principal_id, actor_type, action, resource_type, resource_id in checks:
             _, decision = await self._authorization.authorize_with_snapshot(
                 principal_id=principal_id,
-                actor_type=ActorType.HUMAN,
+                actor_type=actor_type,
                 authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
                 tenant_id=request.tenant_id,
                 request=AuthorizationRequest(

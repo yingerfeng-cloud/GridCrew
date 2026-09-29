@@ -30,6 +30,9 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
         validate_default=True,
+        # Settings can fail before logging is configured. A default Python
+        # traceback must not render the full environment input dictionary.
+        hide_input_in_errors=True,
     )
 
     env: Environment = Environment.DEVELOPMENT
@@ -38,7 +41,21 @@ class Settings(BaseSettings):
     database_url: SecretStr = Field(repr=False)
     temporal_address: str = "127.0.0.1:7233"
     temporal_namespace: str = "default"
+    temporal_worker_build_id: str = Field(
+        default="gridcrew-m2-s6-compatible-v1",
+        min_length=1,
+        max_length=256,
+        pattern="^[a-zA-Z0-9][a-zA-Z0-9._-]*$",
+    )
     temporal_api_key: SecretStr | None = Field(default=None, repr=False)
+    worker_health_port: int = Field(default=9101, ge=1, le=65535)
+    worker_health_probe_interval_seconds: float = Field(default=5, ge=1, le=30)
+    worker_max_workflow_tasks: int = Field(default=16, ge=1, le=64)
+    worker_max_activities: int = Field(default=16, ge=1, le=64)
+    worker_max_cached_workflows: int = Field(default=256, ge=1, le=2048)
+    execution_observation_interval_seconds: float = Field(default=10, ge=1, le=60)
+    execution_observation_max_runs: int = Field(default=512, ge=1, le=2048)
+    execution_observation_max_schedules: int = Field(default=64, ge=1, le=256)
     s3_endpoint: str = "http://127.0.0.1:8333"
     s3_access_key: SecretStr = Field(repr=False)
     s3_secret_key: SecretStr = Field(repr=False)
@@ -47,6 +64,7 @@ class Settings(BaseSettings):
     otel_prometheus_metrics_url: str = "http://127.0.0.1:8889/metrics"
     cors_origins: str = "http://127.0.0.1:5173"
     enable_smoke_endpoint: bool | None = None
+    api_maintenance_mode: bool = False
     oidc_issuer: str = "http://127.0.0.1:8081/realms/gridcrew-local"
     oidc_authorization_endpoint: str = (
         "http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/auth"

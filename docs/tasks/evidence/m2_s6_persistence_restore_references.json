@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-09-29",
+  "scope": "S6 partial coordinated four-database/S3 persistence restoration with native technical probes, not four-state GridCrew Task recovery",
+  "baseline_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "source_sha256": {
+    "scripts/m2_backup_restore.py": "20a22d36f505914ed56361a6460675f4350dcb3827b160b9fc64f82788f988a4",
+    "scripts/verify_m2_persistence_restore.py": "5db1d03b9d38d33a3315cc6afe72eaa2ae0e0b456dee6d6f305d7bc8b42901cd",
+    "tests/test_m2_backup_restore.py": "b40b727443989d94616af5007821901afb6ff16876f0cc4c66f3645302a5ff79",
+    "tests/test_m2_restore_readiness.py": "b316d35151d7f96ffa889aa5693b4477af1c82d2266edd345b554f2cde9edb46",
+    "tests/integration/m2_persistence_probe.py": "2730b202b7c32a8655b35913dde8a1c6d9ec2db8f26f0da001c10b83caefa5fc",
+    "tests/integration/m2_restore_readiness.py": "13eb38fe4851e5f431af031336a6acb6485219edb8058d4ce4984f0c51f6cbac",
+    "tests/integration/test_m2_persistence_restore.py": "a442a67b2130701e8bae9009c9f527a340b9097ce8328ec90d93a98d15d9ba15",
+    "tests/integration/test_m2_retained_persistence_cut.py": "6304624062c361e7f07c1f3bdba416eaba3dbff8f2d039ca428d45925bd792c7",
+    "infra/compose/disaster-recovery-test.yaml": "4c1d5174bd4b3586d5ce9421650c60356c1d0e068d2b7b54740e346113ee7f7e"
+  },
+  "decisions": [
+    "M1 backup behavior remains unchanged; M2 uses all four custom archives plus actual S3 bytes with original per-domain database owners and archive ACL/default privileges",
+    "Owned source and target must use distinct projects/networks, loopback endpoints, approved database roles and equal locked image IDs; unknown writers, active database clients and prepared transactions refuse the cut",
+    "Native namespace/Schedule/History inventory occurs before source Server stop; final cut authority is the subsequently quiescent full Temporal main and Visibility archives",
+    "Table bodies, owners/functions/effective ACL/default privileges, sequence values and objects are verified before/after cut and after import; no post-restore blanket GRANT or execution-state SQL rewrite",
+    "Only on a verified empty target with the identical approved bootstrap defaults is default table authorization narrowed before import; archive restores exact per-table permissions and original defaults",
+    "Effective ACL hashing canonicalizes ordering and implicit owner privileges only; actual grantor/grantee/privilege/grant-option differences still fail",
+    "Keep all original cluster_membership rows; while both Servers remain off, a read-only bounded barrier waits for the native 20-second bootstrap heartbeat candidate window to expire",
+    "Observe the exact new Worker identity as a real poller on the original queue; only read-only UNAVAILABLE and DEADLINE_EXCEEDED diagnostics wait, transport/permission errors remain failures",
+    "The final target Temporal StartedAt is unchanged and RestartCount is zero; a Fatal followed by Supervisor restart is not accepted as readiness",
+    "Never reimport a nonempty failed target or reseed an original failed Run; resources and private evidence are retained for inspection",
+    "Credentials, complete dump/History/manifest stay in private 0700 directories and 0600 files outside Git; no user .env, preserved regression services, volumes or round3a data mutated",
+    "Technical Workflow/Schedule/object probes and service OIDC are explicitly not GridCrew business Tasks, human OIDC, business Artifacts or business RTO"
+  ],
+  "verification": {
+    "entrypoint": "scripts/verify_m2_persistence_restore.py",
+    "actual_integration_file": "tests/integration/test_m2_persistence_restore.py",
+    "fresh_current_result": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "exit_code": 0,
+      "seconds": 35.71
+    },
+    "software_boundary_files": [
+      "tests/test_m1_backup_restore.py",
+      "tests/test_m2_backup_restore.py",
+      "tests/test_m2_restore_readiness.py"
+    ],
+    "software_boundary_result": {
+      "passed": 33,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 0.21
+    },
+    "full_check": {
+      "exit_code": 0,
+      "python_passed": 437,
+      "integration_e2e_deselected": 116,
+      "python_seconds": 10.82,
+      "frontend_passed": 15,
+      "ruff_files": 370,
+      "mypy_sources": 281,
+      "security_sources_before_this_evidence_file": 495,
+      "node_licenses": 382,
+      "python_licenses": 69,
+      "strict_document_archive_prototype_source_baseline": true,
+      "uv_cache_dir": ".tools/uv-cache",
+      "remote_ci_ran": false
+    },
+    "post_artifact_validation": {
+      "strict_baseline_exit_code": 0,
+      "security_exit_code": 0,
+      "security_source_files": 496,
+      "current_nine_source_hashes_match": true,
+      "prior_lifecycle_fourteen_and_dispatcher_seven_source_hashes_match": true,
+      "current_safe_native_reference_matches_private_result": true,
+      "json_parse_and_diff_check_exit_code": 0,
+      "staged_changes": 0,
+      "implementation_changes_after_fresh_gate": false
+    },
+    "image_versions_changed": false,
+    "cached_image_aliases_with_same_locked_digest": [
+      "public.ecr.aws/docker/library/postgres:18.4-bookworm",
+      "docker.1ms.run/temporalio/server:1.31.2",
+      "docker.1ms.run/temporalio/admin-tools:1.31.2"
+    ],
+    "postgres_client_digest": "sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+    "warnings_retained": [
+      "Starlette alias deprecation",
+      "Vite chunk-size warning",
+      "No remote CI or production SLA claimed"
+    ]
+  },
+  "fresh_current_native_reference": {
+    "backup_id": "888b354f-466a-43cf-8fbc-56da18c39135",
+    "source_project": "gridcrew-m2-s6-dr-505d920253e7-source",
+    "target_project": "gridcrew-m2-s6-dr-505d920253e7-restore",
+    "namespace": "default",
+    "namespace_id": "27cb2f04-e7c4-4721-860c-f77624e5a638",
+    "completed_probe": {
+      "workflow_id": "owned-persistence-667b3445930a444cbddc5dfc73ed5748",
+      "run_id": "01a0ebd8-4e4d-76ee-8db1-2c42a3eaeb3a"
+    },
+    "waiting_probe": {
+      "workflow_id": "owned-persistence-7c40db0a60e545e08d6b51688b4eed86",
+      "run_id": "01a0ebd8-4e63-7367-83b3-43e942e6ac3d",
+      "after_target_signal_native_status": "COMPLETED"
+    },
+    "schedule_id": "owned-persistence-ed3920075c4642bda721665eabab3b58",
+    "schedule_paused": true,
+    "schedule_actions": 0,
+    "same_original_native_runs_restored_and_replayed": true,
+    "fresh_restored_service_oidc_subject_verified": true,
+    "target_temporal_restart_count": 0,
+    "target_temporal_started_at_unchanged": true,
+    "source_temporal_stopped": true,
+    "s3_technical_object_sha256": "9a037ab7b48d8060e664f81f60194e5b4496e9d914b00f87411413e047e604f5",
+    "database_acl_checks": {
+      "command_update": false,
+      "deliverable_delete": false,
+      "evidence_update": false,
+      "revision_update": false,
+      "task_insert": true
+    },
+    "cut_seconds": 3.034215,
+    "persistent_restore_seconds": 16.025734,
+    "native_membership_retire_seconds": 12.913810958852991,
+    "native_poller_ready_seconds": 0.20793708390556276,
+    "native_probe_resume_seconds": 0.2323978750500828,
+    "persistent_restore_includes_membership_barrier": true,
+    "business_rto_verified": false,
+    "gridcrew_business_tasks": 0
+  },
+  "failures_and_retained_original_cuts": [
+    {
+      "source_project": "gridcrew-m2-s6-dr-d7a28d101b6c-source",
+      "failed_target_project": "gridcrew-m2-s6-dr-d7a28d101b6c-restore",
+      "new_empty_target_project": "gridcrew-m2-s6-dr-d7a28d101b6c-restore-fixed",
+      "backup_id": "3d3b6be9-d382-41d6-bc84-94cbff1c7311",
+      "original_manifest_sha256": "53ced02ceff1874c91c6d6a9f0cc00bd9bd26446eba056de4a2cf0e569579a41",
+      "namespace_id": "17c78c31-9341-449a-ad85-1ab092556d96",
+      "native_runs": [
+        {
+          "workflow_id": "owned-persistence-066f07b85b5242309f21a5f28e051f62",
+          "run_id": "01a0ebc1-3e0b-75bf-a420-da9b277e4b5f"
+        },
+        {
+          "workflow_id": "owned-persistence-25b066c77ff8439991a61196f31a736f",
+          "run_id": "01a0ebc1-3e24-7202-9745-9645dcb5f912"
+        }
+      ],
+      "schedule_id": "owned-persistence-5eb134392faf4b04826093eeffeb2efd",
+      "failures": [
+        "Initial wrapper exit1 did not retain underlying failure text; exact initial cause unproven",
+        "One-off initialization actually exited0 but compose up --wait treated it as unhealthy",
+        "Docker inspect template accessed missing State.Health on one-off containers",
+        "compose create does not support --no-deps",
+        "First real integration failed after 8.29 seconds: 20 target relations inherited excess ACL despite all four database body fingerprints matching"
+      ],
+      "retained_cut_test_before_final_membership_readiness_change": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "seconds": 16.02,
+        "original_manifest_unchanged": true,
+        "same_original_runs_restored_completed_and_replayed": true,
+        "not_current_code_fresh_gate": true
+      },
+      "failed_target_reimported_or_cleared": false,
+      "failed_target_temporal_or_keycloak_ever_started": false
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-fd9f6ae89b97-source",
+      "target_project": "gridcrew-m2-s6-dr-fd9f6ae89b97-restore",
+      "backup_id": "8589fb41-ed81-4b49-9923-7a27a8178d34",
+      "namespace_id": "887e146f-5355-4657-b776-72373b910950",
+      "native_runs": [
+        {
+          "workflow_id": "owned-persistence-2bcd713153ca44858f0ca2a6da2d9dc0",
+          "run_id": "01a0ebcb-b75a-7c71-b2d5-1f10d24d1abd"
+        },
+        {
+          "workflow_id": "owned-persistence-d2f3145cb26d4866b9260bf5cce4cb0b",
+          "run_id": "01a0ebcb-b778-7793-96d0-01902dd17762"
+        }
+      ],
+      "schedule_id": "owned-persistence-7717c430fcc447f38cad2573d0453f5e",
+      "failed_integration_seconds": 33.06,
+      "failure": "Original target Query returned UNAVAILABLE/Not enough hosts after persistence/OIDC/History checks; target later naturally ready without restart",
+      "target_temporal_restart_count": 0,
+      "bounded_original_run_resume_and_replay_exit_code": 0,
+      "not_complete_fresh_pytest_pass": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-bb7182d738bc-source",
+      "target_project": "gridcrew-m2-s6-dr-bb7182d738bc-restore",
+      "native_runs": [
+        {
+          "workflow_id": "owned-persistence-2e80e2dc6765429b972eca3f45acea2a",
+          "run_id": "01a0ebd2-6ffb-7af0-9fdd-eb7d991728a6",
+          "final_read_only_status": "COMPLETED"
+        },
+        {
+          "workflow_id": "owned-persistence-c14dc3db692a48af940667323919cf6a",
+          "run_id": "01a0ebd2-700d-7de2-9f3b-c6c4d61d5004",
+          "final_read_only_status": "RUNNING"
+        }
+      ],
+      "schedule_id": "owned-persistence-377b4074f3f943a493c4ac1aa5819f65",
+      "failed_integration_seconds": 64.04,
+      "failure": "Original task-queue readiness diagnostic UNKNOWN/transport error; actual ringpop bootstrap Fatal followed by one Supervisor restart",
+      "fatal_time_utc": "2026-09-29T06:21:34.907Z",
+      "fatal_join_duration_seconds": 53.274246484,
+      "fatal_max_join_duration_seconds": 30,
+      "target_temporal_restart_count": 1,
+      "target_oom_killed": false,
+      "waiting_run_reset_resumed_or_terminated": false,
+      "gate_passed": false
+    }
+  ],
+  "software_check_failures_preserved": [
+    "A readonly diagnostic initially could not serialize byte-valued SQL output; changed only diagnostic serialization",
+    "An intermediate 435-Python engineering check failed the unchanged secret scanner on a test dummy literal; replaced it with an obvious test placeholder",
+    "The readiness unit RPCError constructor initially missed its third argument: 32 passed/1 failed and mypy error; corrected constructor, 33 passed"
+  ],
+  "final_read_only_audit": {
+    "exact_owned_projects": [
+      "gridcrew-m2-s6-dr-d7a28d101b6c-source",
+      "gridcrew-m2-s6-dr-d7a28d101b6c-restore",
+      "gridcrew-m2-s6-dr-d7a28d101b6c-restore-fixed",
+      "gridcrew-m2-s6-dr-fd9f6ae89b97-source",
+      "gridcrew-m2-s6-dr-fd9f6ae89b97-restore",
+      "gridcrew-m2-s6-dr-bb7182d738bc-source",
+      "gridcrew-m2-s6-dr-bb7182d738bc-restore",
+      "gridcrew-m2-s6-dr-505d920253e7-source",
+      "gridcrew-m2-s6-dr-505d920253e7-restore"
+    ],
+    "source_projects": 4,
+    "target_projects": 5,
+    "all_four_sources_all_four_raw_database_snapshots_match_original_cut": true,
+    "all_nine_s3_bytes_and_metadata_match_respective_cut": true,
+    "technical_objects_per_bucket": 1,
+    "zero_counts_in_each_of_all_nine_projects": [
+      "tasks",
+      "workflow_execution_runs",
+      "task_deliverables",
+      "evidence",
+      "activity_operations",
+      "task_commands",
+      "schedule_bindings"
+    ],
+    "source_postgres_s3_healthy_running_unpaused": true,
+    "source_temporal_stopped_exit_code": 0,
+    "source_keycloak_stopped_exit_code": 143,
+    "source_init_exit_codes": 0,
+    "first_failed_target_postgres_s3_healthy_other_writers_not_started": true,
+    "other_four_targets_postgres_s3_keycloak_temporal_healthy_unpaused": true,
+    "actual_native_described_restored_probe_copies": 8,
+    "restored_probe_copies_completed": 7,
+    "restored_probe_copies_running": 1,
+    "restored_copies_not_new_business_tasks": true,
+    "four_live_targets_schedules_all_paused_with_zero_actions": true,
+    "preexisting_exact_container_identities_unchanged": 22,
+    "preexisting_validation_services_healthy_unpaused": 6,
+    "user_round3a_healthy_unpaused_untouched": true,
+    "unrelated_exited_containers_preserved": 12,
+    "matching_current_backup_verification_pytest_processes": 0,
+    "resources_deleted_or_preserved_projects_restarted": false,
+    "credentials_or_complete_private_media_committed": false
+  },
+  "remaining_gates": [
+    "Create four real original GridCrew Tasks: completed, waiting_input, waiting_approval, compensation_pending, plus a real paused Schedule in an owned isolated business source",
+    "Capture complete application/Worker image-build-config inventory and demonstrate all business ingress/writers quiescent before the same four-database/S3 cut",
+    "Restore to an empty isolated target; human OIDC and denied/approved original input/approval/recovery commands, original Run/chain continuation and Artifact/Evidence/Audit/native-close/SQL agreement",
+    "Prove real Schedule not double-running, business recovery timing, no lost or duplicated business facts/effects; technical timings above are not business RTO",
+    "S6 complete conjunctive gate and separate stage commit, then S7 fresh clone/empty volume final verify-m2; freeze candidate and stop for independent S8 without executing S8 or M3"
+  ],
+  "four_state_business_gate_passed": false,
+  "s6_passed": false,
+  "s6_committed": false,
+  "candidate_commit": null,
+  "s7_started": false,
+  "s8_or_m3_started": false
+}

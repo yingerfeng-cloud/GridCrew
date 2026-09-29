@@ -18,6 +18,7 @@ from gridcrew_application import (
     TaskInputRecord,
     TaskProjectionRecord,
     TaskRecord,
+    WorkerBuildObservation,
     WorkflowExecutionRecord,
     WorkflowExecutionRunRecord,
     task_workflow_id,
@@ -47,6 +48,7 @@ from gridcrew_persistence.models import (
     TemporalDispatchRecord,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
+    WorkflowWorkerBuildObservation,
     Workspace,
 )
 
@@ -130,6 +132,25 @@ class SqlTaskStore:
                     .order_by(WorkflowExecutionRun.run_generation)
                 )
             ).all()
+            observations = (
+                await session.scalars(
+                    select(WorkflowWorkerBuildObservation)
+                    .where(
+                        WorkflowWorkerBuildObservation.tenant_id == tenant_id,
+                        WorkflowWorkerBuildObservation.task_id == task_id,
+                    )
+                    .order_by(WorkflowWorkerBuildObservation.event_id)
+                )
+            ).all()
+            workflow_build_id = await session.scalar(
+                select(EmployeeRelease.workflow_build_id)
+                .join(
+                    Task,
+                    (Task.tenant_id == EmployeeRelease.tenant_id)
+                    & (Task.employee_release_id == EmployeeRelease.id),
+                )
+                .where(Task.tenant_id == tenant_id, Task.id == task_id)
+            )
             return WorkflowExecutionRecord(
                 task_id=chain.task_id,
                 namespace=chain.namespace,
@@ -140,6 +161,7 @@ class SqlTaskStore:
                 current_run_id=chain.current_run_id,
                 current_generation=chain.current_generation,
                 worker_build_id=chain.worker_build_id,
+                workflow_build_id=workflow_build_id,
                 runs=tuple(
                     WorkflowExecutionRunRecord(
                         run_generation=run.run_generation,
@@ -149,6 +171,11 @@ class SqlTaskStore:
                         started_at=run.started_at,
                         closed_at=run.closed_at,
                         close_status=run.close_status,
+                        worker_build_observations=tuple(
+                            WorkerBuildObservation(row.event_id, row.build_id, row.observed_at)
+                            for row in observations
+                            if row.run_id == run.run_id
+                        ),
                     )
                     for run in runs
                 ),
@@ -218,6 +245,8 @@ class SqlTaskStore:
                     "correlation_id": context.correlation_id,
                     "trace_id": context.trace_id,
                 }
+                if context.trace_parent is not None:
+                    payload["trace_parent"] = context.trace_parent
                 task = Task(
                     id=task_id,
                     tenant_id=context.tenant_id,

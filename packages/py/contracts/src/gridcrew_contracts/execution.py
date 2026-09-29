@@ -122,14 +122,24 @@ class TaskList(ContractModel):
     next_cursor: str | None
 
 
+class WorkerBuildObservationView(ContractModel):
+    event_id: int = Field(ge=2)
+    build_id: str = Field(min_length=1, max_length=256)
+    observed_at: datetime
+
+
 class WorkflowExecutionRunView(ContractModel):
     run_generation: int = Field(ge=1)
     run_id: str
     parent_run_id: str | None
-    worker_build_id: str
+    worker_build_id: str = Field(
+        deprecated=True,
+        description="Legacy metadata, not native runtime evidence; use worker_build_observations.",
+    )
     started_at: datetime
     closed_at: datetime | None
     close_status: str | None
+    worker_build_observations: list[WorkerBuildObservationView] = Field(default_factory=list)
 
 
 class WorkflowExecutionView(ContractModel):
@@ -141,8 +151,29 @@ class WorkflowExecutionView(ContractModel):
     first_run_id: str
     current_run_id: str
     current_generation: int = Field(ge=1)
-    worker_build_id: str
+    worker_build_id: str = Field(
+        deprecated=True,
+        description="Legacy metadata, not native runtime evidence; see each Run's observations.",
+    )
     runs: list[WorkflowExecutionRunView]
+    workflow_build_id: str | None = Field(
+        default=None, description="Immutable EmployeeRelease workflow implementation identity."
+    )
+
+
+class TaskRunContinuation(ContractModel):
+    """Bounded reference-only state at a completed human-input checkpoint."""
+
+    run_generation: int = Field(ge=2, strict=True)
+    parent_run_id: str = Field(min_length=1, max_length=64)
+    approval_round: int = Field(ge=2, strict=True)
+    input_round: int = Field(ge=1, strict=True)
+    approver_principal_id: UUID
+    input_digest: str = Field(pattern="^[0-9a-f]{64}$")
+    input_revision_id: UUID
+    source_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    output_size_bytes: int = Field(ge=1, le=10485760, strict=True)
 
 
 class TaskWorkflowInput(ContractModel):
@@ -153,6 +184,10 @@ class TaskWorkflowInput(ContractModel):
     trace_id: str
     # Internal only: allocated by the owning Workflow, never accepted by Task APIs.
     projection_sequence: int | None = Field(default=None, ge=1, strict=True)
+    # Initial-run serialization stays compatible with the strict S5 contract.
+    continuation: TaskRunContinuation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class PrepareTaskActivityResult(ContractModel):

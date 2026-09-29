@@ -11,11 +11,14 @@ from uuid import uuid4
 from gridcrew_application import EventDeliveryService
 from gridcrew_config import Settings, load_settings
 from gridcrew_observability import configure_observability, get_logger
+from gridcrew_observability.process import run_until_signal
+from gridcrew_observability.runtime import ObservabilityRuntime
 from gridcrew_persistence import (
     SqlBasicProjectionConsumer,
     SqlOutboxDeliveryStore,
     create_database_engine,
 )
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from gridcrew_event_publisher.metrics import EventPublisherMetrics
 
@@ -24,8 +27,26 @@ logger = get_logger(__name__)
 
 async def run_publisher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
     observability = configure_observability(settings)
+    engine = None
+    try:
+        engine = create_database_engine(settings)
+        await _run_publisher(settings, engine, observability, stop=stop)
+    finally:
+        try:
+            if engine is not None:
+                await engine.dispose()
+        finally:
+            observability.shutdown()
+
+
+async def _run_publisher(
+    settings: Settings,
+    engine: AsyncEngine,
+    observability: ObservabilityRuntime,
+    *,
+    stop: asyncio.Event | None = None,
+) -> None:
     metrics = EventPublisherMetrics(observability.meter)
-    engine = create_database_engine(settings)
     store = SqlOutboxDeliveryStore.from_engine(engine)
     service = EventDeliveryService(
         store,
@@ -75,9 +96,8 @@ async def run_publisher(settings: Settings, *, stop: asyncio.Event | None = None
                 pass
     finally:
         logger.info("event_publisher_stopped")
-        await engine.dispose()
-        observability.shutdown()
 
 
 def run() -> None:
-    asyncio.run(run_publisher(load_settings()))
+    settings = load_settings()
+    asyncio.run(run_until_signal(lambda stop: run_publisher(settings, stop=stop)))

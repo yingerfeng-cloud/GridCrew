@@ -6,4 +6,6 @@ dist
 docs
 pnpm-lock.yaml
 packages/ts/contracts/openapi.json
+# Native History bytes are SHA-pinned and checked by decoded privacy + strict offline Replay.
+tests/fixtures/m2_history/**/history-*.json
 uv.lock

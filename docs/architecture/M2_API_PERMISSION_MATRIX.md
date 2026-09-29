@@ -35,6 +35,8 @@ M1 基线角色新增权限时仍执行 grant-subset 和 scope 检查。`member`
 
 `POST /tasks` 请求只包含 employee release、goal、输入 ArtifactVersion 引用、风险和业务幂等键；actor/tenant/scope 由服务端会话构建。异租户或不可见引用按 M1 防枚举规则返回 404/403，不泄露存在性。
 
+S6 构建维度补记：`GET /tasks/{id}/executions` 的 `workflow_build_id` 来自已绑定的不可变 EmployeeRelease；各 Run 的 `worker_build_observations` 返回实际 native WorkflowTaskCompleted 的 event_id/build_id/observed_at。空列表表示尚未观察到，不回填快照版本或当前配置。旧 `worker_build_id` 为兼容保留并标记 deprecated，不能作为 runtime build 证据；新字段沿用 execution:read 与原 Task 范围授权，不提供任意 Run/构建写入入口。
+
 ## 3. 补参、审批、取消和恢复
 
 | 方法与路径 | 动作 | 必填并发/审计信息 |

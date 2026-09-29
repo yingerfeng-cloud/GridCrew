@@ -15,6 +15,7 @@ from gridcrew_application import (
     TemporalDispatchService,
     UpdateDeliveryResult,
     UpdateDispatch,
+    WorkerBuildObservation,
     WorkflowCloseReceipt,
     WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
@@ -30,6 +31,9 @@ from gridcrew_contracts import (
     TaskWorkflowInput,
 )
 from gridcrew_observability import configure_observability, get_logger
+from gridcrew_observability.process import run_until_signal
+from gridcrew_observability.runtime import ObservabilityRuntime
+from gridcrew_observability.tracing import transport_span
 from gridcrew_persistence import (
     SqlAuthorizationReader,
     SqlScheduleControlStore,
@@ -41,12 +45,24 @@ from gridcrew_persistence import (
     SqlTemporalDispatchStore,
     create_database_engine,
 )
+from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_COMPENSATE_ACTIVITY_NAME,
     TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
+    TASK_WORKFLOW_NAME,
+    TASK_WORKFLOW_TASK_QUEUE,
     DigitalEmployeeTaskWorkflow,
 )
+from gridcrew_temporal_workflows.history import (
+    ContinuationObservationPending,
+    verify_continuation_histories,
+    verify_worker_build_history,
+)
+from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from opentelemetry import trace
+from opentelemetry.trace import Tracer
+from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.api.enums.v1 import EventType
 from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
@@ -54,6 +70,7 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
+from gridcrew_dispatcher.observation import ExecutionMetrics, ExecutionObserver, observe_execution
 from gridcrew_dispatcher.schedule_client import TemporalScheduleClient
 from gridcrew_dispatcher.schedule_dispatch import (
     ScheduleCreateDispatchService,
@@ -64,10 +81,66 @@ logger = get_logger(__name__)
 
 
 class TemporalTaskClient:
-    def __init__(self, client: Client) -> None:
+    def __init__(self, client: Client, *, tracer: Tracer | None = None) -> None:
         self._client = client
+        self._tracer = tracer or trace.get_tracer("gridcrew.dispatcher")
+
+    async def observe_worker_builds(
+        self, execution: OpenWorkflowExecution
+    ) -> tuple[WorkerBuildObservation, ...]:
+        if execution.namespace != self._client.namespace:
+            raise ValueError("Worker build observation has another namespace")
+        handle = self._client.get_workflow_handle(execution.workflow_id, run_id=execution.run_id)
+        try:
+            # Describe first: the locked time-skipping service returns INVALID_ARGUMENT
+            # for another test server's missing history, but NOT_FOUND for Describe.
+            description = await handle.describe(rpc_timeout=timedelta(seconds=10))
+            memo = await description.memo()
+            if (
+                description.namespace != execution.namespace
+                or description.id != execution.workflow_id
+                or description.run_id != execution.run_id
+                or description.workflow_type != TASK_WORKFLOW_NAME
+                or description.task_queue != TASK_WORKFLOW_TASK_QUEUE
+                or memo.get("gridcrew_tenant_id") != str(execution.tenant_id)
+                or memo.get("gridcrew_task_id") != str(execution.task_id)
+            ):
+                raise ValueError("Worker build Describe does not belong to the scoped Task")
+            history = await handle.fetch_history(rpc_timeout=timedelta(seconds=10))
+        except RPCError as error:
+            if error.status is RPCStatusCode.NOT_FOUND:
+                raise WorkflowHistoryUnavailable from error
+            raise
+        observations = await verify_worker_build_history(
+            history,
+            workflow_id=execution.workflow_id,
+            run_id=execution.run_id,
+            tenant_id=execution.tenant_id,
+            task_id=execution.task_id,
+        )
+        return tuple(
+            WorkerBuildObservation(item.event_id, item.build_id, item.observed_at)
+            for item in observations
+        )
 
     async def start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt:
+        with transport_span(
+            self._tracer,
+            kind="start",
+            payload=dispatch.payload,
+            tenant_id=dispatch.tenant_id,
+            task_id=dispatch.task_id,
+            command_id=dispatch.command_id,
+            dispatch_id=dispatch.id,
+        ) as span:
+            receipt = await self._start_or_find(dispatch)
+            span.set_attribute("temporalNamespace", receipt.namespace)
+            span.set_attribute("temporalWorkflowID", receipt.workflow_id)
+            span.set_attribute("temporalRunID", receipt.run_id)
+            span.set_attribute("gridcrew.dispatch.outcome", "acknowledged")
+            return receipt
+
+    async def _start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt:
         payload = dispatch.payload
         workflow_id = str(payload["workflow_id"])
         request = TaskWorkflowInput(
@@ -142,6 +215,7 @@ class TemporalTaskClient:
             "timed_out": "timed_out",
             "canceled": "cancelled",
             "terminated": "terminated",
+            "continued_as_new": "continued_as_new",
         }.get(description.status.name.lower())
         if close_status is None:
             return None
@@ -153,6 +227,45 @@ class TemporalTaskClient:
             raise
         if not history.events:
             raise WorkflowHistoryUnavailable("Temporal returned an empty close history")
+        if close_status == "continued_as_new":
+            next_run_id = history.events[
+                -1
+            ].workflow_execution_continued_as_new_event_attributes.new_execution_run_id
+            try:
+                current = await self._client.get_workflow_handle(
+                    execution.workflow_id, run_id=next_run_id
+                ).fetch_history(rpc_timeout=timedelta(seconds=10))
+                verified = await verify_continuation_histories(
+                    history,
+                    current,
+                    workflow_id=execution.workflow_id,
+                    parent_run_id=execution.run_id,
+                    run_id=next_run_id,
+                    tenant_id=execution.tenant_id,
+                    task_id=execution.task_id,
+                )
+            except ContinuationObservationPending as error:
+                raise WorkflowHistoryUnavailable from error
+            except RPCError as error:
+                if error.status is RPCStatusCode.NOT_FOUND:
+                    raise WorkflowHistoryUnavailable from error
+                raise
+            return WorkflowCloseReceipt(
+                close_status=close_status,
+                closed_at=verified.parent_closed_at,
+                close_event_id=verified.parent_close_event_id,
+                continued_run=WorkflowStartReceipt(
+                    namespace=execution.namespace,
+                    workflow_id=execution.workflow_id,
+                    run_id=next_run_id,
+                    workflow_type=TASK_WORKFLOW_NAME,
+                    task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                    worker_build_id=verified.worker_build_id,
+                    started_at=verified.started_at,
+                ),
+                continued_generation=verified.run_generation,
+                first_run_id=verified.first_run_id,
+            )
         return WorkflowCloseReceipt(
             close_status=close_status,
             closed_at=description.close_time,
@@ -161,11 +274,34 @@ class TemporalTaskClient:
 
 
 class TemporalCommandClient:
-    def __init__(self, client: Client, lifecycle: SqlTaskLifecycleStore | None = None) -> None:
+    def __init__(
+        self,
+        client: Client,
+        lifecycle: SqlTaskLifecycleStore | None = None,
+        *,
+        tracer: Tracer | None = None,
+    ) -> None:
         self._client = client
         self._lifecycle = lifecycle
+        self._tracer = tracer or trace.get_tracer("gridcrew.dispatcher")
 
     async def execute_update(self, dispatch: UpdateDispatch) -> UpdateDeliveryResult:
+        with transport_span(
+            self._tracer,
+            kind="update",
+            payload=dispatch.payload,
+            tenant_id=dispatch.tenant_id,
+            task_id=dispatch.task_id,
+            command_id=dispatch.command_id,
+            dispatch_id=dispatch.id,
+        ) as span:
+            result = await self._execute_update(dispatch)
+            span.set_attribute("temporalNamespace", self._client.namespace)
+            span.set_attribute("temporalWorkflowID", dispatch.workflow_id)
+            span.set_attribute("gridcrew.dispatch.outcome", result.phase)
+            return result
+
+    async def _execute_update(self, dispatch: UpdateDispatch) -> UpdateDeliveryResult:
         if dispatch.command_type == "provide_input":
             message: InputCommandMessage | ApprovalCommandMessage | TaskLifecycleCommandMessage = (
                 InputCommandMessage.model_validate(
@@ -334,9 +470,28 @@ class TemporalCommandClient:
 
 async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
     observability = configure_observability(settings)
-    engine = create_database_engine(settings)
+    engine = None
+    try:
+        engine = create_database_engine(settings)
+        await _run_dispatcher(settings, engine, observability, stop=stop)
+    finally:
+        try:
+            if engine is not None:
+                await engine.dispose()
+        finally:
+            observability.shutdown()
+
+
+async def _run_dispatcher(
+    settings: Settings,
+    engine: AsyncEngine,
+    observability: ObservabilityRuntime,
+    *,
+    stop: asyncio.Event | None = None,
+) -> None:
     client = await Client.connect(
         settings.temporal_address,
+        runtime=safe_temporal_runtime(),
         namespace=settings.temporal_namespace,
         api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
         tls=True if settings.temporal_api_key else False,
@@ -349,14 +504,16 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
             SqlSecurityAuditWriter.from_engine(engine),
         ),
         SqlTemporalDispatchStore.from_engine(engine),
-        TemporalTaskClient(client),
+        TemporalTaskClient(client, tracer=observability.tracer),
         environment=settings.env.value,
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
     command_service = TemporalCommandDispatchService(
         SqlTaskCommandStore.from_engine(engine),
-        TemporalCommandClient(client, SqlTaskLifecycleStore.from_engine(engine)),
+        TemporalCommandClient(
+            client, SqlTaskLifecycleStore.from_engine(engine), tracer=observability.tracer
+        ),
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
@@ -385,9 +542,29 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
     )
     worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
     stop_event = stop or asyncio.Event()
+    execution_metrics = ExecutionMetrics(
+        observability.meter,
+        freshness_seconds=min(240, settings.execution_observation_interval_seconds + 30),
+    )
+    observation_task = asyncio.create_task(
+        observe_execution(
+            ExecutionObserver(
+                SqlExecutionObservationReader(engine),
+                client,
+                max_runs=settings.execution_observation_max_runs,
+                max_schedules=settings.execution_observation_max_schedules,
+            ),
+            execution_metrics,
+            stop_event,
+            interval=settings.execution_observation_interval_seconds,
+        )
+    )
     logger.info("temporal_dispatcher_started")
     try:
         while not stop_event.is_set():
+            if observation_task.done():
+                await observation_task
+                raise RuntimeError("Owned observation loop ended before dispatcher stop")
             try:
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
@@ -434,10 +611,24 @@ async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = Non
             except TimeoutError:
                 pass
     finally:
-        logger.info("temporal_dispatcher_stopped")
-        await engine.dispose()
-        observability.shutdown()
+        try:
+            await _stop_observation(observation_task)
+        finally:
+            logger.info("temporal_dispatcher_stopped")
+
+
+async def _stop_observation(task: asyncio.Task[None]) -> None:
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+    if not task.cancelled() and (failure := task.exception()) is not None:
+        # A fatal observation bug concurrent with a stop is still fatal;
+        # expected unavailable dependency reads are snapshots, not errors.
+        raise failure
 
 
 def run() -> None:
-    asyncio.run(run_dispatcher(load_settings()))
+    asyncio.run(_run_process(load_settings()))
+
+
+async def _run_process(settings: Settings) -> None:
+    await run_until_signal(lambda stop: run_dispatcher(settings, stop=stop))

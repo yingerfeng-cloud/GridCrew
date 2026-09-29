@@ -33,6 +33,8 @@ class ActorContext:
     policy_versions: tuple[str, ...] = ()
     correlation_id: str = ""
     trace_id: str = ""
+    # Observability only, populated by the server boundary after authorization.
+    trace_parent: str | None = None
 
     def __post_init__(self) -> None:
         TenantScope(self.tenant_id)

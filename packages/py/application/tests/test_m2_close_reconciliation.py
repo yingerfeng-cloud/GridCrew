@@ -12,6 +12,7 @@ from gridcrew_application import (
     TemporalDispatchService,
     TemporalDispatchStore,
     TemporalStartClient,
+    WorkerBuildObservation,
     WorkflowCloseReceipt,
     WorkflowHistoryUnavailable,
 )
@@ -34,11 +35,21 @@ class _Store:
     ) -> None:
         self.closed.append((execution, receipt))
 
+    async def record_worker_builds(
+        self, execution: OpenWorkflowExecution, observations: tuple[WorkerBuildObservation, ...]
+    ) -> None:
+        assert observations == ()
+
 
 class _Client:
     def __init__(self, missing_run_id: str, receipt: WorkflowCloseReceipt) -> None:
         self.missing_run_id = missing_run_id
         self.receipt = receipt
+
+    async def observe_worker_builds(
+        self, execution: OpenWorkflowExecution
+    ) -> tuple[WorkerBuildObservation, ...]:
+        return ()
 
     async def describe_close(self, execution: OpenWorkflowExecution) -> WorkflowCloseReceipt | None:
         if execution.run_id == self.missing_run_id:

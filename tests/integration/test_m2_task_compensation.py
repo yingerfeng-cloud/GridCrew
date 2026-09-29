@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import os
 from contextlib import AsyncExitStack
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import httpx2
 import pytest
 from alembic import command
 from alembic.config import Config
+from google.protobuf.duration_pb2 import Duration
 from gridcrew_api import create_app
 from gridcrew_api.runtime import ApiRuntime, InfrastructureRuntime
 from gridcrew_application import (
@@ -38,8 +40,10 @@ from gridcrew_contracts import (
     TaskWorkflowInput,
 )
 from gridcrew_dispatcher.main import TemporalCommandClient, TemporalTaskClient
+from gridcrew_dispatcher.observation import COMPONENTS, ExecutionMetrics, ExecutionObserver
 from gridcrew_domain import ActorType
 from gridcrew_object_store import S3ObjectStore
+from gridcrew_observability.privacy import error_type
 from gridcrew_persistence import (
     SqlAuthorizationReader,
     SqlSecurityAuditWriter,
@@ -52,6 +56,7 @@ from gridcrew_persistence import (
 )
 from gridcrew_persistence.dispatch import _append_execution_event
 from gridcrew_persistence.models import AuditEvent
+from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_ARTIFACT_TASK_QUEUE,
@@ -61,6 +66,7 @@ from gridcrew_temporal_workflows import (
     TASK_WORKFLOW_TASK_QUEUE,
     DigitalEmployeeTaskWorkflow,
 )
+from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_worker_artifact.activities import ArtifactActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
 from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
@@ -69,10 +75,17 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from temporalio import activity
 from temporalio.api.enums.v1 import EventType
+from temporalio.api.workflowservice.v1 import RegisterNamespaceRequest
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.exceptions import CancelledError
 from temporalio.worker import Replayer, Worker
 
+from tests.integration.m2_execution_observation import (
+    export_snapshot,
+    owned_empty_observation_database,
+    point_value,
+    read_snapshot,
+)
 from tests.integration.m2_s5_owned_outbox import verify_owned_task_outbox
 from tests.integration.test_m1_role_matrix import seed_baseline_role
 from tests.integration.test_m2_approval_delivery import _browser_session_token
@@ -83,6 +96,7 @@ from tests.integration.test_m2_task_delivery import (
     _real_oidc_subject,
     _seed_task_source,
 )
+from tests.m2_history_archive import capture_fixture_history
 
 
 class _LostCompensationReply(SqlTaskCompensationStore):
@@ -296,6 +310,21 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
     if not all((address, endpoint, access_key, secret_key)):
         pytest.skip("isolated real Temporal and S3 settings are required")
     assert address and endpoint and access_key and secret_key
+    metrics_enabled = bool(os.environ.get("GRIDCREW_TEST_OTLP_ENDPOINT"))
+    namespace = "default"
+    database: str | None = None
+    if metrics_enabled:
+        assert os.environ.get("GRIDCREW_TEST_OTEL_METRICS_URL")
+        database, migration_url, application_url = await owned_empty_observation_database(
+            "gridcrew_test_s6_comp_observe"
+        )
+        namespace = "s6-comp-observe-" + uuid4().hex
+        admin = await Client.connect(address, runtime=safe_temporal_runtime())
+        await admin.workflow_service.register_namespace(
+            RegisterNamespaceRequest(
+                namespace=namespace, workflow_execution_retention_period=Duration(seconds=86400)
+            )
+        )
     monkeypatch.setenv("GRIDCREW_DATABASE_URL", migration_url)
     await asyncio.to_thread(command.upgrade, Config(ROOT / "migrations/alembic.ini"), "head")
     migration_engine = create_async_engine(migration_url)
@@ -308,6 +337,13 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
         s3_secret_key=SecretStr(secret_key),
         s3_bucket="gridcrew-m2-s5-test",
         temporal_address=address,
+        temporal_namespace=namespace,
+        otel_exporter_otlp_endpoint=os.environ.get(
+            "GRIDCREW_TEST_OTLP_ENDPOINT", "http://127.0.0.1:4317"
+        ),
+        otel_prometheus_metrics_url=os.environ.get(
+            "GRIDCREW_TEST_OTEL_METRICS_URL", "http://127.0.0.1:8889/metrics"
+        ),
     )
     object_store = S3ObjectStore(settings)
     await asyncio.to_thread(object_store.ensure_bucket)
@@ -352,7 +388,12 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
             reason="M2 S5 isolated native cancellation",
             idempotency_key=f"s5-cancel-{uuid4().hex}",
         )
-        client = await Client.connect(address, data_converter=DATA_CONVERTER)
+        client = await Client.connect(
+            address,
+            namespace=namespace,
+            data_converter=DATA_CONVERTER,
+            runtime=safe_temporal_runtime(),
+        )
         activity_store = SqlTaskActivityStore.from_engine(application_engine)
         compensation = (
             _FailedUntilReleased.from_engine(application_engine)
@@ -370,7 +411,7 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                 try:
                     return await super().execute_update(dispatch)
                 except Exception as error:
-                    print("S5 Update failure:", type(error).__name__, str(error))
+                    print("S5 Update failure type:", error_type(error))
                     raise
 
         update_dispatcher = TemporalCommandDispatchService(
@@ -390,6 +431,17 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
             runtime = InfrastructureRuntime(settings)
             app = create_app(settings, runtime_override=cast(ApiRuntime, runtime))
             await stack.enter_async_context(app.router.lifespan_context(app))
+            observer = (
+                ExecutionObserver(SqlExecutionObservationReader(runtime.engine), client)
+                if metrics_enabled
+                else None
+            )
+            execution_metrics = (
+                ExecutionMetrics(runtime.observability.meter, freshness_seconds=90)
+                if metrics_enabled
+                else None
+            )
+            observation_evidence: list[dict[str, Any]] = []
             http = await stack.enter_async_context(
                 httpx2.AsyncClient(
                     transport=httpx2.ASGITransport(app=app), base_url="http://127.0.0.1:8000"
@@ -400,6 +452,7 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                     client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow],
+                    build_id="gridcrew-m2-s6-compensation-history-v1",
                 ),
                 Worker(
                     client,
@@ -433,7 +486,7 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                 trace_id="a" * 32,
             )
             late_source = await activity_store.load_inspection(
-                request, namespace="default", workflow_id=workflow_id, run_id=description.run_id
+                request, namespace=namespace, workflow_id=workflow_id, run_id=description.run_id
             )
             assert late_source.existing_result is not None
             delivered = late_source.existing_result
@@ -531,6 +584,24 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                     )
                     assert lifecycle_store.calls == 2
                 if needs_recovery:
+                    if observer is not None and execution_metrics is not None:
+                        retrying = await read_snapshot(
+                            observer,
+                            lambda snapshot: (
+                                snapshot.available == frozenset(COMPONENTS)
+                                and point_value(snapshot, "activity.retrying") == 1
+                            ),
+                        )
+                        observation_evidence.append(
+                            await export_snapshot(
+                                retrying,
+                                execution_metrics,
+                                runtime.observability.meter_provider,
+                                "gridcrew_m2_alert_active",
+                                1,
+                                alert_code="activity_retrying",
+                            )
+                        )
                     await _wait_phase(handle, "compensation_pending")
                     assert isinstance(compensation, _FailedUntilReleased)
                     assert compensation.failed_calls == 6
@@ -538,6 +609,24 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                     assert detail.execution is not None
                     assert detail.execution.state == "compensation_pending"
                     assert (await handle.describe()).close_time is None
+                    if observer is not None and execution_metrics is not None:
+                        pending = await read_snapshot(
+                            observer,
+                            lambda snapshot: (
+                                snapshot.available == frozenset(COMPONENTS)
+                                and point_value(snapshot, "compensation.pending") == 1
+                            ),
+                        )
+                        observation_evidence.append(
+                            await export_snapshot(
+                                pending,
+                                execution_metrics,
+                                runtime.observability.meter_provider,
+                                "gridcrew_m2_alert_active",
+                                1,
+                                alert_code="compensation_pending",
+                            )
+                        )
                     recovery_path = f"/api/v1/tasks/{task.id}/recovery-commands"
                     recovery_body: dict[str, object] = {
                         "command_id": str(uuid4()),
@@ -589,6 +678,48 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                     recovered = await update_dispatcher.run_once("s5-recovery-update")
                     if cancel_mode == "command_recovery_retry_failed":
                         assert recovered.outcome_unknown == 1  # fixed six attempts exceed RPC wait
+                        if observer is not None and execution_metrics is not None:
+                            unknown = await read_snapshot(
+                                observer,
+                                lambda snapshot: (
+                                    snapshot.available == frozenset(COMPONENTS)
+                                    and point_value(
+                                        snapshot,
+                                        "dispatch.count",
+                                        transport_kind="update",
+                                        status="outcome_unknown",
+                                    )
+                                    == 1
+                                ),
+                            )
+                            observation_evidence.append(
+                                await export_snapshot(
+                                    unknown,
+                                    execution_metrics,
+                                    runtime.observability.meter_provider,
+                                    "gridcrew_m2_alert_active",
+                                    1,
+                                    alert_code="dispatch_unknown",
+                                )
+                            )
+                            unknown_age = point_value(
+                                unknown,
+                                "dispatch.oldest.age",
+                                transport_kind="update",
+                                status="outcome_unknown",
+                            )
+                            assert unknown_age is not None and unknown_age > 0
+                            observation_evidence.append(
+                                await export_snapshot(
+                                    unknown,
+                                    execution_metrics,
+                                    runtime.observability.meter_provider,
+                                    "gridcrew_m2_dispatch_oldest_age_seconds",
+                                    unknown_age,
+                                    transport_kind="update",
+                                    status="outcome_unknown",
+                                )
+                            )
                         await _wait_phase(handle, "compensation_pending")
                         assert compensation.failed_calls == 12
                         # Observe the durable negative receipt, not just the query phase.
@@ -719,18 +850,77 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
             await Replayer(
                 workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
             ).replay_workflow(history)
+            if observer is not None and execution_metrics is not None:
+                closed = await read_snapshot(
+                    observer,
+                    lambda snapshot: (
+                        snapshot.available == frozenset(COMPONENTS)
+                        and point_value(snapshot, "compensation.pending") == 0
+                        and point_value(snapshot, "workflow.runs", status="canceled") == 1
+                    ),
+                )
+                observation_evidence.append(
+                    await export_snapshot(
+                        closed,
+                        execution_metrics,
+                        runtime.observability.meter_provider,
+                        "gridcrew_m2_alert_active",
+                        0,
+                        alert_code="compensation_pending",
+                    )
+                )
+                observation_evidence.append(
+                    await export_snapshot(
+                        closed,
+                        execution_metrics,
+                        runtime.observability.meter_provider,
+                        "gridcrew_m2_alert_active",
+                        0,
+                        alert_code="activity_retrying",
+                    )
+                )
+                if cancel_mode == "command_recovery_retry_failed":
+                    assert (
+                        point_value(
+                            closed,
+                            "dispatch.count",
+                            transport_kind="update",
+                            status="outcome_unknown",
+                        )
+                        == 0
+                    )
+                    observation_evidence.append(
+                        await export_snapshot(
+                            closed,
+                            execution_metrics,
+                            runtime.observability.meter_provider,
+                            "gridcrew_m2_alert_active",
+                            0,
+                            alert_code="dispatch_unknown",
+                        )
+                    )
+            if cancel_mode == "command":
+                await capture_fixture_history(
+                    case="cancel_compensation",
+                    client=client,
+                    histories=[history],
+                    tenant_id=ids["tenant"],
+                    task_id=task.id,
+                    observed_phase=(await handle.query("state"))["phase"],
+                    producer="tests/integration/test_m2_task_compensation.py",
+                )
         duplicate = await compensation.compensate_inspection(
-            request, namespace="default", workflow_id=workflow_id, run_id=description.run_id
+            request, namespace=namespace, workflow_id=workflow_id, run_id=description.run_id
         )
         assert duplicate.outcome == "abandoned"
         with pytest.raises(ResourceConflict, match="closed Run"):
             await activity_store.load_inspection(
-                request, namespace="default", workflow_id=workflow_id, run_id=description.run_id
+                request, namespace=namespace, workflow_id=workflow_id, run_id=description.run_id
             )
         with pytest.raises(ResourceConflict, match="closed Run"):
             await activity_store.commit_inspection(
                 request,
-                namespace="default",
+                namespace=namespace,
                 workflow_id=workflow_id,
                 run_id=description.run_id,
                 source=late_source,
@@ -796,7 +986,7 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
                         session,
                         tenant_id=ids["tenant"],
                         task_id=task.id,
-                        namespace="default",
+                        namespace=namespace,
                         workflow_id=workflow_id,
                         run_id=description.run_id,
                         state=state,
@@ -837,6 +1027,33 @@ async def test_real_cancel_compensates_delivery_once_and_fences_late_attempt(
             assert after.execution is not None and after.execution.state == "cancelled"
             assert after.execution.chain_sequence == sequence
             await verify_owned_task_outbox(application_engine, ids["tenant"], task.id)
+        if metrics_enabled:
+            print(
+                "S6_COMPENSATION_OBSERVATION_EVIDENCE "
+                + json.dumps(
+                    {
+                        "case": cancel_mode,
+                        "database": database,
+                        "namespace": namespace,
+                        "task_id": str(task.id),
+                        "workflow_id": workflow_id,
+                        "run_id": description.run_id,
+                        "output_artifact_id": str(delivered.output_artifact_id),
+                        "evidence_id": str(delivered.evidence_id),
+                        "output_checksum": delivered.output_checksum,
+                        "failed_calls": getattr(compensation, "failed_calls", 0),
+                        "compensation_calls": compensation.calls,
+                        "compensation_calls_includes_duplicate_check": True,
+                        "compensation_receipts": 1,
+                        "audit_events": 1,
+                        "abandoned_outbox_events": 1,
+                        "native_close_status": "cancelled",
+                        "strict_replay": "passed",
+                        "execution_observation": observation_evidence,
+                    },
+                    sort_keys=True,
+                )
+            )
     finally:
         await application_engine.dispose()
         await migration_engine.dispose()

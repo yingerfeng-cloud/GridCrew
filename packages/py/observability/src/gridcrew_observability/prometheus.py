@@ -13,6 +13,9 @@ METRIC_PREFIXES = (
     "gridcrew_authorization_",
     "gridcrew_artifact_",
     "gridcrew_events_",
+    "gridcrew_worker_poll_",
+    "gridcrew_activity_",
+    "gridcrew_m2_",
 )
 SAFE_LABELS = frozenset(
     {
@@ -26,6 +29,91 @@ SAFE_LABELS = frozenset(
         "result",
         "service_name",
         "status",
+        "worker_role",
+        "transport_kind",
+        "phase",
+        "component",
+        "alert_code",
+    }
+)
+M2_LABEL_VALUES = {
+    "transport_kind": frozenset({"start", "update", "signal", "schedule_control"}),
+    "status": frozenset(
+        {
+            "pending",
+            "leased",
+            "acknowledged",
+            "rejected",
+            "outcome_unknown",
+            "quarantined",
+            "running",
+            "completed",
+            "failed",
+            "timed_out",
+            "canceled",
+            "terminated",
+            "continued_as_new",
+        }
+    ),
+    "phase": frozenset(
+        {
+            "initializing",
+            "staging_result",
+            "waiting_input",
+            "waiting_approval",
+            "committing_approved_result",
+            "blocked_no_escalation",
+            "blocked_escalation_expired",
+            "compensating",
+            "compensated",
+            "recording_compensation_pending",
+            "compensation_pending",
+            "compensation_pending_projection_unknown",
+            "continuing_as_new",
+        }
+    ),
+    "component": frozenset({"transport", "native", "projection", "schedule"}),
+    "alert_code": frozenset(
+        {
+            "observation_unavailable",
+            "dispatch_pending_age",
+            "dispatch_unknown",
+            "dispatch_quarantined",
+            "workflow_failure",
+            "activity_retrying",
+            "compensation_pending",
+            "projection_lag",
+            "schedule_delay",
+            "schedule_overlap_skip",
+            "schedule_missed_catchup",
+        }
+    ),
+}
+M2_SAMPLE_LABELS = {
+    "dispatch_count": frozenset({"transport_kind", "status"}),
+    "dispatch_oldest_age_seconds": frozenset({"transport_kind", "status"}),
+    "workflow_runs": frozenset({"status"}),
+    "workflow_phase": frozenset({"phase"}),
+    "activity_retrying": frozenset(),
+    "compensation_pending": frozenset(),
+    "projection_lag_runs": frozenset(),
+    "projection_lag_close_age_seconds": frozenset(),
+    "projection_lag_sequence": frozenset(),
+    "schedule_actions": frozenset(),
+    "schedule_overlap_skipped": frozenset(),
+    "schedule_catchup_missed": frozenset(),
+    "schedule_recent_delay_seconds": frozenset(),
+    "observation_available": frozenset({"component"}),
+    "observation_age_seconds": frozenset({"component"}),
+    "alert_active": frozenset({"alert_code"}),
+}
+_M2_RESOURCE_LABELS = frozenset(
+    {
+        "job",
+        "instance",
+        "otel_scope_name",
+        "otel_scope_schema_url",
+        "otel_scope_version",
     }
 )
 _SAMPLE = re.compile(
@@ -54,7 +142,10 @@ def query_gridcrew_metrics(
 
 
 def parse_gridcrew_metrics(payload: str) -> tuple[PrometheusSample, ...]:
+    if len(payload.encode("utf-8")) > 1024 * 1024:
+        raise ValueError("metrics response exceeds the one MiB safety limit")
     samples: list[PrometheusSample] = []
+    families: dict[str, list[PrometheusSample]] = {}
     for line in payload.splitlines():
         if not line or line.startswith("#"):
             continue
@@ -67,11 +158,99 @@ def parse_gridcrew_metrics(payload: str) -> tuple[PrometheusSample, ...]:
         value = float(match.group("value"))
         if not math.isfinite(value):
             continue
-        labels = _parse_labels(match.group("labels") or "")
-        samples.append(PrometheusSample(name=name, labels=labels, value=value))
-        if len(samples) >= 500:
-            break
-    return tuple(samples)
+        if name.startswith("gridcrew_m2_"):
+            labels = _parse_m2_labels(name, match.group("labels") or "")
+            if labels is None or value < 0:
+                continue
+        else:
+            labels = _parse_labels(match.group("labels") or "")
+        if name not in families:
+            if len(families) >= 64:
+                continue
+            families[name] = []
+        family = families[name]
+        if len(family) >= 500:
+            continue
+        sample = PrometheusSample(name=name, labels=labels, value=value)
+        family.append(sample)
+        if len(samples) <= 500:
+            samples.append(sample)
+    if len(samples) <= 500:
+        return tuple(samples)
+    # A large histogram/HTTP family must not hide all later Worker/retry
+    # observations. Keep the same 500-point public bound, fairly across names;
+    # no aggregation, invented zero or relabelled execution identifier.
+    result: list[PrometheusSample] = []
+    for index in range(500):
+        for family in families.values():
+            if index < len(family):
+                result.append(family[index])
+                if len(result) == 500:
+                    return tuple(result)
+    return tuple(result)
+
+
+def _parse_m2_labels(name: str, raw: str) -> dict[str, str] | None:
+    expected = M2_SAMPLE_LABELS.get(name.removeprefix("gridcrew_m2_"))
+    if expected is None:
+        return None
+    matches = list(_LABEL.finditer(raw))
+    if ",".join(match.group() for match in matches) != raw:
+        return None
+    labels: dict[str, str] = {}
+    resource: dict[str, str] = {}
+    for match in matches:
+        key = match.group("name")
+        try:
+            value = json.loads(f'"{match.group("value")}"')
+        except (ValueError, TypeError):
+            return None
+        if key in resource or key in labels:
+            return None
+        if key in _M2_RESOURCE_LABELS:
+            resource[key] = value
+            continue
+        if key not in expected or value not in M2_LABEL_VALUES[key]:
+            return None
+        labels[key] = value
+    # Reject the entire point, never strip an ID and relabel it as an aggregate.
+    if set(labels) != expected:
+        return None
+    if name.startswith("gridcrew_m2_dispatch_") and labels["status"] not in {
+        "pending",
+        "leased",
+        "acknowledged",
+        "rejected",
+        "outcome_unknown",
+        "quarantined",
+    }:
+        return None
+    if name == "gridcrew_m2_workflow_runs" and labels["status"] not in {
+        "running",
+        "completed",
+        "failed",
+        "timed_out",
+        "canceled",
+        "terminated",
+        "continued_as_new",
+    }:
+        return None
+    if resource:
+        # The locked Collector adds resource/scope metadata independently of
+        # instrument attributes. Verify its exact schema and preserve service
+        # origin; a process-instance UUID never becomes a public series label.
+        if (
+            set(resource) != _M2_RESOURCE_LABELS
+            or resource["job"] not in {"gridcrew-api", "gridcrew-dispatcher"}
+            or resource["otel_scope_name"] != "gridcrew"
+            or resource["otel_scope_version"] != ""
+            or resource["otel_scope_schema_url"] != ""
+            or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", resource["instance"])
+            is None
+        ):
+            return None
+        labels["service_name"] = resource["job"]
+    return labels
 
 
 def _parse_labels(value: str) -> dict[str, str]:
@@ -80,5 +259,8 @@ def _parse_labels(value: str) -> dict[str, str]:
         name = match.group("name")
         if name not in SAFE_LABELS:
             continue
-        labels[name] = json.loads(f'"{match.group("value")}"')
+        decoded = json.loads(f'"{match.group("value")}"')
+        if name == "worker_role" and decoded not in {"agent", "tool", "artifact"}:
+            continue
+        labels[name] = decoded
     return labels

@@ -1,0 +1,23 @@
+# Only fresh owned M2 verification projects; no existing project's ports change.
+services:
+  temporal:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_TEMPORAL_PORT:?owned Temporal port required}:7233"
+  keycloak:
+    # Several retained evidence environments share one local Docker VM. Bound
+    # only new verification containers; never recreate retained/user projects.
+    mem_limit: 1g
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_KEYCLOAK_PORT:?owned Keycloak port required}:8080"
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:${GRIDCREW_M2_DR_KEYCLOAK_PORT:?owned Keycloak port required}
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx384m"
+  api:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_API_PORT:?owned API port required}:8000"
+  web:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_WEB_PORT:?owned Web port required}:4173"
+  temporal-ui:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_TEMPORAL_UI_PORT:?owned UI port required}:8080"

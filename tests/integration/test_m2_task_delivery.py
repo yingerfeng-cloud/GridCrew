@@ -32,6 +32,7 @@ from gridcrew_application import (
     TaskRecord,
     TaskService,
     TemporalDispatchService,
+    WorkerBuildObservation,
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
     task_workflow_id,
@@ -114,6 +115,11 @@ class _LostStartAcknowledgement(SqlTemporalDispatchStore):
 
 
 class _UnexpectedTemporalStart:
+    async def observe_worker_builds(
+        self, execution: OpenWorkflowExecution
+    ) -> tuple[WorkerBuildObservation, ...]:
+        raise AssertionError("rejected dispatch reached Worker observation")
+
     async def start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt:
         raise AssertionError(f"rejected dispatch {dispatch.id} reached Temporal")
 
@@ -136,6 +142,11 @@ class _TimeoutAfterAcceptedStart:
 
     async def describe_close(self, execution: OpenWorkflowExecution) -> WorkflowCloseReceipt | None:
         return await self._delegate.describe_close(execution)
+
+    async def observe_worker_builds(
+        self, execution: OpenWorkflowExecution
+    ) -> tuple[WorkerBuildObservation, ...]:
+        return await self._delegate.observe_worker_builds(execution)
 
 
 @pytest.fixture

@@ -169,6 +169,7 @@ from gridcrew_contracts import (
     UpdateServiceIdentityRequest,
     UpdateTenantRequest,
     UpdateWorkspaceRequest,
+    WorkerBuildObservationView,
     WorkflowExecutionRunView,
     WorkflowExecutionView,
     WorkspaceList,
@@ -176,6 +177,7 @@ from gridcrew_contracts import (
 )
 from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
+from gridcrew_observability.tracing import current_trace_parent, trace_parent_context
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -267,19 +269,39 @@ def _register_middleware(app: FastAPI) -> None:
         request_id = request.headers.get("x-request-id") or str(uuid4())
         runtime: ApiRuntime = request.app.state.runtime
         with runtime.observability.tracer.start_as_current_span(
-            f"{request.method} HTTP request"
+            f"{request.method} HTTP request",
+            context=trace_parent_context(request.headers.get("traceparent")),
+            record_exception=False,
+            set_status_on_exception=False,
         ) as span:
             trace_id = current_trace_id(str(uuid4()).replace("-", ""))
             request.state.correlation_id = correlation_id
             request.state.request_id = request_id
             request.state.trace_id = trace_id
+            request.state.trace_parent = current_trace_parent()
             bind_context(
                 correlation_id=correlation_id,
                 request_id=request_id,
                 trace_id=trace_id,
             )
             try:
-                response = await call_next(request)
+                response: Response
+                # An operator configuration, never a client-controlled header or
+                # a business lifecycle state. Stop every API mutation and every
+                # authentication transaction before draining the other writers.
+                if request.app.state.settings.api_maintenance_mode and (
+                    request.url.path.startswith("/auth/")
+                    or request.method not in {"GET", "HEAD", "OPTIONS"}
+                ):
+                    response = _error_response(
+                        request,
+                        status_code=503,
+                        code="GC-MAINTENANCE-MODE",
+                        message="New writes are disabled during coordinated maintenance",
+                    )
+                    response.headers["Retry-After"] = "60"
+                else:
+                    response = await call_next(request)
                 response_status = response.status_code
                 return response
             finally:
@@ -2822,6 +2844,7 @@ async def _platform_subject(
         source_fingerprint=_source_fingerprint(request),
         correlation_id=_request_value(request, "correlation_id"),
         trace_id=_request_value(request, "trace_id"),
+        trace_parent=getattr(request.state, "trace_parent", None),
     )
 
 
@@ -3395,6 +3418,7 @@ def _workflow_execution_view(record: WorkflowExecutionRecord) -> WorkflowExecuti
         current_run_id=record.current_run_id,
         current_generation=record.current_generation,
         worker_build_id=record.worker_build_id,
+        workflow_build_id=record.workflow_build_id,
         runs=[
             WorkflowExecutionRunView(
                 run_generation=item.run_generation,
@@ -3404,6 +3428,14 @@ def _workflow_execution_view(record: WorkflowExecutionRecord) -> WorkflowExecuti
                 started_at=item.started_at,
                 closed_at=item.closed_at,
                 close_status=item.close_status,
+                worker_build_observations=[
+                    WorkerBuildObservationView(
+                        event_id=observation.event_id,
+                        build_id=observation.build_id,
+                        observed_at=observation.observed_at,
+                    )
+                    for observation in item.worker_build_observations
+                ],
             )
             for item in record.runs
         ],

@@ -3,16 +3,27 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 
 from gridcrew_config import Settings, load_settings
-from gridcrew_object_store import S3ObjectStore
+from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import configure_observability
-from gridcrew_persistence import SqlTaskActivityStore, create_database_engine
+from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.worker_lifecycle import (
+    WorkerHealth,
+    WorkerHealthServer,
+    run_owned_workers,
+)
+from gridcrew_persistence import DatabaseProbe, SqlTaskActivityStore, create_database_engine
 from gridcrew_temporal_workflows import (
     ARTIFACT_TASK_QUEUE,
     DATA_CONVERTER,
     TASK_ARTIFACT_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
+from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
+from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
@@ -22,43 +33,97 @@ from gridcrew_worker_artifact.activities import ArtifactActivities
 
 async def run_worker(settings: Settings) -> None:
     observability = configure_observability(settings)
-    object_store = S3ObjectStore(settings)
-    if settings.env.value != "production":
-        await asyncio.to_thread(object_store.ensure_bucket)
-    client = await Client.connect(
-        settings.temporal_address,
-        namespace=settings.temporal_namespace,
-        api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
-        tls=True if settings.temporal_api_key else False,
-        data_converter=DATA_CONVERTER,
-        interceptors=[TracingInterceptor(observability.tracer)],
-    )
-    engine = create_database_engine(settings)
-    activities = ArtifactActivities(
-        object_store,
-        settings.service_name,
-        SqlTaskActivityStore.from_engine(engine),
-        environment=settings.env.value,
-    )
-    smoke_worker = Worker(
-        client,
-        task_queue=ARTIFACT_TASK_QUEUE,
-        activities=[activities.round_trip_object],
-    )
-    task_worker = Worker(
-        client,
-        task_queue=TASK_ARTIFACT_TASK_QUEUE,
-        activities=[
-            activities.inspect_task_artifact,
-            activities.stage_task_artifact,
-            activities.commit_approved_task,
-        ],
-    )
+    engine = None
     try:
-        await asyncio.gather(smoke_worker.run(), task_worker.run())
+        engine = create_database_engine(settings)
+        object_store = S3ObjectStore(settings)
+        if settings.env.value != "production":
+            await asyncio.to_thread(object_store.ensure_bucket)
+        client = await Client.connect(
+            settings.temporal_address,
+            runtime=safe_temporal_runtime(),
+            namespace=settings.temporal_namespace,
+            api_key=settings.temporal_api_key.get_secret_value()
+            if settings.temporal_api_key
+            else None,
+            tls=True if settings.temporal_api_key else False,
+            data_converter=DATA_CONVERTER,
+            interceptors=[TracingInterceptor(observability.tracer)],
+        )
+        activities = ArtifactActivities(
+            object_store,
+            settings.service_name,
+            SqlTaskActivityStore.from_engine(engine),
+            environment=settings.env.value,
+        )
+        observation = ActivityObservationInterceptor(
+            ActivityTelemetry(observability.tracer, observability.meter)
+        )
+        smoke_worker = Worker(
+            client,
+            task_queue=ARTIFACT_TASK_QUEUE,
+            activities=[activities.round_trip_object],
+            interceptors=[observation],
+            max_concurrent_activities=settings.worker_max_activities,
+            max_concurrent_activity_task_polls=min(2, settings.worker_max_activities),
+            graceful_shutdown_timeout=timedelta(seconds=20),
+        )
+        task_worker = Worker(
+            client,
+            task_queue=TASK_ARTIFACT_TASK_QUEUE,
+            activities=[
+                activities.inspect_task_artifact,
+                activities.stage_task_artifact,
+                activities.commit_approved_task,
+            ],
+            interceptors=[observation],
+            max_concurrent_activities=settings.worker_max_activities,
+            max_concurrent_activity_task_polls=min(2, settings.worker_max_activities),
+            graceful_shutdown_timeout=timedelta(seconds=20),
+        )
+        health = WorkerHealth(freshness_seconds=settings.worker_health_probe_interval_seconds + 7)
+        health.register_metrics(observability.meter, "artifact")
+        database_probe = DatabaseProbe(engine)
+        storage_probe = ObjectStoreProbe(object_store)
+        # A timed-out SDK thread continues for its own bounded S3 timeout. Reuse
+        # it rather than spawning overlapping probes on every observation.
+        storage_check: asyncio.Task[bool] | None = None
+
+        async def check_storage() -> bool:
+            return (await asyncio.to_thread(storage_probe.check)).available
+
+        async def probe() -> bool:
+            nonlocal storage_check
+            if not (await database_probe.check()).available:
+                return False
+            if storage_check is None or storage_check.done():
+                storage_check = asyncio.create_task(check_storage())
+            if not await asyncio.shield(storage_check):
+                return False
+            return await probe_owned_pollers(
+                client,
+                [
+                    (ARTIFACT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+                    (TASK_ARTIFACT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+                ],
+            )
+
+        try:
+            await run_owned_workers(
+                [smoke_worker, task_worker],
+                health_server=WorkerHealthServer(health, settings.worker_health_port),
+                probe=probe,
+                probe_interval_seconds=settings.worker_health_probe_interval_seconds,
+            )
+        finally:
+            if storage_check is not None:
+                await storage_check
     finally:
-        await engine.dispose()
-        observability.shutdown()
+        try:
+            if engine is not None:
+                await engine.dispose()
+        finally:
+            observability.shutdown()
 
 
 def run() -> None:

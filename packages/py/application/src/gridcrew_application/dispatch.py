@@ -60,10 +60,20 @@ class OpenWorkflowExecution:
 
 
 @dataclass(frozen=True, slots=True)
+class WorkerBuildObservation:
+    event_id: int
+    build_id: str
+    observed_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class WorkflowCloseReceipt:
     close_status: str
     closed_at: datetime
     close_event_id: int
+    continued_run: WorkflowStartReceipt | None = None
+    continued_generation: int | None = None
+    first_run_id: str | None = None
 
 
 class WorkflowHistoryUnavailable(Exception):
@@ -81,6 +91,10 @@ class DispatchRunResult:
 
 class TemporalStartClient(Protocol):
     async def start_or_find(self, dispatch: StartDispatch) -> WorkflowStartReceipt: ...
+
+    async def observe_worker_builds(
+        self, execution: OpenWorkflowExecution
+    ) -> tuple[WorkerBuildObservation, ...]: ...
 
     async def describe_close(
         self, execution: OpenWorkflowExecution
@@ -125,6 +139,10 @@ class TemporalDispatchStore(Protocol):
     ) -> None: ...
 
     async def mark_history_unavailable(self, execution: OpenWorkflowExecution) -> None: ...
+
+    async def record_worker_builds(
+        self, execution: OpenWorkflowExecution, observations: tuple[WorkerBuildObservation, ...]
+    ) -> None: ...
 
 
 class TemporalDispatchService:
@@ -208,6 +226,8 @@ class TemporalDispatchService:
         reconciled = 0
         for execution in await self._store.open_executions(limit=limit):
             try:
+                observations = await self._client.observe_worker_builds(execution)
+                await self._store.record_worker_builds(execution, observations)
                 receipt = await self._client.describe_close(execution)
             except WorkflowHistoryUnavailable:
                 await self._store.mark_history_unavailable(execution)

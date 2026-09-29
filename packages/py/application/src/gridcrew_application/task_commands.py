@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 from uuid import UUID
@@ -459,7 +459,7 @@ class TaskCommandService:
         )
         if context is None or not decision.allowed:
             raise AuthorizationDenied("the requested action is not allowed")
-        return context, decision
+        return replace(context, trace_parent=subject.trace_parent), decision
 
 
 def _bounded(value: str, field: str, maximum: int) -> str:

@@ -125,3 +125,30 @@ def test_seaweedfs_has_explicit_bounded_local_volume_capacity() -> None:
     start_script = (ROOT / "infra/seaweedfs/start.sh").read_text(encoding="utf-8")
 
     assert "-volume.max=100" in start_script
+
+
+def test_owned_disaster_recovery_identity_heap_is_bounded_without_base_change() -> None:
+    # The override includes Compose's !override tag: inspect only the relevant
+    # leaf values without weakening the default Compose loader.
+    override = (ROOT / "infra/compose/disaster-recovery-test.yaml").read_text(encoding="utf-8")
+    assert "mem_limit: 1g" in override
+    assert 'JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx384m"' in override
+    assert "JAVA_OPTS_KC_HEAP" not in compose_document()["services"]["keycloak"]["environment"]
+
+
+def test_m2_worker_health_is_internal_readiness_not_pid_existence() -> None:
+    services = compose_document()["services"]
+    for name in ("worker-agent", "worker-tool", "worker-artifact"):
+        worker = services[name]
+        assert not worker.get("ports")
+        assert worker["environment"]["GRIDCREW_WORKER_HEALTH_PORT"] == "9101"
+        assert worker["stop_grace_period"] == "70s"
+        healthcheck = worker["healthcheck"]["test"][-1]
+        assert "127.0.0.1:9101/health/ready" in healthcheck
+        assert "os.kill" not in healthcheck
+
+
+def test_transport_processes_have_explicit_supervisor_stop_bound() -> None:
+    services = compose_document()["services"]
+    for name in ("event-publisher", "dispatcher"):
+        assert services[name]["stop_grace_period"] == "70s"

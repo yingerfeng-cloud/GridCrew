@@ -1,0 +1,753 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-09-29",
+  "scope": "S6 actual in-flight dispatcher stop and original business Task completion; not coordinated disaster recovery",
+  "baseline_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "source_sha256": {
+    "tests/integration/test_m2_dispatcher_lifecycle.py": "090019cc23b0434169419bf21b083215c5fe66ba3d8b23991b6fc0b0469a41d4",
+    "tests/integration/m2_native_run_poll_gate.py": "ce8a1306ece5beecc778ef153daa72648d699aea47d824d0423a16b22947e172",
+    "tests/integration/test_m2_publisher_lifecycle.py": "053f8f28e1a35a1d4bfb098256423e60fdbfa3788c77ed9debb2dc773ff925fb",
+    "workers/dispatcher/src/gridcrew_dispatcher/main.py": "bc651f87fe45e3cc4b06aad501c6aacb53efa17966fc8b6cbb7129ac15acc8fb",
+    "workers/agent/src/gridcrew_worker_agent/main.py": "44686a753c10f33e0ae4521bad34506ec8328706e2953aee8de3bb57201a8247",
+    "workers/tool/src/gridcrew_worker_tool/main.py": "d3d8a2ac6e2b2b0ef8790f559a6aa518f139a4838cc8a4536ecee517dd8f848c",
+    "workers/artifact/src/gridcrew_worker_artifact/main.py": "b1a31c139e95486f0138a5278717d64338ab82030209483f052ce9216d4ee759"
+  },
+  "previous_lifecycle_reference": "m2_s6_process_lifecycle_references.json",
+  "decisions": [
+    "Fresh owned UUID database bootstrap/input fixture reused without changing it; publisher-named database prefix does not mean a publisher is run for dispatcher cases",
+    "Actual Server StartWorkflowExecution response is buffered only for exact namespace/workflow identity; every RPC/request/response byte is forwarded unchanged and no Task/result/History synthesized",
+    "SIGTERM asks the unmodified dispatcher entry point to finish its current start batch; no artificial extension of its original 10-second start timeout or lease",
+    "Second actual accepted Task stays pending/attempt0 and has no execution chain/deliverables",
+    "Three product Worker entry points then complete the exact first Task/Run; real S3 content/hash, Artifact/Evidence separation, native close/SQL projection and strict Replay verified",
+    "No producer is run against any retained regression Task; no service/volume/database/history deletion or extra role privilege"
+  ],
+  "verification": {
+    "entrypoint": "scripts/verify_m2_s5_existing_project.py",
+    "project": "gridcrew-m1-m2s3",
+    "preserved_regression_database": "gridcrew_test_s4_regression_20260927",
+    "pytest_addopts": "-rP -x",
+    "otlp_endpoint": "http://127.0.0.1:14317",
+    "metrics_url": "http://127.0.0.1:18889/metrics",
+    "standalone_first_result": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 4.71,
+      "upstream_sandbox_import_warnings": 3
+    },
+    "complete_five_files": [
+      "tests/integration/test_m2_worker_health.py",
+      "tests/integration/test_m2_publisher_lifecycle.py",
+      "tests/integration/test_m2_sdk_runtime_fatal.py",
+      "tests/integration/test_m2_dispatcher_observation.py",
+      "tests/integration/test_m2_dispatcher_lifecycle.py"
+    ],
+    "complete_result": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "exit_code": 0,
+      "seconds": 74.39
+    },
+    "full_check": {
+      "exit_code": 0,
+      "python_passed": 406,
+      "integration_e2e_deselected": 114,
+      "python_seconds": 9.18,
+      "frontend_passed": 15,
+      "ruff_files": 361,
+      "mypy_sources": 273,
+      "security_sources_before_this_evidence_file": 484,
+      "node_licenses": 382,
+      "python_licenses": 69,
+      "strict_document_archive_prototype_source_baseline": true,
+      "uv_cache_dir": ".tools/uv-cache",
+      "remote_ci_ran": false
+    },
+    "warnings_retained": [
+      "First standalone SDK Replay imported pydantic_core after initial workflow load; no version/warning policy changed",
+      "Upstream gRPC fork-handler messages from diagnostic parent process subprocess creation",
+      "Unregistered initialization probe Core namespace warning contains only synthetic infrastructure namespace metadata",
+      "Starlette alias deprecation and Vite chunk-size warning"
+    ]
+  },
+  "dispatcher_inflight_references": [
+    {
+      "accepted_native_start_responses": 1,
+      "artifact_id": "da988fc1-daab-572a-961c-ad39be9fb9e0",
+      "database": "gridcrew_test_s6_publisher_55a956f40fb1414a980c85a0a187533c",
+      "dispatcher_returncode": 0,
+      "evidence_id": "05a1a2eb-80c1-5372-8bce-58b107f740d0",
+      "namespace": "s6-dispatcher-drain-3b639303b8ca4898951486dd3b95dfc4",
+      "native_status": "COMPLETED",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eb9b-6dad-77d0-9667-aae94e260a3d",
+      "second_task_id": "dcf1de63-0d87-4985-ae63-3989ec34332f",
+      "second_transport_attempt_count": 0,
+      "second_transport_status": "pending",
+      "strict_replay": true,
+      "task_id": "81e1e90e-1770-4b7f-a161-f43032af7f9f",
+      "worker_returncodes": [
+        0,
+        0,
+        0
+      ],
+      "workflow_id": "gc-task-v1-5dbe1b8babaf4e6e8637f2a6f4ecbd40-81e1e90e17704b7fa161f43032af7f9f"
+    },
+    {
+      "accepted_native_start_responses": 1,
+      "artifact_id": "eca4eed6-9cc2-56c0-9998-2e7fc4accca1",
+      "database": "gridcrew_test_s6_publisher_809abf9d88f442f3b46f55bba5183762",
+      "dispatcher_returncode": 0,
+      "evidence_id": "5c623b24-af23-5f23-8877-e485566b67db",
+      "namespace": "s6-dispatcher-drain-b623f7ca97fb4265ada72ad6cdf3783c",
+      "native_status": "COMPLETED",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eb9d-d128-7edf-a1ae-b7cafea579c0",
+      "second_task_id": "08e1e363-02d9-4759-9834-69c68ac0e7b9",
+      "second_transport_attempt_count": 0,
+      "second_transport_status": "pending",
+      "strict_replay": true,
+      "task_id": "3983aa0e-8d9e-464c-9756-be8286d2b594",
+      "worker_returncodes": [
+        0,
+        0,
+        0
+      ],
+      "workflow_id": "gc-task-v1-e824560bbe9441abac77313e87c1c174-3983aa0e8d9e464c9756be8286d2b594"
+    }
+  ],
+  "final_publisher_references": [
+    {
+      "attempt_count": 1,
+      "business_task_executed": false,
+      "checkpoint_version": 1,
+      "current_process_metric": {
+        "delivered": 1,
+        "instance_id": "135d68c2-ce52-4f99-8e98-656ea9d1d37e",
+        "sample": "gridcrew_events_delivery_outcomes_total"
+      },
+      "database": "gridcrew_test_s6_publisher_533f7c3940694217b2d7bfa51de2604b",
+      "delivery_status": "delivered",
+      "event_id": "109f1d57-3f2c-40bf-b472-bd127e483a01",
+      "event_immutable_sha256": "0b368ca31a48a3b28f50e48eaf0a5a75afe04ba5aa34c61cbd34093af9c82bc3",
+      "facts": {
+        "execution_counts": {
+          "activity_operations": 0,
+          "execution_projections": 0,
+          "task_deliverables": 0,
+          "workflow_execution_chains": 0,
+          "workflow_execution_runs": 0
+        },
+        "task_facts_sha256": "275005840a036ae51fc3cf3ce248bf85b414c564b3f8ad919abc004cedfcc4b8",
+        "unclaimed_start_transports": 2
+      },
+      "first_returncode": 0,
+      "inbox_count": 1,
+      "mode": "sigterm-drain",
+      "restart_returncode": null,
+      "second_event_id": "3959fe85-4aa5-4c3a-b9ad-67c5bd1ee1a9",
+      "second_event_untouched": true,
+      "second_task_id": "4ecc2e45-9d00-403d-8c72-a40b4390109a",
+      "task_id": "9f2b06bd-6d91-4147-9cb6-3efc3ddbae58"
+    },
+    {
+      "attempt_count": 2,
+      "business_task_executed": false,
+      "checkpoint_version": 1,
+      "current_process_metric": {
+        "delivered": 1,
+        "instance_id": "8c42c6fa-c414-4514-ac02-b1741dabdaca",
+        "sample": "gridcrew_events_delivery_outcomes_total"
+      },
+      "database": "gridcrew_test_s6_publisher_916e4f858ecc48a488ebb35145cec3bf",
+      "delivery_status": "delivered",
+      "event_id": "342fa1f4-08ff-4ec5-b053-2b4666a1db2d",
+      "event_immutable_sha256": "3e7123ccbf1486e34a3c609f2a74691a6ee1fa574470c23a28e5bcd8ff9b39b0",
+      "facts": {
+        "execution_counts": {
+          "activity_operations": 0,
+          "execution_projections": 0,
+          "task_deliverables": 0,
+          "workflow_execution_chains": 0,
+          "workflow_execution_runs": 0
+        },
+        "task_facts_sha256": "d25ede1cfd706e7e140b882931b6eff3db60f330189b38d9323b4dbc81948e40",
+        "unclaimed_start_transports": 1
+      },
+      "first_returncode": -9,
+      "inbox_count": 1,
+      "mode": "sigkill-after-inbox-restart",
+      "restart_returncode": 0,
+      "second_event_id": null,
+      "second_event_untouched": false,
+      "second_task_id": null,
+      "task_id": "3f5f0af4-1b0f-47db-8575-d14d9038fb86"
+    }
+  ],
+  "final_sdk_fatal_references": [
+    {
+      "business_task_evidence": false,
+      "fatal_run_id": "01a0eb9d-52f0-7c89-a6c6-f58628f8a1c8",
+      "fatal_status": "FAILED",
+      "fatal_workflow_id": "s6-sdk-runtime-fatal-4967958360de42dbabaac78fcca9ce05",
+      "instance_id": "5b091ce7-3ba0-4124-9065-32c3a27e61a5",
+      "namespace": "s6-sdk-fatal-19a8525d440149f8a73444bf00b59a2b",
+      "process_returncode": 1,
+      "readiness_metric": [
+        1,
+        0
+      ],
+      "sdk_fatal": {
+        "activity_body_called": false,
+        "cause_type": "BrokenThreadPool",
+        "error_type": "RuntimeError",
+        "health_phase": "failed",
+        "health_ready": false,
+        "initializer_called": true,
+        "original_error_identity_preserved": true,
+        "primary_running": false,
+        "primary_shutdown": true,
+        "sibling_activity_completed": true,
+        "sibling_activity_started": true,
+        "sibling_running": false,
+        "sibling_shutdown": true,
+        "stop_signal_requested": false
+      },
+      "sibling_run_id": "01a0eb9d-52ab-7b9c-b31d-f4389966acaf",
+      "sibling_status": "COMPLETED",
+      "sibling_workflow_id": "s6-sdk-inflight-sibling-665501556bc14045b43d801333acd4c9",
+      "strict_replay": true
+    }
+  ],
+  "final_dispatcher_empty_observation_reference": [
+    {
+      "database": "gridcrew_test_s6_observation_2808b652781a4cc19c086cdd38aeb1fb",
+      "namespace": "s6-observation-d329690fe2bd4a5c9f2a484be37c3908",
+      "tasks": 0,
+      "sql_read_only": [
+        "on"
+      ],
+      "observed_components": [
+        "transport",
+        "native",
+        "projection",
+        "schedule"
+      ],
+      "natural_exit_code": 0,
+      "stopped_available": 0
+    }
+  ],
+  "read_only_resource_audit": {
+    "all_resources_preserved": true,
+    "databases": [
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_0d3b1f08c04d41ca863c5623e0614446",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "40a804c6-1960-45bc-ad5f-4867e5e11b24"
+          },
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "725b7391-805d-4124-be19-41f721d9582e"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          },
+          {
+            "count": 1,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "40a804c6-1960-45bc-ad5f-4867e5e11b24",
+          "725b7391-805d-4124-be19-41f721d9582e"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_1e5638394b7f40f7b8db42a1ab20a556",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "aa820658-ab5c-457a-927a-bf6f27f8b640"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          }
+        ],
+        "tasks": [
+          "aa820658-ab5c-457a-927a-bf6f27f8b640"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_1ec30a1985da414fa89177344b2521c1",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac"
+          },
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          },
+          {
+            "count": 1,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac",
+          "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_28c0d93d732748a5a1410ab57f383929",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          }
+        ],
+        "tasks": [
+          "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_8ce7e1d6e17048faad72ac2555cccc04",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "ddf50ade-6e9e-4595-9079-981c096d506a"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "ddf50ade-6e9e-4595-9079-981c096d506a"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_db0a7b4d20b94f0f877d1f733d18fa3e",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "6bfe7290-4777-4e39-9d08-e597f3b70f33"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          }
+        ],
+        "tasks": [
+          "6bfe7290-4777-4e39-9d08-e597f3b70f33"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_observation_d0f0594d6ca8458a864787f42d17a14a",
+        "dispatch": [],
+        "outbox_status_counts": [],
+        "tasks": []
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_533f7c3940694217b2d7bfa51de2604b",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "4ecc2e45-9d00-403d-8c72-a40b4390109a"
+          },
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "9f2b06bd-6d91-4147-9cb6-3efc3ddbae58"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          },
+          {
+            "count": 1,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "4ecc2e45-9d00-403d-8c72-a40b4390109a",
+          "9f2b06bd-6d91-4147-9cb6-3efc3ddbae58"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_916e4f858ecc48a488ebb35145cec3bf",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "3f5f0af4-1b0f-47db-8575-d14d9038fb86"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 1,
+            "status": "delivered"
+          }
+        ],
+        "tasks": [
+          "3f5f0af4-1b0f-47db-8575-d14d9038fb86"
+        ]
+      },
+      {
+        "business_runs": [
+          {
+            "close_status": "completed",
+            "namespace": "s6-dispatcher-drain-3b639303b8ca4898951486dd3b95dfc4",
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eb9b-6dad-77d0-9667-aae94e260a3d",
+            "sql_closed": true,
+            "task_id": "81e1e90e-1770-4b7f-a161-f43032af7f9f",
+            "workflow_id": "gc-task-v1-5dbe1b8babaf4e6e8637f2a6f4ecbd40-81e1e90e17704b7fa161f43032af7f9f"
+          }
+        ],
+        "counts": {
+          "activity_operations": 1,
+          "chains": 1,
+          "deliverables": 1,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_55a956f40fb1414a980c85a0a187533c",
+        "dispatch": [
+          {
+            "acknowledged_run_id": "01a0eb9b-6dad-77d0-9667-aae94e260a3d",
+            "attempt_count": 1,
+            "status": "acknowledged",
+            "task_id": "81e1e90e-1770-4b7f-a161-f43032af7f9f"
+          },
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "dcf1de63-0d87-4985-ae63-3989ec34332f"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 8,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "81e1e90e-1770-4b7f-a161-f43032af7f9f",
+          "dcf1de63-0d87-4985-ae63-3989ec34332f"
+        ]
+      },
+      {
+        "business_runs": [
+          {
+            "close_status": "completed",
+            "namespace": "s6-dispatcher-drain-b623f7ca97fb4265ada72ad6cdf3783c",
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eb9d-d128-7edf-a1ae-b7cafea579c0",
+            "sql_closed": true,
+            "task_id": "3983aa0e-8d9e-464c-9756-be8286d2b594",
+            "workflow_id": "gc-task-v1-e824560bbe9441abac77313e87c1c174-3983aa0e8d9e464c9756be8286d2b594"
+          }
+        ],
+        "counts": {
+          "activity_operations": 1,
+          "chains": 1,
+          "deliverables": 1,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_publisher_809abf9d88f442f3b46f55bba5183762",
+        "dispatch": [
+          {
+            "acknowledged_run_id": null,
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "08e1e363-02d9-4759-9834-69c68ac0e7b9"
+          },
+          {
+            "acknowledged_run_id": "01a0eb9d-d128-7edf-a1ae-b7cafea579c0",
+            "attempt_count": 1,
+            "status": "acknowledged",
+            "task_id": "3983aa0e-8d9e-464c-9756-be8286d2b594"
+          }
+        ],
+        "outbox_status_counts": [
+          {
+            "count": 8,
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          "08e1e363-02d9-4759-9834-69c68ac0e7b9",
+          "3983aa0e-8d9e-464c-9756-be8286d2b594"
+        ]
+      },
+      {
+        "business_runs": [],
+        "counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "schedules": 0
+        },
+        "database": "gridcrew_test_s6_observation_2808b652781a4cc19c086cdd38aeb1fb",
+        "dispatch": [],
+        "outbox_status_counts": [],
+        "tasks": []
+      }
+    ],
+    "sdk_fatal_namespaces": [
+      {
+        "namespace": "s6-sdk-fatal-2b25861b582b4f609bf561d304d4ab01",
+        "runs": [
+          {
+            "run_id": "01a0eae7-1338-7028-b4b4-f12a2fbdc7db",
+            "status": "COMPLETED",
+            "workflow_id": "s6-sdk-inflight-sibling-cf720ee9b9454f9f9fb3f39ed6136fbf",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          },
+          {
+            "run_id": "01a0eae7-137d-7346-9ab3-45347bc7fc7b",
+            "status": "FAILED",
+            "workflow_id": "s6-sdk-runtime-fatal-fbd8d449677b47f3b656fab625af428c",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          }
+        ]
+      },
+      {
+        "namespace": "s6-sdk-fatal-4c6d086b04b04749a688f3222b699791",
+        "runs": [
+          {
+            "run_id": "01a0eae5-58c6-79c9-89af-65381f74d29c",
+            "status": "TERMINATED",
+            "workflow_id": "s6-sdk-runtime-fatal-e94a361279c34af7aa410f80e19dca36",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          },
+          {
+            "run_id": "01a0eae5-587f-7f15-b625-c1e16b145009",
+            "status": "TERMINATED",
+            "workflow_id": "s6-sdk-inflight-sibling-411cb6f2670f4c819d082cba1dd1ba6f",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          }
+        ]
+      },
+      {
+        "namespace": "s6-sdk-fatal-e9d15244cd8a42088d318093dcd4a9e7",
+        "runs": [
+          {
+            "run_id": "01a0eaea-4271-7980-9ea0-9eb249b7ed3c",
+            "status": "COMPLETED",
+            "workflow_id": "s6-sdk-inflight-sibling-c85564fa0ec8402b9ccd714749290f7c",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          },
+          {
+            "run_id": "01a0eaea-42b6-71f7-97fe-1982dd254bcb",
+            "status": "FAILED",
+            "workflow_id": "s6-sdk-runtime-fatal-81ebdb4ff3d144809af31c8690080377",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          }
+        ]
+      },
+      {
+        "namespace": "s6-sdk-fatal-19a8525d440149f8a73444bf00b59a2b",
+        "runs": [
+          {
+            "run_id": "01a0eb9d-52ab-7b9c-b31d-f4389966acaf",
+            "status": "COMPLETED",
+            "workflow_id": "s6-sdk-inflight-sibling-665501556bc14045b43d801333acd4c9",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          },
+          {
+            "run_id": "01a0eb9d-52f0-7c89-a6c6-f58628f8a1c8",
+            "status": "FAILED",
+            "workflow_id": "s6-sdk-runtime-fatal-4967958360de42dbabaac78fcca9ce05",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          }
+        ]
+      }
+    ],
+    "services": [
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-postgres-1",
+        "paused": false,
+        "running": true
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-temporal-1",
+        "paused": false,
+        "running": true
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-seaweedfs-1",
+        "paused": false,
+        "running": true
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-keycloak-1",
+        "paused": false,
+        "running": true
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-jaeger-1",
+        "paused": false,
+        "running": true
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-otel-collector-1",
+        "paused": false,
+        "running": true
+      }
+    ],
+    "verification_processes": 0
+  },
+  "limitations": [
+    "Snapshot covers twelve precise owned UUID databases and four native SDK-fatal namespaces only; other earlier milestone evidence remains separate",
+    "Fifteen accepted Tasks include only two actual completed business Runs; thirteen intentionally unclaimed starts are not completion proof",
+    "SDK executor fatal is not a production Core transport-failure certification",
+    "No Temporal main/Visibility consistent-cut backup/empty-target restore/RTO proof in this artifact",
+    "Original first failed SDK probes remain TERMINATED, not passing Replay/business samples"
+  ],
+  "remaining": [
+    "Coordinated write-stop backup of GridCrew/Keycloak/S3/Temporal main and Visibility with measured cut",
+    "Empty isolated restore of original completed/waiting-input/waiting-approval/compensation-pending Tasks plus paused Schedule without double run; measure restore time",
+    "Complete S6 conjunctive gates and separate stage commit",
+    "Then S7 fresh-clone/full M0/M1/M2 integration/browser/recovery gates, freeze candidate and stop"
+  ],
+  "post_documentation_gates": {
+    "strict_document_archive_prototype_source_baseline": true,
+    "security_source_files": 485,
+    "diff_check": true,
+    "previous_lifecycle_source_sha_files_verified": 14,
+    "dispatcher_source_sha_files_verified": 7,
+    "head": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+    "staged_changes": 0
+  },
+  "stage": {
+    "s6_gate_passed": false,
+    "s6_committed": false,
+    "s7_started": false,
+    "candidate_commit": null,
+    "history_archive": false,
+    "s8_executed": false,
+    "m3_entered": false
+  }
+}

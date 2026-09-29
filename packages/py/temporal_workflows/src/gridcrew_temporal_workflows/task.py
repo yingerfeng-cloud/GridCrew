@@ -24,6 +24,7 @@ from gridcrew_contracts import (
     RecordTaskResultInput,
     StageTaskArtifactResult,
     TaskLifecycleCommandMessage,
+    TaskRunContinuation,
     TaskWorkflowInput,
     TaskWorkflowResult,
     approval_subject_digest,
@@ -54,11 +55,13 @@ from gridcrew_temporal_workflows.constants import (
     TASK_RECORD_RESULT_ACTIVITY_NAME,
     TASK_RECOVERY_ACCEPT_ACTIVITY_NAME,
     TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
+    TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_STAGE_ARTIFACT_ACTIVITY_NAME,
     TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.continuation import MAX_CONTINUATION_BYTES, should_continue
 
 
 @workflow.defn(name=TASK_WORKFLOW_NAME)
@@ -81,6 +84,9 @@ class DigitalEmployeeTaskWorkflow:
         self._lifecycle_lock = asyncio.Lock()
         self._recovery_requested: TaskLifecycleCommandMessage | None = None
         self._recovery_outcome: Literal["compensated", "pending"] | None = None
+        self._continue_enabled = False
+        self._run_commands = 0
+        self._run_input_rounds = 0
 
     @workflow.run
     async def run(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
@@ -89,7 +95,25 @@ class DigitalEmployeeTaskWorkflow:
         self._drain_handlers = workflow.patched("m2-s5-task-handler-drain-v1")
         self._bounded_activities = workflow.patched("m2-s5-task-activity-budgets-v1")
         self._sequenced_projection = workflow.patched("m2-s5-task-projection-order-v1")
+        self._continue_enabled = workflow.patched("m2-s6-task-continue-as-new-v1")
         try:
+            if request.continuation is not None:
+                if (
+                    not self._continue_enabled
+                    or workflow.info().continued_run_id != request.continuation.parent_run_id
+                ):
+                    raise ApplicationError(
+                        "Continuation is not the native child of its parent Run",
+                        type="GridCrewInvalidTaskFact",
+                        non_retryable=True,
+                    )
+                await workflow.execute_activity(
+                    TASK_REGISTER_RUN_ACTIVITY_NAME,
+                    request,
+                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    **activity_options("projection", hardened=True, legacy_heartbeat=True),
+                    cancellation_type=self._cancellation_type(),
+                )
             return await self._run_and_drain(request)
         except (asyncio.CancelledError, ActivityError, CancelledError, ChildWorkflowError) as error:
             if self._cleanup_enabled and is_cancelled_exception(error):
@@ -254,6 +278,23 @@ class DigitalEmployeeTaskWorkflow:
         current_input_digest = prepared.input_digest
         input_revision_id = None
         input_round = 0
+        continuation = request.continuation
+        if continuation is not None:
+            if (
+                stage.source_checksum != continuation.source_checksum
+                or stage.output_checksum != continuation.output_checksum
+                or stage.output_size_bytes != continuation.output_size_bytes
+            ):
+                raise ApplicationError(
+                    "Continued Task input bytes no longer match its staged result",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            round_number = continuation.approval_round
+            input_round = continuation.input_round
+            approver_id = continuation.approver_principal_id
+            current_input_digest = continuation.input_digest
+            input_revision_id = continuation.input_revision_id
         while True:
             self._phase = "waiting_approval"
             self._human_round = round_number
@@ -374,6 +415,23 @@ class DigitalEmployeeTaskWorkflow:
                 input_revision_id = revision.revision_id
                 self._input_request = None
                 round_number += 1
+                self._run_input_rounds += 1
+                if self._continue_enabled:
+                    await self._continue_at_input_checkpoint(
+                        request,
+                        TaskRunContinuation(
+                            run_generation=(continuation.run_generation + 1 if continuation else 2),
+                            parent_run_id=workflow.info().run_id,
+                            approval_round=round_number,
+                            input_round=input_round,
+                            approver_principal_id=approver_id,
+                            input_digest=current_input_digest,
+                            input_revision_id=revision.revision_id,
+                            source_checksum=stage.source_checksum,
+                            output_checksum=stage.output_checksum,
+                            output_size_bytes=stage.output_size_bytes,
+                        ),
+                    )
                 continue
             if outcome.decision == "timed_out":
                 self._phase = "blocked_escalation_expired"
@@ -384,12 +442,44 @@ class DigitalEmployeeTaskWorkflow:
                 non_retryable=True,
             )
 
+    async def _continue_at_input_checkpoint(
+        self, request: TaskWorkflowInput, continuation: TaskRunContinuation
+    ) -> None:
+        info = workflow.info()
+        if not should_continue(
+            history_events=info.get_current_history_length(),
+            history_bytes=info.get_current_history_size(),
+            input_rounds=self._run_input_rounds,
+            commands=self._run_commands,
+            suggested=info.is_continue_as_new_suggested(),
+        ):
+            return
+        self._closing = True
+        self._phase = "continuing_as_new"
+        await workflow.wait_condition(workflow.all_handlers_finished)
+        carried = request.model_copy(
+            update={"projection_sequence": None, "continuation": continuation}
+        )
+        if len(carried.model_dump_json().encode()) > MAX_CONTINUATION_BYTES:
+            raise ApplicationError(
+                "Task continuation exceeds its reference-only payload budget",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        workflow.continue_as_new(carried)
+
     @workflow.query(name="state")
     def state(self) -> dict[str, object]:
         return {
             "phase": self._phase,
+            # Observational only: highest issued projection sequence, not an
+            # authorization or instruction to advance SQL/business state.
+            "projection_sequence": self._projection_sequence,
             "human_round": self._human_round,
             "input_round": self._input_request.round if self._input_request else None,
+            "run_generation": self._request.continuation.run_generation
+            if self._request and self._request.continuation
+            else 1,
         }
 
     def _resolved_input(self) -> InputRevisionOutcome:
@@ -494,10 +584,14 @@ class DigitalEmployeeTaskWorkflow:
                 result_type=CommandProcessingResult,
                 **activity_options("projection", hardened=self._bounded_activities),
             )
+            self._run_commands += 1
             if result.phase == "completed":
                 if result.input_revision is None:
                     raise RuntimeError("completed input command has no durable revision")
-                self._input_outcome = result.input_revision
+                if not self._continue_enabled or (
+                    self._input_request is not None and message.round == self._input_request.round
+                ):
+                    self._input_outcome = result.input_revision
             return result
 
     @provide_input.validator
@@ -505,10 +599,14 @@ class DigitalEmployeeTaskWorkflow:
         opened = self._input_request
         if (
             self._closing
-            or opened is None
-            or message.tenant_id != opened.tenant_id
-            or message.task_id != opened.task_id
-            or message.round != opened.round
+            or self._request is None
+            or message.tenant_id != self._request.tenant_id
+            or message.task_id != self._request.task_id
+            or (not self._continue_enabled and (opened is None or message.round != opened.round))
+            or (
+                self._continue_enabled
+                and message.round > (opened.round if opened else self._human_round or 0)
+            )
         ):
             raise ValueError("input command targets another round")
 

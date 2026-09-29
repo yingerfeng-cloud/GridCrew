@@ -3626,6 +3626,18 @@ export interface components {
       /** Error Type */
       type: string;
     };
+    /** WorkerBuildObservationView */
+    WorkerBuildObservationView: {
+      /** Build Id */
+      build_id: string;
+      /** Event Id */
+      event_id: number;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+    };
     /** WorkflowExecutionRunView */
     WorkflowExecutionRunView: {
       /** Close Status */
@@ -3643,8 +3655,14 @@ export interface components {
        * Format: date-time
        */
       started_at: string;
-      /** Worker Build Id */
+      /**
+       * Worker Build Id
+       * @deprecated
+       * @description Legacy metadata, not native runtime evidence; use worker_build_observations.
+       */
       worker_build_id: string;
+      /** Worker Build Observations */
+      worker_build_observations?: components["schemas"]["WorkerBuildObservationView"][];
     };
     /** WorkflowExecutionView */
     WorkflowExecutionView: {
@@ -3665,8 +3683,17 @@ export interface components {
       task_id: string;
       /** Task Queue */
       task_queue: string;
-      /** Worker Build Id */
+      /**
+       * Worker Build Id
+       * @deprecated
+       * @description Legacy metadata, not native runtime evidence; see each Run's observations.
+       */
       worker_build_id: string;
+      /**
+       * Workflow Build Id
+       * @description Immutable EmployeeRelease workflow implementation identity.
+       */
+      workflow_build_id?: string | null;
       /** Workflow Id */
       workflow_id: string;
       /**

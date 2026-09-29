@@ -2,11 +2,18 @@ name: ${GRIDCREW_COMPOSE_PROJECT_NAME:-gridcrew}
 
 x-gridcrew-app-environment: &gridcrew-app-environment
   GRIDCREW_ENV: ${GRIDCREW_ENV:-development}
+  GRIDCREW_API_MAINTENANCE_MODE: ${GRIDCREW_API_MAINTENANCE_MODE:-false}
   GRIDCREW_LOG_LEVEL: ${GRIDCREW_LOG_LEVEL:-INFO}
   GRIDCREW_DATABASE_URL: ${GRIDCREW_DATABASE_URL:?GRIDCREW_DATABASE_URL is required}
   GRIDCREW_TEMPORAL_ADDRESS: ${GRIDCREW_TEMPORAL_ADDRESS:-temporal:7233}
   GRIDCREW_TEMPORAL_NAMESPACE: ${GRIDCREW_TEMPORAL_NAMESPACE:-default}
   GRIDCREW_TEMPORAL_API_KEY: ${GRIDCREW_TEMPORAL_API_KEY:-}
+  GRIDCREW_TEMPORAL_WORKER_BUILD_ID: ${GRIDCREW_TEMPORAL_WORKER_BUILD_ID:-gridcrew-m2-s6-compatible-v1}
+  GRIDCREW_WORKER_HEALTH_PORT: "9101"
+  GRIDCREW_WORKER_HEALTH_PROBE_INTERVAL_SECONDS: ${GRIDCREW_WORKER_HEALTH_PROBE_INTERVAL_SECONDS:-5}
+  GRIDCREW_WORKER_MAX_WORKFLOW_TASKS: ${GRIDCREW_WORKER_MAX_WORKFLOW_TASKS:-16}
+  GRIDCREW_WORKER_MAX_ACTIVITIES: ${GRIDCREW_WORKER_MAX_ACTIVITIES:-16}
+  GRIDCREW_WORKER_MAX_CACHED_WORKFLOWS: ${GRIDCREW_WORKER_MAX_CACHED_WORKFLOWS:-256}
   GRIDCREW_S3_ENDPOINT: ${GRIDCREW_S3_ENDPOINT:-http://seaweedfs:8333}
   GRIDCREW_S3_ACCESS_KEY: ${GRIDCREW_S3_ACCESS_KEY:?GRIDCREW_S3_ACCESS_KEY is required}
   GRIDCREW_S3_SECRET_KEY: ${GRIDCREW_S3_SECRET_KEY:?GRIDCREW_S3_SECRET_KEY is required}
@@ -317,6 +324,7 @@ services:
     <<: *gridcrew-app-service
     image: gridcrew/worker-agent:0.0.0
     command: ["gridcrew-worker-agent"]
+    stop_grace_period: 70s
     environment:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-worker-agent
@@ -324,7 +332,13 @@ services:
       temporal-namespace:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/health/ready', timeout=3).read()",
+        ]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -333,6 +347,7 @@ services:
     <<: *gridcrew-app-service
     image: gridcrew/worker-tool:0.0.0
     command: ["gridcrew-worker-tool"]
+    stop_grace_period: 70s
     environment:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-worker-tool
@@ -342,7 +357,13 @@ services:
       temporal-namespace:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/health/ready', timeout=3).read()",
+        ]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -351,6 +372,7 @@ services:
     <<: *gridcrew-app-service
     image: gridcrew/worker-artifact:0.0.0
     command: ["gridcrew-worker-artifact"]
+    stop_grace_period: 70s
     environment:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-worker-artifact
@@ -360,7 +382,13 @@ services:
       seaweedfs:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/health/ready', timeout=3).read()",
+        ]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -369,6 +397,7 @@ services:
     <<: *gridcrew-app-service
     image: gridcrew/event-publisher:0.0.0
     command: ["gridcrew-event-publisher"]
+    stop_grace_period: 70s
     environment:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-event-publisher
@@ -385,6 +414,7 @@ services:
     <<: *gridcrew-app-service
     image: gridcrew/dispatcher:0.0.0
     command: ["gridcrew-dispatcher"]
+    stop_grace_period: 70s
     environment:
       <<: *gridcrew-app-environment
       GRIDCREW_SERVICE_NAME: gridcrew-dispatcher

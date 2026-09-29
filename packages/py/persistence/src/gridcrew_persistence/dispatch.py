@@ -10,11 +10,13 @@ from gridcrew_application import (
     OpenWorkflowExecution,
     ResourceConflict,
     StartDispatch,
+    WorkerBuildObservation,
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
 )
+from gridcrew_contracts import TaskWorkflowInput
 from gridcrew_domain import ActorType
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.models import (
@@ -25,6 +27,7 @@ from gridcrew_persistence.models import (
     ExecutionProjection,
     ExecutionTimelineEvent,
     InputRequest,
+    InputRevision,
     OutboxEvent,
     Principal,
     Task,
@@ -32,6 +35,7 @@ from gridcrew_persistence.models import (
     TemporalDispatchRecord,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
+    WorkflowWorkerBuildObservation,
 )
 from gridcrew_persistence.tasks import _resolve_creation_source
 
@@ -43,6 +47,74 @@ class SqlTemporalDispatchStore:
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> SqlTemporalDispatchStore:
         return cls(async_sessionmaker(engine, expire_on_commit=False))
+
+    async def record_worker_builds(
+        self, execution: OpenWorkflowExecution, observations: tuple[WorkerBuildObservation, ...]
+    ) -> None:
+        """Append exact native event facts; no Task state or routing decision is made here."""
+        async with self._session_factory() as session, session.begin():
+            chain = await session.scalar(
+                select(WorkflowExecutionChain)
+                .where(
+                    WorkflowExecutionChain.tenant_id == execution.tenant_id,
+                    WorkflowExecutionChain.task_id == execution.task_id,
+                    WorkflowExecutionChain.namespace == execution.namespace,
+                    WorkflowExecutionChain.workflow_id == execution.workflow_id,
+                )
+                .with_for_update()
+            )
+            run = await session.scalar(
+                select(WorkflowExecutionRun).where(
+                    WorkflowExecutionRun.tenant_id == execution.tenant_id,
+                    WorkflowExecutionRun.task_id == execution.task_id,
+                    WorkflowExecutionRun.run_id == execution.run_id,
+                )
+            )
+            if chain is None or run is None:
+                raise ResourceConflict("Worker build proof has no scoped acknowledged Run")
+            previous = {
+                row.event_id: row
+                for row in (
+                    await session.scalars(
+                        select(WorkflowWorkerBuildObservation).where(
+                            WorkflowWorkerBuildObservation.tenant_id == execution.tenant_id,
+                            WorkflowWorkerBuildObservation.task_id == execution.task_id,
+                            WorkflowWorkerBuildObservation.run_id == execution.run_id,
+                        )
+                    )
+                ).all()
+            }
+            seen: set[int] = set()
+            for observation in observations:
+                if (
+                    observation.event_id <= 1
+                    or observation.event_id in seen
+                    or not observation.build_id
+                    or len(observation.build_id) > 256
+                    or observation.observed_at < run.started_at
+                    or (run.closed_at is not None and observation.observed_at > run.closed_at)
+                ):
+                    raise ResourceConflict("Worker build proof is outside the native Run")
+                seen.add(observation.event_id)
+                old = previous.get(observation.event_id)
+                if old is not None:
+                    if (
+                        old.build_id != observation.build_id
+                        or old.observed_at != observation.observed_at
+                    ):
+                        raise ResourceConflict("native Worker build event changed")
+                    continue
+                session.add(
+                    WorkflowWorkerBuildObservation(
+                        tenant_id=execution.tenant_id,
+                        task_id=execution.task_id,
+                        run_id=execution.run_id,
+                        event_id=observation.event_id,
+                        build_id=observation.build_id,
+                        observed_at=observation.observed_at,
+                    )
+                )
+            await session.flush()
 
     async def claim_starts(
         self,
@@ -351,6 +423,9 @@ class SqlTemporalDispatchStore:
         execution: OpenWorkflowExecution,
         receipt: WorkflowCloseReceipt,
     ) -> None:
+        if receipt.close_status == "continued_as_new":
+            await self.record_continuation(execution, receipt)
+            return
         async with self._session_factory() as session, session.begin():
             chain = await session.scalar(
                 select(WorkflowExecutionChain)
@@ -438,6 +513,179 @@ class SqlTemporalDispatchStore:
                 detail_code=None,
             )
             await session.flush()
+
+    async def record_continuation(
+        self,
+        execution: OpenWorkflowExecution,
+        receipt: WorkflowCloseReceipt,
+        *,
+        request: TaskWorkflowInput | None = None,
+    ) -> None:
+        """Mirror cross-verified native History only; never choose a next Run."""
+        successor = receipt.continued_run
+        if (
+            receipt.close_status != "continued_as_new"
+            or successor is None
+            or successor.namespace != execution.namespace
+            or successor.workflow_id != execution.workflow_id
+            or successor.run_id == execution.run_id
+        ):
+            raise ResourceConflict("continuation has no verified successor identity")
+        async with self._session_factory() as session, session.begin():
+            chain = await session.scalar(
+                select(WorkflowExecutionChain)
+                .where(
+                    WorkflowExecutionChain.tenant_id == execution.tenant_id,
+                    WorkflowExecutionChain.task_id == execution.task_id,
+                )
+                .with_for_update()
+            )
+            parent = await session.scalar(
+                select(WorkflowExecutionRun)
+                .where(
+                    WorkflowExecutionRun.tenant_id == execution.tenant_id,
+                    WorkflowExecutionRun.task_id == execution.task_id,
+                    WorkflowExecutionRun.run_id == execution.run_id,
+                )
+                .with_for_update()
+            )
+            if (
+                chain is None
+                or parent is None
+                or chain.namespace != successor.namespace
+                or chain.workflow_id != successor.workflow_id
+                or chain.workflow_type != successor.workflow_type
+                or chain.task_queue != successor.task_queue
+                or chain.first_run_id != receipt.first_run_id
+                or receipt.continued_generation != parent.run_generation + 1
+            ):
+                raise ResourceConflict("continuation does not extend the acknowledged Task chain")
+            if parent.close_status is not None and (
+                parent.close_status != receipt.close_status
+                or parent.close_event_id != receipt.close_event_id
+                or parent.closed_at != receipt.closed_at
+            ):
+                raise ResourceConflict("native continued parent close changed")
+            current = await session.scalar(
+                select(WorkflowExecutionRun).where(
+                    WorkflowExecutionRun.tenant_id == execution.tenant_id,
+                    WorkflowExecutionRun.task_id == execution.task_id,
+                    WorkflowExecutionRun.run_generation == receipt.continued_generation,
+                )
+            )
+            if current is not None:
+                if (
+                    current.run_id != successor.run_id
+                    or current.parent_run_id != parent.run_id
+                    or current.started_at != successor.started_at
+                    or current.worker_build_id != successor.worker_build_id
+                    or parent.close_status != receipt.close_status
+                ):
+                    raise ResourceConflict("native successor Run receipt changed")
+                return
+            if (
+                chain.current_run_id != parent.run_id
+                or chain.current_generation != parent.run_generation
+            ):
+                raise ResourceConflict("continuation is not from the current Task Run")
+            task = await session.scalar(
+                select(Task).where(
+                    Task.tenant_id == execution.tenant_id, Task.id == execution.task_id
+                )
+            )
+            if task is None:
+                raise ResourceConflict("continued Task is missing")
+            if request is not None:
+                continuation = request.continuation
+                revision = await session.scalar(
+                    select(InputRevision)
+                    .where(
+                        InputRevision.tenant_id == task.tenant_id, InputRevision.task_id == task.id
+                    )
+                    .order_by(InputRevision.round.desc(), InputRevision.revision.desc())
+                    .limit(1)
+                )
+                allowed_approvers = {
+                    task.input_manifest.get("approver_principal_id"),
+                    task.input_manifest.get("escalation_principal_id"),
+                }
+                last_approval_round = await session.scalar(
+                    select(func.max(ApprovalRound.round))
+                    .join(
+                        Approval,
+                        (Approval.tenant_id == ApprovalRound.tenant_id)
+                        & (Approval.id == ApprovalRound.approval_id),
+                    )
+                    .where(Approval.tenant_id == task.tenant_id, Approval.task_id == task.id)
+                )
+                if (
+                    continuation is None
+                    or request.tenant_id != task.tenant_id
+                    or request.task_id != task.id
+                    or revision is None
+                    or continuation.input_revision_id != revision.id
+                    or continuation.input_digest != revision.input_digest
+                    or continuation.input_round != revision.round
+                    or last_approval_round is None
+                    or continuation.approval_round != last_approval_round + 1
+                    or str(continuation.approver_principal_id) not in allowed_approvers
+                ):
+                    raise ResourceConflict(
+                        "carried input checkpoint is not the persisted Task revision"
+                    )
+            parent.closed_at = receipt.closed_at
+            parent.close_status = receipt.close_status
+            parent.close_event_id = receipt.close_event_id
+            await _append_execution_event(
+                session,
+                tenant_id=task.tenant_id,
+                task_id=task.id,
+                namespace=chain.namespace,
+                workflow_id=chain.workflow_id,
+                run_id=parent.run_id,
+                state="continued_as_new",
+                progress=30,
+                source="temporal_history",
+                source_event_id=f"temporal:close:{parent.run_id}:{receipt.close_event_id}",
+                observed_at=receipt.closed_at,
+                actor_id=task.requester_principal_id,
+                correlation_id=f"task-{task.id}",
+                trace_id=task.input_digest,
+                detail_code=None,
+            )
+            session.add(
+                WorkflowExecutionRun(
+                    tenant_id=task.tenant_id,
+                    task_id=task.id,
+                    run_generation=parent.run_generation + 1,
+                    run_id=successor.run_id,
+                    parent_run_id=parent.run_id,
+                    worker_build_id=successor.worker_build_id,
+                    started_at=successor.started_at,
+                )
+            )
+            chain.current_run_id = successor.run_id
+            chain.current_generation = parent.run_generation + 1
+            chain.worker_build_id = successor.worker_build_id
+            await session.flush()
+            await _append_execution_event(
+                session,
+                tenant_id=task.tenant_id,
+                task_id=task.id,
+                namespace=chain.namespace,
+                workflow_id=chain.workflow_id,
+                run_id=successor.run_id,
+                state="continued",
+                progress=30,
+                source="temporal_history",
+                source_event_id=f"temporal:continued:{parent.run_id}:{successor.run_id}",
+                observed_at=successor.started_at,
+                actor_id=task.requester_principal_id,
+                correlation_id=f"task-{task.id}",
+                trace_id=task.input_digest,
+                detail_code="native_continue_as_new",
+                run_sequence=1,
+            )
 
     async def mark_history_unavailable(self, execution: OpenWorkflowExecution) -> None:
         async with self._session_factory() as session, session.begin():
