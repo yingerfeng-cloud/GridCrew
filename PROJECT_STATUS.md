@@ -1,7 +1,7 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 (S8 Full Runtime Rerun Passed; Independent Scope Review Incomplete)
+Current Milestone: M2 (Candidate Cannot Be Accepted; Required Scope Evidence and Final Independent Judgment Missing)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
@@ -26,6 +26,8 @@ Git Baseline: Committed on main
 2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过，收口提交为 `2e7e458`；未获得 M2 开工授权。
 
 ## M2 实施状态
+
+2026-10-01 本轮明确停点：当前冻结候选 `f760b29` **不能签署验收通过**；M2-13 的组织/工作区全入口拒绝及无副作用证据不足，M2-20 的独立终局判断未完成。用户要求尽快完成后，实际向原独立代理派发了纯既有材料只读审查，收到进展但又被平台中断；累计 3 次，不再循环重试。总控已写入 20 项既有证据分类与最小缺项，不能冒称独立终局报告。已有完整复验实际 21 分 43 秒通过，并非持续测试了 24 小时。本轮仅文档更新，无业务测试/新容器/候选整改，冻结标签不变，不进入 M3。详见[报告第 6 节](docs/tasks/GridCrew_M2_独立验收报告.md#6-本轮明确结果当前候选不能签署通过)。下方保留历史时点状态。
 
 2026-10-01 S8 再次接续：用户明确要求继续并完成独立验收/正式收口，推进授权已收到。安全只读核对冻结候选及独立 checkout 未变、原门禁 JSON 和 40 份日志 SHA 一致、专属支持目标资源 0；没有重跑业务或新增容器。现有独立代理仍是先前工具安全限制导致的错误状态，未重试/换代理绕过。M2-13 权限补证及最终独立判定仍缺，S8/M2-20 未通过；正式收口须独立验证能力恢复并实际通过必需项，重复授权不能替代。详见[S8 报告第 5 节](docs/tasks/GridCrew_M2_独立验收报告.md)。以下记录保留各时点结论。
 
