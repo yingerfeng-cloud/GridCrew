@@ -55,19 +55,21 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 - 测试：确定性/Replay、时间跳跃、幂等与回执丢失、消息竞态、Worker 重启、Schedule 重叠/补跑、权限撤销、取消/补偿、Continue-As-New/Worker 兼容、隔离恢复及 M0/M1 全量回归。
 - 架构门禁：Temporal 为唯一执行权威，PostgreSQL 仅事实/投影，不形成第二套执行、定时或审批内核；所有版本/命令/副作用受范围、权限和审计约束。
 - 完成定义：M2-01—20 全部通过，真实全流程 0 skip/0 unexpected，全新克隆/空卷独立验收通过并正式收口。
-- 下一阶段进入条件：M2 独立验收通过，再编写 M3 正式任务书并获得明确授权；不自动进入 M3。
+- 下一阶段进入条件：M2 独立验收通过及 M3 明确实施授权；用户于 2026-10-01 已要求提前编制 M3 任务书，仅改变文档编制时点，不豁免实施前置条件。
 
-### M3：Agent Runtime、Model Gateway 和 Skill 体系
+### M3：数字员工装配与Agent运行时
 
-- 目标：建立智能运行、模型调用和能力注册治理。
-- 前置条件：M2 可执行内核通过。
-- 范围：员工装配与完整发布（沿 M2 最小快照同一模型扩展）、Agent Run、Model Gateway、Skill Registry、Skill Run、评测基础；以完整开发计划和未来 M3 正式任务书为准。
-- 交付物：可审计 Agent 运行和 Skill 调用链路。
-- 不包含内容：把外部 AI 平台作为内核。
-- 测试：模型调用隔离、Skill 契约、失败处理。
-- 架构门禁：模型调用不绕过 Model Gateway。
-- 完成定义：Agent 可在 Temporal 任务内调用受治理 Skill。
-- 下一阶段进入条件：协作空间任务闭环可接入。
+- 正式任务书：[GridCrew M3：数字员工装配与Agent运行时正式任务书](GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)，V1.0，2026-10-01 已编制；配套[阶段拆分与验收标准](GridCrew_M3_阶段拆分与验收标准.md)。仅文档编制，S0—S8 均未启动。
+- 目标：打通岗位模板→八步装配→隔离评测→正式发布/入职→Temporal 内 Agent/Skill 运行→成果/证据→版本对比与回滚。
+- 前置条件：M2 独立验收正式收口和 M3 明确实施授权；当前均未满足。
+- 范围：至少 3 岗位模板、员工完整装配/发布；Skill/Workflow/Tool/Connector Registry；Model Gateway、Tool Gateway；LangGraph/Agent Runtime、上下文与策略；岗位 Golden Dataset、版本对比、灰度/停用/回滚。沿 M2 同一 EmployeeRelease 扩展，不改写验收导入来源。
+- 交付物：真实装配/评测/发布界面、可治理模型和工具调用、执行与费用回执、版本化数据集、运行/恢复手册及独立验收报告。
+- 不包含内容：M4 完整协作页面、M5 客户专业系统场景、完整多员工编排、未批准的长期记忆/向量方案或生产控制自动执行。
+- 阶段：S0 设计冻结 → S1 领域/Registry → S2 装配/沙箱 → S3 Model Gateway → S4 Agent/Skill/Tool Gateway → S5 评测/发布 → S6 可靠性/治理 → S7 候选冻结 → S8 独立验收。
+- 测试：真实主备模型、至少 2 平台 Skill/1 受控只读 Connector、隔离写入审批、每岗位≥20 案例/每候选≥3 轮评测、八步浏览器闭环、全入口权限、费用/未知回执、发布竞态、旧新 Replay/恢复和 M0—M2 回归。
+- 架构门禁：Temporal 唯一生命周期权威；模型与外部调用分别经过 Model/Tool Gateway；不可变版本和实时权限共同约束执行；Artifact/Evidence 分离。
+- 完成定义：M3-01—24 全部通过，必需真实验收 0 skip/0 unexpected，独立新克隆/空卷复验通过并正式收口。
+- 下一阶段进入条件：M3 独立验收通过，再获 M4 正式任务书与明确授权；不自动进入 M4。
 
 ### M4：Workspace 协作与正式任务闭环
 
@@ -85,7 +87,7 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 - 目标：接入 2-3 名数字员工、至少 2 个真实 Skill 和 1 个真实 Connector。
 - 前置条件：M4 闭环通过。
-- 范围：员工发布、Skill 版本、Tool Gateway、Connector 回执和证据。
+- 范围：复用 M3 已实现的员工发布、Skill/Workflow/Tool/Connector Registry 与 Gateway，接入首批客户专业能力、真实系统回执和证据；不把这些平台基础推迟到 M5。具体业务场景、协议与权限须另行批准。
 - 交付物：首批真实能力和连接器演示链路。
 - 不包含内容：R2/R3 场景铺展。
 - 测试：真实工具回执、幂等、超时、限流、审计。

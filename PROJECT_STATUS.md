@@ -7,6 +7,7 @@ M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
 M2: S7 Candidate f760b29 Frozen; S8 Authorized but Not Accepted; M3 Not Started (2026-10-01)
+M3: Taskbook V1.0 Prepared; S0—S8 Not Started; Awaiting M2 Acceptance and Explicit Implementation Authorization (2026-10-01)
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -24,6 +25,10 @@ Git Baseline: Committed on main
 2026-09-20，M0 经独立反例审查、整改和全新环境复验通过，证据见 [M0 独立验收报告](docs/tasks/GridCrew_M0_独立验收报告.md)。M1 随后按 [正式任务书 V1.0](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)完成第 0—7 轮：领域与迁移、真实人类/服务身份、租户授权与审计、技术事件、Artifact/Evidence、最小界面与运维以及最终验收均已收口。实施证据见 [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)。
 
 2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过，收口提交为 `2e7e458`；未获得 M2 开工授权。
+
+## M3 任务书编制状态
+
+2026-10-01，按用户当前明确要求提前编制 [M3：数字员工装配与Agent运行时正式任务书](docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)及[阶段拆分与验收标准](docs/tasks/GridCrew_M3_阶段拆分与验收标准.md)。覆盖八步装配、四类 Registry、Model/Tool Gateway、LangGraph/Agent Runtime、岗位 Golden Dataset、正式发布/入职/灰度/回滚；划分 S0—S7 实施与 S8 独立验收，定义 M3-01—24 门禁。当前只编制文档，所有阶段未启动；不修改业务实现、M2 冻结候选或独立结论，不调用模型、不创建验证环境或派发实施任务。M2 独立验收正式收口与 M3 明确实施授权仍是开工前置条件。真实模型/费用授权、精确依赖和评测预算在获准后的 S0 冻结，客户场景及长期记忆选择未被代决。
 
 ## M2 实施状态
 
