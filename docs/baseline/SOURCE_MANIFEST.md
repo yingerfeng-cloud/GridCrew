@@ -25,5 +25,5 @@
 | M-1C 任务书 | docs/tasks/GridCrew_M-1C_编码前收口整改与M0基线冻结任务书.md | Markdown | M-1C | 17423 | 6A40F6E4EC30AF40D05A70D40E0743E96B2CFEBB0FE6BF3F100219DB4AD2082D | 是 | M-1C 审计归档 | 否 |
 | M0 正式任务书 | docs/tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md | Markdown | M0 | 27560 | 32F426E13782DD17CA407B82C2DC1B4689F2AF2686C7BAA6F7ADE638A2DAB955 | 是 | M0 唯一正式执行依据 | 否 |
 | M1 正式任务书 | docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md | Markdown | M1 V1.0 | 33647 | ED328ACDDD3F383A842A11A0A66B00C327A4ECE3B0F25F774CA9C81BD34D3965 | 是 | 用户授权编写并下发的 M1 执行依据 | 仅执行状态与证据链接；范围变更须批准 |
-| M2 正式任务书 | docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md | Markdown | M2 V1.0 | 42949 | AEB891CFA242C001AD6BCBBDA7F4F3DB8D38B725AF9F6E88CF2BB636D98F2FD9 | 是；S0—S7实施门禁通过，S7候选冻结后停止、S8未执行 | M2 范围、边界、20 项验收与停止条件 | 仅执行状态与证据链接；范围变更须批准 |
-| M2 阶段拆分与验收标准 | docs/tasks/GridCrew_M2_阶段拆分与验收标准.md | Markdown | M2 V1.0 | 11806 | F85EBED807B715941BFF1CE6A96036AC0456B88D345838E6450C03C55C895AF0 | 配套；S0—S7实施门禁通过，S8待独立验收、标准未变 | S0—S7 实施与 S8 独立验收交接和门禁 | 仅阶段状态与证据；标准变更须批准 |
+| M2 正式任务书 | docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md | Markdown | M2 V1.0 | 44223 | 3AC544D6CE4A48E03A840515A655B1C219071AFED377FC85673E5CC5C4C0E77D | 是；S0—S7通过且候选冻结，S8统一复验通过、独立核验未通过 | M2 范围、边界、20 项验收与停止条件 | 仅执行状态与证据链接；范围变更须批准 |
+| M2 阶段拆分与验收标准 | docs/tasks/GridCrew_M2_阶段拆分与验收标准.md | Markdown | M2 V1.0 | 12324 | 0DB41B882BD9C8A6FF333D4359703A6CD544C1069FEA94FB68A613C32B4E8671 | 配套；S8独立权限补证未完成，未通过；标准未变 | S0—S7 实施与 S8 独立验收交接和门禁 | 仅阶段状态与证据；标准变更须批准 |

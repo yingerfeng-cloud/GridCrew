@@ -1,12 +1,12 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 (S0-S7 Implementation Gates Passed; Candidate Freeze; Awaiting S8)
+Current Milestone: M2 (S8 Full Runtime Rerun Passed; Independent Scope Review Incomplete)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
-M2: S0-S7 Implementation Verified; S7 Candidate Ref codex/m2-s7-candidate-20261001; S8/M3 Not Executed (2026-10-01)
+M2: S7 Candidate f760b29 Frozen; S8 Authorized but Not Accepted; M3 Not Started (2026-10-01)
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -26,6 +26,8 @@ Git Baseline: Committed on main
 2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过，收口提交为 `2e7e458`；未获得 M2 开工授权。
 
 ## M2 实施状态
+
+2026-10-01 S8 最新接续：用户已明确授权 S8 及无实施历史的独立子代理。冻结候选 `f760b29495c85ced3139e5da41c81c38d8ba1738` 的新克隆/空卷完整统一复验实际退出 0，1302.988 秒，624 Python/19 前端、118 真实集成及三类恢复通过；私有验证 tree 与候选相同。独立组织/空间逐路径权限补证尚未完成，计划创建范围存在待判定源码疑点、无真实绕权实证，代理连续两回合被工具风控中断。总控只读收尾确认本轮资源 0，原 52 容器/61 卷/13 网络身份、挂接和状态未变（仅规范化一个 Mounts 列表顺序）；无产品/测试/锁/部署修改。仅保存进度提交，S8/M2-20 未通过，M2 未正式收口，不进入 M3。详见[S8 过程报告](docs/tasks/GridCrew_M2_独立验收报告.md)与[进度引用](docs/tasks/evidence/m2_s8_progress_references.json)。下方均为此前阶段的历史状态，不覆盖本段。
 
 2026-10-01 S7 最终合取：私有精确快照 `7c7b08c350bb4fe106ba93b62870aa864e2bf5fb` 的全新克隆/frozen安装与统一入口实际exit0；624 Python软件、19 TS/前端、26平台+70执行+19浏览器宿主+3恢复集成、10必需不同浏览器spec均通过，0skip/0unexpected/0flaky。实际源Task/History/成果字节、双用户补参/重审/取消、计划与三类恢复一致；5原Task恢复0丢失/重复，业务阶段42.103477秒。最初52容器/61卷/13网络创建前与精确清理后逐项相等，新项目资源剩余0；旧资源未动，私有介质留存S8。主实现/测试/锁/部署与已验证快照一致，随后仅补报告/证据/文档状态并检查，随一个S7阶段提交冻结 `refs/tags/codex/m2-s7-candidate-20261001`。见[执行报告](docs/tasks/GridCrew_M2_执行与验收报告.md)和[最终引用](docs/tasks/evidence/m2_s7_final_gate_references.json)。远程CI未运行（没有remote）；M2-20/S8未执行，M2未正式验收，不进入M3。以下为各时点历史记录，不能覆盖本段最终实施状态。
 

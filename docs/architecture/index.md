@@ -21,4 +21,4 @@
 
 M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/GridCrew_M1_独立验收报告.md)。M1 第 0—7 轮实现均落实本目录已接受决策，没有形成第二套执行内核。
 
-[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)已获 S0—S7 实施授权；各阶段实施门禁已通过，S7 随单独提交冻结候选并停止，证据见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。S8 尚未执行。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 仅将最小不可变员工运行快照与开发/验收受控导入前置至 M2；完整发布仍属 M3，Temporal 唯一执行权威不变。不以实施报告冒充独立验收，不进入 M3。
+[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)的 S0—S7 实施门禁已通过，候选冻结，证据见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。S8 后续获授权并完成完整运行复验，但独立权限补证受工具风控阻断，尚未通过，见[S8 过程报告](../tasks/GridCrew_M2_独立验收报告.md)。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 的最小范围与 Temporal 唯一执行权威不变；完整发布仍属 M3。未修改架构或候选，不以运行回归冒充独立验收，不进入 M3。
