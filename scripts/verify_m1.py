@@ -175,9 +175,14 @@ def require_services(env_file: Path) -> None:
 
 
 def integration_environment(
-    values: Mapping[str, str], *, postgres_port: int, token: str, project: str
+    values: Mapping[str, str],
+    *,
+    postgres_port: int,
+    token: str,
+    project: str,
+    inherit_gridcrew: bool = True,
 ) -> dict[str, str]:
-    environment = merged_environment(values)
+    environment = merged_environment(values, inherit_gridcrew=inherit_gridcrew)
     migrator_url = (
         "postgresql+asyncpg://gridcrew_migrator:"
         f"{values['GRIDCREW_MIGRATION_POSTGRES_PASSWORD']}@127.0.0.1:{postgres_port}/gridcrew_test"

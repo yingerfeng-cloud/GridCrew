@@ -63,7 +63,7 @@ from tests.integration.test_m2_approval_delivery import (
     _wait_for_input_request,
     _wait_for_round,
 )
-from tests.integration.test_m2_s6_migrations import CONTAINER, _docker, _sql
+from tests.integration.test_m2_s6_migrations import CONTAINER, PROJECT, _docker, _sql
 from tests.integration.test_m2_task_delivery import (
     INPUT_BYTES,
     ROOT,
@@ -174,7 +174,7 @@ async def test_real_api_transport_wait_command_and_worker_trace_facts(
     binding = inspected["NetworkSettings"]["Ports"]["5432/tcp"]
     if (
         inspected["Name"] != "/" + CONTAINER
-        or inspected["Config"]["Labels"].get("com.docker.compose.project") != "gridcrew-m1-m2s3"
+        or inspected["Config"]["Labels"].get("com.docker.compose.project") != PROJECT
         or inspected["Config"]["Labels"].get("com.docker.compose.service") != "postgres"
         or not inspected["State"]["Running"]
         or inspected["State"]["Paused"]

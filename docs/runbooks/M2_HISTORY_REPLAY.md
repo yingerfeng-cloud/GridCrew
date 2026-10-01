@@ -1,6 +1,6 @@
 # M2 真实历史归档、脱敏与离线回放
 
-状态：S6 历史归档/Replay、真实未观察续Run及阶段合取门禁已通过，详见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)；待单独提交，S7未开始。归档本身不是灾备备份、业务执行成功证明或 S8 独立验收。版本仍为 Temporal Server 1.31.2 / Python SDK 1.30.0。
+状态：S6 已单独提交 `614c130`；S7 完整实施门禁已通过并随阶段提交冻结候选，见[最终S7引用](../tasks/evidence/m2_s7_final_gate_references.json)和[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。S6 历史归档/Replay、真实未观察续Run及阶段合取证据见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)。归档本身不是灾备备份、业务执行成功证明或 S8 独立验收，S8尚未执行。版本仍为 Temporal Server 1.31.2 / Python SDK 1.30.0。
 
 ## 1. 归档来源与完整性
 
@@ -40,4 +40,14 @@ History JSON 使用 SDK 原生序列化并固定 SHA，只有该目录的 `histo
 
 仓库归档只包含可公开的自有合成历史，用于版本兼容，随源代码保留；不是通用生产 History 下载器。真实服务的 Namespace 保留期必须单独核验和记录，当前本地 Compose 初始化为 1d；关闭 History 过期/不可见仍保持 unknown，不能据此认定成功、删业务事实或导入此 JSON “恢复”原任务。
 
-真实 History/业务/身份/对象备份必须受控、不得提交密钥或敏感原始 dump。M2 协调停写、Temporal 主存储及 Visibility 的空目标恢复、可观测性与全部 Worker 健康仍未完成；归档或离线 Replay 不能替代这些门禁。详细失败/修复、验证和剩余项见 [M2 实施计划](../tasks/GridCrew_M2_实施计划.md)第 13 节。
+真实 History/业务/身份/对象备份必须受控、不得提交密钥或敏感原始 dump。S6 的协调恢复证据不能代替 S7 全新克隆/空卷与恢复后浏览器复验；归档或离线 Replay 同样不能替代这些门禁。详细失败/修复、验证和剩余项见 [M2 实施计划](../tasks/GridCrew_M2_实施计划.md)第 13—14 节。
+
+## 6. S5 之前的三路径兼容样本
+
+S7 发现外层 History JSON 的 patch 文本检查不成立：原生 `core_patch` ID 位于 base64 编码的 `patch-data` Payload。`native_patch_ids` 解码该原生 Payload 后核验。已有 S5/S6 success 样本确实包含 S5 budget/order patch；它只能证明自身历史可重放，不能证明没有这些 patch 的旧分支。
+
+`tests/fixtures/m2_legacy_history/` 追加普通成功、审批成功（父/子）、无副作用取消共四份完整真实历史，源为精确 Git 对象 `109483418c92474df6153ac6e4c3c0f4134aaed6` 的 S4 Workflow/Domain/Contract。Worker 导入路径、源码 SHA、原生 build 和三条路径均校验后，由当前 Replayer 严格通过再导出。仅按第 2 节脱敏，四份原生 JSON 字节精确排除通用格式器；manifest 不排除。既有 S5/S6 样本不覆盖、不删除。
+
+这组是旧源码在新自有服务上的真实复现，不是已保留旧 Task 的续跑，也不是恢复。S4 没有 S5 才实现的业务取消 Update，取消样本由原生 Cancel RPC 生成；当前业务取消/权限/补偿必须另过真实门禁。独立空 S7 源使用专属 UUID 数据库及 Namespace，不能混入其它回归库；失败保留原事实，不以改状态或删除失败记录修复。
+
+离线必需入口：`.venv/bin/python -m pytest -q tests/test_m2_legacy_history_archive.py`。它执行四份实际 Replay、初次输入为空时省略新增可选字段的真实 wire 检查，以及外层文本扫描漏判的反例。正常集成重现不设置 `GRIDCREW_M2_LEGACY_HISTORY_CAPTURE_ROOT`，不会覆盖已有 corpus。S7 统一入口、完整恢复和最终候选门禁已通过，S8仍须独立复验，不能用此离线入口代替全量。

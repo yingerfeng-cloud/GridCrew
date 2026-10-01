@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-01",
+  "scope": "S7 development-only real two-user input/re-approval/cancellation and query display correction; not the unified gate",
+  "source_head": "614c130c3caf36dac795fa01da6d8f79d596f6fc",
+  "candidate_commit": null,
+  "s7_gate_passed": false,
+  "s8_executed": false,
+  "m3_started": false,
+  "owned_project": "gridcrew-m2-verify-407d65e3bbc1",
+  "new_docker_resources_created": 0,
+  "isolation": "new exact-owned UUID test database and Temporal namespace per explicit attempt; the pristine final source gridcrew-m2-verify-339c252606c4 is not used for development business fixtures",
+  "attempts": [
+    {
+      "private_media_basename": "gridcrew-m2-s7-commands-probe-qluwbbnf",
+      "passed": 0, "failed": 2, "deselected": 15, "skipped": 0, "seconds": 46.28,
+      "result_sha256": "a55d63606c8586591ddfd8a72eb9aeb609ea1c3c2f094bec6e44720e57ecd171",
+      "private_log_sha256": "0674eebca884d7e2db46f6359ca83f80a043f84d789b03968890a516b055a53d",
+      "failures": ["changes_requested locator also matched a hidden select option", "page showed only validated durable projection while original Workflow was waiting for approval"]
+    },
+    {
+      "private_media_basename": "gridcrew-m2-s7-commands-probe-2dltyh47",
+      "passed": 1, "failed": 1, "deselected": 15, "skipped": 0, "seconds": 60.18,
+      "result_sha256": "c467e5f583be693b13c1a3f7a15603cabd0fbf6b39d232110be5bdb5a9b5ec7d",
+      "private_log_sha256": "7e6b8b8764f5afe414b3db27814aefea6611b1b45040da0f842f070d10ee0842",
+      "failures": ["dedicated real Temporal address was not supplied to API fixture; live query explicitly unavailable, not a fake phase"]
+    },
+    {
+      "private_media_basename": "gridcrew-m2-s7-commands-probe-nf_vkvwl",
+      "passed": 1, "failed": 1, "deselected": 15, "skipped": 0, "seconds": 53.40,
+      "result_sha256": "c467e5f583be693b13c1a3f7a15603cabd0fbf6b39d232110be5bdb5a9b5ec7d",
+      "private_log_sha256": "f502f8fab044980e2248d674f1c91dff11a2808111fb460ba3bf454d1950e932",
+      "failures": ["browser saw actual waiting_approval and cancel request 202, but old S3 test Worker lacked lifecycle Activity registration; native History activity failure NotFoundError"],
+      "native_history_read_only_diagnosis": true
+    },
+    {
+      "private_media_basename": "gridcrew-m2-s7-commands-probe-aepemw1w",
+      "passed": 1, "failed": 1, "deselected": 15, "skipped": 0, "seconds": 157.69,
+      "result_sha256": "c467e5f583be693b13c1a3f7a15603cabd0fbf6b39d232110be5bdb5a9b5ec7d",
+      "private_log_sha256": "d6f088911b04f85772bf428ecb96a98653e9663234571dfdd116ee0ce99452a1",
+      "failures": ["cancelled state and refresh passed; second actual OIDC login used SSO, but fixture awaited an absent username field until 120-second deadline"]
+    },
+    {
+      "private_media_basename": "gridcrew-m2-s7-commands-probe-bc5yaj18",
+      "passed": 2, "failed": 0, "deselected": 15, "skipped": 0, "unexpected": 0,
+      "seconds": 58.32, "command_seconds": 59.085, "exit_code": 0,
+      "result_sha256": "6ca3a653155eabece8346f1354b39b968a41b8d4360c648ecb179440c1040635",
+      "private_log_sha256": "b9ffd3a86ea22fe3ebf67eec7cfd1edafcba1883121e6b97cd5bb0f6834b2e9a",
+      "proven_by_actual_test_assertions": ["real separate OIDC users, changes requested, browser input revision and second approval round", "native completed parent/child History strict Replay and actual output bytes/hash/Evidence", "real owner saw native query waiting_approval, cancel POST 202 and original cancelled state after refresh/logout/new OIDC session", "native parent/child CANCELED close events and strict Replay, one authorized cancel command/completed receipt, no deliverables or approval decision"],
+      "scope": "explicit development two-case subset, not a full 17-case file or unified new-clone gate"
+    }
+  ],
+  "current_fix": {
+    "authorization_precedes_query": true,
+    "query_pins_exact_run_and_namespace_generation": true,
+    "query_is_read_only_no_projection_writes": true,
+    "query_failure_is_explicit_not_a_fake_live_phase": true,
+    "command_preconditions_still_use_durable_chain_sequence": true,
+    "workflow_history_or_patches_changed": false,
+    "real_temporal_fixture_address_and_lifecycle_registration_corrected": true,
+    "browser_media_private_parent_preserved": true,
+    "api_unit_passed": 50,
+    "web_unit_passed": 16,
+    "mypy_sources": 316,
+    "contracts_lint_types_reproducible": true,
+    "ruff_files": 405,
+    "complete_real_current_attempt_passed": true
+  },
+  "source_sha256": {
+    "apps/api/src/gridcrew_api/execution_inspector.py": "208eb9540b985047ab938d71e15ac59d6c08cc0856bfdad2841dc8ec5892f1bf",
+    "apps/api/src/gridcrew_api/runtime.py": "f332866c856f61b13eddf0aad7d635526579ca74aa852699157b6e4ef6be817d",
+    "apps/api/src/gridcrew_api/app.py": "321739628cce1e32269155981e0b2a11a9f57cfd78fedaba7a8b0ff008b834ee",
+    "packages/py/contracts/src/gridcrew_contracts/execution.py": "79ea36d31e15ddb310d3103297536038bd68a39f8da2be6f2c6a1c4a91db41f5",
+    "packages/ts/contracts/openapi.json": "16f3523f1da7a0d8e9c9ee86cc7c4128c823b2686434d45b92ddbb081399001a",
+    "packages/ts/contracts/src/generated.ts": "5f7ff2301a4a171eb65e8d93cd19e4070622f0e40216d0516ef318576c7b58a5",
+    "apps/web/src/TaskExecution.tsx": "b7d4b593ff1e0e2528671a5822dfb84c450907badf259727635627c9c745fca7",
+    "tests/e2e/m2-s3-approval.spec.ts": "e765e0c753a0cc9f4a99e3e0f044eb3b02f5e7ad7597e62c2b1cde35f7ae3063",
+    "tests/e2e/m2-s7-task-cancel.spec.ts": "a419242a33dee875b9509ee51f8d515d963e03bddaef5ac4f0a6f12335a49e8b",
+    "tests/integration/test_m2_approval_delivery.py": "8de8411fdcfae6429a773ce731bc9e730bd99df6c5c750236f4e0efa6f31fc89"
+  },
+  "remaining": ["Exact fresh-clone complete quality/source/restore/browser/resource gates", "S7 formal report, evidence mapping and separate commit after all gates; then freeze and stop for S8"]
+}

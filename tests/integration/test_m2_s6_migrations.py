@@ -17,9 +17,11 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from scripts.m2_verification_scope import isolated_project
 from tests.integration.test_m2_task_delivery import ROOT, _database_urls, _seed_task_source
 
-CONTAINER = "gridcrew-m1-m2s3-postgres-1"
+PROJECT = isolated_project()
+CONTAINER = f"{PROJECT}-postgres-1"
 
 
 async def _docker(*arguments: str) -> str:
@@ -68,7 +70,7 @@ async def test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts(
     bindings = inspected["NetworkSettings"]["Ports"]["5432/tcp"]
     if (
         inspected["Name"] != "/" + CONTAINER
-        or labels.get("com.docker.compose.project") != "gridcrew-m1-m2s3"
+        or labels.get("com.docker.compose.project") != PROJECT
         or labels.get("com.docker.compose.service") != "postgres"
         or not inspected["State"]["Running"]
         or inspected["State"]["Paused"]

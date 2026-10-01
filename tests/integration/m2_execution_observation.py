@@ -20,13 +20,15 @@ from sqlalchemy.engine import make_url
 
 async def owned_empty_observation_database(prefix: str) -> tuple[str, str, str]:
     """Only a fresh test-owned UUID DB; no post-migration privilege changes."""
-    from tests.integration.test_m2_s6_migrations import CONTAINER, _docker, _sql
+    from tests.integration.test_m2_s6_migrations import CONTAINER, PROJECT, _docker, _sql
     from tests.integration.test_m2_task_delivery import _database_urls
 
     if prefix not in {
         "gridcrew_test_s6_comp_observe",
         "gridcrew_test_s6_quarantine",
         "gridcrew_test_s6_publisher",
+        "gridcrew_test_s7_legacy",
+        "gridcrew_test_s7_regression",
     }:
         raise ValueError("Unregistered owned observation fixture")
     migration_url, application_url = _database_urls()
@@ -35,7 +37,7 @@ async def owned_empty_observation_database(prefix: str) -> tuple[str, str, str]:
     binding = inspected["NetworkSettings"]["Ports"].get("5432/tcp", [])
     if (
         inspected["Name"] != "/" + CONTAINER
-        or inspected["Config"]["Labels"].get("com.docker.compose.project") != "gridcrew-m1-m2s3"
+        or inspected["Config"]["Labels"].get("com.docker.compose.project") != PROJECT
         or inspected["Config"]["Labels"].get("com.docker.compose.service") != "postgres"
         or not inspected["State"]["Running"]
         or inspected["State"]["Paused"]

@@ -99,7 +99,7 @@ def smoke(_: argparse.Namespace) -> None:
 
 def test(_: argparse.Namespace) -> None:
     run(["pnpm", "-r", "test"])
-    run(["uv", "run", "pytest", "-m", "not integration and not e2e"])
+    run(["uv", "run", "python", "-m", "pytest", "-m", "not integration and not e2e"])
 
 
 def security(_: argparse.Namespace) -> None:
@@ -112,7 +112,7 @@ def check(_: argparse.Namespace) -> None:
     run(["uv", "run", "ruff", "format", "--check", "."])
     run(["uv", "run", "ruff", "check", "."])
     run(["uv", "run", "mypy", "."])
-    run(["uv", "run", "pytest", "-m", "not integration and not e2e"])
+    run(["uv", "run", "python", "-m", "pytest", "-m", "not integration and not e2e"])
     run(["uv", "run", "python", "scripts/security_scan.py"])
     run(["uv", "run", "python", "scripts/license_gate.py"])
     run(
@@ -132,6 +132,13 @@ def verify_m1(_: argparse.Namespace) -> None:
     run([sys.executable, "scripts/verify_m1.py"])
 
 
+def verify_m2(args: argparse.Namespace) -> None:
+    command = [sys.executable, "scripts/verify_m2.py"]
+    if getattr(args, "resume_owned_attempt", None):
+        command.extend(["--resume-owned-attempt", str(args.resume_owned_attempt)])
+    run(command)
+
+
 COMMANDS = {
     "doctor": doctor,
     "bootstrap": bootstrap,
@@ -144,6 +151,7 @@ COMMANDS = {
     "check": check,
     "security": security,
     "verify-m1": verify_m1,
+    "verify-m2": verify_m2,
 }
 
 
@@ -151,7 +159,10 @@ def main() -> int:
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description="GridCrew workspace command runner")
     parser.add_argument("command", choices=COMMANDS)
+    parser.add_argument("--resume-owned-attempt", type=Path)
     args = parser.parse_args()
+    if args.resume_owned_attempt and args.command != "verify-m2":
+        parser.error("--resume-owned-attempt is only available for verify-m2")
     COMMANDS[args.command](args)
     return 0
 

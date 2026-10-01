@@ -16,7 +16,8 @@ COPY migrations migrations
 COPY packages/py packages/py
 COPY workers workers
 
-RUN uv sync --frozen --all-packages --no-dev \
+RUN --mount=type=cache,id=gridcrew-uv-cp313,target=/root/.cache/uv \
+    uv sync --frozen --all-packages --no-dev \
     && groupadd --system --gid 10001 gridcrew \
     && useradd --system --uid 10001 --gid gridcrew --home-dir /app gridcrew \
     && chown -R gridcrew:gridcrew /app

@@ -1,6 +1,6 @@
 # GridCrew
 
-GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0 运行骨架与 **M1 平台基础及核心领域模型**均已独立验收通过。M2 的 S0—S6 已通过阶段门禁，开发/测试环境的正式文件核验任务、补参/审批、Temporal 定时以及真实取消/补偿恢复链路已验证；S6 兼容与协调恢复门禁已通过、待单独提交，S7未开始，完整 M2 尚未冻结候选或独立验收。当前进度与真实证据见 [M2 实施计划](docs/tasks/GridCrew_M2_实施计划.md)。
+GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0 运行骨架与 **M1 平台基础及核心领域模型**均已独立验收通过。M2 的 S0—S6 已分别通过阶段门禁并提交；S7 的完整新克隆、真实任务/浏览器、三类恢复和资源清理门禁已通过，随本阶段提交冻结候选并停止。**S8 独立验收尚未执行，M2 尚未正式验收，不进入 M3。** 实现、实际证据和候选定位见 [M2 执行与验收报告](docs/tasks/GridCrew_M2_执行与验收报告.md)。
 
 ## 一键开始
 
@@ -50,10 +50,13 @@ python scripts/gridcrew.py test
 python scripts/gridcrew.py check
 python scripts/gridcrew.py security
 python scripts/gridcrew.py verify-m1
+python scripts/gridcrew.py verify-m2
 pnpm test:e2e
 ```
 
 `verify-m1` 是里程碑验收入口，只能使用专属 Compose project、非占位配置和可清理的隔离数据卷；日常开发不要对共享环境执行。
+
+`verify-m2` 从确定源码快照独立克隆、按锁文件安装，实际执行 M0/M1/M2、恢复和浏览器门禁；成功才清理本次专属资源，失败保留证据，不自动重试或清理历史栈。它不执行 S8 或 M3，详见[统一命令](docs/development/COMMANDS.md)。
 
 常见故障首先运行 `python scripts/gridcrew.py doctor` 与 `python scripts/gridcrew.py status`。首次使用本地登录还需按[本地身份与 OIDC](docs/runbooks/LOCAL_IDENTITY.md)建立受控 GridCrew 映射；详细操作见[开发文档](docs/development/index.md)和[运行手册](docs/runbooks/index.md)。
 
@@ -61,8 +64,9 @@ pnpm test:e2e
 
 - [项目文档索引](docs/index.md)
 - [架构与模块边界](docs/architecture/index.md)
-- [当前正式任务书：M2 Temporal 可靠执行内核（S0—S6 阶段门禁通过）](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)
+- [当前正式任务书：M2 Temporal 可靠执行内核（S7 实施门禁通过，待 S8）](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)
 - [M2 阶段拆分与验收标准](docs/tasks/GridCrew_M2_阶段拆分与验收标准.md)
+- [M2 执行与验收报告（实施候选，不是独立验收）](docs/tasks/GridCrew_M2_执行与验收报告.md)
 - [M1 平台基础与核心领域模型任务书（已验收）](docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md)
 - [M1 执行与验收报告](docs/tasks/GridCrew_M1_执行与验收报告.md)
 - [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)
@@ -71,4 +75,4 @@ pnpm test:e2e
 
 ## 下一步
 
-S5 已独立提交 `701b19b`，S6 门禁已通过、待单独提交；其提交形成后才进入 S7。每阶段通过门禁并单独提交。S7 完成后冻结候选并停止，交由 S8 独立验收；不进入 M3。完整员工装配与发布仍属 M3，不在当前最小快照范围内。
+冻结引用 `refs/tags/codex/m2-s7-candidate-20261001` 唯一指向本 S7 阶段提交。实施到此停止，等待另行授权的 S8 独立验收；不进入 M3。完整员工装配与发布仍属 M3，不在当前最小快照范围内。远程 CI 未运行，没有配置 Git remote；不得将本地门禁描述为绿色远程 CI。

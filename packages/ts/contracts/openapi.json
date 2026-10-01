@@ -5781,8 +5781,45 @@
             "title": "First Run Id",
             "type": "string"
           },
+          "live_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Temporal Query phase; observational only, never a command precondition.",
+            "title": "Live Phase"
+          },
           "namespace": {
             "title": "Namespace",
+            "type": "string"
+          },
+          "query_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "UTC time of the live query observation or unavailable attempt.",
+            "title": "Query Observed At"
+          },
+          "query_status": {
+            "default": "not_requested",
+            "description": "Status of a read-only query of the exact current Run; not a durable projection.",
+            "enum": [
+              "not_requested",
+              "available",
+              "unavailable",
+              "closed"
+            ],
+            "title": "Query Status",
             "type": "string"
           },
           "runs": {

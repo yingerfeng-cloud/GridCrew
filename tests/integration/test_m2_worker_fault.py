@@ -54,6 +54,7 @@ from temporalio.api.enums.v1 import EventType, TimeoutType
 from temporalio.client import Client
 from temporalio.worker import Replayer, Worker
 
+from scripts.m2_verification_scope import isolated_project
 from tests.integration.test_m2_task_delivery import (
     INPUT_BYTES,
     ROOT,
@@ -75,7 +76,8 @@ async def _docker(*arguments: str) -> str:
 async def _validated_dependency_container(mode: str, settings: Settings) -> str:
     if mode not in {"postgres", "seaweedfs"}:
         raise ValueError("unsupported isolated dependency fault")
-    name = f"gridcrew-m1-m2s3-{mode}-1"
+    project = isolated_project()
+    name = f"{project}-{mode}-1"
     row = json.loads(await _docker("inspect", name))[0]
     labels = row["Config"]["Labels"]
     port = "5432/tcp" if mode == "postgres" else "8333/tcp"
@@ -85,7 +87,7 @@ async def _validated_dependency_container(mode: str, settings: Settings) -> str:
     )
     if (
         row["Name"] != f"/{name}"
-        or labels.get("com.docker.compose.project") != "gridcrew-m1-m2s3"
+        or labels.get("com.docker.compose.project") != project
         or labels.get("com.docker.compose.service") != mode
         or not row["State"]["Running"]
         or row["State"]["Paused"]

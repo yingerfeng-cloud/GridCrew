@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService, OidcProvider
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.execution_inspector import WorkflowQueryObservation
 from gridcrew_application import (
     AccessControlService,
     ArtifactService,
@@ -24,6 +25,7 @@ from gridcrew_application import (
     ScheduleService,
     TaskCommandService,
     TaskService,
+    WorkflowExecutionRecord,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
@@ -245,6 +247,10 @@ class ApiRuntimeStub:
         return []
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+        del record
+        raise AssertionError("not used")
+
+    async def inspect_execution(self, record: WorkflowExecutionRecord) -> WorkflowQueryObservation:
         del record
         raise AssertionError("not used")
 

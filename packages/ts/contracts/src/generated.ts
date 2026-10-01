@@ -3672,8 +3672,25 @@ export interface components {
       current_run_id: string;
       /** First Run Id */
       first_run_id: string;
+      /**
+       * Live Phase
+       * @description Temporal Query phase; observational only, never a command precondition.
+       */
+      live_phase?: string | null;
       /** Namespace */
       namespace: string;
+      /**
+       * Query Observed At
+       * @description UTC time of the live query observation or unavailable attempt.
+       */
+      query_observed_at?: string | null;
+      /**
+       * Query Status
+       * @description Status of a read-only query of the exact current Run; not a durable projection.
+       * @default not_requested
+       * @enum {string}
+       */
+      query_status: "not_requested" | "available" | "unavailable" | "closed";
       /** Runs */
       runs: components["schemas"]["WorkflowExecutionRunView"][];
       /**

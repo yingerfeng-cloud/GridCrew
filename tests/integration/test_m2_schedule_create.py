@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import tempfile
 from contextlib import AsyncExitStack
@@ -73,6 +72,7 @@ from temporalio.client import (
 from temporalio.service import RPCError, RPCStatusCode
 from temporalio.worker import Worker
 
+from scripts.m2_verification_results import playwright_result
 from tests.integration.test_m1_role_matrix import seed_baseline_role
 from tests.integration.test_m2_task_delivery import (
     INPUT_BYTES,
@@ -144,6 +144,7 @@ async def _browser_schedule_round(
             await asyncio.sleep(0.05)
         assert server.started
         with tempfile.TemporaryDirectory(prefix="gridcrew-m2-s4-playwright-") as output_dir:
+            report_path = Path(output_dir) / "report.json"
             environment = dict(os.environ)
             environment.update(
                 {
@@ -151,19 +152,20 @@ async def _browser_schedule_round(
                     "GRIDCREW_E2E_M2_S4_SCHEDULE_ID": str(schedule_id),
                     "GRIDCREW_E2E_M2_S4_BUSINESS_KEY": business_key,
                     "GRIDCREW_PLAYWRIGHT_CHANNEL": "chrome",
+                    "GRIDCREW_PLAYWRIGHT_DIRECT_VITE": "true",
+                    "PLAYWRIGHT_JSON_OUTPUT_FILE": str(report_path),
                 }
             )
             process = await asyncio.create_subprocess_exec(
-                "pnpm",
-                "--dir",
-                "apps/web",
-                "exec",
-                "playwright",
+                str(ROOT / "apps/web/node_modules/.bin/playwright"),
                 "test",
                 "-c",
-                "../../playwright.config.ts",
+                "playwright.config.ts",
                 "m2-s4-schedule.spec.ts",
                 "--workers=1",
+                "--retries=0",
+                "--forbid-only",
+                "--fail-on-flaky-tests",
                 "--reporter=json",
                 "--output",
                 output_dir,
@@ -173,24 +175,13 @@ async def _browser_schedule_round(
                 stderr=asyncio.subprocess.PIPE,
             )
             try:
-                stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=180)
+                await asyncio.wait_for(process.communicate(), timeout=180)
             except TimeoutError:
                 process.terminate()
                 await process.wait()
                 raise
-            try:
-                report = json.loads(stdout)
-                stats = report["stats"]
-                expected = int(stats["expected"])
-                skipped = int(stats["skipped"])
-                unexpected = int(stats["unexpected"])
-            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
-                raise AssertionError(
-                    f"S4 browser test returned no valid report: {stderr.decode()[:1200]}"
-                ) from error
-            assert (process.returncode, expected, skipped, unexpected) == (0, 1, 0, 0), (
-                f"S4 browser result: {stdout.decode()[-3000:]} {stderr.decode()[-1200:]}"
-            )
+            assert process.returncode == 0, "S4 browser failed; no success receipt"
+            assert playwright_result(report_path, ["m2-s4-schedule.spec.ts"])["passed"] == 1
     finally:
         pump_stop.set()
         await pump_task

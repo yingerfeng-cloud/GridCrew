@@ -17,6 +17,7 @@ async def main() -> None:
     parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--address", required=True)
+    parser.add_argument("--namespace", default="default")
     parser.add_argument("--build", required=True)
     options = parser.parse_args()
     if not re.fullmatch("[0-9a-f]{40}", options.source_commit):
@@ -48,7 +49,9 @@ async def main() -> None:
     )
     if not task_path.is_relative_to(source_root) or not contracts_path.is_relative_to(source_root):
         raise RuntimeError("probe loaded current code instead of the archived source")
-    client = await Client.connect(options.address, data_converter=DATA_CONVERTER)
+    client = await Client.connect(
+        options.address, namespace=options.namespace, data_converter=DATA_CONVERTER
+    )
     worker = Worker(
         client,
         task_queue=TASK_WORKFLOW_TASK_QUEUE,

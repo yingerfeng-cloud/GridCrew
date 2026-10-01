@@ -19,6 +19,7 @@ from gridcrew_application import (
     ScheduleService,
     TaskCommandService,
     TaskService,
+    WorkflowExecutionRecord,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
@@ -78,6 +79,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.schedule_inspector import inspect_schedule_sync
 
 logger = get_logger(__name__)
@@ -99,6 +101,10 @@ class ApiRuntime(Protocol):
     workforce: WorkforceService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
+
+    async def inspect_execution(
+        self, record: WorkflowExecutionRecord
+    ) -> WorkflowQueryObservation: ...
 
     async def dependencies(self) -> Sequence[DependencyStatus]: ...
 
@@ -213,6 +219,11 @@ class InfrastructureRuntime:
         if self.temporal_client is None:
             await self._connect_temporal()
         return await inspect_schedule_sync(record, self.temporal_client)
+
+    async def inspect_execution(self, record: WorkflowExecutionRecord) -> WorkflowQueryObservation:
+        if self.temporal_client is None:
+            await self._connect_temporal()
+        return await inspect_execution(record, self.temporal_client)
 
     async def dependencies(self) -> Sequence[DependencyStatus]:
         database_result, object_store_result = await asyncio.gather(

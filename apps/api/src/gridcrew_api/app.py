@@ -2225,8 +2225,16 @@ def _register_routes(app: FastAPI) -> None:
         request: Request,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
     ) -> WorkflowExecutionView:
-        return _workflow_execution_view(
-            await _runtime(request).tasks.get_execution(subject, task_id)
+        runtime = _runtime(request)
+        # Scope/permission checks must precede any Temporal query.
+        record = await runtime.tasks.get_execution(subject, task_id)
+        observation = await runtime.inspect_execution(record)
+        return _workflow_execution_view(record).model_copy(
+            update={
+                "query_status": observation.status,
+                "live_phase": observation.phase,
+                "query_observed_at": observation.observed_at,
+            }
         )
 
     @app.get(

@@ -205,6 +205,21 @@ async def test_two_tenant_four_role_authorization_matrix(
                 )
             await connection.execute(
                 text(
+                    "INSERT INTO service_identities "
+                    "(id, tenant_id, principal_id, business_key, credential_ref, purpose, "
+                    "status, version, created_by, updated_by) VALUES "
+                    "(:id, :tenant, :principal, 'matrix-service', 'test://matrix-service', "
+                    "'Authorization matrix', 'active', 1, :system, :system)"
+                ),
+                {
+                    "id": uuid4(),
+                    "tenant": tenant_a,
+                    "principal": service_id,
+                    "system": system_id,
+                },
+            )
+            await connection.execute(
+                text(
                     "INSERT INTO organizations "
                     "(id, tenant_id, business_key, name, status, version, created_by, updated_by) "
                     "VALUES (:inside, :ta, 'inside', 'Inside', 'active', 1, :system, :system), "
@@ -503,7 +518,7 @@ async def test_two_tenant_four_role_authorization_matrix(
                 correlation_id=f"matrix-{index}",
                 trace_id=f"{index:032x}",
             )
-            assert context is not None
+            assert context is not None, (index, role_key, decision.reason_code)
             assert decision.allowed is expected, (role_key, action, decision.reason_code)
             if not expected:
                 denied += 1

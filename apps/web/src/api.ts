@@ -5,6 +5,7 @@ import type {
   ArtifactView,
   ApprovalList,
   CommandReceiptView,
+  CreateTaskRequest,
   CurrentAuthorizationScope,
   CurrentPrincipal,
   CreateScheduleRequest,
@@ -12,11 +13,13 @@ import type {
   EmployeeReleaseList,
   ErrorEnvelope,
   EvidenceList,
+  EvidenceView,
   HealthResponse,
   InputRequestList,
   LogoutResult,
   OrganizationList,
   ObservabilitySnapshot,
+  PrincipalList,
   ScheduleBackfillRequest,
   ScheduleControlReceiptView,
   ScheduleList,
@@ -28,7 +31,9 @@ import type {
   SmokeWorkflowResult,
   SystemInfo,
   TaskList,
+  TaskView,
   ServiceIdentityList,
+  WorkflowExecutionView,
   WorkspaceList,
 } from "@gridcrew/contracts";
 
@@ -115,6 +120,56 @@ export function listEvidence(): Promise<EvidenceList> {
 
 export function listTasks(): Promise<TaskList> {
   return request<TaskList>("/api/v1/tasks?limit=100");
+}
+
+export function createTask(
+  payload: CreateTaskRequest,
+  csrfToken: string,
+  key: string,
+): Promise<TaskView> {
+  return request<TaskView>("/api/v1/tasks", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getTask(taskId: string): Promise<TaskView> {
+  return request<TaskView>(`/api/v1/tasks/${taskId}`);
+}
+
+export function getTaskExecution(taskId: string): Promise<WorkflowExecutionView> {
+  return request<WorkflowExecutionView>(`/api/v1/tasks/${taskId}/execution`);
+}
+
+export function requestTaskCancel(
+  taskId: string,
+  expectedProjectionVersion: number,
+  reason: string,
+  csrfToken: string,
+  commandId: string,
+): Promise<CommandReceiptView> {
+  return request<CommandReceiptView>(`/api/v1/tasks/${taskId}/cancel-requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+    body: JSON.stringify({
+      command_id: commandId,
+      expected_projection_version: expectedProjectionVersion,
+      reason,
+    }),
+  });
+}
+
+export function listUsers(): Promise<PrincipalList> {
+  return request<PrincipalList>("/api/v1/users?limit=100");
+}
+
+export function getEvidence(evidenceId: string): Promise<EvidenceView> {
+  return request<EvidenceView>(`/api/v1/evidence/${evidenceId}`);
 }
 
 export function listEmployeeReleases(): Promise<EmployeeReleaseList> {

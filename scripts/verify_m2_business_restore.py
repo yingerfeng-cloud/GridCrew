@@ -27,7 +27,12 @@ from scripts.m2_backup_restore import (  # noqa: E402
     _port,
 )
 from scripts.verification_support import load_env_file, merged_environment  # noqa: E402
-from scripts.verify_m2_persistence_restore import compose, values, write_environment  # noqa: E402
+from scripts.verify_m2_persistence_restore import (  # noqa: E402
+    compose,
+    empty_owned_workspace,
+    values,
+    write_environment,
+)
 
 
 def prepared_workspace(directory: Path) -> tuple[dict[str, str], dict[str, str]]:
@@ -109,7 +114,12 @@ def prepared_workspace(directory: Path) -> tuple[dict[str, str], dict[str, str]]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    parser.add_argument("--result-file", type=Path, help="private machine result destination")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--new-workspace", type=Path, help="parent-allocated empty private directory"
+    )
+    modes.add_argument(
         "--prepared-workspace",
         type=Path,
         help="reuse only pristine healthy business prerequisites; never reinitialize source",
@@ -119,7 +129,11 @@ def main() -> int:
         directory = args.prepared_workspace.resolve()
         source, target = prepared_workspace(directory)
     else:
-        directory = Path(tempfile.mkdtemp(prefix="gridcrew-m2-s6-dr-business-"))
+        directory = (
+            empty_owned_workspace(args.new_workspace, "gridcrew-m2-s6-dr-business-")
+            if args.new_workspace
+            else Path(tempfile.mkdtemp(prefix="gridcrew-m2-s6-dr-business-"))
+        )
         source, target = fresh_workspace(directory)
     source_path, target_path = directory / "source.env", directory / "target.env"
     print(
@@ -147,6 +161,12 @@ def main() -> int:
                 str(ROOT / ".venv/bin/python"),
                 "-m",
                 "pytest",
+                "-p",
+                "scripts.pytest_no_skip",
+                "-p",
+                "scripts.pytest_m2_results",
+                "--m2-result-file",
+                str(args.result_file or directory / "pytest-results.json"),
                 "-q",
                 "--tb=short",
                 "--show-capture=no",

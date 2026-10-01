@@ -1,12 +1,12 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 (S0-S6 Gates Passed; S6 Stage Commit Pending; S7 Not Started)
+Current Milestone: M2 (S0-S7 Implementation Gates Passed; Candidate Freeze; Awaiting S8)
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
-M2: S0-S7 Authorized; S5 Committed 701b19b; S6 Gate Passed, Commit Pending; S8/M3 Not Authorized (2026-09-29)
+M2: S0-S7 Implementation Verified; S7 Candidate Ref codex/m2-s7-candidate-20261001; S8/M3 Not Executed (2026-10-01)
 Git Baseline: Committed on main
 
 ## 已冻结决策
@@ -27,9 +27,33 @@ Git Baseline: Committed on main
 
 ## M2 实施状态
 
+2026-10-01 S7 最终合取：私有精确快照 `7c7b08c350bb4fe106ba93b62870aa864e2bf5fb` 的全新克隆/frozen安装与统一入口实际exit0；624 Python软件、19 TS/前端、26平台+70执行+19浏览器宿主+3恢复集成、10必需不同浏览器spec均通过，0skip/0unexpected/0flaky。实际源Task/History/成果字节、双用户补参/重审/取消、计划与三类恢复一致；5原Task恢复0丢失/重复，业务阶段42.103477秒。最初52容器/61卷/13网络创建前与精确清理后逐项相等，新项目资源剩余0；旧资源未动，私有介质留存S8。主实现/测试/锁/部署与已验证快照一致，随后仅补报告/证据/文档状态并检查，随一个S7阶段提交冻结 `refs/tags/codex/m2-s7-candidate-20261001`。见[执行报告](docs/tasks/GridCrew_M2_执行与验收报告.md)和[最终引用](docs/tasks/evidence/m2_s7_final_gate_references.json)。远程CI未运行（没有remote）；M2-20/S8未执行，M2未正式验收，不进入M3。以下为各时点历史记录，不能覆盖本段最终实施状态。
+
+2026-10-01 S7 产品补正：原浏览器取消用例暴露页面仅显示 `validated` 最后持久化状态、缺实时审批等待阶段。已在既有受 Task/read 与 execution:read 授权的执行链接口补只读 Temporal Query，锁定原 namespace/current Run/代际，展示实时来源/时间并与持久化投影分开；不可用明确显示、不改状态、不用 Query sequence 授权命令、未改 Workflow History/patch。API单测50、Web单测16、mypy316、Ruff405、生成契约/前端lint/types通过。原双用例逐次暴露并修正专属API地址缺失、旧S3夹具未注册 lifecycle Activity（原生 NotFoundError）、SSO重登录等待不存在的用户名框，失败均保留。最新真实双用户退回补充→追加输入→第二轮审批及原Task取消/刷新/新OIDC会话重登录 **2 passed/0 skip/0 unexpected（58.32秒，明确排除15项）**，后台父子原History/严格Replay、SQL单次命令/回执、字节/Evidence一致；复用同一原测试栈、新Docker资源0。不是新克隆或S7完整门禁，详见[补参与取消引用](docs/tasks/evidence/m2_s7_commands_probe_references.json)。第四次统一入口官方依赖准备50.408秒真实失败、后续独立SDK诊断成功不覆盖原失败；最终新克隆/恢复/资源合取仍需执行。
+
+最新统一实跑原前置保护通过，但工程601 Python通过/1失败：首个审批时间跳跃测试的官方SDK服务下载请求失败（实际连接等待），后续下载成功不消除首个失败。质量命令exit1、应用构建/集成/恢复未开始、新Docker资源0；失败/私有日志SHA已落盘。官方端点随后只读恢复HTTP200；已将官方依赖下载/真实启动检查前置并有明确120秒期限，不重试测试、不用开发机缓存或更换版本。下一步在纠正后的全新克隆复验，S7未通过/未提交，候选null，S8/M3不执行。
+
+S7专属前置接续保护已接入统一入口，原失败命令/私有日志、锁定迁移/Compose、7服务归属/健康、全局原资源逐项不变均实际复核；只读业务库56表为空、Temporal Workflow/Schedule均0。保留原创建前52容器/61卷/13网络基线，不用当前59/63/14覆盖；复用同一前置源、不重写原配置，仍必须重新克隆/安装/完整验证。针对软件64项通过（首次默认沙箱12项回环绑定拒绝已披露，授权后复跑），全mypy312源通过；真实当前构建/后续集成恢复仍未通过，S7未提交、候选null，S8/M3不执行。
+
+第二次超时后已修正“当前镜像先构建、再创建基础服务、再迁移/启动”的顺序，并为锁定uv依赖添加BuildKit缓存挂载；45项针对软件/完整mypy310源通过，但尚未真实构建，不把此前新克隆584项当这些后续改动的通过证据。保留的本次唯一前置源仍需安全接续入口与空业务事实检查，再执行当前全流程。S7仍未通过/未提交，候选null，S8/M3不执行。
+
+第二次统一新克隆工程check实际通过584 Python/16前端、310源类型及完整安全/许可证/资料门禁；源支持环境初始化通过，但应用构建的Linux锁定依赖下载达到15分钟上限，真实流程退出1。业务集成/恢复尚未开始，S7未通过/未提交、候选null。当前只保留一个专属7容器/2卷/1网络前置源，严格健康/零重启复核通过，构建/验证进程均终态且无遗留，原52/61/13资源逐项未变。已归档真实构建日志及失败，不自动另建项目；下一步处理构建及严格复用该原前置源。详情见[统一入口引用](docs/tasks/evidence/m2_s7_unified_probe_references.json)和实施计划第14节，较早“流程即将实跑”仅为历史时点。
+
+统一入口首次新克隆实跑已完成锁定安装，随后在建容器前被完整mypy的既有dispatcher测试句柄泛型推断错误拒绝；已补显式类型，当前完整mypy310源通过。第一次实跑新增容器/卷/网络0，实际创建前/失败后全局52/61/13资源精确一致；不称S7成功。原回执/失败和修复见[统一入口引用](docs/tasks/evidence/m2_s7_unified_probe_references.json)，纠正后完整流程待实跑。
+
+2026-09-30 S7 统一入口最新实施：`scripts/gridcrew.py verify-m2` 已接入真实源/三类恢复/两类恢复后浏览器/完整资源核对编排；新增原5Task/Run恢复后读取、4成果字节hash和原补偿成果不可下载/Evidence检查。为遵守“门禁后才阶段提交”，只在私有仓库记录精确工作树快照，再独立新克隆/frozen安装，主HEAD/index不改、私有验证提交不是冻结候选。38项针对软件护栏、mypy9源、前端lint/typecheck通过；完整统一流程即将实跑，尚无全流程通过结论。M1/S6原项目限制与权限不放宽，失败保留专属资源、成功才精确清理。本轮不提交S7、不冻结候选、不执行S8/M3；较早“入口未接入”记录保留为历史，当前剩余是实际新克隆全门禁及报告/20项证据收口。
+
+2026-09-30 S7 旧版本兼容最新：纠正外层History JSON漏检base64 patch的错误证明，追加S4精确源码三路径/四份真实历史；内部参数省略为空的新增字段，保留非空序列。原失败和隔离缺陷保留，专属新库复验旧历史/交付/补偿/跨build/续Run20项零例外通过。最终当前完整工程check exit0：551非集成Python（118明确排除）、16 TS/前端、契约、格式/类型、535源安全、380 Node/69 Python许可证及严格资料基线通过；修复现有test/check的插件加载入口。只复用原18容器/2卷/1网络，没有新增容器。完整资源盘点工具已补齐，连续两次只读一致不等于最终清理实证。统一verify-m2、新克隆、完整恢复/恢复后浏览器、20项报告仍未完成，候选null、S7未提交。详见[新兼容引用](docs/tasks/evidence/m2_s7_legacy_probe_references.json)及实施计划第14节；下述接续中/旧归档方案仅代表较早时点。S8/M3不执行。
+
 [M2：Temporal 可靠执行内核正式任务书](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md) V1.0 与[阶段拆分与验收标准](docs/tasks/GridCrew_M2_阶段拆分与验收标准.md)已编制：S0—S7 实施、S8 独立验收，共 20 项正式验收门禁。覆盖三类 Workflow、可靠命令、补参/审批、Schedule、取消/补偿、投影、历史兼容与包含 Temporal 的恢复演练。
 
-M2-D01 已由用户明确批准并记入 [ADR-012](docs/architecture/adr/ADR-012-m2-minimal-executable-release.md)。S0 `e4a9358`、S1 `2ee3b56`、S2 `1f384f3`、S3 `822dbff`、S4 `1094834`、S5 `701b19b` 已分别通过阶段门禁并提交；S6 门禁已通过、待单独提交，S7 未开始。详细修改、失败/修复、验证证据和剩余问题见 [M2 实施计划](docs/tasks/GridCrew_M2_实施计划.md)第 12—13 节。S7 后必须冻结候选并停止，S8 独立验收另行执行，不进入 M3；当前不能宣称 M2 正式验收通过。
+M2-D01 已由用户明确批准并记入 [ADR-012](docs/architecture/adr/ADR-012-m2-minimal-executable-release.md)。S0 `e4a9358`、S1 `2ee3b56`、S2 `1f384f3`、S3 `822dbff`、S4 `1094834`、S5 `701b19b`、S6 `614c130` 已分别通过阶段门禁并提交；S7 实施中、未通过最终门禁。详细修改、失败/修复、验证证据和剩余问题见 [M2 实施计划](docs/tasks/GridCrew_M2_实施计划.md)第 12—14 节。S7 后必须冻结候选并停止，S8 独立验收另行执行，不进入 M3；当前不能宣称 M2 正式验收通过。
+
+2026-09-30 S7 最新接续：当前 HEAD `614c130`，候选未冻结。验收结果护栏40项与全仓非集成Python509项通过；原有身份及观测容器占用8081/默认追踪端口，S7新项目改用独立动态身份/观测端口。新 UUID 项目的只读资源/端口预检与 Compose 配置解析通过，未创建容器或卷，临时配置已移除。发现网页缺正式任务发起/执行链/取消/交付核验入口，已新增真实 API 驱动的 `TaskExecution` 产品界面并接入平台页；项目锁定Node/pnpm下全仓TS/契约/前端门禁通过（16项测试），Ruff/mypy/安全/许可证/严格资料基线通过，但尚无此界面的真实浏览器结论。统一 `verify-m2`、全新克隆/空卷、M0/M1/M2 全量集成与真实浏览器、恢复后浏览器、20项证据索引和报告均未完成；这些软件检查不代表 S7 总门禁通过。最新决策、命令、失败与剩余见实施计划第14节。下文较早的 S6“待提交”“未进入 S7”仅为当时历史状态。
+
+2026-09-30 S7 网页子门禁补记（替代上段“尚无真实浏览器结论”，不替代最终验收）：同一专属空卷项目真实OIDC浏览器创建文件任务与完成后下载/Evidence闭环通过，Python集成1项、嵌套Playwright2项均0 skip/0 unexpected；实际Temporal关闭History/严格Replay、SQL交付和S3输出字节一致。先前Docker Hub同摘要镜像拉取TLS超时未建容器；首轮网页下拉框超时因夹具仅赋空间角色、快照读取需组织角色，修正验收夹具而未放宽产品权限。健康原项目复用后通过并精确清理该项目容器/卷/网络为0；失败、修正、运行摘要和源码SHA见[网页子门禁引用](docs/tasks/evidence/m2_s7_browser_probe_references.json)。统一 `verify-m2`、全新克隆/空卷、全部M0/M1/M2/恢复后浏览器及20项报告仍未完成，S7未提交/未冻结，S8/M3不执行。
+
+2026-09-30 S7 源编排最新：在同一个新专属 `gridcrew-m2-verify-407d65e3bbc1` 实跑，平台集成26项/真实平台浏览器3项、M0烟雾与Worker恢复通过；M2逐文件00—16共53项通过。Trace首轮在浏览器报告解析处失败、后续3项未执行；隔离JSON与严格零重试结果读取修正后Trace原文件5项通过。仅复用本源，余下Worker及三文件真实浏览器接续中；18容器/2卷/1网络保留。真实ServiceIdentity/迁移临时库/原历史Replay/OTel进程隔离只修验收工具与夹具，未放宽产品权限/断言或改变架构。结果/编排软件30项、Ruff/格式/mypy302源通过；失败、SHA、资源边界见[源子门禁引用](docs/tasks/evidence/m2_s7_source_probe_references.json)与实施计划第14节。此次子门禁无全局创建前资源快照，不能当最终资源不变证明。统一入口、全新克隆/完整恢复及恢复后浏览器、20项报告仍未完成，S7未提交/未冻结，S8/M3不执行。
 
 S6 接续子门禁已验证真实连续续 Run、S5 源代码到 S6 的原等待补参/审批任务跨构建续跑、独立原生 Worker 构建观测、空临时库迁移/受控降级保护、四类真实脱敏 History 归档/离线 Replay，以及新 Run 尚无 Worker 处理时保持未知的物理边界。三类 Worker 双队列自有就绪、低基数真实 Collector、并发上限、正常信号/在途 drain 与启动异常清理已验证；实际 API/审批浏览器、递送、三个独立 Worker、operation/Artifact/Evidence/Audit/Outbox Trace 与 command link、原生 attempt/retry 指标子门禁通过。续 Run 和无客户端追踪头的原生 Schedule 实际关联也已验证；服务身份撤销后真实拒绝交付、零成果 Evidence。完整故障追踪脱敏、其余指标/告警、运行中 fatal/递送保障和包含 Temporal 的空目标协调灾备仍未完成；S6 不提前提交、不进入 S7。
 

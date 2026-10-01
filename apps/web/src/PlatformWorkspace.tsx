@@ -29,6 +29,7 @@ import {
 } from "./api";
 import { TaskReview } from "./TaskReview";
 import { ScheduleManagement } from "./ScheduleManagement";
+import { TaskExecution } from "./TaskExecution";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -352,6 +353,8 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
           </Card>
         </div>
       </section>
+
+      <TaskExecution principal={principal} />
 
       <section className="platform-section platform-section--wide">
         <div className="section-heading">

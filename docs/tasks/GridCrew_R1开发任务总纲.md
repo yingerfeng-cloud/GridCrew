@@ -32,7 +32,7 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M1：平台基础与核心领域模型
 
-- 正式任务书：[GridCrew M1：平台基础与核心领域模型正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)，V1.0 第 0—7 轮实施完成并于 2026-09-22 通过[独立验收](GridCrew_M1_独立验收报告.md)；M2 已进入任务书编制但尚未获得开工授权。本节为摘要，不替代正式任务书和完整开发计划第 7.1 节。
+- 正式任务书：[GridCrew M1：平台基础与核心领域模型正式任务书](GridCrew_M1_平台基础与核心领域模型正式任务书.md)，V1.0 第 0—7 轮实施完成并于 2026-09-22 通过[独立验收](GridCrew_M1_独立验收报告.md)；M2 的 S0—S7 后续已获实施授权并通过实施门禁，S8尚未执行。本节为摘要，不替代正式任务书和完整开发计划第 7.1 节。
 - 目标：建立可供后续里程碑直接复用的身份、数据、权限与平台基础服务。
 - 前置条件：M0 独立验收通过，已满足。
 - 范围：租户/组织/用户/服务身份、真实 OIDC、基础 RBAC+ABAC、核心领域与迁移、审计与 Outbox/投影、Artifact/Evidence 与文件安全、可观测性、环境/密钥边界和备份恢复。
@@ -45,9 +45,9 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M2：Temporal 可靠执行内核
 
-- 正式任务书：[GridCrew M2：Temporal 可靠执行内核正式任务书](GridCrew_M2_Temporal可靠执行内核正式任务书.md)，V1.0 已编制；[阶段拆分与验收标准](GridCrew_M2_阶段拆分与验收标准.md)同步，全部阶段未开始。
+- 正式任务书：[GridCrew M2：Temporal 可靠执行内核正式任务书](GridCrew_M2_Temporal可靠执行内核正式任务书.md)，V1.0 已获S0—S7实施授权；阶段实施门禁已通过，随S7单独提交冻结候选并停止。见[执行报告](GridCrew_M2_执行与验收报告.md)，S8/M2-20未执行，不能宣称正式验收。
 - 目标：正式任务可靠执行、等待补参/审批、定时触发、重试/取消/补偿及持久恢复，产生真实成果与证据。
-- 前置条件：M1 独立验收已通过；M2-D01 最小运行快照前置范围已获用户批准并记入 ADR-012；业务实现仍待明确授权。
+- 前置条件：M1 独立验收已通过；M2-D01 最小运行快照前置范围已获用户批准并记入 ADR-012；S0—S7实施已获授权，S8/M3须另行授权。
 - 范围：Namespace/队列/Worker；DigitalEmployeeTaskWorkflow、HumanApprovalWorkflow、ScheduledEmployeeWorkflow；Task 与执行链、命令回执、Signal/Update/Query、审批/输入轮次、Schedule、可信投影与受控接管。
 - 交付物：真实文件核验执行闭环、最小验收界面、测试与运行手册、包含 Temporal 持久层的恢复演练和独立验收报告。
 - 不包含内容：完整 M3 员工装配/发布、Agent/模型/能力注册、M4 完整协作页面、客户系统或高风险生产执行；最小运行快照不冒充正式生产发布。

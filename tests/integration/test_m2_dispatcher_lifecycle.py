@@ -14,6 +14,7 @@ from uuid import uuid4
 import pytest
 from google.protobuf.duration_pb2 import Duration
 from gridcrew_application import TaskRecord, TemporalDispatchService, task_workflow_id
+from gridcrew_contracts import TaskWorkflowResult
 from gridcrew_dispatcher.main import TemporalTaskClient
 from gridcrew_persistence import SqlTemporalDispatchStore
 from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkflow
@@ -23,7 +24,7 @@ from temporalio.api.workflowservice.v1 import (
     StartWorkflowExecutionRequest,
     StartWorkflowExecutionResponse,
 )
-from temporalio.client import Client, WorkflowExecutionStatus
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowHandle
 from temporalio.worker import Replayer
 
 from tests.integration.m2_native_run_poll_gate import NativeRunPollGate
@@ -151,6 +152,7 @@ async def test_real_dispatcher_stop_finishes_inflight_start_without_claiming_nex
                 await asyncio.wait_for(gate.held.wait(), 10)
                 assert dispatcher.process.returncode is None
                 assert gate.accepted_responses == 1 and gate.held_run_id
+                handle: WorkflowHandle[DigitalEmployeeTaskWorkflow, TaskWorkflowResult]
                 handle = client.get_workflow_handle_for(
                     DigitalEmployeeTaskWorkflow.run, workflow_id, run_id=gate.held_run_id
                 )

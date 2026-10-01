@@ -60,6 +60,8 @@ const currentPrincipal = {
 const organizationId = "44000000-0000-4000-8000-000000000001";
 const workspaceId = "55000000-0000-4000-8000-000000000001";
 const taskId = "88000000-0000-4000-8000-000000000001";
+const createdTaskId = "88000000-0000-4000-8000-000000000002";
+const releaseId = "ee000000-0000-4000-8000-000000000001";
 const approvalId = "99000000-0000-4000-8000-000000000001";
 const scheduleId = "aa000000-0000-4000-8000-000000000001";
 const scheduleCommandId = "bb000000-0000-4000-8000-000000000001";
@@ -118,6 +120,21 @@ function jsonResponse(body: object, status = 200): Response {
 function installSuccessfulApi(options: { pendingInput?: boolean } = {}): ReturnType<typeof vi.fn> {
   const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.endsWith("/api/v1/tasks") && init?.method === "POST") {
+      return Promise.resolve(
+        jsonResponse(
+          {
+            id: createdTaskId,
+            business_key: "browser-file-check",
+            goal: "核验真实文件",
+            dispatch_status: "pending",
+            execution: null,
+            deliverables: [],
+          },
+          202,
+        ),
+      );
+    }
     if (
       url.endsWith(`/api/v1/tasks/${taskId}/input-requests/1/revisions`) &&
       init?.method === "POST"
@@ -204,6 +221,22 @@ function installSuccessfulApi(options: { pendingInput?: boolean } = {}): ReturnT
     }
     if (url.includes("/api/v1/artifacts?") && !url.includes("/versions")) {
       return Promise.resolve(jsonResponse({ items: [artifact], total: 1, next_cursor: null }));
+    }
+    if (url.endsWith("/api/v1/employee-releases?limit=100")) {
+      return Promise.resolve(
+        jsonResponse({
+          items: [
+            {
+              id: releaseId,
+              employee_id: "dd000000-0000-4000-8000-000000000001",
+              release_version: 1,
+              status: "executable",
+            },
+          ],
+          total: 1,
+          next_cursor: null,
+        }),
+      );
     }
     if (url.includes("/api/v1/tasks?")) {
       return Promise.resolve(
@@ -450,6 +483,125 @@ describe("App", () => {
       reason: "第一轮审批要求补充",
     });
   });
+
+  it("creates a real task request with a fixed file checksum and stable request key", async () => {
+    const fetchMock = installSuccessfulApi();
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "正式任务执行" })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "任务标识" }), {
+      target: { value: "browser-file-check" },
+    });
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "任务空间" }));
+    fireEvent.click((await screen.findAllByText("日报空间")).at(-1) as HTMLElement);
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "员工运行快照" }));
+    fireEvent.click(await screen.findByText(/dd000000.*v1/));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "任务输入成果" }));
+    fireEvent.click((await screen.findAllByText("真实日报 · daily-report")).at(-1) as HTMLElement);
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "任务输入版本" }));
+    fireEvent.click(await screen.findByText(/版本 1 · a{12}/));
+    fireEvent.change(screen.getByRole("textbox", { name: "任务目标" }), {
+      target: { value: "核验真实文件" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "发起原因" }), {
+      target: { value: "日常验收" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "提交任务请求" }));
+
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([input, init]) =>
+            String(input).endsWith("/api/v1/tasks") &&
+            (init as RequestInit | undefined)?.method === "POST",
+        ),
+      ).toBe(true),
+    );
+    const creation = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input).endsWith("/api/v1/tasks") &&
+        (init as RequestInit | undefined)?.method === "POST",
+    );
+    if (!creation) throw new Error("Expected an actual task creation request");
+    const headers = (creation[1] as RequestInit).headers as Record<string, string>;
+    expect(headers["X-CSRF-Token"]).toBe("csrf-token");
+    expect(headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(JSON.parse((creation[1] as RequestInit).body as string)).toMatchObject({
+      business_key: "browser-file-check",
+      workspace_id: workspaceId,
+      employee_release_id: releaseId,
+      artifact_id: artifact.id,
+      artifact_version: 1,
+      expected_checksum: "a".repeat(64),
+      require_approval: false,
+    });
+    expect(await screen.findByText("任务请求已保存；请查看下方递送和执行状态")).toBeInTheDocument();
+    expect(screen.queryByText("任务已完成")).not.toBeInTheDocument();
+  });
+
+  it.each(["available", "unavailable", "closed"])(
+    "distinguishes the durable projection from the %s live query",
+    async (queryStatus) => {
+      const successfulFetch = installSuccessfulApi() as unknown as (
+        input: string | URL | Request,
+        init?: RequestInit,
+      ) => Promise<Response>;
+      const observedAt = "2026-10-01T02:00:00Z";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((input: string | URL | Request, init?: RequestInit) => {
+          const url =
+            typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+          if (url.endsWith(`/api/v1/tasks/${taskId}`)) {
+            return Promise.resolve(
+              jsonResponse({
+                id: taskId,
+                dispatch_status: "acknowledged",
+                execution: {
+                  state: "validated",
+                  chain_sequence: 3,
+                  observed_at: observedAt,
+                  sync_status: "current",
+                },
+                deliverables: [],
+              }),
+            );
+          }
+          if (url.endsWith(`/api/v1/tasks/${taskId}/execution`)) {
+            return Promise.resolve(
+              jsonResponse({
+                current_run_id: "original-run",
+                runs: [],
+                query_status: queryStatus,
+                live_phase: queryStatus === "available" ? "waiting_approval" : null,
+                query_observed_at: queryStatus === "closed" ? null : observedAt,
+              }),
+            );
+          }
+          return successfulFetch(input, init);
+        }),
+      );
+      window.history.pushState({}, "", "/account");
+      render(<App />);
+      fireEvent.mouseDown(await screen.findByRole("combobox", { name: "查看正式任务" }));
+      fireEvent.click(
+        (await screen.findAllByText("inspection-1 · 核验文件")).at(-1) as HTMLElement,
+      );
+      expect(await screen.findByText("validated", { exact: true })).toBeInTheDocument();
+      expect(screen.getByText("持久化执行状态")).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          queryStatus === "available"
+            ? "waiting_approval"
+            : queryStatus === "closed"
+              ? "原 Run 已关闭，不再查询"
+              : "实时查询不可用；持久化状态不代表当前等待阶段",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Temporal Query（只读）")).toBeInTheDocument();
+    },
+  );
 
   it("queries and retries an uncertain approval using the original command ID", async () => {
     const successfulFetch = installSuccessfulApi() as unknown as (

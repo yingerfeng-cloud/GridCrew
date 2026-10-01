@@ -159,6 +159,25 @@ def sanitize_history(history: WorkflowHistory) -> tuple[WorkflowHistory, list[st
     return WorkflowHistory.from_json(history.workflow_id, value), redactions
 
 
+def native_patch_ids(history: WorkflowHistory) -> frozenset[str]:
+    """Patch IDs are native JSON Payload bytes, not plaintext in outer History JSON."""
+    found: set[str] = set()
+    for event in history.events:
+        if event.event_type != EventType.Value("EVENT_TYPE_MARKER_RECORDED"):
+            continue
+        marker = event.marker_recorded_event_attributes
+        if marker.marker_name != "core_patch":
+            continue
+        payloads = marker.details["patch-data"].payloads
+        if len(payloads) != 1 or payloads[0].metadata.get("encoding") != b"json/plain":
+            raise ValueError("native patch marker is malformed")
+        decoded = json.loads(payloads[0].data)
+        if not isinstance(decoded, dict) or not isinstance(decoded.get("id"), str):
+            raise ValueError("native patch marker has no ID")
+        found.add(decoded["id"])
+    return frozenset(found)
+
+
 def _destination(destination: str, case: str, producer: str) -> Path:
     root = Path(destination)
     if (

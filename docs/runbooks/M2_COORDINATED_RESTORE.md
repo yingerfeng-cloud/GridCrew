@@ -1,6 +1,6 @@
 # M2 协调切点与空目标恢复
 
-本手册对应S6 / M2-17，不是M1备份的改名。最新S6四状态原业务恢复和阶段合取已通过见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)，S6待单独提交、S7全新克隆/恢复后浏览器未开始。工具限定新建自有 `gridcrew-m2-s6-dr-*` / `gridcrew-m2-verify-*` 本地Compose项目；不控制既有用户项目，不提供生产切换或自动启用计划，不声称生产容灾认证。
+本手册对应S6 / M2-17，不是M1备份的改名。S6 已单独提交 `614c130`；2026-10-01 S7全新克隆、三类恢复和恢复后浏览器合取已通过，见[最终S7引用](../tasks/evidence/m2_s7_final_gate_references.json)及[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)，候选冻结后停止、S8尚未执行。工具限定新建自有 `gridcrew-m2-s6-dr-*` / `gridcrew-m2-verify-*` 本地Compose项目；不控制既有用户项目，不提供生产切换或自动启用计划，不声称生产容灾认证。
 
 ## 一致性与权限
 

@@ -41,8 +41,14 @@ def load_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def merged_environment(values: Mapping[str, str]) -> dict[str, str]:
-    environment = dict(os.environ)
+def merged_environment(
+    values: Mapping[str, str], *, inherit_gridcrew: bool = True
+) -> dict[str, str]:
+    environment = {
+        name: value
+        for name, value in os.environ.items()
+        if inherit_gridcrew or not name.startswith("GRIDCREW_")
+    }
     environment.update(values)
     loopback = "127.0.0.1,localhost,::1"
     for name in ("NO_PROXY", "no_proxy"):
@@ -51,9 +57,14 @@ def merged_environment(values: Mapping[str, str]) -> dict[str, str]:
     return environment
 
 
-def service_access_token(values: Mapping[str, str]) -> str:
-    existing = values.get("GRIDCREW_INTEGRATION_BEARER_TOKEN") or os.environ.get(
-        "GRIDCREW_INTEGRATION_BEARER_TOKEN"
+def service_access_token(values: Mapping[str, str], *, allow_existing: bool = True) -> str:
+    existing = (
+        (
+            values.get("GRIDCREW_INTEGRATION_BEARER_TOKEN")
+            or os.environ.get("GRIDCREW_INTEGRATION_BEARER_TOKEN")
+        )
+        if allow_existing
+        else None
     )
     if existing:
         return existing

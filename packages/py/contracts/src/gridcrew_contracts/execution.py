@@ -159,6 +159,19 @@ class WorkflowExecutionView(ContractModel):
     workflow_build_id: str | None = Field(
         default=None, description="Immutable EmployeeRelease workflow implementation identity."
     )
+    query_status: Literal["not_requested", "available", "unavailable", "closed"] = Field(
+        default="not_requested",
+        description=(
+            "Status of a read-only query of the exact current Run; not a durable projection."
+        ),
+    )
+    live_phase: str | None = Field(
+        default=None,
+        description="Temporal Query phase; observational only, never a command precondition.",
+    )
+    query_observed_at: datetime | None = Field(
+        default=None, description="UTC time of the live query observation or unavailable attempt."
+    )
 
 
 class TaskRunContinuation(ContractModel):
@@ -183,7 +196,9 @@ class TaskWorkflowInput(ContractModel):
     correlation_id: str
     trace_id: str
     # Internal only: allocated by the owning Workflow, never accepted by Task APIs.
-    projection_sequence: int | None = Field(default=None, ge=1, strict=True)
+    projection_sequence: int | None = Field(
+        default=None, ge=1, strict=True, exclude_if=lambda value: value is None
+    )
     # Initial-run serialization stays compatible with the strict S5 contract.
     continuation: TaskRunContinuation | None = Field(
         default=None, exclude_if=lambda value: value is None

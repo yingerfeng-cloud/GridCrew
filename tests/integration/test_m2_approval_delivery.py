@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import os
 import secrets
 import tempfile
-from contextlib import AsyncExitStack
+from collections.abc import Callable, Iterator
+from contextlib import AsyncExitStack, contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import httpx2
@@ -53,6 +53,7 @@ from gridcrew_persistence import (
     SqlTaskActivityStore,
     SqlTaskCommandStore,
     SqlTaskCompensationStore,
+    SqlTaskLifecycleStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
 )
@@ -68,6 +69,7 @@ from gridcrew_worker_artifact.activities import ArtifactActivities
 from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
 from gridcrew_worker_tool.input_activities import InputControlActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
+from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
 from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
@@ -76,6 +78,7 @@ from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
+from scripts.m2_verification_results import playwright_result
 from tests.integration.test_m1_role_matrix import seed_baseline_role
 from tests.integration.test_m2_task_delivery import (
     INPUT_BYTES,
@@ -145,6 +148,7 @@ async def _start_workers(
     artifact: ArtifactActivities,
     *,
     include_artifact: bool = True,
+    lifecycle: TaskLifecycleActivities | None = None,
 ) -> None:
     await stack.enter_async_context(
         Worker(
@@ -153,23 +157,24 @@ async def _start_workers(
             workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
         )
     )
-    await stack.enter_async_context(
-        Worker(
-            client,
-            task_queue=TASK_CONTROL_TASK_QUEUE,
-            activities=[
-                control.prepare_task,
-                control.record_result,
-                control.compensate_result,
-                control.mark_compensation_pending,
-                approval_control.begin_approval,
-                approval_control.decide_approval,
-                approval_control.timeout_approval,
-                input_control.open_input,
-                input_control.accept_input,
-                input_control.timeout_input,
-            ],
+    control_activities: list[Callable[..., Any]] = [
+        control.prepare_task,
+        control.record_result,
+        control.compensate_result,
+        control.mark_compensation_pending,
+        approval_control.begin_approval,
+        approval_control.decide_approval,
+        approval_control.timeout_approval,
+        input_control.open_input,
+        input_control.accept_input,
+        input_control.timeout_input,
+    ]
+    if lifecycle is not None:
+        control_activities.extend(
+            [lifecycle.request_cancel, lifecycle.accept_recovery, lifecycle.complete_recovery]
         )
+    await stack.enter_async_context(
+        Worker(client, task_queue=TASK_CONTROL_TASK_QUEUE, activities=control_activities)
     )
     if include_artifact:
         await stack.enter_async_context(
@@ -295,15 +300,29 @@ async def _http_approval_round(
         await runtime.close()
 
 
+@contextmanager
+def _retained_browser_directory() -> Iterator[str]:
+    directory = Path(tempfile.mkdtemp(prefix="gridcrew-m2-s3-playwright-"))
+    directory.chmod(0o700)
+    print(f"Actual browser report/media retained: {directory}", flush=True)
+    yield str(directory)
+
+
 async def _browser_approval_round(
     settings: Settings,
     task_id: UUID,
     update_dispatcher: TemporalCommandDispatchService,
+    *,
+    business_key: str = "",
+    start_dispatcher: TemporalDispatchService | None = None,
+    cancel: bool = False,
+    supplement: bool = False,
 ) -> None:
     keycloak_url = os.environ.get("GRIDCREW_TEST_KEYCLOAK_URL")
     client_secret = os.environ.get("GRIDCREW_OIDC_CLIENT_SECRET")
-    if not keycloak_url or not client_secret:
-        pytest.fail("S3 browser gate requires the isolated real OIDC service")
+    temporal_address = os.environ.get("GRIDCREW_TEST_TEMPORAL_ADDRESS")
+    if not keycloak_url or not client_secret or not temporal_address:
+        pytest.fail("S3 browser gate requires the isolated real OIDC and Temporal services")
     issuer = f"{keycloak_url.rstrip('/')}/realms/gridcrew-local"
     api_settings = settings.model_copy(
         update={
@@ -314,6 +333,8 @@ async def _browser_approval_round(
             "oidc_end_session_endpoint": f"{issuer}/protocol/openid-connect/logout",
             "oidc_client_secret": SecretStr(client_secret),
             "api_public_base_url": "http://127.0.0.1:8000",
+            "temporal_address": temporal_address,
+            "temporal_namespace": os.environ.get("GRIDCREW_TEMPORAL_NAMESPACE", "default"),
         }
     )
     runtime = InfrastructureRuntime(api_settings)
@@ -327,6 +348,9 @@ async def _browser_approval_round(
     async def pump() -> None:
         while not pump_stop.is_set():
             await update_dispatcher.run_once("s3-browser-dispatch")
+            if cancel:
+                assert start_dispatcher is not None
+                await start_dispatcher.reconcile_closed()
             await asyncio.sleep(0.1)
 
     pump_task = asyncio.create_task(pump())
@@ -338,29 +362,34 @@ async def _browser_approval_round(
                 raise AssertionError("S3 browser API server exited during startup")
             await asyncio.sleep(0.05)
         assert server.started
-        with tempfile.TemporaryDirectory(prefix="gridcrew-m2-s3-playwright-") as output_dir:
+        with _retained_browser_directory() as output_dir:
+            report_path = Path(output_dir) / "report.json"
             environment = dict(os.environ)
             environment.update(
                 {
                     "GRIDCREW_E2E_M2_S3": "true",
                     "GRIDCREW_E2E_M2_S3_TASK_ID": str(task_id),
+                    "GRIDCREW_E2E_M2_S3_BUSINESS_KEY": business_key,
+                    "GRIDCREW_E2E_M2_S7_CANCEL": "true" if cancel else "false",
+                    "GRIDCREW_E2E_M2_S7_INPUT": "true" if supplement else "false",
                     "GRIDCREW_PLAYWRIGHT_CHANNEL": "chrome",
+                    "GRIDCREW_PLAYWRIGHT_DIRECT_VITE": "true",
+                    "PLAYWRIGHT_JSON_OUTPUT_FILE": str(report_path),
                 }
             )
             process = await asyncio.create_subprocess_exec(
-                "pnpm",
-                "--dir",
-                "apps/web",
-                "exec",
-                "playwright",
+                str(ROOT / "apps/web/node_modules/.bin/playwright"),
                 "test",
                 "-c",
-                "../../playwright.config.ts",
-                "m2-s3-approval.spec.ts",
+                "playwright.config.ts",
+                "m2-s7-task-cancel.spec.ts" if cancel else "m2-s3-approval.spec.ts",
                 "--workers=1",
+                "--retries=0",
+                "--forbid-only",
+                "--fail-on-flaky-tests",
                 "--reporter=json",
                 "--output",
-                output_dir,
+                str(Path(output_dir) / "artifacts"),
                 cwd=ROOT,
                 env=environment,
                 stdout=asyncio.subprocess.PIPE,
@@ -372,19 +401,15 @@ async def _browser_approval_round(
                 process.terminate()
                 await process.wait()
                 raise
-            try:
-                report = json.loads(stdout)
-                stats = report["stats"]
-                expected = int(stats["expected"])
-                skipped = int(stats["skipped"])
-                unexpected = int(stats["unexpected"])
-            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
-                raise AssertionError(
-                    f"S3 browser test returned no valid report: {stderr.decode()[:1200]}"
-                ) from error
-            assert (process.returncode, expected, skipped, unexpected) == (0, 1, 0, 0), (
-                f"S3 browser result: {stdout.decode()[-3000:]} {stderr.decode()[-1200:]}"
-            )
+            for name, content in (("stdout.log", stdout), ("stderr.log", stderr)):
+                descriptor = os.open(
+                    Path(output_dir) / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                )
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(content)
+            assert process.returncode == 0, "S3 browser failed; no success receipt"
+            spec = "m2-s7-task-cancel.spec.ts" if cancel else "m2-s3-approval.spec.ts"
+            assert playwright_result(report_path, [spec])["passed"] == 1
     finally:
         pump_stop.set()
         await pump_task
@@ -413,6 +438,7 @@ async def _browser_approval_round(
         ("input_timeout", False, False),
         ("input_timeout_race", False, False),
         ("approved_browser", False, False),
+        ("cancelled_browser", False, False),
     ],
 )
 async def test_approved_result_has_real_child_history_receipt_and_verified_bytes(
@@ -525,7 +551,7 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
         )
         task_store = SqlTaskStore.from_engine(application_engine)
         tasks = TaskService(authorization, task_store, environment="test")
-        if decision_kind in {"approved_oidc", "approved_browser"}:
+        if decision_kind in {"approved_oidc", "approved_browser", "cancelled_browser"}:
             owner = await _real_oidc_subject(migration_engine, application_engine, settings, ids)
             approver = await _real_oidc_subject(
                 migration_engine,
@@ -566,7 +592,11 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
         )
         environment_factory = (
             WorkflowEnvironment.from_client(
-                await Client.connect(temporal_address, data_converter=DATA_CONVERTER)
+                await Client.connect(
+                    temporal_address,
+                    data_converter=DATA_CONVERTER,
+                    namespace=os.environ.get("GRIDCREW_TEMPORAL_NAMESPACE", "default"),
+                )
             )
             if temporal_address
             else await WorkflowEnvironment.start_time_skipping(
@@ -588,10 +618,19 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
             artifact = ArtifactActivities(
                 object_store, "gridcrew-m2-s3-test", task_activities, environment="test"
             )
+            lifecycle = TaskLifecycleActivities(
+                SqlTaskLifecycleStore.from_engine(application_engine), environment.client
+            )
             async with AsyncExitStack() as stack:
                 workers = await stack.enter_async_context(AsyncExitStack())
                 await _start_workers(
-                    workers, environment.client, control, approval_control, input_control, artifact
+                    workers,
+                    environment.client,
+                    control,
+                    approval_control,
+                    input_control,
+                    artifact,
+                    lifecycle=lifecycle,
                 )
                 start_dispatcher = TemporalDispatchService(
                     authorization,
@@ -658,6 +697,7 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                             approval_control,
                             input_control,
                             artifact,
+                            lifecycle=lifecycle,
                         )
                         assert (await child_handle.query(HumanApprovalWorkflow.state))[
                             "status"
@@ -673,20 +713,67 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                             input_control,
                             artifact,
                             include_artifact=False,
+                            lifecycle=lifecycle,
                         )
-                    if decision_kind == "cancelled":
-                        await task_handle.cancel()
+                    if decision_kind in {"cancelled", "cancelled_browser"}:
+                        if decision_kind == "cancelled_browser":
+                            await _browser_approval_round(
+                                settings,
+                                task.id,
+                                update_dispatcher,
+                                business_key=task.business_key,
+                                start_dispatcher=start_dispatcher,
+                                cancel=True,
+                            )
+                        else:
+                            await task_handle.cancel()
                         with pytest.raises(WorkflowFailureError):
                             await asyncio.wait_for(task_handle.result(), timeout=20)
                         with pytest.raises(WorkflowFailureError):
                             await asyncio.wait_for(child_handle.result(), timeout=20)
-                        assert await start_dispatcher.reconcile_closed() >= 1
+                        reconciled = await start_dispatcher.reconcile_closed()
+                        if decision_kind == "cancelled":
+                            assert reconciled >= 1
                         cancelled_task = await tasks.get_task(owner, task.id)
                         assert cancelled_task.deliverables == ()
                         assert cancelled_task.execution is not None
                         assert cancelled_task.execution.state == "cancelled"
+                        assert (await task_handle.fetch_history()).events[
+                            -1
+                        ].event_type == EventType.Value("EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED")
+                        assert (await child_handle.fetch_history()).events[
+                            -1
+                        ].event_type == EventType.Value("EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED")
+                        if decision_kind == "cancelled_browser":
+                            async with application_engine.connect() as connection:
+                                command_row = (
+                                    await connection.execute(
+                                        text(
+                                            "SELECT command_id, actor_id FROM task_commands "
+                                            "WHERE tenant_id=:tenant AND task_id=:task "
+                                            "AND command_type='cancel'"
+                                        ),
+                                        {"tenant": ids["tenant"], "task": task.id},
+                                    )
+                                ).one()
+                            assert command_row.actor_id == owner.principal_id
+                            receipt = await commands.get_receipt(
+                                owner, task_id=task.id, command_id=command_row.command_id
+                            )
+                            assert (
+                                receipt.phase == "completed"
+                                and receipt.result_code == "cancel_requested"
+                            )
                         cancelled_approval = await commands.get_approval(approver, approval_id)
                         assert cancelled_approval.rounds[0].status_view == "cancelled"
+                        await Replayer(
+                            workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
+                            data_converter=DATA_CONVERTER,
+                        ).replay_workflow(await task_handle.fetch_history())
+                        await Replayer(
+                            workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
+                            data_converter=DATA_CONVERTER,
+                        ).replay_workflow(await child_handle.fetch_history())
                         with pytest.raises(ResourceConflict):
                             await commands.submit_approval_decision(
                                 approver,
@@ -720,6 +807,7 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                             input_control,
                             artifact,
                             include_artifact=False,
+                            lifecycle=lifecycle,
                         )
                         racing_command_id = uuid4()
                         await commands.submit_approval_decision(
@@ -805,7 +893,14 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                     else:
                         if decision_kind == "approved_browser":
                             assert temporal_address is not None
-                            await _browser_approval_round(settings, task.id, update_dispatcher)
+                            await _browser_approval_round(
+                                settings,
+                                task.id,
+                                update_dispatcher,
+                                business_key=task.business_key,
+                                start_dispatcher=start_dispatcher,
+                                supplement=True,
+                            )
                             browser_result = await asyncio.wait_for(
                                 task_handle.result(), timeout=20
                             )
@@ -819,6 +914,21 @@ async def test_approved_result_has_real_child_history_receipt_and_verified_bytes
                             assert browser_task.deliverables[0].checksum == (
                                 browser_result.output_checksum
                             )
+                            revisions = await commands.list_input_requests(owner, task.id)
+                            assert (
+                                len(revisions) == 1
+                                and revisions[0].request.close_reason == "provided"
+                            )
+                            assert len(revisions[0].revisions) == 1
+                            assert (
+                                revisions[0].revisions[0].values["review_context"]
+                                == "Browser field inspection confirms source integrity"
+                            )
+                            approval = await commands.get_approval(approver, approval_id)
+                            assert [round.decision for round in approval.rounds] == [
+                                "changes_requested",
+                                "approved",
+                            ]
                             return
                         if decision_kind == "approved_oidc":
                             http_command_id = await _http_approval_round(

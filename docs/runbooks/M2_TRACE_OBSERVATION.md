@@ -1,6 +1,6 @@
 # M2 任务与命令追踪子门禁
 
-本手册记录 S6 的实际 API/审批浏览器、固定递送、三个独立 Worker 进程、Artifact/Evidence/Audit/Outbox 追踪子门禁。最新S6阶段合取已通过见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)，待单独提交、S7未开始；本手册不是灾备介质、S7候选或S8独立验收，下文阶段未完记录为当时历史。
+本手册记录 S6 的实际 API/审批浏览器、固定递送、三个独立 Worker 进程、Artifact/Evidence/Audit/Outbox 追踪子门禁。S6已单独提交 `614c130`，证据见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)；S7完整实施合取已通过并随阶段提交冻结候选，见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。本手册不是灾备介质或独立验收，S8尚未执行，下文阶段未完记录为当时历史。
 
 ## 追踪边界
 

@@ -1,6 +1,6 @@
 # M2 正式任务取消与补偿恢复
 
-适用范围：固定文件核验员工的真实、可逆成果交付。M2 S5及S6阶段门禁已通过，S6待单独提交、S7未开始；本手册不代表生产灾备认证，跨build/归档与Temporal协调恢复证据见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)，S7全新克隆仍待验证。执行权威始终是Temporal，数据库仅保存事实、回执和投影。
+适用范围：固定文件核验员工的真实、可逆成果交付。S6已单独提交 `614c130`，S7全新克隆/取消浏览器/恢复及完整实施合取已通过并随阶段提交冻结候选，见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)及[最终S7引用](../tasks/evidence/m2_s7_final_gate_references.json)。S8尚未执行，本手册不代表生产灾备认证；跨build/归档的阶段证据保留在[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)。执行权威始终是Temporal，数据库仅保存事实、回执和投影。
 
 ## 1. 取消请求与实际取消
 

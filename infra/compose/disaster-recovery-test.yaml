@@ -21,3 +21,12 @@ services:
   temporal-ui:
     ports: !override
       - "127.0.0.1:${GRIDCREW_M2_DR_TEMPORAL_UI_PORT:?owned UI port required}:8080"
+  jaeger:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_JAEGER_PORT:-16686}:16686"
+  otel-collector:
+    ports: !override
+      - "127.0.0.1:${GRIDCREW_M2_DR_OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${GRIDCREW_M2_DR_OTLP_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${GRIDCREW_M2_DR_OTEL_METRICS_PORT:-8889}:8889"
+      - "127.0.0.1:${GRIDCREW_M2_DR_OTEL_HEALTH_PORT:-13133}:13133"

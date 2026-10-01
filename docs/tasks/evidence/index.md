@@ -1,6 +1,15 @@
 # M2 实施证据索引
 
-- [S6 最终合取引用](m2_s6_final_gate_references.json)：当前源码工程469 Python/15前端、12文件41项真实组合、四状态业务恢复1项、八份历史18项离线门禁、当前源码SHA与资源核对。S6阶段门禁通过、待单独提交；S7/S8/M3未开始，不是候选冻结或独立验收。
+- [S7 最终合取引用](m2_s7_final_gate_references.json)：2026-10-01 精确快照新克隆/frozen安装、624 Python/19前端、118真实集成与10必需浏览器spec、三类恢复/原5Task与精确资源清理均通过；保留实际case、原Task/Run、命令/日志/锁/源码清单SHA。候选通过 `refs/tags/codex/m2-s7-candidate-20261001` 定位，见[执行报告](../GridCrew_M2_执行与验收报告.md)。S8未执行，不是正式独立验收。下列失败/开发子门禁是保留的历史，不代替最终合取。
+
+- [S7 补参、重审、取消与查询显示引用](m2_s7_commands_probe_references.json)：真实双用户子集、首次失败与原生 History 排障、受权限保护的只读 Query/持久化状态分离及专属夹具补正；不替代全新克隆全量门禁或 S7 候选。
+
+- [S7 统一入口新克隆引用](m2_s7_unified_probe_references.json)：首次mypy前置失败及显式类型修复；第二次真实新克隆/frozen安装与584 Python/16前端完整工程通过，但Linux依赖构建900秒超时；原资源未变、单个专属7容器前置源保留/严格复核，不是S7通过、候选或S8结论。
+
+- [S7 旧版历史与参数兼容引用](m2_s7_legacy_probe_references.json)：纠正外层JSON漏检patch的错误证明，S4精确源码三路径/四份原生历史、当前交付/补偿/跨build/续Run20项零例外通过；保留真实失败及隔离数据库修正。不是恢复、新克隆或S7合取。
+- [S7 源子门禁引用](m2_s7_source_probe_references.json)：同一专属源平台26项/浏览器3项、M2逐文件53项与修正后Trace5项，含初次失败、源码/报告SHA和保留资源。早期legacy前S5覆盖结论已撤销，由上方新引用替代，不是新克隆、恢复、资源全局核验或S7合取通过。
+- [S7 真实网页子门禁引用](m2_s7_browser_probe_references.json)：真实创建/下载/Evidence闭环、原Task/History/Replay/字节一致与精确清理；SHA是当时源码的历史值，不覆盖后来验证器改动，不是最终候选证据。
+- [S6 最终合取引用](m2_s6_final_gate_references.json)：当前源码工程469 Python/15前端、12文件41项真实组合、四状态业务恢复1项、八份历史18项离线门禁、当前源码SHA与资源核对。S6阶段门禁通过并已提交614c130，S7实施中，S8/M3未开始，不是候选冻结或独立验收。
 - [S6 2026-09-28 真实接续运行引用](m2_s6_runtime_references.json)：46 项修复后集成组合的自有 fixture；仅脱敏执行标识和链，不是 History 归档、候选冻结或 S8 独立验收。
 - 四类实际历史及各自 manifest：[`tests/fixtures/m2_history/`](../../../tests/fixtures/m2_history/)；8 份真实父子 History，含现场等待与 S5→S6 同 Run 接续。安全/来源/离线门禁说明见 [History 手册](../../runbooks/M2_HISTORY_REPLAY.md)，不是灾备恢复或 S8 结论。
 - 决策、命令、失败/修复、验证和未完成项见 [M2 实施计划](../GridCrew_M2_实施计划.md)第 13 节。

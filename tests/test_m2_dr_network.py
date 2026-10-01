@@ -131,3 +131,23 @@ def test_network_override_contains_only_opt_in_ipam() -> None:
             }
         }
     }
+
+
+def test_temporal_ui_transport_alias_remains_locked_and_rejects_latest(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[dict[str, str]] = []
+
+    def run(*_args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        seen.append(kwargs["env"])
+        return subprocess.CompletedProcess([], 0, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr("scripts.verify_m2_persistence_restore.subprocess.run", run)
+    configured = {"GRIDCREW_COMPOSE_PROJECT_NAME": "gridcrew-m2-verify-abcdef123456"}
+    monkeypatch.setenv("TEMPORAL_UI_IMAGE", "docker.m.daocloud.io/temporalio/ui:2.54.1")
+    gate.compose(tmp_path / "source.env", configured, "config")
+    assert seen[-1]["TEMPORAL_UI_IMAGE"] == "docker.m.daocloud.io/temporalio/ui:2.54.1"
+    monkeypatch.setenv("TEMPORAL_UI_IMAGE", "temporalio/ui:latest")
+    with pytest.raises(RuntimeError, match="not an approved locked alias"):
+        gate.compose(tmp_path / "source.env", configured, "config")
+    assert len(seen) == 1

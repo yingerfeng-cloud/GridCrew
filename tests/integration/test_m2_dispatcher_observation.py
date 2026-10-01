@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from temporalio.api.workflowservice.v1 import RegisterNamespaceRequest
 from temporalio.client import Client
 
-from tests.integration.test_m2_s6_migrations import CONTAINER, _docker, _sql
+from tests.integration.test_m2_s6_migrations import CONTAINER, PROJECT, _docker, _sql
 from tests.integration.test_m2_task_delivery import ROOT, _database_urls
 from tests.integration.test_m2_worker_health import OwnedProcess, _environment
 
@@ -58,7 +58,7 @@ async def test_real_dispatcher_metrics_read_only_scope_and_graceful_stop() -> No
     source = make_url(migration_url)
     if (
         inspected["Name"] != f"/{CONTAINER}"
-        or inspected["Config"]["Labels"].get("com.docker.compose.project") != "gridcrew-m1-m2s3"
+        or inspected["Config"]["Labels"].get("com.docker.compose.project") != PROJECT
         or inspected["Config"]["Labels"].get("com.docker.compose.service") != "postgres"
         or not inspected["State"]["Running"]
         or inspected["State"]["Paused"]

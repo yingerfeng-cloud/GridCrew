@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.execution_inspector import WorkflowQueryObservation
 from gridcrew_application import (
     AccessControlService,
     ActorContext,
@@ -31,6 +32,7 @@ from gridcrew_application import (
     Page,
     PlatformService,
     PolicyGrant,
+    ResourceNotFound,
     ScheduleControlReceiptRecord,
     ScheduleOccurrenceRecord,
     ScheduleRecord,
@@ -40,6 +42,8 @@ from gridcrew_application import (
     TaskCommandService,
     TaskService,
     VersionConflict,
+    WorkflowExecutionRecord,
+    WorkflowExecutionRunRecord,
     WorkforceService,
 )
 from gridcrew_config import Environment, Settings
@@ -273,6 +277,10 @@ class FakeRuntime:
         ]
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
+        del record
+        raise AssertionError("not used")
+
+    async def inspect_execution(self, record: WorkflowExecutionRecord) -> WorkflowQueryObservation:
         del record
         raise AssertionError("not used")
 
@@ -532,6 +540,62 @@ def test_schedule_sync_route_checks_read_scope_before_live_inspection() -> None:
     assert response.status_code == 200
     assert ScheduleSyncView.model_validate(response.json()).differences == ["state"]
     assert calls == ["authorized", "inspected"]
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_execution_route_authorizes_before_query_and_retains_the_durable_reference(
+    visible: bool,
+) -> None:
+    task_id = uuid4()
+    run_id = str(uuid4())
+    observed_at = datetime.now(UTC)
+    calls: list[str] = []
+    record = WorkflowExecutionRecord(
+        task_id=task_id,
+        namespace="unit-execution",
+        workflow_id="unit-workflow",
+        workflow_type="DigitalEmployeeTaskWorkflow",
+        task_queue="gridcrew.execution.workflow.v1",
+        first_run_id=run_id,
+        current_run_id=run_id,
+        current_generation=1,
+        worker_build_id="legacy",
+        runs=(WorkflowExecutionRunRecord(1, run_id, None, "legacy", observed_at, None, None),),
+    )
+
+    class Tasks:
+        async def get_execution(
+            self, _subject: object, requested_id: object
+        ) -> WorkflowExecutionRecord:
+            assert requested_id == task_id
+            calls.append("scope_checked")
+            if not visible:
+                raise ResourceNotFound("task not found")
+            return record
+
+    class QueryRuntime(FakeRuntime):
+        async def inspect_execution(
+            self, requested: WorkflowExecutionRecord
+        ) -> WorkflowQueryObservation:
+            assert requested == record
+            calls.append("queried")
+            return WorkflowQueryObservation("available", "waiting_approval", observed_at)
+
+    runtime = QueryRuntime()
+    runtime.tasks = cast(TaskService, Tasks())
+    with TestClient(
+        create_app(settings(), runtime_override=runtime), headers=AUTH_HEADERS
+    ) as client:
+        response = client.get(f"/api/v1/tasks/{task_id}/execution")
+    assert response.status_code == (200 if visible else 404)
+    assert calls == (["scope_checked", "queried"] if visible else ["scope_checked"])
+    if visible:
+        body = response.json()
+        assert body["current_run_id"] == run_id
+        assert body["query_status"] == "available"
+        assert body["live_phase"] == "waiting_approval"
+        assert body["query_observed_at"] is not None
+        assert "projection_sequence" not in body
 
 
 def test_schedule_manual_trigger_route_returns_persisted_receipt() -> None:

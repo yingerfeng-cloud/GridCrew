@@ -103,6 +103,19 @@ def write_environment(path: Path, configured: dict[str, str]) -> None:
         stream.write("".join(f"{name}={value}\n" for name, value in configured.items()))
 
 
+def empty_owned_workspace(directory: Path, prefix: str) -> Path:
+    """Parent-allocated media, never an arbitrary existing recovery attempt."""
+    if (
+        directory.is_symlink()
+        or not directory.is_dir()
+        or not directory.name.startswith(prefix)
+        or directory.stat().st_mode & 0o077
+        or any(directory.iterdir())
+    ):
+        raise RuntimeError("new recovery workspace must be an empty owned private directory")
+    return directory.resolve()
+
+
 def host_route_networks(output: str) -> list[ipaddress.IPv4Network]:
     networks: list[ipaddress.IPv4Network] = []
     for line in output.splitlines():
@@ -172,7 +185,13 @@ def target_network_arguments(configured: dict[str, str]) -> list[str]:
     return ["-f", "infra/compose/disaster-recovery-network.yaml"]
 
 
-def compose(path: Path, configured: dict[str, str], *arguments: str) -> None:
+def compose(
+    path: Path,
+    configured: dict[str, str],
+    *arguments: str,
+    timeout_seconds: int | None = None,
+    inherit_gridcrew: bool = True,
+) -> None:
     configured = dict(configured)
     # Existing approved mirrors, same locked digest appended by the base Compose.
     allowed = {
@@ -187,6 +206,10 @@ def compose(path: Path, configured: dict[str, str], *arguments: str) -> None:
         "TEMPORAL_ADMIN_TOOLS_IMAGE": {
             "temporalio/admin-tools:1.31.2",
             "docker.1ms.run/temporalio/admin-tools:1.31.2",
+        },
+        "TEMPORAL_UI_IMAGE": {
+            "temporalio/ui:2.54.1",
+            "docker.m.daocloud.io/temporalio/ui:2.54.1",
         },
     }
     for key, accepted in allowed.items():
@@ -215,9 +238,10 @@ def compose(path: Path, configured: dict[str, str], *arguments: str) -> None:
             *arguments,
         ],
         cwd=ROOT,
-        env=merged_environment(configured),
+        env=merged_environment(configured, inherit_gridcrew=inherit_gridcrew),
         capture_output=True,
         check=False,
+        timeout=timeout_seconds,
     )
     if process.returncode:
         diagnostic = process.stderr.decode(errors="replace")
@@ -232,12 +256,17 @@ def compose(path: Path, configured: dict[str, str], *arguments: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    parser.add_argument("--result-file", type=Path, help="private machine result destination")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--new-workspace", type=Path, help="parent-allocated empty private directory"
+    )
+    modes.add_argument(
         "--empty-workspace",
         type=Path,
         help="reuse an owned private workspace only if neither project has any containers",
     )
-    parser.add_argument(
+    modes.add_argument(
         "--prepared-workspace",
         type=Path,
         help="reuse healthy prerequisites before any source GridCrew schema/data "
@@ -303,7 +332,11 @@ def main() -> int:
                     "prepared prerequisite reuse refuses a source with GridCrew schema/data"
                 )
     else:
-        directory = Path(tempfile.mkdtemp(prefix="gridcrew-m2-s6-dr-"))
+        directory = (
+            empty_owned_workspace(args.new_workspace, "gridcrew-m2-s6-dr-")
+            if args.new_workspace
+            else Path(tempfile.mkdtemp(prefix="gridcrew-m2-s6-dr-"))
+        )
         identifier = uuid4().hex[:12]
         source = values(f"gridcrew-m2-s6-dr-{identifier}-source")
         target = values(f"gridcrew-m2-s6-dr-{identifier}-restore")
@@ -367,6 +400,12 @@ def main() -> int:
                 str(ROOT / ".venv/bin/python"),
                 "-m",
                 "pytest",
+                "-p",
+                "scripts.pytest_no_skip",
+                "-p",
+                "scripts.pytest_m2_results",
+                "--m2-result-file",
+                str(args.result_file or directory / "pytest-results.json"),
                 "-q",
                 "-rP",
                 "-x",

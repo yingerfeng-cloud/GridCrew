@@ -1,6 +1,6 @@
 # M2 Worker 就绪与正常退出
 
-状态：S6 Worker健康与阶段合取门禁已通过，详见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)；待单独提交，S7未开始。本手册不是候选冻结、灾备介质或独立验收。Temporal 和 SQL 的执行权威分工不变，没有新增业务状态机或依赖版本。
+状态：S6已单独提交 `614c130`，Worker健康与阶段合取证据见[最终S6引用](../tasks/evidence/m2_s6_final_gate_references.json)；S7完整实施合取已通过并随阶段提交冻结候选，见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。本手册不是灾备介质或独立验收，S8尚未执行。Temporal 和 SQL 的执行权威分工不变，没有新增业务状态机或依赖版本。
 
 ## 就绪证据
 
