@@ -71,6 +71,12 @@
       "detail": "Explicit Prettier formatting interpreted bare underscores in SOURCE_MANIFEST paths as Markdown emphasis/escaping. baseline-final exited 1 with 23 nonexistent-path findings. Original source files were unchanged. Restored original paths and non-M3 rows from input HEAD, retained only authorized M3 paragraph/version/hash updates; did not modify validator. SOURCE_MANIFEST excluded from subsequent Prettier checks and validated by strict baseline. baseline-repair and baseline-delivery passed; failed receipt preserved.",
       "failed_check": "baseline-final",
       "repair_checks": ["baseline-repair", "baseline-delivery"]
+    },
+    {
+      "kind": "delivery_scope_check_display_failure_repaired",
+      "detail": "The first post-commit in-memory check compared git diff --name-only output directly against Unicode filenames. Git quoted non-ASCII paths, causing AssertionError and exit 1. No files changed and no isolated timestamp/log receipt was recorded for that tool-only attempt. Retried with null-delimited raw paths; delivery-scope exited 0 and verified the exact 20-file scope, clean worktree, unchanged M2 candidate and locks, and all 19 document hashes.",
+      "tool_observed_exit_code": 1,
+      "successful_retry": "delivery-scope"
     }
   ],
   "checks": [
@@ -472,6 +478,62 @@
     {
       "path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural_check.py",
       "sha256": "8c8c0422ad2a57112a6db2d5f9100f02ddde662bb0ea9623ce90e827cee3b3d1"
+    },
+    {
+      "path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/check_delivery.py",
+      "sha256": "2cfb51dba103ac26aa6c5fe7b3e73607986a39ccec70d526c29137f887d6c646"
     }
-  ]
+  ],
+  "post_delivery_checks": [
+    {
+      "label": "reference-integrity",
+      "command": [
+        ".venv/bin/python",
+        "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/check_references.py"
+      ],
+      "started_at": "2026-10-02T13:17:48.573713+00:00",
+      "ended_at": "2026-10-02T13:17:48.626253+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/reference-integrity.log",
+      "log_sha256": "cf0379fbce08effae2076af72b1823857281074347f35de90e1811a44a2c4c33"
+    },
+    {
+      "label": "reference-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/tasks/evidence/m3_s0_preparation_references.json"
+      ],
+      "started_at": "2026-10-02T13:17:48.573931+00:00",
+      "ended_at": "2026-10-02T13:17:48.760951+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/reference-format.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "reference-secrets",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-02T13:17:48.573788+00:00",
+      "ended_at": "2026-10-02T13:17:49.031821+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/reference-secrets.log",
+      "log_sha256": "532b984b6908e375691f116b76b8dfeab4d2d7a8def9d372a2d36128319f86b4"
+    },
+    {
+      "label": "delivery-scope",
+      "command": [
+        ".venv/bin/python",
+        "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/check_delivery.py"
+      ],
+      "started_at": "2026-10-02T13:19:51.281234+00:00",
+      "ended_at": "2026-10-02T13:19:51.384997+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/delivery-scope.log",
+      "log_sha256": "7daa298fd1a668cb79665dab815dc7fa025ceb3e664b66d9459c17b7878daed8"
+    }
+  ],
+  "post_delivery_check_scope": "Observed after the main design-document commit 1f08eac1943f35900670a967ec1baafac6441db6 and before this metadata-only follow-up. Final Git commit and clean worktree rechecked separately; reference JSON self-hash remains excluded."
 }
