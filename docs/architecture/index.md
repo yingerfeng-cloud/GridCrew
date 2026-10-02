@@ -21,6 +21,16 @@
 
 M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/GridCrew_M1_独立验收报告.md)。M1 第 0—7 轮实现均落实本目录已接受决策，没有形成第二套执行内核。
 
-[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)的 S0—S7 实施门禁已通过，候选冻结，证据见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。S8 后续获授权并完成完整运行复验，但独立权限补证受工具风控阻断，尚未通过，见[S8 过程报告](../tasks/GridCrew_M2_独立验收报告.md)。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 的最小范围与 Temporal 唯一执行权威不变；完整发布仍属 M3。未修改架构或候选，不以运行回归冒充独立验收，不进入 M3。
+[M2 正式任务书](../tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)的 S0—S7 实施门禁已通过，候选冻结，证据见[执行报告](../tasks/GridCrew_M2_执行与验收报告.md)。S8 后续获授权并完成完整运行复验，但独立权限补证受工具风控阻断，尚未通过，见[S8 过程报告](../tasks/GridCrew_M2_独立验收报告.md)。[ADR-012](adr/ADR-012-m2-minimal-executable-release.md) 的最小范围与 Temporal 唯一执行权威不变；完整发布仍属 M3。未修改架构或候选，不以运行回归冒充独立验收，M3 业务实现仍受正式收口门禁；S0 设计准备获后续单独授权。
 
-[M3 正式任务书](../tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)及[阶段/验收标准](../tasks/GridCrew_M3_阶段拆分与验收标准.md)已于 2026-10-01 获用户授权编制，未获实施授权。要求沿同一 EmployeeRelease 和 Temporal 内核扩展装配、Registry、Gateway、Agent 与发布治理；不提前冻结具体依赖、供应商或长期记忆架构。M2 正式收口后且获明确开工授权，才在 M3 S0 形成设计增量；重要架构变化须先有获批准 ADR。
+[M3 任务书 V1.1](../tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)已记录 2026-10-02 用户允许 S0 设计准备先行并要求开始执行。下列 V0.1 方案均是准备稿，不改写架构基线/Accepted ADR，S0 未正式冻结，M2 未收口，S1—S8 未启动。
+
+- [M3 架构设计准备](M3_ARCHITECTURE_DESIGN.md)
+- [M3 数据与迁移设计准备](M3_DATA_MODEL.md)
+- [M3 API 与逐路径权限设计准备](M3_API_PERMISSION_MATRIX.md)
+- [M3 Agent/Skill/Gateway 运行契约准备](M3_RUNTIME_CONTRACTS.md)
+- [M3 国内模型接入与费用方案](M3_MODEL_POLICY_PLAN.md)
+- [M3 岗位/沙箱/评测设计准备](M3_EVALUATION_DESIGN.md)
+- [M3 60 案例规格（not_run）](M3_EVALUATION_CASE_PLAN.json)
+
+阶段、待决和实际验证见 [实施计划](../tasks/GridCrew_M3_实施计划.md)与 [S0 准备记录](../tasks/GridCrew_M3_S0_设计准备执行记录.md)。重要架构偏离仍须先有获批准 ADR。

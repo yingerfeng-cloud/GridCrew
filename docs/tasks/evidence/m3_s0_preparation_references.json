@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-02",
+  "timezone": "Asia/Shanghai",
+  "milestone": "M3",
+  "stage": "S0_design_preparation",
+  "status": "preparation_delivered_not_formally_frozen",
+  "validation_scope": "documentation_and_existing_architecture_only",
+  "authorization": {
+    "s0_preparation": "允许 M3 的 S0 设计准备先行，请开始执行M3任务书",
+    "model_planning": "你帮我规划，模型主要用中国国内的模型，支持openai接口或者火山引擎模型",
+    "paid_model_calls_authorized": false,
+    "s8_authorized": false
+  },
+  "input_source": {
+    "head": "0895be60943ec3435a8d15bc82a586033eaba6ae",
+    "tree": "19d5fdeb4947d531c733c8f38fe82f362f64ce03",
+    "initial_worktree_clean": true,
+    "m2_candidate_ref": "refs/tags/codex/m2-s7-candidate-20261001",
+    "m2_candidate_commit": "f760b29495c85ced3139e5da41c81c38d8ba1738",
+    "m2_candidate_tree": "7ecba391d9878e6c61de931a25b52877fa3f0289",
+    "m2_formal_acceptance": "not_passed"
+  },
+  "locks": {
+    "uv.lock": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752",
+    "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+  },
+  "preparation_counts": {
+    "proposed_new_method_paths": 110,
+    "registry_families": 4,
+    "cases": 60,
+    "positions": 3,
+    "cases_per_position": 20,
+    "normal_per_position": 10,
+    "hard_slices_per_position": 10,
+    "all_cases": "not_run",
+    "actual_fixture_references": "not_created",
+    "formal_acceptance_rows_preserved": 24,
+    "minimum_candidate_case_runs_planned": 720
+  },
+  "this_run_operations": {
+    "business_implementation_changed": false,
+    "migrations_applied": false,
+    "provider_model_calls": 0,
+    "new_service_environments": 0,
+    "agent_delegation": false,
+    "m2_independent_retest": false,
+    "remote_ci": "not_run_no_remote"
+  },
+  "decisions": {
+    "D01": "domestic_provider_and_budget_proposal_ready_actual_credentials_targets_privacy_budget_price_pending",
+    "D02": "langgraph_1.2.12_metadata_only_no_transitive_resolution_or_runtime_probe",
+    "D03": "task_session_only_long_term_cross_task_write_denied",
+    "D04": "case_specs_ready_dataset_suite_fixtures_and_model_cost_performance_freeze_pending"
+  },
+  "preparation_issues": [
+    {
+      "kind": "probe_failure",
+      "detail": "System python3 lacked tomllib; inner Python probe raised ModuleNotFoundError. Combined shell later reads continued and outer exit was 0; no isolated inner exit receipt. Repeated explicitly with existing Python3.13.14 interpreter succeeded."
+    },
+    {
+      "kind": "optional_source_read",
+      "detail": "Volcengine model-list/model-pricing full pages required JavaScript and one old documentation endpoint timed out; complete price/actual deployment ID kept pending, no third-party substitution."
+    },
+    {
+      "kind": "warning",
+      "detail": "Initial structural check passed with invalid regex escape SyntaxWarning; raw string corrected and final check logged separately."
+    },
+    {
+      "kind": "documentation_validation_failure_repaired",
+      "detail": "Explicit Prettier formatting interpreted bare underscores in SOURCE_MANIFEST paths as Markdown emphasis/escaping. baseline-final exited 1 with 23 nonexistent-path findings. Original source files were unchanged. Restored original paths and non-M3 rows from input HEAD, retained only authorized M3 paragraph/version/hash updates; did not modify validator. SOURCE_MANIFEST excluded from subsequent Prettier checks and validated by strict baseline. baseline-repair and baseline-delivery passed; failed receipt preserved.",
+      "failed_check": "baseline-final",
+      "repair_checks": ["baseline-repair", "baseline-delivery"]
+    }
+  ],
+  "checks": [
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-git",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-02T13:04:15.775568+00:00",
+      "ended_at": "2026-10-02T13:04:24.848205+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/baseline.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "diff-whitespace",
+      "command": ["git", "diff", "--check"],
+      "started_at": "2026-10-02T13:04:15.775654+00:00",
+      "ended_at": "2026-10-02T13:04:15.791667+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/diff-whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "secrets",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-02T13:04:15.775793+00:00",
+      "ended_at": "2026-10-02T13:04:16.234373+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/secrets.log",
+      "log_sha256": "31943c5bebec584e7867e14dfa249001e8eb15e665ab860d5670536ee0731206"
+    },
+    {
+      "label": "architecture",
+      "command": [".venv/bin/python", "-m", "pytest", "tests/architecture", "-q"],
+      "started_at": "2026-10-02T13:04:15.777691+00:00",
+      "ended_at": "2026-10-02T13:04:16.289820+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/architecture.log",
+      "log_sha256": "8211600cd456f05df46c938eb97d8020592beb3a8c5619fa996403479eef016e"
+    },
+    {
+      "label": "structural",
+      "command": [
+        ".venv/bin/python",
+        "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural_check.py"
+      ],
+      "started_at": "2026-10-02T13:05:55.978729+00:00",
+      "ended_at": "2026-10-02T13:05:56.079216+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural.log",
+      "log_sha256": "2e89c36187b743c0642fed91204f79c48e0676931668ef73779c53a174743d5c"
+    },
+    {
+      "label": "secrets-final",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-02T13:08:33.811005+00:00",
+      "ended_at": "2026-10-02T13:08:34.314647+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/secrets-final.log",
+      "log_sha256": "532b984b6908e375691f116b76b8dfeab4d2d7a8def9d372a2d36128319f86b4"
+    },
+    {
+      "label": "structural-final",
+      "command": [
+        ".venv/bin/python",
+        "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural_check.py"
+      ],
+      "started_at": "2026-10-02T13:08:33.811089+00:00",
+      "ended_at": "2026-10-02T13:08:33.937474+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural-final.log",
+      "log_sha256": "55f4fa5fb79aef3334ac0cb4813dc43a813b439f985d2a942c250b594b43d733"
+    },
+    {
+      "label": "baseline-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-git",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-02T13:08:33.811163+00:00",
+      "ended_at": "2026-10-02T13:08:42.721940+00:00",
+      "exit_code": 1,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/baseline-final.log",
+      "log_sha256": "e02a1f46aee24c89cdde0f7c6b68c4dcb131356473489f3fd05d71126985619f"
+    },
+    {
+      "label": "format-final",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "PROJECT_STATUS.md",
+        "README.md",
+        "docs/architecture/M3_API_PERMISSION_MATRIX.md",
+        "docs/architecture/M3_ARCHITECTURE_DESIGN.md",
+        "docs/architecture/M3_DATA_MODEL.md",
+        "docs/architecture/M3_EVALUATION_CASE_PLAN.json",
+        "docs/architecture/M3_EVALUATION_DESIGN.md",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/architecture/M3_RUNTIME_CONTRACTS.md",
+        "docs/architecture/OPEN_QUESTIONS.md",
+        "docs/architecture/index.md",
+        "docs/baseline/SOURCE_MANIFEST.md",
+        "docs/index.md",
+        "docs/tasks/GridCrew_M3_S0_设计准备执行记录.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+        "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/evidence/m3_s0_preparation_references.json",
+        "docs/tasks/index.md"
+      ],
+      "started_at": "2026-10-02T13:08:33.827073+00:00",
+      "ended_at": "2026-10-02T13:08:34.375044+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/format-final.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "baseline-repair",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-git",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-02T13:09:34.144059+00:00",
+      "ended_at": "2026-10-02T13:09:42.787720+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/baseline-repair.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "secrets-delivery",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-02T13:13:03.120829+00:00",
+      "ended_at": "2026-10-02T13:13:03.620314+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/secrets-delivery.log",
+      "log_sha256": "532b984b6908e375691f116b76b8dfeab4d2d7a8def9d372a2d36128319f86b4"
+    },
+    {
+      "label": "structural-delivery",
+      "command": [
+        ".venv/bin/python",
+        "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural_check.py"
+      ],
+      "started_at": "2026-10-02T13:13:03.120882+00:00",
+      "ended_at": "2026-10-02T13:13:03.256849+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural-delivery.log",
+      "log_sha256": "55f4fa5fb79aef3334ac0cb4813dc43a813b439f985d2a942c250b594b43d733"
+    },
+    {
+      "label": "diff-delivery",
+      "command": ["git", "diff", "--check"],
+      "started_at": "2026-10-02T13:13:03.121860+00:00",
+      "ended_at": "2026-10-02T13:13:03.150508+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/diff-delivery.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline-delivery",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-git",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-02T13:13:03.122648+00:00",
+      "ended_at": "2026-10-02T13:13:12.291286+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/baseline-delivery.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "format-delivery",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "PROJECT_STATUS.md",
+        "README.md",
+        "docs/architecture/M3_API_PERMISSION_MATRIX.md",
+        "docs/architecture/M3_ARCHITECTURE_DESIGN.md",
+        "docs/architecture/M3_DATA_MODEL.md",
+        "docs/architecture/M3_EVALUATION_CASE_PLAN.json",
+        "docs/architecture/M3_EVALUATION_DESIGN.md",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/architecture/M3_RUNTIME_CONTRACTS.md",
+        "docs/architecture/OPEN_QUESTIONS.md",
+        "docs/architecture/index.md",
+        "docs/index.md",
+        "docs/tasks/GridCrew_M3_S0_设计准备执行记录.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+        "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/evidence/m3_s0_preparation_references.json",
+        "docs/tasks/index.md"
+      ],
+      "started_at": "2026-10-02T13:13:03.142724+00:00",
+      "ended_at": "2026-10-02T13:13:03.694611+00:00",
+      "exit_code": 0,
+      "log_path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/format-delivery.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    }
+  ],
+  "remaining_gates": [
+    "M2-13 required scope evidence",
+    "M2-20 independent final judgment/formal closure",
+    "D01 actual targets/credentials/egress/budget/Ark pricing",
+    "D02 resolved dependencies/licenses/compatibility probe",
+    "D04 real Dataset/Suite/fixture/performance freeze"
+  ],
+  "formal_gates": {
+    "M3-01": "pending_acceptance",
+    "M3-02": "pending_acceptance",
+    "M3-03": "pending_acceptance",
+    "M3-04": "pending_acceptance",
+    "M3-05": "pending_acceptance",
+    "M3-06": "pending_acceptance",
+    "M3-07": "pending_acceptance",
+    "M3-08": "pending_acceptance",
+    "M3-09": "pending_acceptance",
+    "M3-10": "pending_acceptance",
+    "M3-11": "pending_acceptance",
+    "M3-12": "pending_acceptance",
+    "M3-13": "pending_acceptance",
+    "M3-14": "pending_acceptance",
+    "M3-15": "pending_acceptance",
+    "M3-16": "pending_acceptance",
+    "M3-17": "pending_acceptance",
+    "M3-18": "pending_acceptance",
+    "M3-19": "pending_acceptance",
+    "M3-20": "pending_acceptance",
+    "M3-21": "pending_acceptance",
+    "M3-22": "pending_acceptance",
+    "M3-23": "pending_acceptance",
+    "M3-24": "pending_acceptance"
+  },
+  "document_files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "bytes": 36499,
+      "sha256": "a0dced2efc7bf860e38d0030752ec784e448bd061efecbc8e2535aac6b8e1f68"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5028,
+      "sha256": "445007523ac246007dff64ce3f6d9e1f3c3af6338fe096a495635d7d2de15558"
+    },
+    {
+      "path": "docs/architecture/M3_API_PERMISSION_MATRIX.md",
+      "bytes": 36534,
+      "sha256": "6fa105c7883b88e874ff60ffb0bac9fdbc3c57e59f5a416fdadd0d69bf5e3d5f"
+    },
+    {
+      "path": "docs/architecture/M3_ARCHITECTURE_DESIGN.md",
+      "bytes": 11798,
+      "sha256": "b068f6b19fc619f1a9d423270ee4ac7a9ce0e5c8d937da1801997217fb1bbfa7"
+    },
+    {
+      "path": "docs/architecture/M3_DATA_MODEL.md",
+      "bytes": 15422,
+      "sha256": "a10a0286dba3c6fa94c77fc8a524f2df35f7dc10dd179a2e05083ef9fdb9ed12"
+    },
+    {
+      "path": "docs/architecture/M3_EVALUATION_CASE_PLAN.json",
+      "bytes": 42369,
+      "sha256": "80bd92d40ae0525cb466efca3d50269a7b9a1d92475ca6712b28389aa4b4313d"
+    },
+    {
+      "path": "docs/architecture/M3_EVALUATION_DESIGN.md",
+      "bytes": 8918,
+      "sha256": "ce3ff1ed511d8324f3aa4a43bd92b202588b507d2e5f3b2d4b8ef7acd46fed1c"
+    },
+    {
+      "path": "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+      "bytes": 9103,
+      "sha256": "d6786ea86e0ca33a36f86e25f79c04219616f54314106dae8e624fa5ff3944d6"
+    },
+    {
+      "path": "docs/architecture/M3_RUNTIME_CONTRACTS.md",
+      "bytes": 13000,
+      "sha256": "78e18785d2337f305a99d72d4d65ccb7bbf1a8f740fccab56a96a01f85895709"
+    },
+    {
+      "path": "docs/architecture/OPEN_QUESTIONS.md",
+      "bytes": 6647,
+      "sha256": "4ef6af20c3daf188e93b67fc04618f27cd665bdd610e2afd7f5f624c4f6d476a"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 2804,
+      "sha256": "badf863e2d8a611712f7a9df599305451876c2175fb5af50ab7e14cf8ad9330c"
+    },
+    {
+      "path": "docs/baseline/SOURCE_MANIFEST.md",
+      "bytes": 7719,
+      "sha256": "6ac51035831789ed7f5d2502d79a25c4cbbc4f804446d9c8671ca8e3c09ca71f"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 2329,
+      "sha256": "f6745866e4da51b15c434476a2ae5edd31d70f260a5fc0b4880e3cafd24e5aab"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S0_设计准备执行记录.md",
+      "bytes": 7693,
+      "sha256": "6935598e997c49248126a6f0a5e27b449587ebe22254dbb6add8a775714bd251"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 14764,
+      "sha256": "a0e8e6eed4fe7bb19c395b0588b947c763fa6525d0f51c9fd75005348be9adf0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+      "bytes": 37880,
+      "sha256": "871d9a4198602eefac68ef7088850252eed9314533cd3dfddf6dfc977fc4fbc3"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+      "bytes": 15517,
+      "sha256": "e2030ca6033569a0ee6fa71f280b7c87cbcb9c67b3d1cb4ef0869e90cb7e7056"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 5310,
+      "sha256": "89272f84b857055a3f8cc1ed9325f0729afc03db3ec386085ee8babc21f7d998"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 4830,
+      "sha256": "733245b55fda37b9181d64bcda37bfc358898edbf14593758d03eb1398260375"
+    }
+  ],
+  "effective_checks": [
+    "baseline-delivery",
+    "structural-delivery",
+    "secrets-delivery",
+    "architecture",
+    "format-delivery",
+    "diff-delivery"
+  ],
+  "validation_result": "passed_after_document_manifest_repair",
+  "changed_files": [
+    "PROJECT_STATUS.md",
+    "README.md",
+    "docs/architecture/M3_API_PERMISSION_MATRIX.md",
+    "docs/architecture/M3_ARCHITECTURE_DESIGN.md",
+    "docs/architecture/M3_DATA_MODEL.md",
+    "docs/architecture/M3_EVALUATION_CASE_PLAN.json",
+    "docs/architecture/M3_EVALUATION_DESIGN.md",
+    "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+    "docs/architecture/M3_RUNTIME_CONTRACTS.md",
+    "docs/architecture/OPEN_QUESTIONS.md",
+    "docs/architecture/index.md",
+    "docs/baseline/SOURCE_MANIFEST.md",
+    "docs/index.md",
+    "docs/tasks/GridCrew_M3_S0_设计准备执行记录.md",
+    "docs/tasks/GridCrew_M3_实施计划.md",
+    "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+    "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+    "docs/tasks/evidence/index.md",
+    "docs/tasks/evidence/m3_s0_preparation_references.json",
+    "docs/tasks/index.md"
+  ],
+  "manifest_hash_scope": "19 other changed files; this reference JSON excluded to avoid recursive self-hash; Git delivery commit identifies the complete 20-file set",
+  "verification_programs": [
+    {
+      "path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/run_check.py",
+      "sha256": "fd425d49fd1a26885567e397af815f6f505ac579f19fd1f54641a021582aa555"
+    },
+    {
+      "path": "/private/tmp/gridcrew-m3-s0-prep-20261002-rlb367v6/structural_check.py",
+      "sha256": "8c8c0422ad2a57112a6db2d5f9100f02ddde662bb0ea9623ce90e827cee3b3d1"
+    }
+  ]
+}
