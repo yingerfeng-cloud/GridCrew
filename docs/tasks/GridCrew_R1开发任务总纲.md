@@ -59,9 +59,9 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M3：数字员工装配与Agent运行时
 
-- 正式任务书：[GridCrew M3：数字员工装配与Agent运行时正式任务书](GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)，V1.0，2026-10-01 已编制；配套[阶段拆分与验收标准](GridCrew_M3_阶段拆分与验收标准.md)。仅文档编制，S0—S8 均未启动。
+- 正式任务书：[GridCrew M3：数字员工装配与Agent运行时正式任务书](GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)，V1.2；配套[阶段拆分与验收标准](GridCrew_M3_阶段拆分与验收标准.md)。S0 准备已执行，2026-10-04 获批的纯契约/Gateway 校验/合成评测软件于 2026-10-05 交付，见[执行记录](GridCrew_M3_有限并行软件执行记录.md)；S0 未正式冻结、S1—S8 整阶段未通过。
 - 目标：打通岗位模板→八步装配→隔离评测→正式发布/入职→Temporal 内 Agent/Skill 运行→成果/证据→版本对比与回滚。
-- 前置条件：M2 独立验收正式收口和 M3 明确实施授权；当前均未满足。
+- 前置条件：用户已明确批准 S0 准备及任务书§3.1有限软件例外；M2 独立验收正式收口与完整 S0 冻结仍未满足，执行接入/发布门禁不变。
 - 范围：至少 3 岗位模板、员工完整装配/发布；Skill/Workflow/Tool/Connector Registry；Model Gateway、Tool Gateway；LangGraph/Agent Runtime、上下文与策略；岗位 Golden Dataset、版本对比、灰度/停用/回滚。沿 M2 同一 EmployeeRelease 扩展，不改写验收导入来源。
 - 交付物：真实装配/评测/发布界面、可治理模型和工具调用、执行与费用回执、版本化数据集、运行/恢复手册及独立验收报告。
 - 不包含内容：M4 完整协作页面、M5 客户专业系统场景、完整多员工编排、未批准的长期记忆/向量方案或生产控制自动执行。

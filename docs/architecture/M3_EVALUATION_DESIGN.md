@@ -1,6 +1,8 @@
 # GridCrew M3 岗位、沙箱与评测设计准备
 
-版本：V0.1；日期：2026-10-02；状态：案例规格准备，Dataset/Suite 未正式冻结，无模型结果或发布门禁通过。
+版本：V0.1；日期：2026-10-02；2026-10-05 补记：60例本地合成准备/确定性评分软件已交付，Dataset/Suite 未正式冻结，无模型结果或发布门禁通过。
+
+获批软件材料为[本地合成数据](../../tests/fixtures/m3_parallel/synthetic_dataset.json)，保留原规格60个ID/目标/切片/预期动作，含20个实际UTF-8原件、字节长度/SHA、固定版本/引用/事实，来源规格SHA进入材料。状态为 `software_preparation_not_frozen_not_run`，真实对象与 EvaluationRun 引用为空；4096字节仅为本地准备限额，不冻结运行文件上限。`compile_synthetic_preparation`可重复生成，`score_software_observations`仅验证评分软件：每岗位常规路由≥9/10，事实/引用/契约/边界一项错误即失败。单测oracle样本不是Agent结果、HTTP回执或权限证据。完整命令、文件和限制见[执行记录](../tasks/GridCrew_M3_有限并行软件执行记录.md)。
 
 ## 1. 三个模板与能力配置
 

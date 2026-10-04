@@ -1,14 +1,14 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 Awaiting Formal Acceptance; M3 S0 Design Preparation Authorized
+Current Milestone: M2 Awaiting Formal Acceptance; M3 Limited Parallel Software Implementation
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
-M2: S7 Candidate f760b29 Frozen; S8 Not Accepted; M3 Business Implementation Gate Remains Closed
-M3: Taskbook V1.1; S0 Design Preparation Delivered, Not Frozen; S1—S8 Not Started (2026-10-02)
-Git Baseline: Committed on main
+M2: S7 Candidate f760b29 Frozen; S8 Not Accepted; Execution Integration Gate Remains Closed
+M3: Taskbook V1.2; Authorized Limited Software Delivered; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-05)
+Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
 
 ## 已冻结决策
 
@@ -27,6 +27,8 @@ Git Baseline: Committed on main
 2026-09-22，提交 `18d74d2` 在全新克隆、独立 Compose project 和空卷中完成独立复验：144 项非集成 Python、8 项前端/TypeScript、26 项真实集成、1 项备份恢复集成与 4 项 Playwright 全部通过，0 skip；真实 OIDC、M0 Smoke、Worker 恢复、数据库/S3、可观测性及恢复后浏览器闭环均通过。临时资源已清理，用户既有容器和卷未变。证据见 [M1 独立验收报告](docs/tasks/GridCrew_M1_独立验收报告.md)。M1 已独立验收通过，收口提交为 `2e7e458`；未获得 M2 开工授权。
 
 ## M3 当前执行状态
+
+2026-10-04 用户明确同意 [有限并行方案](docs/tasks/GridCrew_M2_收口推进单.md#项目有限并行方案已批准)。2026-10-05 在独立分支完成纯装配/依赖/Schema 契约、Gateway 接口与结构化校验、60合成案例/20本地原件与评分软件；新增98项测试及明确排除运行用例后的718项软件回归通过，见[执行记录](docs/tasks/GridCrew_M3_有限并行软件执行记录.md)。正式任务书/阶段标准 V1.2、实施计划 V0.2 已记录例外。M2 未收口，S0 未正式冻结，真实执行接入/付费调用/迁移/API/发布仍受原条件控制；24 项最终验收标准不变。以下保留设计准备历史时点。
 
 2026-10-02 用户明确允许 S0 设计准备先行并要求开始执行任务书，后续委托国内模型/OpenAI 兼容或火山模型规划。已形成 [M3 实施计划](docs/tasks/GridCrew_M3_实施计划.md)、架构/数据/逐接口权限/运行/模型费用/评测方案及 60 案例规格，实际验证见 [S0 准备执行记录](docs/tasks/GridCrew_M3_S0_设计准备执行记录.md)。任务书/阶段文件 V1.1 只前移准备进入时点，24 项正式门禁不变。M2 未收口，D01 实际双目标/凭据/外发/费用、D02 依赖实证、D04 真实评测冻结尚缺；S0 未正式冻结，S1—S8 未启动，无业务/模型/运行环境变更，S8 另行授权。
 

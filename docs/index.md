@@ -16,7 +16,7 @@
 
 [M2：Temporal 可靠执行内核正式任务书](tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md) V1.0 的 S0—S7 实施门禁已通过，候选 `refs/tags/codex/m2-s7-candidate-20261001` 冻结为 `f760b29`。S8 后续已获用户授权；候选的新克隆/空卷完整统一复验已通过，但独立组织/空间逐路径补证受工具风控阻断，S8/M2-20 尚未通过。见[S8 过程报告](tasks/GridCrew_M2_独立验收报告.md)、[进度引用](tasks/evidence/m2_s8_progress_references.json)、[S7 执行报告](tasks/GridCrew_M2_执行与验收报告.md)及[实施计划](tasks/GridCrew_M2_实施计划.md)。[ADR-012](architecture/adr/ADR-012-m2-minimal-executable-release.md) 范围不变；M2 未正式验收；2026-10-02 用户另行允许 M3 S0 设计准备先行，业务实现门禁不变。远程 CI 未运行（没有 Git remote）。
 
-2026-10-01 编制 M3 任务书；2026-10-02 用户要求开始执行并允许 S0 设计准备先行，现已形成 [实施计划](tasks/GridCrew_M3_实施计划.md)、架构/数据/权限/运行/国内模型/评测方案及 60 案例规格。两份任务书更新为 V1.1，24 项门禁不变。见 [S0 设计准备执行记录](tasks/GridCrew_M3_S0_设计准备执行记录.md)。M2 未收口，模型/费用、依赖实证及评测条件未齐，S0 未正式冻结、S1—S8 未启动。
+2026-10-01 编制 M3 任务书；2026-10-02 S0 准备形成设计包；2026-10-04 用户批准 [有限并行方案](tasks/GridCrew_M2_收口推进单.md#项目有限并行方案已批准)，两份任务书更新为 V1.2、[实施计划](tasks/GridCrew_M3_实施计划.md) V0.2。2026-10-05 纯契约、Gateway 软件校验及合成评测准备已交付，见[执行记录](tasks/GridCrew_M3_有限并行软件执行记录.md)，24 项最终门禁不变。M2 未收口，模型/费用、依赖实证及正式评测条件未齐，S0 未正式冻结、S1—S8 整阶段尚未通过。历史准备见 [S0 记录](tasks/GridCrew_M3_S0_设计准备执行记录.md)。
 
 ## 权威源
 

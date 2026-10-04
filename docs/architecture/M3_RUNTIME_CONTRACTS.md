@@ -1,8 +1,8 @@
 # GridCrew M3 运行契约设计准备
 
-版本：V0.1；日期：2026-10-02；状态：字段与运行方案提案，不是生成的 API/可执行契约。
+版本：V0.1；日期：2026-10-02；2026-10-05 补记：有限纯契约已实现，其余运行方案未冻结/未接入；不是生成的 API。
 
-依据：[架构准备](M3_ARCHITECTURE_DESIGN.md)、[数据模型](M3_DATA_MODEL.md)、[国内模型方案](M3_MODEL_POLICY_PLAN.md)。S1/S3/S4 才在 Pydantic/纯领域/Protocol 中实现，TypeScript 只从 OpenAPI 生成；本轮不手写第二套 TS 类型。
+依据：[架构准备](M3_ARCHITECTURE_DESIGN.md)、[数据模型](M3_DATA_MODEL.md)、[国内模型方案](M3_MODEL_POLICY_PLAN.md)。获批的软件例外已在既有 domain/contracts/application 中落实装配引用/依赖/草稿、Gateway 请求/回执与Protocol、结构化校验，见[执行记录](../tasks/GridCrew_M3_有限并行软件执行记录.md)。仅检查形状/摘要，不执行授权、闭包解析、预算结算或工作流；下文完整目标仍待正式阶段。TypeScript 只从 OpenAPI 生成，本轮没有新增路由或手写第二套 TS 类型。
 
 ## 1. 通用引用、身份与界限
 
