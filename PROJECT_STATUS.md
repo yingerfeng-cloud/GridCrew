@@ -9,9 +9,11 @@ M1: Independently Accepted (2026-09-22)
 M2: S7 Candidate f760b29 Frozen; S8 Not Accepted; Execution Integration Gate Remains Closed
 M3: Taskbook V1.2; Authorized Limited Software Delivered; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-05)
 Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
-M3 S0-D02: LangGraph 1.2.12 Resolution Conflicts with Pinned websockets 17.1; Not Adopted (2026-10-05)
+M3 S0-D02: Old Candidate Resolves but Has Known SDK Advisory; Patched SDK Conflicts with websockets 17.1; Not Adopted (2026-10-05)
 
 2026-10-05 接续已授权S0依赖准备，真实隔离解析发现LangGraph1.2.12的SDK WebSocket上界与现有17.1冲突；默认DNS失败与获准联网后的版本无解分别保留，见[D02记录](docs/tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。未安装/执行图或修改两锁、业务代码、M2候选；原候选未采纳、D02兼容方向待决定。这是新的准备结果，不是被冻结的依赖选择或M2缺陷。
+
+用户随后批准保持锁的兼容调查：1.2.2/SDK0.3.15解析91包成功、原71版本全保持，但SDK命中官方高危公告版本范围，不直接采纳；已修复SDK0.4.5仍与17.1解析冲突。见[兼容调查](docs/tasks/GridCrew_M3_S0-D02_兼容候选调查记录.md)。没有安装/漏洞实证，下一步单项WebSocket隔离调整验证待批准，S0未冻结。
 
 ## 已冻结决策
 
