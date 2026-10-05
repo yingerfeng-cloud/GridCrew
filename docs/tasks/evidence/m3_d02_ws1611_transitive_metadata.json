@@ -1,0 +1,569 @@
+{
+  "records": [
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "source": "https://pypi.org/pypi/charset-normalizer/3.5.2/json",
+      "metadata_sha256": "9fda300857ae6a0486b4cd2d2fec7817ed2d45657249a6dfc0c2bbd1a44267b6",
+      "requires_python": ">=3.7",
+      "requires_dist": [],
+      "license_expression": null,
+      "license": "MIT",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-android_24_arm64_v8a.whl",
+          "sha256": "ed905975ab14056a2e5eb1c376cb2e1ebc5396baf84163939c518556fccde9f5",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-ios_13_0_arm64_iphoneos.whl",
+          "sha256": "d2374b62878abb00cd8309b32af6c0b715cd02dec0ca74ef12e5069bdc64144a",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl",
+          "sha256": "d376bbd28b3a8999db1a103b3b388aee6f1ddeb3e51bc2172993efdcd86e064d",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "849df64e889b2e17230d58410a03dba311a65b163508fd33679b2b737d4b7858",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "62603db9a7caa0802eaa28c1c46fecd7b3a263a774069c24c3c28c302448721c",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-cp313-cp313-win_arm64.whl",
+          "sha256": "11912e4bb14baae7c5d8791aa55ba0a3a03ec6729073307b0f57270abaa713d3",
+          "yanked": false
+        },
+        {
+          "filename": "charset_normalizer-3.5.2-py3-none-any.whl",
+          "sha256": "b6b751274acb69d77b3323d6b7dbaa3c7fdfc1eb829b7eb61d262f32e1af9685",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 171
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "source": "https://pypi.org/pypi/distro/1.9.0/json",
+      "metadata_sha256": "d83d91adebd208c0ce5b969017d4ce5c4ec59ea7d46793c20d36b261325fc236",
+      "requires_python": ">=3.6",
+      "requires_dist": [],
+      "license_expression": null,
+      "license": "Apache License, Version 2.0",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "distro-1.9.0-py3-none-any.whl",
+          "sha256": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "jsonpatch",
+      "version": "1.33",
+      "source": "https://pypi.org/pypi/jsonpatch/1.33/json",
+      "metadata_sha256": "504a9ec4a393510cfc6a5218120b032958f81536193d5aeb07a90f3a0fc0f30e",
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*, !=3.6.*",
+      "requires_dist": ["jsonpointer (>=1.9)"],
+      "license_expression": null,
+      "license": "Modified BSD License",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "jsonpatch-1.33-py2.py3-none-any.whl",
+          "sha256": "0ae28c0cd062bbd8b8ecc26d7d164fbbea9652a1a3693f3b956c1eae5145dade",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "jsonpointer",
+      "version": "3.1.1",
+      "source": "https://pypi.org/pypi/jsonpointer/3.1.1/json",
+      "metadata_sha256": "230769c7dbfd5639db5709f1b3a40ee54dc56d67e7b0213b277b718b452581ed",
+      "requires_python": ">=3.10",
+      "requires_dist": [],
+      "license_expression": null,
+      "license": "Modified BSD License",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "jsonpointer-3.1.1-py3-none-any.whl",
+          "sha256": "8ff8b95779d071ba472cf5bc913028df06031797532f08a7d5b602d8b2a488ca",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "langchain-core",
+      "version": "1.6.6",
+      "source": "https://pypi.org/pypi/langchain-core/1.6.6/json",
+      "metadata_sha256": "b874f1e0edb0fd16a22b854bb5127807780a51c1e94cfe7e78892b6afafff39e",
+      "requires_python": "<4.0.0,>=3.10.0",
+      "requires_dist": [
+        "httpx<1.0.0,>=0.23.0",
+        "jsonpatch<2.0.0,>=1.33.0",
+        "langchain-protocol>=0.0.17",
+        "langsmith<1.0.0,>=0.3.45",
+        "packaging>=23.2.0",
+        "pydantic<3.0.0,>=2.7.4",
+        "pyyaml<7.0.0,>=5.3.0",
+        "tenacity!=8.4.0,<10.0.0,>=8.1.0",
+        "typing-extensions<5.0.0,>=4.7.0",
+        "uuid-utils<1.0,>=0.12.0"
+      ],
+      "license_expression": null,
+      "license": "MIT",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "langchain_core-1.6.6-py3-none-any.whl",
+          "sha256": "d9a71e312ab7443701238750e04a57aefc037c4f1ec82837c8a1609d9a14a9b1",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "langchain-protocol",
+      "version": "0.0.19",
+      "source": "https://pypi.org/pypi/langchain-protocol/0.0.19/json",
+      "metadata_sha256": "7e2cf97e3ca04aa9e9d3836016300e960be093071c30146e4f11d7db65dfb1ec",
+      "requires_python": "<4.0.0,>=3.10.0",
+      "requires_dist": ["typing-extensions<5.0.0,>=4.13.0"],
+      "license_expression": null,
+      "license": "MIT",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "langchain_protocol-0.0.19-py3-none-any.whl",
+          "sha256": "4cdf879a492a35980fd859ae792d3c65458ccaae504e183c9a10d7eac1f0720f",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "langgraph-checkpoint",
+      "version": "4.2.0",
+      "source": "https://pypi.org/pypi/langgraph-checkpoint/4.2.0/json",
+      "metadata_sha256": "5a53728b5637b8e65e1ef4c51e10cf832da4b9abc9931320a9378cc59cd84d65",
+      "requires_python": ">=3.10",
+      "requires_dist": ["langchain-core>=0.2.38", "ormsgpack>=1.12.0"],
+      "license_expression": "MIT",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "langgraph_checkpoint-4.2.0-py3-none-any.whl",
+          "sha256": "0547fd228935a0b758865de3a3d6d7a2537c308895d0f9ab092ce9151b5da942",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "langgraph-prebuilt",
+      "version": "1.1.0",
+      "source": "https://pypi.org/pypi/langgraph-prebuilt/1.1.0/json",
+      "metadata_sha256": "6d1b10a1d2f08a3002034c6a9716ea01c90524a04392b7f4849a9463b8784f10",
+      "requires_python": ">=3.10",
+      "requires_dist": ["langchain-core>=1.3.1", "langgraph-checkpoint<5.0.0,>=2.1.0"],
+      "license_expression": "MIT",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "langgraph_prebuilt-1.1.0-py3-none-any.whl",
+          "sha256": "51e311747d755b751d5c6b39b0c1446124d3a7643d2515017e6714b323508fc9",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "langsmith",
+      "version": "0.14.4",
+      "source": "https://pypi.org/pypi/langsmith/0.14.4/json",
+      "metadata_sha256": "e0a13e32802872a9ec83ab791eb5899ad762b430a72b8d2bc3d55b7c5009dcc7",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "anyio>=3.5.0",
+        "distro>=1.7.0",
+        "httpx2<3,>=2",
+        "orjson>=3.9.14; platform_python_implementation != \"PyPy\"",
+        "packaging>=23.2",
+        "pydantic<3,>=2",
+        "requests-toolbelt>=1.0.0",
+        "requests>=2.0.0",
+        "sniffio>=1.1",
+        "typing-extensions>=4.0.0",
+        "uuid-utils<1.0,>=0.12.0",
+        "websockets>=15.0",
+        "xxhash>=3.0.0",
+        "zstandard>=0.23.0",
+        "claude-agent-sdk>=0.1.0; python_version >= \"3.10\" and extra == \"claude-agent-sdk\"",
+        "google-genai>=1.75; extra == \"gemini-live\"",
+        "google-adk>=1.0.0; extra == \"google-adk\"",
+        "wrapt>=1.16.0; extra == \"google-adk\"",
+        "google-adk>=2.3.0; extra == \"google-adk-live\"",
+        "langsmith-pyo3>=0.1.0rc2; extra == \"langsmith-pyo3\"",
+        "cachetools>=5.0.0; extra == \"livekit\"",
+        "livekit-agents>=1.6; extra == \"livekit\"",
+        "opentelemetry-api>=1.30.0; extra == \"livekit\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.30.0; extra == \"livekit\"",
+        "opentelemetry-sdk>=1.30.0; extra == \"livekit\"",
+        "openai-agents>=0.0.3; extra == \"openai-agents\"",
+        "openai-agents>=0.0.3; extra == \"openai-realtime\"",
+        "openai>=1.50; extra == \"openai-realtime\"",
+        "opentelemetry-api>=1.30.0; extra == \"otel\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.30.0; extra == \"otel\"",
+        "opentelemetry-sdk>=1.30.0; extra == \"otel\"",
+        "cachetools>=5.0.0; extra == \"pipecat\"",
+        "opentelemetry-api>=1.30.0; extra == \"pipecat\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.30.0; extra == \"pipecat\"",
+        "opentelemetry-sdk>=1.30.0; extra == \"pipecat\"",
+        "pipecat-ai>=1.0; python_version >= \"3.11\" and extra == \"pipecat\"",
+        "pytest>=7.0.0; extra == \"pytest\"",
+        "rich>=13.9.4; extra == \"pytest\"",
+        "vcrpy>=7.0.0; extra == \"pytest\"",
+        "pyjwt[crypto]>=2.8.0; extra == \"sandbox-auth\"",
+        "opentelemetry-api>=1.30.0; extra == \"strands-agents\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.30.0; extra == \"strands-agents\"",
+        "opentelemetry-sdk>=1.30.0; extra == \"strands-agents\"",
+        "strands-agents-tools>=0.2.0; extra == \"strands-agents\"",
+        "strands-agents>=0.1.0; extra == \"strands-agents\"",
+        "vcrpy>=7.0.0; extra == \"vcr\""
+      ],
+      "license_expression": null,
+      "license": "MIT",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "langsmith-0.14.4-py3-none-any.whl",
+          "sha256": "ae0d98c2b0f9292ef7e12451d480937d79a0e7dcf2412ba847de6f053391b44a",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "orjson",
+      "version": "3.12.0",
+      "source": "https://pypi.org/pypi/orjson/3.12.0/json",
+      "metadata_sha256": "fad73d1f6e83567c0a1380d127ef6dcb1e6b576eebc8e202f132708372be96b3",
+      "requires_python": ">=3.10",
+      "requires_dist": [],
+      "license_expression": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "orjson-3.12.0-cp313-cp313-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "sha256": "9a36ec60f1796f9a3f13e3b98390295e17a1c7c10155b448d264098bf9ee5900",
+          "yanked": false
+        },
+        {
+          "filename": "orjson-3.12.0-cp313-cp313-macosx_15_0_arm64.whl",
+          "sha256": "ad0422b92d5195443a39f80c3bcf731cc2e00f153bd32063a47b73b057bd0f03",
+          "yanked": false
+        },
+        {
+          "filename": "orjson-3.12.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "sha256": "784106539f4b9d4b930e0b4eb8d45168507dae001945e71b4675a367f1e5e806",
+          "yanked": false
+        },
+        {
+          "filename": "orjson-3.12.0-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "83445adc40cba26d6d621185a45128ce455b766af368cad2ab64b970603a7978",
+          "yanked": false
+        },
+        {
+          "filename": "orjson-3.12.0-cp313-cp313-win_arm64.whl",
+          "sha256": "6a31348d7dfa64cd9c78bd1f510ff44c48fe64d71094e6b90e364dba3b55949e",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 64
+    },
+    {
+      "name": "ormsgpack",
+      "version": "1.12.2",
+      "source": "https://pypi.org/pypi/ormsgpack/1.12.2/json",
+      "metadata_sha256": "6e159ebb31d57bddcfc6ff6d7c224ef8dd23bd74df9e060a8cd7121e055c3e28",
+      "requires_python": ">=3.10",
+      "requires_dist": [],
+      "license_expression": "Apache-2.0 OR MIT",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "ormsgpack-1.12.2-cp313-cp313-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl",
+          "sha256": "5ea60cb5f210b1cfbad8c002948d73447508e629ec375acb82910e3efa8ff355",
+          "yanked": false
+        },
+        {
+          "filename": "ormsgpack-1.12.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "sha256": "f3601f19afdbea273ed70b06495e5794606a8b690a568d6c996a90d7255e51c1",
+          "yanked": false
+        },
+        {
+          "filename": "ormsgpack-1.12.2-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "50b7249244382209877deedeee838aef1542f3d0fc28b8fe71ca9d7e1896a0d7",
+          "yanked": false
+        },
+        {
+          "filename": "ormsgpack-1.12.2-cp313-cp313-win_arm64.whl",
+          "sha256": "baca4b6773d20a82e36d6fd25f341064244f9f86a13dead95dd7d7f996f51709",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 48
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "source": "https://pypi.org/pypi/requests/2.34.2/json",
+      "metadata_sha256": "8622e50ffd295ed759ec793f2a009172a4ed0204bbc5e948de23111bc3d2aeae",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "charset_normalizer<4,>=2",
+        "idna<4,>=2.5",
+        "urllib3<3,>=1.26",
+        "certifi>=2023.5.7",
+        "PySocks!=1.5.7,>=1.5.6; extra == \"socks\"",
+        "chardet<8,>=3.0.2; extra == \"use-chardet-on-py3\""
+      ],
+      "license_expression": null,
+      "license": "Apache-2.0",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "requests-2.34.2-py3-none-any.whl",
+          "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "requests-toolbelt",
+      "version": "1.0.0",
+      "source": "https://pypi.org/pypi/requests-toolbelt/1.0.0/json",
+      "metadata_sha256": "77572be079b3e272fe239c8a0e1ae3491e90ee3c58eb63614ea4d7e5bcbc2b8e",
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+      "requires_dist": ["requests (<3.0.0,>=2.0.1)"],
+      "license_expression": null,
+      "license": "Apache 2.0",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "requests_toolbelt-1.0.0-py2.py3-none-any.whl",
+          "sha256": "cccfdd665f0a24fcf4726e690f65639d272bb0637b9b92dfd91a5568ccf6bd06",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "source": "https://pypi.org/pypi/sniffio/1.3.1/json",
+      "metadata_sha256": "1217ad6ed84734e8f77ecfd151d91786d5a633b0482af1cde28185de0159bd37",
+      "requires_python": ">=3.7",
+      "requires_dist": [],
+      "license_expression": null,
+      "license": "MIT OR Apache-2.0",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "sniffio-1.3.1-py3-none-any.whl",
+          "sha256": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "tenacity",
+      "version": "9.1.4",
+      "source": "https://pypi.org/pypi/tenacity/9.1.4/json",
+      "metadata_sha256": "cc96d74875f71690af9e671694ebdda65795c2ed6c04d2a271552514f83ec104",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "reno; extra == \"doc\"",
+        "sphinx; extra == \"doc\"",
+        "pytest; extra == \"test\"",
+        "tornado>=4.5; extra == \"test\"",
+        "typeguard; extra == \"test\""
+      ],
+      "license_expression": null,
+      "license": "Apache 2.0",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "tenacity-9.1.4-py3-none-any.whl",
+          "sha256": "6095a360c919085f28c6527de529e76a06ad89b23659fa881ae0649b867a9d55",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 1
+    },
+    {
+      "name": "uuid-utils",
+      "version": "0.17.1",
+      "source": "https://pypi.org/pypi/uuid-utils/0.17.1/json",
+      "metadata_sha256": "84819ee5bb828f7ccadfc767de4316bcd647ec06326684d7739efe942bf8cecc",
+      "requires_python": ">=3.10",
+      "requires_dist": [],
+      "license_expression": "BSD-3-Clause",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "uuid_utils-0.17.1-cp313-cp313-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl",
+          "sha256": "cd8043ac6d81b3f3f0dff22247866292c819e0d5e54a5a3ad2223f86f88dbd97",
+          "yanked": false
+        },
+        {
+          "filename": "uuid_utils-0.17.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "sha256": "55e2cec52e2c78d94277d4c990badd3ce97f5746d05029e63d81fb2433bc9684",
+          "yanked": false
+        },
+        {
+          "filename": "uuid_utils-0.17.1-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "f9f9f6835ab3163818156022c627eda60c38c874b369642b249b483384021743",
+          "yanked": false
+        },
+        {
+          "filename": "uuid_utils-0.17.1-cp313-cp313-win_arm64.whl",
+          "sha256": "7a9537e7afe2cd8851e636789124bcc26ff1d671906c5e56f6e8f293fa477ec2",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 93
+    },
+    {
+      "name": "xxhash",
+      "version": "4.0.1",
+      "source": "https://pypi.org/pypi/xxhash/4.0.1/json",
+      "metadata_sha256": "38b3a4e32f94aefebd3e4819f03110ab217c111142d07ee7a3aa2972fc838a93",
+      "requires_python": ">=3.9",
+      "requires_dist": [],
+      "license_expression": null,
+      "license": "BSD-2-Clause",
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-android_24_arm64_v8a.whl",
+          "sha256": "8c9fe122444e129881afd1d4d1c7ac0d3ce2d91b68c2b40173b6025ff1c31f9a",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-ios_13_0_arm64_iphoneos.whl",
+          "sha256": "4e5141543c7f7fe3087500bbb4ac2845cb528a980aa91f8f1e661e2292ff4a5d",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl",
+          "sha256": "f09ee747e2a5f876cc5ad56947734811828335e13b403dd8ea1e06d77a9dd48d",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "cd878d32f5c6cbce9783f8d6897561fb772211edba9dde49d85672b88ed45276",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "74379a577a9f3b6afbdedf1b90e5c7764467051977f18a326d7d607336d743bd",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "4f5e5c6df4b703afcbe9352d238a51efd97c3b91fdc3a2052e40fdacb1e7505f",
+          "yanked": false
+        },
+        {
+          "filename": "xxhash-4.0.1-cp313-cp313-win_arm64.whl",
+          "sha256": "08ed8da18cd4fd0a6a5d6a444852d8fbd0e565388a74a4937085451b5f1a312a",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 213
+    },
+    {
+      "name": "zstandard",
+      "version": "0.25.0",
+      "source": "https://pypi.org/pypi/zstandard/0.25.0/json",
+      "metadata_sha256": "a9d6f5a97e7a3b5f5125d0c4bac1d5e2c268fd2a5b2148dd8aad511d17240aef",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "cffi~=1.17; (platform_python_implementation != \"PyPy\" and python_version < \"3.14\") and extra == \"cffi\"",
+        "cffi>=2.0.0b; (platform_python_implementation != \"PyPy\" and python_version >= \"3.14\") and extra == \"cffi\""
+      ],
+      "license_expression": "BSD-3-Clause",
+      "license": null,
+      "yanked": false,
+      "vulnerabilities": [],
+      "files": [
+        {
+          "filename": "zstandard-0.25.0-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "a1a4ae2dec3993a32247995bdfe367fc3266da832d82f8438c8570f989753de1",
+          "yanked": false
+        },
+        {
+          "filename": "zstandard-0.25.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+          "sha256": "bfc4e20784722098822e3eee42b8e576b379ed72cca4a7cb856ae733e62192ea",
+          "yanked": false
+        },
+        {
+          "filename": "zstandard-0.25.0-cp313-cp313-musllinux_1_1_aarch64.whl",
+          "sha256": "3a39c94ad7866160a4a46d772e43311a743c316942037671beb264e395bdd611",
+          "yanked": false
+        },
+        {
+          "filename": "zstandard-0.25.0-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "sha256": "3c83b0188c852a47cd13ef3bf9209fb0a77fa5374958b8c53aaa699398c6bd7b",
+          "yanked": false
+        },
+        {
+          "filename": "zstandard-0.25.0-cp313-cp313-win_arm64.whl",
+          "sha256": "85304a43f4d513f5464ceb938aa02c1e78c2943b29f44a750b48b25ac999a049",
+          "yanked": false
+        }
+      ],
+      "wheel_count": 98
+    }
+  ],
+  "scope": "Exact new transitive PyPI metadata only, not exhaustive vulnerability audit"
+}
