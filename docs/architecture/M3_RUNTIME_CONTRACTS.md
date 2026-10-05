@@ -91,4 +91,4 @@ MemoryPolicy最小范围为本Task/明确会话，任务内读也再鉴权；跨
 
 [LangGraph官方说明](https://docs.langchain.com/oss/python/langgraph/overview)允许独立使用；此处仅在Activity内使用StateGraph，关闭LangSmith/自动外发与持久checkpointer。虽然[Temporal官方集成文档](https://docs.temporal.io/develop/python/integrations/langgraph)另提供图节点集成方式，本期采用任务书规定的有界Activity边界，不将图/interrupt放入企业Workflow，也不依据在线文档假定SDK1.30.0已经验证新插件。
 
-正式冻结前在隔离临时环境以现有第三方锁定版本作constraints解算1.2.12；记录完整传递锁/哈希、Python3.13安装、有限StateGraph调用/取消/上限探针、许可证/静态外发检查，再决定纳入agent_runtime的精确依赖。若冲突先报告，不升级Temporal/Pydantic等基线凑安装。此轮仅官方元数据核对，没有下载/安装/修改uv.lock，也没有运行LangGraph或智能业务。
+正式冻结前在隔离临时环境以现有第三方锁定版本作constraints解算1.2.12；记录完整传递锁/哈希、Python3.13安装、有限StateGraph调用/取消/上限探针、许可证/静态外发检查，再决定纳入agent_runtime的精确依赖。若冲突先报告，不升级Temporal/Pydantic等基线凑安装。2026-10-02仅完成官方元数据核对；2026-10-05接续准备时，保留71条原精确约束的真实解析exit1：SDK 0.4.2要求websockets<16、0.4.3要求<17，与现有17.1冲突。详见[D02隔离验证记录](../tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。原候选未采纳，项目锁不变；没有安装、运行图或完整新依赖许可证/外发验证通过。兼容方案待决定，不能把Python下限/版本元数据当兼容实证。

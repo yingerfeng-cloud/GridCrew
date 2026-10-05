@@ -34,3 +34,5 @@ M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/
 - [M3 60 案例规格（not_run）](M3_EVALUATION_CASE_PLAN.json)
 
 阶段、待决和实际验证见 [实施计划](../tasks/GridCrew_M3_实施计划.md)、[S0 准备记录](../tasks/GridCrew_M3_S0_设计准备执行记录.md)与[有限软件执行记录](../tasks/GridCrew_M3_有限并行软件执行记录.md)。重要架构偏离仍须先有获批准 ADR。
+
+2026-10-05 [D02 隔离解析](../tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)发现既有 `websockets==17.1` 与 LangGraph 1.2.12 所需 SDK 上界冲突；依赖选择仍待决定，不改锁、安装或启动业务执行。
