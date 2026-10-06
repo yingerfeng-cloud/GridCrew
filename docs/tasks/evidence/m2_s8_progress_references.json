@@ -1,7 +1,29 @@
 {
   "schema_version": 1,
   "stage": "S8",
-  "status": "candidate_not_acceptable_required_evidence_and_independent_final_judgment_missing",
+  "status": "candidate_failed_independent_scope_defect_review_remediation_authorization_required",
+  "latest_review_20261006": {
+    "reviewer": "/root/m2_s8_independent_acceptance",
+    "independent_verdict": "candidate_failed",
+    "severity": "P1",
+    "finding": "schedule creation skips organization/workspace assignment scope when resource_id is null",
+    "reviewer_work": "read-only candidate source, hashes, Git and evidence-preservation review",
+    "parent_contract_check": {"passed": 10, "failed": 2, "exit_code": 1},
+    "parent_existing_policy_tests": {"passed": 5, "failed": 0, "skipped": 0, "exit_code": 0},
+    "contract_receipt": "m2_s8_20261006_scope_result.json",
+    "contract_script": "m2_s8_20261006_scope_check.py",
+    "existing_tests_receipt": "m2_s8_20261006_existing_policy_tests.xml",
+    "live_side_effect_verified": false,
+    "new_tool_safety_rejection": false,
+    "prior_raw_receipt_present": false,
+    "prior_raw_logs_reverified_this_turn": false,
+    "candidate_modified": false,
+    "services_started": false,
+    "remediation_authorization": "requested_no_reply_yet",
+    "scope": "M2 only; existing unrelated M3 work preserved",
+    "requirement_13": "failed_software_scope_defect_and_incomplete_live_matrix",
+    "requirement_20": "not_satisfied_no_formal_acceptance"
+  },
   "independent_acceptance_passed": false,
   "candidate_commit": "f760b29495c85ced3139e5da41c81c38d8ba1738",
   "candidate_tree": "7ecba391d9878e6c61de931a25b52877fa3f0289",
@@ -4838,9 +4860,9 @@
     }
   },
   "remote_ci": "not_run_no_remote_in_original_repository",
-  "m3": "not_started",
+  "m3": "not_started_by_this_S8_turn_existing_other_task_M3_work_preserved",
   "documentation_closure_commit": null,
-  "updated_utc": "2026-10-01T07:59:43Z",
+  "updated_utc": "2026-10-06T12:56:00Z",
   "parent_fresh_log_hash_audit": {
     "matched": 4,
     "failed": 0,
@@ -4893,10 +4915,10 @@
   },
   "independent_review": {
     "completed": false,
-    "requirement_13": "organization/workspace per-route rejection and no-side-effect evidence incomplete",
-    "requirement_20": "independent final judgment and formal closure incomplete",
+    "requirement_13": "failed: confirmed source/local-contract scope defect; live route matrix remains incomplete",
+    "requirement_20": "independent failure verdict recorded; complete 20-item passing judgment and formal closure absent",
     "schedule_creation_scope_risk": {
-      "status": "source_risk_not_confirmed_by_live_probe",
+      "status": "confirmed_source_and_local_contract_defect_not_live_side_effect_verified",
       "candidate_not_remediated": true
     },
     "wide_access_probe_executed": false,
@@ -4907,9 +4929,9 @@
       "database_bucket_namespace_worker_created": false
     },
     "blocked_agent_turns": 3,
-    "block_reason": "tool_security_safeguard",
+    "historical_block_reason_20261001": "tool_security_safeguard",
     "blocked_work_retried_or_bypassed": false,
-    "progress_updated_by": "parent from actual receipts; not an independent acceptance verdict"
+    "progress_updated_by": "parent records bounded independent failure verdict and actual local checks; not acceptance PASS"
   },
   "support_environment": {
     "project": "gridcrew-m2-verify-6fa306e4ccbd",
