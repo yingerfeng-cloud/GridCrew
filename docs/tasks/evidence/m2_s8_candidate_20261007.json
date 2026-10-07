@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
-  "status": "remediation_candidate_frozen_independent_full_acceptance_pending",
+  "status": "superseded_before_full_gate_due_to_test_credential_age_risk",
+  "current_candidate_reference": "m2_s8_candidate_20261007_r2.json",
   "date": "2026-10-07",
   "authorization": "User approved M2-only defect remediation, additional tests, a new frozen candidate and complete independent revalidation; subsequently requested continuation.",
   "candidate_commit": "7436e1523f8505e5d6ece738342703ea04642510",
