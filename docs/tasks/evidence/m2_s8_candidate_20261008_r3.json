@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-10-08",
-  "status": "candidate_frozen_independent_full_acceptance_pending",
+  "status": "superseded_before_full_gate_by_r4_media_retention_fix",
   "authorization": "Approved M2-only remediation, tests, new candidate and complete independent revalidation; continued by user.",
   "candidate_commit": "5607c7b3d353e8dfc7186ed576ebdfd049b62add",
   "candidate_tree": "fbc435121aad632cb43cbffccc4e1e075f093a2b",
@@ -53,7 +53,9 @@
     "private_receipts": ".tools/m2-s8-closeout-20261008/owned-source-cleanup-attempt2"
   },
   "independent_reviewer": "/root/m2_s8_independent_acceptance",
-  "independent_full_gate": "pending_actual_start",
+  "independent_full_gate": "not_run_preflight_S4_browser_raw_report_deleted_on_context_exit",
+  "docker_source_created": false,
+  "next_candidate_reference": "m2_s8_candidate_20261008_r4.json",
   "independent_twenty_item_verdict": "not_issued",
   "remote_ci": "not_run_no_remote",
   "main_m3_uncommitted_changes": "preserved_not_part_of_candidate",
