@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "status": "design_preparation_not_frozen_no_model_calls",
+  "date": "2026-10-09",
+  "input_commit": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+  "input_branch": "codex/m3-limited-parallel-20261004",
+  "user_direction": "国内模型优先；委托技术规划；OpenAI兼容或火山引擎",
+  "proposal": {
+    "primary": "qwen3.7-plus-2026-05-26",
+    "fallback": "doubao-seed-2-1-pro-260915",
+    "currency": "CNY",
+    "credential_refs_are_proposals_only": true,
+    "total_budget_approval": "pending",
+    "paid_call_enabled": false
+  },
+  "model_calls": 0,
+  "s0_frozen": false,
+  "formal_dependency_adoption": "pending_explicit_approval_after_previous_auto_review_rejection",
+  "price_is_planning_only": true,
+  "official_sources": [
+    {
+      "url": "https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope",
+      "checked_on": "2026-10-09",
+      "observed": "OpenAI compatible Chat and workspace-specific Beijing base URL"
+    },
+    {
+      "url": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checked_on": "2026-10-09",
+      "observed": "Beijing dated Qwen Plus 2/8 and Flash 0.2/0.8 CNY per million input/output tokens for selected input tiers"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/82379/1159178?lang=en",
+      "checked_on": "2026-10-09",
+      "observed": "Official indexed announcement includes fallback dated model"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/structured-output-beta?lang=zh",
+      "checked_on": "2026-10-09",
+      "observed": "Official indexed Chat example includes dated model, disabled thinking and beta structured output"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/model-parameter-support?lang=zh",
+      "checked_on": "2026-10-09",
+      "observed": "Official indexed parameter matrix includes dated model and disabled thinking"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/model-pricing?lang=en&redirect=1",
+      "checked_on": "2026-10-09",
+      "observed": "Official indexed complete regular-online non-audio table gives Seed 2.1 Pro 6/30 CNY per million input/output tokens; date-version/account order mapping unverified"
+    }
+  ],
+  "read_limitations": [
+    "Direct Ark pages returned JavaScript-only content",
+    "First hidden browser read timed out after 35.8 seconds and runtime reset; no account access",
+    "Initial code search included nonexistent old package paths and exited 2; actual packages/py paths then read",
+    "First protected-file check guessed nonexistent worker directory and exited 1; original script/log retained and corrected retry passed",
+    "First format check including generated reference JSON exited 1 for JSON style; semantic content retained and formatted with pinned Prettier"
+  ],
+  "calculations_cny": {
+    "primary_average_1440_calls": "28.80",
+    "primary_4320_call_upper_bound": "138.24",
+    "fallback_average_1440_calls": "95.04",
+    "fallback_4320_call_upper_bound": "466.56",
+    "fallback_60_case_round_upper_bound": "38.88",
+    "proposed_round_cap": "30.00",
+    "round_upper_bound_exceeds_cap": true
+  },
+  "checks": [
+    {
+      "label": "model-plan-baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-09T01:40:48.407882+00:00",
+      "ended_at": "2026-10-09T01:41:01.029423+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-baseline.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "model-plan-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+        "docs/tasks/evidence/index.md"
+      ],
+      "started_at": "2026-10-09T01:40:48.407857+00:00",
+      "ended_at": "2026-10-09T01:40:48.659904+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-format.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "model-plan-invariants",
+      "command": [".venv/bin/python", ".tools/m3-execution-20261009/model_plan_check.py"],
+      "started_at": "2026-10-09T01:40:48.407852+00:00",
+      "ended_at": "2026-10-09T01:40:48.493543+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-invariants.log",
+      "log_sha256": "f28119372fe83ae35df3959f17d140abbfc02c16bec5d0334df4931d8eb7826a"
+    },
+    {
+      "label": "model-plan-invariants-r2",
+      "command": [".venv/bin/python", ".tools/m3-execution-20261009/model_plan_check.py"],
+      "started_at": "2026-10-09T01:41:52.464030+00:00",
+      "ended_at": "2026-10-09T01:41:52.569488+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-invariants-r2.log",
+      "log_sha256": "e9275307f895b9695d6143b05e180b5e6ee2e13c9f56eb6945c9833c3debe6d0"
+    },
+    {
+      "label": "model-plan-final-baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-09T01:42:09.852070+00:00",
+      "ended_at": "2026-10-09T01:42:22.387383+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-final-baseline.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "model-plan-security",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-09T01:42:09.854346+00:00",
+      "ended_at": "2026-10-09T01:42:10.334515+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-security.log",
+      "log_sha256": "d8d3924758ca56638f3cce0138d471fa45397b3445277fc2b4e48376dd021be2"
+    },
+    {
+      "label": "model-plan-final-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/evidence/m3_model_plan_20261009_references.json"
+      ],
+      "started_at": "2026-10-09T01:42:09.856954+00:00",
+      "ended_at": "2026-10-09T01:42:10.029112+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-final-format.log",
+      "log_sha256": "415efdb6bd69b270516bb90d38528c15c6cbd53569272154b59521d5c890fb66"
+    },
+    {
+      "label": "model-plan-diff",
+      "command": ["git", "diff", "--check"],
+      "started_at": "2026-10-09T01:42:09.852975+00:00",
+      "ended_at": "2026-10-09T01:42:09.868361+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-diff.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "model-plan-final-format-r2",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/evidence/m3_model_plan_20261009_references.json"
+      ],
+      "started_at": "2026-10-09T01:42:26.731998+00:00",
+      "ended_at": "2026-10-09T01:42:26.882329+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model-plan-final-format-r2.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    }
+  ],
+  "delivery_files": [
+    {
+      "path": "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+      "sha256": "ac83523721beb52cd9bc28ab6228c01015d5b80bb92fe1dbd74111f4d1dc5fcf"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "sha256": "a8e58d060125eaddf11395db9481455d16efbb0d5bf3a6a6c302f2d3a6c29af9"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+      "sha256": "19204051d7e69aa5cc5bd1df04f14578d253560c481bc407eaa296528936b2e5"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "sha256": "644257e6008c465c9530e42741de998f13e9687794f8fe228019a43cc449004a"
+    }
+  ],
+  "raw_programs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model_plan_check.py",
+      "sha256": "520968c9634ccd6ac77785dbe65dc52dc8c55776a2b003c4c31c20e92e7dcfe2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-execution-20261009/model_plan_check_first.py",
+      "sha256": "c987dc71dd686b574b81a7e798ad5b96088a6b26809a13421ff76c630a5586a5"
+    }
+  ],
+  "limits": [
+    "No implementation or new dependencies",
+    "No software, live model, integration, browser business-flow or paid evaluation tests run",
+    "Existing execution references remain immutable historical snapshots",
+    "Strict baseline does not include historical main-only --check-git; current branch retained",
+    "Actual account configuration, credential injection, egress and budget approvals, D02 formal adoption and D04 freeze remain pending"
+  ]
+}
