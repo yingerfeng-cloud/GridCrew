@@ -1,0 +1,187 @@
+"""Explicit M3 model configuration; no network calls or budget ledger."""
+
+from __future__ import annotations
+
+import os
+import re
+import stat
+from decimal import Decimal
+from io import StringIO
+from pathlib import Path
+from typing import Literal, Self
+
+from dotenv import dotenv_values
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BAILIAN_CREDENTIAL_REF = "env:GRIDCREW_M3_BAILIAN_API_KEY"
+ARK_CREDENTIAL_REF = "env:GRIDCREW_M3_ARK_API_KEY"
+BAILIAN_BEIJING_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+ARK_BEIJING_URL = "https://ark.cn-beijing.volces.com/api/v3"
+
+
+class ModelGatewaySettings(BaseSettings):
+    """M3 admission settings, separate from existing service/identity settings.
+
+    Authorized maxima constrain configuration. Actual concurrent reservations,
+    usage settlement and egress checks belong to the S3 Gateway implementation.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="GRIDCREW_M3_",
+        case_sensitive=False,
+        extra="forbid",
+        validate_default=True,
+        hide_input_in_errors=True,
+        frozen=True,
+    )
+
+    paid_calls_authorized: bool = False
+    egress_mode: Literal["deny", "synthetic_non_sensitive"] = "deny"
+    calls_enabled: bool = False
+    currency: Literal["CNY"] = "CNY"
+    total_budget: Decimal = Field(default=Decimal("500"), gt=0, le=500)
+    daily_budget: Decimal = Field(default=Decimal("100"), gt=0, le=100)
+    round_budget: Decimal = Field(default=Decimal("30"), gt=0, le=30)
+    task_budget: Decimal = Field(default=Decimal("1"), gt=0, le=1)
+    bailian_base_url: str = BAILIAN_BEIJING_URL
+    bailian_model: str = Field(default="qwen3.7-plus-2026-05-26", min_length=1, max_length=256)
+    bailian_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    bailian_price_version: str | None = Field(default=None, min_length=1, max_length=128)
+    ark_base_url: str = ARK_BEIJING_URL
+    ark_model: str = Field(default="doubao-seed-2-1-pro-260915", min_length=1, max_length=256)
+    ark_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    ark_price_version: str | None = Field(default=None, min_length=1, max_length=128)
+
+    @field_validator("bailian_base_url")
+    @classmethod
+    def restrict_bailian_endpoint(cls, value: str) -> str:
+        if value != BAILIAN_BEIJING_URL and not re.fullmatch(
+            r"https://[a-zA-Z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com/compatible-mode/v1",
+            value,
+        ):
+            raise ValueError("only the configured Beijing Bailian endpoint is allowed")
+        return value
+
+    @field_validator("ark_base_url")
+    @classmethod
+    def restrict_ark_endpoint(cls, value: str) -> str:
+        if value != ARK_BEIJING_URL:
+            raise ValueError("only the Beijing Ark endpoint is allowed")
+        return value
+
+    @field_validator("bailian_api_key", "ark_api_key", mode="before")
+    @classmethod
+    def reject_placeholder_credentials(cls, value: object) -> object:
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if raw is None or raw == "":
+            return None
+        if isinstance(raw, str) and (
+            raw != raw.strip() or raw.lower() in {"change-me", "sk-xxx", "your-api-key"}
+        ):
+            raise ValueError("model credentials must be non-placeholder values without whitespace")
+        return value
+
+    @field_validator("bailian_price_version", "ark_price_version", mode="before")
+    @classmethod
+    def empty_price_is_unknown(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("bailian_model", "ark_model", "bailian_price_version", "ark_price_version")
+    @classmethod
+    def restrict_identifiers(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:-]*", value):
+            raise ValueError("model and price identifiers must be bounded identifiers")
+        return value
+
+    @model_validator(mode="after")
+    def enforce_authorized_configuration(self) -> Self:
+        if not self.task_budget <= self.round_budget <= self.daily_budget <= self.total_budget:
+            raise ValueError("budget caps must be ordered task <= round <= daily <= total")
+        if self.calls_enabled and self.configuration_gaps:
+            raise ValueError(
+                "model calls cannot be enabled before authorized configuration is ready"
+            )
+        return self
+
+    @property
+    def configuration_gaps(self) -> tuple[str, ...]:
+        gaps: list[str] = []
+        if not self.paid_calls_authorized:
+            gaps.append("paid_call_authorization")
+        if self.egress_mode != "synthetic_non_sensitive":
+            gaps.append("synthetic_egress_authorization")
+        if self.bailian_api_key is None:
+            gaps.append("bailian_api_key")
+        if self.ark_api_key is None:
+            gaps.append("ark_api_key")
+        if self.bailian_price_version is None:
+            gaps.append("bailian_price_version")
+        if self.ark_price_version is None:
+            gaps.append("ark_price_version")
+        return tuple(gaps)
+
+    def safe_status(self) -> dict[str, object]:
+        """Readiness is configuration only, never a live-model or ledger result."""
+
+        return {
+            "settings_valid": True,
+            "configuration_ready": not self.configuration_gaps,
+            "configuration_gaps": self.configuration_gaps,
+            "calls_enabled": self.calls_enabled,
+            "paid_calls_authorized": self.paid_calls_authorized,
+            "egress_mode": self.egress_mode,
+            "currency": self.currency,
+            "budgets": {
+                "total": str(self.total_budget),
+                "daily": str(self.daily_budget),
+                "round": str(self.round_budget),
+                "task": str(self.task_budget),
+            },
+            "primary": {
+                "base_url": self.bailian_base_url,
+                "model": self.bailian_model,
+                "credential_ref": BAILIAN_CREDENTIAL_REF,
+                "credential_present": self.bailian_api_key is not None,
+                "price_version": self.bailian_price_version,
+            },
+            "fallback": {
+                "base_url": self.ark_base_url,
+                "model": self.ark_model,
+                "credential_ref": ARK_CREDENTIAL_REF,
+                "credential_present": self.ark_api_key is not None,
+                "price_version": self.ark_price_version,
+            },
+            "live_model_verified": False,
+            "runtime_budget_ledger_verified": False,
+        }
+
+
+def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySettings:
+    """Load an explicitly selected private file; process variables take priority.
+
+    With no path this is environment-only. Do not implicitly load service .env,
+    personal credentials, SDK defaults or model developer-account credentials.
+    """
+
+    values: dict[str, str | None] = {}
+    if env_file is not None:
+        descriptor = os.open(env_file, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
+            info = os.fstat(stream.fileno())
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_mode & 0o077
+                or info.st_uid != os.getuid()
+                or info.st_size > 32768
+            ):
+                raise ValueError("model environment file must be a small owner-only regular file")
+            values = dict(dotenv_values(stream=StringIO(stream.read()), interpolate=False))
+    configured: dict[str, str | None] = {}
+    for name in ModelGatewaySettings.model_fields:
+        variable = "GRIDCREW_M3_" + name.upper()
+        if variable in os.environ:
+            configured[name] = os.environ[variable]
+        elif variable in values:
+            configured[name] = values[variable]
+    return ModelGatewaySettings(**configured)  # type: ignore[arg-type]

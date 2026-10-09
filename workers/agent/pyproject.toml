@@ -7,6 +7,7 @@ dependencies = [
   "gridcrew-config",
   "gridcrew-observability",
   "gridcrew-temporal-workflows",
+  "langgraph==1.2.12",
   "temporalio==1.30.0",
 ]
 

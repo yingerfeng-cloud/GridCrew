@@ -120,3 +120,7 @@ M0 第 1 轮生成的 `pnpm-lock.yaml` 和 `uv.lock` 已解析出以下关键版
 - `uv run python scripts/license_gate.py` 在锁定的 Python 工作区环境中扫描 Node 与 Python 第三方包，拒绝不在显式白名单内的许可证，并输出 `artifacts/licenses/license-report.json` 机器报告。
 - 2026-09-20 在最终干净克隆中实测覆盖 380 个 Node 第三方包和 60 个 Python 第三方包，均通过白名单；未发现 GPL、AGPL、未知或无声明的外部依赖。
 - GridCrew workspace 内部包不作为第三方依赖统计；完整结论记录于 [M0 第三方许可证报告](../compliance/M0_THIRD_PARTY_LICENSE_REPORT.md)。
+
+## M3 正式依赖增量（2026-10-09）
+
+本文件保留 M0 原冻结范围；用户明确批准的 LangGraph / SDK / WebSocket 正式采用及配置包已有 dotenv 版本直接声明，见[M3 增量基线](M3_TECH_STACK_BASELINE.md)。执行权威和 Accepted ADR 不变。

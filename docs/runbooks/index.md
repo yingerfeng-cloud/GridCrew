@@ -1,5 +1,6 @@
 # GridCrew 运行手册索引
 
+- [M3 国内模型与凭据配置](M3_MODEL_CONFIGURATION.md)
 - [本地启动与停止](LOCAL_START_STOP.md)
 - [Temporal 烟雾测试](TEMPORAL_SMOKE_TEST.md)
 - [M2 正式任务取消与补偿恢复](M2_TASK_RECOVERY.md)

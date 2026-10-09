@@ -7,7 +7,7 @@
 - [M0 技术栈基线](TECH_STACK_BASELINE.md)
 - [M0 模块边界](M0_MODULE_BOUNDARIES.md)
 - [M1 技术栈增量基线](M1_TECH_STACK_BASELINE.md)
-- [M3 依赖候选采用基线（待明确批准）](M3_TECH_STACK_BASELINE.md)
+- [M3 正式依赖采用基线](M3_TECH_STACK_BASELINE.md)
 - [M1 平台基础架构设计](M1_ARCHITECTURE_DESIGN.md)
 - [M1 数据模型冻结](M1_DATA_MODEL.md)
 - [M1 API 与权限矩阵](M1_API_PERMISSION_MATRIX.md)
@@ -20,7 +20,7 @@
 
 本目录记录已冻结或待确认的架构治理信息。M0 的技术版本与工程骨架要求以用户提供的正式 M0 任务书为准，实际选择和镜像摘要记录在技术栈基线中。
 
-2026-10-09 M3恢复执行：M2已验收产品接入及Linux依赖补证见[接续记录](../tasks/GridCrew_M3_正式执行接续记录.md)。正式采用被自动审批拒绝，声明/锁不变、S0未冻结；本目录下方原日期的准备/有限并行段落不覆盖最新M2收口事实，架构与Accepted ADR不改。
+2026-10-09 用户明确批准正式依赖、合成非敏感验收外发和 CNY 500/100/30/1 元总/日/轮/任务上限。正式声明、哈希锁与 frozen 安装已落实，主备北京端点及专用凭据引用已配置；实际账号 Key、目标/价表核验与 D04 仍待完成，S0 未冻结。见[采用记录](../tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md)；原时点准备/拒绝记录保留，架构与 Accepted ADR 不改。
 
 M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/GridCrew_M1_独立验收报告.md)。M1 第 0—7 轮实现均落实本目录已接受决策，没有形成第二套执行内核。
 
