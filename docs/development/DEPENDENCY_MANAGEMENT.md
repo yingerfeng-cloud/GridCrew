@@ -33,3 +33,5 @@ uv run python scripts/license_gate.py
 ```
 
 门禁拒绝未准入或未知许可证，并生成 `artifacts/licenses/license-report.json`。任何 GPL/AGPL 或其他新增许可证必须先完成分发影响评估，不得静默加入默认依赖。
+
+2026-10-06 用户批准新增 `Apache-2.0 OR MIT` 与 `MPL-2.0 AND (Apache-2.0 OR MIT)` 两个完整表达式，条件及精确评估版本见[M3 S0-D02 准入记录](../compliance/M3_S0_D02_LICENSE_ADMISSION.md)。门禁仍按精确表达式匹配；不将 AND 简化为 OR/MIT，不放行其他未批准组合。门禁通过只表示声明已准入，不证明客户交付包已附齐版权/许可证、MPL 覆盖源码及修改和获取说明；分发前须另行核验。此批准不授权修改正式依赖锁或启动 M3 业务实现。

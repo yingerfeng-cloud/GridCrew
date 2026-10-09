@@ -15,6 +15,8 @@ ALLOWED_LICENSES = {
     "Apache-2.0",
     "Apache-2.0 OR BSD-2-Clause",
     "Apache-2.0 OR BSD-3-Clause",
+    # Approved 2026-10-06; conditions: docs/compliance/M3_S0_D02_LICENSE_ADMISSION.md.
+    "Apache-2.0 OR MIT",
     "BSD-2-Clause",
     "BSD-3-Clause",
     "BlueOak-1.0.0",
@@ -25,6 +27,8 @@ ALLOWED_LICENSES = {
     "MIT AND PSF-2.0",
     "MIT OR Apache-2.0",
     "MPL-2.0",
+    # Keep the mandatory MPL conjunct; passing this gate is not distribution clearance.
+    "MPL-2.0 AND (Apache-2.0 OR MIT)",
     "PSF-2.0",
     "Python-2.0",
 }

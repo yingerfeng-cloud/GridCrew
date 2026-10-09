@@ -9,13 +9,15 @@ M1: Independently Accepted (2026-09-22)
 M2: All M2-01—20 Independently Passed; Product fd7bd4e; Docs Closeout 15c3df7; Accepted Tag codex/m2-s8-accepted-20261008 (2026-10-09)
 M3: Taskbook V1.2; Authorized Limited Software Delivered; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-05)
 Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
-M3 S0-D02: Isolated Compatibility Passed; Two License Expressions Rejected; Formal Adoption Withheld (2026-10-05)
+M3 S0-D02: Two License Expressions Approved With Distribution Conditions; Formal Adoption Withheld (2026-10-06)
 
 2026-10-05 接续已授权S0依赖准备，真实隔离解析发现LangGraph1.2.12的SDK WebSocket上界与现有17.1冲突；默认DNS失败与获准联网后的版本无解分别保留，见[D02记录](docs/tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。未安装/执行图或修改两锁、业务代码、M2候选；原候选未采纳、D02兼容方向待决定。这是新的准备结果，不是被冻结的依赖选择或M2缺陷。
 
 用户随后批准保持锁的兼容调查：1.2.2/SDK0.3.15解析91包成功、原71版本全保持，但SDK命中官方高危公告版本范围，不直接采纳；已修复SDK0.4.5仍与17.1解析冲突。见[兼容调查](docs/tasks/GridCrew_M3_S0-D02_兼容候选调查记录.md)。没有安装/漏洞实证，下一步单项WebSocket隔离调整验证待批准，S0未冻结。
 
 其后用户明确回复“允许”，开展[单项WebSocket隔离验证](docs/tasks/GridCrew_M3_S0-D02_单项依赖隔离验证记录.md)。1.2.12/SDK0.4.5/WebSocket16.1.1在macOS/Linux ARM64均解析91包成功，其余70原版本全保持；91包隔离安装、两循环图/传输和98项软件测试通过，但完整许可证门禁exit1拒绝两个表达式。不改正式锁/业务代码/M2候选，不以准备性探针签D02准入或S0冻结。以上兼容调查的“待批准/未安装”保留原时点含义。
+
+2026-10-06 用户明确批准两项许可证的准入条件与门禁修改；仅新增两个完整表达式并验证，不省略 MPL 条件或放行其他组合。见[许可证准入记录](docs/compliance/M3_S0_D02_LICENSE_ADMISSION.md)。原 exit1 材料保留，后续复验另记；正式锁/安装集合/业务代码不改，D02 整体、S0 冻结与 M2 正式收口仍未通过，不进入 M3 业务实现或客户分发。
 
 ## 已冻结决策
 
