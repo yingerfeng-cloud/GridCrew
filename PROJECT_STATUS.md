@@ -1,15 +1,17 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 Independently Accepted; Existing M3 Limited Software Preserved, Not Advanced By This Task
+Current Milestone: M3 Execution Resumed; S0 Dependency Adoption and Model Conditions Pending
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
 M2: All M2-01—20 Independently Passed; Product fd7bd4e; Docs Closeout 15c3df7; Accepted Tag codex/m2-s8-accepted-20261008 (2026-10-09)
-M3: Taskbook V1.2; Authorized Limited Software Delivered; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-05)
+M3: M2 Accepted Product Incorporated; Linux Dependency Preparation Verified; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-09)
 Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
 M3 S0-D02: Two License Expressions Approved With Distribution Conditions; Formal Adoption Withheld (2026-10-06)
+
+2026-10-09 用户要求“M2已完成收口，请执行M3”。已接入23份M2受验产品/测试变更并保留M3软件；818项Python非集成与19项前端软件通过，Linux91包实际安装、有界图/传输、162项相关软件及许可证检查完成。正式改锁请求被自动审批拒绝，待明确批准；声明/两锁恢复原状态，S0未冻结、S1未启动。当前执行、失败、精确资源清理与下一步见[M3接续记录](docs/tasks/GridCrew_M3_正式执行接续记录.md)；下文各日期保留历史时点，不覆盖当前M2已收口事实。
 
 2026-10-05 接续已授权S0依赖准备，真实隔离解析发现LangGraph1.2.12的SDK WebSocket上界与现有17.1冲突；默认DNS失败与获准联网后的版本无解分别保留，见[D02记录](docs/tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。未安装/执行图或修改两锁、业务代码、M2候选；原候选未采纳、D02兼容方向待决定。这是新的准备结果，不是被冻结的依赖选择或M2缺陷。
 

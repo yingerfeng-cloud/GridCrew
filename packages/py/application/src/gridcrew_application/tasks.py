@@ -102,6 +102,20 @@ class TaskProjectionRecord:
 
 
 @dataclass(frozen=True, slots=True)
+class TaskTimelineRecord:
+    id: UUID
+    task_id: UUID
+    chain_sequence: int
+    run_id: str
+    run_generation: int
+    run_sequence: int
+    event_type: str
+    source: str
+    occurred_at: datetime
+    observed_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class TaskRecord:
     id: UUID
     tenant_id: UUID
@@ -165,6 +179,10 @@ class TaskStore(Protocol):
     async def list_tasks(self, tenant_id: UUID) -> tuple[TaskRecord, ...]: ...
 
     async def get_task(self, tenant_id: UUID, task_id: UUID) -> TaskRecord | None: ...
+
+    async def list_timeline(
+        self, tenant_id: UUID, task_id: UUID, *, limit: int, cursor: str | None
+    ) -> Page[TaskTimelineRecord]: ...
 
     async def get_execution(
         self, tenant_id: UUID, task_id: UUID
@@ -369,6 +387,31 @@ class TaskService:
         if execution is None:
             raise ResourceNotFound("workflow execution has not been acknowledged")
         return execution
+
+    async def list_timeline(
+        self,
+        subject: AuthorizationSubject,
+        task_id: UUID,
+        *,
+        limit: int,
+        cursor: str | None,
+    ) -> Page[TaskTimelineRecord]:
+        record = await self._task(subject, task_id)
+        await self._require_task_read(subject, record)
+        await self._require(
+            subject,
+            Action.EXECUTION_READ,
+            "workflow_execution",
+            task_id,
+            _task_scope(record),
+            ResourceAttributes(
+                owner_principal_id=record.owner_principal_id,
+                status=record.execution.state if record.execution else "pending",
+            ),
+        )
+        return await self._store.list_timeline(
+            subject.tenant_id, task_id, limit=limit, cursor=cursor
+        )
 
     async def _task(self, subject: AuthorizationSubject, task_id: UUID) -> TaskRecord:
         record = await self._store.get_task(subject.tenant_id, task_id)

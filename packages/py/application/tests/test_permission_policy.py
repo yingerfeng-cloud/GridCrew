@@ -192,6 +192,147 @@ def test_fixed_actor_owner_and_status_conditions_use_trusted_attributes() -> Non
     ).allowed
 
 
+@pytest.mark.parametrize("scope_type", [ScopeType.ORGANIZATION, ScopeType.WORKSPACE])
+@pytest.mark.parametrize("conditions", [{}, {"tenant": "actor"}])
+@pytest.mark.parametrize("has_resource_id", [False, True])
+@pytest.mark.parametrize("target", ["own", "outside", "other_tenant"])
+def test_resolved_creation_scope_is_enforced_without_redundant_conditions(
+    scope_type: ScopeType,
+    conditions: dict[str, object],
+    has_resource_id: bool,
+    target: str,
+) -> None:
+    actor = context()
+    organization_id, workspace_id = uuid4(), uuid4()
+    scoped = grant(
+        action=Action.SCHEDULE_MANAGE,
+        scope_type=scope_type,
+        conditions=conditions,
+        organizations=(
+            frozenset({organization_id}) if scope_type is ScopeType.ORGANIZATION else frozenset()
+        ),
+        workspaces=frozenset({workspace_id}),
+    )
+    resolved_scope = ResourceScope(
+        tenant_id=uuid4() if target == "other_tenant" else actor.tenant_id,
+        organization_id=uuid4() if target == "outside" else organization_id,
+        workspace_id=uuid4() if target == "outside" else workspace_id,
+    )
+    decision = evaluate(
+        AuthorizationSnapshot(actor, (scoped,)),
+        AuthorizationRequest(
+            action=Action.SCHEDULE_MANAGE.value,
+            resource_type="schedule",
+            resource_id=uuid4() if has_resource_id else None,
+            scope=resolved_scope,
+        ),
+    )
+    assert decision.allowed is (target == "own")
+
+
+@pytest.mark.parametrize("outside", [False, True])
+def test_creation_with_only_resolved_organization_still_checks_assignment(outside: bool) -> None:
+    actor = context()
+    organization_id = uuid4()
+    scoped = grant(
+        action=Action.WORKSPACE_CREATE,
+        scope_type=ScopeType.ORGANIZATION,
+        organizations=frozenset({organization_id}),
+    )
+    decision = evaluate(
+        AuthorizationSnapshot(actor, (scoped,)),
+        request(
+            actor,
+            Action.WORKSPACE_CREATE,
+            organization_id=uuid4() if outside else organization_id,
+        ),
+    )
+    assert decision.allowed is not outside
+
+
+@pytest.mark.parametrize("outside", [False, True])
+def test_scoped_deny_does_not_expand_when_a_creation_has_no_resource_id(outside: bool) -> None:
+    actor = context()
+    workspace_id = uuid4()
+    allowed = grant(action=Action.SCHEDULE_MANAGE)
+    denied = grant(
+        action=Action.SCHEDULE_MANAGE,
+        effect="deny",
+        scope_type=ScopeType.WORKSPACE,
+        workspaces=frozenset({workspace_id}),
+    )
+    decision = evaluate(
+        AuthorizationSnapshot(actor, (allowed, denied)),
+        request(
+            actor,
+            Action.SCHEDULE_MANAGE,
+            workspace_id=uuid4() if outside else workspace_id,
+        ),
+    )
+    assert decision.allowed is outside
+    assert decision.reason_code == ("policy_allow" if outside else "explicit_deny")
+
+
+@pytest.mark.parametrize("scope_type", [ScopeType.ORGANIZATION, ScopeType.WORKSPACE])
+def test_unresolved_collection_precheck_keeps_per_resource_filtering_contract(
+    scope_type: ScopeType,
+) -> None:
+    actor = context()
+    scoped = grant(action=Action.WORKSPACE_READ, scope_type=scope_type)
+    snapshot = AuthorizationSnapshot(actor, (scoped,))
+    assert evaluate(snapshot, request(actor)).allowed
+    assert not evaluate(snapshot, request(actor, workspace_id=uuid4())).allowed
+
+
+@pytest.mark.parametrize("scope_type", list(ScopeType))
+@pytest.mark.parametrize("conditions", [{}, {"tenant": "actor"}])
+@pytest.mark.parametrize(
+    "action", [Action.EVIDENCE_CREATE, Action.SCHEDULE_MANAGE, Action.EXECUTION_OPERATE]
+)
+def test_unscoped_writes_are_not_collection_prechecks(
+    scope_type: ScopeType, conditions: dict[str, object], action: Action
+) -> None:
+    actor = context()
+    scoped = grant(
+        action=action,
+        scope_type=scope_type,
+        conditions=conditions,
+        organizations=frozenset({uuid4()}),
+        workspaces=frozenset({uuid4()}),
+    )
+    # A tenant-level Evidence create legitimately has neither an ID nor a
+    # workspace. It requires a tenant grant, not a scoped collection capability.
+    decision = evaluate(AuthorizationSnapshot(actor, (scoped,)), request(actor, action))
+    assert decision.allowed is (scope_type is ScopeType.TENANT)
+
+
+@pytest.mark.parametrize("scope_type", list(ScopeType))
+@pytest.mark.parametrize("conditions", [{}, {"tenant": "actor"}])
+def test_system_diagnostics_require_a_tenant_scope_grant(
+    scope_type: ScopeType, conditions: dict[str, object]
+) -> None:
+    actor = context()
+    scoped = grant(
+        action=Action.SYSTEM_DIAGNOSE,
+        scope_type=scope_type,
+        conditions=conditions,
+        organizations=frozenset({uuid4()}),
+        workspaces=frozenset({uuid4()}),
+    )
+    decision = evaluate(
+        AuthorizationSnapshot(actor, (scoped,)),
+        AuthorizationRequest(
+            action=Action.SYSTEM_DIAGNOSE.value,
+            resource_type="system",
+            resource_id=None,
+            scope=ResourceScope(tenant_id=actor.tenant_id),
+        ),
+    )
+    # This action also protects the Smoke POST. It is not a collection read
+    # followed by per-resource scope filtering.
+    assert decision.allowed is (scope_type is ScopeType.TENANT)
+
+
 class Reader:
     def __init__(self, snapshot: AuthorizationSnapshot | None) -> None:
         self.snapshot = snapshot

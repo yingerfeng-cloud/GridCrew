@@ -1,5 +1,5 @@
 import type { CreateTaskRequest, CurrentPrincipal, TaskView } from "@gridcrew/contracts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Button,
@@ -22,6 +22,7 @@ import {
   getEvidence,
   getTask,
   getTaskExecution,
+  getTaskTimeline,
   listArtifactVersions,
   listArtifacts,
   listEmployeeReleases,
@@ -104,6 +105,15 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
     enabled: !!tenantId && !!taskId && !!task.data?.execution,
     refetchInterval:
       task.data?.execution && !terminalStates.has(task.data.execution.state) ? 5_000 : false,
+  });
+  const timeline = useInfiniteQuery({
+    queryKey: ["task-timeline", tenantId, taskId, task.data?.execution?.chain_sequence],
+    queryFn: ({ pageParam }) => getTaskTimeline(taskId ?? "", pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    enabled: !!tenantId && !!taskId,
+    refetchInterval:
+      task.data?.execution && !terminalStates.has(task.data.execution.state) ? 2_000 : false,
   });
   const evidence = useQuery({
     queryKey: ["task-evidence", tenantId, selectedEvidenceId],
@@ -362,6 +372,9 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
                 void queryClient.invalidateQueries({
                   queryKey: ["task-execution", tenantId, taskId],
                 });
+                void queryClient.invalidateQueries({
+                  queryKey: ["task-timeline", tenantId, taskId],
+                });
               }}
             >
               刷新真实状态
@@ -413,6 +426,32 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
                   </List.Item>
                 )}
               />
+            ) : null}
+            {taskId ? (
+              <section aria-label="任务真实时间线">
+                {timeline.isError ? <Alert type="error" title={timeline.error.message} /> : null}
+                <List
+                  header="真实执行时间线（按执行链序号）"
+                  loading={timeline.isPending}
+                  dataSource={timeline.data?.pages.flatMap((item) => item.items) ?? []}
+                  renderItem={(event) => (
+                    <List.Item key={event.id}>
+                      <Text>
+                        #{event.chain_sequence} · {event.event_type} · 第 {event.run_generation} 代
+                        · {event.occurred_at} · {event.source}
+                      </Text>
+                    </List.Item>
+                  )}
+                />
+                {timeline.hasNextPage ? (
+                  <Button
+                    loading={timeline.isFetchingNextPage}
+                    onClick={() => void timeline.fetchNextPage()}
+                  >
+                    加载后续时间线
+                  </Button>
+                ) : null}
+              </section>
             ) : null}
             {task.data?.execution && !terminalStates.has(task.data.execution.state) ? (
               <>

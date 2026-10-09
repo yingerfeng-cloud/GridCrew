@@ -56,6 +56,7 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Replayer
 
 from tests.integration.m2_execution_observation import export_snapshot, point_value, read_snapshot
+from tests.integration.m2_s8_scope_support import grant_role
 from tests.integration.test_m1_role_matrix import seed_baseline_role
 from tests.integration.test_m2_approval_delivery import (
     _browser_approval_round,
@@ -1221,9 +1222,33 @@ async def test_real_api_transport_wait_command_and_worker_trace_facts(
                     settings.session_cookie_name,
                     await _browser_session_token(runtime.engine, approver),
                 )
+                # A workspace assignment cannot authorize system-wide metrics.
+                # Grant only the separate tenant-level diagnostic capability;
+                # do not promote the approver's task or approval permissions.
+                denied_metrics = await authenticated.get("/api/v1/system/observability/metrics")
+                assert denied_metrics.status_code == 403
+                async with migration_engine.begin() as connection:
+                    diagnostic_assignment = await grant_role(
+                        connection,
+                        ids,
+                        ids["approver"],
+                        scope_type="tenant",
+                        conditions={},
+                        actions=("system:diagnose",),
+                    )
                 metrics_view = await authenticated.get("/api/v1/system/observability/metrics")
                 assert metrics_view.status_code == 200
                 assert "gridcrew_activity_" in metrics_view.text
+                async with migration_engine.begin() as connection:
+                    await connection.execute(
+                        text(
+                            "UPDATE role_assignments SET status = 'disabled', "
+                            "version = version + 1 WHERE tenant_id = :tenant AND id = :assignment"
+                        ),
+                        {"tenant": ids["tenant"], "assignment": diagnostic_assignment},
+                    )
+                revoked_metrics = await authenticated.get("/api/v1/system/observability/metrics")
+                assert revoked_metrics.status_code == 403
             output = capsys.readouterr()
             worker_output = b"".join(owned.output for owned in processes).decode(errors="replace")
             assert all(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from datetime import UTC, datetime, timedelta
@@ -9,8 +10,10 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from gridcrew_application import (
     ActorContext,
+    InvalidCursor,
     InvalidMutation,
     MutationMetadata,
+    Page,
     ResourceConflict,
     ResourceNotFound,
     TaskCreationSource,
@@ -18,6 +21,7 @@ from gridcrew_application import (
     TaskInputRecord,
     TaskProjectionRecord,
     TaskRecord,
+    TaskTimelineRecord,
     WorkerBuildObservation,
     WorkflowExecutionRecord,
     WorkflowExecutionRunRecord,
@@ -27,7 +31,7 @@ from gridcrew_application.execution import (
     BUILTIN_TASK_INPUT_SCHEMA,
     BUILTIN_TASK_OUTPUT_SCHEMA,
 )
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -41,6 +45,7 @@ from gridcrew_persistence.models import (
     DigitalEmployee,
     EmployeeRelease,
     ExecutionProjection,
+    ExecutionTimelineEvent,
     Position,
     Task,
     TaskDeliverable,
@@ -99,6 +104,83 @@ class SqlTaskStore:
                 select(Task).where(Task.tenant_id == tenant_id, Task.id == task_id)
             )
             return await _task_record(session, task) if task is not None else None
+
+    async def list_timeline(
+        self, tenant_id: UUID, task_id: UUID, *, limit: int, cursor: str | None
+    ) -> Page[TaskTimelineRecord]:
+        if not 1 <= limit <= 100:
+            raise InvalidCursor("limit must be between 1 and 100")
+        after = 0
+        if cursor is not None:
+            try:
+                if len(cursor) > 64:
+                    raise ValueError("cursor is too long")
+                raw = base64.b64decode(
+                    cursor + "=" * (-len(cursor) % 4), altchars=b"-_", validate=True
+                )
+                if len(raw) != 24 or UUID(bytes=raw[:16]) != task_id:
+                    raise ValueError("cursor belongs to another task")
+                after = int.from_bytes(raw[16:], "big")
+                if not 1 <= after <= 2_147_483_647:
+                    raise ValueError("invalid timeline sequence")
+            except (ValueError, TypeError) as error:
+                raise InvalidCursor("timeline cursor is invalid") from error
+        async with self._session_factory() as session:
+            filters = (
+                ExecutionTimelineEvent.tenant_id == tenant_id,
+                ExecutionTimelineEvent.task_id == task_id,
+            )
+            if (
+                after
+                and await session.scalar(
+                    select(ExecutionTimelineEvent.id).where(
+                        *filters, ExecutionTimelineEvent.chain_sequence == after
+                    )
+                )
+                is None
+            ):
+                raise InvalidCursor("timeline cursor is not from this task")
+            total = await session.scalar(
+                select(func.count()).select_from(ExecutionTimelineEvent).where(*filters)
+            )
+            rows = list(
+                (
+                    await session.scalars(
+                        select(ExecutionTimelineEvent)
+                        .where(*filters, ExecutionTimelineEvent.chain_sequence > after)
+                        .order_by(ExecutionTimelineEvent.chain_sequence)
+                        .limit(limit + 1)
+                    )
+                ).all()
+            )
+            page = rows[:limit]
+            next_cursor = (
+                base64.urlsafe_b64encode(task_id.bytes + page[-1].chain_sequence.to_bytes(8, "big"))
+                .rstrip(b"=")
+                .decode()
+                if len(rows) > limit
+                else None
+            )
+            # Explicit public metadata only: never return arbitrary summary or History payload.
+            return Page(
+                items=tuple(
+                    TaskTimelineRecord(
+                        id=row.id,
+                        task_id=row.task_id,
+                        chain_sequence=row.chain_sequence,
+                        run_id=row.run_id,
+                        run_generation=row.run_generation,
+                        run_sequence=row.run_sequence,
+                        event_type=row.event_type,
+                        source=row.source,
+                        occurred_at=row.occurred_at,
+                        observed_at=row.observed_at,
+                    )
+                    for row in page
+                ),
+                total=total or 0,
+                next_cursor=next_cursor,
+            )
 
     async def get_task_by_business_key(
         self, tenant_id: UUID, business_key: str

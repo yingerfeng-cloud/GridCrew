@@ -32,6 +32,9 @@ test("real browser reads the closed Run, downloads bytes and matches Evidence", 
   await expect(section.getByText(taskId ?? "", { exact: true })).toBeVisible();
   await expect(section.getByText("completed", { exact: true })).toBeVisible();
   await expect(section.getByText("真实 Run 链")).toBeVisible();
+  await expect(
+    section.getByRole("region", { name: "任务真实时间线" }).getByText(/#\d+ · completed ·/),
+  ).toBeVisible();
   await expect(section.getByText(outputChecksum ?? "", { exact: false })).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
@@ -52,4 +55,7 @@ test("real browser reads the closed Run, downloads bytes and matches Evidence", 
     .last()
     .click();
   await expect(section.getByText("completed", { exact: true })).toBeVisible();
+  await expect(
+    section.getByRole("region", { name: "任务真实时间线" }).getByText(/#\d+ · completed ·/),
+  ).toBeVisible();
 });

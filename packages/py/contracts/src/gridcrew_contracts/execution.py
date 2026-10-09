@@ -122,6 +122,25 @@ class TaskList(ContractModel):
     next_cursor: str | None
 
 
+class TaskTimelineEventView(ContractModel):
+    id: UUID
+    task_id: UUID
+    chain_sequence: int = Field(ge=1)
+    run_id: str
+    run_generation: int = Field(ge=1)
+    run_sequence: int = Field(ge=1)
+    event_type: str
+    source: str
+    occurred_at: datetime
+    observed_at: datetime
+
+
+class TaskTimelineList(ContractModel):
+    items: list[TaskTimelineEventView]
+    total: int = Field(ge=0)
+    next_cursor: str | None
+
+
 class WorkerBuildObservationView(ContractModel):
     event_id: int = Field(ge=2)
     build_id: str = Field(min_length=1, max_length=256)

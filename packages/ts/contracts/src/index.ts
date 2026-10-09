@@ -27,6 +27,7 @@ export type EvidenceList = components["schemas"]["EvidenceList"];
 export type ObservabilitySnapshot = components["schemas"]["ObservabilitySnapshot"];
 export type TaskList = components["schemas"]["TaskList"];
 export type TaskView = components["schemas"]["TaskView"];
+export type TaskTimelineList = components["schemas"]["TaskTimelineList"];
 export type CreateTaskRequest = components["schemas"]["CreateTaskRequest"];
 export type WorkflowExecutionView = components["schemas"]["WorkflowExecutionView"];
 export type EvidenceView = components["schemas"]["EvidenceView"];

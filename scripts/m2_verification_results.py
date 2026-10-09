@@ -19,6 +19,7 @@ BROWSER_HOST_FILES = {
     "test_m2_s7_task_browser.py",
 }
 REQUIRED_FILES = {
+    "test_m2_s8_access_scope.py",
     "test_platform_smoke.py",
     "test_migrations.py",
     "test_oidc_human_login.py",

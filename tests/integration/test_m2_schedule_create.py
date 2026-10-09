@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import os
 import tempfile
-from contextlib import AsyncExitStack
+from collections.abc import Iterator
+from contextlib import AsyncExitStack, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TypedDict, cast
@@ -95,6 +96,22 @@ class _ScheduleCreateArgs(TypedDict):
     idempotency_key: str
 
 
+@contextmanager
+def _retained_browser_directory() -> Iterator[str]:
+    """Keep the original browser report and artifacts on success and failure."""
+    directory = Path(tempfile.mkdtemp(prefix="gridcrew-m2-s4-playwright-"))
+    directory.chmod(0o700)
+    print(f"Actual S4 browser report/media retained: {directory}", flush=True)
+    yield str(directory)
+
+
+def _write_browser_logs(directory: Path, stdout: bytes, stderr: bytes) -> None:
+    for name, content in (("stdout.log", stdout), ("stderr.log", stderr)):
+        descriptor = os.open(directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content)
+
+
 async def _browser_schedule_round(
     settings: Settings,
     schedule_id: UUID,
@@ -143,7 +160,7 @@ async def _browser_schedule_round(
                 raise AssertionError("S4 browser API server exited during startup")
             await asyncio.sleep(0.05)
         assert server.started
-        with tempfile.TemporaryDirectory(prefix="gridcrew-m2-s4-playwright-") as output_dir:
+        with _retained_browser_directory() as output_dir:
             report_path = Path(output_dir) / "report.json"
             environment = dict(os.environ)
             environment.update(
@@ -168,18 +185,19 @@ async def _browser_schedule_round(
                 "--fail-on-flaky-tests",
                 "--reporter=json",
                 "--output",
-                output_dir,
+                str(Path(output_dir) / "artifacts"),
                 cwd=ROOT,
                 env=environment,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
             try:
-                await asyncio.wait_for(process.communicate(), timeout=180)
+                stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=180)
             except TimeoutError:
                 process.terminate()
                 await process.wait()
                 raise
+            _write_browser_logs(Path(output_dir), stdout, stderr)
             assert process.returncode == 0, "S4 browser failed; no success receipt"
             assert playwright_result(report_path, ["m2-s4-schedule.spec.ts"])["passed"] == 1
     finally:

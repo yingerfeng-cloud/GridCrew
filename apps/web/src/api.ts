@@ -31,6 +31,7 @@ import type {
   SmokeWorkflowResult,
   SystemInfo,
   TaskList,
+  TaskTimelineList,
   TaskView,
   ServiceIdentityList,
   WorkflowExecutionView,
@@ -140,6 +141,12 @@ export function createTask(
 
 export function getTask(taskId: string): Promise<TaskView> {
   return request<TaskView>(`/api/v1/tasks/${taskId}`);
+}
+
+export function getTaskTimeline(taskId: string, cursor?: string): Promise<TaskTimelineList> {
+  const query = new URLSearchParams({ limit: "50" });
+  if (cursor) query.set("cursor", cursor);
+  return request<TaskTimelineList>(`/api/v1/tasks/${taskId}/timeline?${query}`);
 }
 
 export function getTaskExecution(taskId: string): Promise<WorkflowExecutionView> {

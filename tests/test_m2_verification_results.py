@@ -36,6 +36,7 @@ def test_all_current_integration_files_are_assigned_except_fixed_historical_cut(
     }
     assert groups["execution"][0] == "tests/integration/test_m2_migrations.py"
     assert "test_m2_migrations.py" in REQUIRED_FILES
+    assert "test_m2_s8_access_scope.py" in REQUIRED_FILES
 
 
 def test_missing_required_file_fails_before_verification(tmp_path: Path) -> None:

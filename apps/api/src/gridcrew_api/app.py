@@ -155,6 +155,8 @@ from gridcrew_contracts import (
     TaskInputArtifactView,
     TaskList,
     TaskRecoveryCommandRequest,
+    TaskTimelineEventView,
+    TaskTimelineList,
     TaskView,
     TenantAccess,
     TenantList,
@@ -2235,6 +2237,42 @@ def _register_routes(app: FastAPI) -> None:
                 "live_phase": observation.phase,
                 "query_observed_at": observation.observed_at,
             }
+        )
+
+    @app.get(
+        "/api/v1/tasks/{task_id}/timeline",
+        response_model=TaskTimelineList,
+        responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
+        tags=["tasks"],
+    )
+    async def list_task_timeline(
+        task_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: Annotated[str | None, Query(max_length=64)] = None,
+    ) -> TaskTimelineList:
+        page = await _runtime(request).tasks.list_timeline(
+            subject, task_id, limit=limit, cursor=cursor
+        )
+        return TaskTimelineList(
+            items=[
+                TaskTimelineEventView(
+                    id=item.id,
+                    task_id=item.task_id,
+                    chain_sequence=item.chain_sequence,
+                    run_id=item.run_id,
+                    run_generation=item.run_generation,
+                    run_sequence=item.run_sequence,
+                    event_type=item.event_type,
+                    source=item.source,
+                    occurred_at=item.occurred_at,
+                    observed_at=item.observed_at,
+                )
+                for item in page.items
+            ],
+            total=page.total,
+            next_cursor=page.next_cursor,
         )
 
     @app.get(

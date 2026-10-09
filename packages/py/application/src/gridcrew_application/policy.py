@@ -358,7 +358,15 @@ def _grant_is_valid(grant: PolicyGrant) -> bool:
 def _scope_matches(grant: PolicyGrant, request: AuthorizationRequest) -> bool:
     if grant.scope_type is ScopeType.TENANT:
         return True
-    if request.resource_id is None:
+    # Only a known read action can be an unresolved collection precheck; its
+    # caller must still authorize every returned resource. An ID-less write
+    # (including tenant-level Evidence creation) is never a collection read.
+    if (
+        request.action.endswith(":read")
+        and request.resource_id is None
+        and request.scope.organization_id is None
+        and request.scope.workspace_id is None
+    ):
         return True
     if grant.scope_type is ScopeType.ORGANIZATION:
         if request.scope.workspace_id is not None:
