@@ -1,5 +1,7 @@
 # 实施证据索引
 
+2026-10-09 当前M2最终结论：[最终独立签署回执](m2_s8_final_attestation_20261008.json)、[独立审查原文](m2_s8_independent_review_r4.md)及[脱敏引用](m2_s8_independent_review_r4.json)。01—19技术通过后，原代理另核docs-only提交/标签/clean并签署20通过；[正式报告第9节](../GridCrew_M2_独立验收报告.md#9-m2-s8-正式独立验收与收口2026-10-09)为最新状态。下方M2各r4/r3/r2及S7记录保留原时点，不覆盖最终签署；M3证据不在本次验收内。
+
 ## M3 S0 设计准备
 
 - [S0 准备机器引用](m3_s0_preparation_references.json)：文档/结构/源锁完整性/28项现有架构回归的命令、UTC时间与日志SHA；所有正式门禁仍待验收，无模型调用或业务实现。

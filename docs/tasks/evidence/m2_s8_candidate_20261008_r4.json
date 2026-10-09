@@ -72,7 +72,11 @@
   "independent_resume_or_selection": false,
   "independent_candidate_clone_frozen_install_passed": true,
   "resource_baseline": {
-    "current_before_counts": [52, 61, 13],
+    "current_before_counts": [
+      52,
+      61,
+      13
+    ],
     "current_before_sha256": "589cb9c970d6f50a98e043e4d0b9332d22ab086f06274a0074bbe8ccc85d2fe4",
     "old_before_sha256": "a427deeb65496876a6613b8ac21a5c9014b0099b667928751add016189559397",
     "difference": "One external stopped optiforge-backend-1 container identity and image differ between saved snapshots; 51 other containers, all volumes and networks unchanged.",
@@ -93,5 +97,98 @@
   "limits_do_not_replace_success_evidence_or_authorize_retries": true,
   "remote_ci": "not_run_no_remote",
   "main_m3_uncommitted_changes": "preserved_not_part_of_candidate",
-  "m3": "not_started_by_this_task"
+  "m3": "not_started_by_this_task",
+  "final_independent_closeout": {
+    "review_date": "2026-10-09",
+    "all_20_passed": true,
+    "candidate": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "closeout": {
+      "commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "tree": "9adfd77bb8054ada85051daf185b5f620dea63a7",
+      "parent": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+      "accepted_tag": "refs/tags/codex/m2-s8-accepted-20261008",
+      "accepted_tag_object": "fd325f025db950d0a24dc1adaad7c009d74057df",
+      "tag_is_annotated": true,
+      "tag_peels_to_closeout": true,
+      "branch": "codex/m2-s8-remediation-20261007",
+      "worktree_clean": true,
+      "files": 561,
+      "docs_only_changed_files": [
+        {
+          "path": "PROJECT_STATUS.md",
+          "bytes": 33117,
+          "sha256": "430d9f2e2a06dfe611e5e09288a4fec83957d59f75e5a9cc350d30b3e66fc1b8"
+        },
+        {
+          "path": "README.md",
+          "bytes": 4167,
+          "sha256": "b25727e5f0133ee03570e4dea86753b629849778aec0c1c8ae8ff751935eb72f"
+        },
+        {
+          "path": "docs/architecture/index.md",
+          "bytes": 1580,
+          "sha256": "a2709f494f0292189e573a55c9db6f3714c5961e200bbd37122fb22ae9264e0b"
+        },
+        {
+          "path": "docs/baseline/SOURCE_MANIFEST.md",
+          "bytes": 6728,
+          "sha256": "de28f3013e5f35d629307979cd93458feedb77aefd99ce6637513da60783ce94"
+        },
+        {
+          "path": "docs/index.md",
+          "bytes": 1902,
+          "sha256": "2ccb501fc821e285669186d86fd0dc1d3352e99f708278f534953cb904f1ded3"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md",
+          "bytes": 43738,
+          "sha256": "7d4b253ce48453f0508bc4e8d1ab0432236a332e06ea74d5855aab77f2041859"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_实施计划.md",
+          "bytes": 251868,
+          "sha256": "f24bf6726f0303a21d1a1f23852ebc1d72d6e204e74ef2828d17907148146175"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_独立验收报告.md",
+          "bytes": 11531,
+          "sha256": "a8ac1c4921a19a6c44f65e136c0b64838d4fc3c8b8b26846f6eca6a08b223c1a"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_阶段拆分与验收标准.md",
+          "bytes": 11929,
+          "sha256": "f9a518d6f030abca1bc5b7fe947995f51ad8d244d76dd62ba412e887abcd01c3"
+        },
+        {
+          "path": "docs/tasks/GridCrew_R1开发任务总纲.md",
+          "bytes": 9344,
+          "sha256": "a35e1aabe3489d320e0ea1787176399199b5584b4bd82c427835f61c6329fd25"
+        },
+        {
+          "path": "docs/tasks/evidence/index.md",
+          "bytes": 5070,
+          "sha256": "c82e353663152f400e41b20e39b2b1aaf4b0d73c5cd734b84b5316f184c67747"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_independent_review_r4.json",
+          "bytes": 30177,
+          "sha256": "761e5ed6a2436794c5070b469346d7efcdccf6174aa4f88e3311a26e394497e1"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_independent_review_r4.md",
+          "bytes": 11871,
+          "sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9"
+        },
+        {
+          "path": "docs/tasks/index.md",
+          "bytes": 4195,
+          "sha256": "0c5193ae0463ec0ad74d97525e0516f4abfd38a42f1c371afa80932716d38825"
+        }
+      ]
+    },
+    "attestation_path": "m2_s8_final_attestation_20261008.json",
+    "attestation_sha256": "a37e9175210cfb208a9b9e153913e04f1562221856e8addeb5ca8964853ace57",
+    "prior_fields_are_historical": true,
+    "no_m3_implementation_or_merge": true
+  }
 }

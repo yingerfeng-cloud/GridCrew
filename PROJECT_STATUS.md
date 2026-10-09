@@ -1,12 +1,12 @@
 # GridCrew Project Status
 
 Current Release: R1
-Current Milestone: M2 Awaiting Formal Acceptance; M3 Limited Parallel Software Implementation
+Current Milestone: M2 Independently Accepted; Existing M3 Limited Software Preserved, Not Advanced By This Task
 M-1: Completed
 M-1C: Completed
 M0: Independently Accepted (2026-09-20)
 M1: Independently Accepted (2026-09-22)
-M2: S7 Candidate f760b29 Frozen; S8 Not Accepted; Execution Integration Gate Remains Closed
+M2: All M2-01—20 Independently Passed; Product fd7bd4e; Docs Closeout 15c3df7; Accepted Tag codex/m2-s8-accepted-20261008 (2026-10-09)
 M3: Taskbook V1.2; Authorized Limited Software Delivered; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-05)
 Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
 M3 S0-D02: Isolated Compatibility Passed; Two License Expressions Rejected; Formal Adoption Withheld (2026-10-05)
@@ -23,7 +23,7 @@ M3 S0-D02: Isolated Compatibility Passed; Two License Expressions Rejected; Form
 - Position/AccessRole、DigitalEmployee/EmployeeRelease、Artifact/Evidence 均为不同语义对象。
 - Model Gateway 和 Tool Gateway 是外部调用的统一边界；Agent Runtime 不拥有企业任务生命周期。
 - 统一事件 Envelope、Outbox 发布链路、幂等与审计语义已在 M-1C 冻结。
-- ADR-012 已获用户批准：M2 仅前置最小不可变员工运行快照及开发/验收受控导入，完整员工装配与发布仍属 M3；用户后续已单独授权 S0—S7 实施，不包括 S8/M3。
+- ADR-012 已获用户批准：M2 仅前置最小不可变员工运行快照及开发/验收受控导入，完整员工装配与发布仍属 M3；用户先授权 S0—S7，后另行批准 S8 及限定M2整改/新候选复验；本任务不进入M3。
 
 ## 权威与阶段边界
 
@@ -44,6 +44,10 @@ M3 S0-D02: Isolated Compatibility Passed; Two License Expressions Rejected; Form
 2026-10-01，按用户当前明确要求提前编制 [M3：数字员工装配与Agent运行时正式任务书](docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)及[阶段拆分与验收标准](docs/tasks/GridCrew_M3_阶段拆分与验收标准.md)。覆盖八步装配、四类 Registry、Model/Tool Gateway、LangGraph/Agent Runtime、岗位 Golden Dataset、正式发布/入职/灰度/回滚；划分 S0—S7 实施与 S8 独立验收，定义 M3-01—24 门禁。当前只编制文档，所有阶段未启动；不修改业务实现、M2 冻结候选或独立结论，不调用模型、不创建验证环境或派发实施任务。M2 独立验收正式收口与 M3 明确实施授权仍是开工前置条件。真实模型/费用授权、精确依赖和评测预算在获准后的 S0 冻结，客户场景及长期记忆选择未被代决。
 
 ## M2 实施状态
+
+2026-10-09 正式收口：M2-01—20 已由原独立验收代理全部核验通过。受验产品候选 `fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2`；docs-only 收口提交 `15c3df75a4223525bc4a0dacff168b0fbc0ffa86`，由 `refs/tags/codex/m2-s8-accepted-20261008` 定位。完整结论及最终独立签署见[独立验收报告](docs/tasks/GridCrew_M2_独立验收报告.md#9-m2-s8-正式独立验收与收口2026-10-09)。本次只收口 M2，不进入 M3；主工作区既有 M3 改动保留，未自动合入已验收 M2 代码。无 Git remote，远程 CI 未运行。
+
+下方为各历史时点记录，不覆盖本段最终签署。
 
 2026-10-01 本轮明确停点：当前冻结候选 `f760b29` **不能签署验收通过**；M2-13 的组织/工作区全入口拒绝及无副作用证据不足，M2-20 的独立终局判断未完成。用户要求尽快完成后，实际向原独立代理派发了纯既有材料只读审查，收到进展但又被平台中断；累计 3 次，不再循环重试。总控已写入 20 项既有证据分类与最小缺项，不能冒称独立终局报告。已有完整复验实际 21 分 43 秒通过，并非持续测试了 24 小时。本轮仅文档更新，无业务测试/新容器/候选整改，冻结标签不变，不进入 M3。详见[报告第 6 节](docs/tasks/GridCrew_M2_独立验收报告.md#6-本轮明确结果当前候选不能签署通过)。下方保留历史时点状态。
 

@@ -1,6 +1,6 @@
 # GridCrew
 
-GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0 运行骨架与 **M1 平台基础及核心领域模型**均已独立验收通过。M2 的 S0—S7 已通过阶段实施门禁并冻结候选。**S8 完整复验通过但独立权限补证受工具风控阻断，M2 未正式验收。用户已批准 M3 有限并行软件实现，纯契约、Gateway 接口/结构化校验和合成评测准备已交付；执行接入与正式发布门禁不变。** 实现见 [M2 执行与验收报告](docs/tasks/GridCrew_M2_执行与验收报告.md)，停点见 [S8 过程报告](docs/tasks/GridCrew_M2_独立验收报告.md)，新增软件见 [M3 有限并行执行记录](docs/tasks/GridCrew_M3_有限并行软件执行记录.md)。
+GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0/M1 已独立验收；M2 于2026-10-09完成S8独立验收和正式收口。验收对象是 M2 专属分支/tag，不是当前含 M3 有限软件的混合工作区，见[M2独立验收报告](docs/tasks/GridCrew_M2_独立验收报告.md#9-m2-s8-正式独立验收与收口2026-10-09)。M3已有局部软件状态不变，未随本任务继续实施或完成接入。
 
 ## 一键开始
 
@@ -64,10 +64,10 @@ pnpm test:e2e
 
 - [项目文档索引](docs/index.md)
 - [架构与模块边界](docs/architecture/index.md)
-- [当前正式任务书：M2 Temporal 可靠执行内核（S7 实施门禁通过，待 S8）](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)
+- [M2 Temporal 可靠执行内核正式任务书（S8 已独立验收）](docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md)
 - [M2 阶段拆分与验收标准](docs/tasks/GridCrew_M2_阶段拆分与验收标准.md)
 - [M2 执行与验收报告（实施候选，不是独立验收）](docs/tasks/GridCrew_M2_执行与验收报告.md)
-- [M2 独立验收过程报告（未通过，待权限补证）](docs/tasks/GridCrew_M2_独立验收报告.md)
+- [M2 独立验收报告（20项通过，含完整历史与最终签署）](docs/tasks/GridCrew_M2_独立验收报告.md)
 - [M3 数字员工装配与Agent运行时正式任务书（V1.2，有限软件已交付，未正式冻结）](docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)
 - [M3 有限并行软件执行记录](docs/tasks/GridCrew_M3_有限并行软件执行记录.md)
 - [M3 阶段拆分与验收标准（S0—S7 实施、S8 独立验收）](docs/tasks/GridCrew_M3_阶段拆分与验收标准.md)
@@ -79,6 +79,6 @@ pnpm test:e2e
 
 ## 下一步
 
-冻结引用 `refs/tags/codex/m2-s7-candidate-20261001` 仍指向 `f760b29`，不因 S8 文档进度提交而移动。S8 完整统一复验退出 0，但组织/空间逐路径补证与最终独立判定尚未完成，工具风控限制待解决；如要整改候选，须先获用户授权，再形成新候选并独立复验。远程 CI 未运行，没有配置 Git remote。
+2026-10-09 正式收口：M2-01—20 已由原独立验收代理全部核验通过。受验产品候选 `fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2`；docs-only 收口提交 `15c3df75a4223525bc4a0dacff168b0fbc0ffa86`，由 `refs/tags/codex/m2-s8-accepted-20261008` 定位。完整结论及最终独立签署见[独立验收报告](docs/tasks/GridCrew_M2_独立验收报告.md#9-m2-s8-正式独立验收与收口2026-10-09)。本次只收口 M2，不进入 M3；主工作区既有 M3 改动保留，未自动合入已验收 M2 代码。无 Git remote，远程 CI 未运行。
 
 2026-10-02 S0 设计准备已执行；2026-10-04 用户批准有限并行实现，2026-10-05 完成独立分支上的纯装配契约、Gateway 端口/校验和 60 例本地合成数据/评分软件，见 [实施计划](docs/tasks/GridCrew_M3_实施计划.md)与[执行记录](docs/tasks/GridCrew_M3_有限并行软件执行记录.md)。正式冻结、完整 S1—S8 与执行接入仍须 M2 收口、模型/费用、依赖实证等条件齐备；24 项最终标准不变。本轮没有真实模型/外部工具调用、持久化、员工发布或部署。
