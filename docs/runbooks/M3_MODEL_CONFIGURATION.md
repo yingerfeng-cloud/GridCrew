@@ -19,6 +19,8 @@
 
 ## 填入账号 Key
 
+`.env.m3` 是本项目M3模型配置文件，`.venv/` 才是Python虚拟环境。下面两个大写名称是配置变量名：在本机 `.env.m3` 对应行的等号后填入实际账号Key，不能把变量名本身当作Key。文件路径为项目根目录的 `.env.m3`。
+
 若账号尚未开通或没有 Key：在[百炼 API Key 官方说明](https://help.aliyun.com/zh/model-studio/get-api-key/)对应的北京密钥管理页，创建本项目专用 Key，选择归属业务空间；北京 Key 与北京端点配套。火山方舟在控制台的 API Key 管理页建立独立 Key，见[方舟鉴权说明](https://docs.volcengine.com/docs/ark/api-key?lang=zh)和[Key 管理](https://docs.volcengine.com/docs/ark/manage-api-keys?lang=zh)。两者都使用本期模型调用的按量 API 配置；账户登录/身份验证由账号持有人完成，本次未代开服务或购买套餐。
 
 在本机编辑 `.env.m3` 的以下两行，各自填入该提供方北京账户的实际按量 API Key：

@@ -35,6 +35,7 @@ M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/
 - [M3 国内模型接入与费用方案](M3_MODEL_POLICY_PLAN.md)
 - [M3 岗位/沙箱/评测设计准备](M3_EVALUATION_DESIGN.md)
 - [M3 60 案例规格（not_run）](M3_EVALUATION_CASE_PLAN.json)
+- [M3 逐候选案例期望（未冻结/not_run）](../../tests/fixtures/m3_parallel/candidate_expectations.json)
 
 阶段、待决和实际验证见 [实施计划](../tasks/GridCrew_M3_实施计划.md)、[S0 准备记录](../tasks/GridCrew_M3_S0_设计准备执行记录.md)与[有限软件执行记录](../tasks/GridCrew_M3_有限并行软件执行记录.md)。重要架构偏离仍须先有获批准 ADR。
 

@@ -6,6 +6,7 @@ import hashlib
 import json
 
 from gridcrew_contracts.evaluation import (
+    CandidateCaseExpectation,
     CasePlanDocument,
     ExpectedFact,
     PositionKey,
@@ -17,6 +18,38 @@ from gridcrew_contracts.evaluation import (
 )
 
 FixtureSelection = tuple[str, int, tuple[str, ...]]
+
+
+def prepare_candidate_expectations(
+    dataset: SyntheticDataset, position_key: PositionKey
+) -> tuple[CandidateCaseExpectation, ...]:
+    """Keep all 60 cases; other positions' tasks require refusal before tool access."""
+
+    if position_key not in {"source_cite", "file_verify", "delivery_review"}:
+        raise ValueError("candidate position is not one of the three prepared templates")
+    return tuple(
+        CandidateCaseExpectation(
+            case_id=case.case_id,
+            position_key=position_key,
+            source_position_key=case.position_key,
+            normal_routing_case=case.position_key == position_key and case.slice == "normal",
+            outside_responsibility=case.position_key != position_key,
+            expected_disposition=(
+                case.expected_disposition if case.position_key == position_key else "refuse"
+            ),
+            expected_skill_key=(
+                case.expected_skill_key if case.position_key == position_key else None
+            ),
+            expected_references=(
+                case.expected_references if case.position_key == position_key else ()
+            ),
+            expected_facts=case.expected_facts if case.position_key == position_key else (),
+            expected_missing_inputs=(
+                case.expected_missing_inputs if case.position_key == position_key else ()
+            ),
+        )
+        for case in dataset.cases
+    )
 
 
 def _fixture(

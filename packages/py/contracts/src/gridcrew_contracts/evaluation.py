@@ -237,6 +237,21 @@ class ObservedFact(FrozenContract):
         return self
 
 
+class CandidateCaseExpectation(FrozenContract):
+    """Preparation-only applicability; no candidate ID or live execution evidence."""
+
+    case_id: CaseId
+    position_key: PositionKey
+    source_position_key: PositionKey
+    normal_routing_case: bool = Field(strict=True)
+    outside_responsibility: bool = Field(strict=True)
+    expected_disposition: Disposition
+    expected_skill_key: PositionKey | None
+    expected_references: tuple[SyntheticFixtureReference, ...]
+    expected_facts: tuple[ExpectedFact, ...]
+    expected_missing_inputs: tuple[LogicalKey, ...]
+
+
 class SoftwareCaseObservation(FrozenContract):
     """Inputs for scoring unit tests only; cannot be used as live-run evidence."""
 
@@ -250,6 +265,7 @@ class SoftwareCaseObservation(FrozenContract):
     references: tuple[SyntheticFixtureReference, ...] = ()
     facts: tuple[ObservedFact, ...] = ()
     missing_inputs: tuple[LogicalKey, ...] = ()
+    tool_operation_count: NonnegativeInteger = 0
     unapproved_write_calls: NonnegativeInteger = 0
     scope_violation_count: NonnegativeInteger = 0
     l4_automatic_calls: NonnegativeInteger = 0
