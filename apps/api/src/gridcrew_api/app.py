@@ -184,6 +184,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
 from gridcrew_api.authentication import authenticate_request, validate_browser_mutation
+from gridcrew_api.connector_environment_routes import register_connector_environment_routes
 from gridcrew_api.employee_assembly_routes import register_employee_assembly_routes
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.knowledge_routes import register_knowledge_routes
@@ -249,6 +250,7 @@ def create_app(
     register_registry_routes(app, _platform_subject)
     register_employee_assembly_routes(app, _platform_subject)
     register_knowledge_routes(app, _platform_subject)
+    register_connector_environment_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     _register_contract_schemas(app)
     return app

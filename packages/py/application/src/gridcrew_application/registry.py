@@ -179,6 +179,19 @@ def version_from_snapshot(snapshot: Mapping[str, object], checksum: str) -> Regi
 
 
 class RegistryService:
+    async def resolve_dependencies(
+        self,
+        subject: AuthorizationSubject,
+        scope: AssetScope,
+        roots: tuple[DependencyDescriptor, ...],
+    ) -> None:
+        try:
+            await DependencyResolver(_AuthorizedDependencies(self, subject), self._catalog).resolve(
+                scope=scope, roots=roots
+            )
+        except DependencyResolutionError:
+            raise InvalidMutation("Capability closure is unavailable or invalid") from None
+
     def __init__(
         self, authorization: AuthorizationService, store: RegistryStore, catalog: DeploymentCatalog
     ) -> None:

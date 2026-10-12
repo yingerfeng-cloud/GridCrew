@@ -28,7 +28,7 @@ from tests.integration.test_m3_assembly_draft_api import create as create_draft
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
-from tests.integration.test_m3_registry_migrations import owned_url
+from tests.integration.test_m3_registry_migrations import M3_HEAD, owned_url
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
 pytestmark = pytest.mark.integration
@@ -513,9 +513,7 @@ async def test_typed_history_cannot_lose_manifest_protection_by_downgrade(
     with pytest.raises(Exception, match="cannot discard typed knowledge manifest protection"):
         await asyncio.to_thread(_downgrade_typed_history, owned_url())
     async with ctx.engine.connect() as connection:
-        assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "0020_m3_knowledge_manifest"
-        )
+        assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (M3_HEAD)
         assert (
             await connection.scalar(
                 text(

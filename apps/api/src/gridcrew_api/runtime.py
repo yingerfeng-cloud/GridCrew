@@ -22,6 +22,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkforceService,
 )
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.registry import RegistryService
@@ -61,6 +62,7 @@ from gridcrew_persistence import (
     SqlWorkforceStore,
     create_database_engine,
 )
+from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.registry import SqlRegistryStore
@@ -86,6 +88,7 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
+from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
@@ -110,6 +113,7 @@ class ApiRuntime(Protocol):
     workforce: WorkforceService
     assembly_drafts: AssemblyDraftService
     knowledge: KnowledgeService
+    connector_environments: ConnectorEnvironmentService
     registry: RegistryService
     runtime_policies: RuntimePolicyService
 
@@ -173,6 +177,12 @@ class InfrastructureRuntime:
         self.knowledge = KnowledgeService(
             self.authorization, SqlKnowledgeStore.from_engine(self.engine)
         )
+        self.connector_environments = ConnectorEnvironmentService(
+            self.authorization,
+            SqlConnectorEnvironmentStore.from_engine(self.engine),
+            self.registry,
+            load_connector_targets(settings.connector_target_manifest_path),
+        )
         self.assembly_drafts = AssemblyDraftService(
             self.authorization,
             SqlAssemblyDraftStore.from_engine(self.engine),
@@ -180,6 +190,7 @@ class InfrastructureRuntime:
             self.runtime_policies,
             server_deployment_catalog(),
             self.knowledge,
+            self.connector_environments,
         )
         self.execution = ExecutionFactService(
             self.authorization,

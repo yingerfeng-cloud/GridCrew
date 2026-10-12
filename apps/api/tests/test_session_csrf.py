@@ -28,6 +28,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkforceService,
 )
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.registry import RegistryService
@@ -248,6 +249,7 @@ class ApiRuntimeStub:
         self.registry = cast(RegistryService, object())
         self.assembly_drafts = cast(AssemblyDraftService, object())
         self.knowledge = cast(KnowledgeService, object())
+        self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
 
