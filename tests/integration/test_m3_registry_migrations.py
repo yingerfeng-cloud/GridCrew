@@ -28,7 +28,7 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0019_m3_data_scope_references"
+M3_HEAD = "0020_m3_knowledge_manifest"
 
 
 def owned_url() -> str:

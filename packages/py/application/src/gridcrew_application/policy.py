@@ -96,6 +96,8 @@ class Action(StrEnum):
     EXECUTION_READ = "execution:read"
     EXECUTION_OPERATE = "execution:operate"
     ARTIFACT_READ = "artifact:read"
+    KNOWLEDGE_SNAPSHOT_READ = "knowledge_snapshot:read"
+    KNOWLEDGE_SNAPSHOT_MANAGE = "knowledge_snapshot:manage"
     ARTIFACT_CREATE = "artifact:create"
     ARTIFACT_CREATE_VERSION = "artifact:create_version"
     ARTIFACT_DOWNLOAD = "artifact:download"
@@ -123,6 +125,7 @@ M3_AUTHORING_ACTIONS = frozenset(
         "data_scope_policy",
         "prompt_template",
         "employee_assembly",
+        "knowledge_snapshot",
     }
 )
 ALLOWED_CONDITION_KEYS = frozenset(

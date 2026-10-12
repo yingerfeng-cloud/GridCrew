@@ -41,6 +41,7 @@ BASIC_AGGREGATE_TYPES = frozenset(
         "artifact_version",
         "digital_employee",
         "employee_assembly_draft",
+        "knowledge_snapshot",
         "evidence",
         "organization",
         "organization_membership",

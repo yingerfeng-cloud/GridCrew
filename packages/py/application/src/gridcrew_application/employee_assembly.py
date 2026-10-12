@@ -37,6 +37,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.access_control import NON_DELEGABLE_ACTIONS, PolicyVersionRecord
 from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.policy import (
     Action,
     AuthorizationService,
@@ -130,9 +131,11 @@ class AssemblyDraftService:
         registry: RegistryService,
         policies: RuntimePolicyService,
         catalog: DeploymentCatalog,
+        knowledge: KnowledgeService | None = None,
     ) -> None:
         self._authorization, self._store = authorization, store
         self._registry, self._policies, self._catalog = registry, policies, catalog
+        self._knowledge = knowledge
 
     async def _require(
         self,
@@ -474,6 +477,10 @@ class AssemblyDraftService:
                     raise InvalidMutation("Draft policy is disabled")
             elif kind is AssetKind.PERMISSION_POLICY:
                 await self._permission(subject, ref, scope, writing)
+            elif kind is AssetKind.KNOWLEDGE_SNAPSHOT and self._knowledge is not None:
+                knowledge_value = await self._knowledge.get_version(subject, ref)
+                if writing and knowledge_value.object.status != "active":
+                    raise InvalidMutation("Draft knowledge snapshot is disabled")
             else:
                 raise AssemblyNotReady(
                     "Environment and knowledge authoring must be qualified before selection"

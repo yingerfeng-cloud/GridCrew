@@ -666,6 +666,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/knowledge-snapshots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Snapshots */
+    get: operations["list_knowledge_snapshots"];
+    put?: never;
+    /** Create */
+    post: operations["create_knowledge_snapshot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/knowledge-snapshots/{object_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Snapshot */
+    get: operations["get_knowledge_snapshot"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me": {
     parameters: {
       query?: never;
@@ -2968,6 +3003,12 @@ export interface components {
       /** Workspace Id */
       workspace_id?: string | null;
     };
+    /** CreateKnowledgeSnapshotRequest */
+    CreateKnowledgeSnapshotRequest: {
+      metadata: components["schemas"]["CreateRegistryObjectRequest"];
+      /** Sources */
+      sources: components["schemas"]["KnowledgeSourceReference"][];
+    };
     /** CreateMembershipRequest */
     CreateMembershipRequest: {
       /**
@@ -3803,6 +3844,93 @@ export interface components {
       kind: "interval";
     };
     JsonValue: unknown;
+    /** KnowledgeDefinition */
+    KnowledgeDefinition: {
+      /** Items */
+      items: components["schemas"]["StoredKnowledgeItem"][];
+      /**
+       * Kind
+       * @default knowledge_snapshot
+       * @constant
+       */
+      kind: "knowledge_snapshot";
+      /** Name */
+      name: string;
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number;
+    };
+    /** KnowledgeSnapshotList */
+    KnowledgeSnapshotList: {
+      /** Items */
+      items: components["schemas"]["KnowledgeSnapshotView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** KnowledgeSnapshotView */
+    KnowledgeSnapshotView: {
+      /** Business Key */
+      business_key: string;
+      /** Checksum */
+      checksum: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Organization Id */
+      organization_id: string | null;
+      /**
+       * Owner Principal Id
+       * Format: uuid
+       */
+      owner_principal_id: string;
+      /** Revision */
+      revision: number;
+      snapshot: components["schemas"]["StoredKnowledgeSnapshot"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Workspace Id */
+      workspace_id: string | null;
+    };
+    /** KnowledgeSourceReference */
+    KnowledgeSourceReference: {
+      /** Artifact Id */
+      artifact_id?: string | null;
+      /** Artifact Version */
+      artifact_version?: number | null;
+      /** Checksum */
+      checksum: string;
+      /** Evidence Id */
+      evidence_id?: string | null;
+      /** Item Key */
+      item_key: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "artifact" | "evidence";
+      /**
+       * Read Purpose
+       * @default assembly_reference
+       * @enum {string}
+       */
+      read_purpose: "task_context" | "evaluation_context" | "assembly_reference";
+    };
     /** LogoutResult */
     LogoutResult: {
       /** Idp Logout Url */
@@ -4934,6 +5062,53 @@ export interface components {
       trace_id: string;
       /** Workflow Id */
       workflow_id: string;
+    };
+    /** StoredKnowledgeItem */
+    StoredKnowledgeItem: {
+      /** Artifact Id */
+      artifact_id?: string | null;
+      /** Artifact Version */
+      artifact_version?: number | null;
+      /** Checksum */
+      checksum: string;
+      /**
+       * Data Time
+       * Format: date-time
+       */
+      data_time: string;
+      /** Evidence Id */
+      evidence_id?: string | null;
+      /** Item Key */
+      item_key: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "artifact" | "evidence";
+      /**
+       * Read Purpose
+       * @default assembly_reference
+       * @enum {string}
+       */
+      read_purpose: "task_context" | "evaluation_context" | "assembly_reference";
+    };
+    /** StoredKnowledgeSnapshot */
+    StoredKnowledgeSnapshot: {
+      definition: components["schemas"]["KnowledgeDefinition"];
+      /**
+       * Kind
+       * @default knowledge_snapshot
+       * @constant
+       */
+      kind: "knowledge_snapshot";
+      /**
+       * Object Id
+       * Format: uuid
+       */
+      object_id: string;
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Version */
+      version: number;
     };
     /** StoredRegistryDefinition */
     StoredRegistryDefinition: {
@@ -9349,6 +9524,239 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_knowledge_snapshots: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeSnapshotList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_knowledge_snapshot: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateKnowledgeSnapshotRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeSnapshotView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_knowledge_snapshot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        object_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeSnapshotView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };
