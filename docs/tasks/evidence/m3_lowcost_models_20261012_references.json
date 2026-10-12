@@ -348,5 +348,29 @@
     "Runtime budget ledger/egress enforcement and live Gateway acceptance are not implemented by this configuration change.",
     "Public prices support conservative estimates; actual billed cost remains unknown until provider evidence.",
     "No remote configured; remote CI not run."
-  ]
+  ],
+  "post_commit_validation": {
+    "checked_at": "2026-10-12T05:26:37.023756+00:00",
+    "code_commit": "3a790c4f9ca5c79a34e1b7f8d87db979c0718127",
+    "worktree_clean_before_evidence_append": true,
+    "source_and_receipts_verified": true,
+    "configuration_ready": true,
+    "credentials_present": true,
+    "private_config_0600_ignored": true,
+    "calls_enabled": false,
+    "first_auxiliary_guard": {
+      "exit_code": 1,
+      "exception": "AssertionError",
+      "failed_comparison": "in-memory safe_status dictionary versus JSON-decoded CLI receipt",
+      "difference": {
+        "configuration_gaps": {
+          "actual_type": "tuple",
+          "record_type": "list"
+        }
+      },
+      "product_configuration_failure": false
+    },
+    "corrected_comparison": "normalize both through JSON serialization before equality",
+    "corrected_guard_exit_code": 0
+  }
 }
