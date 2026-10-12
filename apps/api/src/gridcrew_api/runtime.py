@@ -22,6 +22,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkforceService,
 )
+from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
@@ -59,6 +60,7 @@ from gridcrew_persistence import (
     SqlWorkforceStore,
     create_database_engine,
 )
+from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows import (
@@ -104,6 +106,7 @@ class ApiRuntime(Protocol):
     tasks: TaskService
     task_commands: TaskCommandService
     workforce: WorkforceService
+    assembly_drafts: AssemblyDraftService
     registry: RegistryService
     runtime_policies: RuntimePolicyService
 
@@ -163,6 +166,13 @@ class InfrastructureRuntime:
         )
         self.runtime_policies = RuntimePolicyService(
             self.authorization, SqlRuntimePolicyStore.from_engine(self.engine)
+        )
+        self.assembly_drafts = AssemblyDraftService(
+            self.authorization,
+            SqlAssemblyDraftStore.from_engine(self.engine),
+            self.registry,
+            self.runtime_policies,
+            server_deployment_catalog(),
         )
         self.execution = ExecutionFactService(
             self.authorization,

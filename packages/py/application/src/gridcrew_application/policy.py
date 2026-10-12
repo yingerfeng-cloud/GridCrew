@@ -77,6 +77,8 @@ class Action(StrEnum):
     DATA_SCOPE_POLICY_MANAGE = "data_scope_policy:manage"
     PROMPT_TEMPLATE_READ = "prompt_template:read"
     PROMPT_TEMPLATE_MANAGE = "prompt_template:manage"
+    EMPLOYEE_ASSEMBLY_READ = "employee_assembly:read"
+    EMPLOYEE_ASSEMBLY_MANAGE = "employee_assembly:manage"
     EMPLOYEE_RELEASE_READ = "employee_release:read"
     EMPLOYEE_RELEASE_IMPORT_ACCEPTANCE = "employee_release:import_acceptance"
     TASK_CREATE = "task:create"
@@ -120,6 +122,7 @@ M3_AUTHORING_ACTIONS = frozenset(
         "memory_policy",
         "data_scope_policy",
         "prompt_template",
+        "employee_assembly",
     }
 )
 ALLOWED_CONDITION_KEYS = frozenset(

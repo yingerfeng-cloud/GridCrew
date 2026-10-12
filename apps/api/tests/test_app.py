@@ -46,6 +46,7 @@ from gridcrew_application import (
     WorkflowExecutionRunRecord,
     WorkforceService,
 )
+from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
@@ -266,6 +267,7 @@ class FakeRuntime:
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
         self.registry = cast(RegistryService, object())
+        self.assembly_drafts = cast(AssemblyDraftService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.available = available
         self.dependencies_called = 0

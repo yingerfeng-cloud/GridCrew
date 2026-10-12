@@ -527,6 +527,59 @@ export interface paths {
     patch: operations["update_digital_employee_api_v1_digital_employees__employee_id__patch"];
     trace?: never;
   };
+  "/api/v1/digital-employees/{employee_id}/assembly-drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Drafts */
+    get: operations["list_employee_assembly_drafts"];
+    put?: never;
+    /** Create */
+    post: operations["create_employee_assembly_draft"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-assembly-drafts/{draft_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Draft */
+    get: operations["get_employee_assembly_draft"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update */
+    patch: operations["update_employee_assembly_draft"];
+    trace?: never;
+  };
+  "/api/v1/employee-assembly-drafts/{draft_id}/candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Candidate */
+    post: operations["create_employee_assembly_candidate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/employee-releases": {
     parameters: {
       query?: never;
@@ -2444,6 +2497,111 @@ export interface components {
        */
       workspace_id: string;
     };
+    /**
+     * AssemblyContent
+     * @description Partial drafts retain missing references explicitly, not fabricated placeholder IDs.
+     */
+    AssemblyContent: {
+      autonomy_policy?: components["schemas"]["AssetVersionContract"] | null;
+      /**
+       * Connectors
+       * @default []
+       */
+      connectors: components["schemas"]["DependencyContract"][];
+      data_scope_policy?: components["schemas"]["AssetVersionContract"] | null;
+      /**
+       * Environments
+       * @default []
+       */
+      environments: components["schemas"]["AssetVersionContract"][];
+      /**
+       * Escalation Rules
+       * @default []
+       */
+      escalation_rules: string[];
+      /**
+       * Knowledge
+       * @default []
+       */
+      knowledge: components["schemas"]["AssetVersionContract"][];
+      memory_policy?: components["schemas"]["AssetVersionContract"] | null;
+      model_policy?: components["schemas"]["AssetVersionContract"] | null;
+      /**
+       * Permission Policies
+       * @default []
+       */
+      permission_policies: components["schemas"]["AssetVersionContract"][];
+      position: components["schemas"]["AssetVersionContract"];
+      /**
+       * Prohibited Goals
+       * @default []
+       */
+      prohibited_goals: string[];
+      prompt?: components["schemas"]["AssetVersionContract"] | null;
+      /**
+       * Responsibilities
+       * @default []
+       */
+      responsibilities: string[];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Skills
+       * @default []
+       */
+      skills: components["schemas"]["DependencyContract"][];
+      /**
+       * Tools
+       * @default []
+       */
+      tools: components["schemas"]["DependencyContract"][];
+      workflow?: components["schemas"]["DependencyContract"] | null;
+    };
+    /** AssemblyDraftList */
+    AssemblyDraftList: {
+      /** Items */
+      items: components["schemas"]["AssemblyDraftView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** AssemblyDraftSnapshot */
+    AssemblyDraftSnapshot: {
+      content: components["schemas"]["AssemblyContent"];
+      /**
+       * Draft Id
+       * Format: uuid
+       */
+      draft_id: string;
+      employee: components["schemas"]["EmployeeIdentitySnapshot"];
+      /** Revision */
+      revision: number;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      scope: components["schemas"]["AssetScopeContract"];
+    };
+    /** AssemblyDraftView */
+    AssemblyDraftView: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Current Owner Principal Id
+       * Format: uuid
+       */
+      current_owner_principal_id: string;
+      /** Current Revision */
+      current_revision: number;
+      snapshot: components["schemas"]["AssemblyDraftSnapshot"];
+    };
     /** AssetScopeContract */
     AssetScopeContract: {
       /** Organization Id */
@@ -2762,6 +2920,17 @@ export interface components {
        * Format: uuid
        */
       workspace_id: string;
+    };
+    /** CreateAssemblyCandidateRequest */
+    CreateAssemblyCandidateRequest: {
+      /** Reason */
+      reason: string;
+    };
+    /** CreateAssemblyDraftRequest */
+    CreateAssemblyDraftRequest: {
+      content?: components["schemas"]["AssemblyContent"] | null;
+      /** Reason */
+      reason: string;
     };
     /** CreateDigitalEmployeeRequest */
     CreateDigitalEmployeeRequest: {
@@ -3270,6 +3439,28 @@ export interface components {
       tenant_id: string;
       /** Version */
       version: number;
+    };
+    /** EmployeeIdentitySnapshot */
+    EmployeeIdentitySnapshot: {
+      /** Business Key */
+      business_key: string;
+      /** Display Name */
+      display_name: string;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Owner Principal Id
+       * Format: uuid
+       */
+      owner_principal_id: string;
+      /**
+       * Principal Id
+       * Format: uuid
+       */
+      principal_id: string;
     };
     /** EmployeeReleaseList */
     EmployeeReleaseList: {
@@ -5061,6 +5252,12 @@ export interface components {
       reason: string;
       /** Status */
       status?: ("active" | "disabled") | null;
+    };
+    /** UpdateAssemblyDraftRequest */
+    UpdateAssemblyDraftRequest: {
+      content: components["schemas"]["AssemblyContent"];
+      /** Reason */
+      reason: string;
     };
     /** UpdateDigitalEmployeeRequest */
     UpdateDigitalEmployeeRequest: {
@@ -8386,6 +8583,409 @@ export interface operations {
       };
       /** @description Unprocessable Content */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_employee_assembly_drafts: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyDraftList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_employee_assembly_draft: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAssemblyDraftRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyDraftView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_employee_assembly_draft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyDraftView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_employee_assembly_draft: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+        "If-Match": string;
+      };
+      path: {
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAssemblyDraftRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyDraftView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_employee_assembly_candidate: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+        "If-Match": string;
+      };
+      path: {
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAssemblyCandidateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };

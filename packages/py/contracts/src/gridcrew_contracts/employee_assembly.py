@@ -314,3 +314,30 @@ class AssembledReleaseSnapshot(FrozenContract):
                 raise ValueError("workflow schema checksum mismatch")
         assembly_bytes(self.model_dump(mode="json"))
         return self
+
+
+class CreateAssemblyDraftRequest(FrozenContract):
+    content: AssemblyContent | None = None
+    reason: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+class UpdateAssemblyDraftRequest(FrozenContract):
+    content: AssemblyContent
+    reason: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+class CreateAssemblyCandidateRequest(FrozenContract):
+    reason: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+class AssemblyDraftView(FrozenContract):
+    snapshot: AssemblyDraftSnapshot
+    checksum: Checksum
+    current_revision: Annotated[int, Field(strict=True, ge=1, le=2147483647)]
+    current_owner_principal_id: UUID
+
+
+class AssemblyDraftList(FrozenContract):
+    items: tuple[AssemblyDraftView, ...]
+    total: Annotated[int, Field(strict=True, ge=0)]
+    next_cursor: str | None
