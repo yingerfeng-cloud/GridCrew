@@ -1,0 +1,319 @@
+"""Real registered handlers, SQL grants, file bytes and HTTP; formal Task/S4 is unproven."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
+from gridcrew_application import ArtifactService, AuthorizationDenied
+from gridcrew_application.artifacts import ArtifactStorageUnavailable, StoredObjectMetadata
+from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
+from gridcrew_application.policy import Action
+from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract, PayloadReference
+from gridcrew_contracts.document_connector import DocumentReadInput
+from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspectionInput
+from gridcrew_domain.assembly import AssetKind, AssetScope
+from gridcrew_domain.registry import DeploymentBinding
+from gridcrew_persistence.artifacts import SqlArtifactStore
+from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
+from gridcrew_tool_gateway.platform_tools import (
+    CITATION_SKILL_BINDING,
+    DOCUMENT_TOOL_BINDING,
+    FILE_SKILL_BINDING,
+    FILE_TOOL_BINDING,
+    DiagnosticSkillGateway,
+    DiagnosticSkillTools,
+    DocumentReadToolGateway,
+    FileInspectionGateway,
+    platform_bindings,
+)
+from sqlalchemy import text
+
+from tests.integration.m3_document_service import CONTENT, SHA, Service
+from tests.integration.m3_document_service import service as service
+from tests.integration.test_m2_task_delivery import INPUT_BYTES
+from tests.integration.test_m3_assembly_draft_api import drafts as drafts
+from tests.integration.test_m3_environment_api import connector, create, creation
+from tests.integration.test_m3_environment_api import environments as environments
+from tests.integration.test_m3_knowledge_api import knowledge as knowledge
+from tests.integration.test_m3_registry_api import Context, actor
+from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
+
+pytestmark = pytest.mark.integration
+
+
+class ReadOnlyFileFixtureStore:
+    """Actual file-backed object-store test port; this is not S3 compatibility evidence."""
+
+    def __init__(self, key: str, path: Path) -> None:
+        self.key, self.path = key, path
+        self.reads = 0
+
+    def get_bytes(self, key: str) -> bytes:
+        assert key == self.key
+        self.reads += 1
+        return self.path.read_bytes()
+
+    def put_bytes(
+        self, key: str, payload: bytes, *, media_type: str, checksum: str | None = None
+    ) -> None:
+        raise AssertionError("read-only fixture received write")
+
+    def copy(self, source_key: str, destination_key: str) -> None:
+        raise AssertionError("unexpected copy")
+
+    def delete(self, key: str) -> None:
+        raise AssertionError("unexpected delete")
+
+    def head(self, key: str) -> StoredObjectMetadata:
+        raise AssertionError("unexpected head")
+
+
+async def register(
+    ctx: Context,
+    binding: DeploymentBinding,
+    input_type: type[FrozenContract],
+    output_type: type[FrozenContract],
+    dependencies: list[dict[str, Any]],
+) -> dict[str, Any]:
+    parent = await ctx.create("skills" if binding.kind is AssetKind.SKILL else "tools")
+    base = "/api/v1/" + ("skills" if binding.kind is AssetKind.SKILL else "tools")
+    response = await ctx.client.post(
+        base + f"/{parent['id']}/versions",
+        json={
+            "expected_current_version": 0,
+            "name": binding.binding_id,
+            "binding_id": binding.binding_id,
+            "schemas": {
+                "input_schema_json": json.dumps(input_type.model_json_schema()),
+                "output_schema_json": json.dumps(output_type.model_json_schema()),
+                "input_schema_checksum": binding.input_schema_checksum,
+                "output_schema_checksum": binding.output_schema_checksum,
+            },
+            "governance": {"summary": "Real installed platform handler"},
+            "dependencies": dependencies,
+            "reason": "register real handler",
+        },
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    snapshot = body["snapshot"]
+    return {
+        "reference": {
+            "kind": snapshot["kind"],
+            "object_id": snapshot["object_id"],
+            "scope": snapshot["scope"],
+            "version": snapshot["version"],
+            "checksum": body["checksum"],
+            "schema_version": 1,
+        },
+        **{
+            key: snapshot["definition"][key]
+            for key in (
+                "binding_id",
+                "implementation_digest",
+                "input_schema_checksum",
+                "output_schema_checksum",
+            )
+        },
+    }
+
+
+@dataclass
+class HandlerContext:
+    ctx: Context
+    gateway: DiagnosticSkillGateway
+    file_skill: AssetVersionContract
+    citation_skill: AssetVersionContract
+    file_request: FileInspectionInput
+    store: ReadOnlyFileFixtureStore
+    service: Service
+
+
+@pytest.fixture
+async def handlers(
+    environments: Context, service: Service, tmp_path: Path
+) -> AsyncIterator[HandlerContext]:
+    from gridcrew_contracts.document_connector import DocumentReadOutput
+    from gridcrew_contracts.platform_skills import (
+        DocumentCitationOutput,
+        FileInspectionOutput,
+        FileVerificationOutput,
+    )
+
+    ctx = environments
+    runtime = ctx.app.state.runtime
+    source = await connector(ctx)
+    runtime.connector_environments._targets = ConnectorTargetCatalog(
+        (ConnectorTarget("live.v1", AssetScope(ctx.ids["tenant"]), service.origin),)
+    )
+    body = creation(ctx, source)
+    body["target_key"] = "live.v1"
+    env = await create(ctx, body)
+    bindings = {value.binding_id: value for value in platform_bindings()}
+    file_tool = await register(
+        ctx, bindings[FILE_TOOL_BINDING], FileInspectionInput, FileInspectionOutput, []
+    )
+    doc_tool = await register(
+        ctx, bindings[DOCUMENT_TOOL_BINDING], DocumentReadInput, DocumentReadOutput, [source]
+    )
+    file_skill = await register(
+        ctx, bindings[FILE_SKILL_BINDING], FileInspectionInput, FileVerificationOutput, [file_tool]
+    )
+    cite_skill = await register(
+        ctx,
+        bindings[CITATION_SKILL_BINDING],
+        DocumentCitationInput,
+        DocumentCitationOutput,
+        [doc_tool],
+    )
+    async with ctx.engine.begin() as connection:
+        ctx.actors["handler_reader"], ctx.assignments["handler_reader"] = await actor(
+            connection,
+            ctx.ids,
+            (
+                Action.SKILL_READ.value,
+                Action.TOOL_READ.value,
+                Action.CONNECTOR_READ.value,
+                Action.ARTIFACT_READ.value,
+                Action.ARTIFACT_DOWNLOAD.value,
+            ),
+        )
+        source_row = (
+            await connection.execute(
+                text(
+                    "SELECT object_key,checksum FROM artifact_versions "
+                    "WHERE tenant_id=:tenant AND artifact_id=:artifact AND version=1"
+                ),
+                ctx.ids,
+            )
+        ).one()
+    path = tmp_path / "source.txt"
+    path.write_bytes(INPUT_BYTES)
+    store = ReadOnlyFileFixtureStore(source_row.object_key, path)
+    artifacts = ArtifactService(
+        runtime.authorization,
+        SqlArtifactStore.from_engine(ctx.engine),
+        store,
+        environment="test",
+        max_upload_bytes=65536,
+    )
+    authority = RegistryDiagnosticAuthority(
+        runtime.authorization, runtime.registry, runtime.connector_environments
+    )
+    toolset = DiagnosticSkillTools(
+        ctx.selected,
+        FileInspectionGateway(authority, artifacts),
+        AssetVersionContract.model_validate(file_tool["reference"]),
+        DocumentReadToolGateway(authority, ReadOnlyDocumentGateway(authority)),
+        AssetVersionContract.model_validate(doc_tool["reference"]),
+        AssetVersionContract.model_validate(source["reference"]),
+        AssetVersionContract.model_validate(env["reference"]),
+        "native.read." + uuid4().hex,
+    )
+    yield HandlerContext(
+        ctx,
+        DiagnosticSkillGateway(authority, toolset),
+        AssetVersionContract.model_validate(file_skill["reference"]),
+        AssetVersionContract.model_validate(cite_skill["reference"]),
+        FileInspectionInput(
+            artifact=PayloadReference(
+                artifact_id=ctx.ids["artifact"], artifact_version=1, checksum=source_row.checksum
+            ),
+            expected_media_type="text/plain",
+            expected_size_bytes=len(INPUT_BYTES),
+        ),
+        store,
+        service,
+    )
+
+
+async def test_registered_skills_execute_real_file_and_http_results(
+    handlers: HandlerContext,
+) -> None:
+    value = handlers
+    ctx = value.ctx
+    verified = await value.gateway.verify_file(ctx.selected, value.file_skill, value.file_request)
+    assert (
+        verified.size_bytes == len(INPUT_BYTES)
+        and verified.line_count == 2
+        and value.store.reads == 1
+    )
+    citation = await value.gateway.cite_document(
+        ctx.selected,
+        value.citation_skill,
+        DocumentCitationInput(
+            document=DocumentReadInput(
+                document_key="document.v1", document_version=1, expected_checksum=SHA
+            ),
+            start_line=1,
+            end_line=1,
+        ),
+    )
+    assert citation.excerpt == CONTENT.decode().strip() and citation.checksum == SHA
+    assert citation.receipt_id.int != 0 and len(value.service.journal) == 1
+
+
+async def test_current_skill_test_permission_denial_performs_zero_io(
+    handlers: HandlerContext,
+) -> None:
+    value = handlers
+    ctx = value.ctx
+    subject = ctx.actors["handler_reader"]
+    with pytest.raises(AuthorizationDenied):
+        await value.gateway.verify_file(subject, value.file_skill, value.file_request)
+    assert value.store.reads == 0 and value.service.journal == []
+
+
+async def test_corrupt_actual_source_bytes_never_become_verified_result(
+    handlers: HandlerContext,
+) -> None:
+    value = handlers
+    value.store.path.write_bytes(b"corrupt actual source")
+    with pytest.raises(ArtifactStorageUnavailable):
+        await value.gateway.verify_file(value.ctx.selected, value.file_skill, value.file_request)
+    assert value.store.reads == 1
+
+
+async def test_skill_registration_requires_actual_tool_dependency(environments: Context) -> None:
+    from gridcrew_contracts.platform_skills import FileVerificationOutput
+
+    ctx = environments
+    binding = next(v for v in platform_bindings() if v.binding_id == FILE_SKILL_BINDING)
+    parent = await ctx.create("skills")
+    response = await ctx.client.post(
+        f"/api/v1/skills/{parent['id']}/versions",
+        json={
+            "expected_current_version": 0,
+            "name": "No dependency",
+            "binding_id": binding.binding_id,
+            "schemas": {
+                "input_schema_json": json.dumps(FileInspectionInput.model_json_schema()),
+                "output_schema_json": json.dumps(FileVerificationOutput.model_json_schema()),
+                "input_schema_checksum": binding.input_schema_checksum,
+                "output_schema_checksum": binding.output_schema_checksum,
+            },
+            "governance": {"summary": "Reject empty required closure"},
+            "reason": "negative dependency test",
+        },
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 422, response.text
+    async with ctx.engine.connect() as connection:
+        assert (
+            await connection.scalar(
+                text(
+                    "SELECT count(*) FROM skill_versions WHERE tenant_id=:tenant AND object_id=:id"
+                ),
+                {"tenant": ctx.ids["tenant"], "id": parent["id"]},
+            )
+            == 0
+        )

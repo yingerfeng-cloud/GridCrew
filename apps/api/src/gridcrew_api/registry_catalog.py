@@ -16,6 +16,7 @@ from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
 
 
 def server_deployment_catalog() -> DeploymentCatalog:
@@ -55,5 +56,7 @@ def server_deployment_catalog() -> DeploymentCatalog:
                 workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
             ),
             document_connector_binding(),
-        )
+            *platform_bindings(),
+        ),
+        required_dependencies=platform_dependency_requirements(),
     )

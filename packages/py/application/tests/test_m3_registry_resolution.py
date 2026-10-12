@@ -132,3 +132,27 @@ def test_resolved_dependency_detaches_caller_owned_edges() -> None:
     assert node.dependencies == (child,)
     with pytest.raises(ValueError, match="server boolean"):
         ResolvedDependency(root, available="true")  # type: ignore[arg-type]
+
+
+async def test_required_binding_dependencies_are_rechecked_when_resolving_stored_closure() -> None:
+    scope = AssetScope(uuid4())
+    root = descriptor(scope)
+    child = descriptor(scope, kind=AssetKind.TOOL)
+    bound = DeploymentCatalog(
+        (
+            DeploymentBinding(AssetKind.SKILL, "test.bound.v1", "b" * 64, "c" * 64, "d" * 64),
+            DeploymentBinding(AssetKind.TOOL, "test.bound.v1", "b" * 64, "c" * 64, "d" * 64),
+        ),
+        required_dependencies={
+            (AssetKind.SKILL, "test.bound.v1"): ((AssetKind.TOOL, "test.bound.v1"),)
+        },
+    )
+    with pytest.raises(DependencyResolutionError, match="requires"):
+        await DependencyResolver(
+            AuthorizedSoftwareStore((ResolvedDependency(root),)), bound
+        ).resolve(scope=scope, roots=(root,))
+    closure = await DependencyResolver(
+        AuthorizedSoftwareStore((ResolvedDependency(root, (child,)), ResolvedDependency(child))),
+        bound,
+    ).resolve(scope=scope, roots=(root,))
+    assert len(closure.nodes) == 2

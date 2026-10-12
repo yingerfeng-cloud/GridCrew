@@ -40,11 +40,33 @@ class DependencyStore(Protocol):
 
 
 class DeploymentCatalog:
-    def __init__(self, bindings: tuple[DeploymentBinding, ...]) -> None:
+    def __init__(
+        self,
+        bindings: tuple[DeploymentBinding, ...],
+        *,
+        required_dependencies: dict[tuple[AssetKind, str], tuple[tuple[AssetKind, str], ...]]
+        | None = None,
+    ) -> None:
         entries = {(entry.kind, entry.binding_id): entry for entry in bindings}
         if len(entries) != len(bindings):
             raise ValueError("duplicate deployment bindings")
         self._entries = MappingProxyType(entries)
+        requirements = required_dependencies or {}
+        if any(
+            key not in entries or any(child not in entries for child in children)
+            for key, children in requirements.items()
+        ):
+            raise ValueError("deployment requirements must name real bindings")
+        self._requirements = MappingProxyType(
+            {key: tuple(value) for key, value in requirements.items()}
+        )
+
+    def verify_registration(
+        self, binding: DeploymentBinding, dependencies: tuple[DependencyDescriptor, ...]
+    ) -> None:
+        actual = {(dep.reference.kind, dep.binding_id) for dep in dependencies}
+        if not set(self._requirements.get((binding.kind, binding.binding_id), ())) <= actual:
+            raise DependencyResolutionError("handler requires its declared deployed dependencies")
 
     def lookup(self, kind: AssetKind, binding_id: str) -> DeploymentBinding:
         binding = self._entries.get((kind, binding_id))
@@ -148,6 +170,11 @@ class DependencyResolver:
             if node.descriptor != expected:
                 raise DependencyResolutionError("resolved version or checksum does not match pin")
             self._catalog.verify(node.descriptor)
+            if reference.kind in REGISTRY_KINDS:
+                self._catalog.verify_registration(
+                    self._catalog.lookup(reference.kind, node.descriptor.binding_id or ""),
+                    node.dependencies,
+                )
             visiting.add(identity)
             for child in sorted(node.dependencies, key=lambda d: d.reference.identity):
                 await visit(child, depth + 1)

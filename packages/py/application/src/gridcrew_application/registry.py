@@ -473,6 +473,7 @@ class RegistryService:
                 )
                 for dep in payload.dependencies
             )
+            self._catalog.verify_registration(binding, dependencies)
             if any(
                 dep.reference.kind is kind and dep.reference.object_id == record.id
                 for dep in dependencies
