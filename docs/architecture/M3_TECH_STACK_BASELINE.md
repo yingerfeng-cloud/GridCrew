@@ -1,5 +1,7 @@
 # GridCrew M3 正式依赖采用基线
 
+2026-10-12正式设计冻结：用户已批准[阶段门禁澄清](../tasks/GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md)，本文当前设计及参数纳入[S0冻结清单](../tasks/evidence/m3_s0_design_freeze_20261012.json)。设计允许进入S1—S2；实际鉴权/账本在S3、来源Fixture在S4、运行Dataset/Suite及完整三轮在S5验证。未验证能力保持未就绪，历史日期说明按原时点解释。无新增架构偏离或Accepted ADR变更。
+
 日期：2026-10-09。状态：**用户明确批准正式采用；精确声明、正式哈希锁和 frozen 安装已落实**。完整回归的实际结论见[采用记录](../tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md)；模型条件尚缺，S0 未冻结。
 
 本文件承接[M0 技术栈基线](TECH_STACK_BASELINE.md)与既有[M3 运行契约](M3_RUNTIME_CONTRACTS.md)，不改架构/Accepted ADR。M3 执行仍为模块化 API 与原三类 Worker；LangGraph 只服务有界 Activity，不引入 LangGraph Server、checkpointer 生命周期或第二企业任务内核。

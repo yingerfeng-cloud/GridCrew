@@ -1,5 +1,7 @@
 # GridCrew M3 运行契约设计准备
 
+2026-10-12正式设计冻结：用户已批准[阶段门禁澄清](../tasks/GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md)，本文当前设计及参数纳入[S0冻结清单](../tasks/evidence/m3_s0_design_freeze_20261012.json)。设计允许进入S1—S2；实际鉴权/账本在S3、来源Fixture在S4、运行Dataset/Suite及完整三轮在S5验证。未验证能力保持未就绪，历史日期说明按原时点解释。无新增架构偏离或Accepted ADR变更。
+
 版本：V0.1；日期：2026-10-02；2026-10-05 补记：有限纯契约已实现，其余运行方案未冻结/未接入；不是生成的 API。
 
 2026-10-09接续：M2已验收产品接入，候选91包已有Linux实际安装/有界图/传输/162项软件及许可证实证，见[接续记录](../tasks/GridCrew_M3_正式执行接续记录.md)与[候选采用基线](M3_TECH_STACK_BASELINE.md)。正式联网改锁被自动审批拒绝，未采用、两锁/声明不变；S0未冻结。下方原日期的依赖准备结论保留历史时点；运行契约边界及全部正式门槛不改。
@@ -93,7 +95,7 @@ MemoryPolicy最小范围为本Task/明确会话，任务内读也再鉴权；跨
 
 [LangGraph官方说明](https://docs.langchain.com/oss/python/langgraph/overview)允许独立使用；此处仅在Activity内使用StateGraph，关闭LangSmith/自动外发与持久checkpointer。虽然[Temporal官方集成文档](https://docs.temporal.io/develop/python/integrations/langgraph)另提供图节点集成方式，本期采用任务书规定的有界Activity边界，不将图/interrupt放入企业Workflow，也不依据在线文档假定SDK1.30.0已经验证新插件。
 
-正式冻结前在隔离临时环境以现有第三方锁定版本作constraints解算1.2.12；记录完整传递锁/哈希、Python3.13安装、有限StateGraph调用/取消/上限探针、许可证/静态外发检查，再决定纳入agent_runtime的精确依赖。若冲突先报告，不升级Temporal/Pydantic等基线凑安装。2026-10-02仅完成官方元数据核对；2026-10-05接续准备时，保留71条原精确约束的真实解析exit1：SDK 0.4.2要求websockets<16、0.4.3要求<17，与现有17.1冲突。详见[D02隔离验证记录](../tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。原候选未采纳，项目锁不变；没有安装、运行图或完整新依赖许可证/外发验证通过。兼容方案待决定，不能把Python下限/版本元数据当兼容实证。
+正式冻结前在隔离临时环境以现有第三方锁定版本作constraints解算1.2.12；记录完整传递锁/哈希、Python3.13安装、有限StateGraph调用/取消/上限探针、许可证/静态外发检查，再决定纳入`agent_runtime`的精确依赖。若冲突先报告，不升级Temporal/Pydantic等基线凑安装。2026-10-02仅完成官方元数据核对；2026-10-05接续准备时，保留71条原精确约束的真实解析exit1：SDK 0.4.2要求websockets<16、0.4.3要求<17，与现有17.1冲突。详见[D02隔离验证记录](../tasks/GridCrew_M3_S0-D02_隔离依赖验证记录.md)。原候选未采纳，项目锁不变；没有安装、运行图或完整新依赖许可证/外发验证通过。兼容方案待决定，不能把Python下限/版本元数据当兼容实证。
 
 同日用户批准保持锁的[兼容调查](../tasks/GridCrew_M3_S0-D02_兼容候选调查记录.md)：1.2.2/SDK0.3.15与全部71原版本解析91包成功，仅作为未采纳回执；旧SDK落入官方高危授权公告版本范围，未证明GridCrew可达，不直接准入。最新稳定元数据SDK0.4.5已修复该公告但仍要求websockets<17，与原17.1精确复核exit1。没有替换正式候选/改锁/安装；单项WebSocket隔离调整验证待批准，D02和S0仍未通过。
 

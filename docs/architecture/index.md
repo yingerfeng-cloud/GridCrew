@@ -1,5 +1,7 @@
 # 架构与治理索引
 
+2026-10-12最新阶段决定：用户明确同意[阶段门禁澄清](../tasks/GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md)，两份正式任务书同步为V1.3，S0设计/获批配置冻结后进入S1—S2。真实主备/预算、来源Fixture及三轮在S3—S5验证；24项最终标准、预算和S8边界保持。当前实证及冻结源SHA见[S0正式记录](../tasks/GridCrew_M3_S0_正式设计冻结记录.md)。下方旧日期状态保留历史。
+
 - [架构基线](ARCHITECTURE_BASELINE.md)
 - [领域模型](DOMAIN_MODEL.md)
 - [统一事件目录](EVENT_CATALOG.md)

@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "design_version": "m3-s0-design-20261012-v1",
+  "status": "design_frozen_runtime_not_verified",
+  "approval_date": "2026-10-12",
+  "approval_reply": "同意按提案推进（推荐）",
+  "input_commit": "d10ee2f",
+  "m2_accepted_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+      "bytes": 43562,
+      "sha256": "a7af00106b028f16432e64cc9e2846be344d58b1dd6519d49a4f761be6908dc2"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+      "bytes": 18730,
+      "sha256": "386bdc6a8971a999d36da2f99489cba4a956bd1d3f99f65b1d9f504a4fe8cf02"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md",
+      "bytes": 8761,
+      "sha256": "f0cae07f72d40196fd5f2e65ddebae0af876a5b58770e0f80d5b8a9aa2b51783"
+    },
+    {
+      "path": "docs/architecture/M3_ARCHITECTURE_DESIGN.md",
+      "bytes": 12450,
+      "sha256": "2669a5682e1c723394bd25337af3a3de0fd3ac7566fc97818f577f009f2d15d7"
+    },
+    {
+      "path": "docs/architecture/M3_DATA_MODEL.md",
+      "bytes": 15907,
+      "sha256": "6ab5492a98c831b5bbc0ef21c540cba2707c83d9205b33c8a3904f9f69e8c1a4"
+    },
+    {
+      "path": "docs/architecture/M3_API_PERMISSION_MATRIX.md",
+      "bytes": 37019,
+      "sha256": "c9d2cd87577a7532974610f4c505fd14d64db2e6c22faebdb8ef83f92fd8944c"
+    },
+    {
+      "path": "docs/architecture/M3_RUNTIME_CONTRACTS.md",
+      "bytes": 15847,
+      "sha256": "0eb97e0219a8ed628431cbcf8439ccf1ef3b43832323d9ce866d4fb92a902372"
+    },
+    {
+      "path": "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+      "bytes": 14830,
+      "sha256": "525dd389edc0a1279c9e23d3d0f633516e8b1d9c0ff4b12061a123c716d4086e"
+    },
+    {
+      "path": "docs/architecture/M3_MODEL_PRICE_REFERENCE.json",
+      "bytes": 4220,
+      "sha256": "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d"
+    },
+    {
+      "path": "docs/architecture/M3_EVALUATION_DESIGN.md",
+      "bytes": 11966,
+      "sha256": "80a503322f5b84b951b4f9c9bd3ac39d927d10ff335e9f4195f2a763a68a5105"
+    },
+    {
+      "path": "docs/architecture/M3_EVALUATION_CASE_PLAN.json",
+      "bytes": 42369,
+      "sha256": "80bd92d40ae0525cb466efca3d50269a7b9a1d92475ca6712b28389aa4b4313d"
+    },
+    {
+      "path": "docs/architecture/M3_TECH_STACK_BASELINE.md",
+      "bytes": 5707,
+      "sha256": "86e3e51c008e2365bb60569e11e1c1840205b37c5ccd664302a70fdd6d3ac512"
+    },
+    {
+      "path": "tests/fixtures/m3_parallel/synthetic_dataset.json",
+      "bytes": 118802,
+      "sha256": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e"
+    },
+    {
+      "path": "tests/fixtures/m3_parallel/candidate_expectations.json",
+      "bytes": 115374,
+      "sha256": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation.py",
+      "bytes": 5057,
+      "sha256": "1a18c461bf6e084733ae685611e855f3b40be5d6a628f4ad7a3f6823c70dc042"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+      "bytes": 15197,
+      "sha256": "ea5f519568acb204eeb0cc3f961991c48e39d42386059e91c91fde5b818976d5"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+      "bytes": 11316,
+      "sha256": "18447d27e0617375e40a1bc86dc9db5792180aca07c3adf471ecd5c025554c49"
+    },
+    {
+      "path": ".env.m3.example",
+      "bytes": 1184,
+      "sha256": "1f6e2bb100b6b3d62e6c54fad2369fe72f16f08a6e18926212bc852dea119072"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 188703,
+      "sha256": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 142628,
+      "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+    }
+  ],
+  "safe_configuration": {
+    "settings_valid": true,
+    "configuration_ready": true,
+    "configuration_gaps": [],
+    "calls_enabled": false,
+    "paid_calls_authorized": true,
+    "egress_mode": "synthetic_non_sensitive",
+    "currency": "CNY",
+    "budgets": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "primary": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.7-flash-2026-07-15",
+      "credential_ref": "env:GRIDCREW_M3_BAILIAN_API_KEY",
+      "credential_present": true,
+      "price_version": "bailian-cn-flash-reference-20261012-v1"
+    },
+    "fallback": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "model": "doubao-seed-2-1-lite-260915",
+      "credential_ref": "env:GRIDCREW_M3_ARK_API_KEY",
+      "credential_present": true,
+      "price_version": "ark-cn-lite-standard-reference-20261012-v1"
+    },
+    "live_model_verified": false,
+    "runtime_budget_ledger_verified": false
+  },
+  "limits": {
+    "plan_steps": 8,
+    "model_requests_including_attempts": 6,
+    "tool_operations": 4,
+    "request_input_tokens": 8000,
+    "request_output_tokens": 2000,
+    "case_total_tokens": 60000,
+    "automatic_case_seconds": 300,
+    "model_connect_seconds": 5,
+    "model_request_seconds": 60,
+    "http_implicit_retries": 0,
+    "cognition_activity_attempts": 2,
+    "normal_route_required": 9,
+    "normal_route_cases": 10,
+    "minimum_candidates": 4,
+    "cases_per_candidate_round": 60,
+    "rounds_per_candidate": 3,
+    "minimum_case_runs": 720,
+    "decision_p95_seconds": 30,
+    "normal_case_p95_seconds": 90,
+    "quantile": "nearest_rank_per_position"
+  },
+  "unverified": [
+    "account_authentication",
+    "actual_model_and_account_price_mapping",
+    "budget_runtime_ledger",
+    "live_primary_and_fallback",
+    "real_skill_connector_and_fixture_journal",
+    "runtime_dataset_and_suite_binding",
+    "three_round_evaluation",
+    "publication",
+    "independent_acceptance"
+  ],
+  "protections": {
+    "final_gate_rows_unchanged": 24,
+    "non_m3_manifest_rows_unchanged": true,
+    "private_credentials_hashed_or_exported": false,
+    "live_requests": 0,
+    "live_cost_cny": "0",
+    "s8_separate_authorization": true
+  }
+}

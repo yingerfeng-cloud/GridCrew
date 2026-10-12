@@ -1,5 +1,7 @@
 # GridCrew M3 数据与迁移设计准备
 
+2026-10-12正式设计冻结：用户已批准[阶段门禁澄清](../tasks/GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md)，本文当前设计及参数纳入[S0冻结清单](../tasks/evidence/m3_s0_design_freeze_20261012.json)。设计允许进入S1—S2；实际鉴权/账本在S3、来源Fixture在S4、运行Dataset/Suite及完整三轮在S5验证。未验证能力保持未就绪，历史日期说明按原时点解释。无新增架构偏离或Accepted ADR变更。
+
 版本：V0.1；日期：2026-10-02；状态：方案准备，尚无迁移/ORM/业务数据变更。
 
 承接[架构设计](M3_ARCHITECTURE_DESIGN.md)与当前 Alembic head `0016_m2_worker_build_scope`。M2 若形成新正式基线，以下迁移编号须顺延，不能分叉或重写 0001—0016。
