@@ -67,6 +67,16 @@ class Action(StrEnum):
     CONNECTOR_MANAGE = "connector:manage"
     CONNECTOR_TEST = "connector:test"
     CONNECTOR_PUBLISH = "connector:publish"
+    MODEL_POLICY_READ = "model_policy:read"
+    MODEL_POLICY_MANAGE = "model_policy:manage"
+    AUTONOMY_POLICY_READ = "autonomy_policy:read"
+    AUTONOMY_POLICY_MANAGE = "autonomy_policy:manage"
+    MEMORY_POLICY_READ = "memory_policy:read"
+    MEMORY_POLICY_MANAGE = "memory_policy:manage"
+    DATA_SCOPE_POLICY_READ = "data_scope_policy:read"
+    DATA_SCOPE_POLICY_MANAGE = "data_scope_policy:manage"
+    PROMPT_TEMPLATE_READ = "prompt_template:read"
+    PROMPT_TEMPLATE_MANAGE = "prompt_template:manage"
     EMPLOYEE_RELEASE_READ = "employee_release:read"
     EMPLOYEE_RELEASE_IMPORT_ACCEPTANCE = "employee_release:import_acceptance"
     TASK_CREATE = "task:create"
@@ -95,6 +105,23 @@ class Action(StrEnum):
 
 
 ACTION_CATALOG = frozenset(action.value for action in Action)
+
+M3_AUTHORING_ACTIONS = frozenset(
+    action.value
+    for action in Action
+    if action.value.split(":", 1)[0]
+    in {
+        "skill",
+        "workflow_definition",
+        "tool",
+        "connector",
+        "model_policy",
+        "autonomy_policy",
+        "memory_policy",
+        "data_scope_policy",
+        "prompt_template",
+    }
+)
 ALLOWED_CONDITION_KEYS = frozenset(
     {
         "tenant",
@@ -125,6 +152,12 @@ class PolicyGrant:
     scope_type: ScopeType
     organization_scope: frozenset[UUID] = frozenset()
     workspace_scope: frozenset[UUID] = frozenset()
+    automatic_baseline: bool = False
+
+    def allows_action(self, action: str) -> bool:
+        return action in self.actions and not (
+            self.effect == "allow" and self.automatic_baseline and action in M3_AUTHORING_ACTIONS
+        )
 
     @property
     def reference(self) -> str:
@@ -340,7 +373,7 @@ def evaluate(
     for grant in snapshot.grants:
         if not _grant_is_valid(grant):
             return AuthorizationDecision(False, snapshot.context.policy_versions, "invalid_policy")
-        if request.action not in grant.actions:
+        if not grant.allows_action(request.action):
             continue
         if not _scope_matches(grant, request):
             continue

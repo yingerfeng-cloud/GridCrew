@@ -291,3 +291,57 @@ class KnowledgeSnapshotItem(Base):
     checksum: Mapped[str] = mapped_column(String(64), nullable=False)
     data_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     read_purpose: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class DataScopePermissionReference(Base):
+    __tablename__ = "data_scope_permission_references"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "object_id", "version"],
+            [
+                "data_scope_policy_versions.tenant_id",
+                "data_scope_policy_versions.object_id",
+                "data_scope_policy_versions.version",
+            ],
+            name="fk_data_scope_permission_parent",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "permission_policy_id", "permission_version"],
+            [
+                "permission_policy_versions.tenant_id",
+                "permission_policy_versions.policy_id",
+                "permission_policy_versions.version",
+            ],
+            name="fk_data_scope_permission_target",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
+    object_id: Mapped[UUID] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    permission_policy_id: Mapped[UUID] = mapped_column(primary_key=True)
+    permission_version: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
+class DataScopeWorkspaceReference(Base):
+    __tablename__ = "data_scope_workspace_references"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "object_id", "version"],
+            [
+                "data_scope_policy_versions.tenant_id",
+                "data_scope_policy_versions.object_id",
+                "data_scope_policy_versions.version",
+            ],
+            name="fk_data_scope_workspace_parent",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "organization_id", "workspace_id"],
+            ["workspaces.tenant_id", "workspaces.organization_id", "workspaces.id"],
+            name="fk_data_scope_workspace_target",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
+    object_id: Mapped[UUID] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[UUID] = mapped_column(nullable=False)
+    workspace_id: Mapped[UUID] = mapped_column(primary_key=True)

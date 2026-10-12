@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import Protocol
 from uuid import UUID
 
@@ -30,6 +30,7 @@ from gridcrew_domain.registry import (
 )
 
 from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.authoring import VersionedObjectRecord
 from gridcrew_application.authorization import (
     ActorContext,
     AuthorizationDecision,
@@ -64,6 +65,8 @@ from gridcrew_application.registry_resolution import (
     scope_allows,
 )
 
+RegistryObjectRecord = VersionedObjectRecord
+
 NAMES = {
     AssetKind.SKILL: "skill",
     AssetKind.WORKFLOW: "workflow_definition",
@@ -80,25 +83,6 @@ class RegistryNotReady(PlatformApplicationError):
 class RegistrySnapshotInvalid(PlatformApplicationError):
     code = "GC-REGISTRY-SNAPSHOT-INVALID"
     status_code = 500
-
-
-@dataclass(frozen=True, slots=True)
-class RegistryObjectRecord:
-    kind: AssetKind
-    id: UUID
-    tenant_id: UUID
-    organization_id: UUID | None
-    workspace_id: UUID | None
-    owner_principal_id: UUID
-    business_key: str
-    name: str
-    status: str
-    revision: int
-    current_version: int | None
-
-    @property
-    def scope(self) -> AssetScope:
-        return AssetScope(self.tenant_id, self.organization_id, self.workspace_id)
 
 
 class RegistryStore(Protocol):
@@ -592,7 +576,7 @@ def _valid_list_grants(snapshot: AuthorizationSnapshot, action: Action) -> bool:
     except (TypeError, ValueError):
         return False
     return valid and any(
-        grant.effect == "allow" and action.value in grant.actions for grant in snapshot.grants
+        grant.effect == "allow" and grant.allows_action(action.value) for grant in snapshot.grants
     )
 
 

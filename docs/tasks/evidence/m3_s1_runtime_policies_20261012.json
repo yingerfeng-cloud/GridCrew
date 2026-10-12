@@ -1,0 +1,787 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-10-12T13:03:22.885805+00:00",
+  "stage": "M3 S1 partial implementation; whole S1 unaccepted",
+  "base_commit": "0a7fb48eaa621ef6ed3857b6ab4c50c9b9603b27",
+  "implementation_sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "sha256": "81f5d9b1ad7887ab639000adbfc3cb0ff99d12e5d362b70fb48efe4eb8af9f2c",
+      "bytes": 132791
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "sha256": "942b4be96b56869e36607399c4c7e4726934bdf93698a004e6d872d8c4bbd865",
+      "bytes": 16200
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime_policy_routes.py",
+      "sha256": "0c8a0bb6a45321c4f7df050795a17900fda6f49e37985c36a5854c32cdbde176",
+      "bytes": 6843
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "sha256": "75d6ea63716ab394a44f1968f597164d8217c4a372868da6ff5ec339c4698666",
+      "bytes": 43245
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "sha256": "052c90760f9c9ec8ba3746d22f560c4880bd73f922cd7adeb73635abf0c0b36f",
+      "bytes": 13605
+    },
+    {
+      "path": "migrations/versions/0019_m3_data_scope_references.py",
+      "sha256": "0de398f386655ec03a879fd62456c4e9bed652d0510e22278214e52d5f6973aa",
+      "bytes": 10070
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/access_control.py",
+      "sha256": "958666dc51c05c3c6046bea7b7480ce8de9e858393bcdc81c9fe1160514ee4ae",
+      "bytes": 32927
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/authoring.py",
+      "sha256": "79488f0d377d3ea933da6e2a921e64414502783ab09e1f3104085574e2a4860f",
+      "bytes": 634
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "sha256": "dffdf9414bce5c1184a22728e2d4f7e0bc4a3120399f3ec92c4b514480b9c663",
+      "bytes": 16667
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry.py",
+      "sha256": "fc85b9c0980ec596a1b9c39eba683c1d56ec9b5dcbdf509a9059751b687374d2",
+      "bytes": 23120
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/runtime_policies.py",
+      "sha256": "a2fbcf0173aacb4fd4e73139147a682d4f001717513939b944e245a4932226c7",
+      "bytes": 17339
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_authoring_admission.py",
+      "sha256": "3612add20533536fa815c0f67eea6cd7b41b89d6a406a15e18625aca182c79c6",
+      "bytes": 2050
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/runtime_policies.py",
+      "sha256": "0145f57186da4e55732bc671300948714a6020d35f7e404d610f60f2d0c6957c",
+      "bytes": 8442
+    },
+    {
+      "path": "packages/py/contracts/tests/test_m3_runtime_policies.py",
+      "sha256": "0a2cd7b4cb84b39946e6c36636776ae69e9b14a412e4a83b0d9da8cf0683e7ad",
+      "bytes": 3363
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/authorization.py",
+      "sha256": "e46ab522b082e8ab2db4e7014474cefc0625c1951ba1d68d8721f2f90f8ff180",
+      "bytes": 12082
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+      "sha256": "dee5f69e656df1d47162a2e244e947548d3f2d35dc07462a14a199c0240d6794",
+      "bytes": 15737
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/registry_models.py",
+      "sha256": "acc0029215e3665784d85eb183cc6f74e6a4176c91d5d659378c422f5acab465",
+      "bytes": 13425
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/runtime_policies.py",
+      "sha256": "307042385387019ee8fa028761f5acdfdb72f52cb8d800969824d62d69f3f6ce",
+      "bytes": 19601
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "b0cbefcd2242d2d8cde5e082f8b6890cab9275c21dfd412b951cd1cf18f790ab",
+      "bytes": 630020
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "3bb7086be6541a6584c0f59a7d2397dda74bebe31930474df511daecbafe6853",
+      "bytes": 417185
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "sha256": "671003d3a6f2ff9956dea417102067e4301b26b7d71b2391a4cec544914a9e64",
+      "bytes": 20106
+    },
+    {
+      "path": "tests/integration/test_m3_runtime_policy_api.py",
+      "sha256": "99f21a563623fa49b68b1c3d577c5ed0ac23ecac001fbdf46415fae8d53dc4f6",
+      "bytes": 18723
+    }
+  ],
+  "migration_head": "0019_m3_data_scope_references",
+  "new_http_methods": [
+    {
+      "method": "GET",
+      "path": "/api/v1/autonomy-policies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/autonomy-policies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/autonomy-policies/{object_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/autonomy-policies/{object_id}/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/autonomy-policies/{object_id}/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/autonomy-policies/{object_id}/versions/{version}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/data-scope-policies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/data-scope-policies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/data-scope-policies/{object_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/data-scope-policies/{object_id}/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/data-scope-policies/{object_id}/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/data-scope-policies/{object_id}/versions/{version}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/memory-policies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/memory-policies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/memory-policies/{object_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/memory-policies/{object_id}/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/memory-policies/{object_id}/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/memory-policies/{object_id}/versions/{version}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/model-policies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/model-policies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/model-policies/{object_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/model-policies/{object_id}/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/model-policies/{object_id}/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/model-policies/{object_id}/versions/{version}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prompt-templates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prompt-templates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prompt-templates/{object_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prompt-templates/{object_id}/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prompt-templates/{object_id}/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prompt-templates/{object_id}/versions/{version}"
+    }
+  ],
+  "all_old_operations_and_component_schemas_identical": true,
+  "validation": {
+    "software": {
+      "passed": 998,
+      "deselected_integration_e2e": 175,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 19.52,
+      "exit_code": 0,
+      "receipt": {
+        "path": ".tools/m3-s1-policies-20261012/software-verified-final-pytest.txt",
+        "sha256": "dc7b0edb984cdb18fc3d0928dca1d973f10d9d3be19d90b361393ac03ed04804",
+        "bytes": 1684
+      }
+    },
+    "native": {
+      "passed": 59,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 15.13,
+      "pytest_exit_code": 0,
+      "outer_exit_code": 0,
+      "attempt": 5
+    },
+    "mypy": {
+      "source_files": 373,
+      "exit_code": 0
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "exit_code": 0
+    },
+    "typescript_workspace_typecheck": {
+      "exit_code": 0
+    },
+    "typescript_contract_tests": {
+      "passed": 2,
+      "exit_code": 0
+    },
+    "generated_contract_reproducibility": {
+      "exit_code": 0
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "prototype": true,
+      "docx": true,
+      "archive": true
+    },
+    "s0_freeze": {
+      "sources": 20,
+      "exit_code": 0,
+      "runtime_gates_unverified": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "checked_sources_before_record_addition": 683,
+      "checked_sources_final": 685
+    },
+    "post_test_format_equivalence": {
+      "path": ".tools/m3-s1-policies-20261012/post-test-format-equivalence.json",
+      "sha256": "22cfe422a5e8f8e7d3555b4e9fbeebed39325b1dd6c697e3afb1315f0c2c8a9a",
+      "bytes": 265
+    }
+  },
+  "native_runs": [
+    {
+      "attempt": 1,
+      "run": "1e972c149823",
+      "exit_code": 1,
+      "image": "public.ecr.aws/docker/library/postgres@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+      "container_id": "07f9a11ce29c14ce6d883c68556c4f4982e0035f3238e70a21a23e48df6519e0",
+      "database": "gridcrew_test_m3_s1_1e972c149823",
+      "network_id": "13f03824b1ef91fa3389ae3291312b067a3e15409c1e7f92dce1deca5b61651f",
+      "summary": "48 passed, 7 errors in 9.69s",
+      "inventory_equal": false,
+      "outer_runner_exit_code": 1,
+      "outer_exit_evidence": "actual tool session completion; fixture JSON records pytest exit only",
+      "changed_existing_inventory": {
+        "networks": {
+          "removed": [
+            "2509cefe79aa"
+          ],
+          "added": [
+            "e638eb53157c"
+          ]
+        }
+      },
+      "changed_network_names": {
+        "before": {
+          "2509cefe79aa46929eb8453b7cb3711e8fe42b5781dfa91669190282a379b802": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        },
+        "after": {
+          "e638eb53157cb4d71aed0bfbecc9e04c5c12003be342dc50c5f4b1c805e84401": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        }
+      },
+      "owned_exact_ids_removed": true,
+      "receipts": [
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-after-network-names.json",
+          "sha256": "071c3f8c6ec72cb43f601fc4adae8abe4f8054aefc170c0fb609f02bd41fa580",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-after.json",
+          "sha256": "f135241e964536da9dbe8ca710f264940b7a925b430a4872468ce3dbb8bfb5cf",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-before-network-names.json",
+          "sha256": "4533a344ba81be108f058443e7f9e132645203f6a2b819a74626868a7892402d",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-before.json",
+          "sha256": "df11426d237da90e01b1f08e05800cc9c0c33f38407afc9fff3f79d787dc38fa",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-network-events.jsonl",
+          "sha256": "14703cebb563f3567657309ec25a705fa0018ac3713cef13c786e4e328dd31cf",
+          "bytes": 1208
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-pytest.txt",
+          "sha256": "f0e7e7728770442a953582af602d28db9460668e8e85b3aad0bbd93985f6afc5",
+          "bytes": 36215
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/1e972c149823-result.json",
+          "sha256": "661bda4201fd7514b9ab1aa7ffd1156b778d4be3972a0713764773119950cd51",
+          "bytes": 390
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "run": "5ee751189552",
+      "exit_code": 0,
+      "image": "public.ecr.aws/docker/library/postgres@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+      "container_id": "d3161aaaa75a73445272b06de0d534626f6dd1e78761dcfe798c42b1120854ad",
+      "database": "gridcrew_test_m3_s1_5ee751189552",
+      "network_id": "369adc63b05d4ebbc8662bcc35123c9b4c40d6fc0fad275a5dc783744d9a52c5",
+      "summary": "55 passed in 12.72s",
+      "inventory_equal": true,
+      "outer_runner_exit_code": 0,
+      "outer_exit_evidence": "actual tool session completion; fixture JSON records pytest exit only",
+      "changed_existing_inventory": {},
+      "changed_network_names": {
+        "before": {},
+        "after": {}
+      },
+      "owned_exact_ids_removed": true,
+      "receipts": [
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-after-network-names.json",
+          "sha256": "071c3f8c6ec72cb43f601fc4adae8abe4f8054aefc170c0fb609f02bd41fa580",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-after.json",
+          "sha256": "f135241e964536da9dbe8ca710f264940b7a925b430a4872468ce3dbb8bfb5cf",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-before-network-names.json",
+          "sha256": "071c3f8c6ec72cb43f601fc4adae8abe4f8054aefc170c0fb609f02bd41fa580",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-before.json",
+          "sha256": "f135241e964536da9dbe8ca710f264940b7a925b430a4872468ce3dbb8bfb5cf",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-network-events.jsonl",
+          "sha256": "141a26c5cb4a8e2f633b74c2f2a466db4f5262a4cbb0fd913b6e91258e13369e",
+          "bytes": 1208
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-pytest.txt",
+          "sha256": "5170067bf447aea1188dfd37a478e84c89d75b6edd47040adfcad372bc6af672",
+          "bytes": 100
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5ee751189552-result.json",
+          "sha256": "1132e416fbeeccbc0e5427bc28f195bbdc0e20ccef30a27e01ac9c7e0b5543ad",
+          "bytes": 390
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "run": "be910acd921d",
+      "exit_code": 0,
+      "image": "public.ecr.aws/docker/library/postgres@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+      "container_id": "8f9097b6c991692fdf59eab208c4bd9d20875027f4cd657adf7bdc65a7116756",
+      "database": "gridcrew_test_m3_s1_be910acd921d",
+      "network_id": "446d96f6bdc221a6b68d5e0e9b3854b358888ecabcd5af8301078a07dfc2020b",
+      "summary": "57 passed in 14.23s",
+      "inventory_equal": false,
+      "outer_runner_exit_code": 1,
+      "outer_exit_evidence": "actual tool session completion; fixture JSON records pytest exit only",
+      "changed_existing_inventory": {
+        "networks": {
+          "removed": [
+            "e638eb53157c"
+          ],
+          "added": [
+            "e5e2dbd71db1"
+          ]
+        }
+      },
+      "changed_network_names": {
+        "before": {
+          "e638eb53157cb4d71aed0bfbecc9e04c5c12003be342dc50c5f4b1c805e84401": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        },
+        "after": {
+          "e5e2dbd71db12573e9d385fd485be297c737c8c2db5c954cb49b152a708a9a1d": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        }
+      },
+      "owned_exact_ids_removed": true,
+      "receipts": [
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-after-network-names.json",
+          "sha256": "ef3ce60841297dec5e9a2225c5627ceaed4add9d93b8c289c1ae90fe660006b5",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-after.json",
+          "sha256": "d53f659d7a216b21d284ae99aa2877fb6c6af6046885c999e84af4d30c18e4a7",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-before-network-names.json",
+          "sha256": "071c3f8c6ec72cb43f601fc4adae8abe4f8054aefc170c0fb609f02bd41fa580",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-before.json",
+          "sha256": "f135241e964536da9dbe8ca710f264940b7a925b430a4872468ce3dbb8bfb5cf",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-network-events.jsonl",
+          "sha256": "17dd030153dd2fd11a0e142f7337d48895ced7711434d5be3fb71dfa3dae3d78",
+          "bytes": 1208
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-pytest.txt",
+          "sha256": "15f800af142bab66e822c7176c9484d479c6e0960cf7b2e53387e4ecc57feef5",
+          "bytes": 100
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/be910acd921d-result.json",
+          "sha256": "9c414603f07d1b21d9dc169ab3ccb53073894d5cc750698fbd6e95bf36ad8c7a",
+          "bytes": 390
+        }
+      ]
+    },
+    {
+      "attempt": 4,
+      "run": "5a34e5b0a082",
+      "exit_code": 0,
+      "image": "public.ecr.aws/docker/library/postgres@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+      "container_id": "39fa0d52ade11e92d2aad59228b72ad250f4c281baa8bac6c4130a0e203808a5",
+      "database": "gridcrew_test_m3_s1_5a34e5b0a082",
+      "network_id": "dd1433f7652eda9cb31e9715bb8fd1bd74732baaf086d5958b72db49a07e7a44",
+      "summary": "59 passed, 5 warnings in 14.45s",
+      "inventory_equal": false,
+      "outer_runner_exit_code": 1,
+      "outer_exit_evidence": "actual tool session completion; fixture JSON records pytest exit only",
+      "changed_existing_inventory": {
+        "networks": {
+          "removed": [
+            "e5e2dbd71db1"
+          ],
+          "added": [
+            "a6593f4969a2"
+          ]
+        }
+      },
+      "changed_network_names": {
+        "before": {
+          "e5e2dbd71db12573e9d385fd485be297c737c8c2db5c954cb49b152a708a9a1d": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        },
+        "after": {
+          "a6593f4969a23e23b8a8af0bec3e33c61fe937b09c82b37710498f599e96a7c3": {
+            "name": "bridge",
+            "driver": "bridge"
+          }
+        }
+      },
+      "owned_exact_ids_removed": true,
+      "receipts": [
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-after-network-names.json",
+          "sha256": "8845b6310f612916dade250672c6b2703ec129025e531df3c731b664241e3af5",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-after.json",
+          "sha256": "3a3c435bb86558fd2e62613064b3daaaa4eecda8e32d31af91229d6b8c1abaff",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-before-network-names.json",
+          "sha256": "ef3ce60841297dec5e9a2225c5627ceaed4add9d93b8c289c1ae90fe660006b5",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-before.json",
+          "sha256": "d53f659d7a216b21d284ae99aa2877fb6c6af6046885c999e84af4d30c18e4a7",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-network-events.jsonl",
+          "sha256": "c14e776ae36f063bd908d62ffbe6d776172058574e752e2717bcaf9ad4a3b4e1",
+          "bytes": 1208
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-pytest.txt",
+          "sha256": "81569454e7fc3f3d5fbc2d51beae7825bfa0192adb1ce702bafe8d3a6159195f",
+          "bytes": 1153
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/5a34e5b0a082-result.json",
+          "sha256": "e7487ba12892877388f85ad89af5dada202ac68c9653be65b85b4570a3ce4702",
+          "bytes": 390
+        }
+      ]
+    },
+    {
+      "attempt": 5,
+      "run": "ac9034f9d7fc",
+      "exit_code": 0,
+      "image": "public.ecr.aws/docker/library/postgres@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+      "container_id": "45ec49db8b26cd9261afcbef5df6ba69da16e78a61a51713c72f3a2665854a87",
+      "database": "gridcrew_test_m3_s1_ac9034f9d7fc",
+      "network_id": "ab8d9646d5ee91ba8f33547c9493bfbfd936b678cf3f37fd751b06c466f2ffa4",
+      "summary": "59 passed in 15.13s",
+      "inventory_equal": true,
+      "outer_runner_exit_code": 0,
+      "outer_exit_evidence": "actual tool session completion; fixture JSON records pytest exit only",
+      "changed_existing_inventory": {},
+      "changed_network_names": {
+        "before": {},
+        "after": {}
+      },
+      "owned_exact_ids_removed": true,
+      "receipts": [
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-after-network-names.json",
+          "sha256": "8845b6310f612916dade250672c6b2703ec129025e531df3c731b664241e3af5",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-after.json",
+          "sha256": "3a3c435bb86558fd2e62613064b3daaaa4eecda8e32d31af91229d6b8c1abaff",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-before-network-names.json",
+          "sha256": "8845b6310f612916dade250672c6b2703ec129025e531df3c731b664241e3af5",
+          "bytes": 905
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-before.json",
+          "sha256": "3a3c435bb86558fd2e62613064b3daaaa4eecda8e32d31af91229d6b8c1abaff",
+          "bytes": 625
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-network-events.jsonl",
+          "sha256": "d42fd8370e3d61dbc1f70b72ff0b8d3a8ebcf0952b13c32cb9deea432b9a1044",
+          "bytes": 1208
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-pytest.txt",
+          "sha256": "df288f38dba4f6dfd869a3f57f2629f995be204d50c4df14cbfbed268b3924d1",
+          "bytes": 100
+        },
+        {
+          "path": ".tools/m3-s1-policies-20261012/ac9034f9d7fc-result.json",
+          "sha256": "b7a2bd4e4c9a529f55ace4d99370fa548889597380ba98dd03ff4be9f020ba93",
+          "bytes": 390
+        }
+      ]
+    }
+  ],
+  "protected_unchanged": [
+    {
+      "path": "migrations/versions/0001_platform_metadata.py",
+      "sha256": "fb87fd473868d34e84a958f7162d8df2358eba6672b02d2ca50fc4321dce9bdc",
+      "bytes": 1103
+    },
+    {
+      "path": "migrations/versions/0002_m1_identity_tenancy.py",
+      "sha256": "31491b222b83f168c36fbaa000d63e931fa261e20d3005f5f7f4c36e840ecbcb",
+      "bytes": 15313
+    },
+    {
+      "path": "migrations/versions/0003_m1_access_governance.py",
+      "sha256": "30235b4655bdbbced901848406155e8b1cb470b85e5bed7d41768e06be30352c",
+      "bytes": 14729
+    },
+    {
+      "path": "migrations/versions/0004_m1_artifacts_events.py",
+      "sha256": "b627e2dea2c692efdc169504c14968a196d2672d8ed135111c03a7229cc60490",
+      "bytes": 17675
+    },
+    {
+      "path": "migrations/versions/0005_m1_assignment_versions.py",
+      "sha256": "3dd3fb1c207552e27d215f93f520144260cc28c125cacdfe1ea05c8f0bf3618d",
+      "bytes": 1105
+    },
+    {
+      "path": "migrations/versions/0006_m1_role_assignment_uniqueness.py",
+      "sha256": "7168984c99a7b4ee1f8c5322577b7134e0053c9edb66f5a94a6a13516a71cb3a",
+      "bytes": 831
+    },
+    {
+      "path": "migrations/versions/0007_m1_audit_event_scope.py",
+      "sha256": "7e2e20435298989a2def05ae8694d8090159a55c3166bf0b8ad87b7f20b73c75",
+      "bytes": 1656
+    },
+    {
+      "path": "migrations/versions/0008_m1_projection_aggregate_type.py",
+      "sha256": "b736eb63effc478dba20cb167b6b1eabc42af31ee73285082dfa1cbeba901cf8",
+      "bytes": 1654
+    },
+    {
+      "path": "migrations/versions/0009_m1_artifact_security_scope.py",
+      "sha256": "93223bc7075c8ab7e6f5bdf3fc8a3de5e8395120900d1bdb67bc765a8b23cdcf",
+      "bytes": 2372
+    },
+    {
+      "path": "migrations/versions/0010_m2_employee_releases_tasks.py",
+      "sha256": "474ab759489ca91d5284cf0e23b14c937f9e0485d04b0471afeb8b48cb4def78",
+      "bytes": 14605
+    },
+    {
+      "path": "migrations/versions/0011_m2_commands_approvals.py",
+      "sha256": "7c323d4e131eecc80caa2daccee0908cce7b7bacc8331264771927758291d303",
+      "bytes": 14607
+    },
+    {
+      "path": "migrations/versions/0012_m2_schedules_execution.py",
+      "sha256": "9906119cc61dbdba10d5b8c6cf1c003ab732c16077dc52ec0f3eb735e0f49992",
+      "bytes": 13130
+    },
+    {
+      "path": "migrations/versions/0013_m2_reconcile_fairness.py",
+      "sha256": "389b11ff9e0b45884e49617116ba5abd9388748899f524b7f4d3e5f168995307",
+      "bytes": 1369
+    },
+    {
+      "path": "migrations/versions/0014_m2_continued_runs.py",
+      "sha256": "3d8dedaf5bd48dc8693f3009b6e21c9e713dd8d0841149b4213b51b31f77014e",
+      "bytes": 1879
+    },
+    {
+      "path": "migrations/versions/0015_m2_worker_build_observations.py",
+      "sha256": "0ff61b12e5e1af3f9505febbd6d81b91ae50932702caf8ffe3b837f475f45a5f",
+      "bytes": 2190
+    },
+    {
+      "path": "migrations/versions/0016_m2_worker_build_scope.py",
+      "sha256": "2c5404ecb35fe3b22d789574170320e25f7589e20c31c8be131efcf38a1a183e",
+      "bytes": 1686
+    },
+    {
+      "path": "migrations/versions/0017_m3_registry_versions.py",
+      "sha256": "8652ad74515fd2622e9f30176805eaf4d3b6ee61ac48d8ab29559f0403aff8cb",
+      "bytes": 18478
+    },
+    {
+      "path": "migrations/versions/0018_m3_assembly_release.py",
+      "sha256": "ea266b9c8eb9a1a6ea1cd237a72363f535d4b7bf3ab576af2e61d69a8f68b6a3",
+      "bytes": 70690
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+      "bytes": 188703
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "bytes": 142628
+    }
+  ],
+  "defects_fixed": [
+    "Default tenant_admin action list followed expanding catalog; new M3 actions now require explicit admission",
+    "Historical automatic baseline bodies cannot authorize M3 merely by containing its actions; original bodies/checksums retained",
+    "Prompt versions no longer leak body through generic Audit/Outbox replay; persisted version reference is rehydrated after authorization"
+  ],
+  "failure_history": [
+    "Attempt 1: 48 passed / 7 fixture setup errors; explicit fixture reexport repaired",
+    "Attempts 1, 3, 4: strict inventory failure only default bridge identity; cause unproven, no assertion weakening",
+    "Attempt 4: five test-client cookie deprecation warnings; client cookie state repaired",
+    "Intermediate import/type/format errors repaired before final verification"
+  ],
+  "boundaries": {
+    "no_real_model_requests": true,
+    "model_cost_cny_this_round": 0,
+    "no_business_tool_egress": true,
+    "no_real_evaluation_or_publication": true,
+    "no_production_deployment": true,
+    "native_oidc_for_policy_routes_unproven": true,
+    "synthetic_sql_subject_override_not_live_authentication": true,
+    "final_24_acceptance_items_unchanged": true,
+    "cny_caps_total_daily_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "s8_separate_authorization_required": true
+  },
+  "remaining": [
+    "Connector environment and knowledge authoring",
+    "Real new capability bindings",
+    "Actual draft/candidate construction API and closure integration",
+    "Three templates and eight-step browser flow",
+    "S3 model account/price/budget/receipts",
+    "S4 genuine fixtures/skills",
+    "S5 three rounds/publication",
+    "S6/S7 history/recovery/new-clone/empty-volume/browser conjunction",
+    "S8 independent acceptance"
+  ]
+}

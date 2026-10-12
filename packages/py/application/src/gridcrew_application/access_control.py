@@ -27,6 +27,7 @@ from gridcrew_application.platform import (
 )
 from gridcrew_application.policy import (
     ACTION_CATALOG,
+    M3_AUTHORING_ACTIONS,
     Action,
     AuthorizationService,
     AuthorizationSnapshot,
@@ -38,7 +39,7 @@ from gridcrew_application.policy import (
 SYSTEM_ROLE_KEYS = frozenset({"tenant_admin", "member", "audit_reader", "service_subject"})
 SYSTEM_POLICY_KEYS = frozenset(f"{key}-baseline" for key in SYSTEM_ROLE_KEYS)
 BASELINE_ROLE_ACTIONS = {
-    "tenant_admin": tuple(sorted(ACTION_CATALOG)),
+    "tenant_admin": tuple(sorted(ACTION_CATALOG - M3_AUTHORING_ACTIONS)),
     "member": tuple(
         sorted(
             {

@@ -23,6 +23,7 @@ from gridcrew_persistence.models import (
     AccessRole,
     DigitalEmployee,
     Organization,
+    PermissionPolicy,
     PermissionPolicyVersion,
     Principal,
     RoleAssignment,
@@ -92,7 +93,12 @@ class SqlAuthorizationReader:
 
             rows = (
                 await session.execute(
-                    select(RoleAssignment, PermissionPolicyVersion)
+                    select(
+                        RoleAssignment,
+                        PermissionPolicyVersion,
+                        AccessRole.business_key,
+                        PermissionPolicy.business_key,
+                    )
                     .join(
                         AccessRole,
                         (AccessRole.tenant_id == RoleAssignment.tenant_id)
@@ -108,6 +114,11 @@ class SqlAuthorizationReader:
                         (PermissionPolicyVersion.tenant_id == RolePolicyBinding.tenant_id)
                         & (PermissionPolicyVersion.policy_id == RolePolicyBinding.policy_id)
                         & (PermissionPolicyVersion.version == RolePolicyBinding.policy_version),
+                    )
+                    .join(
+                        PermissionPolicy,
+                        (PermissionPolicy.tenant_id == PermissionPolicyVersion.tenant_id)
+                        & (PermissionPolicy.id == PermissionPolicyVersion.policy_id),
                     )
                     .where(
                         RoleAssignment.tenant_id == tenant_id,
@@ -149,7 +160,7 @@ class SqlAuthorizationReader:
             grants: list[PolicyGrant] = []
             all_organizations: set[UUID] = set()
             all_workspaces: set[UUID] = set()
-            for assignment, policy in rows:
+            for assignment, policy, system_key, policy_key in rows:
                 scope_type = ScopeType(assignment.scope_type)
                 organization_scope: frozenset[UUID] = frozenset()
                 workspace_scope: frozenset[UUID] = frozenset()
@@ -183,6 +194,11 @@ class SqlAuthorizationReader:
                         scope_type=scope_type,
                         organization_scope=organization_scope,
                         workspace_scope=workspace_scope,
+                        automatic_baseline=(
+                            system_key
+                            in {"tenant_admin", "member", "audit_reader", "service_subject"}
+                            and policy_key == f"{system_key}-baseline"
+                        ),
                     )
                 )
 

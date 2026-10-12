@@ -23,6 +23,7 @@ from gridcrew_application import (
     WorkforceService,
 )
 from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -59,6 +60,7 @@ from gridcrew_persistence import (
     create_database_engine,
 )
 from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -103,6 +105,7 @@ class ApiRuntime(Protocol):
     task_commands: TaskCommandService
     workforce: WorkforceService
     registry: RegistryService
+    runtime_policies: RuntimePolicyService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -157,6 +160,9 @@ class InfrastructureRuntime:
             self.authorization,
             SqlRegistryStore.from_engine(self.engine),
             server_deployment_catalog(),
+        )
+        self.runtime_policies = RuntimePolicyService(
+            self.authorization, SqlRuntimePolicyStore.from_engine(self.engine)
         )
         self.execution = ExecutionFactService(
             self.authorization,

@@ -29,6 +29,7 @@ from gridcrew_application import (
     WorkforceService,
 )
 from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, ScheduleSyncView, SmokeRequest, SmokeWorkflowResult
 from gridcrew_observability import (
@@ -243,6 +244,7 @@ class ApiRuntimeStub:
         self.platform = cast(PlatformService, object())
         self.workforce = cast(WorkforceService, object())
         self.registry = cast(RegistryService, object())
+        self.runtime_policies = cast(RuntimePolicyService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
 
     async def dependencies(self) -> Sequence[DependencyStatus]:
