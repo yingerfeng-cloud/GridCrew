@@ -236,6 +236,7 @@ class Workspace(TimestampMixin, Base):
     __tablename__ = "workspaces"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_workspaces_tenant_id_id"),
+        UniqueConstraint("tenant_id", "organization_id", "id", name="uq_workspaces_tenant_org_id"),
         UniqueConstraint("tenant_id", "business_key", name="uq_workspaces_tenant_business_key"),
         ForeignKeyConstraint(
             ["tenant_id", "organization_id"],

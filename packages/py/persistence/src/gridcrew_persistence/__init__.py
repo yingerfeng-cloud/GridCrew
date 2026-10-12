@@ -32,6 +32,7 @@ from gridcrew_persistence.models import (
     Workspace,
 )
 from gridcrew_persistence.platform import SqlPlatformStore
+from gridcrew_persistence.registry_models import Skill
 from gridcrew_persistence.repository import ScopedRepository
 from gridcrew_persistence.schedules import (
     ScheduleCreateCommand,
@@ -60,6 +61,7 @@ __all__ = [
     "ScheduleCreateCommand",
     "ScheduleStateCommand",
     "ScopedRepository",
+    "Skill",
     "SqlAccessControlStore",
     "SqlAlchemyUnitOfWork",
     "SqlApprovalActivityStore",

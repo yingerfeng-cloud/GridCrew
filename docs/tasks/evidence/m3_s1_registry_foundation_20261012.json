@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "status": "s1_foundation_verified_stage_in_progress",
+  "input_commit": "960f80e2161a4e61520a0b26b628096086c74b78",
+  "source_files": [
+    {
+      "path": "migrations/versions/0017_m3_registry_versions.py",
+      "bytes": 18478,
+      "sha256": "8652ad74515fd2622e9f30176805eaf4d3b6ee61ac48d8ab29559f0403aff8cb"
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/registry.py",
+      "bytes": 7135,
+      "sha256": "88322b46771d9b589eafad8023a4756a46f9c473563eba1827fb4939f43e46d2"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry_resolution.py",
+      "bytes": 5957,
+      "sha256": "531a528f393e04df6e5e0199b4c05096445fb9ff184516f1af704d58e746511d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/registry_models.py",
+      "bytes": 11175,
+      "sha256": "0d2effcc2bd27141b89795e293f1d0e13e7e0bf5d749e411fc9984d9e2ae3e99"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/models.py",
+      "bytes": 90062,
+      "sha256": "63c4c744d92dcb92b2814dfb25a31c47872196db90a4b493ab20fae52e857a01"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 3118,
+      "sha256": "f847b4e7cfd6c9f72ff81139e35abcc7089a540181a8e3129c8f3a887598b6eb"
+    },
+    {
+      "path": "packages/py/domain/tests/test_m3_registry.py",
+      "bytes": 3462,
+      "sha256": "95a754a846f108476b1683d8b597869c9c48d61524fbebed1d0574b1a4b476d5"
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_registry_resolution.py",
+      "bytes": 5342,
+      "sha256": "1111507b401289b57d734f15114bd8e8e3e56eb6e5042a0784f8cf61e2412b0f"
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "bytes": 3467,
+      "sha256": "c754a5f2167d370a6ed16a949d79f1785f1c4611a54447eb087710998c62c67f"
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "bytes": 1680,
+      "sha256": "ce8f4d91ad686d2904f962cf6934c81181e567a2af41d812fc6f89e1f4e24114"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 20402,
+      "sha256": "1fb468c917442a6226e1312a881ad6518a2e87a88be108872e35cd9faef6d086"
+    }
+  ],
+  "private_receipt_files": [
+    {
+      "path": ".tools/m3-s1-20261012/25dca03d1941-before.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/33ab3ae1c04d-before.json",
+      "bytes": 625,
+      "sha256": "8da9e9ce01488f890ea7fa54cbfff4f8d128a4d62762466e97317b55e3dda525"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/404e9c914a89-before.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/523cff25e0bd-before.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b19ad2950a0a-before.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b92e138aa116-before.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/eff42f084b89-before.json",
+      "bytes": 625,
+      "sha256": "48a71cdad1c3933a26f494c61a58b7e4b945d28e06d56e6966e9198b97acd756"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/25dca03d1941-after.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/33ab3ae1c04d-after.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/404e9c914a89-after.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/523cff25e0bd-after.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b19ad2950a0a-after.json",
+      "bytes": 625,
+      "sha256": "b9e5d60cdf40304d8d85bc666a298fb38d978f2b74fd857adfe87e6313e86e97"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b92e138aa116-after.json",
+      "bytes": 625,
+      "sha256": "48a71cdad1c3933a26f494c61a58b7e4b945d28e06d56e6966e9198b97acd756"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/eff42f084b89-after.json",
+      "bytes": 625,
+      "sha256": "48a71cdad1c3933a26f494c61a58b7e4b945d28e06d56e6966e9198b97acd756"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/25dca03d1941-result.json",
+      "bytes": 306,
+      "sha256": "8e5496936e95099181c2a08df7029031517b4faa0bf128e0879d3b60eff0da39"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/404e9c914a89-result.json",
+      "bytes": 306,
+      "sha256": "0b836e4d8e22f089a6601ec8bdbd9da03ab3e5ade14f0834d966856ac9ede41a"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/523cff25e0bd-result.json",
+      "bytes": 306,
+      "sha256": "fed8025817035fcce46fccabc22e14441b92fbb358369952f29d7bc3564ba91a"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b19ad2950a0a-result.json",
+      "bytes": 306,
+      "sha256": "3e3b8e7d81734aecf8d9320396d3e15fc15e9ff56cb3409f55f7d3925375c773"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b92e138aa116-result.json",
+      "bytes": 306,
+      "sha256": "57ed9cd91b525c7aece12c3e31fb9315c3c19f0ba00db280f998776c8638d6d1"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/eff42f084b89-result.json",
+      "bytes": 390,
+      "sha256": "24607018fce68572a8e8d87183a38625376a16f17306f6ba66d4fce5467bc930"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/25dca03d1941-pytest.txt",
+      "bytes": 99,
+      "sha256": "cb9109439b921a7c50127d7c1926365b4548234e11e9a10cf623cadd2c742111"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/404e9c914a89-pytest.txt",
+      "bytes": 99,
+      "sha256": "3ea39aa5c5509d0f0317b29b0677d71fe5ebf0e5bbfc98505d2448ee05568204"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/523cff25e0bd-pytest.txt",
+      "bytes": 17099,
+      "sha256": "12ae05e2e5b032d35838e8f4a282e04e7c40cb5a0ef55042f71ef1968a09dd48"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b19ad2950a0a-pytest.txt",
+      "bytes": 5524,
+      "sha256": "b2d8ad92781dcf03a7095b863a5e53d910d89933adacc6e8150905b152c44f3d"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/b92e138aa116-pytest.txt",
+      "bytes": 99,
+      "sha256": "5d2d7e35c37b1e5115a32c17893f0ed5f2ada702c781592a6f98a34672853966"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/eff42f084b89-pytest.txt",
+      "bytes": 99,
+      "sha256": "3a82f9272ba6ad436193088236905d25e675457603ab8eed31262146c4a6253b"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/software-escalated-20261012-1.txt",
+      "bytes": 1604,
+      "sha256": "c035edd26a91d8134def2a0f4f0d6dcfe87921160aaf4b45c44a4c6e7b57298e"
+    },
+    {
+      "path": ".tools/m3-s1-20261012/run_registry_foundation.py",
+      "bytes": 4057,
+      "sha256": "cbf0d257e82983f90b85962b2d9eade3538ac02974d96c19c697e7bee4001968"
+    }
+  ],
+  "checks": {
+    "software_complete_before_followup": {
+      "passed": 919,
+      "deselected_integration_e2e": 141,
+      "skipped": 0,
+      "warnings": 1
+    },
+    "current_affected_software": {
+      "passed": 31,
+      "skipped": 0
+    },
+    "final_owned_postgresql": {
+      "run": "eff42f084b89",
+      "m3_passed": 14,
+      "m1_passed": 6,
+      "skipped": 0,
+      "seconds": "2.76",
+      "exact_resource_inventory_preserved": true,
+      "dedicated_network": true
+    },
+    "mypy_sources": 291,
+    "frozen_sources": 20
+  },
+  "failures_retained": [
+    "startup_database_not_yet_created",
+    "initial_default_network_inventory_changed",
+    "downgrade_guard_correct_exception_assertion_wrong",
+    "artifact_organization_column_does_not_exist",
+    "sandbox_complete_software_900_passed_19_failed",
+    "later_default_bridge_changed_after_20_tests_passed",
+    "lint_and_type_diagnostics_fixed"
+  ],
+  "protections": {
+    "old_migrations_unchanged": 16,
+    "existing_m2_fixture_rows_unchanged": true,
+    "native_history_not_claimed": true,
+    "locks_and_scoring_sources_unchanged": true,
+    "live_model_requests": 0,
+    "live_cost_cny": "0",
+    "stage_s1_passed": false,
+    "publication_ready": false,
+    "private_model_credentials_hashed_or_exported": false
+  },
+  "next": [
+    "registry_and_policy_management_api",
+    "path_authorization_and_atomic_change_log",
+    "trusted_deployment_binding_factory",
+    "assembly_draft_persistence",
+    "same_employee_release_increment_0018",
+    "explicit_release_purpose_resolution"
+  ]
+}

@@ -1,0 +1,498 @@
+"""Actual PostgreSQL constraints; SQL fixtures are not model/execution evidence."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from uuid import UUID, uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from asyncpg import PostgresError  # type: ignore[import-untyped]
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.registry_models import VERSION_TABLES
+from sqlalchemy import inspect, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+
+from tests.integration.test_m2_task_delivery import _seed_task_source
+
+ROOT = Path(__file__).resolve().parents[2]
+M2_HEAD = "0016_m2_worker_build_scope"
+M3_HEAD = "0017_m3_registry_versions"
+
+
+def owned_url() -> str:
+    value = os.environ.get("GRIDCREW_M3_S1_TEST_DATABASE_URL")
+    if not value:
+        pytest.skip("explicit owned M3-S1 database URL required")
+    run = os.environ.get("GRIDCREW_M3_S1_TEST_RUN_ID", "")
+    container = os.environ.get("GRIDCREW_M3_S1_TEST_CONTAINER_ID", "")
+    if re.fullmatch("[0-9a-f]{12}", run) is None or re.fullmatch("[0-9a-f]{64}", container) is None:
+        pytest.fail("M3-S1 migration tests require an explicit owned container identity")
+    url = make_url(value)
+    if url.database != "gridcrew_test_m3_s1_" + run or url.host != "127.0.0.1":
+        pytest.fail("M3-S1 migration tests require their own loopback database")
+    docker_path = shutil.which("docker")
+    if docker_path is None:
+        pytest.fail("Docker is required to verify the owned M3-S1 database")
+    inspected = json.loads(
+        subprocess.check_output(  # noqa: S603
+            [docker_path, "inspect", container],
+            text=True,
+            timeout=20,
+        )
+    )[0]
+    ports = inspected["NetworkSettings"]["Ports"]["5432/tcp"]
+    if (
+        inspected["Id"] != container
+        or inspected["Name"] != "/gridcrew-m3-s1-20261012-" + run
+        or inspected["Config"]["Labels"].get("gridcrew.m3.s1.run") != run
+        or inspected["Image"]
+        != "sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382"
+        or not inspected["State"]["Running"]
+        or inspected["State"]["Paused"]
+        or len(ports) != 1
+        or ports[0]["HostIp"] != "127.0.0.1"
+        or int(ports[0]["HostPort"]) != url.port
+    ):
+        pytest.fail("M3-S1 migration target is not the exact owned running PostgreSQL")
+    return value
+
+
+def migrate(url: str, target: str) -> None:
+    config = Config(ROOT / "migrations/alembic.ini")
+    previous = os.environ.get("GRIDCREW_DATABASE_URL")
+    os.environ["GRIDCREW_DATABASE_URL"] = url
+    try:
+        command.upgrade(config, target)
+    finally:
+        if previous is None:
+            os.environ.pop("GRIDCREW_DATABASE_URL", None)
+        else:
+            os.environ["GRIDCREW_DATABASE_URL"] = previous
+
+
+async def m2_facts_digest(connection: AsyncConnection) -> str:
+    rows = await connection.execute(
+        text(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' "
+            "AND table_type = 'BASE TABLE' AND table_name <> 'alembic_version' ORDER BY table_name"
+        )
+    )
+    result = {}
+    for name in rows.scalars():
+        # Identifiers are catalog entries from this owned DB, quoted, never request input.
+        quoted = connection.dialect.identifier_preparer.quote(name)
+        values = await connection.execute(text(f"SELECT row_to_json(t)::text FROM {quoted} t"))  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+        result[name] = sorted(values.scalars())
+    return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+
+
+@pytest.mark.integration
+def test_empty_upgrade_and_m2_upgrade_preserve_all_existing_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = owned_url()
+    monkeypatch.setenv("GRIDCREW_DATABASE_URL", url)
+    config = Config(ROOT / "migrations/alembic.ini")
+    command.upgrade(config, M3_HEAD)
+    command.check(config)
+    command.downgrade(config, "base")
+    command.upgrade(config, M3_HEAD)
+    command.downgrade(config, M2_HEAD)
+
+    async def seed_and_digest() -> tuple[str, dict[str, UUID]]:
+        engine = create_async_engine(url)
+        ids, _ = await _seed_task_source(engine)
+        async with engine.connect() as connection:
+            digest = await m2_facts_digest(connection)
+        await engine.dispose()
+        return digest, ids
+
+    before, _ = asyncio.run(seed_and_digest())
+    command.upgrade(config, M3_HEAD)
+    command.check(config)
+
+    async def check_original_and_new_tables() -> None:
+        engine = create_async_engine(url)
+        async with engine.connect() as connection:
+            names = await connection.run_sync(lambda sync: set(inspect(sync).get_table_names()))
+            assert set(VERSION_TABLES) | set(VERSION_TABLES.values()) <= names
+            # Exclude the genuinely new tables from the old-row comparison.
+            new_tables = (
+                set(VERSION_TABLES) | set(VERSION_TABLES.values()) | {"knowledge_snapshot_items"}
+            )
+            original = {}
+            for name in sorted(names - new_tables - {"alembic_version"}):
+                quoted = connection.dialect.identifier_preparer.quote(name)
+                rows = await connection.execute(
+                    text(f"SELECT row_to_json(t)::text FROM {quoted} t")  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+                )
+                original[name] = sorted(rows.scalars())
+            after = hashlib.sha256(json.dumps(original, sort_keys=True).encode()).hexdigest()
+            assert before == after
+        await engine.dispose()
+
+    asyncio.run(check_original_and_new_tables())
+
+
+async def seed_object(
+    connection: AsyncConnection,
+    stable: str,
+    ids: dict[str, UUID],
+    *,
+    organization: UUID | None = None,
+    workspace: UUID | None = None,
+) -> UUID:
+    assert stable in VERSION_TABLES.values()
+    object_id = uuid4()
+    await connection.execute(
+        text(
+            f"INSERT INTO {stable} (id, tenant_id, owner_principal_id, business_key, name, "  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+            "organization_id, workspace_id, created_by, updated_by) VALUES "
+            "(:id, :tenant, :owner, :key, 'SQL guard fixture', :org, :workspace, :owner, :owner)"
+        ),
+        {
+            "id": object_id,
+            "tenant": ids["tenant"],
+            "owner": ids["owner"],
+            "key": str(object_id),
+            "org": organization,
+            "workspace": workspace,
+        },
+    )
+    return object_id
+
+
+def registry_snapshot(
+    kind: str,
+    object_id: UUID,
+    ids: dict[str, UUID],
+    *,
+    dependencies: Sequence[Mapping[str, object]] | None = None,
+) -> dict[str, object]:
+    return {
+        "kind": kind,
+        "object_id": str(object_id),
+        "version": 1,
+        "scope": {"tenant_id": str(ids["tenant"]), "organization_id": None, "workspace_id": None},
+        "definition": {
+            "input_schema": {"type": "object"},
+            "output_schema": {"type": "object"},
+            "binding_id": "sql.fixture.v1",
+            "implementation_digest": "a" * 64,
+            "dependencies": dependencies or [],
+        },
+    }
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "kind,stable,versions",
+    [
+        ("skill", "skills", "skill_versions"),
+        ("workflow", "workflow_definitions", "workflow_definition_versions"),
+        ("tool", "tools", "tool_versions"),
+        ("connector", "connectors", "connector_versions"),
+    ],
+)
+async def test_registry_constraints_and_runtime_role_cannot_overwrite(
+    kind: str, stable: str, versions: str
+) -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        object_id = await seed_object(connection, stable, ids)
+        payload = registry_snapshot(kind, object_id, ids)
+        statement = text(
+            f"INSERT INTO {versions} "  # noqa: S608 -- fixed allowlist identifier
+            "(tenant_id, object_id, version, snapshot, checksum, created_by) "
+            "VALUES (:tenant, :id, 1, CAST(:snapshot AS jsonb), :checksum, :actor)"
+        )
+        parameters = {
+            "tenant": ids["tenant"],
+            "id": object_id,
+            "snapshot": json.dumps(payload),
+            "checksum": payload_checksum(payload),
+            "actor": ids["owner"],
+        }
+        await connection.execute(statement, parameters)
+        with pytest.raises(DBAPIError, match="immutable"):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text(f"UPDATE {versions} SET checksum = :sha WHERE object_id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+                    {"sha": "c" * 64, "id": object_id},
+                )
+        with pytest.raises(DBAPIError, match="immutable"):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text(f"UPDATE {stable} SET workspace_id = :workspace WHERE id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+                    {"workspace": ids["workspace"], "id": object_id},
+                )
+        with pytest.raises(IntegrityError):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text(f"UPDATE {stable} SET current_version = 999 WHERE id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+                    {"id": object_id},
+                )
+        async with connection.begin_nested():
+            await connection.execute(text("SET LOCAL ROLE gridcrew"))
+            with pytest.raises(DBAPIError, match="permission denied"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(f"UPDATE {versions} SET checksum = :sha WHERE object_id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+                        {"sha": "c" * 64, "id": object_id},
+                    )
+        await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "stable,versions",
+    [
+        ("model_policies", "model_policy_versions"),
+        ("autonomy_policies", "autonomy_policy_versions"),
+        ("memory_policies", "memory_policy_versions"),
+        ("data_scope_policies", "data_scope_policy_versions"),
+        ("prompt_templates", "prompt_template_versions"),
+    ],
+)
+async def test_independent_policy_versions_are_immutable(stable: str, versions: str) -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        object_id = await seed_object(connection, stable, ids)
+        await connection.execute(
+            text(
+                f"INSERT INTO {versions} "  # noqa: S608 -- fixed test allowlist
+                "(tenant_id, object_id, version, snapshot, checksum, created_by) "
+                "VALUES (:tenant, :id, 1, '{}', :sha, :actor)"
+            ),
+            {
+                "tenant": ids["tenant"],
+                "id": object_id,
+                "sha": payload_checksum({}),
+                "actor": ids["owner"],
+            },
+        )
+        with pytest.raises(DBAPIError, match="immutable"):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text(
+                        f"DELETE FROM {versions} WHERE object_id = :id"  # noqa: S608
+                    ),
+                    {"id": object_id},
+                )
+        await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest.mark.integration
+async def test_knowledge_references_require_existing_matching_source_and_scope() -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, source_checksum = await _seed_task_source(engine)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        snapshot_id = await seed_object(
+            connection,
+            "knowledge_snapshots",
+            ids,
+            organization=ids["organization"],
+            workspace=ids["workspace"],
+        )
+        await connection.execute(
+            text(
+                "INSERT INTO knowledge_snapshot_versions "
+                "(tenant_id, object_id, version, snapshot, checksum, created_by) "
+                "VALUES (:tenant, :id, 1, '{}', :sha, :actor)"
+            ),
+            {
+                "tenant": ids["tenant"],
+                "id": snapshot_id,
+                "sha": payload_checksum({}),
+                "actor": ids["owner"],
+            },
+        )
+        insert = text(
+            "INSERT INTO knowledge_snapshot_items "
+            "(tenant_id, snapshot_id, snapshot_version, item_key, artifact_id, "
+            "artifact_version, checksum, data_time, read_purpose) "
+            "VALUES (:tenant, :snapshot, 1, :key, :artifact, :version, :sha, "
+            "CURRENT_TIMESTAMP, 'evaluation_context')"
+        )
+        parameters = {
+            "tenant": ids["tenant"],
+            "snapshot": snapshot_id,
+            "key": "valid",
+            "artifact": ids["artifact"],
+            "version": 1,
+            "sha": source_checksum,
+        }
+        await connection.execute(insert, parameters)
+        invalid_sources: list[dict[str, object]] = [
+            {"artifact": uuid4()},
+            {"sha": "f" * 64},
+            {"version": None},
+        ]
+        for overrides in invalid_sources:
+            with pytest.raises(DBAPIError):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        insert, {**parameters, "key": str(uuid4()), **overrides}
+                    )
+        tenant_snapshot = await seed_object(connection, "knowledge_snapshots", ids)
+        await connection.execute(
+            text(
+                "INSERT INTO knowledge_snapshot_versions "
+                "(tenant_id, object_id, version, snapshot, checksum, created_by) "
+                "VALUES (:tenant, :id, 1, '{}', :sha, :actor)"
+            ),
+            {
+                "tenant": ids["tenant"],
+                "id": tenant_snapshot,
+                "sha": payload_checksum({}),
+                "actor": ids["owner"],
+            },
+        )
+        with pytest.raises(DBAPIError, match="outside scope"):
+            async with connection.begin_nested():
+                await connection.execute(insert, {**parameters, "snapshot": tenant_snapshot})
+        await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest.mark.integration
+async def test_connector_binding_rejects_fake_version_and_inline_credentials() -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        environment_id = await seed_object(connection, "connector_environments", ids)
+        for credential in ["env:M3_TEST_ONLY", "inline-fixture-value"]:
+            with pytest.raises(DBAPIError):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO connector_environment_bindings "
+                            "(tenant_id, object_id, version, snapshot, checksum, created_by, "
+                            "connector_id, connector_version, endpoint_allowlist, "
+                            "endpoint_allowlist_checksum, credential_ref) "
+                            "VALUES (:tenant, :id, 1, '{}', :sha, :actor, :connector, 1, "
+                            "'[\"https://example.invalid\"]', :sha, :credential)"
+                        ),
+                        {
+                            "tenant": ids["tenant"],
+                            "id": environment_id,
+                            "sha": "a" * 64,
+                            "actor": ids["owner"],
+                            "connector": uuid4(),
+                            "credential": credential,
+                        },
+                    )
+        await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest.mark.integration
+async def test_cross_tenant_organization_and_dependency_guards() -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    other, _ = await _seed_task_source(engine)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        with pytest.raises(IntegrityError):
+            async with connection.begin_nested():
+                await seed_object(
+                    connection,
+                    "skills",
+                    ids,
+                    organization=ids["organization"],
+                    workspace=other["workspace"],
+                )
+        object_id = await seed_object(connection, "skills", ids)
+        for dep in [
+            {
+                "reference": {
+                    "kind": "skill",
+                    "object_id": str(uuid4()),
+                    "version": 1,
+                    "checksum": "a" * 64,
+                    "scope": {"tenant_id": str(ids["tenant"])},
+                }
+            },
+            {
+                "reference": {
+                    "kind": "skill",
+                    "object_id": str(object_id),
+                    "version": 1,
+                    "checksum": "a" * 64,
+                    "scope": {"tenant_id": str(other["tenant"])},
+                }
+            },
+        ]:
+            with pytest.raises(DBAPIError, match="missing, damaged or outside"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO skill_versions "
+                            "(tenant_id, object_id, version, snapshot, checksum, created_by) "
+                            "VALUES (:tenant, :id, 1, CAST(:body AS jsonb), :sha, :actor)"
+                        ),
+                        {
+                            "tenant": ids["tenant"],
+                            "id": object_id,
+                            "body": json.dumps(
+                                registry_snapshot("skill", object_id, ids, dependencies=[dep])
+                            ),
+                            "sha": "a" * 64,
+                            "actor": ids["owner"],
+                        },
+                    )
+        await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest.mark.integration
+async def test_downgrade_refuses_existing_registry_history(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    async with engine.begin() as connection:
+        await seed_object(connection, "skills", ids)
+    monkeypatch.setenv("GRIDCREW_DATABASE_URL", url)
+    with pytest.raises((DBAPIError, PostgresError), match="cannot discard M3"):
+        await asyncio.to_thread(command.downgrade, Config(ROOT / "migrations/alembic.ini"), M2_HEAD)
+    async with engine.connect() as connection:
+        assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
+        assert (
+            await connection.scalar(
+                text("SELECT count(*) FROM skills WHERE tenant_id = :tenant"),
+                {"tenant": ids["tenant"]},
+            )
+            == 1
+        )
+    await engine.dispose()
