@@ -45,11 +45,11 @@ class ModelGatewaySettings(BaseSettings):
     round_budget: Decimal = Field(default=Decimal("30"), gt=0, le=30)
     task_budget: Decimal = Field(default=Decimal("1"), gt=0, le=1)
     bailian_base_url: str = BAILIAN_BEIJING_URL
-    bailian_model: str = Field(default="qwen3.7-plus-2026-05-26", min_length=1, max_length=256)
+    bailian_model: str = Field(default="qwen3.7-flash-2026-07-15", min_length=1, max_length=256)
     bailian_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     bailian_price_version: str | None = Field(default=None, min_length=1, max_length=128)
     ark_base_url: str = ARK_BEIJING_URL
-    ark_model: str = Field(default="doubao-seed-2-1-pro-260915", min_length=1, max_length=256)
+    ark_model: str = Field(default="doubao-seed-2-1-lite-260915", min_length=1, max_length=256)
     ark_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     ark_price_version: str | None = Field(default=None, min_length=1, max_length=128)
 

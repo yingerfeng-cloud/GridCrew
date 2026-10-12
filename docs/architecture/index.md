@@ -33,6 +33,7 @@ M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/
 - [M3 API 与逐路径权限设计准备](M3_API_PERMISSION_MATRIX.md)
 - [M3 Agent/Skill/Gateway 运行契约准备](M3_RUNTIME_CONTRACTS.md)
 - [M3 国内模型接入与费用方案](M3_MODEL_POLICY_PLAN.md)
+- [M3 Flash/Lite公开价格参考（账户未核验）](M3_MODEL_PRICE_REFERENCE.json)
 - [M3 岗位/沙箱/评测设计准备](M3_EVALUATION_DESIGN.md)
 - [M3 60 案例规格（not_run）](M3_EVALUATION_CASE_PLAN.json)
 - [M3 逐候选案例期望（未冻结/not_run）](../../tests/fixtures/m3_parallel/candidate_expectations.json)
