@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Mapping
 from typing import cast
 from uuid import UUID, uuid4
@@ -14,20 +16,51 @@ from gridcrew_application import (
     ResourceConflict,
     ResourceNotFound,
 )
+from gridcrew_application.execution import QualifiedReleaseRecord
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_domain.assembly import AssetScope
+from gridcrew_domain.release_use import ReleaseQualificationFacts
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.assembly_models import (
+    EmployeeEvaluationContext,
+    EmployeeReleaseEvaluationBinding,
+    EmployeeReleasePublication,
+    EmployeeWorkspaceActivation,
+    EvaluationGateDecision,
+)
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.models import (
+    Base,
     DigitalEmployee,
     EmployeeRelease,
     EmployeeReleasePolicyReference,
+    Organization,
     PermissionPolicyVersion,
     Position,
     Principal,
+    ServiceIdentity,
+    Tenant,
     TenantMembership,
+    Workspace,
 )
+
+_VERSIONED_DEPENDENCIES = {
+    "skill": ("skills", "skill_versions"),
+    "workflow": ("workflow_definitions", "workflow_definition_versions"),
+    "tool": ("tools", "tool_versions"),
+    "connector": ("connectors", "connector_versions"),
+    "model_policy": ("model_policies", "model_policy_versions"),
+    "autonomy_policy": ("autonomy_policies", "autonomy_policy_versions"),
+    "memory_policy": ("memory_policies", "memory_policy_versions"),
+    "data_scope_policy": ("data_scope_policies", "data_scope_policy_versions"),
+    "prompt": ("prompt_templates", "prompt_template_versions"),
+    "connector_environment": ("connector_environments", "connector_environment_bindings"),
+    "knowledge_snapshot": ("knowledge_snapshots", "knowledge_snapshot_versions"),
+}
 
 
 class SqlExecutionFactStore:
@@ -37,6 +70,196 @@ class SqlExecutionFactStore:
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> SqlExecutionFactStore:
         return cls(async_sessionmaker(engine, expire_on_commit=False))
+
+    async def get_release_qualification(
+        self, tenant_id: UUID, release_id: UUID, *, workspace_id: UUID | None
+    ) -> QualifiedReleaseRecord | None:
+        """Read immutable bodies plus current qualification facts, never client booleans."""
+        async with self._session_factory() as session:
+            release = await session.scalar(
+                select(EmployeeRelease).where(
+                    EmployeeRelease.tenant_id == tenant_id,
+                    EmployeeRelease.id == release_id,
+                )
+            )
+            if release is None:
+                return None
+            record = await _release_record(session, release)
+            employee = await session.scalar(
+                select(DigitalEmployee)
+                .join(
+                    Position,
+                    (Position.tenant_id == DigitalEmployee.tenant_id)
+                    & (Position.id == DigitalEmployee.position_id),
+                )
+                .where(
+                    DigitalEmployee.tenant_id == tenant_id,
+                    DigitalEmployee.id == record.employee_id,
+                    DigitalEmployee.status == "active",
+                    Position.status == "active",
+                )
+            )
+            if employee is None:
+                return None
+            org = await session.scalar(
+                select(Organization)
+                .join(Tenant, Tenant.id == Organization.tenant_id)
+                .where(
+                    Organization.tenant_id == tenant_id,
+                    Organization.id == record.organization_id,
+                    Organization.status == "active",
+                    Tenant.status == "active",
+                )
+            )
+            if org is None:
+                return None
+            if (
+                workspace_id is not None
+                and await session.scalar(
+                    select(Workspace.id).where(
+                        Workspace.tenant_id == tenant_id,
+                        Workspace.id == workspace_id,
+                        Workspace.organization_id == record.organization_id,
+                        Workspace.status == "active",
+                    )
+                )
+                is None
+            ):
+                return None
+            assembled = None
+            if release.source_kind == "acceptance_import":
+                encoded = json.dumps(
+                    release.snapshot,
+                    ensure_ascii=True,
+                    separators=(",", ":"),
+                    sort_keys=True,
+                    allow_nan=False,
+                ).encode()
+                scope = AssetScope(tenant_id, record.organization_id)
+            elif release.source_kind == "assembly":
+                try:
+                    assembled = AssembledReleaseSnapshot.model_validate(release.snapshot)
+                    encoded = assembly_bytes(release.snapshot)
+                except (ValidationError, ValueError) as error:
+                    raise InvalidMutation("assembled release body is invalid") from error
+                if (
+                    assembled.employee_id != record.employee_id
+                    or assembled.scope.tenant_id != tenant_id
+                    or assembled.scope.organization_id != record.organization_id
+                    or assembled.release_version != release.release_version
+                    or assembled.dependency_checksum != release.dependency_checksum
+                    or assembled.dependency_manifest.model_dump(mode="json")
+                    != release.dependency_manifest
+                    or assembled.input_schema != release.input_schema
+                    or assembled.output_schema != release.output_schema
+                    or assembled.workflow.type != release.workflow_type
+                    or assembled.workflow.build_id != release.workflow_build_id
+                    or assembled.workflow.contract_version != release.workflow_contract_version
+                    or assembled.employee.principal_id != employee.principal_id
+                    or assembled.content.position.object_id != employee.position_id
+                ):
+                    raise InvalidMutation("assembled release fields differ from its snapshot")
+                scope = AssetScope(tenant_id, assembled.scope.organization_id)
+                await _verify_current_dependencies(session, assembled)
+            else:
+                raise InvalidMutation("unsupported release source")
+            if hashlib.sha256(encoded).hexdigest() != release.checksum:
+                raise InvalidMutation("release checksum is invalid")
+            evaluation = await session.scalar(
+                select(EmployeeEvaluationContext)
+                .join(
+                    EmployeeReleaseEvaluationBinding,
+                    (
+                        EmployeeReleaseEvaluationBinding.tenant_id
+                        == EmployeeEvaluationContext.tenant_id
+                    )
+                    & (
+                        EmployeeReleaseEvaluationBinding.employee_id
+                        == EmployeeEvaluationContext.employee_id
+                    )
+                    & (EmployeeReleaseEvaluationBinding.context_id == EmployeeEvaluationContext.id),
+                )
+                .join(Principal, Principal.id == EmployeeEvaluationContext.principal_id)
+                .join(
+                    TenantMembership,
+                    (TenantMembership.tenant_id == EmployeeEvaluationContext.tenant_id)
+                    & (TenantMembership.principal_id == EmployeeEvaluationContext.principal_id),
+                )
+                .where(
+                    EmployeeReleaseEvaluationBinding.tenant_id == tenant_id,
+                    EmployeeReleaseEvaluationBinding.release_id == release_id,
+                    EmployeeEvaluationContext.workspace_id == workspace_id,
+                    EmployeeEvaluationContext.organization_id == record.organization_id,
+                    Principal.status == "active",
+                    Principal.id != employee.principal_id,
+                    TenantMembership.status == "active",
+                )
+            )
+            if evaluation is not None:
+                principal = await session.get(Principal, evaluation.principal_id)
+                identity = None
+                if principal is not None and principal.actor_type == "service":
+                    identity = await session.scalar(
+                        select(ServiceIdentity.id).where(
+                            ServiceIdentity.tenant_id == tenant_id,
+                            ServiceIdentity.principal_id == evaluation.principal_id,
+                            ServiceIdentity.status == "active",
+                        )
+                    )
+                elif principal is not None and principal.actor_type == "digital_employee":
+                    identity = await session.scalar(
+                        select(DigitalEmployee.id).where(
+                            DigitalEmployee.tenant_id == tenant_id,
+                            DigitalEmployee.principal_id == evaluation.principal_id,
+                            DigitalEmployee.status == "active",
+                        )
+                    )
+                if identity is None:
+                    evaluation = None
+            publication = await session.scalar(
+                select(EmployeeReleasePublication)
+                .join(
+                    EvaluationGateDecision,
+                    (EvaluationGateDecision.tenant_id == EmployeeReleasePublication.tenant_id)
+                    & (EvaluationGateDecision.id == EmployeeReleasePublication.evaluation_gate_id),
+                )
+                .where(
+                    EmployeeReleasePublication.tenant_id == tenant_id,
+                    EmployeeReleasePublication.release_id == release_id,
+                    EmployeeReleasePublication.employee_id == record.employee_id,
+                    EmployeeReleasePublication.candidate_checksum == release.checksum,
+                    EmployeeReleasePublication.dependency_checksum == release.dependency_checksum,
+                    EvaluationGateDecision.decision == "passed",
+                    EvaluationGateDecision.candidate_checksum == release.checksum,
+                    EvaluationGateDecision.dependency_checksum == release.dependency_checksum,
+                )
+            )
+            activation = None
+            if publication is not None:
+                activation = await session.scalar(
+                    select(EmployeeWorkspaceActivation).where(
+                        EmployeeWorkspaceActivation.tenant_id == tenant_id,
+                        EmployeeWorkspaceActivation.employee_id == record.employee_id,
+                        EmployeeWorkspaceActivation.release_id == release_id,
+                        EmployeeWorkspaceActivation.workspace_id == workspace_id,
+                        EmployeeWorkspaceActivation.organization_id == record.organization_id,
+                        EmployeeWorkspaceActivation.enabled.is_(True),
+                    )
+                )
+            facts = ReleaseQualificationFacts(
+                scope,
+                release.id,
+                record.employee_id,
+                release.checksum,
+                release.source_kind,
+                release.status,
+                publication is not None,
+                evaluation.id if evaluation is not None else None,
+                evaluation.principal_id if evaluation is not None else None,
+                evaluation.workspace_id if evaluation is not None else None,
+                activation.workspace_id if activation is not None else None,
+            )
+            return QualifiedReleaseRecord(record, facts, assembled)
 
     async def list_employee_releases(self, tenant_id: UUID) -> tuple[EmployeeReleaseRecord, ...]:
         async with self._session_factory() as session:
@@ -314,3 +537,49 @@ def _record_from_payload(payload: dict[str, object]) -> EmployeeReleaseRecord:
         source_kind=str(payload["source_kind"]),
         status=str(payload["status"]),
     )
+
+
+async def _verify_current_dependencies(
+    session: AsyncSession, snapshot: AssembledReleaseSnapshot
+) -> None:
+    for node in snapshot.dependency_manifest.nodes:
+        reference = node.descriptor.reference
+        if reference.kind not in _VERSIONED_DEPENDENCIES:
+            # Legacy permission/template body algorithms remain unchanged; their
+            # same-tenant immutable version FKs and candidate hashes are checked by 0018.
+            continue
+        stable_name, version_name = _VERSIONED_DEPENDENCIES[reference.kind]
+        stable, version = Base.metadata.tables[stable_name], Base.metadata.tables[version_name]
+        row = (
+            await session.execute(
+                select(
+                    stable.c.status,
+                    stable.c.organization_id,
+                    stable.c.workspace_id,
+                    version.c.snapshot,
+                    version.c.checksum,
+                    version.c.schema_version,
+                )
+                .join_from(
+                    stable,
+                    version,
+                    (stable.c.tenant_id == version.c.tenant_id)
+                    & (stable.c.id == version.c.object_id),
+                )
+                .where(
+                    version.c.tenant_id == reference.scope.tenant_id,
+                    version.c.object_id == reference.object_id,
+                    version.c.version == reference.version,
+                )
+            )
+        ).one_or_none()
+        if (
+            row is None
+            or row.status != "active"
+            or row.checksum != reference.checksum
+            or row.organization_id != reference.scope.organization_id
+            or row.workspace_id != reference.scope.workspace_id
+            or row.schema_version != reference.schema_version
+            or hashlib.sha256(assembly_bytes(row.snapshot)).hexdigest() != reference.checksum
+        ):
+            raise InvalidMutation("release dependency is unavailable or damaged")

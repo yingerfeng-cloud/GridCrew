@@ -28,7 +28,7 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0017_m3_registry_versions"
+M3_HEAD = "0018_m3_assembly_release"
 
 
 def owned_url() -> str:
@@ -82,18 +82,30 @@ def migrate(url: str, target: str) -> None:
             os.environ["GRIDCREW_DATABASE_URL"] = previous
 
 
-async def m2_facts_digest(connection: AsyncConnection) -> str:
-    rows = await connection.execute(
-        text(
-            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' "
-            "AND table_type = 'BASE TABLE' AND table_name <> 'alembic_version' ORDER BY table_name"
-        )
+async def original_columns(connection: AsyncConnection) -> dict[str, list[str]]:
+    return await connection.run_sync(
+        lambda sync: {
+            name: [column["name"] for column in inspect(sync).get_columns(name)]
+            for name in inspect(sync).get_table_names()
+            if name != "alembic_version"
+        }
     )
+
+
+async def m2_facts_digest(
+    connection: AsyncConnection, columns: dict[str, list[str]] | None = None
+) -> str:
+    columns = columns if columns is not None else await original_columns(connection)
     result = {}
-    for name in rows.scalars():
-        # Identifiers are catalog entries from this owned DB, quoted, never request input.
-        quoted = connection.dialect.identifier_preparer.quote(name)
-        values = await connection.execute(text(f"SELECT row_to_json(t)::text FROM {quoted} t"))  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
+    quote = connection.dialect.identifier_preparer.quote
+    for name, fields in sorted(columns.items()):
+        projection = ", ".join(quote(field) for field in fields)
+        # Catalog-quoted identifiers, retaining every original column and row.
+        values = await connection.execute(
+            text(
+                f"SELECT row_to_json(t)::text FROM (SELECT {projection} FROM {quote(name)}) t"  # noqa: S608
+            )
+        )
         result[name] = sorted(values.scalars())
     return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
 
@@ -111,15 +123,16 @@ def test_empty_upgrade_and_m2_upgrade_preserve_all_existing_rows(
     command.upgrade(config, M3_HEAD)
     command.downgrade(config, M2_HEAD)
 
-    async def seed_and_digest() -> tuple[str, dict[str, UUID]]:
+    async def seed_and_digest() -> tuple[str, dict[str, list[str]]]:
         engine = create_async_engine(url)
-        ids, _ = await _seed_task_source(engine)
+        await _seed_task_source(engine)
         async with engine.connect() as connection:
-            digest = await m2_facts_digest(connection)
+            columns = await original_columns(connection)
+            digest = await m2_facts_digest(connection, columns)
         await engine.dispose()
-        return digest, ids
+        return digest, columns
 
-    before, _ = asyncio.run(seed_and_digest())
+    before, columns = asyncio.run(seed_and_digest())
     command.upgrade(config, M3_HEAD)
     command.check(config)
 
@@ -128,18 +141,7 @@ def test_empty_upgrade_and_m2_upgrade_preserve_all_existing_rows(
         async with engine.connect() as connection:
             names = await connection.run_sync(lambda sync: set(inspect(sync).get_table_names()))
             assert set(VERSION_TABLES) | set(VERSION_TABLES.values()) <= names
-            # Exclude the genuinely new tables from the old-row comparison.
-            new_tables = (
-                set(VERSION_TABLES) | set(VERSION_TABLES.values()) | {"knowledge_snapshot_items"}
-            )
-            original = {}
-            for name in sorted(names - new_tables - {"alembic_version"}):
-                quoted = connection.dialect.identifier_preparer.quote(name)
-                rows = await connection.execute(
-                    text(f"SELECT row_to_json(t)::text FROM {quoted} t")  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
-                )
-                original[name] = sorted(rows.scalars())
-            after = hashlib.sha256(json.dumps(original, sort_keys=True).encode()).hexdigest()
+            after = await m2_facts_digest(connection, columns)
             assert before == after
         await engine.dispose()
 

@@ -453,6 +453,8 @@ async def _resolve_creation_source(
     if row is None:
         return None
     release, employee, position, workspace, artifact, version = row
+    if release.source_kind != "acceptance_import":
+        raise InvalidMutation("assembly releases cannot use the legacy acceptance task path")
     if _snapshot_checksum(release.snapshot) != release.checksum:
         raise InvalidMutation("employee release snapshot checksum is invalid")
     if (

@@ -615,7 +615,16 @@ class DigitalEmployee(TimestampMixin, Base):
             ["positions.tenant_id", "positions.id"],
             name="fk_digital_employees_position",
         ),
-        CheckConstraint("active_release_id IS NULL", name="ck_digital_employees_no_m1_release"),
+        ForeignKeyConstraint(
+            ["tenant_id", "id", "active_release_id"],
+            [
+                "employee_releases.tenant_id",
+                "employee_releases.digital_employee_id",
+                "employee_releases.id",
+            ],
+            name="fk_employee_active_release",
+            use_alter=True,
+        ),
         CheckConstraint("status IN ('active', 'disabled')", name="ck_digital_employees_status"),
         CheckConstraint("version >= 1", name="ck_digital_employees_version"),
     )
@@ -1006,6 +1015,19 @@ class EmployeeRelease(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_employee_releases_tenant_id_id"),
         UniqueConstraint(
+            "tenant_id", "digital_employee_id", "id", name="uq_employee_release_employee_id"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "digital_employee_id", "draft_id", "draft_revision"],
+            [
+                "employee_assembly_draft_revisions.tenant_id",
+                "employee_assembly_draft_revisions.employee_id",
+                "employee_assembly_draft_revisions.draft_id",
+                "employee_assembly_draft_revisions.revision",
+            ],
+            name="fk_employee_release_draft",
+        ),
+        UniqueConstraint(
             "tenant_id",
             "digital_employee_id",
             "release_version",
@@ -1022,7 +1044,19 @@ class EmployeeRelease(Base):
         ),
         CheckConstraint("status IN ('executable', 'revoked')", name="ck_employee_releases_status"),
         CheckConstraint(
-            "source_kind = 'acceptance_import'", name="ck_employee_releases_source_kind"
+            "source_kind IN ('acceptance_import', 'assembly')",
+            name="ck_employee_releases_source_kind",
+        ),
+        CheckConstraint(
+            "(source_kind = 'acceptance_import' AND imported_by IS NOT NULL "
+            "AND imported_at IS NOT NULL AND assembled_by IS NULL AND assembled_at IS NULL "
+            "AND draft_id IS NULL AND draft_revision IS NULL AND dependency_checksum IS NULL) "
+            "OR (source_kind = 'assembly' AND imported_by IS NULL AND imported_at IS NULL "
+            "AND assembled_by IS NOT NULL AND assembled_at IS NOT NULL AND draft_id IS NOT NULL "
+            "AND draft_revision IS NOT NULL AND draft_revision >= 1 "
+            "AND dependency_checksum IS NOT NULL "
+            "AND dependency_checksum ~ '^[0-9a-f]{64}$')",
+            name="ck_employee_release_provenance",
         ),
         CheckConstraint(
             "(status = 'executable' AND revoked_by IS NULL AND revoked_at IS NULL AND "
@@ -1047,10 +1081,15 @@ class EmployeeRelease(Base):
     checksum: Mapped[str] = mapped_column(String(64), nullable=False)
     source_kind: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="executable")
-    imported_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
-    imported_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    imported_by: Mapped[UUID | None] = mapped_column(ForeignKey("principals.id"))
+    imported_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True).evaluates_none(), server_default=func.now()
     )
+    assembled_by: Mapped[UUID | None] = mapped_column(ForeignKey("principals.id"))
+    assembled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    draft_id: Mapped[UUID | None] = mapped_column()
+    draft_revision: Mapped[int | None] = mapped_column(Integer)
+    dependency_checksum: Mapped[str | None] = mapped_column(String(64))
     revoked_by: Mapped[UUID | None] = mapped_column(ForeignKey("principals.id"))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoke_reason: Mapped[str | None] = mapped_column(Text)

@@ -10,6 +10,16 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor
+from gridcrew_domain.release_use import (
+    ReleasePurpose,
+    ReleaseQualificationFacts,
+    ReleaseUseDenied,
+    require_release_use,
+)
+
+from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.authorization import (
     ActorContext,
     AuthorizationDecision,
@@ -32,6 +42,7 @@ from gridcrew_application.policy import (
     ResourceAttributes,
     evaluate,
 )
+from gridcrew_application.registry_resolution import DeploymentCatalog
 
 BUILTIN_TASK_WORKFLOW = "DigitalEmployeeTaskWorkflow"
 BUILTIN_TASK_WORKFLOW_BUILD = "gridcrew-m2-file-verifier-v1"
@@ -82,7 +93,33 @@ class EmployeeReleaseRecord:
     status: str
 
 
+@dataclass(frozen=True, slots=True)
+class QualifiedReleaseRecord:
+    record: EmployeeReleaseRecord
+    facts: ReleaseQualificationFacts
+    assembled_snapshot: AssembledReleaseSnapshot | None
+
+    def __post_init__(self) -> None:
+        record, facts = self.record, self.facts
+        if (
+            facts.release_id != record.id
+            or facts.employee_id != record.employee_id
+            or facts.scope.tenant_id != record.tenant_id
+            or facts.scope.organization_id != record.organization_id
+            or facts.checksum != record.checksum
+            or facts.source_kind != record.source_kind
+            or facts.status != record.status
+        ):
+            raise ValueError("qualification facts differ from the release record")
+        if (record.source_kind == "assembly") != (self.assembled_snapshot is not None):
+            raise ValueError("assembled release qualification requires its parsed snapshot")
+
+
 class ExecutionFactStore(Protocol):
+    async def get_release_qualification(
+        self, tenant_id: UUID, release_id: UUID, *, workspace_id: UUID | None
+    ) -> QualifiedReleaseRecord | None: ...
+
     async def list_employee_releases(
         self, tenant_id: UUID
     ) -> tuple[EmployeeReleaseRecord, ...]: ...
@@ -117,10 +154,81 @@ class ExecutionFactService:
         store: ExecutionFactStore,
         *,
         environment: str,
+        deployment_catalog: DeploymentCatalog | None = None,
     ) -> None:
         self._authorization = authorization
         self._store = store
         self._environment = environment
+        self._deployment_catalog = deployment_catalog
+
+    async def resolve_employee_release(
+        self,
+        subject: AuthorizationSubject,
+        release_id: UUID,
+        *,
+        employee_id: UUID,
+        purpose: ReleasePurpose,
+        organization_id: UUID,
+        workspace_id: UUID | None,
+        evaluation_context_id: UUID | None,
+    ) -> EmployeeReleaseRecord:
+        """Qualify an authorized read; callers must separately authorize Task/call actions."""
+        record = await self.get_employee_release(subject, release_id)
+        # Authorization covers the requested target, rather than only the release's org.
+        await self._require(
+            subject,
+            Action.EMPLOYEE_RELEASE_READ,
+            "employee_release",
+            release_id,
+            scope=ResourceScope(subject.tenant_id, organization_id, workspace_id),
+            resource=ResourceAttributes(
+                owner_principal_id=record.owner_principal_id, status=record.status
+            ),
+        )
+        qualified = await self._store.get_release_qualification(
+            subject.tenant_id, release_id, workspace_id=workspace_id
+        )
+        if qualified is None or qualified.record != record:
+            raise InvalidMutation("release qualification is unavailable or changed")
+        try:
+            require_release_use(
+                qualified.facts,
+                purpose=purpose,
+                scope=AssetScope(subject.tenant_id, organization_id, workspace_id),
+                employee_id=employee_id,
+                actor_principal_id=subject.principal_id,
+                environment=self._environment,
+                evaluation_context_id=evaluation_context_id,
+            )
+        except ReleaseUseDenied as error:
+            raise AuthorizationDenied(
+                "release does not qualify for the requested purpose"
+            ) from error
+        if qualified.assembled_snapshot is not None:
+            if self._deployment_catalog is None:
+                raise InvalidMutation("assembled release deployment catalog is unavailable")
+            for node in qualified.assembled_snapshot.dependency_manifest.nodes:
+                dep = node.descriptor
+                self._deployment_catalog.verify(
+                    DependencyDescriptor(
+                        asset_reference_from_contract(dep.reference),
+                        dep.binding_id,
+                        dep.implementation_digest,
+                        dep.input_schema_checksum,
+                        dep.output_schema_checksum,
+                    )
+                )
+            workflow = qualified.assembled_snapshot.content.workflow
+            assert workflow is not None  # enforced by the complete snapshot contract
+            binding = self._deployment_catalog.lookup(AssetKind.WORKFLOW, workflow.binding_id or "")
+            actual = qualified.assembled_snapshot.workflow
+            if (actual.type, actual.build_id, actual.contract_version) != (
+                binding.workflow_type,
+                binding.workflow_build_id,
+                binding.workflow_contract_version,
+            ):
+                raise InvalidMutation("assembled Workflow differs from the deployed build")
+        return record
 
     async def list_employee_releases(
         self, subject: AuthorizationSubject, *, limit: int, cursor: str | None

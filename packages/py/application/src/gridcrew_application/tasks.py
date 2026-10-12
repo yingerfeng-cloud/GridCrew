@@ -473,6 +473,10 @@ def _validate_source(
 ) -> None:
     if source.release_status != "executable":
         raise InvalidMutation("employee release is not executable")
+    if source.release_source_kind != "acceptance_import":
+        raise AuthorizationDenied(
+            "assembly releases require an explicit qualified execution purpose"
+        )
     if environment == "production" and source.release_source_kind == "acceptance_import":
         raise AuthorizationDenied("acceptance releases cannot start production tasks")
     if (

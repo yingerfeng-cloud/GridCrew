@@ -180,3 +180,13 @@ async def test_no_approval_keeps_s2_manifest_shape() -> None:
     manifest = cast(dict[str, object], store.created["input_manifest"])
     assert set(manifest) == {"schema_version", "artifact", "require_approval"}
     assert manifest["require_approval"] is False
+
+
+async def test_assembly_candidate_cannot_enter_legacy_task_path() -> None:
+    from dataclasses import replace
+
+    service, store, subject, source = _fixture()
+    store.source = replace(source, release_source_kind="assembly")
+    with pytest.raises(AuthorizationDenied, match="qualified execution purpose"):
+        await _create(service, subject, source)
+    assert store.created is None

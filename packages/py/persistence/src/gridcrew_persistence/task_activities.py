@@ -656,6 +656,8 @@ async def _validated_task(
         raise ResourceConflict("a late Activity cannot mutate a verified closed Run")
     if release is None or employee is None or not inputs:
         raise InvalidMutation("task execution facts are not executable")
+    if release.source_kind != "acceptance_import":
+        raise InvalidMutation("assembly releases require their qualified Activity path")
     if _snapshot_checksum(release.snapshot) != release.checksum:
         raise InvalidMutation("employee release snapshot checksum is invalid")
     if (

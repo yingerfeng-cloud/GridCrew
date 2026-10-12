@@ -162,6 +162,7 @@ class InfrastructureRuntime:
             self.authorization,
             SqlExecutionFactStore.from_engine(self.engine),
             environment=settings.env.value,
+            deployment_catalog=server_deployment_catalog(),
         )
         self.tasks = TaskService(
             self.authorization,
