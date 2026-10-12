@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.verify_m3_s0_design_freeze import MANIFEST, ROOT, verify
+from scripts.verify_m3_s0_design_freeze import LOCK_ARCHIVE, LOCK_EXTENSION, MANIFEST, ROOT, verify
 
 
 @pytest.fixture
@@ -18,11 +18,94 @@ def frozen_copy(tmp_path: Path) -> Path:
         shutil.copyfile(ROOT / path, tmp_path / path)
     (tmp_path / MANIFEST).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / MANIFEST, tmp_path / MANIFEST)
+    for path in (LOCK_ARCHIVE, LOCK_EXTENSION):
+        if (ROOT / path).is_file():
+            shutil.copyfile(ROOT / path, tmp_path / path)
     return tmp_path
 
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+def test_frozen_copy_is_valid_before_negative_mutation(frozen_copy: Path) -> None:
+    assert verify(frozen_copy) == []
+
+
+@pytest.mark.parametrize(
+    "alteration",
+    [
+        "external_version",
+        "external_hash",
+        "unplanned_internal",
+        "remote_gateway",
+        "extra_application_edge",
+        "header",
+        "header_bool",
+        "header_float",
+        "receipt_bool",
+        "base_archive",
+        "receipt",
+        "frontend_lock",
+    ],
+)
+def test_internal_extension_cannot_change_external_or_unplanned_graph(
+    frozen_copy: Path,
+    alteration: str,
+) -> None:
+    lock = frozen_copy / "uv.lock"
+    text = lock.read_text()
+    if alteration == "external_version":
+        text = text.replace('version = "1.20.0"', 'version = "1.20.1"', 1)
+    elif alteration == "external_hash":
+        offset = text.index('hash = "sha256:') + len('hash = "sha256:')
+        text = text[:offset] + ("1" if text[offset] == "0" else "0") + text[offset + 1 :]
+    elif alteration == "unplanned_internal":
+        text = text.replace("gridcrew-tool-gateway", "gridcrew-unplanned-gateway")
+    elif alteration == "remote_gateway":
+        text = text.replace(
+            'source = { editable = "packages/py/tool_gateway" }',
+            'source = { registry = "https://pypi.org/simple" }',
+        )
+    elif alteration == "extra_application_edge":
+        text = text.replace(
+            '{ name = "gridcrew-tool-gateway" },',
+            '{ name = "gridcrew-tool-gateway" },\n    { name = "unexpected" },',
+            1,
+        )
+    elif alteration == "header":
+        text = text.replace("revision = 3", "revision = 4", 1)
+    elif alteration == "header_bool":
+        text = text.replace("version = 1\n", "version = true\n", 1)
+    elif alteration == "header_float":
+        text = text.replace("version = 1\n", "version = 1.0\n", 1)
+    elif alteration == "base_archive":
+        p = frozen_copy / LOCK_ARCHIVE
+        p.write_bytes(p.read_bytes() + b" ")
+    elif alteration == "receipt":
+        p = frozen_copy / LOCK_EXTENSION
+        body = json.loads(p.read_text())
+        body["scope"] = "all_first_party"
+        p.write_text(json.dumps(body))
+    elif alteration == "receipt_bool":
+        p = frozen_copy / LOCK_EXTENSION
+        body = json.loads(p.read_text())
+        body["schema_version"] = True
+        p.write_text(json.dumps(body))
+    else:
+        p = frozen_copy / "pnpm-lock.yaml"
+        p.write_bytes(p.read_bytes() + b" ")
+    if text != lock.read_text():
+        lock.write_text(text)
+        # Updating the claimed current SHA must not turn a forbidden delta into an admission.
+        from hashlib import sha256
+
+        p = frozen_copy / LOCK_EXTENSION
+        body = json.loads(p.read_text())
+        body["implementation_bytes"] = len(lock.read_bytes())
+        body["implementation_sha256"] = sha256(lock.read_bytes()).hexdigest()
+        p.write_text(json.dumps(body))
+    assert verify(frozen_copy)
 
 
 def test_source_tampering_is_detected(frozen_copy: Path) -> None:

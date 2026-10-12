@@ -14,6 +14,7 @@ dependencies = [
   "gridcrew-observability",
   "gridcrew-persistence",
   "gridcrew-temporal-workflows",
+  "gridcrew-tool-gateway",
   "httpx2==2.13.0",
   "joserfc==1.7.5",
   "python-multipart==0.0.32",
@@ -29,6 +30,7 @@ gridcrew-object-store = { workspace = true }
 gridcrew-observability = { workspace = true }
 gridcrew-persistence = { workspace = true }
 gridcrew-temporal-workflows = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
 
 [project.scripts]
 gridcrew-api = "gridcrew_api.main:run"

@@ -2,12 +2,104 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path("docs/tasks/evidence/m3_s0_design_freeze_20261012.json")
+LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s0_frozen_uv_20261012.lock")
+LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s1_internal_lock_extension_20261013.json")
+
+
+def _owned_file(root: Path, path: Path) -> bool:
+    source = root / path
+    return (
+        not source.is_symlink() and source.is_file() and source.resolve() == root.resolve() / path
+    )
+
+
+def _same_json(left: object, right: object) -> bool:
+    # Python equality equates True/1 and 1.0/1; locked metadata must preserve scalar types too.
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False
+    )
+
+
+def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    """Only the planned first-party Tool Gateway graph delta; external records remain exact."""
+    if not _owned_file(root, LOCK_ARCHIVE) or not _owned_file(root, LOCK_EXTENSION):
+        return False
+    try:
+        base_bytes = (root / LOCK_ARCHIVE).read_bytes()
+        receipt = json.loads((root / LOCK_EXTENSION).read_text())
+        if (
+            len(base_bytes) != original["bytes"]
+            or hashlib.sha256(base_bytes).hexdigest() != original["sha256"]
+            or not _same_json(
+                receipt,
+                {
+                    "schema_version": 1,
+                    "scope": "planned_first_party_tool_gateway_only",
+                    "base_path": str(LOCK_ARCHIVE),
+                    "base_bytes": len(base_bytes),
+                    "base_sha256": hashlib.sha256(base_bytes).hexdigest(),
+                    "implementation_path": "uv.lock",
+                    "implementation_bytes": len(current),
+                    "implementation_sha256": hashlib.sha256(current).hexdigest(),
+                },
+            )
+        ):
+            return False
+        original_lock = tomllib.loads(base_bytes.decode())
+        actual = tomllib.loads(current.decode())
+        expected = copy.deepcopy(original_lock)
+        name, path = "gridcrew-tool-gateway", "packages/py/tool_gateway"
+        expected["manifest"]["members"] = sorted([*expected["manifest"]["members"], name])
+        changed = {"gridcrew-api", "gridcrew-worker-tool", "gridcrew-workspace"}
+        for package in expected["package"]:
+            if package["name"] in changed:
+                package["dependencies"] = sorted(
+                    [*package["dependencies"], {"name": name}], key=lambda value: value["name"]
+                )
+                package["metadata"]["requires-dist"] = sorted(
+                    [*package["metadata"]["requires-dist"], {"name": name, "editable": path}],
+                    key=lambda value: value["name"],
+                )
+        expected["package"].append(
+            {
+                "name": name,
+                "version": "0.0.0",
+                "source": {"editable": path},
+                "dependencies": [
+                    {"name": value}
+                    for value in (
+                        "gridcrew-application",
+                        "gridcrew-contracts",
+                        "gridcrew-domain",
+                        "httpx",
+                    )
+                ],
+                "metadata": {
+                    "requires-dist": [
+                        {"name": "gridcrew-application", "editable": "packages/py/application"},
+                        {"name": "gridcrew-contracts", "editable": "packages/py/contracts"},
+                        {"name": "gridcrew-domain", "editable": "packages/py/domain"},
+                        {"name": "httpx", "specifier": ">=0.28.1,<0.29"},
+                    ]
+                },
+            }
+        )
+        expected["package"].sort(key=lambda value: value["name"])
+        # This compares the entire TOML structure: all original registry/source/hash/header fields,
+        # plus every untouched first-party record, not only external version numbers.
+        return _same_json(actual, expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -72,7 +164,8 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            errors.append(f"frozen source changed: {path}")
+            if path != Path("uv.lock") or not _internal_lock_extension(root, entry, content):
+                errors.append(f"frozen source changed: {path}")
     return errors
 
 

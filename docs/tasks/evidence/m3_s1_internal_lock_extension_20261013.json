@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "planned_first_party_tool_gateway_only",
+  "base_path": "docs/tasks/evidence/m3_s0_frozen_uv_20261012.lock",
+  "base_bytes": 188703,
+  "base_sha256": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 189666,
+  "implementation_sha256": "220b7c97270b5df856fc892b809d936dddbfa45ba8d938ca47a35a89f75914db"
+}

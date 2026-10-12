@@ -755,3 +755,47 @@ async def test_all_registry_families_authentication_and_browser_mutation_precond
             url, json={"name": "denied", "reason": "browser guard"}, headers=headers
         )
         assert response.status_code == 403 and await context.facts() == before
+
+
+@pytest.mark.integration
+async def test_packaged_document_connector_has_real_registry_version_binding(
+    context: Context,
+) -> None:
+    from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+    from gridcrew_tool_gateway.document_connector import document_connector_binding
+
+    binding = document_connector_binding()
+    parent = await context.create("connectors", context.scopes[0])
+    input_schema = DocumentReadInput.model_json_schema()
+    output_schema = DocumentReadOutput.model_json_schema()
+    response = await context.client.post(
+        f"/api/v1/connectors/{parent['id']}/versions",
+        json={
+            "expected_current_version": 0,
+            "name": "Packaged read-only synthetic document connector",
+            "binding_id": binding.binding_id,
+            "schemas": {
+                "input_schema_json": json.dumps(input_schema),
+                "output_schema_json": json.dumps(output_schema),
+                "input_schema_checksum": binding.input_schema_checksum,
+                "output_schema_checksum": binding.output_schema_checksum,
+            },
+            "governance": {
+                "summary": "Read pinned synthetic document bytes through the Gateway",
+                "risk_level": "low",
+                "maximum_autonomy": "L1",
+                "forbidden_actions": ["write", "redirect", "arbitrary_endpoint"],
+            },
+            "reason": "bind actual installed handler and schema",
+        },
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 201, response.text
+    definition = response.json()["snapshot"]["definition"]
+    assert definition["binding_id"] == binding.binding_id
+    assert definition["implementation_digest"] == binding.implementation_digest
+    assert definition["input_schema_checksum"] == binding.input_schema_checksum
+    assert definition["output_schema_checksum"] == binding.output_schema_checksum
+    assert definition["workflow_type"] is None and definition["dependencies"] == []
+    actual = await context.client.get(f"/api/v1/connectors/{parent['id']}/versions/1")
+    assert actual.status_code == 200 and actual.json() == response.json()

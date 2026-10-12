@@ -15,6 +15,7 @@ from gridcrew_application.execution import (
 from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
+from gridcrew_tool_gateway.document_connector import document_connector_binding
 
 
 def server_deployment_catalog() -> DeploymentCatalog:
@@ -40,8 +41,7 @@ def server_deployment_catalog() -> DeploymentCatalog:
             "contract_version": BUILTIN_TASK_CONTRACT_VERSION,
         }
     )
-    # M3 Skill/Tool/Connector implementations enroll when they really exist;
-    # no future binding is listed as executable merely to make authoring pass.
+    # Entries are tied to packaged handlers and exact schemas, never client executable flags.
     return DeploymentCatalog(
         (
             DeploymentBinding(
@@ -54,5 +54,6 @@ def server_deployment_catalog() -> DeploymentCatalog:
                 workflow_build_id=BUILTIN_TASK_WORKFLOW_BUILD,
                 workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
             ),
+            document_connector_binding(),
         )
     )

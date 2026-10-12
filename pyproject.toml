@@ -18,6 +18,7 @@ dependencies = [
   "gridcrew-event-publisher",
   "gridcrew-dispatcher",
   "gridcrew-worker-tool",
+  "gridcrew-tool-gateway",
 ]
 
 [tool.uv]
@@ -63,6 +64,7 @@ gridcrew-worker-artifact = { workspace = true }
 gridcrew-event-publisher = { workspace = true }
 gridcrew-dispatcher = { workspace = true }
 gridcrew-worker-tool = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
 
 [tool.uv.workspace]
 members = [
