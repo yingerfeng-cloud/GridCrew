@@ -46,6 +46,12 @@ class DeploymentCatalog:
             raise ValueError("duplicate deployment bindings")
         self._entries = MappingProxyType(entries)
 
+    def lookup(self, kind: AssetKind, binding_id: str) -> DeploymentBinding:
+        binding = self._entries.get((kind, binding_id))
+        if binding is None:
+            raise DependencyResolutionError("binding is not deployed")
+        return binding
+
     def verify(self, descriptor: DependencyDescriptor) -> None:
         reference = descriptor.reference
         if reference.kind not in REGISTRY_KINDS:

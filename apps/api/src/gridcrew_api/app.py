@@ -185,6 +185,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from gridcrew_api.authentication import authenticate_request, validate_browser_mutation
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.registry_routes import register_registry_routes
 from gridcrew_api.runtime import ApiRuntime, create_runtime
 
 VERSION = "0.0.0"
@@ -242,6 +243,7 @@ def create_app(
     _register_exception_handlers(app)
     _register_middleware(app)
     _register_routes(app)
+    register_registry_routes(app, _platform_subject)
     _register_contract_schemas(app)
     return app
 

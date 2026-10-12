@@ -22,6 +22,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkforceService,
 )
+from gridcrew_application.registry import RegistryService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -57,6 +58,7 @@ from gridcrew_persistence import (
     SqlWorkforceStore,
     create_database_engine,
 )
+from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -80,6 +82,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
+from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_api.schedule_inspector import inspect_schedule_sync
 
 logger = get_logger(__name__)
@@ -99,6 +102,7 @@ class ApiRuntime(Protocol):
     tasks: TaskService
     task_commands: TaskCommandService
     workforce: WorkforceService
+    registry: RegistryService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -148,6 +152,11 @@ class InfrastructureRuntime:
         self.workforce = WorkforceService(
             self.authorization,
             SqlWorkforceStore.from_engine(self.engine),
+        )
+        self.registry = RegistryService(
+            self.authorization,
+            SqlRegistryStore.from_engine(self.engine),
+            server_deployment_catalog(),
         )
         self.execution = ExecutionFactService(
             self.authorization,

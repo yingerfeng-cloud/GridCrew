@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "status": "s1_registry_api_implemented_stage_in_progress_cleanup_conjunction_failed",
+  "input_commit": "44d75fb",
+  "source_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 132654,
+      "sha256": "5c77a464ff1dc72461e5a9b4fce85d343bc3573632de9c419e02d4eae20bb1e4"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/registry_catalog.py",
+      "bytes": 2080,
+      "sha256": "ec84c2b5a0ece49115c45f8cf16395ff22bebc2725b66d675ff009d0e886802e"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/registry_routes.py",
+      "bytes": 10511,
+      "sha256": "775679b4f2d37cdac56a605c5ce965b6fe03c3b0c34dd0806d9c6ad895d17a2f"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 15811,
+      "sha256": "2ee5e1db71ba6149baeb2a950d7ae46b8e646f9d81179adc39db3954a0e720ba"
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "bytes": 43105,
+      "sha256": "f73b52868cb9275ad1566f78bbd965e3259e3ca5ade1b79cb269027c79573f1d"
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "bytes": 13465,
+      "sha256": "09b08bee26df2c58506536a66c395448feb81b0e95353545949ab3a52198d338"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "bytes": 15563,
+      "sha256": "6796de871145287c74e8a29aa905f14508ad4da051f2ff27dfe06c16bf7faba6"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry.py",
+      "bytes": 23462,
+      "sha256": "e0329e07d9ee3dc7d79b2837d71919784f4fc0591de0e1cc1133205cef5250ef"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry_resolution.py",
+      "bytes": 6213,
+      "sha256": "8c6b62246ac843d98d7e59a98877df4b95ab350071029fc04253b13a818804c7"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/registry.py",
+      "bytes": 5118,
+      "sha256": "688c6b934bbcd7c2672967f0deb349306b96f887e444cc5844baec3d02ed21e5"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_m3_registry_contracts.py",
+      "bytes": 1967,
+      "sha256": "6c37571ab370c8422052ac01471e646c8e9d1d42333dca1982b3336a0d7473ba"
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/registry.py",
+      "bytes": 7185,
+      "sha256": "60216f78e61bd6745c9c564cff1982749c65ceaa688b8b1b28a4412255a95bb9"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+      "bytes": 15605,
+      "sha256": "38e7c923a1f5c1eaa02be5276aafca53c2356587a3a5d5165624071354609d65"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/registry.py",
+      "bytes": 18408,
+      "sha256": "3427d3cbd46187f75d2e528f7506a781584c5fae7fb3181ab44e7f448964b304"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 526311,
+      "sha256": "5d9fc84554ccff262520e11f4020dcf18ae97bd08e1ebfd55669c004ee992aba"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 343274,
+      "sha256": "a3317dad343f9173cf68d458e6635616558a929fc046a50eb920c3b17bcbb61c"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_api.py",
+      "bytes": 30853,
+      "sha256": "f52e6f7a3920f7ee21676556fcc1f4c04900fe94f5331327acd87cefe3fc5848"
+    }
+  ],
+  "private_receipt_files": [
+    {
+      "path": ".tools/m3-s1-api-20261012/0715060cf2de-after.json",
+      "bytes": 625,
+      "sha256": "7e14e99abfd7eb6bf606075112d12e1fed737a19df7b286ac8a11e33d8a058e1"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/0715060cf2de-before.json",
+      "bytes": 625,
+      "sha256": "48a71cdad1c3933a26f494c61a58b7e4b945d28e06d56e6966e9198b97acd756"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/0715060cf2de-pytest.txt",
+      "bytes": 99,
+      "sha256": "15987e452570b2ac15c32c29c5c004d4de874f896a233b92527133c7a95cde0d"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/0715060cf2de-result.json",
+      "bytes": 390,
+      "sha256": "6e89b6c19fc179bd72e4e2b60a91eea467f6136507e0965bb0ec0a53e0f50568"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/ace7d604cc73-after.json",
+      "bytes": 625,
+      "sha256": "220d9d15810f0b346a5907040ce0ca1d4c168c2cc784a1f708c830439b3cfeab"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/ace7d604cc73-before.json",
+      "bytes": 625,
+      "sha256": "7e14e99abfd7eb6bf606075112d12e1fed737a19df7b286ac8a11e33d8a058e1"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/ace7d604cc73-network-events.jsonl",
+      "bytes": 1208,
+      "sha256": "f2432a380f2d847b158fc24b75b7345ec4ee1e96b7a2563affff44c342477604"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/ace7d604cc73-pytest.txt",
+      "bytes": 99,
+      "sha256": "e8cc9bcf1d199f081e4f0fc0ecfae552b64c2e5e47016a0d7aa475b8cb4526dc"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/ace7d604cc73-result.json",
+      "bytes": 390,
+      "sha256": "685e6f63dd0851094ceaa41daf18018a44d36f6e41b9ac60ec81a278bbf4e995"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/run_registry_api.py",
+      "bytes": 4105,
+      "sha256": "be7c963010132d2a65f881c707c31032ba8a169f62454538ce281d11108e8cee"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/run_registry_api_attempt2.py",
+      "bytes": 4441,
+      "sha256": "0d623ac7e7abf1d9a1af4eac994f2aff6d971473da00861170bdd652430f3def"
+    },
+    {
+      "path": ".tools/m3-s1-api-20261012/software-complete-20261012-1.txt",
+      "bytes": 1604,
+      "sha256": "e32052c4e79b820fd3969a20ddd7efa98eb61c31adefa02c3ab8f3502387f1eb"
+    }
+  ],
+  "checks": {
+    "python_software": {
+      "passed": 936,
+      "deselected_integration_e2e": 151,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": "16.49"
+    },
+    "sql_asgi": {
+      "run": "ace7d604cc73",
+      "passed": 30,
+      "m3_migration": 14,
+      "m1_constraints": 6,
+      "registry_api": 10,
+      "skipped": 0,
+      "seconds": "6.98",
+      "native_oidc_proven": false,
+      "network_http_process_proven": false
+    },
+    "earlier_sql_asgi": {
+      "run": "0715060cf2de",
+      "passed": 26,
+      "skipped": 0
+    },
+    "mypy_sources": 298,
+    "ts_workspace_typecheck": true,
+    "ts_contract_tests": 2,
+    "openapi_registry_method_path_rows": 40,
+    "new_unique_urls": 28,
+    "old_openapi_paths_identical": true,
+    "old_openapi_component_schemas_identical": true,
+    "contracts_reproducible": true,
+    "s0_frozen_sources_verified": 20
+  },
+  "failures_and_limits": {
+    "exact_global_inventory_preserved": false,
+    "owned_container_and_network_removed": true,
+    "containers_and_volumes_preserved": true,
+    "project_named_networks_preserved": true,
+    "default_bridge_changed": [
+      "a8f1f1f9ad47",
+      "faeb65f7fb43",
+      "11feb46596d4"
+    ],
+    "default_bridge_change_cause": "not_proven",
+    "captured_default_bridge_events": 0,
+    "lint_type_nonexistent_test_path_and_git_quoted_path_failures_recorded": true,
+    "skill_tool_connector_real_bindings": "not_registered_yet"
+  },
+  "protections": {
+    "old_migrations_runtime_locks_and_scoring_sources_unchanged": true,
+    "live_model_requests": 0,
+    "live_cost_cny": "0",
+    "private_model_credentials_hashed_or_exported": false,
+    "stage_s1_passed": false,
+    "s8_separate_authorization": true
+  },
+  "next": [
+    "policy_environment_knowledge_management",
+    "assembly_draft_persistence",
+    "employee_release_increment_0018",
+    "explicit_release_purpose_resolution",
+    "real_remaining_bindings",
+    "native_identity_and_exact_resource_conjunction_verification"
+  ]
+}

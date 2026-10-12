@@ -46,6 +46,7 @@ from gridcrew_application import (
     WorkflowExecutionRunRecord,
     WorkforceService,
 )
+from gridcrew_application.registry import RegistryService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -263,6 +264,7 @@ class FakeRuntime:
         self.task_commands = cast(TaskCommandService, object())
         self.platform = cast(PlatformService, FakePlatform())
         self.workforce = cast(WorkforceService, object())
+        self.registry = cast(RegistryService, object())
         self.available = available
         self.dependencies_called = 0
 

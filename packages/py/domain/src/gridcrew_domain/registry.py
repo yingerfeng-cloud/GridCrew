@@ -145,6 +145,7 @@ class RegistryVersion:
             raise ValueError("version kind does not match deployed binding")
         if self.reference.schema_version != self.definition.schema_version:
             raise ValueError("version schema mismatch")
+        canonical_object(self.snapshot_payload())
         if self.reference.checksum != payload_checksum(self.snapshot_payload()):
             raise ValueError("registry version checksum mismatch")
         if any(

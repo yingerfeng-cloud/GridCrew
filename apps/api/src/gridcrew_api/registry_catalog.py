@@ -1,0 +1,58 @@
+"""Server deployment catalog from existing packaged implementations, not API flags."""
+
+from __future__ import annotations
+
+import hashlib
+from importlib.resources import files
+
+from gridcrew_application.execution import (
+    BUILTIN_TASK_CONTRACT_VERSION,
+    BUILTIN_TASK_INPUT_SCHEMA,
+    BUILTIN_TASK_OUTPUT_SCHEMA,
+    BUILTIN_TASK_WORKFLOW,
+    BUILTIN_TASK_WORKFLOW_BUILD,
+)
+from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_domain.assembly import AssetKind, payload_checksum
+from gridcrew_domain.registry import DeploymentBinding
+
+
+def server_deployment_catalog() -> DeploymentCatalog:
+    package = files("gridcrew_temporal_workflows")
+    source_files = (
+        "task.py",
+        "approval.py",
+        "constants.py",
+        "activity_policy.py",
+        "continuation.py",
+    )
+    digest = payload_checksum(
+        {
+            "files": [
+                {
+                    "name": name,
+                    "sha256": hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest(),
+                }
+                for name in source_files
+            ],
+            "workflow_type": BUILTIN_TASK_WORKFLOW,
+            "build_id": BUILTIN_TASK_WORKFLOW_BUILD,
+            "contract_version": BUILTIN_TASK_CONTRACT_VERSION,
+        }
+    )
+    # M3 Skill/Tool/Connector implementations enroll when they really exist;
+    # no future binding is listed as executable merely to make authoring pass.
+    return DeploymentCatalog(
+        (
+            DeploymentBinding(
+                kind=AssetKind.WORKFLOW,
+                binding_id="gridcrew.m2.file_verify.workflow.v1",
+                implementation_digest=digest,
+                input_schema_checksum=payload_checksum(dict(BUILTIN_TASK_INPUT_SCHEMA)),
+                output_schema_checksum=payload_checksum(dict(BUILTIN_TASK_OUTPUT_SCHEMA)),
+                workflow_type=BUILTIN_TASK_WORKFLOW,
+                workflow_build_id=BUILTIN_TASK_WORKFLOW_BUILD,
+                workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
+            ),
+        )
+    )
