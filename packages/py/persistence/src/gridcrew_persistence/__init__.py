@@ -23,6 +23,7 @@ from gridcrew_persistence.event_delivery import (
 from gridcrew_persistence.execution import SqlExecutionFactStore
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.input_activities import SqlInputActivityStore
+from gridcrew_persistence.model_budget_models import ModelBudgetPool
 from gridcrew_persistence.models import (
     Base,
     Organization,
@@ -56,6 +57,7 @@ __all__ = [
     "AuthenticationStore",
     "Base",
     "DatabaseProbe",
+    "ModelBudgetPool",
     "Organization",
     "PlatformMetadata",
     "PositionVersion",

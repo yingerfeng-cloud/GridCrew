@@ -1,0 +1,437 @@
+"""Atomic budget primitive; server admission and receipt verification are mandatory ports.
+
+No HTTP entry point, provider I/O, automatic retry, or Task state mutation exists here.
+The Model Gateway must supply concrete authority before wiring this adapter into a runtime.
+"""
+
+import hashlib
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Protocol
+from uuid import UUID, uuid4
+
+from gridcrew_application import (
+    ActorContext,
+    IdempotencyConflict,
+    InvalidMutation,
+    ResourceNotFound,
+)
+from gridcrew_application.platform import MutationMetadata
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_domain.model_budget import BudgetBalance, money
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.model_budget_models import (
+    ModelBudgetAccount,
+    ModelBudgetPool,
+    ModelBudgetReservation,
+    ModelBudgetReservationAccount,
+    ModelBudgetSettlement,
+)
+from gridcrew_persistence.models import ActivityOperation, Evidence, Task
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetGrant:
+    context: ActorContext
+    account_ids: tuple[UUID, ...]
+    organization_id: UUID | None
+    workspace_id: UUID | None
+    policy_versions: tuple[str, ...]
+    # IDs come from verified server execution/round/calendar bindings, never a model or API payload.
+
+
+class BudgetAdmission(Protocol):
+    async def verify_operation(
+        self, session: AsyncSession, operation: ActivityOperation
+    ) -> BudgetGrant: ...
+    async def verify_charge(
+        self,
+        session: AsyncSession,
+        reservation: ModelBudgetReservation,
+        evidence: Evidence,
+        amount: Decimal,
+        *,
+        additional: bool,
+    ) -> BudgetGrant: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ReservationFact:
+    id: UUID
+    operation_id: UUID
+    amount: Decimal
+    state: str
+    sent_at: datetime | None
+
+
+class SqlModelBudgetLedger:
+    def __init__(
+        self, sessions: async_sessionmaker[AsyncSession], admission: BudgetAdmission
+    ) -> None:
+        self._sessions, self._admission = sessions, admission
+
+    async def _operation(
+        self, session: AsyncSession, tenant: UUID, operation_id: UUID, request_hash: str
+    ) -> tuple[ActivityOperation, BudgetGrant]:
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"model-budget:{tenant}:{operation_id}"},
+        )
+        operation = await session.scalar(
+            select(ActivityOperation)
+            .where(
+                ActivityOperation.tenant_id == tenant,
+                ActivityOperation.operation_id == operation_id,
+            )
+            .with_for_update()
+        )
+        if operation is None:
+            raise ResourceNotFound("Model operation does not exist")
+        if (
+            operation.operation_type != "model_call"
+            or operation.target_type != "employee_release"
+            or operation.request_hash != request_hash
+        ):
+            raise IdempotencyConflict("Model operation identity or hash differs")
+        grant = await self._admission.verify_operation(session, operation)
+        if (
+            grant.context.tenant_id != tenant
+            or len(grant.account_ids) != 4
+            or len(set(grant.account_ids)) != 4
+        ):
+            raise InvalidMutation("Budget admission has an invalid tenant or account graph")
+        await _scope(session, operation, grant)
+        return operation, grant
+
+    async def _accounts(
+        self, session: AsyncSession, tenant: UUID, identities: tuple[UUID, ...]
+    ) -> tuple[ModelBudgetAccount, ...]:
+        # Lock the shared funding root first, then every dimension in one fixed order.
+        pool = await session.scalar(
+            select(ModelBudgetPool)
+            .where(
+                ModelBudgetPool.tenant_id == tenant,
+                ModelBudgetPool.profile_key == "m3-acceptance-v1",
+            )
+            .with_for_update()
+        )
+        if pool is None:
+            raise ResourceNotFound("Approved model funding pool is unavailable")
+        accounts = tuple(
+            (
+                await session.scalars(
+                    select(ModelBudgetAccount)
+                    .where(
+                        ModelBudgetAccount.tenant_id == tenant,
+                        ModelBudgetAccount.id.in_(identities),
+                        ModelBudgetAccount.profile_key == pool.profile_key,
+                    )
+                    .order_by(ModelBudgetAccount.id)
+                    .with_for_update()
+                )
+            ).all()
+        )
+        if len(accounts) != 4 or {a.kind for a in accounts} != {"total", "daily", "round", "task"}:
+            raise InvalidMutation("All four concrete budget accounts are required")
+        return accounts
+
+    async def reserve(
+        self, tenant: UUID, operation_id: UUID, request_hash: str, amount: Decimal
+    ) -> ReservationFact:
+        amount = money(amount)
+        async with self._sessions() as session, session.begin():
+            _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            existing = await session.scalar(
+                select(ModelBudgetReservation).where(
+                    ModelBudgetReservation.tenant_id == tenant,
+                    ModelBudgetReservation.operation_id == operation_id,
+                )
+            )
+            if existing is not None:
+                linked = tuple(
+                    (
+                        await session.scalars(
+                            select(ModelBudgetReservationAccount.account_id).where(
+                                ModelBudgetReservationAccount.tenant_id == tenant,
+                                ModelBudgetReservationAccount.reservation_id == existing.id,
+                            )
+                        )
+                    ).all()
+                )
+                if (
+                    existing.request_hash != request_hash
+                    or existing.amount != amount
+                    or set(linked) != set(grant.account_ids)
+                ):
+                    raise IdempotencyConflict("Existing reservation differs from this request")
+                return _fact(existing)
+            accounts = await self._accounts(session, tenant, grant.account_ids)
+            # Calculate every balance before changing any ORM row.
+            balances = [_balance(account).reserve(amount) for account in accounts]
+            reservation = ModelBudgetReservation(
+                id=uuid4(),
+                tenant_id=tenant,
+                operation_id=operation_id,
+                request_hash=request_hash,
+                amount=amount,
+                state="held",
+                revision=1,
+            )
+            session.add(reservation)
+            await session.flush()
+            for account, balance in zip(accounts, balances, strict=True):
+                _set_balance(account, balance)
+                session.add(
+                    ModelBudgetReservationAccount(
+                        tenant_id=tenant, reservation_id=reservation.id, account_id=account.id
+                    )
+                )
+            await _event(session, grant, reservation, "reserved")
+            return _fact(reservation)
+
+    async def mark_sending(self, tenant: UUID, operation_id: UUID, request_hash: str) -> bool:
+        """One durable transition before I/O; false means never send again through this claim."""
+        async with self._sessions() as session, session.begin():
+            _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            row = await _reservation(session, tenant, operation_id)
+            if row.state != "held" or row.sent_at is not None:
+                return False
+            row.sent_at = datetime.now(UTC)
+            await _event(session, grant, row, "sending")
+            return True
+
+    async def mark_unknown(
+        self, tenant: UUID, operation_id: UUID, request_hash: str
+    ) -> ReservationFact:
+        async with self._sessions() as session, session.begin():
+            _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            row = await _reservation(session, tenant, operation_id)
+            if row.sent_at is None or row.state not in {"held", "pending"}:
+                raise InvalidMutation("Only a sent unresolved call can retain pending cost")
+            if row.state != "pending":
+                row.state = "pending"
+                await _event(session, grant, row, "unknown")
+            return _fact(row)
+
+    async def release_unsent(
+        self, tenant: UUID, operation_id: UUID, request_hash: str
+    ) -> ReservationFact:
+        async with self._sessions() as session, session.begin():
+            _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            row = await _reservation(session, tenant, operation_id)
+            if row.state == "released":
+                return _fact(row)
+            if row.sent_at is not None or row.state != "held":
+                raise InvalidMutation("Sent or unknown cost cannot be released as zero")
+            accounts = await self._accounts(session, tenant, grant.account_ids)
+            for account in accounts:
+                _set_balance(account, _balance(account).release_unsent(row.amount))
+            row.state = "released"
+            session.add(
+                ModelBudgetSettlement(
+                    id=uuid4(),
+                    tenant_id=tenant,
+                    reservation_id=row.id,
+                    kind="unsent_release",
+                    amount=Decimal("0"),
+                    proof_hash=row.request_hash,
+                )
+            )
+            await _event(session, grant, row, "released")
+            return _fact(row)
+
+    async def record_charge(
+        self,
+        tenant: UUID,
+        operation_id: UUID,
+        request_hash: str,
+        evidence_id: UUID,
+        actual_amount: Decimal,
+        *,
+        additional: bool = False,
+    ) -> ReservationFact:
+        """Settle verified receipts despite cancellation; preserve each additional charge."""
+        actual_amount = money(actual_amount)
+        async with self._sessions() as session, session.begin():
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                {"key": f"model-budget:{tenant}:{operation_id}"},
+            )
+            row = await _reservation(session, tenant, operation_id)
+            if row.request_hash != request_hash or row.sent_at is None:
+                raise InvalidMutation("Charge is not bound to a sent reservation")
+            evidence = await session.scalar(
+                select(Evidence).where(Evidence.tenant_id == tenant, Evidence.id == evidence_id)
+            )
+            if evidence is None or evidence.verification_status != "verified":
+                raise InvalidMutation("A real verified receipt Evidence is required")
+            grant = await self._admission.verify_charge(
+                session, row, evidence, actual_amount, additional=additional
+            )
+            if grant.context.tenant_id != tenant:
+                raise InvalidMutation("Receipt collector tenant does not match")
+            linked = tuple(
+                (
+                    await session.scalars(
+                        select(ModelBudgetReservationAccount.account_id).where(
+                            ModelBudgetReservationAccount.tenant_id == tenant,
+                            ModelBudgetReservationAccount.reservation_id == row.id,
+                        )
+                    )
+                ).all()
+            )
+            operation = await session.scalar(
+                select(ActivityOperation).where(
+                    ActivityOperation.tenant_id == tenant,
+                    ActivityOperation.operation_id == operation_id,
+                )
+            )
+            if operation is None:
+                raise ResourceNotFound("Charge operation is unavailable")
+            if operation.request_hash != request_hash:
+                raise IdempotencyConflict("Charge operation hash differs")
+            await _scope(session, operation, grant)
+            if set(grant.account_ids) != set(linked):
+                raise InvalidMutation("Receipt admission differs from original account graph")
+            kind = "additional" if additional else "primary"
+            previous = await session.scalar(
+                select(ModelBudgetSettlement).where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.reservation_id == row.id,
+                    ModelBudgetSettlement.evidence_id == evidence.id,
+                )
+            )
+            if previous is not None:
+                if (
+                    previous.amount != actual_amount
+                    or previous.kind != kind
+                    or previous.proof_hash != evidence.checksum
+                ):
+                    raise IdempotencyConflict("Receipt proof was reused with different cost")
+                return _fact(row)
+            if (additional and row.state != "settled") or (
+                not additional and row.state not in {"held", "pending"}
+            ):
+                raise InvalidMutation("Charge kind does not match the settlement history")
+            accounts = await self._accounts(session, tenant, linked)
+            for account in accounts:
+                _set_balance(
+                    account,
+                    _balance(account).settle(
+                        Decimal("0") if additional else row.amount, actual_amount
+                    ),
+                )
+            session.add(
+                ModelBudgetSettlement(
+                    id=uuid4(),
+                    tenant_id=tenant,
+                    reservation_id=row.id,
+                    kind=kind,
+                    amount=actual_amount,
+                    proof_hash=evidence.checksum,
+                    evidence_id=evidence.id,
+                )
+            )
+            row.state = "settled"
+            # Receipt admission is separate from permission to apply a decision to a live Task.
+            await _event(
+                session,
+                grant,
+                row,
+                kind,
+                actual_amount,
+                proof_hash=hashlib.sha256(
+                    f"{evidence.id}:{evidence.checksum}".encode()
+                ).hexdigest(),
+            )
+            return _fact(row)
+
+
+async def _reservation(
+    session: AsyncSession, tenant: UUID, operation: UUID
+) -> ModelBudgetReservation:
+    row = await session.scalar(
+        select(ModelBudgetReservation)
+        .where(
+            ModelBudgetReservation.tenant_id == tenant,
+            ModelBudgetReservation.operation_id == operation,
+        )
+        .with_for_update()
+    )
+    if row is None:
+        raise ResourceNotFound("Budget reservation not found")
+    return row
+
+
+def _fact(row: ModelBudgetReservation) -> ReservationFact:
+    return ReservationFact(row.id, row.operation_id, row.amount, row.state, row.sent_at)
+
+
+def _balance(row: ModelBudgetAccount) -> BudgetBalance:
+    return BudgetBalance(row.limit_amount, row.held_amount, row.settled_amount)
+
+
+def _set_balance(row: ModelBudgetAccount, value: BudgetBalance) -> None:
+    row.held_amount, row.settled_amount = value.held, value.settled
+
+
+async def _event(
+    session: AsyncSession,
+    grant: BudgetGrant,
+    row: ModelBudgetReservation,
+    event: str,
+    actual: Decimal | None = None,
+    *,
+    proof_hash: str = "",
+) -> None:
+    identity = hashlib.sha256(f"{row.id}:{event}:{proof_hash}".encode()).hexdigest()
+    if event != "reserved":
+        row.revision += 1
+    body = {
+        "reservation_id": str(row.id),
+        "state": row.state,
+        "amount": str(row.amount),
+        "actual_amount": str(actual) if actual is not None else None,
+        "proof_hash": proof_hash,
+    }
+    metadata = MutationMetadata(
+        action=f"model_budget:{event}",
+        reason="Controlled Model Gateway budget fact",
+        idempotency_key=f"budget:{identity}",
+        request_digest=payload_checksum(body),
+        policy_versions=grant.policy_versions,
+    )
+    await append_change(
+        session,
+        context=grant.context,
+        metadata=metadata,
+        object_type="model_budget_reservation",
+        object_id=row.id,
+        object_version=row.revision,
+        result={
+            "state": row.state,
+            "amount": str(row.amount),
+            "actual_amount": str(actual) if actual is not None else None,
+        },
+        before=None,
+        organization_id=grant.organization_id,
+        workspace_id=grant.workspace_id,
+    )
+
+
+async def _scope(session: AsyncSession, operation: ActivityOperation, grant: BudgetGrant) -> None:
+    task = await session.scalar(
+        select(Task).where(Task.tenant_id == operation.tenant_id, Task.id == operation.task_id)
+    )
+    if (
+        task is None
+        or operation.operation_type != "model_call"
+        or operation.target_type != "employee_release"
+        or operation.target_id != task.employee_release_id
+        or (grant.organization_id, grant.workspace_id) != (task.organization_id, task.workspace_id)
+    ):
+        raise InvalidMutation("Budget scope differs from its concrete Task and Release")
