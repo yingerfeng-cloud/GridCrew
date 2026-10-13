@@ -35,6 +35,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_intents import SourceIntentService
 from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, ScheduleSyncView, SmokeRequest, SmokeWorkflowResult
@@ -257,6 +258,7 @@ class ApiRuntimeStub:
         self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.document_sources = cast("DocumentSourceService", object())
         self.source_registrations = cast(SourceRegistrationService, object())
+        self.source_intents = cast(SourceIntentService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
@@ -362,7 +364,12 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
 
 
 @pytest.mark.parametrize(
-    "path", ["/api/v1/connector-document-reads", "/api/v1/connector-source-registrations"]
+    "path",
+    [
+        "/api/v1/connector-document-reads",
+        "/api/v1/connector-source-registrations",
+        "/api/v1/connector-source-intents",
+    ],
 )
 def test_document_source_mutation_requires_cookie_csrf_origin_and_authentication(path: str) -> None:
     current_identity = identity()

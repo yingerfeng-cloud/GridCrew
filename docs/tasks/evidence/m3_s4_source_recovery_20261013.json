@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "2a2c416",
+  "scope": "M3 immutable registration intent and actual receipt recovery UI",
+  "status": "software_verified_native_migrations_and_browser_relogin_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "immutable_intent_and_projection_composed": true,
+    "new_workflow_state_or_scheduler": false,
+    "browser_source_body_or_completion_mark_persisted": false,
+    "original_actor_bound_creation_and_upload_keys_reused": true,
+    "committed_receipt_recovery_does_not_send_write_or_source_requests": true,
+    "migration_prepared": "0028_m3_source_intent",
+    "migration_applied_in_batch": false,
+    "actual_database_browser_or_oidc_relogin_run": false,
+    "docker_run": false,
+    "actual_source_http_run_in_batch": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "new_dependency_or_default_permission": false,
+    "evaluation_run_or_publication_created": false,
+    "s4_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1282,
+      "deselected": 256,
+      "seconds": 22.52,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 115,
+      "files": 11,
+      "seconds": 5.47,
+      "new_tests": 6,
+      "scope": "jsdom and explicit API doubles"
+    },
+    "new_backend_tests": {
+      "application": 6,
+      "sql_composition": 8,
+      "api": 3,
+      "csrf_additional_path": 1
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 474
+    },
+    "ruff_format": {
+      "exit_code": 0
+    },
+    "typescript_and_lint": {
+      "exit_code": 0
+    },
+    "contracts": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 852,
+      "sources": 854
+    },
+    "offline_migration": {
+      "exit_code": 0,
+      "head": "0028_m3_source_intent",
+      "applied": false
+    },
+    "build": {
+      "exit_code": 0,
+      "main_js_kb": 1244.81,
+      "main_js_gzip_kb": 386.95,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    }
+  },
+  "native_case": {
+    "path": "tests/integration/test_m3_platform_handlers.py",
+    "status": "extended_prepared_not_run"
+  },
+  "old_records_without_intents": "Artifact list inspection only; no guessed source association",
+  "logs": ".tools/m3-s4-source-recovery-20261013",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/app.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/src/gridcrew_api/source_intent_routes.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/api/tests/test_source_intent_routes.py",
+    "apps/web/src/SourceRegistration.tsx",
+    "apps/web/src/SourceRegistrationRecovery.tsx",
+    "apps/web/src/sourceRegistrationApi.ts",
+    "apps/web/tests/SourceRegistration.test.tsx",
+    "apps/web/tests/SourceRegistrationRecovery.test.tsx",
+    "docs/runbooks/M3_SYNTHETIC_DOCUMENT_SERVICE.md",
+    "docs/tasks/GridCrew_M3_S4_资料登记续办执行记录.md",
+    "docs/tasks/evidence/m3_s4_source_recovery_20261013.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0028_m3_source_intent.py",
+    "packages/py/application/src/gridcrew_application/source_intents.py",
+    "packages/py/application/tests/test_source_intent_service.py",
+    "packages/py/contracts/src/gridcrew_contracts/source_intents.py",
+    "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+    "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_intent_models.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_intents.py",
+    "packages/py/persistence/tests/test_sql_source_intents.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_platform_handlers.py",
+    "tests/integration/test_m3_registry_migrations.py"
+  ]
+}

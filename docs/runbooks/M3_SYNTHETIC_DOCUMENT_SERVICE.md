@@ -46,3 +46,5 @@
 新增“核对并关联来源证据”需要 `0027_m3_source_registration`，当前迁移和原生验证尚未执行。先保存可用 Artifact 版本，再由服务端读取保存字节，与已观察来源核对并原子创建来源 Evidence/Link。另需 `artifact:read`、`artifact:download`、`evidence:create`、`evidence:read`、`artifact_evidence:link`，不得把上传 Evidence 当作来源 Evidence。来源关联仍标记诊断用途，不替代正式工具运行或评测门禁；详见[关联记录](../tasks/GridCrew_M3_S4_来源证据关联执行记录.md)。
 
 本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。
+
+新版登记流程在创建成果前保存不可变登记意图。迁移 `0028_m3_source_intent` 应用后，“继续资料登记”可按当前身份查询最近原参数/真实上传回执，刷新与重新登录不依赖浏览器保存正文或成功标记。已 committed 仅查询；未完成时逐次授权、重读原版本并使用原操作键；failed 不盲重试。旧批没有意图的资料从成果列表核对，不自动回填。迁移和真实恢复闭环仍未运行，见[续办记录](../tasks/GridCrew_M3_S4_资料登记续办执行记录.md)。

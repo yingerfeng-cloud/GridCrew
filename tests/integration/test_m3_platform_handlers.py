@@ -12,17 +12,20 @@ from uuid import UUID, uuid4
 import pytest
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
-from gridcrew_application import ArtifactService, AuthorizationDenied
+from gridcrew_application import ArtifactService, AuthorizationDenied, PlatformService
 from gridcrew_application.artifacts import ArtifactStorageUnavailable, StoredObjectMetadata
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
 from gridcrew_application.policy import Action
+from gridcrew_application.source_intents import SourceIntentService
 from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract, PayloadReference
 from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspectionInput
 from gridcrew_domain.assembly import AssetKind, AssetScope
 from gridcrew_domain.registry import DeploymentBinding
+from gridcrew_persistence import SqlPlatformStore
 from gridcrew_persistence.artifacts import SqlArtifactStore
+from gridcrew_persistence.source_intents import SqlSourceIntentStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
@@ -344,6 +347,8 @@ async def test_source_association_uses_real_metadata_bytes_fk_and_one_transactio
                 for a in (
                     Action.CONNECTOR_READ,
                     Action.CONNECTOR_TEST,
+                    Action.WORKSPACE_READ,
+                    Action.ARTIFACT_CREATE,
                     Action.ARTIFACT_READ,
                     Action.ARTIFACT_DOWNLOAD,
                     Action.EVIDENCE_READ,
@@ -391,6 +396,15 @@ async def test_source_association_uses_real_metadata_bytes_fk_and_one_transactio
         artifacts,
         SqlSourceRegistrationStore.from_engine(ctx.engine),
     )
+    runtime.source_intents = SourceIntentService(
+        runtime.authorization,
+        runtime.document_sources,
+        PlatformService(runtime.authorization, SqlPlatformStore.from_engine(ctx.engine)),
+        artifacts,
+        runtime.source_registrations,
+        SqlSourceIntentStore.from_engine(ctx.engine),
+    )
+    runtime.artifacts = artifacts
     ctx.selected = writer
     source_response = await ctx.client.post(
         "/api/v1/connector-document-reads",
@@ -407,6 +421,44 @@ async def test_source_association_uses_real_metadata_bytes_fk_and_one_transactio
     )
     assert source_response.status_code == 200, source_response.text
     read_id = source_response.headers["X-GridCrew-Source-Read-ID"]
+    intent_key = "native.intent." + uuid4().hex
+    intent_body = {
+        "operation_key": intent_key,
+        "source_read_id": read_id,
+        "workspace_id": str(ctx.ids["workspace"]),
+        "business_key": "source-intent-" + uuid4().hex,
+        "title": "Native intent fixture",
+    }
+    intent_response = await ctx.client.post("/api/v1/connector-source-intents", json=intent_body)
+    assert intent_response.status_code == 200, intent_response.text
+    intent_id = intent_response.json()["id"]
+    assert (
+        await ctx.client.post("/api/v1/connector-source-intents", json=intent_body)
+    ).json() == intent_response.json()
+    progress = await ctx.client.get(f"/api/v1/connector-source-intents/{intent_id}")
+    assert (
+        progress.status_code == 200
+        and progress.json()["artifact"] is None
+        and progress.json()["upload"] is None
+    )
+    created = await ctx.client.post(
+        "/api/v1/artifacts",
+        json={k: intent_body[k] for k in ("workspace_id", "business_key", "title")},
+        headers={"Idempotency-Key": intent_key + ".artifact"},
+    )
+    assert created.status_code == 201, created.text
+    progress = await ctx.client.get(f"/api/v1/connector-source-intents/{intent_id}")
+    assert progress.status_code == 200 and progress.json()["artifact"]["id"] == created.json()["id"]
+    assert progress.json()["upload"] is None
+    async with ctx.engine.connect() as connection:
+        transaction = await connection.begin()
+        with pytest.raises(DBAPIError, match="immutable"):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text("UPDATE connector_source_intents SET title='changed' WHERE id=:id"),
+                    {"id": UUID(intent_id)},
+                )
+        await transaction.rollback()
     payload = {
         "source_read_id": read_id,
         "artifact": {

@@ -28,6 +28,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_intents import SourceIntentService
 from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
@@ -70,6 +71,7 @@ from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.source_intents import SqlSourceIntentStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
 from gridcrew_temporal_workflows import (
@@ -129,6 +131,7 @@ class ApiRuntime(Protocol):
     document_source_gateway: ReadOnlyDocumentGateway
     document_sources: DocumentSourceService
     source_registrations: SourceRegistrationService
+    source_intents: SourceIntentService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -258,6 +261,14 @@ class InfrastructureRuntime:
             self.document_sources,
             self.artifacts,
             SqlSourceRegistrationStore.from_engine(self.engine),
+        )
+        self.source_intents = SourceIntentService(
+            self.authorization,
+            self.document_sources,
+            self.platform,
+            self.artifacts,
+            self.source_registrations,
+            SqlSourceIntentStore.from_engine(self.engine),
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

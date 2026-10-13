@@ -193,6 +193,7 @@ from gridcrew_api.position_blueprint_routes import register_position_blueprint_r
 from gridcrew_api.registry_routes import register_registry_routes
 from gridcrew_api.runtime import ApiRuntime, create_runtime
 from gridcrew_api.runtime_policy_routes import register_runtime_policy_routes
+from gridcrew_api.source_intent_routes import register_source_intent_routes
 
 VERSION = "0.0.0"
 logger = get_logger(__name__)
@@ -256,6 +257,7 @@ def create_app(
     register_knowledge_routes(app, _platform_subject)
     register_connector_environment_routes(app, _platform_subject)
     register_document_source_routes(app, _platform_subject)
+    register_source_intent_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     _register_contract_schemas(app)
     return app

@@ -184,6 +184,17 @@ function responses(uploadResponse: (init: RequestInit) => Response = () => json(
       return json({ items: [environment], total: 1, next_cursor: null });
     if (url.includes("/connector-document-reads?"))
       return json({ items: [history], has_more: true });
+    if (url.includes("/connector-source-intents?")) return json({ items: [], has_more: false });
+    if (url.endsWith("/connector-source-intents"))
+      return json({
+        ...JSON.parse(init?.body as string),
+        id: "intent",
+        tenant_id: "tenant",
+        actor_id: "human",
+        organization_id: "organization",
+        purpose: "registry_diagnostic",
+        created_at: "2026-10-13T00:04:00Z",
+      });
     if (url.endsWith("/connector-document-reads")) {
       const body = JSON.parse(init?.body as string) as { operation_key: string };
       return json({ ...output, request_key: body.operation_key });

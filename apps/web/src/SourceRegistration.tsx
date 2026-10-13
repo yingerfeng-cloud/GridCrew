@@ -15,8 +15,10 @@ import {
 import { useRef, useState } from "react";
 
 import { listWorkspaces } from "./api";
+import { SourceRegistrationRecovery } from "./SourceRegistrationRecovery";
 import {
   associateSource,
+  createSourceIntent,
   readSource,
   registerSource,
   sourceEnvironments,
@@ -142,6 +144,18 @@ export function SourceRegistration({
         throw new Error("已有部分登记记录，请继续同一操作或开始新的登记");
       if (!registration.current)
         registration.current = { payload, attempt: { key: `source.${crypto.randomUUID()}` } };
+      await createSourceIntent(
+        read.data,
+        workspace,
+        businessKey.trim(),
+        title.trim(),
+        registration.current.attempt.key,
+        principal.principal_id,
+        principal.csrf_token,
+      );
+      void client.invalidateQueries({
+        queryKey: ["source-intents", principal.selected_tenant_id, principal.principal_id],
+      });
       return registerSource(
         read.data,
         workspace,
@@ -177,6 +191,11 @@ export function SourceRegistration({
   return (
     <section className="platform-section platform-section--wide" aria-label="验收资料登记">
       <Card title="验收资料登记">
+        <SourceRegistrationRecovery
+          key={`${principal.selected_tenant_id}:${principal.principal_id}`}
+          principal={principal}
+          actions={actions}
+        />
         <Typography.Paragraph>
           读取受控来源的固定版本，核对后保存完整资料字节。上传证据用于字节与存储核验；评测资格由后续服务端门禁判定。
         </Typography.Paragraph>
