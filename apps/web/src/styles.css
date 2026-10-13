@@ -291,6 +291,14 @@ code {
   overflow-wrap: anywhere;
 }
 
+.source-preview {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+}
+
 .assembly-editor {
   margin-block-start: 24px;
 }

@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "1bcac16e5dd7591b9ba1a839b4c609e7393a7e81",
+  "scope": "M3 controlled source diagnostics API and source byte registration UI",
+  "status": "software_verified_native_browser_and_provenance_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "api_gateway_composed": true,
+    "api_new_default_grant": false,
+    "migration_or_dependency_added": false,
+    "docker_run": false,
+    "native_gridcrew_database_run": false,
+    "real_browser_run": false,
+    "source_http_run_in_batch": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "server_http_receipt_evidence_link_created": false,
+    "client_attempt_persisted_across_reload": false,
+    "real_dataset_suite_or_round_created": false,
+    "publication_or_activation_created": false,
+    "s4_passed": false,
+    "m3_complete": false
+  },
+  "api_increment": {
+    "method": "POST",
+    "path": "/api/v1/connector-document-reads",
+    "contract": "ConnectorDiagnosticReadRequest -> DocumentReadOutput",
+    "actions": "connector:read/current dependency reads + connector:test",
+    "auth": "existing platform subject, cookie origin/CSRF and service authentication",
+    "network": "only existing ReadOnlyDocumentGateway after RegistryDiagnosticAuthority",
+    "credential": "only admitted source environment reference; no URL/key body fields"
+  },
+  "verification": {
+    "frontend": {
+      "exit_code": 0,
+      "passed": 104,
+      "files": 10,
+      "new_tests": 11,
+      "seconds": 5.81,
+      "environment": "jsdom and HTTP doubles"
+    },
+    "api_session_targeted": {
+      "exit_code": 0,
+      "passed": 46,
+      "seconds": 11.16,
+      "environment": "ASGI and explicit gateway/subject doubles"
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1225,
+      "deselected": 255,
+      "seconds": 24.17,
+      "scope": "integration/e2e excluded"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 451
+    },
+    "ruff_types_lint_format_build": {
+      "exit_code": 0,
+      "main_js_kb": 1233.23,
+      "main_js_gzip_kb": 384.28,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 823
+    },
+    "docs_format_and_diff": {
+      "exit_code": 0
+    }
+  },
+  "boundaries": [
+    "diagnostic API is not formal Task/SkillRun/ToolCall qualification",
+    "no browser direct source transport",
+    "full response bytes/size/SHA/UTF8 checked before upload",
+    "existing Artifact create/upload APIs retain server scope authorization",
+    "same-page partial registration reuses original create/upload identity",
+    "pending storage never presented as completed",
+    "Artifact/evidence tenant/org/workspace/size/SHA/MIME association verified",
+    "upload evidence is byte/storage proof, not source provenance or evaluation score",
+    "read failure or action removal hides corresponding cached preview/options",
+    "formal source lineage and cross-session resume remain incomplete"
+  ],
+  "native_test_pending": "test_source_api_reuses_current_sql_diagnostic_permission_without_business_writes",
+  "failures_preserved": [
+    {
+      "check": "initial Runtime protocol types",
+      "log": ".tools/m3-s4-source-registration-20261013/mypy-initial.log",
+      "cause": "existing CSRF Runtime stub missing new gateway field",
+      "resolution": "complete stub with protocol member"
+    },
+    {
+      "check": "frontend fixture type",
+      "log": ".tools/m3-s4-source-registration-20261013/types-tests.log",
+      "cause": "Workspace fixture included nonexistent owner field",
+      "resolution": "match generated view"
+    },
+    {
+      "check": "native/static and lint",
+      "logs": [
+        ".tools/m3-s4-source-registration-20261013/mypy-final.log",
+        ".tools/m3-s4-source-registration-20261013/ruff-final.log",
+        ".tools/m3-s4-source-registration-20261013/lint.log"
+      ],
+      "causes": [
+        "missing native facts import",
+        "fullwidth punctuation",
+        "pure assertion incorrectly async"
+      ],
+      "resolution": "import existing facts helper, ASCII punctuation, synchronous assertion"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/document_source_routes.py",
+      "bytes": 2440,
+      "sha256": "e34a633d1abab073dfb2c60de6f49d501f8b3948e3f090fdb34e9bae5d1887fa"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 18520,
+      "sha256": "96b254e57d2149aae0299e7292304a65142ce6c42891f28ed0a6d3c762f53af6"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 133668,
+      "sha256": "91beb6150f19317995f77473ecf3a04328c8350b7a6e09a68a334f1115be7d9c"
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "bytes": 43977,
+      "sha256": "21085b96e1c8dcf7df6414273a0790d876355a5792923c122ed576ca80d39b65"
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "bytes": 15630,
+      "sha256": "6a23f2b38ee93ddb63f67d9c269d8dc0ea2dfd5f6369f5c9f6430c198dea9496"
+    },
+    {
+      "path": "apps/api/tests/test_document_source_routes.py",
+      "bytes": 5419,
+      "sha256": "df8b5c126e7dbbb8be89feebc8f6e3143175767b5827af242fa31c3af6f86c81"
+    },
+    {
+      "path": "apps/web/src/SourceRegistration.tsx",
+      "bytes": 12504,
+      "sha256": "7581d251b2faeceb766a8ea3f565f3931730109f4928e2ca30b8a9e6eaffed23"
+    },
+    {
+      "path": "apps/web/src/sourceRegistrationApi.ts",
+      "bytes": 5924,
+      "sha256": "0418b79df37bf749754d22c2ef9f5c5fb67742906b4fff032ae77c5f01ecebbd"
+    },
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "bytes": 15086,
+      "sha256": "b367d06247d40a03a7857412ff155622a239f22e1a29cbc22eacdac8bb9bcfa8"
+    },
+    {
+      "path": "apps/web/src/api.ts",
+      "bytes": 12495,
+      "sha256": "41536fb66b93979e0021c7a40bad4ddcd93230e095e2228cee88f426dca69666"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "bytes": 4772,
+      "sha256": "aa54407ed9e1dcaab67d756eea5575122bae4f2f9ee22e039ec9bf2caaefaf06"
+    },
+    {
+      "path": "apps/web/tests/SourceRegistration.test.tsx",
+      "bytes": 12379,
+      "sha256": "9921055adea0089b2ead00ff85db24d2a73cb16d70966c6a68bc913e2c584195"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 728315,
+      "sha256": "35d9cbbf35c597a0b74ad288b80e66ef8611c6634746f4396f520deba7f5ef14"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 475710,
+      "sha256": "e20660b591b3589e3c8c74f62f4dbcc7e43cec75cff7fafd25e20ea89a731a1a"
+    },
+    {
+      "path": "tests/integration/test_m3_platform_handlers.py",
+      "bytes": 13580,
+      "sha256": "26cc53b4ee8088324c555cc1fbc2f45f72b4308ffd34b708048793a5a367655d"
+    },
+    {
+      "path": "docs/runbooks/M3_SYNTHETIC_DOCUMENT_SERVICE.md",
+      "bytes": 4288,
+      "sha256": "cbe2d4879a8af31b63e2b667c84aa94f1e805b7ddbf556441e938f4c11034c27"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_资料读取与登记界面执行记录.md",
+      "bytes": 4795,
+      "sha256": "e6c7b835fbaa59457f18af0ec891857662372968ce8d08d19baec8fc5427435d"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 14732,
+      "sha256": "f11e07dd020099ea842f92aaa59a6bf3e4f0bf959d8212b4db8a3d48b9515041"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/api-targeted-final.log",
+      "bytes": 627,
+      "sha256": "85427c1b651859907db3c3decfeda231eae91a3f637a59bf5869195527ecd7c1"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/api-targeted.log",
+      "bytes": 626,
+      "sha256": "e4037d9f73b6453e15b52ac45ba00e2e948146691023db5ccf16bec91396dfe2"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/backend-software.log",
+      "bytes": 2005,
+      "sha256": "10d2e8fa73417b461aeb38ee44bfa193caaa96c0e689bb46ba4e1201ad131fa4"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/build-final.log",
+      "bytes": 736,
+      "sha256": "e9752f4ab764440c43af78f298884cb194dd7552d0e9184bdec857785fd0c909"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/build.log",
+      "bytes": 736,
+      "sha256": "e1b88d119e280160b8d4062c217fd2b54bcf3304966ae7e72633f820e4b66ec3"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/contracts-check.log",
+      "bytes": 504,
+      "sha256": "cf74d93853158589d8a46082b6625c189aea816afbb46975ec5d918aaaa42a65"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/contracts-generate.log",
+      "bytes": 443,
+      "sha256": "bd096696188e430b3e7d11d8b9ddb3ddf277b9797ea40c7218e8d3ff3b7cf8c4"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/format-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/frontend-final.log",
+      "bytes": 1359,
+      "sha256": "a1b5f19978fbb6cfe7c914c1471875cb8ff1b3dd5714b98cff6fba69b8f7a825"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/frontend-verified.log",
+      "bytes": 1358,
+      "sha256": "3776bb7d2975e8d539e0342e9d865e2ab3cee94a0bd37f9f402e81d80c9a792e"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/frontend.log",
+      "bytes": 1359,
+      "sha256": "1e4a3800a5169478c0f3587e4d4c8b61dad0d83f3e698bfb7b9e3423f30cf71c"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/lint.log",
+      "bytes": 430,
+      "sha256": "fde52328bbb23a1d4182b500c7eb3131629ea02a27b93561443868201616a17e"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/mypy-final.log",
+      "bytes": 361,
+      "sha256": "d728f803ce31d8641a51ad802b5c053c5453d0396a369d4c34254c37318c3880"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/mypy-initial.log",
+      "bytes": 1141,
+      "sha256": "fbe76444d3f6fc51b73dbca643175c582afc98246bde3e1f32e2065350b74f45"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/mypy-tests.log",
+      "bytes": 45,
+      "sha256": "18d1e61523fb0f7c6b265a27db3ae817069068ae955974e5f312024ada828627"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/mypy-verified.log",
+      "bytes": 45,
+      "sha256": "18d1e61523fb0f7c6b265a27db3ae817069068ae955974e5f312024ada828627"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/native-lint-fix.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/python-format.log",
+      "bytes": 28,
+      "sha256": "f5c549f0ac7c66aa4fc7066d42725708f2a1b071f4fed1e4424efcea2a2e9ea9"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/ruff-final.log",
+      "bytes": 2281,
+      "sha256": "290fc5a93c584807eba7e705cf27b01e77ca396d044d2f37dc38c474029de0ad"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/ruff-initial.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/ruff-tests-initial.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/ruff-verified.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "ffcf09303aab18198ed5eade6bc5d4dc23215eb9b060679287d8433066a82478"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "09695b111c646ab2783035ac7922bffc19be563f589aa4d7909361855f211189"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/types-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/types-initial.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/types-tests.log",
+      "bytes": 468,
+      "sha256": "24e385834cdf508753678d3a0b82f6656e619bdfeecb3b17223eb1186de365e2"
+    },
+    {
+      "path": ".tools/m3-s4-source-registration-20261013/types-verified.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    }
+  ],
+  "remaining": [
+    "native SQL/IAM/HTTP path and browser registration proof",
+    "server persisted source receipt/evidence lineage",
+    "cross-session partial registration resume",
+    "real Dataset/Suite/round and authorized budget writer",
+    "S3 model/receipt/charge and S4 governed execution gates",
+    "full evaluation/publication/recovery and S8 authorization"
+  ]
+}

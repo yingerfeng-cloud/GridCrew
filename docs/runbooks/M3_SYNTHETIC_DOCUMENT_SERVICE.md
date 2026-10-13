@@ -35,6 +35,10 @@
 
 ## 验证边界
 
+工作区“验收资料登记”界面可从已授权空间/环境读取精确资料版本，使用服务端 Gateway 核对后通过现有成果接口上传完整字节。需要 `workspace:read`、`connector:read`、`connector:test`，登记另需 `artifact:create`、`artifact:create_version`；当前默认身份不自动获得这些权限。环境和来源的实际注册仍由现有接口及受控配置管理。
+
+界面原始服务回执与上传 Evidence 分别显示；上传证据用于存储字节核验。当前页面内的部分创建/上传可以复用原键继续，pending_storage 保持待确认；刷新/离开后在成果列表核对已有对象，不以一次成功提示替代企业来源血缘、评测或发布门禁。新增流程及验证边界见[登记记录](../tasks/GridCrew_M3_S4_资料读取与登记界面执行记录.md)。
+
 已实际验证两次独立进程启动、两版本 Gateway HTTP 字节、请求键冲突、进程重启后回执复用及认证/路径/缺版/写入拒绝，详见[执行记录](../tasks/GridCrew_M3_S4_独立资料服务与持久回执执行记录.md)。正向请求中的企业身份和版本引用为明确的软件夹具，不作为 OIDC、PostgreSQL、实际 Registry 授权或受治理 SkillRun/ToolCall 证明。
 
 本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。

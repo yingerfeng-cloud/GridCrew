@@ -299,6 +299,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/connector-document-reads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Read Document */
+    post: operations["read_connector_document_source"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/connector-environment-bindings": {
     parameters: {
       query?: never;
@@ -3193,6 +3210,20 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** ConnectorDiagnosticReadRequest */
+    ConnectorDiagnosticReadRequest: {
+      connector: components["schemas"]["AssetVersionContract"];
+      environment: components["schemas"]["AssetVersionContract"];
+      input: components["schemas"]["DocumentReadInput"];
+      /** Operation Key */
+      operation_key: string;
+      /**
+       * Purpose
+       * @default registry_diagnostic
+       * @constant
+       */
+      purpose: "registry_diagnostic";
+    };
     /** ConnectorEnvironmentList */
     ConnectorEnvironmentList: {
       /** Items */
@@ -3821,6 +3852,50 @@ export interface components {
       tenant_id: string;
       /** Version */
       version: number;
+    };
+    /** DocumentReadInput */
+    DocumentReadInput: {
+      /** Document Key */
+      document_key: string;
+      /** Document Version */
+      document_version: number;
+      /** Expected Checksum */
+      expected_checksum: string;
+    };
+    /** DocumentReadOutput */
+    DocumentReadOutput: {
+      /** Checksum */
+      checksum: string;
+      /** Content Base64 */
+      content_base64: string;
+      /**
+       * Data Time
+       * Format: date-time
+       */
+      data_time: string;
+      /** Document Key */
+      document_key: string;
+      /** Document Version */
+      document_version: number;
+      /**
+       * Media Type
+       * @enum {string}
+       */
+      media_type: "text/plain" | "application/json";
+      /**
+       * Receipt Id
+       * Format: uuid
+       */
+      receipt_id: string;
+      /** Request Key */
+      request_key: string;
+      /**
+       * Service Version
+       * @constant
+       */
+      service_version: "gridcrew.synthetic-document-service.v1";
+      /** Size Bytes */
+      size_bytes: number;
     };
     /** EmployeeIdentitySnapshot */
     EmployeeIdentitySnapshot: {
@@ -7681,6 +7756,84 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RuntimePolicyVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  read_connector_document_source: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConnectorDiagnosticReadRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentReadOutput"];
         };
       };
       /** @description Unauthorized */

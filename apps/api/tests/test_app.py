@@ -70,6 +70,7 @@ from gridcrew_observability import (
     PrometheusSample,
     create_noop_observability,
 )
+from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from pydantic import SecretStr
 
 AUTH_TENANT_ID = uuid4()
@@ -273,6 +274,7 @@ class FakeRuntime:
         self.assembly_drafts = cast(AssemblyDraftService, object())
         self.knowledge = cast(KnowledgeService, object())
         self.connector_environments = cast(ConnectorEnvironmentService, object())
+        self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available

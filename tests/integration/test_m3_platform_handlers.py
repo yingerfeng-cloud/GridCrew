@@ -39,7 +39,7 @@ from tests.integration.m3_document_service import CONTENT, SHA, Service
 from tests.integration.m3_document_service import service as service
 from tests.integration.test_m2_task_delivery import INPUT_BYTES
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
-from tests.integration.test_m3_environment_api import connector, create, creation
+from tests.integration.test_m3_environment_api import connector, create, creation, facts
 from tests.integration.test_m3_environment_api import environments as environments
 from tests.integration.test_m3_knowledge_api import knowledge as knowledge
 from tests.integration.test_m3_registry_api import Context, actor
@@ -136,6 +136,8 @@ class HandlerContext:
     file_request: FileInspectionInput
     store: ReadOnlyFileFixtureStore
     service: Service
+    connector: AssetVersionContract
+    environment: AssetVersionContract
 
 
 @pytest.fixture
@@ -209,6 +211,7 @@ async def handlers(
     authority = RegistryDiagnosticAuthority(
         runtime.authorization, runtime.registry, runtime.connector_environments
     )
+    runtime.document_source_gateway = ReadOnlyDocumentGateway(authority)
     toolset = DiagnosticSkillTools(
         ctx.selected,
         FileInspectionGateway(authority, artifacts),
@@ -233,7 +236,34 @@ async def handlers(
         ),
         store,
         service,
+        AssetVersionContract.model_validate(source["reference"]),
+        AssetVersionContract.model_validate(env["reference"]),
     )
+
+
+async def test_source_api_reuses_current_sql_diagnostic_permission_without_business_writes(
+    handlers: HandlerContext,
+) -> None:
+    h = handlers
+    from tests.integration.m3_document_service import SHA
+
+    payload = {
+        "purpose": "registry_diagnostic",
+        "operation_key": "native.source." + uuid4().hex,
+        "connector": h.connector.model_dump(mode="json"),
+        "environment": h.environment.model_dump(mode="json"),
+        "input": {"document_key": "document.v1", "document_version": 1, "expected_checksum": SHA},
+    }
+    before = await facts(h.ctx)
+    count = len(h.service.journal)
+    response = await h.ctx.client.post("/api/v1/connector-document-reads", json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["checksum"] == SHA and len(h.service.journal) == count + 1
+    assert await facts(h.ctx) == before
+    h.ctx.selected = h.ctx.actors["handler_reader"]
+    denied = await h.ctx.client.post("/api/v1/connector-document-reads", json=payload)
+    assert denied.status_code == 403 and len(h.service.journal) == count + 1
+    assert await facts(h.ctx) == before
 
 
 async def test_registered_skills_execute_real_file_and_http_results(

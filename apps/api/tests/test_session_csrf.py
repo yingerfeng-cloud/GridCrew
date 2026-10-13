@@ -47,6 +47,7 @@ from gridcrew_persistence import (
     AuthenticationStore,
     StoredLoginTransaction,
 )
+from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from pydantic import SecretStr
 
 
@@ -251,6 +252,7 @@ class ApiRuntimeStub:
         self.assembly_drafts = cast(AssemblyDraftService, object())
         self.knowledge = cast(KnowledgeService, object())
         self.connector_environments = cast(ConnectorEnvironmentService, object())
+        self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
@@ -353,6 +355,33 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "GC-AUTH-CSRF-ORIGIN"
     assert store.revoked is False
+
+
+def test_document_source_read_requires_cookie_csrf_origin_and_authentication() -> None:
+    current_identity = identity()
+    store = StubStore(current_identity)
+    store.session_hash = digest("browser-session")
+    store.csrf_hash = digest("valid-csrf")
+    service = AuthenticationService(
+        api_settings(), cast(AuthenticationStore, store), cast(OidcProvider, StubProvider())
+    )
+    with TestClient(create_app(api_settings(), runtime_override=ApiRuntimeStub(service))) as client:
+        client.cookies.set(api_settings().session_cookie_name, "browser-session")
+        missing = client.post(
+            "/api/v1/connector-document-reads", json={}, headers={"Origin": "http://127.0.0.1:5173"}
+        )
+        assert missing.status_code == 403 and missing.json()["error"]["code"] == "GC-AUTH-CSRF"
+        foreign = client.post(
+            "/api/v1/connector-document-reads",
+            json={},
+            headers={"Origin": "https://outside.invalid", "X-CSRF-Token": "valid-csrf"},
+        )
+        assert (
+            foreign.status_code == 403 and foreign.json()["error"]["code"] == "GC-AUTH-CSRF-ORIGIN"
+        )
+        client.cookies.clear()
+        anonymous = client.post("/api/v1/connector-document-reads", json={})
+        assert anonymous.status_code == 401
 
 
 def test_allowed_browser_origin_schedule_delete_preflight_is_allowed() -> None:

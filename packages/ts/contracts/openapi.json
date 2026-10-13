@@ -1801,6 +1801,41 @@
         "title": "CommandReceiptView",
         "type": "object"
       },
+      "ConnectorDiagnosticReadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "connector": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "input": {
+            "$ref": "#/components/schemas/DocumentReadInput"
+          },
+          "operation_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Operation Key",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "registry_diagnostic",
+            "default": "registry_diagnostic",
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_key",
+          "connector",
+          "environment",
+          "input"
+        ],
+        "title": "ConnectorDiagnosticReadRequest",
+        "type": "object"
+      },
       "ConnectorEnvironmentList": {
         "additionalProperties": false,
         "properties": {
@@ -3506,6 +3541,111 @@
           "version"
         ],
         "title": "DigitalEmployeeView",
+        "type": "object"
+      },
+      "DocumentReadInput": {
+        "additionalProperties": false,
+        "properties": {
+          "document_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Document Key",
+            "type": "string"
+          },
+          "document_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Document Version",
+            "type": "integer"
+          },
+          "expected_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_key",
+          "document_version",
+          "expected_checksum"
+        ],
+        "title": "DocumentReadInput",
+        "type": "object"
+      },
+      "DocumentReadOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "content_base64": {
+            "maxLength": 87384,
+            "minLength": 4,
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "data_time": {
+            "format": "date-time",
+            "title": "Data Time",
+            "type": "string"
+          },
+          "document_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Document Key",
+            "type": "string"
+          },
+          "document_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Document Version",
+            "type": "integer"
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "application/json"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "request_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Request Key",
+            "type": "string"
+          },
+          "service_version": {
+            "const": "gridcrew.synthetic-document-service.v1",
+            "title": "Service Version",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_key",
+          "receipt_id",
+          "service_version",
+          "document_key",
+          "document_version",
+          "checksum",
+          "media_type",
+          "size_bytes",
+          "content_base64",
+          "data_time"
+        ],
+        "title": "DocumentReadOutput",
         "type": "object"
       },
       "EmployeeIdentitySnapshot": {
@@ -11464,6 +11604,97 @@
         "summary": "Get Version",
         "tags": [
           "autonomy-policies"
+        ]
+      }
+    },
+    "/api/v1/connector-document-reads": {
+      "post": {
+        "operationId": "read_connector_document_source",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectorDiagnosticReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReadOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read Document",
+        "tags": [
+          "connector-source-diagnostics"
         ]
       }
     },

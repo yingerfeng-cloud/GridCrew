@@ -31,6 +31,7 @@ import { TaskReview } from "./TaskReview";
 import { ScheduleManagement } from "./ScheduleManagement";
 import { TaskExecution } from "./TaskExecution";
 import { EmployeeAssembly } from "./EmployeeAssembly";
+import { SourceRegistration } from "./SourceRegistration";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -163,6 +164,13 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
         />
       ) : null}
       <TaskReview principal={principal} />
+      {scope.data?.action_candidates.includes("connector:read") ? (
+        <SourceRegistration
+          key={`${tenantId}:${principal.principal_id}`}
+          principal={principal}
+          actions={scope.data.action_candidates}
+        />
+      ) : null}
       <ScheduleManagement
         principal={principal}
         actionCandidates={scope.data?.action_candidates ?? []}

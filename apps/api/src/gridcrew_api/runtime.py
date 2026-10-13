@@ -81,6 +81,7 @@ from gridcrew_temporal_workflows import (
 )
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
+from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
@@ -91,9 +92,11 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.connector_target_configuration import load_connector_targets
+from gridcrew_api.document_source_routes import SourceCredentialResolver
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
+from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from gridcrew_api.schedule_inspector import inspect_schedule_sync
 
 logger = get_logger(__name__)
@@ -119,6 +122,7 @@ class ApiRuntime(Protocol):
     connector_environments: ConnectorEnvironmentService
     registry: RegistryService
     runtime_policies: RuntimePolicyService
+    document_source_gateway: ReadOnlyDocumentGateway
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -188,6 +192,12 @@ class InfrastructureRuntime:
             SqlConnectorEnvironmentStore.from_engine(self.engine),
             self.registry,
             load_connector_targets(settings.connector_target_manifest_path),
+        )
+        self.document_source_gateway = ReadOnlyDocumentGateway(
+            RegistryDiagnosticAuthority(
+                self.authorization, self.registry, self.connector_environments
+            ),
+            SourceCredentialResolver(),
         )
         self.assembly_drafts = AssemblyDraftService(
             self.authorization,

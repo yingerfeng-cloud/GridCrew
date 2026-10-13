@@ -345,12 +345,13 @@ export function createArtifact(
     title: string;
   },
   csrfToken: string,
+  operationKey = idempotencyKey(),
 ): Promise<ArtifactView> {
   return request<ArtifactView>("/api/v1/artifacts", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey(),
+      "Idempotency-Key": operationKey,
       "X-CSRF-Token": csrfToken,
     },
     body: JSON.stringify(payload),
@@ -361,13 +362,14 @@ export function uploadArtifactVersion(
   artifactId: string,
   file: File,
   csrfToken: string,
+  operationKey = idempotencyKey(),
 ): Promise<ArtifactUploadView> {
   const body = new FormData();
   body.append("file", file, file.name);
   return request<ArtifactUploadView>(`/api/v1/artifacts/${artifactId}/versions`, {
     method: "POST",
     headers: {
-      "Idempotency-Key": idempotencyKey(),
+      "Idempotency-Key": operationKey,
       "X-CSRF-Token": csrfToken,
     },
     body,
