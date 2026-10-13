@@ -218,6 +218,22 @@ class ConnectorEnvironmentService:
             raise ConnectorEnvironmentInvalid("Current environment version is unavailable")
         return await self.get_version(subject, record.reference)
 
+    async def get_environment_version(
+        self, subject: AuthorizationSubject, identity: UUID, version: int
+    ) -> ConnectorEnvironmentRecord:
+        """Read an exact historical pin with current object and connector authorization."""
+        await self._object(subject, identity, Action.CONNECTOR_READ)
+        record = await self._store.get_version(subject.tenant_id, identity, version)
+        if record is None:
+            raise ResourceNotFound("Connector environment version not found")
+        if (
+            record.object.tenant_id != subject.tenant_id
+            or record.snapshot.object_id != identity
+            or record.snapshot.version != version
+        ):
+            raise ConnectorEnvironmentInvalid("Stored environment differs from requested version")
+        return await self.get_version(subject, record.reference)
+
     async def list_environments(
         self, subject: AuthorizationSubject, *, limit: int, cursor: str | None
     ) -> Page[ConnectorEnvironmentRecord]:

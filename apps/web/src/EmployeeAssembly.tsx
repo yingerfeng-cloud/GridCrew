@@ -20,6 +20,7 @@ import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateHistory } from "./CandidateHistory";
 import { AssemblyGovernance } from "./AssemblyGovernance";
 import { EmployeeRoster } from "./EmployeeRoster";
+import { AssemblyDependencies } from "./AssemblyDependencies";
 import {
   buildAssemblyCandidate,
   createAssemblyDraft,
@@ -112,25 +113,51 @@ function explanation(error: Error): string {
 function AssetSelect({
   field,
   employee,
+  principal,
+  actions,
   content,
   onChange,
   disabled,
 }: {
   field: ChoiceField;
   employee: Employee;
+  principal: CurrentPrincipal;
+  actions: string[];
   content: AssemblyContent;
   onChange: (content: AssemblyContent) => void;
   disabled: boolean;
 }) {
+  const readAction: Record<ChoiceField, string> = {
+    workflow: "workflow_definition:read",
+    skills: "skill:read",
+    tools: "tool:read",
+    connectors: "connector:read",
+    environments: "connector:read",
+    knowledge: "knowledge_snapshot:read",
+    model_policy: "model_policy:read",
+    autonomy_policy: "autonomy_policy:read",
+    memory_policy: "memory_policy:read",
+    data_scope_policy: "data_scope_policy:read",
+    prompt: "prompt_template:read",
+    permission_policies: "policy:read",
+  };
+  const canRead = actions.includes(readAction[field]);
   const choices = useQuery({
-    queryKey: ["assembly-choices", employee.tenant_id, employee.organization_id, field],
+    queryKey: [
+      "assembly-choices",
+      employee.tenant_id,
+      employee.organization_id,
+      principal.principal_id,
+      field,
+    ],
     queryFn: () => loadAssemblyChoices(field, employee),
+    enabled: canRead,
   });
   const value = content[field];
   const values = Array.isArray(value) ? value : value ? [value] : [];
   const refs = values.map((v) => ("reference" in v ? v.reference : v));
   const options =
-    choices.data?.map((choice) => ({
+    (canRead && !choices.isError ? choices.data : undefined)?.map((choice) => ({
       value: referenceKey(choice.reference),
       label: choice.label,
     })) ?? [];
@@ -170,12 +197,14 @@ function AssetSelect({
         }
         options={options}
         onChange={choose}
-        loading={choices.isLoading}
-        disabled={disabled || choices.isError}
+        loading={canRead && choices.isLoading}
+        disabled={disabled || !canRead || choices.isError}
         placeholder="选择实际已保存的版本"
         notFoundContent={choices.isLoading ? "正在载入" : "没有可选版本"}
       />
-      {choices.isError ? (
+      {!canRead ? (
+        <Alert type="info" title={`当前身份缺少${labels[field]}读取权限`} />
+      ) : choices.isError ? (
         <Alert
           type="error"
           title={`${labels[field]}载入失败`}
@@ -379,11 +408,22 @@ function DraftEditor({
             key={field}
             field={field}
             employee={employee}
+            principal={principal}
+            actions={actions}
             content={content}
             onChange={setContent}
             disabled={!canManage || busy}
           />
         ))}
+        {step === 3 || step === 4 ? (
+          <AssemblyDependencies
+            content={content}
+            employee={employee}
+            principal={principal}
+            actions={actions}
+            stage={step === 3 ? "capabilities" : "resources"}
+          />
+        ) : null}
         {step === 5 ? (
           <AssemblyGovernance
             content={content}

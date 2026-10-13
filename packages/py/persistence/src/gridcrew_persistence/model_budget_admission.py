@@ -246,6 +246,8 @@ class SqlTaskModelBudgetAdmission:
             tuple(sorted(set((*request_decision.policy_versions, *decision.policy_versions)))),
             policy.max_model_calls,
             (policy.primary_target, policy.fallback_target),
+            ref,
+            policy,
         )
 
     async def verify_charge(

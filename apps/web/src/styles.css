@@ -284,6 +284,13 @@ code {
   overflow-wrap: anywhere;
 }
 
+.assembly-schema {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .assembly-editor {
   margin-block-start: 24px;
 }

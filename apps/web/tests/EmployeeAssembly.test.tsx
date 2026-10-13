@@ -154,6 +154,23 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("does not request capability choices without their separate read actions", async () => {
+    const fetch = fixture(() => {
+      throw new Error("No write expected");
+    });
+    mount();
+    await openEditor();
+    fireEvent.click(screen.getByText("执行能力"));
+    await screen.findByText("当前身份缺少任务流程读取权限");
+    expect(screen.getByText("当前身份缺少员工技能读取权限")).toBeInTheDocument();
+    expect(
+      fetch.mock.calls.some(
+        ([url]) => url.includes("/workflow-definitions?") || url.includes("/skills?"),
+      ),
+    ).toBe(false);
+    expect(screen.getByRole("combobox", { name: "任务流程" })).toBeDisabled();
+  });
+
   it("allows viewing a disabled employee's saved drafts but disables new or modified drafts", async () => {
     fixture(
       () => {

@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "2bda2beb4fefd08291022b8d62b3cd2fcc99c776",
+  "status": "software_verified_runtime_gates_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "runtime_facts": {
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "model_calls_in_batch": 0,
+    "external_tool_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "evaluation_run_created": false,
+    "publication_created": false,
+    "activation_created": false,
+    "remote_ci_run": false,
+    "s2_passed": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "local_logs": [
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-format-final.log",
+      "bytes": 28,
+      "sha256": "fbebec239ab15b3c5b21255c1704ebc5780a6c5063176c18b362b014c1204007"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-format.log",
+      "bytes": 28,
+      "sha256": "f0429f51e9f6d1de4d68a6fdda2d71d377edf19ab4433342af920971b0118d22"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "c170bdb8b02bcda338477cbc2ded24238ddb13710d183c6ae8ddd5396a2844cb"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-final.log",
+      "bytes": 45,
+      "sha256": "23a457eab4f694cb67f8b82c48b69debcb310f0fd72e753318ad63a8f8cf6f36"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-targeted.log",
+      "bytes": 1843,
+      "sha256": "b3c6234c9ae28686c02ac78f00cbfc340e982920dc36ea9f5ce47f8422cc21f5"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-verified.log",
+      "bytes": 45,
+      "sha256": "23a457eab4f694cb67f8b82c48b69debcb310f0fd72e753318ad63a8f8cf6f36"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types.log",
+      "bytes": 586,
+      "sha256": "be1c128aefb5bf6f8c58f4ec058acc17edbb78c60237f46434d653a69c62a782"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/build-verified.log",
+      "bytes": 736,
+      "sha256": "40202759eb4d8b26cce4e77e3b0f065008a3894471ced99e6cb5a235330c38b2"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/build.log",
+      "bytes": 736,
+      "sha256": "ebde2634b9f65c538a174c02212d22b0dbd76547eecfdfedca4db357b4b2d8c6"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/contracts-check.log",
+      "bytes": 506,
+      "sha256": "3571e2f5f4a6ce4297bd1bb8885585484b96603b413217108845b0a4853fe086"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/contracts-generate.log",
+      "bytes": 443,
+      "sha256": "fa6b206a7356ab9f465c0601d7d24efff7a7605da80ec8c0cbc4646fe185377c"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/environment-targeted.log",
+      "bytes": 626,
+      "sha256": "5ed9c80a5d259bdb95834ea44e89f029900dfbde1c8f1d69a4d2418508902092"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/format-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend-final.log",
+      "bytes": 1279,
+      "sha256": "f5725d960f21e78868cf4c0046fe460fb5213eb3d4b8418569138e9c8b4a104c"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend-verified.log",
+      "bytes": 1354,
+      "sha256": "f392fc8fcd40155c1bc6e7caa32d3a229968133cce6fb18ab1840b32dfe1c708"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend.log",
+      "bytes": 1279,
+      "sha256": "ef61a2d5230079dc04c0cf37e490e0d998ba7807a6ee560d68b0b4cb198c7919"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint-verified.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint.log",
+      "bytes": 432,
+      "sha256": "06610270621916cbc50c6ca77b2dfc484eb681a458c55adae9ae8cedb05e3396"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "77228d9d737b75d71b87a9ea5de4d91c655735498cd234108dc2167d5f0e31ac"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "2d24acdff5b06bec219f383386ec52eea2bfe9e32ee442b4a65fdfdb542d57fa"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-tests.log",
+      "bytes": 2932,
+      "sha256": "d7a0482ed20d582cf5d6e1b099af3bbc2ebedb4e8a94395c2a2df47fba58016f"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-verified.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    }
+  ],
+  "scope": "M3 S2 pinned capability and source preview with exact historical environment GET",
+  "source_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/connector_environment_routes.py",
+      "bytes": 5747,
+      "sha256": "78b7380efee0b83867690b53e115e4629f247666225f01110b8a4a13150bbd57"
+    },
+    {
+      "path": "apps/api/tests/test_environment_version_read.py",
+      "bytes": 10918,
+      "sha256": "24b525c409f96d98b90489c6603cb3f6f337903f1ef4e2146cbc4a74f6d54fb4"
+    },
+    {
+      "path": "apps/web/src/AssemblyDependencies.tsx",
+      "bytes": 9102,
+      "sha256": "5304bb5b1bd222b73173e296e6f02f75505176cdc3bdc08df79615c49960b4da"
+    },
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "bytes": 26530,
+      "sha256": "8782fbe7a97cf3a341959ac40116df303ee95b039f9b9c8293081ac5a6e4dac0"
+    },
+    {
+      "path": "apps/web/src/assemblyApi.ts",
+      "bytes": 20777,
+      "sha256": "3111ca9e5557f1c6116061d197581d8441ed29c357f1923285ce87a5a14c52c3"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "bytes": 4638,
+      "sha256": "549cdb1ae56e08a5c2a2e46c8959fccb7ec99577e8b52bd7dfbb7f62cc9310b1"
+    },
+    {
+      "path": "apps/web/tests/AssemblyDependencies.test.tsx",
+      "bytes": 13181,
+      "sha256": "745bea0833799502370a24c3bf0a49368d952ff58721aae03adb8a6fb8c62cbb"
+    },
+    {
+      "path": "apps/web/tests/EmployeeAssembly.test.tsx",
+      "bytes": 11684,
+      "sha256": "a7790c9a181489a5e2cdeddd74dfaa94769e92147e50633a02ccf5e209673c03"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/connector_environments.py",
+      "bytes": 18457,
+      "sha256": "215a3dc9c834ecf2edccde9896e519c951216c7688417bcddab8ad453a6f2e1d"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 721888,
+      "sha256": "3b8508e38eba487fc76f8f3c6411376c5fb5c1435494478ba46be133bd0cd08b"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 471918,
+      "sha256": "b7b035ab8d778752dc3c82165e04e838e05415c1f72778aecd26d3148eaf6f6a"
+    },
+    {
+      "path": "tests/integration/test_m3_environment_api.py",
+      "bytes": 24086,
+      "sha256": "43ff8d5310a290e92f6b11bc3c2117549b890a4a26746833bd0e9356f2a61ad7"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S2_能力与资料固定版本详情执行记录.md",
+      "bytes": 4954,
+      "sha256": "5c5cf27e60882183d7a8f3662ebf1241f1d0919d2e2605844a8aff672e284db5"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 13936,
+      "sha256": "a71aac23e4024ed2f9f9205dc03bf8c3d746541f5f5049d566e2307799f410ba"
+    }
+  ],
+  "verification": {
+    "frontend_software": {
+      "exit_code": 0,
+      "passed": 93,
+      "new_tests": 27,
+      "files": 9,
+      "seconds": 6.03,
+      "environment": "jsdom / HTTP doubles",
+      "log": ".tools/m3-s2-dependency-preview-20261013/frontend-verified.log"
+    },
+    "environment_service_http_software": {
+      "exit_code": 0,
+      "passed": 10,
+      "seconds": 0.54,
+      "environment": "real service/authorization composition over structural store/registry/subject doubles"
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1189,
+      "deselected": 251,
+      "seconds": 20.38,
+      "scope": "current worktree including model preflight; integration and e2e excluded",
+      "log": ".tools/m3-s2-dependency-preview-20261013/backend-software.log"
+    },
+    "types_lint_format_build": {
+      "exit_code": 0,
+      "mypy_sources": 442,
+      "python_format_files": 577,
+      "main_js_kb": 1223.63,
+      "main_js_gzip_kb": 381.69,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 804
+    },
+    "diff_check": {
+      "exit_code": 0
+    }
+  },
+  "api_increment": [
+    {
+      "method": "GET",
+      "path": "/api/v1/connector-environment-bindings/{identity}/versions/{version}",
+      "action": "connector:read",
+      "scope": "current tenant/organization/workspace and owner; independent frozen connector read",
+      "authority": "existing get_version; current object authorization precedes historical body",
+      "publication_or_execution_granted": false,
+      "private_fields_exposed": false,
+      "frozen_matrix_source_modified": false
+    }
+  ],
+  "failures_preserved": [
+    {
+      "check": "initial Python source format",
+      "cause": "8 long lines before formatter",
+      "resolution": "formatter applied; final Ruff and format passed",
+      "evidence": "original tool output retained in task history"
+    },
+    {
+      "check": "targeted mypy entry",
+      "exit_code": 1,
+      "cause": "did not discover workspace source modules",
+      "resolution": "use established mypy . entry; no ignore rule added",
+      "log": ".tools/m3-s2-dependency-preview-20261013/backend-types-targeted.log"
+    },
+    {
+      "check": "initial workspace types",
+      "exit_code": 1,
+      "cause": "three new fixture scope type errors",
+      "resolution": "explicit AssetScopeContract and non-null organization set",
+      "log": ".tools/m3-s2-dependency-preview-20261013/backend-types.log"
+    },
+    {
+      "check": "new frontend test types",
+      "exit_code": 2,
+      "cause": "optional dependency fields, table arity and zero-argument mock tuple",
+      "resolution": "satisfies contract with concrete fixture fields; correct argument table; remove redundant tuple assertion",
+      "log": ".tools/m3-s2-dependency-preview-20261013/typecheck-tests.log"
+    },
+    {
+      "check": "initial frontend lint",
+      "exit_code": 1,
+      "cause": "pure assertion incorrectly async",
+      "resolution": "synchronous assertion",
+      "log": ".tools/m3-s2-dependency-preview-20261013/lint.log"
+    },
+    {
+      "check": "historical Docker inventory and retry approval",
+      "status": "preserved",
+      "reference": "docs/tasks/GridCrew_M3_S1_装配候选与沙箱身份执行记录.md",
+      "retry": "not attempted"
+    }
+  ],
+  "native_test_edits_pending": [
+    "test_revisions_cas_original_receipt_and_historical_reference",
+    "test_scope_owner_source_permissions_and_target_scope_reject_without_mutation",
+    "test_authentication_and_origin_guards_cover_five_methods"
+  ],
+  "remaining": [
+    "native API and real browser proof",
+    "S3 actual budget accounts, execution/export/target/observation proofs and sends",
+    "S4-S7 runtime/evaluation/publishing/recovery qualification",
+    "S8 separate authorization"
+  ]
+}

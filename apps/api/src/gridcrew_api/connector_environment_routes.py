@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal, cast
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, Path, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
 from gridcrew_application.connector_environments import (
     ConnectorEnvironmentRecord,
@@ -80,6 +80,24 @@ def register_connector_environment_routes(
         identity: UUID, request: Request, response: Response, subject: AuthorizationSubject = marker
     ) -> ConnectorEnvironmentView:
         record = await _service(request).get_environment(subject, identity)
+        response.headers["ETag"] = f'"{record.object.revision}"'
+        return _view(record)
+
+    @app.get(
+        base + "/{identity}/versions/{version}",
+        response_model=ConnectorEnvironmentView,
+        responses=ERRORS,
+        tags=["connector-environments"],
+        operation_id="get_connector_environment_version",
+    )
+    async def get_version(
+        identity: UUID,
+        version: Annotated[int, Path(ge=1, le=2147483647)],
+        request: Request,
+        response: Response,
+        subject: AuthorizationSubject = marker,
+    ) -> ConnectorEnvironmentView:
+        record = await _service(request).get_environment_version(subject, identity, version)
         response.headers["ETag"] = f'"{record.object.revision}"'
         return _view(record)
 

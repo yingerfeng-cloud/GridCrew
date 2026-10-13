@@ -29,6 +29,12 @@ export type AssemblyPolicyPreview = { name: string } & (
       definition: Schemas["RuntimePolicySnapshot"]["definition"];
     }
 );
+export type AssemblyDependency = Capability | AssetReference;
+export type AssemblyDependencyPreview = { name: string; reference: AssetReference } & (
+  | { kind: "registry"; definition: Schemas["StoredRegistryDefinition"] }
+  | { kind: "connector_environment"; environment: Schemas["ConnectorEnvironmentView"] }
+  | { kind: "knowledge_snapshot"; definition: Schemas["KnowledgeDefinition"] }
+);
 export type ChoiceField =
   | "workflow"
   | "skills"
@@ -300,6 +306,96 @@ function allowedScope(scope: Schemas["AssetScopeContract"], employee: Employee) 
     !scope.workspace_id &&
     (!scope.organization_id || scope.organization_id === employee.organization_id)
   );
+}
+
+function sameReference(actual: AssetReference, expected: AssetReference): boolean {
+  return (
+    referenceKey(actual) === referenceKey(expected) &&
+    actual.schema_version === expected.schema_version &&
+    actual.scope.tenant_id === expected.scope.tenant_id &&
+    (actual.scope.organization_id ?? null) === (expected.scope.organization_id ?? null) &&
+    (actual.scope.workspace_id ?? null) === (expected.scope.workspace_id ?? null)
+  );
+}
+
+export async function loadAssemblyDependencyPreview(
+  selected: AssemblyDependency,
+  employee: Employee,
+): Promise<AssemblyDependencyPreview> {
+  const reference = "reference" in selected ? selected.reference : selected;
+  if (!allowedScope(reference.scope, employee)) throw new Error("依赖不属于员工当前可装配范围");
+  const object = encodeURIComponent(reference.object_id);
+  if (reference.kind === "connector_environment") {
+    const environment = await request<Schemas["ConnectorEnvironmentView"]>(
+      `/api/v1/connector-environment-bindings/${object}/versions/${reference.version}`,
+    );
+    if (
+      environment.id !== reference.object_id ||
+      environment.tenant_id !== employee.tenant_id ||
+      !sameReference(environment.reference, reference) ||
+      (environment.organization_id ?? null) !== (reference.scope.organization_id ?? null) ||
+      (environment.workspace_id ?? null) !== (reference.scope.workspace_id ?? null)
+    )
+      throw new Error("连接环境固定版本、范围或摘要不匹配");
+    return { kind: "connector_environment", name: environment.name, reference, environment };
+  }
+  if (reference.kind === "knowledge_snapshot") {
+    const value = await request<Schemas["KnowledgeSnapshotView"]>(
+      `/api/v1/knowledge-snapshots/${object}`,
+    );
+    const snapshot = value.snapshot;
+    const actual: AssetReference = {
+      kind: snapshot.kind,
+      object_id: snapshot.object_id,
+      version: snapshot.version,
+      schema_version: snapshot.definition.schema_version,
+      scope: snapshot.scope,
+      checksum: value.checksum,
+    };
+    if (
+      value.id !== reference.object_id ||
+      value.tenant_id !== employee.tenant_id ||
+      !sameReference(actual, reference) ||
+      snapshot.definition.kind !== "knowledge_snapshot"
+    )
+      throw new Error("知识快照固定版本、范围或摘要不匹配");
+    return {
+      kind: "knowledge_snapshot",
+      name: snapshot.definition.name,
+      reference,
+      definition: snapshot.definition,
+    };
+  }
+  const route = {
+    skill: "skills",
+    workflow: "workflow-definitions",
+    tool: "tools",
+    connector: "connectors",
+  };
+  if (!(reference.kind in route) || !("reference" in selected))
+    throw new Error("此依赖没有完整能力版本契约");
+  const value = await request<Schemas["RegistryVersionView"]>(
+    `/api/v1/${route[reference.kind as keyof typeof route]}/${object}/versions/${reference.version}`,
+  );
+  const snapshot = value.snapshot,
+    definition = snapshot.definition;
+  const actual: AssetReference = {
+    kind: snapshot.kind,
+    scope: snapshot.scope,
+    object_id: snapshot.object_id,
+    version: snapshot.version,
+    schema_version: definition.schema_version,
+    checksum: value.checksum,
+  };
+  if (
+    !sameReference(actual, reference) ||
+    definition.binding_id !== selected.binding_id ||
+    definition.implementation_digest !== selected.implementation_digest ||
+    definition.input_schema_checksum !== selected.input_schema_checksum ||
+    definition.output_schema_checksum !== selected.output_schema_checksum
+  )
+    throw new Error("能力固定版本、范围、摘要或实现契约不匹配");
+  return { kind: "registry", name: definition.name, reference, definition };
 }
 
 export async function loadAssemblyPolicyPreview(

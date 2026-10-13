@@ -1,0 +1,183 @@
+"""Preflight ordering with SQL/artifact/runtime doubles; not live authorization proof."""
+
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from typing import cast
+from uuid import uuid4
+
+import pytest
+from gridcrew_application import (
+    ActorContext,
+    AuthenticationMethod,
+    AuthorizationDenied,
+    InvalidMutation,
+)
+from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
+from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
+from gridcrew_domain import ActorType
+from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from tests.fixtures.m3_model_call_inputs import inputs
+
+
+class Fixture:
+    def __init__(self) -> None:
+        value = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(seconds=60)})
+        self.request = ModelCallRequest(
+            **value.model_dump(),
+            call_key=model_call_key(value),
+            request_hash=model_request_hash(value),
+            budget_reservation_id=uuid4(),
+        )
+        scope = value.context.scope
+        actor = ActorContext(
+            value.context.actor_principal_id,
+            ActorType.SERVICE,
+            AuthenticationMethod.TRUSTED_SYSTEM,
+            scope.tenant_id,
+            uuid4(),
+            correlation_id="unit",
+            trace_id="a" * 32,
+        )
+        self.policy = ModelPolicyDefinition(name="software fixed policy")
+        self.grant = BudgetGrant(
+            actor,
+            tuple(uuid4() for _ in range(4)),
+            scope.organization_id,
+            scope.workspace_id,
+            ("unit-policy:1",),
+            6,
+            (self.policy.primary_target, self.policy.fallback_target),
+            value.policy,
+            self.policy,
+        )
+        self.operation = SimpleNamespace(
+            operation_id=uuid4(),
+            tenant_id=scope.tenant_id,
+            task_id=value.context.owner_id,
+            request_hash=self.request.request_hash,
+        )
+        self.task = SimpleNamespace(
+            id=value.context.owner_id,
+            tenant_id=scope.tenant_id,
+            employee_release_id=value.context.release.object_id,
+        )
+        self.release = SimpleNamespace(
+            checksum=value.context.release.checksum, release_version=value.context.release.version
+        )
+        self.rows = iter((self.operation, self.task, self.release))
+        self.events: list[str] = []
+        self.deny_live = self.deny_export = self.deny_target = False
+        self.checksum = value.input_references[0].checksum
+        self.authority = SqlModelCallAuthority(
+            cast(SqlTaskModelBudgetAdmission, self),
+            cast(ArtifactService, self),
+            self,
+            self,
+            self,
+            self,
+            (value.output_contract,),
+        )
+
+    async def scalar(self, _: object) -> object:
+        return next(self.rows)
+
+    async def get(self, *_: object) -> SimpleNamespace:
+        return SimpleNamespace(current_generation=1)
+
+    async def verify_operation(self, *_: object) -> BudgetGrant:
+        self.events.append("budget")
+        return self.grant
+
+    async def verify_current_execution(self, *_: object) -> None:
+        self.events.append("execution")
+        if self.deny_live:
+            raise AuthorizationDenied("closed or stale execution")
+
+    async def download(self, *_: object) -> ArtifactDownload:
+        self.events.append("artifact")
+        return ArtifactDownload("synthetic.txt", "text/plain", self.checksum, 4, b"test")
+
+    async def verify_export(self, *_: object) -> None:
+        self.events.append("export")
+        if self.deny_export:
+            raise AuthorizationDenied("not approved for model egress")
+
+    async def verify_targets(self, *_: object) -> None:
+        self.events.append("target")
+        if self.deny_target:
+            raise AuthorizationDenied("target or price unverified")
+
+    async def verify_observation(self, *_: object) -> BudgetGrant:
+        self.events.append("observation")
+        return self.grant
+
+
+async def test_all_proofs_are_required_in_order_before_sending() -> None:
+    f = Fixture()
+    assert await f.authority.authorize(cast(AsyncSession, f), f.request, "send") == f.grant
+    assert f.events == ["budget", "execution", "artifact", "export", "target"]
+
+
+@pytest.mark.parametrize(
+    "proof,last", [("deny_live", "execution"), ("deny_export", "export"), ("deny_target", "target")]
+)
+async def test_failed_proof_never_reaches_the_next_stage(proof: str, last: str) -> None:
+    f = Fixture()
+    setattr(f, proof, True)
+    with pytest.raises(AuthorizationDenied):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "send")
+    assert f.events[-1] == last
+
+
+async def test_changed_artifact_checksum_stops_before_export_or_target() -> None:
+    f = Fixture()
+    f.checksum = "f" * 64
+    with pytest.raises(InvalidMutation, match="artifact version"):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "send")
+    assert f.events == ["budget", "execution", "artifact"]
+
+
+async def test_unregistered_output_contract_stops_before_input_reads() -> None:
+    f = Fixture()
+    f.request = f.request.model_copy(
+        update={
+            "output_contract": f.request.output_contract.model_copy(update={"checksum": "f" * 64})
+        }
+    )
+    with pytest.raises(InvalidMutation, match="output contract"):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "send")
+    assert f.events == ["budget"]
+
+
+async def test_token_caps_are_checked_against_fixed_policy() -> None:
+    f = Fixture()
+    f.request = f.request.model_copy(update={"max_input_tokens": 8001})
+    with pytest.raises(InvalidMutation, match="token caps"):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "send")
+    assert f.events == ["budget"]
+
+
+async def test_late_observation_does_not_reuse_task_execution_permission() -> None:
+    f = Fixture()
+    f.deny_live = True
+    receipt = ModelCallReceipt.model_validate(
+        {
+            "call_key": f.request.call_key,
+            "request_hash": f.request.request_hash,
+            "attempt": 1,
+            "outcome": "unknown",
+            "provider_key": "synthetic.provider",
+            "requested_target": "synthetic.target",
+            "usage": {},
+            "cost": {"status": "unknown"},
+            "error": {"category": "outcome_unknown", "reason_code": "receipt.unavailable"},
+        }
+    )
+    await f.authority.authorize(cast(AsyncSession, f), f.request, "receipt", receipt)
+    assert f.events == ["observation"]

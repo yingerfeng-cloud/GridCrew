@@ -268,6 +268,20 @@ async def test_revisions_cas_original_receipt_and_historical_reference(
         AssetVersionContract.model_validate(initial["reference"]),
     )
     assert record.snapshot.version == 1 and record.checksum == initial["reference"]["checksum"]
+    old = await ctx.client.get(path + "/versions/1")
+    assert old.status_code == 200, old.text
+    assert old.json()["reference"] == initial["reference"]
+    assert old.json()["target_key"] == "tenant.v1"
+    assert old.json()["current_version"] == 2
+    assert "http://127.0.0.1" not in old.text
+    assert "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN" not in old.text
+    exact_current = await ctx.client.get(path + "/versions/2")
+    assert (
+        exact_current.status_code == 200
+        and exact_current.json()["reference"] == current["reference"]
+    )
+    assert (await ctx.client.get(path + "/versions/3")).status_code == 404
+    assert await facts(ctx) == before
     async with ctx.engine.begin() as connection:
         with pytest.raises(DBAPIError, match="immutable"):
             async with connection.begin_nested():
@@ -291,6 +305,8 @@ async def test_scope_owner_source_permissions_and_target_scope_reject_without_mu
     for who, status in (("workspace", 403), ("env_owned_reader", 403), ("other", 404)):
         ctx.selected = ctx.actors[who]
         assert (await ctx.client.get(path)).status_code == status and await facts(ctx) == before
+        assert (await ctx.client.get(path + "/versions/1")).status_code == status
+        assert await facts(ctx) == before
     ctx.selected = ctx.actors["env_reader"]
     assert (await ctx.client.get(path)).status_code == 200
     response = await ctx.client.post(
@@ -387,7 +403,7 @@ async def test_draft_selection_and_target_retirement_require_current_admission(
     assert response.status_code == 503 and await facts(ctx) == before
 
 
-async def test_authentication_and_origin_guards_cover_four_methods(environments: Context) -> None:
+async def test_authentication_and_origin_guards_cover_five_methods(environments: Context) -> None:
     from gridcrew_api.app import _platform_subject
 
     ctx = environments
@@ -400,6 +416,7 @@ async def test_authentication_and_origin_guards_cover_four_methods(environments:
         ("GET", base),
         ("POST", base),
         ("GET", base + "/" + row["id"]),
+        ("GET", base + "/" + row["id"] + "/versions/1"),
         ("POST", base + "/" + row["id"] + "/revisions"),
     )
     for method, path in methods:
