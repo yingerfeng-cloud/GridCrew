@@ -1,5 +1,7 @@
 # GridCrew 运行手册索引
 
+- [M3 独立合成资料服务](M3_SYNTHETIC_DOCUMENT_SERVICE.md)
+
 - [M3 国内模型与凭据配置](M3_MODEL_CONFIGURATION.md)
 - [本地启动与停止](LOCAL_START_STOP.md)
 - [Temporal 烟雾测试](TEMPORAL_SMOKE_TEST.md)

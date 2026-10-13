@@ -1,0 +1,40 @@
+# M3 独立合成资料服务
+
+该服务为 M3 验收提供实际保存的资料版本、字节和持久 HTTP 回执。仅监听 `127.0.0.1`，按受控来源凭据读取；与 GridCrew API/Worker 独立运行。SQLite 保存资料和请求记录，正式任务、审批和评测生命周期仍由 GridCrew 的 Temporal 内核管理。
+
+## 新建与启动
+
+使用项目锁定的 Python。将服务凭据注入当前进程的 `GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN`，只向受控连接器凭据解析器提供同一引用；不要写在命令、聊天或版本正文中。服务只读取这项来源凭据，不需要百炼或方舟 Key。
+
+`GRIDCREW_M3_SOURCE_STORE` 指向一个**尚不存在**的目录，其父目录须已存在。新建目录权限 0700、数据库 0600。首次导入读取现有 20 个合成原件，核对 UTF-8 字节、长度和 SHA；不修改原件或填写企业 Artifact/Evidence ID。
+
+```bash
+.venv/bin/python -m gridcrew_testing.m3_documents \
+  --store "$GRIDCREW_M3_SOURCE_STORE" \
+  --create-from tests/fixtures/m3_parallel/synthetic_dataset.json \
+  --port 18080
+```
+
+启动输出仅包含 ready、环回地址、实际端口和服务版本。凭据不进入数据库、请求日志或输出。每个验收隔离域使用独立目录、端口和凭据，在 GridCrew 的受控目标目录中绑定实际租户/组织/空间。来源服务凭据只控制本资料服务访问，企业权限仍由 Tool Gateway 逐次校验。
+
+## 重启与读取
+
+保留原目录，重启时省略 `--create-from`，避免创建替代来源或覆盖历史。
+
+```bash
+.venv/bin/python -m gridcrew_testing.m3_documents \
+  --store "$GRIDCREW_M3_SOURCE_STORE" \
+  --port 18080
+```
+
+重开只接受应用标识/版本匹配的私有数据库。未知数据库或宽权限目录拒绝，不自动修复。用 Ctrl+C 停止本进程，服务等待自有请求线程退出；手册不提供共享资源清理命令。
+
+读取为 GET `/v1/documents/{document_key}/versions/{version}`，要求 `Authorization: Bearer <受控来源凭据>` 和稳定 `X-GridCrew-Request-Key`。正式客户端复用已有 `ReadOnlyDocumentGateway`，服务校验精确版本，Gateway 校验响应 Schema、版本、字节/长度/SHA及请求键。
+
+相同请求键和同一资料版本返回原回执，每次请求另追加尝试日志；键改绑另一版本返回 409，缺版本 404，未认证 401，不合法请求 400，写入 POST 405。没有 latest 回退、HTTP 上传或发布接口。资料内容、回执和日志禁止 UPDATE/DELETE；同版本不同内容导入拒绝。`data_time` 为资料在本服务注册时间，正文中的业务日期保持原字节。
+
+## 验证边界
+
+已实际验证两次独立进程启动、两版本 Gateway HTTP 字节、请求键冲突、进程重启后回执复用及认证/路径/缺版/写入拒绝，详见[执行记录](../tasks/GridCrew_M3_S4_独立资料服务与持久回执执行记录.md)。正向请求中的企业身份和版本引用为明确的软件夹具，不作为 OIDC、PostgreSQL、实际 Registry 授权或受治理 SkillRun/ToolCall 证明。
+
+本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。

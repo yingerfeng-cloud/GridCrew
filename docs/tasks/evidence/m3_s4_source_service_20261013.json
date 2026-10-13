@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "d26dde6033a57b7cc1d8938ac1d862385bf034ce",
+  "scope": "M3 independent persistent synthetic document source service",
+  "status": "source_storage_and_http_verified_enterprise_qualification_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "http_test": "original escalation review recovered after usage check; no bypass",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "source_documents_persisted_in_owned_test_store": 20,
+    "loopback_http_run": true,
+    "independent_process_restarts_tested": true,
+    "fixture_enterprise_authority": true,
+    "registered_enterprise_source_ids": false,
+    "sqlite_stores_enterprise_task_or_evaluation_state": false,
+    "dependency_or_lock_changed": false,
+    "docker_run": false,
+    "native_gridcrew_database_run": false,
+    "oidc_browser_run": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "real_evaluation_round_created": false,
+    "publication_or_activation_created": false,
+    "s3_passed": false,
+    "s4_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "store_software": {
+      "exit_code": 0,
+      "passed": 13,
+      "seconds": 0.06,
+      "environment": "actual temporary SQLite and source bytes"
+    },
+    "independent_http": {
+      "exit_code": 0,
+      "passed": 2,
+      "seconds": 0.29,
+      "environment": "owned Python child process, actual loopback HTTP via existing Tool Gateway; fixture authority/references",
+      "scope": "two versions, exact bytes, conflict, restart replay, auth/path/missing/write refusals and persistent journal"
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1218,
+      "deselected": 254,
+      "seconds": 20.31,
+      "scope": "integration/e2e excluded; HTTP tests run separately"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 449
+    },
+    "ruff_and_format": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 816
+    },
+    "docs_format_and_diff": {
+      "exit_code": 0
+    }
+  },
+  "boundaries": [
+    "exact persisted document versions; no latest fallback",
+    "same request key/version reuses original receipt and appends attempt journal",
+    "private owned directory/database; reopening requires application/schema marker",
+    "credentials excluded from storage/journal/readiness and provider environment not passed to children",
+    "SQLite only source document/HTTP facts; Temporal remains enterprise lifecycle authority",
+    "actual source data_time is registration time; synthetic business dates remain original bytes",
+    "no enterprise Artifact/Evidence UUIDs, Dataset/Suite/Run or publication claims",
+    "no customer or provider calls"
+  ],
+  "failures_preserved": [
+    {
+      "check": "first HTTP escalation",
+      "status": "not_executed",
+      "cause": "automatic approval review service usage limit",
+      "unsafe_determination": false,
+      "process_handle_created": false,
+      "log": ".tools/m3-s4-source-service-20261013/http-approval-failure.json",
+      "resolution": "ordinaryUsageAllowed true with primaryUsedPercent 1; same normal review path accepted subsequent command"
+    },
+    {
+      "check": "initial source lint/types",
+      "logs": [
+        ".tools/m3-s4-source-service-20261013/ruff-initial.log",
+        ".tools/m3-s4-source-service-20261013/mypy-initial.log"
+      ],
+      "cause": "Iterator import, SQL line length and narrow response dict inference",
+      "resolution": "proper import, split SQL string, explicit typed response body"
+    },
+    {
+      "check": "test module cross import",
+      "exit_code": 2,
+      "log": ".tools/m3-s4-source-service-20261013/mypy-tests.log",
+      "cause": "same test source discovered with two module names",
+      "resolution": "local explicit fixture authority; no type rule suppressed"
+    },
+    {
+      "check": "async HTTP lint",
+      "log": ".tools/m3-s4-source-service-20261013/ruff-before-final.log",
+      "cause": "blocking HTTP in async test and fixed child process rationale placement",
+      "resolution": "AsyncClient and exact call-site trusted command rationale"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+      "bytes": 14968,
+      "sha256": "db01254a9cff33d9d1ef09d1949a8a9403f036f1b6b12bdf9560fef6db12206c"
+    },
+    {
+      "path": "packages/py/testing/tests/test_m3_document_store.py",
+      "bytes": 5317,
+      "sha256": "574885ee648294951cf3a8099c62e49f74dac5c54f82dee43fec1991edeed774"
+    },
+    {
+      "path": "tests/integration/test_m3_persistent_document_service.py",
+      "bytes": 8898,
+      "sha256": "b0d41190c0f3e523750f0ed8d302b1046bb62e48186818c488ca8b4d092a1136"
+    },
+    {
+      "path": "docs/runbooks/M3_SYNTHETIC_DOCUMENT_SERVICE.md",
+      "bytes": 3430,
+      "sha256": "5514168ecf4511a9aa1ce2b2cf05f94126483ab93872169cc46c03ebaec39f66"
+    },
+    {
+      "path": "docs/runbooks/index.md",
+      "bytes": 1067,
+      "sha256": "ae99c02c543dc595bc93db74bb3d6ed367ab4e9ab9dfede18046d7eb354a0208"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_独立资料服务与持久回执执行记录.md",
+      "bytes": 4412,
+      "sha256": "729b24c2b0e22b64c70caf99724cf8ad80ae92121df4384aec0d3687377fbbfb"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 14477,
+      "sha256": "c8805ae24e1d52ccdbc09d791abc5afd2b45a40c8f80fa1191702c3034afa2c4"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s4-source-service-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "94d3ce30d2c206dacc2161127da485c8881f7b5e1b41f84c8f2b04483ef52497"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/format-final.log",
+      "bytes": 28,
+      "sha256": "ad9ea521de1f5a3dda13927c5aa65da6cb45aadb864b2db4730b6d79205611b8"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/http-approval-failure.json",
+      "bytes": 425,
+      "sha256": "c659c51eab419a0876c8c48d179b78685ce9a56987982b658b66faa30a1b3d9b"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/http-process.log",
+      "bytes": 98,
+      "sha256": "4de64934605dc63b561f8b2a59ff4a7fa10d1068e8dfcae0f632ddefa3a3b684"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/mypy-final.log",
+      "bytes": 45,
+      "sha256": "1eb4a3678de77c25f42681fb7ff9fe7f5bdd01f6f04880c32f2f92e50ab46914"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/mypy-fixed.log",
+      "bytes": 748,
+      "sha256": "d3e1326599de8a000421802f1e09c404ec99be8286681a13cf6cfb62b555c13d"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/mypy-initial.log",
+      "bytes": 358,
+      "sha256": "f9f916a2a78e06a213008740919a34029c400653d66d3f3af8ab4eeaf12ce1b3"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/mypy-tests.log",
+      "bytes": 748,
+      "sha256": "d3e1326599de8a000421802f1e09c404ec99be8286681a13cf6cfb62b555c13d"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/ruff-before-final.log",
+      "bytes": 850,
+      "sha256": "75cdcfcbc3725d93e489ae495c5b80b2fe5aceb038cd2ab902ac8a6f401cf875"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/ruff-fixed.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/ruff-import-fix.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/ruff-initial.log",
+      "bytes": 1185,
+      "sha256": "5cd8f1feebef097cfe565a2b1d295eea975002ad27b5beab03cf614e2a741d99"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "cb134fc820de0c57534ad658601b6e3b0b93bfda024d1e1da43c587916abcb0b"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "4a5ed65435d7182fa608586c4ce22d3e8b0f7140992e08ce22431f2d7152a13a"
+    },
+    {
+      "path": ".tools/m3-s4-source-service-20261013/store-tests.log",
+      "bytes": 99,
+      "sha256": "169cb5382724cae71d783949f50b5598d644b04e469bff86fa50631f3d6254b4"
+    }
+  ],
+  "remaining": [
+    "native Registry/Artifact/Evidence and actual source registration",
+    "real Dataset/Suite/round association and budget writer",
+    "actual S3 runtime/model/charge proof gates",
+    "S4 governed SkillRun/ToolCall and isolated write/approval/idempotency",
+    "complete evaluation/publication/recovery and real browser qualification",
+    "S8 separate authorization"
+  ]
+}
