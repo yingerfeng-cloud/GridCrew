@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "base_commit": "bd297ea",
+  "scope": "S2 existing employee draft editor and candidate UI; full S2 incomplete",
+  "user_direction": "Temporarily defer Docker verification and continue interface implementation.",
+  "sources": [
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "sha256": "3ae7762776408a7171daf30927cb3f5c24bd77cbc8ed4fde7d3e9f981efe3fb3"
+    },
+    {
+      "path": "apps/web/src/assemblyApi.ts",
+      "sha256": "405ae2593146e6a8bd36066006c7e0db1f281ede44324016962cf077b4a49383"
+    },
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "sha256": "7144a201851b4ec338ad344727d1eafed7af0713d607f625528cf4e9ea4cbde7"
+    },
+    {
+      "path": "apps/web/src/api.ts",
+      "sha256": "60db4946bb50ea822ffcffffddd135ee1d7c790e6de0de12b5a3a542d8a2fb68"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "sha256": "6d56864b7ada4b5c01d144f214901535847c3fce07f6e952213a92007f4d0bd6"
+    },
+    {
+      "path": "apps/web/tests/EmployeeAssembly.test.tsx",
+      "sha256": "c8cce623c8b7c29609a237813df496029aa8cbb8476ff2c46bc3a54931bc3755"
+    },
+    {
+      "path": "apps/web/tests/assemblyApi.test.ts",
+      "sha256": "0f33e21d436335eada8f0aab247cc6ded2d31fe43b43e29d568b3651f503da21"
+    }
+  ],
+  "frontend_validation": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "unit_tests": 22,
+    "new_unit_tests": 6,
+    "elapsed_seconds": "3.50",
+    "build": "passed",
+    "exit_code": 0,
+    "receipt": ".tools/m3-s2-interface-20261013/frontend-verified.txt",
+    "build_warning": "Main minified chunk exceeds 500 kB (996.76 kB); no threshold weakened."
+  },
+  "failures": [
+    {
+      "step": "lint",
+      "exit_code": 1,
+      "reason": "New test stringification / unsafe JSON types and async helpers",
+      "receipt": ".tools/m3-s2-interface-20261013/frontend-lint-failure.json"
+    },
+    {
+      "step": "typecheck",
+      "exit_code": 2,
+      "reason": "New tests did not narrow indexed array entries",
+      "receipt": ".tools/m3-s2-interface-20261013/frontend-typecheck-failure.json"
+    },
+    {
+      "step": "lint",
+      "exit_code": 1,
+      "reason": "Matcher introduced unsafe any in request-key test",
+      "receipt": ".tools/m3-s2-interface-20261013/frontend-lint-failure2.txt"
+    }
+  ],
+  "other_checks": {
+    "strict_baseline": "passed",
+    "s0_source_guard": "passed; original 20 sources preserved",
+    "security_scan_sources": 744,
+    "generated_contracts": "reproducible",
+    "diff_check": "passed"
+  },
+  "native_browser": "not_run",
+  "docker_validation": "deferred at user request",
+  "model_calls": 0,
+  "model_cost_cny": 0,
+  "limits": [
+    "Unit tests use HTTP doubles and jsdom, not native browser/API/OIDC evidence.",
+    "Three product templates and create-employee flow remain to implement.",
+    "Real evaluation, publication, activation and model/budget runtime are gated at S3-S5.",
+    "Prior default bridge inventory failure and two pending candidate SQL checks remain.",
+    "No remote CI."
+  ]
+}

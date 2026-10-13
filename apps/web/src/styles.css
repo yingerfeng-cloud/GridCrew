@@ -269,3 +269,21 @@ code {
     gap: 6px;
   }
 }
+.assembly-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 18px;
+}
+
+.assembly-editor {
+  margin-block-start: 24px;
+}
+
+.assembly-step {
+  margin-block: 24px;
+}
+
+.assembly-step .ant-alert,
+.assembly-editor > .ant-card-body > .ant-alert {
+  margin-block: 16px;
+}

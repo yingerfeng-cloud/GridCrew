@@ -1,0 +1,239 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { EmployeeAssembly } from "../src/EmployeeAssembly";
+
+const tenant = "10000000-0000-4000-8000-000000000001";
+const organization = "20000000-0000-4000-8000-000000000001";
+const employee = {
+  id: "30000000-0000-4000-8000-000000000001",
+  tenant_id: tenant,
+  organization_id: organization,
+  display_name: "合成文件核验员工",
+  position_id: "position",
+  status: "active",
+};
+const principal = {
+  principal_id: "author",
+  actor_type: "human" as const,
+  display_name: "Author",
+  selected_tenant_id: tenant,
+  tenants: [],
+  csrf_token: "csrf-unit-test",
+};
+const draft = {
+  checksum: "a".repeat(64),
+  current_revision: 1,
+  snapshot: {
+    draft_id: "40000000-0000-4000-8000-000000000001",
+    revision: 1,
+    employee: {
+      employee_id: employee.id,
+      display_name: employee.display_name,
+      business_key: "synthetic",
+      owner_principal_id: "owner",
+    },
+    content: {
+      schema_version: 1,
+      position: {
+        kind: "position",
+        object_id: "position",
+        version: 1,
+        checksum: "b".repeat(64),
+        scope: { tenant_id: tenant, organization_id: organization },
+      },
+      responsibilities: ["核验合成文件"],
+      prohibited_goals: ["禁止访问业务数据"],
+      escalation_rules: [],
+      skills: [],
+      tools: [],
+      connectors: [],
+      knowledge: [],
+      environments: [],
+      permission_policies: [],
+    },
+  },
+};
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function mount(actions = ["employee_assembly:read", "employee_assembly:manage"]) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <EmployeeAssembly principal={principal} actionCandidates={actions} />
+    </QueryClientProvider>,
+  );
+}
+
+function fixture(
+  patch: (init: RequestInit) => Response | Promise<Response>,
+  saved: unknown = draft,
+) {
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    const json = (value: unknown, status = 200) =>
+      new Response(JSON.stringify(value), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      });
+    if (init?.method === "PATCH") return await patch(init);
+    if (url.endsWith("/candidates") && init?.method === "POST")
+      return json(
+        {
+          checksum: "c".repeat(64),
+          evaluation_state: "not_started",
+          publication_state: "not_published",
+          snapshot: {
+            release_version: 9,
+            draft_revision: 1,
+            dependency_manifest: { nodes: [{}, {}, {}] },
+          },
+        },
+        201,
+      );
+    if (url.includes("/assembly-drafts") && init?.method === "POST") return json(saved, 201);
+    if (url.includes("/assembly-drafts?")) return json({ items: [saved], next_cursor: null });
+    if (url.includes("/digital-employees?")) return json({ items: [employee], next_cursor: null });
+    if (url.includes("/positions/"))
+      return json({ version: 1, template_id: "template", template_version: 1 });
+    if (url.includes("/position-templates/"))
+      return json({
+        items: [{ version: 1, name: "合成核验岗位", responsibilities: ["读取合成文本"] }],
+      });
+    if (url.includes("/employee-assembly-drafts/")) return json(saved);
+    throw new Error(`Unexpected fixture request ${url}`);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+async function openEditor() {
+  fireEvent.mouseDown(await screen.findByRole("combobox", { name: "选择已保存的员工" }));
+  fireEvent.click(await screen.findByText(employee.display_name));
+  fireEvent.click(await screen.findByRole("button", { name: "继续装配" }));
+  await screen.findByText("合成核验岗位");
+  fireEvent.click(screen.getByText("职责边界"));
+  await screen.findByRole("textbox", { name: "可接受的职责" });
+}
+
+function body(init?: RequestInit) {
+  if (typeof init?.body !== "string") throw new Error("Expected a JSON request body");
+  return JSON.parse(init.body) as { content: typeof draft.snapshot.content; reason: string };
+}
+
+describe("Employee assembly UI software boundaries (not real browser/API acceptance)", () => {
+  it("does not request employees or assets without the assembly read action", () => {
+    const fetch = fixture(() => {
+      throw new Error("No write expected");
+    });
+    mount([]);
+    expect(screen.getByText("当前身份尚未获得员工装配读取权限")).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("preserves local edits and CAS revision when the server rejects a conflicting save", async () => {
+    const fetch = fixture(
+      () =>
+        new Response(
+          JSON.stringify({ error: { code: "GC-VERSION-CONFLICT", message: "conflict" } }),
+          { status: 409 },
+        ),
+    );
+    mount();
+    await openEditor();
+    const input = screen.getByRole("textbox", { name: "可接受的职责" });
+    fireEvent.change(input, { target: { value: "保留我的未保存职责" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "本次修改或构建说明" }), {
+      target: { value: "完善职责" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存草稿" }));
+    await screen.findByText("草稿已被其他人修改。本地内容已保留，请重新载入后合并修改。");
+    expect(input).toHaveValue("保留我的未保存职责");
+    expect(screen.getByRole("button", { name: "重新载入" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "返回草稿列表" })).toBeDisabled();
+    const write = fetch.mock.calls.find(([, init]) => init?.method === "PATCH")?.[1];
+    expect(write?.headers).toMatchObject({ "If-Match": "1", "X-CSRF-Token": "csrf-unit-test" });
+  });
+
+  it("reuses the same operation key after an unknown response and shows only server revision", async () => {
+    let attempts = 0;
+    const fetch = fixture((init) => {
+      attempts++;
+      if (attempts === 1) throw new TypeError("connection lost");
+      const payload = body(init);
+      return new Response(
+        JSON.stringify({
+          ...draft,
+          current_revision: 2,
+          snapshot: { ...draft.snapshot, revision: 2, content: payload.content },
+        }),
+        { status: 200 },
+      );
+    });
+    mount();
+    await openEditor();
+    fireEvent.change(screen.getByRole("textbox", { name: "可接受的职责" }), {
+      target: { value: " 第一项 \n\n 第二项 " },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "本次修改或构建说明" }), {
+      target: { value: "完善职责" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存草稿" }));
+    await screen.findByText("connection lost");
+    fireEvent.click(screen.getByRole("button", { name: "保存草稿" }));
+    await screen.findByText("草稿修订 2 已保存");
+    const writes = fetch.mock.calls.filter(([, init]) => init?.method === "PATCH");
+    expect(writes).toHaveLength(2);
+    expect(new Headers(writes[0]?.[1]?.headers).get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/);
+    expect(writes[0]?.[1]?.headers).toEqual(writes[1]?.[1]?.headers);
+    expect(body(writes[1]?.[1]).content.responsibilities).toEqual(["第一项", "第二项"]);
+    fireEvent.click(screen.getByText("候选沙箱"));
+    expect(screen.getByRole("button", { name: "构建候选" })).toBeDisabled();
+    fireEvent.click(screen.getByText("评测与发布"));
+    expect(screen.getByRole("button", { name: "开始评测" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "发布并入职" })).toBeDisabled();
+  });
+
+  it("builds only the saved candidate and displays server metadata without evaluation qualification", async () => {
+    const ref = draft.snapshot.content.position;
+    const saved = {
+      ...draft,
+      snapshot: {
+        ...draft.snapshot,
+        content: {
+          ...draft.snapshot.content,
+          workflow: { reference: { ...ref, kind: "workflow" } },
+          skills: [{ reference: { ...ref, kind: "skill" } }],
+          model_policy: { ...ref, kind: "model_policy" },
+          autonomy_policy: { ...ref, kind: "autonomy_policy" },
+          memory_policy: { ...ref, kind: "memory_policy" },
+          data_scope_policy: { ...ref, kind: "data_scope_policy" },
+          prompt: { ...ref, kind: "prompt" },
+          permission_policies: [{ ...ref, kind: "permission_policy" }],
+        },
+      },
+    };
+    const fetch = fixture(() => {
+      throw new Error("No save expected");
+    }, saved);
+    mount();
+    await openEditor();
+    fireEvent.change(screen.getByRole("textbox", { name: "本次修改或构建说明" }), {
+      target: { value: "构建隔离候选" },
+    });
+    fireEvent.click(screen.getByText("候选沙箱"));
+    fireEvent.click(screen.getByRole("button", { name: "构建候选" }));
+    await screen.findByText("候选版本 9");
+    expect(screen.getByText("尚未开始")).toBeInTheDocument();
+    expect(screen.getByText("尚未发布")).toBeInTheDocument();
+    const write = fetch.mock.calls.find(([url]) => url.endsWith("/candidates"))?.[1];
+    expect(write?.headers).toMatchObject({ "If-Match": "1", "X-CSRF-Token": "csrf-unit-test" });
+    expect(body(write)).toEqual({ reason: "构建隔离候选" });
+  });
+});

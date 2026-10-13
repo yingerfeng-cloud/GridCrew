@@ -82,7 +82,7 @@ async function apiResponse(path: string, init?: RequestInit): Promise<Response> 
   return response;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await apiResponse(path, init);
   return (await response.json()) as T;
 }

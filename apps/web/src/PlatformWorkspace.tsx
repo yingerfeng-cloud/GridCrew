@@ -30,6 +30,7 @@ import {
 import { TaskReview } from "./TaskReview";
 import { ScheduleManagement } from "./ScheduleManagement";
 import { TaskExecution } from "./TaskExecution";
+import { EmployeeAssembly } from "./EmployeeAssembly";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -152,6 +153,15 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
 
   return (
     <div className="platform-grid" aria-label="GridCrew 最小平台界面">
+      {scope.data?.action_candidates.some(
+        (action) => action === "employee_assembly:read" || action === "employee_assembly:manage",
+      ) ? (
+        <EmployeeAssembly
+          key={tenantId}
+          principal={principal}
+          actionCandidates={scope.data?.action_candidates ?? []}
+        />
+      ) : null}
       <TaskReview principal={principal} />
       <ScheduleManagement
         principal={principal}

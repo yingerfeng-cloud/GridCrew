@@ -1,0 +1,258 @@
+import type { components } from "@gridcrew/contracts";
+
+import { request } from "./api";
+
+type Schemas = components["schemas"];
+export type AssemblyContent = Schemas["AssemblyContent"];
+export type DraftView = Schemas["AssemblyDraftView"];
+export type CandidateView = Schemas["AssemblyCandidateView"];
+export type AssetReference = Schemas["AssetVersionContract"];
+export type Capability = Schemas["DependencyContract"];
+export type Employee = Schemas["DigitalEmployeeView"];
+export type Choice = { label: string; reference: AssetReference; dependency?: Capability };
+export type ChoiceField =
+  | "workflow"
+  | "skills"
+  | "tools"
+  | "connectors"
+  | "environments"
+  | "knowledge"
+  | "model_policy"
+  | "autonomy_policy"
+  | "memory_policy"
+  | "data_scope_policy"
+  | "prompt"
+  | "permission_policies";
+
+const routes: Record<ChoiceField, string> = {
+  workflow: "workflow-definitions",
+  skills: "skills",
+  tools: "tools",
+  connectors: "connectors",
+  environments: "connector-environment-bindings",
+  knowledge: "knowledge-snapshots",
+  model_policy: "model-policies",
+  autonomy_policy: "autonomy-policies",
+  memory_policy: "memory-policies",
+  data_scope_policy: "data-scope-policies",
+  prompt: "prompt-templates",
+  permission_policies: "permission-policies",
+};
+
+async function collection<T>(path: string): Promise<T[]> {
+  const items: T[] = [];
+  const seen = new Set<string>();
+  let cursor: string | null = null;
+  for (let page = 0; page < 50; page++) {
+    const query = new URLSearchParams({ limit: "100" });
+    if (cursor) query.set("cursor", cursor);
+    const value = await request<{ items: T[]; next_cursor?: string | null }>(`${path}?${query}`);
+    items.push(...value.items);
+    cursor = value.next_cursor ?? null;
+    if (!cursor) return items;
+    if (seen.has(cursor)) throw new Error("资产列表分页异常，请重新载入");
+    seen.add(cursor);
+  }
+  throw new Error("资产列表超过本次载入上限");
+}
+
+export function listAssemblyEmployees(): Promise<Employee[]> {
+  return collection<Employee>("/api/v1/digital-employees");
+}
+
+export function listAssemblyDrafts(employeeId: string): Promise<DraftView[]> {
+  return collection<DraftView>(`/api/v1/digital-employees/${employeeId}/assembly-drafts`);
+}
+
+export function loadAssemblyDraft(draftId: string): Promise<DraftView> {
+  return request(`/api/v1/employee-assembly-drafts/${draftId}`);
+}
+
+function headers(csrf: string, key: string, revision?: number): Record<string, string> {
+  return {
+    "Content-Type": "application/json",
+    "X-CSRF-Token": csrf,
+    "Idempotency-Key": key,
+    ...(revision === undefined ? {} : { "If-Match": String(revision) }),
+  };
+}
+
+export function createAssemblyDraft(
+  employeeId: string,
+  csrf: string,
+  key: string,
+): Promise<DraftView> {
+  return request(`/api/v1/digital-employees/${employeeId}/assembly-drafts`, {
+    method: "POST",
+    headers: headers(csrf, key),
+    body: JSON.stringify({ reason: "开始员工装配" }),
+  });
+}
+
+export function saveAssemblyDraft(
+  draft: DraftView,
+  content: AssemblyContent,
+  reason: string,
+  csrf: string,
+  key: string,
+): Promise<DraftView> {
+  return request(`/api/v1/employee-assembly-drafts/${draft.snapshot.draft_id}`, {
+    method: "PATCH",
+    headers: headers(csrf, key, draft.current_revision),
+    body: JSON.stringify({ content, reason }),
+  });
+}
+
+export function buildAssemblyCandidate(
+  draft: DraftView,
+  reason: string,
+  csrf: string,
+  key: string,
+): Promise<CandidateView> {
+  return request(`/api/v1/employee-assembly-drafts/${draft.snapshot.draft_id}/candidates`, {
+    method: "POST",
+    headers: headers(csrf, key, draft.current_revision),
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function loadAssemblyPosition(positionId: string) {
+  const position = await request<Schemas["PositionView"]>(`/api/v1/positions/${positionId}`);
+  const versions = await request<Schemas["PositionTemplateVersionList"]>(
+    `/api/v1/position-templates/${position.template_id}/versions`,
+  );
+  const template = versions.items.find((v) => v.version === position.template_version);
+  if (!template) throw new Error("岗位模板版本不存在");
+  return { position, template };
+}
+
+export function referenceKey(ref: AssetReference): string {
+  return `${ref.kind}:${ref.object_id}:${ref.version}:${ref.checksum}`;
+}
+
+function allowedScope(scope: Schemas["AssetScopeContract"], employee: Employee) {
+  return (
+    scope.tenant_id === employee.tenant_id &&
+    !scope.workspace_id &&
+    (!scope.organization_id || scope.organization_id === employee.organization_id)
+  );
+}
+
+export async function loadAssemblyChoices(
+  field: ChoiceField,
+  employee: Employee,
+): Promise<Choice[]> {
+  const base = `/api/v1/${routes[field]}`;
+  if (field === "environments") {
+    return (await collection<Schemas["ConnectorEnvironmentView"]>(base))
+      .filter((v) => v.status === "active" && allowedScope(v.reference.scope, employee))
+      .map((v) => ({ label: `${v.name} · v${v.reference.version}`, reference: v.reference }));
+  }
+  if (field === "knowledge") {
+    return (await collection<Schemas["KnowledgeSnapshotView"]>(base))
+      .filter((v) => v.status === "active" && allowedScope(v.snapshot.scope, employee))
+      .map((v) => ({
+        label: `${v.name} · v${v.snapshot.version}`,
+        reference: {
+          kind: "knowledge_snapshot",
+          object_id: v.id,
+          version: v.snapshot.version,
+          checksum: v.checksum,
+          schema_version: 1,
+          scope: v.snapshot.scope,
+        },
+      }));
+  }
+  if (field === "permission_policies") {
+    const objects = await collection<Schemas["PermissionPolicyView"]>(base);
+    const lists = await Promise.all(
+      objects.map(async (object) => {
+        const value = await request<Schemas["PolicyVersionList"]>(`${base}/${object.id}/versions`);
+        return value.items.map(
+          (v): Choice => ({
+            label: `${object.business_key} · v${v.version}`,
+            reference: {
+              kind: "permission_policy",
+              object_id: v.policy_id,
+              version: v.version,
+              checksum: v.checksum,
+              schema_version: v.schema_version,
+              scope: { tenant_id: object.tenant_id },
+            },
+          }),
+        );
+      }),
+    );
+    return lists.flat();
+  }
+  const registry = ["workflow", "skills", "tools", "connectors"].includes(field);
+  const objects = await collection<
+    Schemas["RegistryObjectView"] | Schemas["RuntimePolicyObjectView"]
+  >(base);
+  const lists = await Promise.all(
+    objects
+      .filter(
+        (v) =>
+          v.status === "active" &&
+          v.current_version !== null &&
+          allowedScope(
+            {
+              tenant_id: v.tenant_id,
+              organization_id: v.organization_id,
+              workspace_id: v.workspace_id,
+            },
+            employee,
+          ),
+      )
+      .map(async (object) => {
+        if (registry) {
+          const value = await request<Schemas["RegistryVersionList"]>(
+            `${base}/${object.id}/versions`,
+          );
+          return value.items
+            .filter((v) => allowedScope(v.snapshot.scope, employee))
+            .map((v): Choice => {
+              const s = v.snapshot;
+              const reference: AssetReference = {
+                kind: s.kind,
+                scope: s.scope,
+                object_id: s.object_id,
+                version: s.version,
+                checksum: v.checksum,
+                schema_version: 1,
+              };
+              return {
+                label: `${s.definition.name} · v${s.version}`,
+                reference,
+                dependency: {
+                  reference,
+                  binding_id: s.definition.binding_id,
+                  implementation_digest: s.definition.implementation_digest,
+                  input_schema_checksum: s.definition.input_schema_checksum,
+                  output_schema_checksum: s.definition.output_schema_checksum,
+                },
+              };
+            });
+        }
+        const value = await request<Schemas["RuntimePolicyVersionList"]>(
+          `${base}/${object.id}/versions`,
+        );
+        return value.items
+          .filter((v) => allowedScope(v.snapshot.scope, employee))
+          .map(
+            (v): Choice => ({
+              label: `${v.snapshot.definition.name} · v${v.snapshot.version}`,
+              reference: {
+                kind: v.snapshot.kind,
+                scope: v.snapshot.scope,
+                object_id: v.snapshot.object_id,
+                version: v.snapshot.version,
+                checksum: v.checksum,
+                schema_version: 1,
+              },
+            }),
+          );
+      }),
+  );
+  return lists.flat();
+}
