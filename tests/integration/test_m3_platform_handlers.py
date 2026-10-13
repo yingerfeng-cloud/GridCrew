@@ -16,6 +16,7 @@ from gridcrew_application import ArtifactService, AuthorizationDenied
 from gridcrew_application.artifacts import ArtifactStorageUnavailable, StoredObjectMetadata
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
 from gridcrew_application.policy import Action
+from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract, PayloadReference
 from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspectionInput
@@ -23,6 +24,7 @@ from gridcrew_domain.assembly import AssetKind, AssetScope
 from gridcrew_domain.registry import DeploymentBinding
 from gridcrew_persistence.artifacts import SqlArtifactStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
+from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
@@ -325,6 +327,131 @@ async def test_source_api_persists_metadata_and_audit_without_task_or_registry_m
         await h.ctx.client.get(f"/api/v1/connector-document-reads/{read_id}")
     ).status_code == 404
     assert await facts(h.ctx) == after
+
+
+async def test_source_association_uses_real_metadata_bytes_fk_and_one_transaction(
+    handlers: HandlerContext,
+    tmp_path: Path,
+) -> None:
+    """Prepared native case with file-backed storage, not S3 upload compatibility proof."""
+    h, ctx = handlers, handlers.ctx
+    async with ctx.engine.begin() as connection:
+        writer, _ = await actor(
+            connection,
+            ctx.ids,
+            tuple(
+                a.value
+                for a in (
+                    Action.CONNECTOR_READ,
+                    Action.CONNECTOR_TEST,
+                    Action.ARTIFACT_READ,
+                    Action.ARTIFACT_DOWNLOAD,
+                    Action.EVIDENCE_READ,
+                    Action.EVIDENCE_CREATE,
+                    Action.ARTIFACT_EVIDENCE_LINK,
+                )
+            ),
+        )
+        await connection.execute(
+            text(
+                "INSERT INTO artifact_versions (tenant_id,artifact_id,version,object_key,checksum,"
+                "size_bytes,media_type,storage_status,scan_status,created_by) VALUES "
+                "(:tenant,:artifact,2,:key,:sha,:size,'text/plain','available','clean',:actor)"
+            ),
+            {
+                "tenant": ctx.ids["tenant"],
+                "artifact": ctx.ids["artifact"],
+                "key": "source-native/" + uuid4().hex,
+                "sha": SHA,
+                "size": len(CONTENT),
+                "actor": writer.principal_id,
+            },
+        )
+        key = await connection.scalar(
+            text(
+                "SELECT object_key FROM artifact_versions WHERE tenant_id=:tenant "
+                "AND artifact_id=:artifact AND version=2"
+            ),
+            {"tenant": ctx.ids["tenant"], "artifact": ctx.ids["artifact"]},
+        )
+    assert isinstance(key, str)
+    path = tmp_path / "source-native.txt"
+    path.write_bytes(CONTENT)
+    runtime = ctx.app.state.runtime
+    artifacts = ArtifactService(
+        runtime.authorization,
+        SqlArtifactStore.from_engine(ctx.engine),
+        ReadOnlyFileFixtureStore(key, path),
+        environment="test",
+        max_upload_bytes=65536,
+    )
+    runtime.source_registrations = SourceRegistrationService(
+        runtime.authorization,
+        runtime.document_sources,
+        artifacts,
+        SqlSourceRegistrationStore.from_engine(ctx.engine),
+    )
+    ctx.selected = writer
+    source_response = await ctx.client.post(
+        "/api/v1/connector-document-reads",
+        json={
+            "operation_key": "native.provenance." + uuid4().hex,
+            "connector": h.connector.model_dump(mode="json"),
+            "environment": h.environment.model_dump(mode="json"),
+            "input": {
+                "document_key": "document.v1",
+                "document_version": 1,
+                "expected_checksum": SHA,
+            },
+        },
+    )
+    assert source_response.status_code == 200, source_response.text
+    read_id = source_response.headers["X-GridCrew-Source-Read-ID"]
+    payload = {
+        "source_read_id": read_id,
+        "artifact": {
+            "artifact_id": str(ctx.ids["artifact"]),
+            "artifact_version": 2,
+            "checksum": SHA,
+        },
+    }
+    first = await ctx.client.post("/api/v1/connector-source-registrations", json=payload)
+    assert first.status_code == 200, first.text
+    repeated = await ctx.client.post("/api/v1/connector-source-registrations", json=payload)
+    assert repeated.json() == first.json()
+    evidence = await ctx.client.get(f"/api/v1/evidence/{first.json()['evidence_id']}")
+    assert (
+        evidence.status_code == 200
+        and evidence.json()["source_kind"] == "connector_diagnostic_read"
+    )
+    assert evidence.json()["verification_details"]["source_read_id"] == read_id
+    assert evidence.json()["checksum"] == SHA
+    async with ctx.engine.connect() as connection:
+        transaction = await connection.begin()
+        for statement in (
+            "UPDATE connector_source_registrations SET checksum=:sha WHERE id=:id",
+            "DELETE FROM connector_source_registrations WHERE id=:id",
+        ):
+            with pytest.raises(DBAPIError, match="immutable"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(statement), {"id": UUID(first.json()["id"]), "sha": "0" * 64}
+                    )
+        assert (
+            await connection.scalar(
+                text(
+                    "SELECT count(*) FROM connector_source_registrations WHERE tenant_id=:tenant "
+                    "AND source_read_id=:read"
+                ),
+                {"tenant": ctx.ids["tenant"], "read": UUID(read_id)},
+            )
+            == 1
+        )
+        await transaction.rollback()
+    ctx.selected = ctx.actors["handler_reader"]
+    assert (
+        await ctx.client.get(f"/api/v1/connector-source-registrations/{first.json()['id']}")
+    ).status_code == 404
 
 
 async def test_registered_skills_execute_real_file_and_http_results(

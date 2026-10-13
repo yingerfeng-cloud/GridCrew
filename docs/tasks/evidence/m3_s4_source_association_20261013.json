@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "c1aa609",
+  "scope": "M3 diagnostic source to Artifact/Evidence association API and UI",
+  "status": "software_verified_migration_native_browser_and_governed_execution_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "provenance_service_and_ui_composed": true,
+    "server_source_and_stored_bytes_rechecked": true,
+    "client_verified_flag_accepted": false,
+    "default_grant_changed": false,
+    "provenance_purpose": "registry_diagnostic",
+    "migration_prepared": "0027_m3_source_registration",
+    "migration_applied": false,
+    "actual_database_association_run_in_batch": false,
+    "real_browser_run": false,
+    "docker_run": false,
+    "source_http_run_in_batch": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "new_dependency": false,
+    "cross_reload_registration_recovery": false,
+    "real_evaluation_run_created": false,
+    "publication_or_activation_created": false,
+    "s4_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend": {
+      "exit_code": 0,
+      "passed": 1264,
+      "deselected": 256,
+      "seconds": 21.71,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 109,
+      "files": 10,
+      "seconds": 6.49,
+      "new_tests": 3,
+      "scope": "jsdom with explicit API doubles"
+    },
+    "new_backend_tests": {
+      "application_ports": 12,
+      "sql_session_composition": 10,
+      "api_service_composition": 3,
+      "csrf_additional_path": 1
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 465
+    },
+    "ruff_format_typescript_lint": {
+      "exit_code": 0
+    },
+    "contracts": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 839,
+      "sources": 841
+    },
+    "offline_migration": {
+      "exit_code": 0,
+      "head": "0027_m3_source_registration",
+      "applied": false
+    },
+    "build": {
+      "exit_code": 0,
+      "main_js_kb": 1237.75,
+      "main_js_gzip_kb": 385.37,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    }
+  },
+  "native_case": {
+    "path": "tests/integration/test_m3_platform_handlers.py",
+    "status": "prepared_not_run",
+    "storage": "actual file fixture; not S3 upload proof"
+  },
+  "log_directory": ".tools/m3-s4-source-association-20261013",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/document_source_routes.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/api/tests/test_source_registration_routes.py",
+    "apps/web/src/SourceRegistration.tsx",
+    "apps/web/src/api.ts",
+    "apps/web/src/sourceRegistrationApi.ts",
+    "apps/web/tests/SourceRegistration.test.tsx",
+    "docs/runbooks/M3_SYNTHETIC_DOCUMENT_SERVICE.md",
+    "docs/tasks/GridCrew_M3_S4_来源证据关联执行记录.md",
+    "docs/tasks/evidence/m3_s4_source_association_20261013.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0027_m3_source_registration.py",
+    "packages/py/application/src/gridcrew_application/source_registrations.py",
+    "packages/py/application/tests/test_source_registrations.py",
+    "packages/py/contracts/src/gridcrew_contracts/source_registrations.py",
+    "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_read_models.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_registrations.py",
+    "packages/py/persistence/tests/test_sql_source_registrations.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_platform_handlers.py",
+    "tests/integration/test_m3_registry_migrations.py"
+  ]
+}

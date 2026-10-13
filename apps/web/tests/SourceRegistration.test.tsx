@@ -15,6 +15,7 @@ import {
 type Schemas = components["schemas"];
 const bytes = new TextEncoder().encode("合成资料版本一");
 const checksum = createHash("sha256").update(bytes).digest("hex");
+const readRecordId = "33e5cb89-7934-4c3b-b83f-2c852560b2a3";
 const workspace: Schemas["WorkspaceView"] = {
   id: "workspace",
   tenant_id: "tenant",
@@ -140,9 +141,17 @@ const actions = [
   "connector:test",
   "artifact:create",
   "artifact:create_version",
+  "artifact:read",
+  "artifact:download",
+  "evidence:create",
+  "evidence:read",
+  "artifact_evidence:link",
 ];
 const json = (value: unknown, status = 200) =>
-  new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(value), {
+    status,
+    headers: { "Content-Type": "application/json", "X-GridCrew-Source-Read-ID": readRecordId },
+  });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -181,6 +190,22 @@ function responses(uploadResponse: (init: RequestInit) => Response = () => json(
     }
     if (url.endsWith("/artifacts")) return json(artifact, 201);
     if (url.endsWith("/artifacts/artifact/versions")) return uploadResponse(init ?? {});
+    if (url.endsWith("/connector-source-registrations"))
+      return json({
+        id: "source-registration",
+        tenant_id: "tenant",
+        organization_id: "organization",
+        workspace_id: "workspace",
+        actor_id: "human",
+        purpose: "registry_diagnostic",
+        source_read_id: readRecordId,
+        artifact: { artifact_id: artifact.id, artifact_version: 1, checksum },
+        evidence_id: "source-evidence",
+        evidence_verification_status: "verified",
+        link_id: "source-link",
+        link_status: "active",
+        created_at: "2026-10-13T00:05:00Z",
+      });
     throw new Error(`Unexpected software request ${url}`);
   });
   vi.stubGlobal("fetch", fetch);
@@ -208,6 +233,55 @@ async function review() {
 }
 
 describe("Source registration UI software boundaries (no native API/browser proof)", () => {
+  it("requires a server read record before offering registration", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Response(JSON.stringify(output), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+      ),
+    );
+    await expect(
+      readSource(
+        environment,
+        { document_key: output.document_key, document_version: 1, expected_checksum: checksum },
+        output.request_key,
+        principal.csrf_token,
+      ),
+    ).rejects.toThrow("来源读取记录尚未确认");
+  });
+  it("separates source Evidence from upload Evidence and submits only exact server references", async () => {
+    const fetch = responses();
+    mount();
+    await review();
+    fireEvent.click(screen.getByRole("button", { name: "保存为资料版本" }));
+    await screen.findByText("资料版本已保存");
+    expect(screen.queryByText("来源证据已关联")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "核对并关联来源证据" }));
+    await screen.findByText("来源证据已关联");
+    expect(screen.getByText("upload-evidence")).toBeInTheDocument();
+    expect(screen.getByText("source-evidence")).toBeInTheDocument();
+    const call = fetch.mock.calls.find(([url]) => url.endsWith("/connector-source-registrations"));
+    expect(JSON.parse(call?.[1]?.body as string)).toEqual({
+      source_read_id: readRecordId,
+      artifact: { artifact_id: artifact.id, artifact_version: 1, checksum },
+    });
+  });
+  it("does not request a source association without independent evidence permissions", async () => {
+    const fetch = responses();
+    mount(actions.filter((v) => v !== "evidence:create"));
+    await review();
+    fireEvent.click(screen.getByRole("button", { name: "保存为资料版本" }));
+    await screen.findByText("资料版本已保存");
+    expect(screen.getByRole("button", { name: "核对并关联来源证据" })).toBeDisabled();
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/connector-source-registrations"))).toBe(
+      false,
+    );
+  });
   it("loads server metadata with read grants and never reads source bytes to display history", async () => {
     const fetch = responses();
     mount(actions.filter((v) => v !== "connector:test"));
@@ -344,7 +418,7 @@ describe("Source registration UI software boundaries (no native API/browser proo
     const attempt: SourceRegistrationAttempt = { key: "software.operation" };
     await expect(
       registerSource(
-        { output, bytes, text: "合成资料版本一" },
+        { recordId: readRecordId, output, bytes, text: "合成资料版本一" },
         workspace,
         artifact.business_key,
         artifact.title,

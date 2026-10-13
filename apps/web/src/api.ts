@@ -87,6 +87,14 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+export async function requestWithHeaders<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<{ data: T; headers: Headers }> {
+  const response = await apiResponse(path, init);
+  return { data: (await response.json()) as T, headers: response.headers };
+}
+
 function idempotencyKey(): string {
   return crypto.randomUUID();
 }

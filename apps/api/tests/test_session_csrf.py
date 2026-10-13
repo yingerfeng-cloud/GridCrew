@@ -35,6 +35,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import DependencyStatus, ScheduleSyncView, SmokeRequest, SmokeWorkflowResult
 from gridcrew_observability import (
@@ -255,6 +256,7 @@ class ApiRuntimeStub:
         self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.document_sources = cast("DocumentSourceService", object())
+        self.source_registrations = cast(SourceRegistrationService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
@@ -359,7 +361,10 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
     assert store.revoked is False
 
 
-def test_document_source_read_requires_cookie_csrf_origin_and_authentication() -> None:
+@pytest.mark.parametrize(
+    "path", ["/api/v1/connector-document-reads", "/api/v1/connector-source-registrations"]
+)
+def test_document_source_mutation_requires_cookie_csrf_origin_and_authentication(path: str) -> None:
     current_identity = identity()
     store = StubStore(current_identity)
     store.session_hash = digest("browser-session")
@@ -369,12 +374,10 @@ def test_document_source_read_requires_cookie_csrf_origin_and_authentication() -
     )
     with TestClient(create_app(api_settings(), runtime_override=ApiRuntimeStub(service))) as client:
         client.cookies.set(api_settings().session_cookie_name, "browser-session")
-        missing = client.post(
-            "/api/v1/connector-document-reads", json={}, headers={"Origin": "http://127.0.0.1:5173"}
-        )
+        missing = client.post(path, json={}, headers={"Origin": "http://127.0.0.1:5173"})
         assert missing.status_code == 403 and missing.json()["error"]["code"] == "GC-AUTH-CSRF"
         foreign = client.post(
-            "/api/v1/connector-document-reads",
+            path,
             json={},
             headers={"Origin": "https://outside.invalid", "X-CSRF-Token": "valid-csrf"},
         )
@@ -382,7 +385,7 @@ def test_document_source_read_requires_cookie_csrf_origin_and_authentication() -
             foreign.status_code == 403 and foreign.json()["error"]["code"] == "GC-AUTH-CSRF-ORIGIN"
         )
         client.cookies.clear()
-        anonymous = client.post("/api/v1/connector-document-reads", json={})
+        anonymous = client.post(path, json={})
         assert anonymous.status_code == 401
 
 

@@ -28,6 +28,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -70,6 +71,7 @@ from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
+from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -126,6 +128,7 @@ class ApiRuntime(Protocol):
     runtime_policies: RuntimePolicyService
     document_source_gateway: ReadOnlyDocumentGateway
     document_sources: DocumentSourceService
+    source_registrations: SourceRegistrationService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -249,6 +252,12 @@ class InfrastructureRuntime:
             self.object_store,
             environment=settings.env.value,
             max_upload_bytes=settings.artifact_max_upload_bytes,
+        )
+        self.source_registrations = SourceRegistrationService(
+            self.authorization,
+            self.document_sources,
+            self.artifacts,
+            SqlSourceRegistrationStore.from_engine(self.engine),
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

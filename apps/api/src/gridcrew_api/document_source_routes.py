@@ -7,8 +7,10 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Query, Request, Response
 from gridcrew_application import AuthorizationSubject, PlatformApplicationError
+from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_contracts.document_connector import ConnectorDiagnosticReadRequest, DocumentReadOutput
 from gridcrew_contracts.source_reads import SourceReadList, SourceReadView
+from gridcrew_contracts.source_registrations import RegisterSourceRequest, SourceRegistrationView
 from gridcrew_tool_gateway.document_connector import (
     ConnectorReadError,
     ConnectorReadPermit,
@@ -112,3 +114,29 @@ def register_document_source_routes(
     ) -> SourceReadView:
         service = cast(DocumentSourceService, request.app.state.runtime.document_sources)
         return await service.get(subject, read_id)
+
+    @app.post(
+        "/api/v1/connector-source-registrations",
+        response_model=SourceRegistrationView,
+        responses=ERRORS,
+        tags=["connector-source-diagnostics"],
+        operation_id="register_connector_source_provenance",
+    )
+    async def associate_source(
+        request: Request, payload: RegisterSourceRequest, subject: AuthorizationSubject = marker
+    ) -> SourceRegistrationView:
+        service = cast(SourceRegistrationService, request.app.state.runtime.source_registrations)
+        return await service.register(subject, payload)
+
+    @app.get(
+        "/api/v1/connector-source-registrations/{registration_id}",
+        response_model=SourceRegistrationView,
+        responses=ERRORS,
+        tags=["connector-source-diagnostics"],
+        operation_id="get_connector_source_provenance",
+    )
+    async def get_registration(
+        request: Request, registration_id: UUID, subject: AuthorizationSubject = marker
+    ) -> SourceRegistrationView:
+        service = cast(SourceRegistrationService, request.app.state.runtime.source_registrations)
+        return await service.get(subject, registration_id)

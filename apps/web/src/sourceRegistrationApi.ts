@@ -1,12 +1,18 @@
 import type { components } from "@gridcrew/contracts";
 
-import { createArtifact, request, uploadArtifactVersion } from "./api";
+import { createArtifact, request, requestWithHeaders, uploadArtifactVersion } from "./api";
 
 type Schemas = components["schemas"];
 export type SourceEnvironment = Schemas["ConnectorEnvironmentView"];
 export type SourceDocument = Schemas["DocumentReadOutput"];
 export type SourceWorkspace = Schemas["WorkspaceView"];
-export type SourceRead = { output: SourceDocument; bytes: Uint8Array<ArrayBuffer>; text: string };
+export type SourceRead = {
+  recordId: string;
+  output: SourceDocument;
+  bytes: Uint8Array<ArrayBuffer>;
+  text: string;
+};
+export type SourceProvenance = Schemas["SourceRegistrationView"];
 export type SourceReadHistory = Schemas["SourceReadList"];
 
 export function sourceReadHistory(environmentId: string): Promise<SourceReadHistory> {
@@ -54,7 +60,7 @@ export async function readSource(
   operationKey: string,
   csrf: string,
 ): Promise<SourceRead> {
-  const output = await request<SourceDocument>("/api/v1/connector-document-reads", {
+  const result = await requestWithHeaders<SourceDocument>("/api/v1/connector-document-reads", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
     body: JSON.stringify({
@@ -65,6 +71,13 @@ export async function readSource(
       input,
     }),
   });
+  const output = result.data;
+  const recordId = result.headers.get("X-GridCrew-Source-Read-ID");
+  if (
+    !recordId ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(recordId)
+  )
+    throw new Error("来源读取记录尚未确认，请核对服务端回执");
   if (
     output.request_key !== operationKey ||
     output.document_key !== input.document_key ||
@@ -95,7 +108,37 @@ export async function readSource(
   } catch {
     throw new Error("来源不是完整 UTF-8 文本");
   }
-  return { output, bytes, text };
+  return { recordId, output, bytes, text };
+}
+
+export async function associateSource(
+  read: SourceRead,
+  uploaded: Schemas["ArtifactUploadView"],
+  csrf: string,
+): Promise<SourceProvenance> {
+  const result = await request<SourceProvenance>("/api/v1/connector-source-registrations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+    body: JSON.stringify({
+      source_read_id: read.recordId,
+      artifact: {
+        artifact_id: uploaded.artifact.id,
+        artifact_version: uploaded.artifact_version.version,
+        checksum: read.output.checksum,
+      },
+    }),
+  });
+  if (
+    result.source_read_id !== read.recordId ||
+    result.artifact.artifact_id !== uploaded.artifact.id ||
+    result.artifact.artifact_version !== uploaded.artifact_version.version ||
+    result.artifact.checksum !== read.output.checksum ||
+    result.tenant_id !== uploaded.artifact.tenant_id ||
+    result.organization_id !== uploaded.artifact.organization_id ||
+    result.workspace_id !== uploaded.artifact.workspace_id
+  )
+    throw new Error("来源关联回执与当前资料版本不匹配");
+  return result;
 }
 
 export type SourceRegistrationAttempt = {

@@ -403,6 +403,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/connector-source-registrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Associate Source */
+    post: operations["register_connector_source_provenance"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/connector-source-registrations/{registration_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Registration */
+    get: operations["get_connector_source_provenance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/connectors": {
     parameters: {
       query?: never;
@@ -4556,6 +4590,21 @@ export interface components {
       /** Version */
       version: number;
     };
+    /**
+     * PayloadReference
+     * @description Reference only; existence and access must later be resolved by trusted adapters.
+     */
+    PayloadReference: {
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /** Checksum */
+      checksum: string;
+    };
     /** PermissionPolicyDetail */
     PermissionPolicyDetail: {
       policy: components["schemas"]["PermissionPolicyView"];
@@ -4906,6 +4955,15 @@ export interface components {
        * @default 1
        */
       schema_version: number;
+    };
+    /** RegisterSourceRequest */
+    RegisterSourceRequest: {
+      artifact: components["schemas"]["PayloadReference"];
+      /**
+       * Source Read Id
+       * Format: uuid
+       */
+      source_read_id: string;
     };
     /** RegistryGovernance */
     RegistryGovernance: {
@@ -5716,6 +5774,71 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+    };
+    /** SourceRegistrationView */
+    SourceRegistrationView: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      artifact: components["schemas"]["PayloadReference"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      /**
+       * Evidence Verification Status
+       * @enum {string}
+       */
+      evidence_verification_status: "verified" | "unverified" | "failed";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Link Id
+       * Format: uuid
+       */
+      link_id: string;
+      /**
+       * Link Status
+       * @enum {string}
+       */
+      link_status: "active" | "revoked";
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /**
+       * Purpose
+       * @default registry_diagnostic
+       * @constant
+       */
+      purpose: "registry_diagnostic";
+      /**
+       * Source Read Id
+       * Format: uuid
+       */
+      source_read_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
     };
     /** StoredKnowledgeItem */
     StoredKnowledgeItem: {
@@ -8467,6 +8590,160 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConnectorEnvironmentView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  register_connector_source_provenance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RegisterSourceRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SourceRegistrationView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_connector_source_provenance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        registration_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SourceRegistrationView"];
         };
       };
       /** @description Unauthorized */

@@ -43,4 +43,6 @@
 
 已实际验证两次独立进程启动、两版本 Gateway HTTP 字节、请求键冲突、进程重启后回执复用及认证/路径/缺版/写入拒绝，详见[执行记录](../tasks/GridCrew_M3_S4_独立资料服务与持久回执执行记录.md)。正向请求中的企业身份和版本引用为明确的软件夹具，不作为 OIDC、PostgreSQL、实际 Registry 授权或受治理 SkillRun/ToolCall 证明。
 
+新增“核对并关联来源证据”需要 `0027_m3_source_registration`，当前迁移和原生验证尚未执行。先保存可用 Artifact 版本，再由服务端读取保存字节，与已观察来源核对并原子创建来源 Evidence/Link。另需 `artifact:read`、`artifact:download`、`evidence:create`、`evidence:read`、`artifact_evidence:link`，不得把上传 Evidence 当作来源 Evidence。来源关联仍标记诊断用途，不替代正式工具运行或评测门禁；详见[关联记录](../tasks/GridCrew_M3_S4_来源证据关联执行记录.md)。
+
 本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。

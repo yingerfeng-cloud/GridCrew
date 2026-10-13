@@ -5147,6 +5147,34 @@
         "title": "OrganizationView",
         "type": "object"
       },
+      "PayloadReference": {
+        "additionalProperties": false,
+        "description": "Reference only; existence and access must later be resolved by trusted adapters.",
+        "properties": {
+          "artifact_id": {
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "artifact_version": {
+            "minimum": 1.0,
+            "title": "Artifact Version",
+            "type": "integer"
+          },
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "artifact_version",
+          "checksum"
+        ],
+        "title": "PayloadReference",
+        "type": "object"
+      },
       "PermissionPolicyDetail": {
         "additionalProperties": false,
         "properties": {
@@ -6004,6 +6032,25 @@
           "instructions"
         ],
         "title": "PromptTemplateDefinition",
+        "type": "object"
+      },
+      "RegisterSourceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "source_read_id": {
+            "format": "uuid",
+            "title": "Source Read Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_read_id",
+          "artifact"
+        ],
+        "title": "RegisterSourceRequest",
         "type": "object"
       },
       "RegistryGovernance": {
@@ -7907,6 +7954,98 @@
           "observed_at"
         ],
         "title": "SourceReadView",
+        "type": "object"
+      },
+      "SourceRegistrationView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "evidence_verification_status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Evidence Verification Status",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "link_status": {
+            "enum": [
+              "active",
+              "revoked"
+            ],
+            "title": "Link Status",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "registry_diagnostic",
+            "default": "registry_diagnostic",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "source_read_id": {
+            "format": "uuid",
+            "title": "Source Read Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "organization_id",
+          "workspace_id",
+          "actor_id",
+          "source_read_id",
+          "artifact",
+          "evidence_id",
+          "evidence_verification_status",
+          "link_id",
+          "link_status",
+          "created_at"
+        ],
+        "title": "SourceRegistrationView",
         "type": "object"
       },
       "StoredKnowledgeItem": {
@@ -12557,6 +12696,190 @@
         "summary": "Get Version",
         "tags": [
           "connector-environments"
+        ]
+      }
+    },
+    "/api/v1/connector-source-registrations": {
+      "post": {
+        "operationId": "register_connector_source_provenance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceRegistrationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Associate Source",
+        "tags": [
+          "connector-source-diagnostics"
+        ]
+      }
+    },
+    "/api/v1/connector-source-registrations/{registration_id}": {
+      "get": {
+        "operationId": "get_connector_source_provenance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "registration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Registration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceRegistrationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Registration",
+        "tags": [
+          "connector-source-diagnostics"
         ]
       }
     },

@@ -53,6 +53,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -277,6 +278,7 @@ class FakeRuntime:
         self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.document_sources = cast("DocumentSourceService", object())
+        self.source_registrations = cast(SourceRegistrationService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available

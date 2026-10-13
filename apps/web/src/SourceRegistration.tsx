@@ -16,6 +16,7 @@ import { useRef, useState } from "react";
 
 import { listWorkspaces } from "./api";
 import {
+  associateSource,
   readSource,
   registerSource,
   sourceEnvironments,
@@ -47,6 +48,15 @@ export function SourceRegistration({
   const canRead = readable && actions.includes("connector:test");
   const canRegister =
     readable && actions.includes("artifact:create") && actions.includes("artifact:create_version");
+  const canAssociate =
+    readable &&
+    [
+      "artifact:read",
+      "artifact:download",
+      "evidence:create",
+      "evidence:read",
+      "artifact_evidence:link",
+    ].every((v) => actions.includes(v));
   const workspaces = useQuery({
     queryKey: ["source-workspaces", principal.selected_tenant_id, principal.principal_id],
     queryFn: listWorkspaces,
@@ -146,7 +156,17 @@ export function SourceRegistration({
       void client.invalidateQueries({ queryKey: ["evidence", principal.selected_tenant_id] });
     },
   });
-  const busy = read.isPending || save.isPending;
+  const provenance = useMutation({
+    mutationFn: () => {
+      if (!canAssociate || !read.data || !save.data || save.data.state !== "committed")
+        throw new Error("请先完成资料保存，并确认来源证据关联权限");
+      return associateSource(read.data, save.data, principal.csrf_token);
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["evidence", principal.selected_tenant_id] });
+    },
+  });
+  const busy = read.isPending || save.isPending || provenance.isPending;
   const pinned = Boolean(read.data) || Boolean(registration.current);
   const visibleRead =
     readable && canRead && workspace && environment && !read.isError ? read.data : undefined;
@@ -311,6 +331,7 @@ export function SourceRegistration({
             {visibleRead ? (
               <>
                 <Descriptions column={1} title="已核对来源">
+                  <Descriptions.Item label="来源读取记录">{visibleRead.recordId}</Descriptions.Item>
                   <Descriptions.Item label="原始服务回执">
                     {visibleRead.output.receipt_id}
                   </Descriptions.Item>
@@ -384,6 +405,59 @@ export function SourceRegistration({
                   <Descriptions.Item label="上传操作">{save.data.operation_id}</Descriptions.Item>
                   <Descriptions.Item label="上传状态">{save.data.state}</Descriptions.Item>
                 </Descriptions>
+                {complete ? (
+                  <>
+                    <Button
+                      onClick={() => provenance.mutate()}
+                      loading={provenance.isPending}
+                      disabled={!canAssociate || busy || Boolean(provenance.data)}
+                    >
+                      核对并关联来源证据
+                    </Button>
+                    {!canAssociate ? (
+                      <Alert
+                        type="info"
+                        title="来源关联还需成果读取/下载、证据创建/读取和关联权限"
+                      />
+                    ) : null}
+                    {provenance.isError ? (
+                      <Alert
+                        type="error"
+                        title="来源关联未完成"
+                        description={provenance.error.message}
+                      />
+                    ) : null}
+                    {canAssociate && provenance.data ? (
+                      <>
+                        <Alert
+                          type={
+                            provenance.data.link_status === "active" &&
+                            provenance.data.evidence_verification_status === "verified"
+                              ? "success"
+                              : "warning"
+                          }
+                          title={
+                            provenance.data.link_status === "active"
+                              ? "来源证据已关联"
+                              : "来源关联已撤销"
+                          }
+                          description="服务端已核对保存字节与来源回执；评测与发布门禁另行验证。"
+                        />
+                        <Descriptions column={1}>
+                          <Descriptions.Item label="来源证据">
+                            {provenance.data.evidence_id}
+                          </Descriptions.Item>
+                          <Descriptions.Item label="来源关联记录">
+                            {provenance.data.id}
+                          </Descriptions.Item>
+                          <Descriptions.Item label="关联状态">
+                            {provenance.data.link_status}
+                          </Descriptions.Item>
+                        </Descriptions>
+                      </>
+                    ) : null}
+                  </>
+                ) : null}
               </>
             ) : null}
             <Button
@@ -391,6 +465,7 @@ export function SourceRegistration({
               onClick={() => {
                 read.reset();
                 save.reset();
+                provenance.reset();
                 registration.current = null;
                 readAttempt.current = null;
                 setBusinessKey("");
