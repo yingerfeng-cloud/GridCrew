@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   Descriptions,
-  Empty,
   Input,
   List,
   Select,
@@ -20,6 +19,7 @@ import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateHistory } from "./CandidateHistory";
 import { AssemblyGovernance } from "./AssemblyGovernance";
+import { EmployeeRoster } from "./EmployeeRoster";
 import {
   buildAssemblyCandidate,
   createAssemblyDraft,
@@ -637,13 +637,15 @@ export function EmployeeAssembly({
   const readable =
     actionCandidates.includes("employee_assembly:read") && principal.selected_tenant_id !== null;
   const employees = useQuery({
-    queryKey: ["assembly-employees", principal.selected_tenant_id],
+    queryKey: ["assembly-employees", principal.selected_tenant_id, principal.principal_id],
     queryFn: listAssemblyEmployees,
-    enabled: readable,
+    enabled: readable && actionCandidates.includes("digital_employee:read"),
   });
-  const employee =
-    employees.data?.find((v) => v.id === employeeId) ??
-    (created && created.employee.id === employeeId ? created.employee : undefined);
+  const visibleEmployees =
+    readable && actionCandidates.includes("digital_employee:read") && !employees.isError
+      ? (employees.data?.filter((v) => v.tenant_id === principal.selected_tenant_id) ?? [])
+      : [];
+  const employee = visibleEmployees.find((v) => v.id === employeeId);
   return (
     <section className="platform-section platform-section--wide" aria-label="数字员工装配">
       <div className="section-heading">
@@ -673,9 +675,17 @@ export function EmployeeAssembly({
               ) : null}
             </>
           ) : null}
-          {employees.isError ? (
-            <Alert type="error" title="员工列表载入失败" description={employees.error.message} />
-          ) : null}
+          <EmployeeRoster
+            principal={principal}
+            actions={actionCandidates}
+            employees={visibleEmployees}
+            loading={employees.isLoading}
+            error={employees.error}
+            selectedId={employeeId}
+            locked={editorLocked || showCreate}
+            onSelect={setEmployeeId}
+            onRefresh={() => void employees.refetch()}
+          />
           <label htmlFor="assembly-employee">选择已保存的员工</label>
           <Select
             id="assembly-employee"
@@ -684,24 +694,32 @@ export function EmployeeAssembly({
             loading={employees.isLoading}
             value={employeeId}
             onChange={setEmployeeId}
-            disabled={editorLocked || showCreate}
+            disabled={
+              editorLocked || showCreate || !actionCandidates.includes("digital_employee:read")
+            }
             placeholder="选择员工开始装配"
-            options={employees.data?.map((v) => ({
+            options={visibleEmployees.map((v) => ({
               value: v.id,
               label: v.display_name,
-              disabled: v.status !== "active",
             }))}
           />
-          {!employees.isLoading && !employees.isError && !employees.data?.length ? (
-            <Empty description="当前范围内还没有员工" />
-          ) : null}
           {employee ? (
             <>
+              {employee.status === "disabled" ? (
+                <Alert
+                  type="info"
+                  title="此员工已停用"
+                  description="可以查看已保存草稿和候选历史，当前界面不开放草稿修改。"
+                />
+              ) : null}
               <EmployeeDrafts
                 key={employee.id}
                 employee={employee}
                 principal={principal}
-                canManage={actionCandidates.includes("employee_assembly:manage")}
+                canManage={
+                  employee.status === "active" &&
+                  actionCandidates.includes("employee_assembly:manage")
+                }
                 actions={actionCandidates}
                 onLockChange={setEditorLocked}
                 initialDraft={created?.employee.id === employee.id ? created.draft : undefined}

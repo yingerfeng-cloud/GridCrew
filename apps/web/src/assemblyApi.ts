@@ -10,6 +10,7 @@ export type CandidateHistoryView = Schemas["AssemblyCandidateHistoryView"];
 export type AssetReference = Schemas["AssetVersionContract"];
 export type Capability = Schemas["DependencyContract"];
 export type Employee = Schemas["DigitalEmployeeView"];
+export type EmployeeRelease = Schemas["EmployeeReleaseView"];
 export type TemplateChoice = {
   template: Schemas["PositionTemplateView"];
   version: Schemas["PositionTemplateVersionView"];
@@ -76,6 +77,27 @@ async function collection<T>(path: string): Promise<T[]> {
 
 export function listAssemblyEmployees(): Promise<Employee[]> {
   return collection<Employee>("/api/v1/digital-employees");
+}
+
+export async function loadAssemblyEmployee(id: string, tenant: string): Promise<Employee> {
+  const employee = await request<Employee>(`/api/v1/digital-employees/${encodeURIComponent(id)}`);
+  if (employee.id !== id || employee.tenant_id !== tenant)
+    throw new Error("员工详情与当前租户或员工不一致，请重新查询");
+  return employee;
+}
+
+export async function loadEmployeeActiveRelease(employee: Employee): Promise<EmployeeRelease> {
+  if (!employee.active_release_id) throw new Error("员工尚未关联启用版本");
+  const release = await request<EmployeeRelease>(
+    `/api/v1/employee-releases/${encodeURIComponent(employee.active_release_id)}`,
+  );
+  if (
+    release.id !== employee.active_release_id ||
+    release.employee_id !== employee.id ||
+    release.tenant_id !== employee.tenant_id
+  )
+    throw new Error("关联版本与当前租户或员工不一致，请重新查询");
+  return release;
 }
 
 export async function listAssemblyTemplates(): Promise<TemplateChoice[]> {

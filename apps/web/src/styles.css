@@ -275,6 +275,15 @@ code {
   margin-block: 18px;
 }
 
+.roster-tools {
+  margin-block-end: 16px;
+}
+
+.roster-detail {
+  margin-block-start: 24px;
+  overflow-wrap: anywhere;
+}
+
 .assembly-editor {
   margin-block-start: 24px;
 }

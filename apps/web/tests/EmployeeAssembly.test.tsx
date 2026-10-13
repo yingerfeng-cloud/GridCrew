@@ -13,6 +13,11 @@ const employee = {
   display_name: "合成文件核验员工",
   position_id: "position",
   status: "active",
+  business_key: "synthetic",
+  active_release_id: null,
+  owner_principal_id: "owner",
+  principal_id: "employee-principal",
+  version: 1,
 };
 const principal = {
   principal_id: "author",
@@ -61,7 +66,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mount(actions = ["employee_assembly:read", "employee_assembly:manage"]) {
+function mount(
+  actions = ["employee_assembly:read", "employee_assembly:manage", "digital_employee:read"],
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -75,6 +82,7 @@ function mount(actions = ["employee_assembly:read", "employee_assembly:manage"])
 function fixture(
   patch: (init: RequestInit) => Response | Promise<Response>,
   saved: unknown = draft,
+  record = employee,
 ) {
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     const json = (value: unknown, status = 200) =>
@@ -99,7 +107,8 @@ function fixture(
       );
     if (url.includes("/assembly-drafts") && init?.method === "POST") return json(saved, 201);
     if (url.includes("/assembly-drafts?")) return json({ items: [saved], next_cursor: null });
-    if (url.includes("/digital-employees?")) return json({ items: [employee], next_cursor: null });
+    if (url.includes("/digital-employees?")) return json({ items: [record], next_cursor: null });
+    if (url.endsWith(`/digital-employees/${employee.id}`)) return json(record);
     if (url.includes("/positions/"))
       return json({ version: 1, template_id: "template", template_version: 1 });
     if (url.includes("/position-templates/"))
@@ -114,8 +123,7 @@ function fixture(
 }
 
 async function openEditor() {
-  fireEvent.mouseDown(await screen.findByRole("combobox", { name: "选择已保存的员工" }));
-  fireEvent.click(await screen.findByText(employee.display_name));
+  fireEvent.click(await screen.findByRole("button", { name: "查看员工 synthetic" }));
   fireEvent.click(await screen.findByRole("button", { name: "继续装配" }));
   await screen.findByText("合成核验岗位");
   fireEvent.click(screen.getByText("职责边界"));
@@ -135,6 +143,34 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     mount([]);
     expect(screen.getByText("当前身份尚未获得员工装配读取权限")).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("requires the separate employee read action before requesting the roster", () => {
+    const fetch = fixture(() => {
+      throw new Error("No write expected");
+    });
+    mount(["employee_assembly:read", "employee_assembly:manage"]);
+    expect(screen.getByText("当前身份缺少员工读取权限")).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("allows viewing a disabled employee's saved drafts but disables new or modified drafts", async () => {
+    fixture(
+      () => {
+        throw new Error("No write expected");
+      },
+      draft,
+      { ...employee, status: "disabled" },
+    );
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: "查看员工 synthetic" }));
+    await screen.findByText("此员工已停用");
+    expect(screen.getByRole("button", { name: "新建装配草稿" })).toBeDisabled();
+    fireEvent.click(await screen.findByRole("button", { name: "继续装配" }));
+    await screen.findByText("合成核验岗位");
+    fireEvent.click(screen.getByText("职责边界"));
+    expect(await screen.findByRole("textbox", { name: "可接受的职责" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "保存草稿" })).toBeDisabled();
   });
 
   it("preserves local edits and CAS revision when the server rejects a conflicting save", async () => {
