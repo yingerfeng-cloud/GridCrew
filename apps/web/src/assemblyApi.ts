@@ -16,6 +16,18 @@ export type TemplateChoice = {
 };
 export type PlatformTemplate = Schemas["PlatformPositionTemplate"];
 export type Choice = { label: string; reference: AssetReference; dependency?: Capability };
+export type AssemblyPolicyPreview = { name: string } & (
+  | {
+      kind: "permission_policy";
+      reference: AssetReference;
+      definition: Schemas["PolicyVersionView"];
+    }
+  | {
+      kind: Schemas["RuntimePolicySnapshot"]["kind"];
+      reference: AssetReference;
+      definition: Schemas["RuntimePolicySnapshot"]["definition"];
+    }
+);
 export type ChoiceField =
   | "workflow"
   | "skills"
@@ -266,6 +278,63 @@ function allowedScope(scope: Schemas["AssetScopeContract"], employee: Employee) 
     !scope.workspace_id &&
     (!scope.organization_id || scope.organization_id === employee.organization_id)
   );
+}
+
+export async function loadAssemblyPolicyPreview(
+  reference: AssetReference,
+  employee: Employee,
+): Promise<AssemblyPolicyPreview> {
+  if (!allowedScope(reference.scope, employee)) throw new Error("策略不属于员工当前可装配范围");
+  const object = encodeURIComponent(reference.object_id);
+  if (reference.kind === "permission_policy") {
+    if (reference.scope.organization_id || reference.scope.workspace_id)
+      throw new Error("权限策略引用范围与版本不一致");
+    const [parent, versions] = await Promise.all([
+      request<Schemas["PermissionPolicyView"]>(`/api/v1/permission-policies/${object}`),
+      request<Schemas["PolicyVersionList"]>(`/api/v1/permission-policies/${object}/versions`),
+    ]);
+    const version = versions.items.find((item) => item.version === reference.version);
+    if (
+      parent.id !== reference.object_id ||
+      parent.tenant_id !== employee.tenant_id ||
+      !version ||
+      version.policy_id !== reference.object_id ||
+      version.checksum !== reference.checksum ||
+      version.schema_version !== reference.schema_version
+    )
+      throw new Error("权限策略固定版本或摘要不匹配");
+    return { kind: "permission_policy", name: parent.business_key, reference, definition: version };
+  }
+  const field = reference.kind;
+  if (
+    !["model_policy", "autonomy_policy", "memory_policy", "data_scope_policy", "prompt"].includes(
+      field,
+    )
+  )
+    throw new Error("此引用不是运行治理策略");
+  const route = routes[field as ChoiceField];
+  const value = await request<Schemas["RuntimePolicyVersionView"]>(
+    `/api/v1/${route}/${object}/versions/${reference.version}`,
+  );
+  const snapshot = value.snapshot;
+  if (
+    value.checksum !== reference.checksum ||
+    reference.schema_version !== 1 ||
+    snapshot.object_id !== reference.object_id ||
+    snapshot.version !== reference.version ||
+    snapshot.kind !== field ||
+    snapshot.definition.kind !== field ||
+    snapshot.scope.tenant_id !== reference.scope.tenant_id ||
+    (snapshot.scope.organization_id ?? null) !== (reference.scope.organization_id ?? null) ||
+    (snapshot.scope.workspace_id ?? null) !== (reference.scope.workspace_id ?? null)
+  )
+    throw new Error("运行策略固定版本、范围或摘要不匹配");
+  return {
+    kind: snapshot.kind,
+    name: snapshot.definition.name,
+    reference,
+    definition: snapshot.definition,
+  };
 }
 
 export async function loadAssemblyChoices(

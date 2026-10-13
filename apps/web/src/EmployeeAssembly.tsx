@@ -19,6 +19,7 @@ import { useRef, useState } from "react";
 import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateHistory } from "./CandidateHistory";
+import { AssemblyGovernance } from "./AssemblyGovernance";
 import {
   buildAssemblyCandidate,
   createAssemblyDraft,
@@ -191,6 +192,7 @@ function DraftEditor({
   employee,
   principal,
   canManage,
+  actions,
   onSaved,
   onClose,
 }: {
@@ -198,6 +200,7 @@ function DraftEditor({
   employee: Employee;
   principal: CurrentPrincipal;
   canManage: boolean;
+  actions: string[];
   onSaved: (value: DraftView) => void;
   onClose: () => void;
 }) {
@@ -381,6 +384,14 @@ function DraftEditor({
             disabled={!canManage || busy}
           />
         ))}
+        {step === 5 ? (
+          <AssemblyGovernance
+            content={content}
+            employee={employee}
+            principal={principal}
+            actions={actions}
+          />
+        ) : null}
         {step === 6 ? (
           <>
             <Title level={4}>冻结评测候选</Title>
@@ -500,12 +511,14 @@ function EmployeeDrafts({
   employee,
   principal,
   canManage,
+  actions,
   onLockChange,
   initialDraft,
 }: {
   employee: Employee;
   principal: CurrentPrincipal;
   canManage: boolean;
+  actions: string[];
   onLockChange: (locked: boolean) => void;
   initialDraft?: DraftView;
 }) {
@@ -548,6 +561,7 @@ function EmployeeDrafts({
           employee={employee}
           principal={principal}
           canManage={canManage}
+          actions={actions}
           onClose={() => {
             setOpened(undefined);
             onLockChange(false);
@@ -688,6 +702,7 @@ export function EmployeeAssembly({
                 employee={employee}
                 principal={principal}
                 canManage={actionCandidates.includes("employee_assembly:manage")}
+                actions={actionCandidates}
                 onLockChange={setEditorLocked}
                 initialDraft={created?.employee.id === employee.id ? created.draft : undefined}
               />

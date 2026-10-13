@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "b86a773727d02fb5467860fb58b48d22fb340e1f",
+  "status": "software_verified_native_verification_pending",
+  "scope": "M3 S2 fixed version governance policy preview",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "backend_product_changed": false,
+    "dependency_added": false,
+    "migration_added": false,
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "model_calls": 0,
+    "external_tool_calls": 0,
+    "cost_cny": 0,
+    "evaluation_run_created": false,
+    "publication_created": false,
+    "activation_created": false,
+    "remote_ci_run": false,
+    "s2_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "frontend_software": {
+      "exit_code": 0,
+      "passed": 50,
+      "new_tests": 19,
+      "seconds": 4.07,
+      "environment": "jsdom and HTTP doubles"
+    },
+    "frontend_lint": {
+      "exit_code": 0
+    },
+    "frontend_types": {
+      "exit_code": 0
+    },
+    "frontend_build": {
+      "exit_code": 0,
+      "main_js_kb": 1015.01,
+      "main_js_gzip_kb": 320.01,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "backend_regression": {
+      "status": "not_run_this_batch",
+      "reason": "no backend product change",
+      "previous_record": "docs/tasks/GridCrew_M3_S2_候选历史与版本比较执行记录.md"
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 767
+    }
+  },
+  "boundaries": [
+    "preview is configuration, not authorization or runtime spending",
+    "GET-only existing routes with server authorization",
+    "no latest version fallback",
+    "outside employee scope rejected before requesting body",
+    "cached body hidden on read failure; principal scoped cache",
+    "missing budgets explicitly unavailable; no default amount invented",
+    "six decimal CNY display preserves a micro-unit"
+  ],
+  "failures_preserved": [
+    {
+      "check": "initial new component typecheck",
+      "exit_code": 2,
+      "cause": "generated ModelPolicyDefinition permits missing budgets",
+      "resolution": "explicit unavailable-budget text; no inferred default"
+    },
+    {
+      "check": "new UI test types",
+      "exit_code": 2,
+      "log": ".tools/m3-s2-governance-20261013/frontend-types.log",
+      "cause": "partial software draft fixture omitted required arrays",
+      "resolution": "complete generated AssemblyContent fixture; final types exit 0"
+    },
+    {
+      "check": "prior Docker inventories and retry approval",
+      "status": "historical_failure_preserved",
+      "reference": "docs/tasks/GridCrew_M3_S1_装配候选与沙箱身份执行记录.md",
+      "retry": "not attempted; deferred by user"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "apps/web/src/AssemblyGovernance.tsx",
+      "bytes": 7395,
+      "sha256": "e9190879eb024a3171be2d09b172dea8c556bd015ddb9ac2597fdd14b8cd158f"
+    },
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "bytes": 24457,
+      "sha256": "e8eca8997773f305543e9a18bc409a554b8241f349171267e9730dbc1cb187d6"
+    },
+    {
+      "path": "apps/web/src/assemblyApi.ts",
+      "bytes": 15662,
+      "sha256": "8488ed04226e430dbfed30b1b353dab96cdbae8f5bf9eedc2bdc9d768f13e822"
+    },
+    {
+      "path": "apps/web/tests/AssemblyGovernance.test.tsx",
+      "bytes": 11782,
+      "sha256": "45bf16fcb5a1458806708153ec517278d6dacf501ce12035021e8016c3069e5f"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S2_治理策略预览执行记录.md",
+      "bytes": 4287,
+      "sha256": "480190cb4d647f6dfc8b946737b63f66668450e9c16a0b19f6fad98f602e3cc1"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 12360,
+      "sha256": "efc0568d596d61bf84a73b86f040a346b56f2730fa30fe17a161d9897f126c7e"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s2-governance-20261013/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "241ab22847e73570524978203d443c15bb5c5456213ce504742ed17e2f3b3b84"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-build.log",
+      "bytes": 736,
+      "sha256": "fd0d7f8e8c6acfec385cf12b8ca92ebe9363d07a084d126f82366e40416f9c23"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-lint.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-test.log",
+      "bytes": 243,
+      "sha256": "883a6085e90a3461dd6c0898dcbd72f4511c7bb3eacc103ac2195962f84c326f"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-types-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/frontend-types.log",
+      "bytes": 3200,
+      "sha256": "107814faf3bbf4cfd5a47d821ed000c28ed0141749dc2147dd7ba2bd1d6d45b3"
+    },
+    {
+      "path": ".tools/m3-s2-governance-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "4c008998dd4bf2527128c6400fc3e64129f2c4d777ab5e101fcfe6a95f0f205a"
+    }
+  ],
+  "remaining": [
+    "native candidate/template and real browser verification",
+    "S3 durable Model Gateway and concurrent budgets/call receipts",
+    "S4-S7 execution, evaluation, publishing, recovery and full qualification",
+    "S8 separate authorization"
+  ]
+}
