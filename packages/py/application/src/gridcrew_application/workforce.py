@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from gridcrew_contracts.position_blueprints import PositionBlueprint
+
 from gridcrew_application.authorization import (
     ActorContext,
     AuthorizationDecision,
@@ -43,6 +45,7 @@ class PositionTemplateVersionRecord:
     responsibilities: tuple[str, ...]
     schema_version: int
     checksum: str
+    blueprint: PositionBlueprint | None = None
 
 
 @dataclass(frozen=True, slots=True)

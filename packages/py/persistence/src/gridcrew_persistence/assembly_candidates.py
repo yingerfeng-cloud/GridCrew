@@ -51,6 +51,7 @@ from gridcrew_persistence.models import (
     Workspace,
     WorkspaceMembership,
 )
+from gridcrew_persistence.position_blueprints import read_blueprint
 from gridcrew_persistence.runtime_policies import _permission
 
 
@@ -136,7 +137,11 @@ async def position_dependency(
     items = version_template.responsibilities.get("items")
     if not isinstance(items, list) or any(not isinstance(item, str) for item in items):
         raise AssemblySnapshotInvalid("Position template responsibilities are invalid")
-    _, sha = _template_document(version_template.name, items, version_template.schema_version)
+    blueprint = read_blueprint(version_template)
+    if blueprint is None:
+        _, sha = _template_document(version_template.name, items, version_template.schema_version)
+    else:
+        sha = version_template.checksum
     if sha != version_template.checksum:
         raise AssemblySnapshotInvalid("Position template checksum is damaged")
     actual = ref.model_copy(

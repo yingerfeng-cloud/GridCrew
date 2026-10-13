@@ -22,6 +22,7 @@ from gridcrew_contracts.employee_assembly import (
     UpdateAssemblyDraftRequest,
     assembly_bytes,
 )
+from gridcrew_contracts.position_blueprints import PositionBlueprint
 from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor
 
 from gridcrew_application import (
@@ -79,6 +80,8 @@ class AssemblyEmployeeSource:
     position: AssetVersionContract
     employee_status: str
     position_status: str
+    blueprint: PositionBlueprint | None = None
+    template_responsibilities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,7 +292,15 @@ class AssemblyDraftService:
             source.identity.owner_principal_id,
             source.employee_status,
         )
-        content = payload.content or AssemblyContent(position=source.position)
+        if payload.content is None and source.blueprint is not None:
+            content = AssemblyContent(
+                position=source.position,
+                responsibilities=source.template_responsibilities,
+                prohibited_goals=source.blueprint.prohibited_goals,
+                escalation_rules=source.blueprint.escalation_rules,
+            )
+        else:
+            content = payload.content or AssemblyContent(position=source.position)
         _write_source(source, content)
         _reason(payload.reason)
         await self._references(subject, content, source.scope, writing=True)
@@ -550,6 +561,32 @@ class AssemblyDraftService:
                     raise AuthorizationDenied("Referenced Position is not readable")
                 if not await self._store.position_reference(subject.tenant_id, ref):
                     raise InvalidMutation("Draft Position version is missing or damaged")
+                position_node = await self._store.position_dependency(subject.tenant_id, ref)
+                if position_node is not None:
+                    for template_dep in position_node.dependencies:
+                        if template_dep.reference.schema_version >= 2:
+                            (
+                                template_context,
+                                template_decision,
+                            ) = await self._authorization.authorize(
+                                principal_id=subject.principal_id,
+                                actor_type=subject.actor_type,
+                                authentication_method=subject.authentication_method,
+                                tenant_id=subject.tenant_id,
+                                request=AuthorizationRequest(
+                                    Action.POSITION_TEMPLATE_READ.value,
+                                    "position_template",
+                                    template_dep.reference.object_id,
+                                    ResourceScope(subject.tenant_id),
+                                ),
+                                source_fingerprint=subject.source_fingerprint,
+                                correlation_id=subject.correlation_id,
+                                trace_id=subject.trace_id,
+                            )
+                            if template_context is None or not template_decision.allowed:
+                                raise AuthorizationDenied(
+                                    "Referenced assembly template is not readable"
+                                )
                 continue
             if kind in POLICY_NAMES:
                 parent = await self._policies.get_object(subject, kind, ref.object_id)

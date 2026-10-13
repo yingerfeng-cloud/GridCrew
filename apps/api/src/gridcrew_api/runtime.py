@@ -25,6 +25,7 @@ from gridcrew_application import (
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
@@ -65,6 +66,7 @@ from gridcrew_persistence import (
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
+from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows import (
@@ -111,6 +113,7 @@ class ApiRuntime(Protocol):
     tasks: TaskService
     task_commands: TaskCommandService
     workforce: WorkforceService
+    position_blueprints: PlatformPositionService
     assembly_drafts: AssemblyDraftService
     knowledge: KnowledgeService
     connector_environments: ConnectorEnvironmentService
@@ -165,6 +168,9 @@ class InfrastructureRuntime:
         self.workforce = WorkforceService(
             self.authorization,
             SqlWorkforceStore.from_engine(self.engine),
+        )
+        self.position_blueprints = PlatformPositionService(
+            self.authorization, SqlPlatformPositionStore.from_engine(self.engine)
         )
         self.registry = RegistryService(
             self.authorization,

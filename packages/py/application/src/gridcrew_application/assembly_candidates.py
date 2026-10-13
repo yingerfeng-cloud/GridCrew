@@ -221,6 +221,22 @@ async def prepare_candidate(
             "Complete responsibilities, capabilities and policies before building a candidate"
         )
     closure = await resolve_candidate_dependencies(service, subject, content, scope, writing=True)
+    source = await service._store.employee_source(
+        subject.tenant_id, draft.snapshot.employee.employee_id
+    )
+    if source is not None and source.blueprint is not None:
+        from gridcrew_application.position_blueprints import require_blueprint_capabilities
+
+        if source.position != content.position:
+            raise InvalidMutation("Candidate Position changed while resolving its capabilities")
+        require_blueprint_capabilities(
+            source.blueprint,
+            {
+                (node.descriptor.reference.kind.value, node.descriptor.binding_id)
+                for node in closure.nodes
+                if node.descriptor.binding_id is not None
+            },
+        )
     manifest = ReleaseDependencyManifest(
         scope=draft.snapshot.scope,
         nodes=tuple(

@@ -17,6 +17,7 @@ import {
 import { useRef, useState } from "react";
 
 import { GridCrewApiError } from "./api";
+import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import {
   buildAssemblyCandidate,
   createAssemblyDraft,
@@ -493,14 +494,16 @@ function EmployeeDrafts({
   principal,
   canManage,
   onLockChange,
+  initialDraft,
 }: {
   employee: Employee;
   principal: CurrentPrincipal;
   canManage: boolean;
   onLockChange: (locked: boolean) => void;
+  initialDraft?: DraftView;
 }) {
   const queryClient = useQueryClient();
-  const [opened, setOpened] = useState<DraftView>();
+  const [opened, setOpened] = useState<DraftView | undefined>(initialDraft);
   const [editorGeneration, setEditorGeneration] = useState(0);
   const createKey = useRef(crypto.randomUUID());
   const drafts = useQuery({
@@ -607,6 +610,8 @@ export function EmployeeAssembly({
   actionCandidates: string[];
 }) {
   const [employeeId, setEmployeeId] = useState<string>();
+  const [showCreate, setShowCreate] = useState(false);
+  const [created, setCreated] = useState<{ employee: Employee; draft: DraftView }>();
   const [editorLocked, setEditorLocked] = useState(false);
   const readable =
     actionCandidates.includes("employee_assembly:read") && principal.selected_tenant_id !== null;
@@ -615,7 +620,9 @@ export function EmployeeAssembly({
     queryFn: listAssemblyEmployees,
     enabled: readable,
   });
-  const employee = employees.data?.find((v) => v.id === employeeId);
+  const employee =
+    employees.data?.find((v) => v.id === employeeId) ??
+    (created && created.employee.id === employeeId ? created.employee : undefined);
   return (
     <section className="platform-section platform-section--wide" aria-label="数字员工装配">
       <div className="section-heading">
@@ -626,6 +633,25 @@ export function EmployeeAssembly({
         <Alert type="info" title="当前身份尚未获得员工装配读取权限" />
       ) : (
         <Card>
+          {actionCandidates.includes("position_template:read") && !employeeId ? (
+            <>
+              <Button onClick={() => setShowCreate((v) => !v)}>
+                {showCreate ? "返回已保存员工" : "从模板创建员工"}
+              </Button>
+              {showCreate ? (
+                <CreateAssemblyEmployee
+                  principal={principal}
+                  actions={actionCandidates}
+                  onCreated={(value) => {
+                    setCreated(value);
+                    setEmployeeId(value.employee.id);
+                    setEditorLocked(true);
+                    setShowCreate(false);
+                  }}
+                />
+              ) : null}
+            </>
+          ) : null}
           {employees.isError ? (
             <Alert type="error" title="员工列表载入失败" description={employees.error.message} />
           ) : null}
@@ -637,7 +663,7 @@ export function EmployeeAssembly({
             loading={employees.isLoading}
             value={employeeId}
             onChange={setEmployeeId}
-            disabled={editorLocked}
+            disabled={editorLocked || showCreate}
             placeholder="选择员工开始装配"
             options={employees.data?.map((v) => ({
               value: v.id,
@@ -655,6 +681,7 @@ export function EmployeeAssembly({
               principal={principal}
               canManage={actionCandidates.includes("employee_assembly:manage")}
               onLockChange={setEditorLocked}
+              initialDraft={created?.employee.id === employee.id ? created.draft : undefined}
             />
           ) : null}
         </Card>

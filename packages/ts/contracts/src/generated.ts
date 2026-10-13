@@ -1085,6 +1085,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/platform-position-templates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Catalogue */
+    get: operations["list_platform_position_templates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/position-templates": {
     parameters: {
       query?: never;
@@ -1097,6 +1114,23 @@ export interface paths {
     put?: never;
     /** Create Position Template */
     post: operations["create_position_template_api_v1_position_templates_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/position-templates/platform-imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import Template */
+    post: operations["import_platform_position_template"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2955,6 +2989,7 @@ export interface components {
       /** File */
       file: string;
     };
+    Boundary: string;
     /** BudgetLimits */
     BudgetLimits: {
       /**
@@ -3974,6 +4009,14 @@ export interface components {
       /** Release Version */
       release_version: number;
     };
+    /** ImportPlatformPositionTemplateRequest */
+    ImportPlatformPositionTemplateRequest: {
+      /** Business Key */
+      business_key: string;
+      /** Reason */
+      reason: string;
+      source: components["schemas"]["PlatformPositionSource"];
+    };
     /** InputRequestList */
     InputRequestList: {
       /** Items */
@@ -4359,6 +4402,45 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** PlatformPositionSource */
+    PlatformPositionSource: {
+      /** Checksum */
+      checksum: string;
+      key: components["schemas"]["PositionKey"];
+      /**
+       * Version
+       * @default 1
+       * @constant
+       */
+      version: 1;
+    };
+    /** PlatformPositionTemplate */
+    PlatformPositionTemplate: {
+      /** Capability Requirements */
+      capability_requirements: components["schemas"]["PositionCapabilityRequirement"][];
+      /** Checksum */
+      checksum: string;
+      /** Escalation Rules */
+      escalation_rules: components["schemas"]["Boundary"][];
+      key: components["schemas"]["PositionKey"];
+      /** Name */
+      name: string;
+      /** Prohibited Goals */
+      prohibited_goals: components["schemas"]["Boundary"][];
+      /** Responsibilities */
+      responsibilities: components["schemas"]["Boundary"][];
+      /**
+       * Version
+       * @default 1
+       * @constant
+       */
+      version: 1;
+    };
+    /** PlatformPositionTemplateList */
+    PlatformPositionTemplateList: {
+      /** Items */
+      items: components["schemas"]["PlatformPositionTemplate"][];
+    };
     /** PolicyReference */
     PolicyReference: {
       /**
@@ -4401,6 +4483,65 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** PositionBlueprint */
+    PositionBlueprint: {
+      /** Capability Requirements */
+      capability_requirements: components["schemas"]["PositionCapabilityRequirement"][];
+      /**
+       * Data Classification
+       * @default synthetic_non_sensitive
+       * @constant
+       */
+      data_classification: "synthetic_non_sensitive";
+      /** Escalation Rules */
+      escalation_rules: components["schemas"]["Boundary"][];
+      /**
+       * Grants Permissions
+       * @default false
+       * @constant
+       */
+      grants_permissions: false;
+      /**
+       * Isolated Write Requires Approval
+       * @default true
+       * @constant
+       */
+      isolated_write_requires_approval: true;
+      /**
+       * Maximum Normal Autonomy
+       * @default 2
+       * @constant
+       */
+      maximum_normal_autonomy: 2;
+      platform_source: components["schemas"]["PlatformPositionSource"];
+      /** Prohibited Goals */
+      prohibited_goals: components["schemas"]["Boundary"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+    };
+    /** PositionCapabilityRequirement */
+    PositionCapabilityRequirement: {
+      /** Binding Id */
+      binding_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "skill" | "tool";
+      /**
+       * Purpose
+       * @enum {string}
+       */
+      purpose: "normal" | "isolated_approval_test";
+      /** Required */
+      required: boolean;
+    };
+    /** @enum {string} */
+    PositionKey: "source_cite" | "file_verify" | "delivery_review";
     /** PositionList */
     PositionList: {
       /** Items */
@@ -4414,6 +4555,24 @@ export interface components {
     PositionTemplateDetail: {
       template: components["schemas"]["PositionTemplateView"];
       version: components["schemas"]["PositionTemplateVersionView"];
+    };
+    /** PositionTemplateImportReceipt */
+    PositionTemplateImportReceipt: {
+      /** Checksum */
+      checksum: string;
+      platform_source: components["schemas"]["PlatformPositionSource"];
+      /**
+       * Template Id
+       * Format: uuid
+       */
+      template_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
     };
     /** PositionTemplateList */
     PositionTemplateList: {
@@ -4433,6 +4592,7 @@ export interface components {
     };
     /** PositionTemplateVersionView */
     PositionTemplateVersionView: {
+      blueprint?: components["schemas"]["PositionBlueprint"] | null;
       /** Checksum */
       checksum: string;
       /** Name */
@@ -12156,6 +12316,80 @@ export interface operations {
       };
     };
   };
+  list_platform_position_templates: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlatformPositionTemplateList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_position_templates_api_v1_position_templates_get: {
     parameters: {
       query?: {
@@ -12259,6 +12493,86 @@ export interface operations {
       };
       /** @description Unprocessable Content */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  import_platform_position_template: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportPlatformPositionTemplateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PositionTemplateImportReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };

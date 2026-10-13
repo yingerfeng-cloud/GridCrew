@@ -41,7 +41,14 @@ from gridcrew_persistence.assembly_models import (
 )
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.execution import _VERSIONED_DEPENDENCIES
-from gridcrew_persistence.models import Base, DigitalEmployee, Position, Principal
+from gridcrew_persistence.models import (
+    Base,
+    DigitalEmployee,
+    Position,
+    PositionTemplateVersion,
+    Principal,
+)
+from gridcrew_persistence.position_blueprints import read_blueprint
 from gridcrew_persistence.registry import _guard
 from gridcrew_persistence.runtime_policies import _permission
 
@@ -228,13 +235,19 @@ async def _source(
     session: AsyncSession, tenant_id: UUID, employee_id: UUID, *, lock: bool = False
 ) -> AssemblyEmployeeSource | None:
     query = (
-        select(DigitalEmployee, Position, Principal, PositionVersion)
+        select(DigitalEmployee, Position, Principal, PositionVersion, PositionTemplateVersion)
         .join(
             Position,
             (Position.tenant_id == DigitalEmployee.tenant_id)
             & (Position.id == DigitalEmployee.position_id),
         )
         .join(Principal, Principal.id == DigitalEmployee.principal_id)
+        .join(
+            PositionTemplateVersion,
+            (PositionTemplateVersion.tenant_id == Position.tenant_id)
+            & (PositionTemplateVersion.template_id == Position.template_id)
+            & (PositionTemplateVersion.version == Position.template_version),
+        )
         .join(
             PositionVersion,
             (PositionVersion.tenant_id == Position.tenant_id)
@@ -246,7 +259,7 @@ async def _source(
     row = (await session.execute(query.with_for_update(read=True) if lock else query)).one_or_none()
     if row is None:
         return None
-    employee, position, principal, version = row
+    employee, position, principal, version, template = row
     _position(version)
     scope = AssetScope(tenant_id, position.organization_id)
     identity = EmployeeIdentitySnapshot(
@@ -272,6 +285,10 @@ async def _source(
         reference,
         employee.status if principal.status == "active" else "disabled",
         position.status,
+        read_blueprint(template),
+        tuple(str(v) for v in template.responsibilities.get("items", []))
+        if template.schema_version == 2
+        else (),
     )
 
 

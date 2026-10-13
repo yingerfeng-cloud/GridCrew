@@ -188,6 +188,7 @@ from gridcrew_api.connector_environment_routes import register_connector_environ
 from gridcrew_api.employee_assembly_routes import register_employee_assembly_routes
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.knowledge_routes import register_knowledge_routes
+from gridcrew_api.position_blueprint_routes import register_position_blueprint_routes
 from gridcrew_api.registry_routes import register_registry_routes
 from gridcrew_api.runtime import ApiRuntime, create_runtime
 from gridcrew_api.runtime_policy_routes import register_runtime_policy_routes
@@ -249,6 +250,7 @@ def create_app(
     _register_routes(app)
     register_registry_routes(app, _platform_subject)
     register_employee_assembly_routes(app, _platform_subject)
+    register_position_blueprint_routes(app, _platform_subject)
     register_knowledge_routes(app, _platform_subject)
     register_connector_environment_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
@@ -1519,6 +1521,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.post(
         "/api/v1/position-templates",
         response_model=PositionTemplateDetail,
+        response_model_exclude_none=True,
         status_code=201,
         responses={
             401: ERROR_RESPONSE,
@@ -1565,6 +1568,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.get(
         "/api/v1/position-templates/{template_id}/versions",
         response_model=PositionTemplateVersionList,
+        response_model_exclude_none=True,
         responses={401: ERROR_RESPONSE, 403: ERROR_RESPONSE, 404: ERROR_RESPONSE},
         tags=["position-templates"],
     )
@@ -1582,6 +1586,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.post(
         "/api/v1/position-templates/{template_id}/versions",
         response_model=PositionTemplateVersionView,
+        response_model_exclude_none=True,
         status_code=201,
         responses={
             401: ERROR_RESPONSE,
@@ -3180,6 +3185,7 @@ def _position_template_version_view(
         responsibilities=list(record.responsibilities),
         schema_version=record.schema_version,
         checksum=record.checksum,
+        blueprint=record.blueprint,
     )
 
 

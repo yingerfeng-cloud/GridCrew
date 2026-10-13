@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "base_commit": "37a225c",
+  "scope": "S2 three controlled platform template sources and create-employee UI; native verification pending",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "sha256": "c762923c804bccafdb0d3039ccd295c823e5b3c0f6905d86ae86994a85347fa5"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/position_blueprint_routes.py",
+      "sha256": "06b8dccb11629a946798e48fb916870f239980f0b3c611172973a3364540fdfd"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "sha256": "7068b53b9f9ef3ec301b71b24a4c3fad4576794ed9fceafadd2e93485acb555a"
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "sha256": "87300f82bb64e5c647b0c96df00009aeee52e8811615c57e9b812a5ae5cf268c"
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "sha256": "fa0ba12647e877fcc260c734abb00251fe8c2879af9843ae0f11920ca6295115"
+    },
+    {
+      "path": "apps/web/src/CreateAssemblyEmployee.tsx",
+      "sha256": "8db67d60ce8aab2254469da0fdc03b056bcab4b611f8d5255a5bbd9bb76299e6"
+    },
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "sha256": "4eb9415c3e265806cd9f40b283761d7113e205eed70a05b79a5ee8cdedef5c53"
+    },
+    {
+      "path": "apps/web/src/assemblyApi.ts",
+      "sha256": "23b4596d6a5f405a7ef4d46c285662f67e12859db6a7a4592e2846a98c448f19"
+    },
+    {
+      "path": "apps/web/tests/CreateAssemblyEmployee.test.tsx",
+      "sha256": "c6b8a3dc7f7fc097e6b1e89af1684daefa4c3ecdb2de944b74594c014f7fe77f"
+    },
+    {
+      "path": "apps/web/tests/assemblyApi.test.ts",
+      "sha256": "f7aa0fa2fdb65ac09a830b9bd2dbcc6655360852ea352c609c95a5ba4acb14d7"
+    },
+    {
+      "path": "migrations/versions/0022_m3_position_blueprints.py",
+      "sha256": "dea20ede4a16337a0e1562dfb155eacaba99302be6b58d2ae493a6c3ebf87bb9"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/assembly_candidates.py",
+      "sha256": "e25e4ced60e1111a35f8607ca9f30765492fb51e9f2c0af38a55bb34e303e880"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/employee_assembly.py",
+      "sha256": "826ede75739032d6290f1a95b84d204ff6981411d2972c63b81eab49786712ff"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/position_blueprints.py",
+      "sha256": "b12248510d7cb218b33de65e349ea425f4e77b288abb3016b6dfc2619d857c65"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/workforce.py",
+      "sha256": "50f80617349e1bc6d9214421a65a78e6762e33e1397edf6adec99b64317f2681"
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_position_blueprints.py",
+      "sha256": "98481bfd9afbe13f781ac1daa8537ce37385c9bc87b49cac1b3251776a8a9117"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/position_blueprints.py",
+      "sha256": "3e7a7b2320091cf8a1de7ce7e2462177f606c912e8435c4fcbfc8934b4ab5e09"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/workforce.py",
+      "sha256": "86ac4cc92c756067c54cb7ea4d427dc487147a36ac325528b2312e2da8a0ed23"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/assembly_candidates.py",
+      "sha256": "41396be879d73f1e3db1ac769d357a0dc289eb7e88b4d14589d44ec966c37a37"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/employee_assembly.py",
+      "sha256": "af3bd59c22635c7e0e1bffa89ce493e6fe0dfcb8d7f0d4c7b56691067e7e632e"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/position_blueprints.py",
+      "sha256": "e9bf59ff0a17d863ab009a36632186a81af557ac44a0b103aa9e85ab667a0e91"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/workforce.py",
+      "sha256": "dedb24224602642e0805b4e18ded9d5bab3ebd0aef34dc8ac1ec62b8aefbe43d"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "39db7e3c069cf8700a956c9a5ca0a5789a2146a826a666ef97570d4e63b2c407"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "3d57f005731fb937c469c13e6ee4ac1573f996eac0f2de405be1683390445105"
+    },
+    {
+      "path": "tests/integration/test_m3_position_blueprints.py",
+      "sha256": "a40731361ed8becc61737d4093632d1f8f2dbe05e75a06e651faec29766ac273"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "sha256": "b3ff8c6453ee65a065a02fcd9ab6b7efc9addc60654a29383682428e928dbf1b"
+    }
+  ],
+  "platform_source_checksums": {
+    "source_cite": "40a2ce6b32c38a4ed677e0dd5659dae92fa8d72f2b7369e4c64eca1cc4154b9e",
+    "file_verify": "54ec157985023680a1c2f9b4edd0218b66fa68ba94fda0646a66c5a3e453f5e1",
+    "delivery_review": "cf2792e5999731c36ced5ed674d1519c2da109ef7a87aee06a15317fa741907b"
+  },
+  "software": {
+    "passed": 1128,
+    "deselected": 243,
+    "warnings": 1,
+    "elapsed_seconds": "19.30",
+    "exit_code": 0,
+    "receipt": ".tools/m3-s2-templates-20261013/software-final.txt",
+    "boundary": "two native blueprint cases were added afterwards; last HTTP null-field compatibility change rechecked with API suite"
+  },
+  "blueprint_checks": {
+    "passed": 13,
+    "elapsed_seconds": "0.30",
+    "exit_code": 0
+  },
+  "frontend": {
+    "passed": 25,
+    "elapsed_seconds": "3.71",
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "exit_code": 0,
+    "receipt": ".tools/m3-s2-templates-20261013/frontend-final.txt",
+    "warning": "main chunk 1004.27 kB exceeds original 500 kB warning threshold"
+  },
+  "migration": {
+    "head": "0022_m3_position_blueprints",
+    "offline_sql_exit_code": 0,
+    "receipt": ".tools/m3-s2-templates-20261013/migrations-offline.sql",
+    "native": "not_run; Docker deferred by user"
+  },
+  "other_checks": {
+    "mypy_files": 418,
+    "ruff": "passed",
+    "strict_baseline": "passed",
+    "s0_guard": "passed; original 20 sources retained",
+    "security_scan_sources": 755,
+    "generated_contracts": "reproducible",
+    "diff_check": "passed"
+  },
+  "development_failures": [
+    {
+      "checks": "new blueprint software cases",
+      "result": "2 failed / 8 passed / 0.35s",
+      "cause": "numeric 1 equalled boolean True in plain Python mapping comparison; denial test audit stub had wrong method name",
+      "repair": "canonical JSON byte equality for raw/typed/controlled blueprint; correct audit interface",
+      "original_tool_chunk": "7f3836"
+    },
+    {
+      "checks": "frontend lint/typecheck",
+      "cause": "new optional state narrowing and unused HTTP spy arguments",
+      "repair": "explicit state guard and assertions of actual HTTP method/auth headers"
+    }
+  ],
+  "pending": [
+    "Native migration/constraint/upgrade/downgrade and three template copies/employee/draft chain.",
+    "Real OIDC/browser assembly and scope denial coverage.",
+    "Previous two candidate SQL assertions and bridge inventory issue remain.",
+    "True capability/runtime/model/budget/fixture/evaluation/publication gates at S3-S5."
+  ],
+  "model_calls": 0,
+  "model_cost_cny": 0,
+  "native_template_objects_created": 0,
+  "docker_runs": 0,
+  "remote_ci": "not_run",
+  "api_final": {
+    "passed": 88,
+    "warnings": 1,
+    "elapsed_seconds": "8.94",
+    "exit_code": 0,
+    "receipt": ".tools/m3-s2-templates-20261013/api-final.txt"
+  }
+}

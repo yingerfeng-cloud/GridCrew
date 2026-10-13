@@ -586,6 +586,8 @@ def _template_record(model: PositionTemplate) -> PositionTemplateRecord:
 
 
 def _template_version_record(model: PositionTemplateVersion) -> PositionTemplateVersionRecord:
+    from gridcrew_persistence.position_blueprints import read_blueprint
+
     raw_items = model.responsibilities.get("items")
     if not isinstance(raw_items, list) or any(not isinstance(item, str) for item in raw_items):
         raise ResourceConflict("position template responsibilities are invalid")
@@ -596,6 +598,7 @@ def _template_version_record(model: PositionTemplateVersion) -> PositionTemplate
         responsibilities=tuple(raw_items),
         schema_version=model.schema_version,
         checksum=model.checksum,
+        blueprint=read_blueprint(model),
     )
 
 

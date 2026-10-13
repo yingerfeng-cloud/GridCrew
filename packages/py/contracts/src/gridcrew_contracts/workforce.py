@@ -8,6 +8,7 @@ from pydantic import Field
 
 from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.platform import ResourceStatus
+from gridcrew_contracts.position_blueprints import PositionBlueprint
 
 
 class PositionTemplateView(ContractModel):
@@ -31,6 +32,7 @@ class PositionTemplateVersionView(ContractModel):
     responsibilities: list[str]
     schema_version: int = Field(ge=1)
     checksum: str = Field(min_length=64, max_length=64)
+    blueprint: PositionBlueprint | None = None
 
 
 class PositionTemplateVersionList(ContractModel):

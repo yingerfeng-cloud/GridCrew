@@ -1424,6 +1424,11 @@
         "title": "Body_upload_artifact_version_api_v1_artifacts__artifact_id__versions_post",
         "type": "object"
       },
+      "Boundary": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
       "BudgetLimits": {
         "additionalProperties": false,
         "properties": {
@@ -4080,6 +4085,33 @@
         "title": "ImportAcceptanceEmployeeReleaseRequest",
         "type": "object"
       },
+      "ImportPlatformPositionTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "business_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Business Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PlatformPositionSource"
+          }
+        },
+        "required": [
+          "source",
+          "business_key",
+          "reason"
+        ],
+        "title": "ImportPlatformPositionTemplateRequest",
+        "type": "object"
+      },
       "InputRequestList": {
         "additionalProperties": false,
         "properties": {
@@ -4915,6 +4947,120 @@
         "title": "PermissionPolicyView",
         "type": "object"
       },
+      "PlatformPositionSource": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/PositionKey"
+          },
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "checksum"
+        ],
+        "title": "PlatformPositionSource",
+        "type": "object"
+      },
+      "PlatformPositionTemplate": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_requirements": {
+            "items": {
+              "$ref": "#/components/schemas/PositionCapabilityRequirement"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Capability Requirements",
+            "type": "array"
+          },
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "escalation_rules": {
+            "items": {
+              "$ref": "#/components/schemas/Boundary"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Escalation Rules",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/PositionKey"
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "prohibited_goals": {
+            "items": {
+              "$ref": "#/components/schemas/Boundary"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Prohibited Goals",
+            "type": "array"
+          },
+          "responsibilities": {
+            "items": {
+              "$ref": "#/components/schemas/Boundary"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Responsibilities",
+            "type": "array"
+          },
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "responsibilities",
+          "prohibited_goals",
+          "escalation_rules",
+          "capability_requirements",
+          "checksum"
+        ],
+        "title": "PlatformPositionTemplate",
+        "type": "object"
+      },
+      "PlatformPositionTemplateList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformPositionTemplate"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlatformPositionTemplateList",
+        "type": "object"
+      },
       "PolicyReference": {
         "additionalProperties": false,
         "properties": {
@@ -5016,6 +5162,125 @@
         "title": "PolicyVersionView",
         "type": "object"
       },
+      "PositionBlueprint": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_requirements": {
+            "items": {
+              "$ref": "#/components/schemas/PositionCapabilityRequirement"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Capability Requirements",
+            "type": "array"
+          },
+          "data_classification": {
+            "const": "synthetic_non_sensitive",
+            "default": "synthetic_non_sensitive",
+            "title": "Data Classification",
+            "type": "string"
+          },
+          "escalation_rules": {
+            "items": {
+              "$ref": "#/components/schemas/Boundary"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Escalation Rules",
+            "type": "array"
+          },
+          "grants_permissions": {
+            "const": false,
+            "default": false,
+            "title": "Grants Permissions",
+            "type": "boolean"
+          },
+          "isolated_write_requires_approval": {
+            "const": true,
+            "default": true,
+            "title": "Isolated Write Requires Approval",
+            "type": "boolean"
+          },
+          "maximum_normal_autonomy": {
+            "const": 2,
+            "default": 2,
+            "title": "Maximum Normal Autonomy",
+            "type": "integer"
+          },
+          "platform_source": {
+            "$ref": "#/components/schemas/PlatformPositionSource"
+          },
+          "prohibited_goals": {
+            "items": {
+              "$ref": "#/components/schemas/Boundary"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Prohibited Goals",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "platform_source",
+          "prohibited_goals",
+          "escalation_rules",
+          "capability_requirements"
+        ],
+        "title": "PositionBlueprint",
+        "type": "object"
+      },
+      "PositionCapabilityRequirement": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "skill",
+              "tool"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "normal",
+              "isolated_approval_test"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "binding_id",
+          "purpose",
+          "required"
+        ],
+        "title": "PositionCapabilityRequirement",
+        "type": "object"
+      },
+      "PositionKey": {
+        "enum": [
+          "source_cite",
+          "file_verify",
+          "delivery_review"
+        ],
+        "type": "string"
+      },
       "PositionList": {
         "additionalProperties": false,
         "properties": {
@@ -5066,6 +5331,44 @@
           "version"
         ],
         "title": "PositionTemplateDetail",
+        "type": "object"
+      },
+      "PositionTemplateImportReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "platform_source": {
+            "$ref": "#/components/schemas/PlatformPositionSource"
+          },
+          "template_id": {
+            "format": "uuid",
+            "title": "Template Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "template_id",
+          "tenant_id",
+          "version",
+          "checksum",
+          "platform_source"
+        ],
+        "title": "PositionTemplateImportReceipt",
         "type": "object"
       },
       "PositionTemplateList": {
@@ -5129,6 +5432,16 @@
       "PositionTemplateVersionView": {
         "additionalProperties": false,
         "properties": {
+          "blueprint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionBlueprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "checksum": {
             "maxLength": 64,
             "minLength": 64,
@@ -17321,6 +17634,87 @@
         ]
       }
     },
+    "/api/v1/platform-position-templates": {
+      "get": {
+        "operationId": "list_platform_position_templates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformPositionTemplateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Catalogue",
+        "tags": [
+          "position-templates"
+        ]
+      }
+    },
     "/api/v1/position-templates": {
       "get": {
         "operationId": "list_position_templates_api_v1_position_templates_get",
@@ -17477,6 +17871,108 @@
           }
         },
         "summary": "Create Position Template",
+        "tags": [
+          "position-templates"
+        ]
+      }
+    },
+    "/api/v1/position-templates/platform-imports": {
+      "post": {
+        "operationId": "import_platform_position_template",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPlatformPositionTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionTemplateImportReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Import Template",
         "tags": [
           "position-templates"
         ]

@@ -49,6 +49,7 @@ from gridcrew_application import (
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Environment, Settings
@@ -273,6 +274,7 @@ class FakeRuntime:
         self.knowledge = cast(KnowledgeService, object())
         self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
+        self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available
         self.dependencies_called = 0
 

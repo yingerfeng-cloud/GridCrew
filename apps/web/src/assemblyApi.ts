@@ -9,6 +9,11 @@ export type CandidateView = Schemas["AssemblyCandidateView"];
 export type AssetReference = Schemas["AssetVersionContract"];
 export type Capability = Schemas["DependencyContract"];
 export type Employee = Schemas["DigitalEmployeeView"];
+export type TemplateChoice = {
+  template: Schemas["PositionTemplateView"];
+  version: Schemas["PositionTemplateVersionView"];
+};
+export type PlatformTemplate = Schemas["PlatformPositionTemplate"];
 export type Choice = { label: string; reference: AssetReference; dependency?: Capability };
 export type ChoiceField =
   | "workflow"
@@ -58,6 +63,120 @@ async function collection<T>(path: string): Promise<T[]> {
 
 export function listAssemblyEmployees(): Promise<Employee[]> {
   return collection<Employee>("/api/v1/digital-employees");
+}
+
+export async function listAssemblyTemplates(): Promise<TemplateChoice[]> {
+  const templates = await collection<Schemas["PositionTemplateView"]>("/api/v1/position-templates");
+  return (
+    await Promise.all(
+      templates
+        .filter((v) => v.status === "active")
+        .map(async (template) => {
+          const value = await request<Schemas["PositionTemplateVersionList"]>(
+            `/api/v1/position-templates/${template.id}/versions`,
+          );
+          return value.items.map((version) => ({ template, version }));
+        }),
+    )
+  ).flat();
+}
+
+export async function listPlatformTemplates(): Promise<PlatformTemplate[]> {
+  return (
+    await request<Schemas["PlatformPositionTemplateList"]>("/api/v1/platform-position-templates")
+  ).items;
+}
+
+export function importPlatformTemplate(
+  source: PlatformTemplate,
+  businessKey: string,
+  reason: string,
+  csrf: string,
+  key: string,
+): Promise<Schemas["PositionTemplateImportReceipt"]> {
+  return request("/api/v1/position-templates/platform-imports", {
+    method: "POST",
+    headers: headers(csrf, key),
+    body: JSON.stringify({
+      source: { key: source.key, version: source.version, checksum: source.checksum },
+      business_key: businessKey,
+      reason,
+    }),
+  });
+}
+
+export interface NewAssemblyEmployee {
+  templateId: string;
+  templateVersion: number;
+  organizationId: string;
+  ownerPrincipalId: string;
+  businessKey: string;
+  displayName: string;
+  reason: string;
+}
+
+export class AssemblyCreationError extends Error {
+  constructor(
+    readonly stage: "position" | "employee" | "draft",
+    cause: Error,
+  ) {
+    const previous =
+      stage === "position" ? "" : stage === "employee" ? "岗位已保存。" : "岗位和员工已保存。";
+    super(`${previous}${cause.message} 可重试完成同一操作。`, { cause });
+  }
+}
+
+export async function createAssemblyEmployee(
+  input: NewAssemblyEmployee,
+  csrf: string,
+  operation: string,
+): Promise<{ employee: Employee; draft: DraftView }> {
+  let position: Schemas["PositionView"];
+  try {
+    position = await request("/api/v1/positions", {
+      method: "POST",
+      headers: headers(csrf, `${operation}.position`),
+      body: JSON.stringify({
+        template_id: input.templateId,
+        template_version: input.templateVersion,
+        organization_id: input.organizationId,
+        business_key: `${input.businessKey}.position`,
+        reason: input.reason,
+      }),
+    });
+  } catch (error) {
+    throw new AssemblyCreationError(
+      "position",
+      error instanceof Error ? error : new Error("岗位创建失败"),
+    );
+  }
+  let employee: Employee;
+  try {
+    employee = await request("/api/v1/digital-employees", {
+      method: "POST",
+      headers: headers(csrf, `${operation}.employee`),
+      body: JSON.stringify({
+        position_id: position.id,
+        owner_principal_id: input.ownerPrincipalId,
+        business_key: input.businessKey,
+        display_name: input.displayName,
+        reason: input.reason,
+      }),
+    });
+  } catch (error) {
+    throw new AssemblyCreationError(
+      "employee",
+      error instanceof Error ? error : new Error("员工创建失败"),
+    );
+  }
+  try {
+    return { employee, draft: await createAssemblyDraft(employee.id, csrf, `${operation}.draft`) };
+  } catch (error) {
+    throw new AssemblyCreationError(
+      "draft",
+      error instanceof Error ? error : new Error("草稿创建失败"),
+    );
+  }
 }
 
 export function listAssemblyDrafts(employeeId: string): Promise<DraftView[]> {
