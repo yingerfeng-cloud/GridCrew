@@ -1,0 +1,468 @@
+"""Persistent call facts with fencing; all authority and I/O remain separate."""
+
+import hashlib
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Literal, Protocol
+from uuid import UUID, uuid4
+
+from gridcrew_application import IdempotencyConflict, InvalidMutation, ResourceNotFound
+from gridcrew_application.model_call_identity import (
+    model_call_key,
+    model_operation_id,
+    model_request_hash,
+)
+from gridcrew_application.platform import MutationMetadata
+from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_domain.assembly import payload_checksum
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget import _event as budget_event
+from gridcrew_persistence.model_budget_models import ModelBudgetReservation
+from gridcrew_persistence.model_call_models import (
+    ModelCall,
+    ModelCallAttempt,
+    ModelCallStoredReceipt,
+)
+from gridcrew_persistence.models import ActivityOperation, Task
+
+
+class ModelCallOutcomeUnknown(InvalidMutation):
+    pass
+
+
+class ModelCallAuthority(Protocol):
+    async def authorize(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        stage: Literal["register", "claim", "send", "receipt", "retry"],
+        receipt: ModelCallReceipt | None = None,
+    ) -> BudgetGrant: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ModelAttemptClaim:
+    tenant_id: UUID
+    call_id: UUID
+    number: int
+    fence: int
+    token: UUID
+    lease_until: datetime
+
+
+def send_claim_matches(
+    call: ModelCall, attempt: ModelCallAttempt, claim: ModelAttemptClaim, now: datetime
+) -> bool:
+    return (
+        call.state == "claimed"
+        and attempt.state == "claimed"
+        and call.tenant_id == claim.tenant_id
+        and call.id == claim.call_id
+        and call.fence == claim.fence == attempt.fence
+        and call.attempt_count == claim.number == attempt.number
+        and attempt.token == claim.token
+        and now < attempt.lease_until
+        and now < call.deadline
+        and attempt.sent_at is None
+    )
+
+
+class SqlModelCallJournal:
+    def __init__(
+        self, sessions: async_sessionmaker[AsyncSession], authority: ModelCallAuthority
+    ) -> None:
+        self._sessions, self._authority = sessions, authority
+
+    async def register(self, request: ModelCallRequest) -> UUID:
+        if request.call_key != model_call_key(
+            request
+        ) or request.request_hash != model_request_hash(request):
+            raise InvalidMutation("Model call key or semantic hash differs")
+        if request.context.owner_type != "task":
+            raise InvalidMutation("A concrete Temporal Task operation is required")
+        tenant = request.context.scope.tenant_id
+        operation_id = model_operation_id(request)
+        async with self._sessions() as session, session.begin():
+            await _lock_operation(session, tenant, operation_id)
+            grant = await self._authority.authorize(session, request, "register")
+            _grant_matches(request, grant)
+            operation = await session.scalar(
+                select(ActivityOperation).where(
+                    ActivityOperation.tenant_id == tenant,
+                    ActivityOperation.operation_id == operation_id,
+                )
+            )
+            if (
+                operation is None
+                or operation.task_id != request.context.owner_id
+                or operation.request_hash != request.request_hash
+                or operation.target_id != request.context.release.object_id
+                or operation.operation_type != "model_call"
+            ):
+                raise InvalidMutation("Model request has no matching concrete operation")
+            existing = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == tenant, ModelCall.call_key == request.call_key
+                )
+            )
+            if existing is not None:
+                if (
+                    existing.request_hash != request.request_hash
+                    or existing.budget_reservation_id != request.budget_reservation_id
+                ):
+                    raise IdempotencyConflict("Call key already binds a different request")
+                return existing.id
+            reservation = await session.scalar(
+                select(ModelBudgetReservation).where(
+                    ModelBudgetReservation.tenant_id == tenant,
+                    ModelBudgetReservation.id == request.budget_reservation_id,
+                )
+            )
+            if (
+                reservation is None
+                or reservation.operation_id != operation_id
+                or reservation.request_hash != request.request_hash
+                or reservation.state != "held"
+                or reservation.sent_at is not None
+            ):
+                raise InvalidMutation("Model request needs its actual unsent budget reservation")
+            identity = uuid4()
+            session.add(
+                ModelCall(
+                    id=identity,
+                    tenant_id=tenant,
+                    operation_id=operation_id,
+                    call_key=request.call_key,
+                    request_hash=request.request_hash,
+                    model_policy_id=request.policy.object_id,
+                    model_policy_version=request.policy.version,
+                    revision=1,
+                    request_body=request.model_dump(mode="json"),
+                    budget_reservation_id=reservation.id,
+                    deadline=request.deadline,
+                    state="registered",
+                    fence=0,
+                    attempt_count=0,
+                )
+            )
+            await _call_event(session, grant, identity, request, "registered", 0)
+            return identity
+
+    async def claim(
+        self,
+        tenant: UUID,
+        call_id: UUID,
+        *,
+        target_key: str,
+        lease_seconds: int = 60,
+        retry_receipt_id: UUID | None = None,
+    ) -> ModelAttemptClaim | None:
+        if type(lease_seconds) is not int or not 1 <= lease_seconds <= 60:
+            raise InvalidMutation("Claim lease must be between one and sixty seconds")
+        async with self._sessions() as session, session.begin():
+            call = await _locked_call(session, tenant, call_id)
+            request = _request(call)
+            grant = await self._authority.authorize(session, request, "claim")
+            _grant_matches(request, grant)
+            if (
+                type(grant.task_model_call_limit) is not int
+                or not 1 <= grant.task_model_call_limit <= 6
+                or target_key not in grant.allowed_model_targets
+            ):
+                raise InvalidMutation("Claim needs its fixed policy attempt cap and allowed target")
+            now = datetime.now(UTC)
+            if now >= call.deadline:
+                raise InvalidMutation("Original model call deadline expired")
+            if call.state in {"sending", "unknown"}:
+                raise ModelCallOutcomeUnknown("Sent or unknown attempt requires reconciliation")
+            if call.state == "received":
+                if retry_receipt_id is None:
+                    return None
+                prior = await session.scalar(
+                    select(ModelCallStoredReceipt).where(
+                        ModelCallStoredReceipt.tenant_id == tenant,
+                        ModelCallStoredReceipt.id == retry_receipt_id,
+                        ModelCallStoredReceipt.call_id == call.id,
+                        ModelCallStoredReceipt.attempt_number == call.attempt_count,
+                    )
+                )
+                if prior is None:
+                    raise InvalidMutation("Explicit retry receipt is unavailable")
+                receipt = ModelCallReceipt.model_validate(prior.body)
+                if (
+                    receipt.outcome != "failed"
+                    or receipt.error is None
+                    or receipt.error.category != "transient_dependency"
+                    or receipt.received_at is None
+                    or receipt.cost.status != "actual"
+                ):
+                    raise ModelCallOutcomeUnknown(
+                        "Retry needs a trusted, known-cost transient failure"
+                    )
+                grant = await self._authority.authorize(session, request, "retry", receipt)
+                _grant_matches(request, grant)
+                if (
+                    type(grant.task_model_call_limit) is not int
+                    or not 1 <= grant.task_model_call_limit <= 6
+                    or target_key not in grant.allowed_model_targets
+                ):
+                    raise InvalidMutation("Retry needs its current fixed policy cap and target")
+            if call.state == "claimed":
+                old = await _attempt(session, call)
+                if now < old.lease_until:
+                    return None
+                if old.sent_at is not None:
+                    raise ModelCallOutcomeUnknown("Expired lease is not proof of an unsent call")
+                old.state = "abandoned_unsent"
+            # A shared Task lock caps attempts across logical calls, repair and fallback.
+            await session.scalar(
+                select(Task)
+                .where(Task.tenant_id == tenant, Task.id == request.context.owner_id)
+                .with_for_update()
+            )
+            count = await session.scalar(
+                select(func.count())
+                .select_from(ModelCallAttempt)
+                .join(
+                    ModelCall,
+                    (ModelCall.tenant_id == ModelCallAttempt.tenant_id)
+                    & (ModelCall.id == ModelCallAttempt.call_id),
+                )
+                .join(
+                    ActivityOperation,
+                    (ActivityOperation.tenant_id == ModelCall.tenant_id)
+                    & (ActivityOperation.operation_id == ModelCall.operation_id),
+                )
+                .where(
+                    ModelCall.tenant_id == tenant,
+                    ActivityOperation.task_id == request.context.owner_id,
+                )
+            )
+            if (count or 0) >= _attempt_limit(grant) or call.attempt_count >= _attempt_limit(grant):
+                raise InvalidMutation("Task model attempt limit exhausted")
+            call.revision += 1
+            call.fence += 1
+            call.attempt_count += 1
+            call.state = "claimed"
+            claim = ModelAttemptClaim(
+                tenant,
+                call.id,
+                call.attempt_count,
+                call.fence,
+                uuid4(),
+                min(now + timedelta(seconds=lease_seconds), call.deadline),
+            )
+            session.add(
+                ModelCallAttempt(
+                    tenant_id=tenant,
+                    call_id=call.id,
+                    number=claim.number,
+                    fence=claim.fence,
+                    token=claim.token,
+                    owner_principal_id=grant.context.principal_id,
+                    lease_until=claim.lease_until,
+                    target_key=target_key,
+                    state="claimed",
+                )
+            )
+            await _call_event(session, grant, call.id, request, "claimed", call.attempt_count)
+            return claim
+
+    async def mark_sending(self, claim: ModelAttemptClaim) -> bool:
+        async with self._sessions() as session, session.begin():
+            call = await _locked_call(session, claim.tenant_id, claim.call_id)
+            request = _request(call)
+            grant = await self._authority.authorize(session, request, "send")
+            _grant_matches(request, grant)
+            attempt = await _attempt(session, call)
+            now = datetime.now(UTC)
+            if attempt.target_key not in grant.allowed_model_targets:
+                raise InvalidMutation("Send target is not in its current fixed policy")
+            if not send_claim_matches(call, attempt, claim, now):
+                return False
+            budget = await session.scalar(
+                select(ModelBudgetReservation)
+                .where(
+                    ModelBudgetReservation.tenant_id == call.tenant_id,
+                    ModelBudgetReservation.id == call.budget_reservation_id,
+                )
+                .with_for_update()
+            )
+            if budget is None or budget.state not in {"held", "pending"}:
+                raise InvalidMutation("Send requires an unresolved held budget")
+            if budget.sent_at is None:
+                budget.sent_at = now
+                await budget_event(session, grant, budget, "sending")
+            call.revision += 1
+            attempt.sent_at = now
+            attempt.state = "sending"
+            call.state = "sending"
+            await _call_event(session, grant, call.id, request, "sending", call.attempt_count)
+            return True
+
+    async def append_receipt(self, tenant: UUID, call_id: UUID, receipt: ModelCallReceipt) -> UUID:
+        async with self._sessions() as session, session.begin():
+            call = await _locked_call(session, tenant, call_id)
+            request = _request(call)
+            grant = await self._authority.authorize(session, request, "receipt", receipt)
+            _grant_matches(request, grant, collector=True)
+            if receipt.call_key != call.call_key or receipt.request_hash != call.request_hash:
+                raise InvalidMutation("Receipt belongs to another call")
+            attempt = await session.get(ModelCallAttempt, (tenant, call.id, receipt.attempt))
+            if attempt is None:
+                raise InvalidMutation("Receipt attempt is unavailable")
+            body = receipt.model_dump(mode="json")
+            sha = payload_checksum(body)
+            previous = await session.scalar(
+                select(ModelCallStoredReceipt).where(
+                    ModelCallStoredReceipt.tenant_id == tenant,
+                    ModelCallStoredReceipt.call_id == call.id,
+                    ModelCallStoredReceipt.attempt_number == receipt.attempt,
+                    ModelCallStoredReceipt.checksum == sha,
+                )
+            )
+            if previous is not None:
+                return previous.id
+            identity = uuid4()
+            call.revision += 1
+            session.add(
+                ModelCallStoredReceipt(
+                    id=identity,
+                    tenant_id=tenant,
+                    call_id=call.id,
+                    attempt_number=receipt.attempt,
+                    checksum=sha,
+                    body=body,
+                )
+            )
+            # An old or contradictory receipt is preserved but never replaces the current claim.
+            if (
+                attempt.sent_at is not None
+                and attempt.number == call.attempt_count
+                and call.state in {"sending", "unknown"}
+            ):
+                unknown = receipt.outcome == "unknown"
+                attempt.state = call.state = "unknown" if unknown else "received"
+                if unknown:
+                    budget = await session.get(ModelBudgetReservation, call.budget_reservation_id)
+                    if budget is not None and budget.state == "held":
+                        budget.state = "pending"
+                        await budget_event(session, grant, budget, "unknown")
+            await _call_event(session, grant, call.id, request, "receipt", receipt.attempt, sha)
+            return identity
+
+
+async def _lock_operation(session: AsyncSession, tenant: UUID, operation: UUID) -> None:
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"model-budget:{tenant}:{operation}"},
+    )
+
+
+async def _locked_call(session: AsyncSession, tenant: UUID, identity: UUID) -> ModelCall:
+    header = await session.scalar(
+        select(ModelCall).where(ModelCall.tenant_id == tenant, ModelCall.id == identity)
+    )
+    if header is None:
+        raise ResourceNotFound("Model call not found")
+    await _lock_operation(session, tenant, header.operation_id)
+    call = await session.scalar(
+        select(ModelCall)
+        .where(ModelCall.tenant_id == tenant, ModelCall.id == identity)
+        .with_for_update()
+    )
+    if call is None:
+        raise ResourceNotFound("Model call not found")
+    return call
+
+
+async def _attempt(session: AsyncSession, call: ModelCall) -> ModelCallAttempt:
+    row = await session.get(ModelCallAttempt, (call.tenant_id, call.id, call.attempt_count))
+    if row is None:
+        raise InvalidMutation("Claim attempt is unavailable")
+    return row
+
+
+def _request(call: ModelCall) -> ModelCallRequest:
+    try:
+        request = ModelCallRequest.model_validate(call.request_body)
+        if (
+            model_call_key(request) != call.call_key
+            or model_request_hash(request) != call.request_hash
+            or request.budget_reservation_id != call.budget_reservation_id
+            or request.deadline != call.deadline
+        ):
+            raise ValueError("identity mismatch")
+        return request
+    except ValueError:
+        raise InvalidMutation("Stored model request identity is damaged") from None
+
+
+def _grant_matches(
+    request: ModelCallRequest, grant: BudgetGrant, *, collector: bool = False
+) -> None:
+    if (
+        grant.context.tenant_id,
+        request.context.actor_principal_id if collector else grant.context.principal_id,
+        grant.organization_id,
+        grant.workspace_id,
+    ) != (
+        request.context.scope.tenant_id,
+        request.context.actor_principal_id,
+        request.context.scope.organization_id,
+        request.context.scope.workspace_id,
+    ):
+        raise InvalidMutation("Model authority differs from its exact request actor and scope")
+
+
+async def _call_event(
+    session: AsyncSession,
+    grant: BudgetGrant,
+    identity: UUID,
+    request: ModelCallRequest,
+    event: str,
+    attempt: int,
+    proof: str = "",
+) -> None:
+    call = await session.get(ModelCall, identity)
+    if call is None:
+        raise InvalidMutation("Model call audit fact is unavailable")
+    body = {
+        "call_id": str(identity),
+        "call_key": request.call_key,
+        "request_hash": request.request_hash,
+        "attempt": attempt,
+        "fact": event,
+        "receipt_checksum": proof or None,
+    }
+    event_key = hashlib.sha256(f"{identity}:{event}:{attempt}:{proof}".encode()).hexdigest()
+    metadata = MutationMetadata(
+        action=f"model_call:{event}",
+        idempotency_key=f"model-call:{event_key}",
+        request_digest=payload_checksum(body),
+        policy_versions=grant.policy_versions,
+        reason="Controlled Model Gateway call fact",
+    )
+    await append_change(
+        session,
+        context=grant.context,
+        metadata=metadata,
+        object_type="model_call",
+        object_id=identity,
+        object_version=call.revision,
+        result=body,
+        before=None,
+        organization_id=grant.organization_id,
+        workspace_id=grant.workspace_id,
+    )
+
+
+def _attempt_limit(grant: BudgetGrant) -> int:
+    limit = grant.task_model_call_limit
+    if type(limit) is not int or not 1 <= limit <= 6:
+        raise InvalidMutation("A fixed model attempt cap is required")
+    return limit

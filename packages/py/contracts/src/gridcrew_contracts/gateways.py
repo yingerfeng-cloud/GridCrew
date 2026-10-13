@@ -68,6 +68,29 @@ class GatewayError(FrozenContract):
     reason_code: LogicalKey
 
 
+class ModelCallInputs(FrozenContract):
+    """Semantic inputs before budget allocation; never fabricate a reservation reference."""
+
+    schema_version: GatewaySchemaVersion = 1
+    context: GatewayExecutionContext
+    policy: AssetVersionContract
+    operation: Literal["understand", "route", "plan", "explain", "repair"]
+    input_references: tuple[PayloadReference, ...] = Field(min_length=1, max_length=32)
+    output_contract: OutputContractReference
+    deadline: AwareDatetime
+    max_input_tokens: PositiveInteger
+    max_output_tokens: PositiveInteger
+
+    @model_validator(mode="after")
+    def validate_policy(self) -> Self:
+        if (
+            self.policy.kind != "model_policy"
+            or self.policy.scope.tenant_id != self.context.scope.tenant_id
+        ):
+            raise ValueError("model inputs require a policy in their context tenant")
+        return self
+
+
 class ModelCallRequest(FrozenContract):
     schema_version: GatewaySchemaVersion = 1
     call_key: Annotated[str, Field(min_length=1, max_length=512, pattern=r"^\S+$")]

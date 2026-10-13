@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "8b3c389c2241f11e3bfe859f1be6634e01292e5b",
+  "status": "journal_foundation_software_verified_native_pending",
+  "facts": {
+    "journal_authority_implemented": false,
+    "gateway_wired": false,
+    "provider_transport_wired": false,
+    "fee_aggregation_implemented": false,
+    "docker_run": false,
+    "native_postgresql_run": false,
+    "oidc_browser_run": false,
+    "provider_calls": 0,
+    "provider_cost_cny": 0,
+    "remote_ci_run": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "identity_fencing_targeted": {
+      "exit_code": 0,
+      "passed": 12,
+      "seconds": 0.33,
+      "scope": "pure identity and fencing predicate"
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1171,
+      "deselected_integration_e2e": 251,
+      "seconds": 20.51,
+      "warnings": 1,
+      "skipped": 0
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 438
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 569
+    },
+    "offline_migration_sql": {
+      "exit_code": 0,
+      "head": "0024_m3_model_call_journal",
+      "executed_in_pg": false
+    }
+  },
+  "failures_preserved": [
+    {
+      "check": "typecheck",
+      "cause": "nullable policy attempt cap was not narrowed after retry grant reassignment",
+      "resolution": "validated integer cap helper"
+    },
+    {
+      "check": "lint",
+      "cause": "native catalog SQL string too long",
+      "resolution": "split literal; no SQL semantic change"
+    }
+  ],
+  "native_test_not_run": "test_model_journal_has_concrete_scoped_references_and_enabled_guards",
+  "remaining": [
+    "authority and server accounts/price/input/receipt validation",
+    "actual supplier transport and complete bounded primary/fallback",
+    "receipt usage/fee aggregation and reconciliation",
+    "native DML/concurrency/fencing/budget/migration/cancel/recovery",
+    "other technical owner and Temporal cognition integration",
+    "S4-S7 and separately authorized S8"
+  ],
+  "source_files": [
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/gateways.py",
+      "bytes": 11605,
+      "sha256": "41ff8952f0a5928db13eb9fab2bf928b7260f1dadf2da44fc873f7220df9d4b2"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_call_identity.py",
+      "bytes": 1732,
+      "sha256": "0db9d7434c6a0733ed7928cd62c187138761f1b924460e7e8f333b4e791e6356"
+    },
+    {
+      "path": "packages/py/application/tests/test_model_call_identity.py",
+      "bytes": 3867,
+      "sha256": "5b260348f8cbb9d736d993b991b882c447d52fa3b44b8420f8f28b8a10b1a71b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+      "bytes": 17716,
+      "sha256": "a71dcbe24f3fe5e272578e2a8c3ebdf6ef20ec52219a5331ddedfe676eca0a96"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+      "bytes": 11210,
+      "sha256": "1e5110a971bfd5f251c692b5e5f5f8e4f4248f1a0080bd2b4bd8c0f959ee1fd6"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "bytes": 19621,
+      "sha256": "7666ae649ce0720ad39c3b4a51ded5dd8901372b7f6dad8d2cf5bbe0a5551921"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_models.py",
+      "bytes": 5872,
+      "sha256": "3310d688e6c395ff50e15549ae7398f4854f6191e265861c5e21b40477de0c38"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 3376,
+      "sha256": "9b1ebf16a21060bc93021411a55fb040847e38acd708c8631428f300673235a8"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_call_fencing.py",
+      "bytes": 2165,
+      "sha256": "0cfc2c52acca039639e41dd2fc4cd0d45f654920f4dd997c35ac5115f7073c54"
+    },
+    {
+      "path": "migrations/versions/0024_m3_model_call_journal.py",
+      "bytes": 8428,
+      "sha256": "da35a6730f43ce1e3ee7190fe4938e3ff5742f9ba2a295bdae651e9bc74bad1a"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 20103,
+      "sha256": "8f2d13bb72a9934858983057c9b655a13e43e5ccf812779c26e3a06aeb82b0c5"
+    },
+    {
+      "path": "tests/integration/test_m3_model_call_schema.py",
+      "bytes": 1999,
+      "sha256": "a466fc84827865d2107f4b6d22b4276d10ea3764daa1914ddaba3db685fed897"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_持久调用记录与领取栅栏执行记录.md",
+      "bytes": 5162,
+      "sha256": "b65b967dbd6781feec65d361ffac9823ee73e3a4fbe4e73160bb23bd40a3a30d"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 13196,
+      "sha256": "aeeb40a20d9bb211f69abbe20683f73a1d9612982a567d971cdd849078a5cf8d"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s3-journal-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "9685b60aeff927e951205ad1ae3e7897c4e2286a577996314909c68fc05b7948"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "f0a319b66b1a06245c1ca50502e30d573972f5a1ac64dfd875202280531a3076"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/format.log",
+      "bytes": 28,
+      "sha256": "72b8355055d3e9ce16c24726a208da4ddb49e02a784e0524eac528e95f8656e4"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/migrations.log",
+      "bytes": 4361,
+      "sha256": "9418a51834a1486817bc7713b5f3860d40282359474d4b9651f5a320c8fb61dd"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/migrations.sql",
+      "bytes": 264961,
+      "sha256": "d74b15fb22f43e4e370b599a55246f07e0cb981685fd52be3de48f7e3d64d4ab"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/mypy-final.log",
+      "bytes": 45,
+      "sha256": "6da1a0d3e569277b5fe301917c0252ab0bfddf9a90da556975a04b247b95a5cb"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/mypy.log",
+      "bytes": 45,
+      "sha256": "704142db6dfb575a7e314352873f1cb9d7d530e7f1e3c49cb4651e538f221174"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/targeted.log",
+      "bytes": 99,
+      "sha256": "826db9f94eaa790e21502fe5868758071b6045c5ddd56f3bc411fb6afcad58b8"
+    }
+  ]
+}

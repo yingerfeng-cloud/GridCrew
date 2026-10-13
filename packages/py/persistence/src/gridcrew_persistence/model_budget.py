@@ -41,6 +41,8 @@ class BudgetGrant:
     organization_id: UUID | None
     workspace_id: UUID | None
     policy_versions: tuple[str, ...]
+    task_model_call_limit: int | None = None
+    allowed_model_targets: tuple[str, ...] = ()
     # IDs come from verified server execution/round/calendar bindings, never a model or API payload.
 
 

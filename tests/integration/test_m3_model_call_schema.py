@@ -1,0 +1,45 @@
+"""Real PG catalog guard inspection, not concurrency or supplier proof; pending Docker."""
+
+import asyncio
+
+import pytest
+from sqlalchemy import inspect, text
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
+
+pytestmark = pytest.mark.integration
+
+
+async def test_model_journal_has_concrete_scoped_references_and_enabled_guards() -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            links = await connection.run_sync(lambda c: inspect(c).get_foreign_keys("model_calls"))
+            by_name = {row["name"]: row for row in links}
+            for name, target in (
+                ("fk_model_call_operation", "activity_operations"),
+                ("fk_model_call_budget", "model_budget_reservations"),
+                ("fk_model_call_policy", "model_policy_versions"),
+            ):
+                assert by_name[name]["referred_table"] == target
+                assert by_name[name]["constrained_columns"][0] == "tenant_id"
+            key = await connection.run_sync(
+                lambda c: inspect(c).get_pk_constraint("model_call_attempts")
+            )
+            assert key["constrained_columns"] == ["tenant_id", "call_id", "number"]
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "'trg_model_calls_guard','trg_model_calls_graph',"
+                        "'trg_model_call_attempts_guard','trg_model_call_attempts_graph',"
+                        "'trg_model_call_receipts_guard','trg_model_call_receipts_graph')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 6 and all(row.tgenabled == "O" for row in guards)
+    finally:
+        await engine.dispose()
