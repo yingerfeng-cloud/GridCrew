@@ -1,0 +1,399 @@
+"""Candidate API persists real versions and isolation; no model/evaluation success is claimed."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+from collections.abc import AsyncIterator
+from dataclasses import replace
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import (
+    AuthorizationRequest,
+    ResourceConflict,
+    ResourceScope,
+    mutation_metadata,
+)
+from gridcrew_application.assembly_candidates import prepare_candidate
+from gridcrew_application.authorization import AuthenticationMethod
+from gridcrew_application.policy import Action
+from gridcrew_application.workforce import _template_document
+from gridcrew_contracts.employee_assembly import AssemblyCandidateView
+from gridcrew_contracts.platform_skills import (
+    FileInspectionInput,
+    FileInspectionOutput,
+    FileVerificationOutput,
+)
+from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_domain.release_use import ReleasePurpose, ReleaseUseDenied, require_release_use
+from gridcrew_persistence.execution import SqlExecutionFactStore
+from gridcrew_tool_gateway.platform_tools import (
+    FILE_SKILL_BINDING,
+    FILE_TOOL_BINDING,
+    platform_bindings,
+)
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from tests.integration.test_m3_assembly_draft_api import create
+from tests.integration.test_m3_assembly_draft_api import drafts as drafts
+from tests.integration.test_m3_platform_handlers import register
+from tests.integration.test_m3_registry_api import (
+    Context,
+    actor,
+    dependency_from_view,
+    workflow_payload,
+)
+from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_runtime_policy_api import FAMILIES, definition
+from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+async def complete(
+    drafts: Context,
+) -> AsyncIterator[tuple[Context, dict[str, Any], dict[str, Any]]]:
+    ctx = drafts
+    async with ctx.engine.begin() as connection:
+        # Append a genuine template version; never repair the older M2 structural fixture in place.
+        responsibilities, sha = _template_document(
+            "Candidate construction", ["Verify synthetic files"], 1
+        )
+        await connection.execute(
+            text(
+                "INSERT INTO position_template_versions (tenant_id, template_id, version, name, "
+                "responsibilities, schema_version, checksum, created_by) VALUES "
+                "(:tenant, :template, 2, 'Candidate construction', "
+                "CAST(:body AS jsonb), 1, :sha, :owner)"
+            ),
+            {**ctx.ids, "body": json.dumps({"items": responsibilities}), "sha": sha},
+        )
+        await connection.execute(
+            text(
+                "UPDATE positions SET template_version = 2, "
+                "version = version + 1 WHERE id = :position"
+            ),
+            ctx.ids,
+        )
+        await actor(
+            connection, ctx.ids, (Action.POSITION_TEMPLATE_READ.value,), principal=ctx.ids["owner"]
+        )
+    initial = await create(ctx)
+    content = initial["snapshot"]["content"]
+    workflow = await ctx.create("workflow-definitions")
+    response = await ctx.client.post(
+        f"/api/v1/workflow-definitions/{workflow['id']}/versions",
+        json=workflow_payload(),
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 201, response.text
+    content["workflow"] = dependency_from_view(response.json())
+    bindings = {b.binding_id: b for b in platform_bindings()}
+    tool = await register(
+        ctx, bindings[FILE_TOOL_BINDING], FileInspectionInput, FileInspectionOutput, []
+    )
+    skill = await register(
+        ctx, bindings[FILE_SKILL_BINDING], FileInspectionInput, FileVerificationOutput, [tool]
+    )
+    content.update(
+        {
+            "skills": [skill],
+            "responsibilities": ["Verify synthetic files"],
+            "prohibited_goals": ["Never access business data"],
+        }
+    )
+    for route, kind in FAMILIES.items():
+        parent = await ctx.create(route)
+        value = await definition(ctx, kind)
+        if kind == "data_scope_policy":
+            value["workspace_ids"] = []
+            content["permission_policies"] = value["permission_policies"]
+        response = await ctx.client.post(
+            f"/api/v1/{route}/{parent['id']}/versions",
+            json={"expected_current_version": 0, "definition": value, "reason": "Candidate policy"},
+            headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+        )
+        assert response.status_code == 201, response.text
+        saved = response.json()
+        content[kind] = {
+            "kind": kind,
+            "scope": saved["snapshot"]["scope"],
+            "object_id": parent["id"],
+            "version": 1,
+            "schema_version": 1,
+            "checksum": saved["checksum"],
+        }
+    response = await ctx.client.patch(
+        f"/api/v1/employee-assembly-drafts/{initial['snapshot']['draft_id']}",
+        json={"content": content, "reason": "Complete candidate draft"},
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 200, response.text
+    yield ctx, response.json(), tool
+
+
+async def facts(ctx: Context) -> str:
+    tables = (
+        "principals",
+        "service_identities",
+        "tenant_memberships",
+        "workspaces",
+        "workspace_memberships",
+        "role_assignments",
+        "employee_releases",
+        "employee_evaluation_contexts",
+        "employee_release_evaluation_bindings",
+        "release_dependency_references",
+        "release_dependency_edges",
+        "employee_release_policy_references",
+        "employee_release_publications",
+        "employee_workspace_activations",
+        "tasks",
+        "temporal_dispatch_records",
+        "outbox_events",
+    )
+    values = {}
+    async with ctx.engine.connect() as connection:
+        for table in tables:
+            values[table] = sorted(
+                (
+                    await connection.execute(
+                        text(
+                            f'SELECT row_to_json(t)::text FROM "{table}" t'  # noqa: S608 -- fixed test list
+                        )
+                    )
+                ).scalars()
+            )
+    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
+
+
+async def post(
+    ctx: Context, draft: dict[str, Any], key: str | None = None, revision: int = 2
+) -> Any:
+    return await ctx.client.post(
+        f"/api/v1/employee-assembly-drafts/{draft['snapshot']['draft_id']}/candidates",
+        json={"reason": "Freeze real candidate"},
+        headers={"If-Match": str(revision), "Idempotency-Key": key or uuid4().hex},
+    )
+
+
+async def test_complete_candidate_freezes_graph_and_creates_separate_denied_identity(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, tool = complete
+    async with ctx.engine.connect() as connection:
+        old = (
+            await connection.execute(
+                text(
+                    "SELECT snapshot::text, checksum FROM employee_releases "
+                    "WHERE tenant_id = :tenant"
+                ),
+                ctx.ids,
+            )
+        ).all()
+    response = await post(ctx, draft)
+    assert response.status_code == 201, response.text
+    result = AssemblyCandidateView.model_validate(response.json())
+    assert result.snapshot.release_version == 2 and result.snapshot.draft_revision == 2
+    assert result.snapshot.draft_checksum == draft["checksum"]
+    assert result.snapshot.content.tools == ()  # Tool is a real transitive Skill dependency.
+    nodes = result.snapshot.dependency_manifest.nodes
+    assert len(nodes) == 11 and any(
+        str(n.descriptor.reference.object_id) == tool["reference"]["object_id"] for n in nodes
+    )
+    assert payload_checksum(result.snapshot.model_dump(mode="json")) == result.checksum
+    assert result.evaluation_principal_id != ctx.ids["employee_principal"]
+    assert result.evaluation_workspace_id not in ctx.scopes
+    async with ctx.engine.connect() as connection:
+        values = {
+            **ctx.ids,
+            "principal": result.evaluation_principal_id,
+            "workspace": result.evaluation_workspace_id,
+        }
+        assert (
+            await connection.execute(
+                text("SELECT count(*) FROM role_assignments WHERE principal_id = :principal"),
+                values,
+            )
+        ).scalar_one() == 0
+        assert (
+            await connection.execute(
+                text(
+                    "SELECT workspace_id FROM workspace_memberships WHERE principal_id = :principal"
+                ),
+                values,
+            )
+        ).scalars().all() == [result.evaluation_workspace_id]
+        assert (
+            await connection.execute(
+                text(
+                    "SELECT count(*) FROM employee_release_publications WHERE tenant_id = :tenant"
+                ),
+                values,
+            )
+        ).scalar_one() == 0
+        preserved = (
+            await connection.execute(
+                text(
+                    "SELECT snapshot::text, checksum FROM employee_releases "
+                    "WHERE tenant_id = :tenant AND source_kind = 'acceptance_import'"
+                ),
+                values,
+            )
+        ).all()
+        assert preserved == old
+        with pytest.raises(DBAPIError):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text("UPDATE employee_releases SET checksum = :sha WHERE id = :release"),
+                    {"sha": "f" * 64, "release": result.release_id},
+                )
+    store = SqlExecutionFactStore.from_engine(ctx.engine)
+    qualification = await store.get_release_qualification(
+        ctx.ids["tenant"], result.release_id, workspace_id=result.evaluation_workspace_id
+    )
+    assert qualification is not None
+    auth_context, decision = await ctx.app.state.runtime.authorization.authorize(
+        principal_id=result.evaluation_principal_id,
+        actor_type=ActorType.SERVICE,
+        authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+        tenant_id=ctx.ids["tenant"],
+        request=AuthorizationRequest(
+            Action.ARTIFACT_READ.value,
+            "artifact",
+            ctx.ids["employee"],
+            ResourceScope(ctx.ids["tenant"], ctx.ids["organization"], ctx.scopes[2]),
+        ),
+        source_fingerprint="candidate-isolation-test",
+        correlation_id="candidate-isolation-test",
+        trace_id="e" * 32,
+    )
+    assert auth_context is not None and not decision.allowed
+    with pytest.raises(ReleaseUseDenied):
+        require_release_use(
+            qualification.facts,
+            purpose=ReleasePurpose.FORMAL,
+            scope=qualification.facts.scope,
+            environment="development",
+            employee_id=ctx.ids["employee"],
+            actor_principal_id=ctx.ids["employee_principal"],
+            evaluation_context_id=None,
+        )
+
+
+async def test_concurrent_requests_share_receipt_and_serialize_release_numbers(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    key = uuid4().hex
+    responses = await asyncio.gather(post(ctx, draft, key), post(ctx, draft, key))
+    assert all(r.status_code == 201 for r in responses), [r.text for r in responses]
+    assert responses[0].json() == responses[1].json()
+    before = await facts(ctx)
+    replay = await post(ctx, draft, key)
+    assert replay.status_code == 201 and await facts(ctx) == before
+    others = await asyncio.gather(post(ctx, draft), post(ctx, draft))
+    assert all(r.status_code == 201 for r in others), [r.text for r in others]
+    assert sorted(r.json()["snapshot"]["release_version"] for r in others) == [3, 4]
+
+
+async def test_stale_revision_and_transitive_permission_or_availability_denial_have_no_facts(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, tool = complete
+    before = await facts(ctx)
+    assert (await post(ctx, draft, revision=1)).status_code == 409 and await facts(ctx) == before
+    ctx.selected = ctx.actors["draft_outside"]
+    assert (await post(ctx, draft)).status_code == 403 and await facts(ctx) == before
+    ctx.selected = ctx.actors["draft_admin"]
+    async with ctx.engine.begin() as connection:
+        await connection.execute(
+            text("UPDATE tools SET status = 'disabled', revision = revision + 1 WHERE id = :id"),
+            {"id": UUID(tool["reference"]["object_id"])},
+        )
+    before = await facts(ctx)
+    denied = await post(ctx, draft)
+    assert denied.status_code == 422, denied.text
+    assert await facts(ctx) == before
+
+
+async def test_historical_replay_rechecks_current_permissions_after_draft_advances(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    key = uuid4().hex
+    first = await post(ctx, draft, key)
+    assert first.status_code == 201, first.text
+    path = f"/api/v1/employee-assembly-drafts/{draft['snapshot']['draft_id']}"
+    update = await ctx.client.patch(
+        path,
+        json={
+            "content": {
+                **draft["snapshot"]["content"],
+                "responsibilities": ["Revised responsibilities"],
+            },
+            "reason": "New draft",
+        },
+        headers={"If-Match": "2", "Idempotency-Key": uuid4().hex},
+    )
+    assert update.status_code == 200, update.text
+    before = await facts(ctx)
+    replay = await post(ctx, draft, key)
+    assert (
+        replay.status_code == 201 and replay.json() == first.json() and await facts(ctx) == before
+    )
+    async with ctx.engine.begin() as connection:
+        # Root Skill and its transitive Tool reads share this explicit Registry grant.
+        await connection.execute(
+            text(
+                "UPDATE role_assignments SET status = 'disabled', "
+                "version = version + 1 WHERE id = :id"
+            ),
+            {"id": ctx.assignments["admin"]},
+        )
+    before = await facts(ctx)
+    assert (await post(ctx, draft, key)).status_code == 403 and await facts(ctx) == before
+
+
+async def test_rejected_release_insert_rolls_back_sandbox_identity_and_every_business_fact(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    service = ctx.app.state.runtime.assembly_drafts
+    source = await service._employee(
+        ctx.selected, ctx.ids["employee"], Action.EMPLOYEE_ASSEMBLY_MANAGE
+    )
+    record = await service._store.get_draft(ctx.ids["tenant"], UUID(draft["snapshot"]["draft_id"]))
+    assert record is not None
+    prepared = await prepare_candidate(service, ctx.selected, record, source.scope)
+    context, decision = await service._require(
+        ctx.selected,
+        Action.EMPLOYEE_ASSEMBLY_MANAGE,
+        record.snapshot.draft_id,
+        source.scope,
+        source.identity.owner_principal_id,
+        source.employee_status,
+    )
+    metadata = mutation_metadata(
+        context,
+        decision,
+        Action.EMPLOYEE_ASSEMBLY_MANAGE,
+        uuid4().hex,
+        {"operation": "controlled-rollback-test"},
+        reason="Invalid Workflow build must roll back",
+    )
+    invalid = replace(
+        prepared, workflow=prepared.workflow.model_copy(update={"build_id": "not-deployed"})
+    )
+    before = await facts(ctx)
+    with pytest.raises(ResourceConflict):
+        await service._store.create_candidate(
+            context=context, source=source, prepared=invalid, metadata=metadata
+        )
+    assert await facts(ctx) == before

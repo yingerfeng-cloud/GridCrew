@@ -2584,6 +2584,101 @@ export interface components {
        */
       workspace_id: string;
     };
+    /** AssembledReleaseSnapshot */
+    AssembledReleaseSnapshot: {
+      content: components["schemas"]["AssemblyContent"];
+      /** Dependency Checksum */
+      dependency_checksum: string;
+      dependency_manifest: components["schemas"]["ReleaseDependencyManifest"];
+      /** Draft Checksum */
+      draft_checksum: string;
+      /**
+       * Draft Id
+       * Format: uuid
+       */
+      draft_id: string;
+      /** Draft Revision */
+      draft_revision: number;
+      employee: components["schemas"]["EmployeeIdentitySnapshot"];
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /** Input Schema */
+      input_schema: {
+        [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Output Schema */
+      output_schema: {
+        [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Policy References */
+      policy_references: string[];
+      /** Release Version */
+      release_version: number;
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      scope: components["schemas"]["AssetScopeContract"];
+      /**
+       * Source Kind
+       * @default assembly
+       * @constant
+       */
+      source_kind: "assembly";
+      workflow: components["schemas"]["AssembledWorkflowSnapshot"];
+    };
+    /** AssembledWorkflowSnapshot */
+    AssembledWorkflowSnapshot: {
+      /** Build Id */
+      build_id: string;
+      /** Contract Version */
+      contract_version: number;
+      /** Type */
+      type: string;
+    };
+    /** AssemblyCandidateView */
+    AssemblyCandidateView: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Evaluation Context Id
+       * Format: uuid
+       */
+      evaluation_context_id: string;
+      /**
+       * Evaluation Principal Id
+       * Format: uuid
+       */
+      evaluation_principal_id: string;
+      /**
+       * Evaluation State
+       * @default not_started
+       * @constant
+       */
+      evaluation_state: "not_started";
+      /**
+       * Evaluation Workspace Id
+       * Format: uuid
+       */
+      evaluation_workspace_id: string;
+      /**
+       * Publication State
+       * @default not_published
+       * @constant
+       */
+      publication_state: "not_published";
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      snapshot: components["schemas"]["AssembledReleaseSnapshot"];
+    };
     /**
      * AssemblyContent
      * @description Partial drafts retain missing references explicitly, not fabricated placeholder IDs.
@@ -4588,6 +4683,18 @@ export interface components {
       checksum: string;
       snapshot: components["schemas"]["RegistrySnapshot"];
     };
+    /** ReleaseDependencyManifest */
+    ReleaseDependencyManifest: {
+      /** Nodes */
+      nodes: components["schemas"]["ResolvedDependencyNode"][];
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      scope: components["schemas"]["AssetScopeContract"];
+    };
     /** RequestTaskCancelRequest */
     RequestTaskCancelRequest: {
       /**
@@ -4599,6 +4706,15 @@ export interface components {
       expected_projection_version: number;
       /** Reason */
       reason: string;
+    };
+    /** ResolvedDependencyNode */
+    ResolvedDependencyNode: {
+      /**
+       * Dependencies
+       * @default []
+       */
+      dependencies: components["schemas"]["DependencyContract"][];
+      descriptor: components["schemas"]["DependencyContract"];
     };
     /** ReviewContextValues */
     ReviewContextValues: {
@@ -9548,12 +9664,12 @@ export interface operations {
     };
     responses: {
       /** @description Successful Response */
-      200: {
+      201: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": unknown;
+          "application/json": components["schemas"]["AssemblyCandidateView"];
         };
       };
       /** @description Unauthorized */

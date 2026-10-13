@@ -583,6 +583,195 @@
         "title": "ArtifactView",
         "type": "object"
       },
+      "AssembledReleaseSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/AssemblyContent"
+          },
+          "dependency_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dependency Checksum",
+            "type": "string"
+          },
+          "dependency_manifest": {
+            "$ref": "#/components/schemas/ReleaseDependencyManifest"
+          },
+          "draft_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Checksum",
+            "type": "string"
+          },
+          "draft_id": {
+            "format": "uuid",
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "draft_revision": {
+            "minimum": 1.0,
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/EmployeeIdentitySnapshot"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "output_schema": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Output Schema",
+            "type": "object"
+          },
+          "policy_references": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Policy References",
+            "type": "array"
+          },
+          "release_version": {
+            "minimum": 1.0,
+            "title": "Release Version",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "source_kind": {
+            "const": "assembly",
+            "default": "assembly",
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "workflow": {
+            "$ref": "#/components/schemas/AssembledWorkflowSnapshot"
+          }
+        },
+        "required": [
+          "scope",
+          "employee_id",
+          "release_version",
+          "draft_id",
+          "draft_revision",
+          "draft_checksum",
+          "employee",
+          "content",
+          "workflow",
+          "input_schema",
+          "output_schema",
+          "policy_references",
+          "dependency_manifest",
+          "dependency_checksum"
+        ],
+        "title": "AssembledReleaseSnapshot",
+        "type": "object"
+      },
+      "AssembledWorkflowSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "build_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Build Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 1.0,
+            "title": "Contract Version",
+            "type": "integer"
+          },
+          "type": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "build_id",
+          "contract_version"
+        ],
+        "title": "AssembledWorkflowSnapshot",
+        "type": "object"
+      },
+      "AssemblyCandidateView": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "evaluation_context_id": {
+            "format": "uuid",
+            "title": "Evaluation Context Id",
+            "type": "string"
+          },
+          "evaluation_principal_id": {
+            "format": "uuid",
+            "title": "Evaluation Principal Id",
+            "type": "string"
+          },
+          "evaluation_state": {
+            "const": "not_started",
+            "default": "not_started",
+            "title": "Evaluation State",
+            "type": "string"
+          },
+          "evaluation_workspace_id": {
+            "format": "uuid",
+            "title": "Evaluation Workspace Id",
+            "type": "string"
+          },
+          "publication_state": {
+            "const": "not_published",
+            "default": "not_published",
+            "title": "Publication State",
+            "type": "string"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/AssembledReleaseSnapshot"
+          }
+        },
+        "required": [
+          "release_id",
+          "snapshot",
+          "checksum",
+          "evaluation_context_id",
+          "evaluation_principal_id",
+          "evaluation_workspace_id"
+        ],
+        "title": "AssemblyCandidateView",
+        "type": "object"
+      },
       "AssemblyContent": {
         "additionalProperties": false,
         "description": "Partial drafts retain missing references explicitly, not fabricated placeholder IDs.",
@@ -5533,6 +5722,35 @@
         "title": "RegistryVersionView",
         "type": "object"
       },
+      "ReleaseDependencyManifest": {
+        "additionalProperties": false,
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedDependencyNode"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          }
+        },
+        "required": [
+          "scope",
+          "nodes"
+        ],
+        "title": "ReleaseDependencyManifest",
+        "type": "object"
+      },
       "RequestTaskCancelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5559,6 +5777,28 @@
           "reason"
         ],
         "title": "RequestTaskCancelRequest",
+        "type": "object"
+      },
+      "ResolvedDependencyNode": {
+        "additionalProperties": false,
+        "properties": {
+          "dependencies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DependencyContract"
+            },
+            "maxItems": 64,
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "descriptor": {
+            "$ref": "#/components/schemas/DependencyContract"
+          }
+        },
+        "required": [
+          "descriptor"
+        ],
+        "title": "ResolvedDependencyNode",
         "type": "object"
       },
       "ReviewContextValues": {
@@ -13749,10 +13989,12 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AssemblyCandidateView"
+                }
               }
             },
             "description": "Successful Response"

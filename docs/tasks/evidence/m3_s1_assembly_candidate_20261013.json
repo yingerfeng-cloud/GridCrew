@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "base_commit": "7ae6855",
+  "scope": "M3 S1/S2 candidate construction and sandbox provisioning; stages incomplete",
+  "model_calls": 0,
+  "model_cost_cny": 0,
+  "native_attempts": [
+    {
+      "attempt": 1,
+      "run_id": "2b56d7c3f2ff",
+      "pytest_exit_code": 1,
+      "passed": 95,
+      "failed": 1,
+      "elapsed_seconds": "35.87",
+      "outer_exit_code": 1,
+      "inventory_equal": false,
+      "inventory_difference": {
+        "containers": {
+          "removed": [],
+          "added": []
+        },
+        "volumes": {
+          "removed": [],
+          "added": []
+        },
+        "networks": {
+          "removed": [
+            "ca034e3c24b8"
+          ],
+          "added": [
+            "2b5a16a1a244"
+          ]
+        }
+      },
+      "failure": "unsupported role status revoked; fixed to disabled",
+      "receipt": ".tools/m3-s1-candidates-20261013/2b56d7c3f2ff-pytest.txt",
+      "owned_cleanup": "exact owned container/network removed; existing containers and volumes preserved",
+      "cause": "Default bridge ID change has no corresponding create/destroy event in journal; cause unproven."
+    },
+    {
+      "attempt": 2,
+      "run_id": "7e311d5b7b3c",
+      "pytest_exit_code": 0,
+      "passed": 96,
+      "failed": 0,
+      "elapsed_seconds": "38.11",
+      "outer_exit_code": 1,
+      "inventory_equal": false,
+      "inventory_difference": {
+        "containers": {
+          "removed": [],
+          "added": []
+        },
+        "volumes": {
+          "removed": [],
+          "added": []
+        },
+        "networks": {
+          "removed": [
+            "95f8a41620b4"
+          ],
+          "added": [
+            "48605336240b"
+          ]
+        }
+      },
+      "failure": "only default bridge ID changed; functional checks passed",
+      "receipt": ".tools/m3-s1-candidates-20261013/7e311d5b7b3c-pytest.txt",
+      "owned_cleanup": "exact owned container/network removed; existing containers and volumes preserved",
+      "cause": "Default bridge ID change has no corresponding create/destroy event in journal; cause unproven."
+    }
+  ],
+  "software": {
+    "passed": 1110,
+    "deselected": 242,
+    "warnings": 1,
+    "elapsed_seconds": "18.63",
+    "exit_code": 0,
+    "receipt": ".tools/m3-s1-candidates-20261013/software-attempt1.txt",
+    "boundary": "before five new candidate receipt contract cases"
+  },
+  "candidate_contracts": {
+    "passed": 17,
+    "exit_code": 0,
+    "elapsed_seconds": "0.07",
+    "includes_new_cases": 5
+  },
+  "other_checks": {
+    "mypy_files": 411,
+    "ruff": "passed",
+    "baseline": "passed",
+    "s0_design_freeze": "passed; original sources retained",
+    "security_scan_files": 738,
+    "generated_contracts": "reproducible",
+    "typescript_typecheck": "passed",
+    "typescript_contract_tests": 2
+  },
+  "pending_native_checks": [
+    "Added actual sandbox authorization assertion",
+    "Added rejected Release insert transaction rollback case"
+  ],
+  "approval_review": {
+    "action": "Run run_candidates_attempt3.py",
+    "status": "rejected",
+    "reason": "Two prior inventories show existing Docker default bridge identity change; possible shared service impact; no shared network destruction authorization.",
+    "alternative": "No native PostgreSQL binaries found. User explicitly deferred Docker verification; continue interface work.",
+    "not_executed": true,
+    "user_direction": "Temporarily defer Docker verification; continue interface implementation."
+  },
+  "implementation_sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/employee_assembly_routes.py",
+      "sha256": "4f3ccb58e4597a810d1f89df538509c45212ca61db8d3951d45621397cbebb38"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/assembly_candidates.py",
+      "sha256": "d82395456552431d7d52f1c67eb723580154c3799947bcaf76e0336109ea1555"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/employee_assembly.py",
+      "sha256": "dd6f678adb8c6f99d17e486c22db14fbd5f1f863ef6dc6121f11eb4d53722ef8"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/employee_assembly.py",
+      "sha256": "431aee36b20d3f74b164cefe9e59933a617221191261ad6c7947c4ab04b5404a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/assembly_candidates.py",
+      "sha256": "774a641bca39f6d63383ceac86870ba0c5fa4af2f7724277979a373f38bf0bfe"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/employee_assembly.py",
+      "sha256": "a1fc91e4a87122fd82d6ce32c4aad43991b9d5e1934d17c005e908c8bca45050"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "28e05cfbd9d7a6ed0a90f8e866d7e991d604de4dc85d4b1fefbcd17ebcfb4d63"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "79d1205413cd80cc93715a02ca8440865a8d8d81444b6bd93c1127d43d3f109a"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_m3_employee_assembly.py",
+      "sha256": "1ae041d0894bfe11332cbb0537115a7922375d517c57f2b885038be167375e5d"
+    },
+    {
+      "path": "tests/integration/test_m3_assembly_candidate_api.py",
+      "sha256": "aaa27a06b85f0a18a73809f8cc1ea24593db1b63be6509518bec956f4889c0a3"
+    },
+    {
+      "path": "tests/integration/test_m3_assembly_draft_api.py",
+      "sha256": "d5b9a87208349337dd9e38218c692c62c38b09254d4ce0dc9ee371a148eba30a"
+    }
+  ],
+  "limits": [
+    "Uses installed M2 Workflow and actual M3 file Skill/Tool bindings; no M3 Agent/model/evaluation proof.",
+    "Zero sandbox RoleAssignment; only dedicated workspace membership; no model budget ledger, login credential or business permission issued.",
+    "S3/S4/S5 evaluation and publication closed; no whole-stage acceptance.",
+    "No remote CI."
+  ]
+}

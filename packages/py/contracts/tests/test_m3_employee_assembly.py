@@ -8,6 +8,7 @@ from uuid import UUID
 import pytest
 from gridcrew_contracts.employee_assembly import (
     AssembledReleaseSnapshot,
+    AssemblyCandidateView,
     AssemblyDraftSnapshot,
     ReleaseDependencyManifest,
     assembly_bytes,
@@ -120,6 +121,37 @@ def test_candidate_bytes_and_partial_draft_are_distinct() -> None:
     body["content"] = partial.content.model_dump(mode="json")
     with pytest.raises(ValidationError, match="boundaries"):
         AssembledReleaseSnapshot.model_validate(body)
+
+
+@pytest.mark.parametrize("damage", [None, "same_principal", "nil_context", "checksum", "passed"])
+def test_candidate_receipt_requires_separate_identity_and_authentic_snapshot(
+    damage: str | None,
+) -> None:
+    body = snapshot()
+    value = {
+        "release_id": str(UUID(int=100)),
+        "snapshot": body,
+        "checksum": hashlib.sha256(assembly_bytes(body)).hexdigest(),
+        "evaluation_context_id": str(UUID(int=101)),
+        "evaluation_principal_id": str(UUID(int=102)),
+        "evaluation_workspace_id": str(UUID(int=103)),
+    }
+    if damage == "same_principal":
+        value["evaluation_principal_id"] = body["employee"]["principal_id"]
+    elif damage == "nil_context":
+        value["evaluation_context_id"] = str(UUID(int=0))
+    elif damage == "checksum":
+        value["checksum"] = "0" * 64
+    elif damage == "passed":
+        value["publication_state"] = "published"
+    if damage is None:
+        parsed = AssemblyCandidateView.model_validate(value)
+        assert (
+            parsed.evaluation_state == "not_started" and parsed.publication_state == "not_published"
+        )
+    else:
+        with pytest.raises(ValidationError):
+            AssemblyCandidateView.model_validate(value)
 
 
 @pytest.mark.parametrize(

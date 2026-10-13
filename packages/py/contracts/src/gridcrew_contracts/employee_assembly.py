@@ -341,3 +341,32 @@ class AssemblyDraftList(FrozenContract):
     items: tuple[AssemblyDraftView, ...]
     total: Annotated[int, Field(strict=True, ge=0)]
     next_cursor: str | None
+
+
+class AssemblyCandidateView(FrozenContract):
+    release_id: UUID
+    snapshot: AssembledReleaseSnapshot
+    checksum: Checksum
+    evaluation_context_id: UUID
+    evaluation_principal_id: UUID
+    evaluation_workspace_id: UUID
+    evaluation_state: Literal["not_started"] = "not_started"
+    publication_state: Literal["not_published"] = "not_published"
+
+    @model_validator(mode="after")
+    def isolated_identity(self) -> Self:
+        for name in (
+            "release_id",
+            "evaluation_context_id",
+            "evaluation_principal_id",
+            "evaluation_workspace_id",
+        ):
+            non_nil_uuid(getattr(self, name), name)
+        if self.evaluation_principal_id == self.snapshot.employee.principal_id:
+            raise ValueError("candidate evaluation identity must be separate")
+        if (
+            hashlib.sha256(assembly_bytes(self.snapshot.model_dump(mode="json"))).hexdigest()
+            != self.checksum
+        ):
+            raise ValueError("candidate checksum mismatch")
+        return self

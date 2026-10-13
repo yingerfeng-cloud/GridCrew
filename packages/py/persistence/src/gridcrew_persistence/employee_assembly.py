@@ -17,10 +17,13 @@ from gridcrew_application.employee_assembly import (
     AssemblyDraftRecord,
     AssemblyEmployeeSource,
     AssemblySnapshotInvalid,
+    CandidatePreparation,
 )
 from gridcrew_application.platform import VersionConflict
+from gridcrew_application.registry_resolution import ResolvedDependency
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.employee_assembly import (
+    AssemblyCandidateView,
     AssemblyContent,
     AssemblyDraftSnapshot,
     EmployeeIdentitySnapshot,
@@ -50,6 +53,40 @@ class SqlAssemblyDraftStore:
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> SqlAssemblyDraftStore:
         return cls(async_sessionmaker(engine, expire_on_commit=False))
+
+    async def position_dependency(
+        self, tenant_id: UUID, ref: AssetVersionContract
+    ) -> ResolvedDependency | None:
+        from gridcrew_persistence.assembly_candidates import position_dependency
+
+        async with self._sessions() as session:
+            return await position_dependency(session, tenant_id, ref)
+
+    async def candidate_receipt(
+        self, context: ActorContext, metadata: MutationMetadata
+    ) -> AssemblyCandidateView | None:
+        from gridcrew_persistence.assembly_candidates import candidate_receipt
+
+        async with self._sessions() as session:
+            return await candidate_receipt(session, context, metadata)
+
+    async def create_candidate(
+        self,
+        *,
+        context: ActorContext,
+        source: AssemblyEmployeeSource,
+        prepared: CandidatePreparation,
+        metadata: MutationMetadata,
+    ) -> AssemblyCandidateView:
+        from gridcrew_persistence.assembly_candidates import create_candidate
+
+        try:
+            async with self._sessions() as session, session.begin():
+                return await create_candidate(session, context, source, prepared, metadata)
+        except IntegrityError as error:
+            raise ResourceConflict(
+                "Candidate conflicts with immutable source or isolation facts"
+            ) from error
 
     async def employee_source(
         self, tenant_id: UUID, employee_id: UUID

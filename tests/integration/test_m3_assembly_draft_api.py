@@ -174,7 +174,7 @@ async def test_save_resume_immutable_revisions_and_original_replay(drafts: Conte
                 )
 
 
-async def test_permission_scopes_cursor_and_candidate_unready(drafts: Context) -> None:
+async def test_permission_scopes_cursor_and_incomplete_candidate(drafts: Context) -> None:
     ctx = drafts
     first = await create(ctx)
     await create(ctx)
@@ -210,7 +210,7 @@ async def test_permission_scopes_cursor_and_candidate_unready(drafts: Context) -
         json={"reason": "not ready"},
         headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
     )
-    assert response.status_code == 503 and await facts(ctx) == before
+    assert response.status_code == 422 and await facts(ctx) == before
 
 
 async def test_concurrent_save_has_one_winner_and_no_lost_update(drafts: Context) -> None:

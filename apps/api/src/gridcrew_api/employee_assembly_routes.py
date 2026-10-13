@@ -1,4 +1,4 @@
-"""Real draft save/resume routes; unqualified candidate creation fails explicitly."""
+"""Real draft authoring and immutable candidate construction; evaluation stays gated."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
 from gridcrew_application.employee_assembly import AssemblyDraftRecord, AssemblyDraftService
 from gridcrew_contracts.employee_assembly import (
+    AssemblyCandidateView,
     AssemblyDraftList,
     AssemblyDraftView,
     CreateAssemblyCandidateRequest,
@@ -113,6 +114,8 @@ def register_employee_assembly_routes(
 
     @app.post(
         "/api/v1/employee-assembly-drafts/{draft_id}/candidates",
+        status_code=201,
+        response_model=AssemblyCandidateView,
         responses=ERRORS,
         tags=["employee-assembly"],
         operation_id="create_employee_assembly_candidate",
@@ -124,9 +127,13 @@ def register_employee_assembly_routes(
         idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
         if_match: Annotated[str, Header(alias="If-Match")],
         subject: AuthorizationSubject = subject_marker,
-    ) -> None:
-        await _service(request).create_candidate(
-            subject, draft_id, expected_revision=_revision(if_match)
+    ) -> AssemblyCandidateView:
+        return await _service(request).create_candidate(
+            subject,
+            draft_id,
+            payload,
+            expected_revision=_revision(if_match),
+            idempotency_key=idempotency_key,
         )
 
 

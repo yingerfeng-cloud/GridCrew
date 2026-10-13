@@ -11,10 +11,14 @@ from uuid import UUID
 
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.employee_assembly import (
+    AssembledWorkflowSnapshot,
+    AssemblyCandidateView,
     AssemblyContent,
     AssemblyDraftSnapshot,
+    CreateAssemblyCandidateRequest,
     CreateAssemblyDraftRequest,
     EmployeeIdentitySnapshot,
+    ReleaseDependencyManifest,
     UpdateAssemblyDraftRequest,
     assembly_bytes,
 )
@@ -51,6 +55,7 @@ from gridcrew_application.registry import RegistryService, _valid_list_grants
 from gridcrew_application.registry_resolution import (
     DependencyResolutionError,
     DeploymentCatalog,
+    ResolvedDependency,
     scope_allows,
 )
 from gridcrew_application.runtime_policies import POLICY_NAMES, RuntimePolicyService
@@ -92,7 +97,30 @@ class AssemblyDraftRecord:
             raise ValueError("draft revision or checksum mismatch")
 
 
+@dataclass(frozen=True, slots=True)
+class CandidatePreparation:
+    draft: AssemblyDraftRecord
+    manifest: ReleaseDependencyManifest
+    workflow: AssembledWorkflowSnapshot
+    input_schema: dict[str, object]
+    output_schema: dict[str, object]
+
+
 class AssemblyDraftStore(Protocol):
+    async def position_dependency(
+        self, tenant_id: UUID, ref: AssetVersionContract
+    ) -> ResolvedDependency | None: ...
+    async def candidate_receipt(
+        self, context: ActorContext, metadata: MutationMetadata
+    ) -> AssemblyCandidateView | None: ...
+    async def create_candidate(
+        self,
+        *,
+        context: ActorContext,
+        source: AssemblyEmployeeSource,
+        prepared: CandidatePreparation,
+        metadata: MutationMetadata,
+    ) -> AssemblyCandidateView: ...
     async def position_reference(self, tenant_id: UUID, ref: AssetVersionContract) -> bool: ...
     async def employee_source(
         self, tenant_id: UUID, employee_id: UUID
@@ -355,15 +383,21 @@ class AssemblyDraftService:
         return record
 
     async def create_candidate(
-        self, subject: AuthorizationSubject, draft_id: UUID, *, expected_revision: int
-    ) -> None:
+        self,
+        subject: AuthorizationSubject,
+        draft_id: UUID,
+        payload: CreateAssemblyCandidateRequest,
+        *,
+        expected_revision: int,
+        idempotency_key: str,
+    ) -> AssemblyCandidateView:
         record = await self._store.get_draft(subject.tenant_id, draft_id)
         if record is None:
             raise ResourceNotFound("Assembly draft not found")
         source = await self._employee(
             subject, record.snapshot.employee.employee_id, Action.EMPLOYEE_ASSEMBLY_MANAGE
         )
-        await self._require(
+        context, decision = await self._require(
             subject,
             Action.EMPLOYEE_ASSEMBLY_MANAGE,
             draft_id,
@@ -371,13 +405,66 @@ class AssemblyDraftService:
             source.identity.owner_principal_id,
             source.employee_status,
         )
+        if type(expected_revision) is not int or not 1 <= expected_revision <= 2147483647:
+            raise InvalidMutation("A bounded positive revision is required")
+        _reason(payload.reason)
+        metadata = mutation_metadata(
+            context,
+            decision,
+            Action.EMPLOYEE_ASSEMBLY_MANAGE,
+            idempotency_key,
+            {
+                "operation": "create_candidate",
+                "draft_id": str(draft_id),
+                "expected_revision": expected_revision,
+                **payload.model_dump(mode="json"),
+            },
+            reason=payload.reason,
+        )
+        replay = await self._store.candidate_receipt(context, metadata)
+        if replay is not None:
+            await self._candidate_reply(subject, source, replay)
+            return replay
         if record.current_revision != expected_revision:
             from gridcrew_application.platform import VersionConflict
 
             raise VersionConflict("Draft revision does not match candidate request")
         _write_source(source, record.snapshot.content)
+        if record.snapshot.employee != source.identity:
+            raise InvalidMutation(
+                "Save the current employee identity before constructing a candidate"
+            )
         await self._references(subject, record.snapshot.content, source.scope, writing=True)
-        raise AssemblyNotReady("Candidate construction and isolated qualification are not ready")
+        from gridcrew_application.assembly_candidates import prepare_candidate
+
+        prepared = await prepare_candidate(self, subject, record, source.scope)
+        saved = await self._store.create_candidate(
+            context=context, source=source, prepared=prepared, metadata=metadata
+        )
+        await self._candidate_reply(subject, source, saved)
+        return saved
+
+    async def _candidate_reply(
+        self,
+        subject: AuthorizationSubject,
+        source: AssemblyEmployeeSource,
+        saved: AssemblyCandidateView,
+    ) -> None:
+        scope = AssetScope(saved.snapshot.scope.tenant_id, saved.snapshot.scope.organization_id)
+        await self._require(
+            subject,
+            Action.EMPLOYEE_ASSEMBLY_MANAGE,
+            saved.snapshot.draft_id,
+            scope,
+            source.identity.owner_principal_id,
+            source.employee_status,
+        )
+        await self._references(subject, saved.snapshot.content, scope, writing=False)
+        from gridcrew_application.assembly_candidates import resolve_candidate_dependencies
+
+        await resolve_candidate_dependencies(
+            self, subject, saved.snapshot.content, scope, writing=False
+        )
 
     async def _references(
         self,
