@@ -7782,6 +7782,133 @@
         "title": "SmokeWorkflowResult",
         "type": "object"
       },
+      "SourceReadList": {
+        "additionalProperties": false,
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReadView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "SourceReadList",
+        "type": "object"
+      },
+      "SourceReadView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "connector": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "data_time": {
+            "format": "date-time",
+            "title": "Data Time",
+            "type": "string"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/components/schemas/DocumentReadInput"
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "application/json"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "operation_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Operation Key",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "registry_diagnostic",
+            "default": "registry_diagnostic",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "request_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Checksum",
+            "type": "string"
+          },
+          "response_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Response Checksum",
+            "type": "string"
+          },
+          "service_version": {
+            "const": "gridcrew.synthetic-document-service.v1",
+            "title": "Service Version",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "actor_id",
+          "operation_key",
+          "connector",
+          "environment",
+          "input",
+          "request_checksum",
+          "response_checksum",
+          "receipt_id",
+          "service_version",
+          "media_type",
+          "size_bytes",
+          "data_time",
+          "observed_at"
+        ],
+        "title": "SourceReadView",
+        "type": "object"
+      },
       "StoredKnowledgeItem": {
         "additionalProperties": false,
         "properties": {
@@ -11608,24 +11735,38 @@
       }
     },
     "/api/v1/connector-document-reads": {
-      "post": {
-        "operationId": "read_connector_document_source",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConnectorDiagnosticReadRequest"
-              }
+      "get": {
+        "operationId": "list_connector_document_reads",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "environment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Environment Id",
+              "type": "string"
             }
           },
-          "required": true
-        },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentReadOutput"
+                  "$ref": "#/components/schemas/SourceReadList"
                 }
               }
             },
@@ -11692,7 +11833,198 @@
             "description": "Service Unavailable"
           }
         },
+        "summary": "Recent Reads",
+        "tags": [
+          "connector-source-diagnostics"
+        ]
+      },
+      "post": {
+        "operationId": "read_connector_document_source",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectorDiagnosticReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReadOutput"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-GridCrew-Source-Read-ID": {
+                "description": "Immutable server diagnostic observation ID",
+                "schema": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
         "summary": "Read Document",
+        "tags": [
+          "connector-source-diagnostics"
+        ]
+      }
+    },
+    "/api/v1/connector-document-reads/{read_id}": {
+      "get": {
+        "operationId": "get_connector_document_read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "read_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Read Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceReadView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Read",
         "tags": [
           "connector-source-diagnostics"
         ]

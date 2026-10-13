@@ -7,9 +7,10 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
+from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from gridcrew_application import ArtifactService, AuthorizationDenied
 from gridcrew_application.artifacts import ArtifactStorageUnavailable, StoredObjectMetadata
@@ -21,6 +22,7 @@ from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspec
 from gridcrew_domain.assembly import AssetKind, AssetScope
 from gridcrew_domain.registry import DeploymentBinding
 from gridcrew_persistence.artifacts import SqlArtifactStore
+from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
@@ -34,6 +36,7 @@ from gridcrew_tool_gateway.platform_tools import (
     platform_bindings,
 )
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from tests.integration.m3_document_service import CONTENT, SHA, Service
 from tests.integration.m3_document_service import service as service
@@ -212,6 +215,12 @@ async def handlers(
         runtime.authorization, runtime.registry, runtime.connector_environments
     )
     runtime.document_source_gateway = ReadOnlyDocumentGateway(authority)
+    runtime.document_sources = DocumentSourceService(
+        authority,
+        runtime.document_source_gateway,
+        SqlSourceReadStore.from_engine(ctx.engine),
+        runtime.connector_environments,
+    )
     toolset = DiagnosticSkillTools(
         ctx.selected,
         FileInspectionGateway(authority, artifacts),
@@ -241,11 +250,40 @@ async def handlers(
     )
 
 
-async def test_source_api_reuses_current_sql_diagnostic_permission_without_business_writes(
+async def test_source_api_persists_metadata_and_audit_without_task_or_registry_mutations(
     handlers: HandlerContext,
 ) -> None:
     h = handlers
     from tests.integration.m3_document_service import SHA
+
+    async def observed_facts() -> tuple[dict[str, list[str]], int, int]:
+        business: dict[str, list[str]] = {}
+        async with h.ctx.engine.connect() as connection:
+            for table in (
+                "connectors",
+                "connector_versions",
+                "connector_environments",
+                "connector_environment_bindings",
+                "employee_releases",
+                "tasks",
+                "temporal_dispatch_records",
+            ):
+                rows = await connection.execute(
+                    text(
+                        f'SELECT row_to_json(t)::text FROM "{table}" t WHERE tenant_id=:tenant'  # noqa: S608 -- fixed identifiers
+                    ),
+                    {"tenant": h.ctx.ids["tenant"]},
+                )
+                business[table] = sorted(rows.scalars())
+            audits = await connection.scalar(
+                text("SELECT count(*) FROM audit_events WHERE tenant_id=:tenant"),
+                {"tenant": h.ctx.ids["tenant"]},
+            )
+            events = await connection.scalar(
+                text("SELECT count(*) FROM outbox_events WHERE tenant_id=:tenant"),
+                {"tenant": h.ctx.ids["tenant"]},
+            )
+        return business, int(audits or 0), int(events or 0)
 
     payload = {
         "purpose": "registry_diagnostic",
@@ -254,16 +292,39 @@ async def test_source_api_reuses_current_sql_diagnostic_permission_without_busin
         "environment": h.environment.model_dump(mode="json"),
         "input": {"document_key": "document.v1", "document_version": 1, "expected_checksum": SHA},
     }
-    before = await facts(h.ctx)
+    before = await observed_facts()
     count = len(h.service.journal)
     response = await h.ctx.client.post("/api/v1/connector-document-reads", json=payload)
     assert response.status_code == 200, response.text
     assert response.json()["checksum"] == SHA and len(h.service.journal) == count + 1
-    assert await facts(h.ctx) == before
+    read_id = response.headers["X-GridCrew-Source-Read-ID"]
+    metadata = await h.ctx.client.get(f"/api/v1/connector-document-reads/{read_id}")
+    assert (
+        metadata.status_code == 200
+        and metadata.json()["receipt_id"] == response.json()["receipt_id"]
+    )
+    assert "content_base64" not in metadata.text
+    current = await observed_facts()
+    assert current[0] == before[0]
+    assert current[1:] == (before[1] + 1, before[2] + 1)
+    async with h.ctx.engine.connect() as connection:
+        transaction = await connection.begin()
+        for statement in (
+            "UPDATE connector_source_reads SET operation_key='changed' WHERE id=:id",
+            "DELETE FROM connector_source_reads WHERE id=:id",
+        ):
+            with pytest.raises(DBAPIError, match="immutable"):
+                async with connection.begin_nested():
+                    await connection.execute(text(statement), {"id": UUID(read_id)})
+        await transaction.rollback()
+    after = await facts(h.ctx)
     h.ctx.selected = h.ctx.actors["handler_reader"]
     denied = await h.ctx.client.post("/api/v1/connector-document-reads", json=payload)
     assert denied.status_code == 403 and len(h.service.journal) == count + 1
-    assert await facts(h.ctx) == before
+    assert (
+        await h.ctx.client.get(f"/api/v1/connector-document-reads/{read_id}")
+    ).status_code == 404
+    assert await facts(h.ctx) == after
 
 
 async def test_registered_skills_execute_real_file_and_http_results(

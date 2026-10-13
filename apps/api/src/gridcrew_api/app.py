@@ -244,6 +244,7 @@ def create_app(
             "X-Correlation-ID",
             "X-Request-ID",
             "X-Trace-ID",
+            "X-GridCrew-Source-Read-ID",
         ],
     )
     _register_exception_handlers(app)

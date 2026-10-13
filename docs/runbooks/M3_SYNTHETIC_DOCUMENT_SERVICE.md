@@ -39,6 +39,8 @@
 
 界面原始服务回执与上传 Evidence 分别显示；上传证据用于存储字节核验。当前页面内的部分创建/上传可以复用原键继续，pending_storage 保持待确认；刷新/离开后在成果列表核对已有对象，不以一次成功提示替代企业来源血缘、评测或发布门禁。新增流程及验证边界见[登记记录](../tasks/GridCrew_M3_S4_资料读取与登记界面执行记录.md)。
 
+新增服务端来源读取记录需要迁移 `0026_m3_source_read_receipts`；本批未实际执行迁移，Docker 复验继续暂缓。迁移后，成功 POST 返回 `X-GridCrew-Source-Read-ID`，同一路径 GET 带 `environment_id` 查询当前身份最近记录，`/{read_id}` GET 查看单条摘要。读取历史逐次检查当前连接器/环境权限，记录不包含资料正文。“最近来源读取记录”面板显示该接口数据，不代表登记、评测或发布完成，详见[回执历史记录](../tasks/GridCrew_M3_S4_来源读取历史与服务端回执执行记录.md)。
+
 已实际验证两次独立进程启动、两版本 Gateway HTTP 字节、请求键冲突、进程重启后回执复用及认证/路径/缺版/写入拒绝，详见[执行记录](../tasks/GridCrew_M3_S4_独立资料服务与持久回执执行记录.md)。正向请求中的企业身份和版本引用为明确的软件夹具，不作为 OIDC、PostgreSQL、实际 Registry 授权或受治理 SkillRun/ToolCall 证明。
 
 本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。

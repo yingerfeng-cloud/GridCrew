@@ -43,6 +43,7 @@ from gridcrew_persistence.schedules import (
     SqlScheduleControlStore,
     SqlScheduleStore,
 )
+from gridcrew_persistence.source_read_models import ConnectorSourceRead
 from gridcrew_persistence.task_activities import SqlTaskActivityStore, TaskInspectionSource
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from gridcrew_persistence.task_compensation import SqlTaskCompensationStore
@@ -57,6 +58,7 @@ __all__ = [
     "AuthenticatedIdentity",
     "AuthenticationStore",
     "Base",
+    "ConnectorSourceRead",
     "DatabaseProbe",
     "ModelBudgetPool",
     "ModelCall",

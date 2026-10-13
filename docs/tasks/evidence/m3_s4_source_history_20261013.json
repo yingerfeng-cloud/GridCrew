@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "d5bae84bb945523efb091924387dc830fab95b65",
+  "scope": "M3 diagnostic source metadata journal and recent-history UI",
+  "status": "software_verified_migration_native_browser_and_provenance_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "server_source_observation_composed": true,
+    "source_body_persisted_in_journal": false,
+    "artifact_evidence_source_link_created": false,
+    "cross_reload_registration_recovery": false,
+    "migration_prepared": "0026_m3_source_read_receipts",
+    "migration_applied_in_batch": false,
+    "docker_run": false,
+    "native_gridcrew_database_run": false,
+    "real_browser_run": false,
+    "actual_source_http_run_in_batch": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "dependency_or_default_grant_changed": false,
+    "real_evaluation_run_created": false,
+    "publication_or_activation_created": false,
+    "s4_passed": false,
+    "m3_complete": false
+  },
+  "api": {
+    "post": "/api/v1/connector-document-reads",
+    "body_response": "DocumentReadOutput (unchanged)",
+    "response_header": "X-GridCrew-Source-Read-ID",
+    "recent_get": "/api/v1/connector-document-reads?environment_id=UUID&limit=1..50",
+    "metadata_get": "/api/v1/connector-document-reads/{read_id}",
+    "write_authority": "current authenticated subject + RegistryDiagnosticAuthority + Tool Gateway",
+    "history_authority": "same actor/tenant + current exact environment and connector read authorization",
+    "idempotency": "tenant/actor/operation key; changed request rejected before source I/O; changed response rejected without overwriting"
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1238,
+      "deselected": 255,
+      "seconds": 20.31,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 106,
+      "files": 10,
+      "seconds": 6.03,
+      "new_tests": 2,
+      "scope": "jsdom with explicit API doubles"
+    },
+    "new_backend_tests": {
+      "api": 4,
+      "sql_composition_and_byte_verification": 9,
+      "native_database_proof": false
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 458
+    },
+    "ruff_lint_and_format": {
+      "exit_code": 0
+    },
+    "typescript_and_eslint": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 830,
+      "sources": 832
+    },
+    "offline_migrations": {
+      "exit_code": 0,
+      "head": "0026_m3_source_read_receipts",
+      "applied": false
+    },
+    "vite_build": {
+      "exit_code": 0,
+      "main_js_kb": 1235.29,
+      "main_js_gzip_kb": 384.77,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    },
+    "api_store_targeted": {
+      "exit_code": 0,
+      "passed": 59,
+      "seconds": 7.22,
+      "scope": "ASGI, Gateway/authority and SQL session doubles; checked after header change"
+    }
+  },
+  "native_case": {
+    "path": "tests/integration/test_m3_platform_handlers.py",
+    "status": "prepared_not_run",
+    "checks": [
+      "current SQL permissions",
+      "actual HTTP then journal/audit/outbox",
+      "no task or registry mutation",
+      "immutable update/delete rejection",
+      "other actor cannot access metadata"
+    ]
+  },
+  "log_directory": ".tools/m3-s4-source-history-20261013",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/app.py",
+    "apps/api/src/gridcrew_api/document_source_routes.py",
+    "apps/api/src/gridcrew_api/document_sources.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_document_source_routes.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/web/src/SourceRegistration.tsx",
+    "apps/web/src/sourceRegistrationApi.ts",
+    "apps/web/tests/SourceRegistration.test.tsx",
+    "docs/runbooks/M3_SYNTHETIC_DOCUMENT_SERVICE.md",
+    "docs/tasks/GridCrew_M3_S4_来源读取历史与服务端回执执行记录.md",
+    "docs/tasks/evidence/m3_s4_source_history_20261013.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0026_m3_source_read_receipts.py",
+    "packages/py/application/src/gridcrew_application/source_reads.py",
+    "packages/py/contracts/src/gridcrew_contracts/source_reads.py",
+    "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+    "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_read_models.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_reads.py",
+    "packages/py/persistence/tests/test_source_reads.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_platform_handlers.py",
+    "tests/integration/test_m3_registry_migrations.py"
+  ]
+}

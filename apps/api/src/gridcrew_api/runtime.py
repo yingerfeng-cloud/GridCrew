@@ -69,6 +69,7 @@ from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -93,6 +94,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.document_source_routes import SourceCredentialResolver
+from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
@@ -123,6 +125,7 @@ class ApiRuntime(Protocol):
     registry: RegistryService
     runtime_policies: RuntimePolicyService
     document_source_gateway: ReadOnlyDocumentGateway
+    document_sources: DocumentSourceService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -193,11 +196,18 @@ class InfrastructureRuntime:
             self.registry,
             load_connector_targets(settings.connector_target_manifest_path),
         )
+        source_authority = RegistryDiagnosticAuthority(
+            self.authorization, self.registry, self.connector_environments
+        )
         self.document_source_gateway = ReadOnlyDocumentGateway(
-            RegistryDiagnosticAuthority(
-                self.authorization, self.registry, self.connector_environments
-            ),
+            source_authority,
             SourceCredentialResolver(),
+        )
+        self.document_sources = DocumentSourceService(
+            source_authority,
+            self.document_source_gateway,
+            SqlSourceReadStore.from_engine(self.engine),
+            self.connector_environments,
         )
         self.assembly_drafts = AssemblyDraftService(
             self.authorization,

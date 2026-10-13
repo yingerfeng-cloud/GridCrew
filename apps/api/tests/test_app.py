@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.authentication import AuthenticationRuntime
+from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation
 from gridcrew_application import (
@@ -275,6 +276,7 @@ class FakeRuntime:
         self.knowledge = cast(KnowledgeService, object())
         self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
+        self.document_sources = cast("DocumentSourceService", object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available

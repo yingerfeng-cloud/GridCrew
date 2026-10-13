@@ -116,6 +116,24 @@ const principal = {
   tenants: [],
   csrf_token: "csrf-unit-test",
 };
+const history: Schemas["SourceReadView"] = {
+  id: "persisted-read-record",
+  tenant_id: "tenant",
+  actor_id: "human",
+  purpose: "registry_diagnostic",
+  operation_key: output.request_key,
+  connector: environment.connector.reference,
+  environment: ref,
+  input: { document_key: output.document_key, document_version: 1, expected_checksum: checksum },
+  request_checksum: "c".repeat(64),
+  response_checksum: "d".repeat(64),
+  receipt_id: output.receipt_id,
+  service_version: output.service_version,
+  media_type: output.media_type,
+  size_bytes: output.size_bytes,
+  data_time: output.data_time,
+  observed_at: "2026-10-13T00:01:00Z",
+};
 const actions = [
   "workspace:read",
   "connector:read",
@@ -155,6 +173,8 @@ function responses(uploadResponse: (init: RequestInit) => Response = () => json(
       return json({ items: [workspace], total: 1, next_cursor: null });
     if (url.includes("/connector-environment-bindings?"))
       return json({ items: [environment], total: 1, next_cursor: null });
+    if (url.includes("/connector-document-reads?"))
+      return json({ items: [history], has_more: true });
     if (url.endsWith("/connector-document-reads")) {
       const body = JSON.parse(init?.body as string) as { operation_key: string };
       return json({ ...output, request_key: body.operation_key });
@@ -188,6 +208,35 @@ async function review() {
 }
 
 describe("Source registration UI software boundaries (no native API/browser proof)", () => {
+  it("loads server metadata with read grants and never reads source bytes to display history", async () => {
+    const fetch = responses();
+    mount(actions.filter((v) => v !== "connector:test"));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "资料登记空间" }));
+    fireEvent.click(await screen.findByText("验收空间"));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "资料来源环境" }));
+    fireEvent.click(await screen.findByText("受控合成环境 · 环境版本 1"));
+    await screen.findByText("persisted-read-record");
+    expect(screen.getByText("还有更早的读取记录，本页仅展示最近记录。")).toBeInTheDocument();
+    expect(
+      fetch.mock.calls.some(
+        ([url, init]) => url.endsWith("/connector-document-reads") && init?.method === "POST",
+      ),
+    ).toBe(false);
+    expect(screen.queryByText("合成资料版本一")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expand row" }));
+    expect(await screen.findByText("service-receipt")).toBeInTheDocument();
+  });
+  it("hides server history after source read permission is removed", async () => {
+    responses();
+    const view = mount();
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "资料登记空间" }));
+    fireEvent.click(await screen.findByText("验收空间"));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "资料来源环境" }));
+    fireEvent.click(await screen.findByText("受控合成环境 · 环境版本 1"));
+    await screen.findByText("persisted-read-record");
+    view.update(actions.filter((v) => v !== "connector:read"));
+    expect(screen.queryByText("persisted-read-record")).not.toBeInTheDocument();
+  });
   it("requires connector diagnostic permission before any source I/O", () => {
     const fetch = responses();
     mount(actions.filter((v) => v !== "connector:test"));

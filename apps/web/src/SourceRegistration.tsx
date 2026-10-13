@@ -9,6 +9,7 @@ import {
   InputNumber,
   Select,
   Space,
+  Table,
   Typography,
 } from "antd";
 import { useRef, useState } from "react";
@@ -18,6 +19,7 @@ import {
   readSource,
   registerSource,
   sourceEnvironments,
+  sourceReadHistory,
   type SourceRegistrationAttempt,
 } from "./sourceRegistrationApi";
 
@@ -72,6 +74,19 @@ export function SourceRegistration({
     workspace && !environments.isError
       ? environments.data?.find((v) => v.id === environmentId)
       : undefined;
+  const history = useQuery({
+    queryKey: [
+      "source-read-history",
+      principal.selected_tenant_id,
+      principal.principal_id,
+      environmentId,
+    ],
+    queryFn: () => {
+      if (!environment) throw new Error("请先选择来源环境");
+      return sourceReadHistory(environment.id);
+    },
+    enabled: readable && Boolean(environment),
+  });
   const read = useMutation({
     mutationFn: async () => {
       if (
@@ -91,6 +106,16 @@ export function SourceRegistration({
       if (readAttempt.current?.payload !== payload)
         readAttempt.current = { payload, key: `source.${crypto.randomUUID()}` };
       return readSource(environment, input, readAttempt.current.key, principal.csrf_token);
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({
+        queryKey: [
+          "source-read-history",
+          principal.selected_tenant_id,
+          principal.principal_id,
+          environmentId,
+        ],
+      });
     },
   });
   const save = useMutation({
@@ -212,6 +237,77 @@ export function SourceRegistration({
                 <Alert type="error" title="来源读取失败" description={read.error.message} />
               ) : null}
             </Space>
+            {readable && environment ? (
+              <Card
+                title="最近来源读取记录"
+                size="small"
+                extra={
+                  <Button onClick={() => void history.refetch()} loading={history.isFetching}>
+                    刷新记录
+                  </Button>
+                }
+              >
+                <Typography.Paragraph type="secondary">
+                  显示当前身份最近 20 次受控读取的回执摘要。资料登记与评测结果需单独核对。
+                </Typography.Paragraph>
+                {history.isError ? (
+                  <Alert
+                    type="error"
+                    title="读取记录载入失败"
+                    description={history.error.message}
+                  />
+                ) : (
+                  <Table
+                    rowKey="id"
+                    size="small"
+                    pagination={false}
+                    loading={history.isLoading}
+                    scroll={{ x: 720 }}
+                    dataSource={history.data?.items.filter(
+                      (v) =>
+                        v.tenant_id === principal.selected_tenant_id &&
+                        v.actor_id === principal.principal_id &&
+                        v.environment.object_id === environment.id &&
+                        v.environment.scope.tenant_id === principal.selected_tenant_id,
+                    )}
+                    locale={{ emptyText: "此环境暂无可读取的历史记录" }}
+                    columns={[
+                      {
+                        title: "来源资料",
+                        key: "source",
+                        render: (_, v) =>
+                          `${v.input.document_key} · 版本 ${v.input.document_version}`,
+                      },
+                      {
+                        title: "环境版本",
+                        key: "environment",
+                        render: (_, v) => v.environment.version,
+                      },
+                      { title: "读取时间", dataIndex: "observed_at", key: "observed_at" },
+                      { title: "读取记录", dataIndex: "id", key: "id" },
+                    ]}
+                    expandable={{
+                      expandedRowRender: (v) => (
+                        <Descriptions column={1} size="small">
+                          <Descriptions.Item label="来源摘要">
+                            {v.input.expected_checksum}
+                          </Descriptions.Item>
+                          <Descriptions.Item label="原始服务回执">{v.receipt_id}</Descriptions.Item>
+                          <Descriptions.Item label="完整字节数">{v.size_bytes}</Descriptions.Item>
+                          <Descriptions.Item label="来源数据时间">{v.data_time}</Descriptions.Item>
+                          <Descriptions.Item label="操作编号">{v.operation_key}</Descriptions.Item>
+                        </Descriptions>
+                      ),
+                    }}
+                  />
+                )}
+                {!history.isError && history.data?.has_more ? (
+                  <Typography.Text type="secondary">
+                    还有更早的读取记录，本页仅展示最近记录。
+                  </Typography.Text>
+                ) : null}
+              </Card>
+            ) : null}
             {visibleRead ? (
               <>
                 <Descriptions column={1} title="已核对来源">

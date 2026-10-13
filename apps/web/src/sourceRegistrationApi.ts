@@ -7,6 +7,12 @@ export type SourceEnvironment = Schemas["ConnectorEnvironmentView"];
 export type SourceDocument = Schemas["DocumentReadOutput"];
 export type SourceWorkspace = Schemas["WorkspaceView"];
 export type SourceRead = { output: SourceDocument; bytes: Uint8Array<ArrayBuffer>; text: string };
+export type SourceReadHistory = Schemas["SourceReadList"];
+
+export function sourceReadHistory(environmentId: string): Promise<SourceReadHistory> {
+  const query = new URLSearchParams({ environment_id: environmentId, limit: "20" });
+  return request(`/api/v1/connector-document-reads?${query}`);
+}
 
 export async function sourceEnvironments(workspace: SourceWorkspace): Promise<SourceEnvironment[]> {
   const items: SourceEnvironment[] = [];
