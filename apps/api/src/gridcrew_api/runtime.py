@@ -203,6 +203,7 @@ class InfrastructureRuntime:
             SqlExecutionFactStore.from_engine(self.engine),
             environment=settings.env.value,
             deployment_catalog=server_deployment_catalog(),
+            assembly_reader=self.assembly_drafts,
         )
         self.tasks = TaskService(
             self.authorization,

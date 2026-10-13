@@ -717,6 +717,146 @@
         "title": "AssembledWorkflowSnapshot",
         "type": "object"
       },
+      "AssemblyCandidateHistoryList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssemblyCandidateHistoryView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "next_cursor"
+        ],
+        "title": "AssemblyCandidateHistoryList",
+        "type": "object"
+      },
+      "AssemblyCandidateHistoryView": {
+        "additionalProperties": false,
+        "properties": {
+          "assembled_at": {
+            "format": "date-time",
+            "title": "Assembled At",
+            "type": "string"
+          },
+          "assembled_by": {
+            "format": "uuid",
+            "title": "Assembled By",
+            "type": "string"
+          },
+          "evaluation_gate_decision": {
+            "anyOf": [
+              {
+                "const": "pending",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Gate Decision"
+          },
+          "evaluation_gate_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Gate Id"
+          },
+          "evaluation_service": {
+            "const": "not_ready",
+            "default": "not_ready",
+            "title": "Evaluation Service",
+            "type": "string"
+          },
+          "publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/AssemblyCandidateView"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "enum": [
+              "executable",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt",
+          "status",
+          "assembled_at",
+          "assembled_by",
+          "revoked_at",
+          "publication_id",
+          "published_at",
+          "evaluation_gate_id",
+          "evaluation_gate_decision"
+        ],
+        "title": "AssemblyCandidateHistoryView",
+        "type": "object"
+      },
       "AssemblyCandidateView": {
         "additionalProperties": false,
         "properties": {
@@ -3490,7 +3630,10 @@
             "type": "integer"
           },
           "source_kind": {
-            "const": "acceptance_import",
+            "enum": [
+              "acceptance_import",
+              "assembly"
+            ],
             "title": "Source Kind",
             "type": "string"
           },
@@ -3517,7 +3660,8 @@
             "type": "integer"
           },
           "workflow_type": {
-            "const": "DigitalEmployeeTaskWorkflow",
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Workflow Type",
             "type": "string"
           }
@@ -13814,6 +13958,128 @@
         ]
       }
     },
+    "/api/v1/digital-employees/{employee_id}/assembly-candidates": {
+      "get": {
+        "operationId": "list_employee_assembly_candidates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssemblyCandidateHistoryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Candidate History",
+        "tags": [
+          "employee-assembly"
+        ]
+      }
+    },
     "/api/v1/digital-employees/{employee_id}/assembly-drafts": {
       "get": {
         "operationId": "list_employee_assembly_drafts",
@@ -14622,6 +14888,99 @@
         "summary": "Get Employee Release",
         "tags": [
           "employee-releases"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/assembly-snapshot": {
+      "get": {
+        "operationId": "get_employee_assembly_candidate_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssemblyCandidateHistoryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Candidate Snapshot",
+        "tags": [
+          "employee-assembly"
         ]
       }
     },

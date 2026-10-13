@@ -579,6 +579,23 @@ export interface paths {
     patch: operations["update_digital_employee_api_v1_digital_employees__employee_id__patch"];
     trace?: never;
   };
+  "/api/v1/digital-employees/{employee_id}/assembly-candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Candidate History */
+    get: operations["list_employee_assembly_candidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/digital-employees/{employee_id}/assembly-drafts": {
     parameters: {
       query?: never;
@@ -675,6 +692,23 @@ export interface paths {
     };
     /** Get Employee Release */
     get: operations["get_employee_release_api_v1_employee_releases__release_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-releases/{release_id}/assembly-snapshot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Candidate Snapshot */
+    get: operations["get_employee_assembly_candidate_history"];
     put?: never;
     post?: never;
     delete?: never;
@@ -2675,6 +2709,50 @@ export interface components {
       /** Type */
       type: string;
     };
+    /** AssemblyCandidateHistoryList */
+    AssemblyCandidateHistoryList: {
+      /** Items */
+      items: components["schemas"]["AssemblyCandidateHistoryView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
+    };
+    /** AssemblyCandidateHistoryView */
+    AssemblyCandidateHistoryView: {
+      /**
+       * Assembled At
+       * Format: date-time
+       */
+      assembled_at: string;
+      /**
+       * Assembled By
+       * Format: uuid
+       */
+      assembled_by: string;
+      /** Evaluation Gate Decision */
+      evaluation_gate_decision: "pending" | null;
+      /** Evaluation Gate Id */
+      evaluation_gate_id: string | null;
+      /**
+       * Evaluation Service
+       * @default not_ready
+       * @constant
+       */
+      evaluation_service: "not_ready";
+      /** Publication Id */
+      publication_id: string | null;
+      /** Published At */
+      published_at: string | null;
+      receipt: components["schemas"]["AssemblyCandidateView"];
+      /** Revoked At */
+      revoked_at: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "executable" | "revoked";
+    };
     /** AssemblyCandidateView */
     AssemblyCandidateView: {
       /** Checksum */
@@ -3790,9 +3868,9 @@ export interface components {
       release_version: number;
       /**
        * Source Kind
-       * @constant
+       * @enum {string}
        */
-      source_kind: "acceptance_import";
+      source_kind: "acceptance_import" | "assembly";
       /**
        * Status
        * @enum {string}
@@ -3807,11 +3885,8 @@ export interface components {
       workflow_build_id: string;
       /** Workflow Contract Version */
       workflow_contract_version: number;
-      /**
-       * Workflow Type
-       * @constant
-       */
-      workflow_type: "DigitalEmployeeTaskWorkflow";
+      /** Workflow Type */
+      workflow_type: string;
     };
     /** ErrorBody */
     ErrorBody: {
@@ -9485,6 +9560,85 @@ export interface operations {
       };
     };
   };
+  list_employee_assembly_candidates: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyCandidateHistoryList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_employee_assembly_drafts: {
     parameters: {
       query?: {
@@ -10063,6 +10217,82 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_employee_assembly_candidate_history: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssemblyCandidateHistoryView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };

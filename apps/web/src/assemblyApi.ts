@@ -6,6 +6,7 @@ type Schemas = components["schemas"];
 export type AssemblyContent = Schemas["AssemblyContent"];
 export type DraftView = Schemas["AssemblyDraftView"];
 export type CandidateView = Schemas["AssemblyCandidateView"];
+export type CandidateHistoryView = Schemas["AssemblyCandidateHistoryView"];
 export type AssetReference = Schemas["AssetVersionContract"];
 export type Capability = Schemas["DependencyContract"];
 export type Employee = Schemas["DigitalEmployeeView"];
@@ -181,6 +182,16 @@ export async function createAssemblyEmployee(
 
 export function listAssemblyDrafts(employeeId: string): Promise<DraftView[]> {
   return collection<DraftView>(`/api/v1/digital-employees/${employeeId}/assembly-drafts`);
+}
+
+export function listAssemblyCandidates(employeeId: string): Promise<CandidateHistoryView[]> {
+  return collection<CandidateHistoryView>(
+    `/api/v1/digital-employees/${employeeId}/assembly-candidates`,
+  );
+}
+
+export function getAssemblyCandidate(releaseId: string): Promise<CandidateHistoryView> {
+  return request(`/api/v1/employee-releases/${releaseId}/assembly-snapshot`);
 }
 
 export function loadAssemblyDraft(draftId: string): Promise<DraftView> {

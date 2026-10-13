@@ -19,6 +19,7 @@ from gridcrew_application.workforce import _template_document
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.employee_assembly import (
     AssembledReleaseSnapshot,
+    AssemblyCandidateHistoryView,
     AssemblyCandidateView,
     assembly_bytes,
 )
@@ -30,6 +31,8 @@ from gridcrew_persistence.assembly_models import (
     EmployeeAssemblyDraft,
     EmployeeEvaluationContext,
     EmployeeReleaseEvaluationBinding,
+    EmployeeReleasePublication,
+    EvaluationGateDecision,
     PositionVersion,
     ReleaseDependencyEdge,
     ReleaseDependencyReference,
@@ -222,6 +225,61 @@ async def candidate_view(
         )
     except (TypeError, ValueError) as error:
         raise AssemblySnapshotInvalid("Persisted candidate failed integrity checks") from error
+
+
+async def candidate_history(
+    session: AsyncSession, tenant_id: UUID, release_id: UUID
+) -> AssemblyCandidateHistoryView | None:
+    view = await candidate_view(session, tenant_id, release_id)
+    if view is None:
+        return None
+    release = await session.scalar(
+        select(EmployeeRelease).where(
+            EmployeeRelease.tenant_id == tenant_id, EmployeeRelease.id == release_id
+        )
+    )
+    if release is None:
+        return None
+    publication = await session.scalar(
+        select(EmployeeReleasePublication).where(
+            EmployeeReleasePublication.tenant_id == tenant_id,
+            EmployeeReleasePublication.release_id == release_id,
+        )
+    )
+    gate = await session.scalar(
+        select(EvaluationGateDecision)
+        .where(
+            EvaluationGateDecision.tenant_id == tenant_id,
+            EvaluationGateDecision.release_id == release_id,
+        )
+        .order_by(EvaluationGateDecision.created_at.desc(), EvaluationGateDecision.id.desc())
+        .limit(1)
+    )
+    for fact in (publication, gate):
+        if fact is not None and (
+            fact.employee_id != view.snapshot.employee_id
+            or fact.candidate_checksum != view.checksum
+            or fact.dependency_checksum != view.snapshot.dependency_checksum
+        ):
+            raise AssemblySnapshotInvalid("Candidate history fact checksum does not match")
+    if release.assembled_at is None or release.assembled_by is None:
+        raise AssemblySnapshotInvalid("Candidate assembly fact is missing")
+    try:
+        return AssemblyCandidateHistoryView.model_validate(
+            {
+                "receipt": view,
+                "status": release.status,
+                "assembled_at": release.assembled_at,
+                "assembled_by": release.assembled_by,
+                "revoked_at": release.revoked_at,
+                "publication_id": publication.id if publication else None,
+                "published_at": publication.published_at if publication else None,
+                "evaluation_gate_id": gate.id if gate else None,
+                "evaluation_gate_decision": gate.decision if gate else None,
+            }
+        )
+    except ValueError as error:
+        raise AssemblySnapshotInvalid("Candidate history state failed integrity checks") from error
 
 
 async def _lock_manifest(

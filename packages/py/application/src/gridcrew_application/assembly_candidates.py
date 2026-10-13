@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from gridcrew_contracts.assembly import AssetVersionContract, DependencyContract
 from gridcrew_contracts.employee_assembly import (
+    AssembledReleaseSnapshot,
     AssembledWorkflowSnapshot,
     AssemblyContent,
     ReleaseDependencyManifest,
@@ -189,6 +190,30 @@ async def resolve_candidate_dependencies(
         ).resolve(scope=scope, roots=roots(content))
     except DependencyResolutionError as error:
         raise InvalidMutation("Candidate dependency closure is unavailable or invalid") from error
+
+
+async def authorize_historical_dependencies(
+    service: AssemblyDraftService, subject: AuthorizationSubject, snapshot: AssembledReleaseSnapshot
+) -> None:
+    """Read all immutable nodes without demanding today's deployment for a historical body."""
+    reader = _Dependencies(
+        service,
+        subject,
+        AssetScope(snapshot.scope.tenant_id, snapshot.scope.organization_id),
+        writing=False,
+    )
+    for node in snapshot.dependency_manifest.nodes:
+        expected = _descriptor(node.descriptor)
+        actual = await reader.load_authorized(expected.reference)
+        if (
+            actual is None
+            or actual.descriptor != expected
+            or sorted(actual.dependencies, key=lambda v: v.reference.identity)
+            != sorted(
+                (_descriptor(v) for v in node.dependencies), key=lambda v: v.reference.identity
+            )
+        ):
+            raise InvalidMutation("Historical candidate dependency is missing or damaged")
 
 
 async def prepare_candidate(

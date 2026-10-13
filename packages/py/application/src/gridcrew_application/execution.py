@@ -147,6 +147,12 @@ class ExecutionFactStore(Protocol):
     ) -> EmployeeReleaseRecord: ...
 
 
+class AssemblyReleaseReadPort(Protocol):
+    async def authorize_candidate_read(
+        self, subject: AuthorizationSubject, release_id: UUID
+    ) -> None: ...
+
+
 class ExecutionFactService:
     def __init__(
         self,
@@ -155,11 +161,13 @@ class ExecutionFactService:
         *,
         environment: str,
         deployment_catalog: DeploymentCatalog | None = None,
+        assembly_reader: AssemblyReleaseReadPort | None = None,
     ) -> None:
         self._authorization = authorization
         self._store = store
         self._environment = environment
         self._deployment_catalog = deployment_catalog
+        self._assembly_reader = assembly_reader
 
     async def resolve_employee_release(
         self,
@@ -173,7 +181,11 @@ class ExecutionFactService:
         evaluation_context_id: UUID | None,
     ) -> EmployeeReleaseRecord:
         """Qualify an authorized read; callers must separately authorize Task/call actions."""
-        record = await self.get_employee_release(subject, release_id)
+        record = await self._store.get_employee_release(subject.tenant_id, release_id)
+        if record is None:
+            raise ResourceNotFound("employee release not found")
+        if record.source_kind == "acceptance_import":
+            record = await self.get_employee_release(subject, release_id)
         # Authorization covers the requested target, rather than only the release's org.
         await self._require(
             subject,
@@ -245,10 +257,9 @@ class ExecutionFactService:
         if snapshot is None:
             raise AuthorizationDenied("the requested action is not allowed")
         records = await self._store.list_employee_releases(subject.tenant_id)
-        visible = tuple(
-            record
-            for record in records
-            if evaluate(
+        visible = []
+        for record in records:
+            if not evaluate(
                 snapshot,
                 AuthorizationRequest(
                     action=Action.EMPLOYEE_RELEASE_READ.value,
@@ -263,10 +274,18 @@ class ExecutionFactService:
                     owner_principal_id=record.owner_principal_id,
                     status=record.status,
                 ),
-            ).allowed
-        )
+            ).allowed:
+                continue
+            if record.source_kind == "assembly":
+                if self._assembly_reader is None:
+                    continue
+                try:
+                    await self._assembly_reader.authorize_candidate_read(subject, record.id)
+                except (AuthorizationDenied, ResourceNotFound):
+                    continue
+            visible.append(record)
         return _page(
-            visible,
+            tuple(visible),
             limit=limit,
             cursor=cursor,
             key=lambda item: (f"{item.employee_id}:{item.release_version:010d}", item.id),
@@ -292,6 +311,10 @@ class ExecutionFactService:
                 status=record.status,
             ),
         )
+        if record.source_kind == "assembly":
+            if self._assembly_reader is None:
+                raise AuthorizationDenied("Assembly release reading is not configured")
+            await self._assembly_reader.authorize_candidate_read(subject, record.id)
         return record
 
     async def import_acceptance_release(

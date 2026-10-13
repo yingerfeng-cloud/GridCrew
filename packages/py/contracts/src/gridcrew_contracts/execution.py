@@ -24,7 +24,7 @@ class EmployeeReleaseView(ContractModel):
     tenant_id: UUID
     employee_id: UUID
     release_version: int = Field(ge=1)
-    workflow_type: Literal["DigitalEmployeeTaskWorkflow"]
+    workflow_type: str = Field(min_length=1, max_length=128)
     workflow_build_id: str
     workflow_contract_version: int = Field(ge=1)
     input_schema: dict[str, Any]
@@ -32,7 +32,7 @@ class EmployeeReleaseView(ContractModel):
     policy_references: list[str]
     dependency_manifest: dict[str, Any]
     checksum: str = Field(pattern="^[0-9a-f]{64}$")
-    source_kind: Literal["acceptance_import"]
+    source_kind: Literal["acceptance_import", "assembly"]
     status: Literal["executable", "revoked"]
 
 

@@ -26,6 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.assembly_models import (
+    EmployeeAssemblyDraft,
     EmployeeEvaluationContext,
     EmployeeReleaseEvaluationBinding,
     EmployeeReleasePublication,
@@ -449,6 +450,18 @@ async def _release_record(session: AsyncSession, release: EmployeeRelease) -> Em
     )
     if position is None:
         raise ResourceNotFound("employee release references a missing position")
+    organization_id = position.organization_id
+    if release.source_kind == "assembly":
+        historical_scope = await session.scalar(
+            select(EmployeeAssemblyDraft.organization_id).where(
+                EmployeeAssemblyDraft.tenant_id == release.tenant_id,
+                EmployeeAssemblyDraft.id == release.draft_id,
+                EmployeeAssemblyDraft.employee_id == release.digital_employee_id,
+            )
+        )
+        if historical_scope is None:
+            raise ResourceNotFound("assembled release references a missing historical scope")
+        organization_id = historical_scope
     references = (
         await session.scalars(
             select(EmployeeReleasePolicyReference)
@@ -465,7 +478,7 @@ async def _release_record(session: AsyncSession, release: EmployeeRelease) -> Em
     return _record(
         release,
         tuple(f"{item.policy_id}:{item.policy_version}" for item in references),
-        organization_id=position.organization_id,
+        organization_id=organization_id,
         owner_principal_id=employee.owner_principal_id,
     )
 

@@ -18,6 +18,7 @@ import { useRef, useState } from "react";
 
 import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
+import { CandidateHistory } from "./CandidateHistory";
 import {
   buildAssemblyCandidate,
   createAssemblyDraft,
@@ -200,6 +201,7 @@ function DraftEditor({
   onSaved: (value: DraftView) => void;
   onClose: () => void;
 }) {
+  const queryClient = useQueryClient();
   const [draft, setDraft] = useState(initial);
   const [content, setContent] = useState(initial.snapshot.content);
   const [step, setStep] = useState(0);
@@ -256,6 +258,11 @@ function DraftEditor({
         principal.csrf_token,
         buildAttempt.current.key,
       );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["assembly-candidates", principal.selected_tenant_id, employee.id],
+      });
     },
   });
   const reload = useMutation({
@@ -675,14 +682,22 @@ export function EmployeeAssembly({
             <Empty description="当前范围内还没有员工" />
           ) : null}
           {employee ? (
-            <EmployeeDrafts
-              key={employee.id}
-              employee={employee}
-              principal={principal}
-              canManage={actionCandidates.includes("employee_assembly:manage")}
-              onLockChange={setEditorLocked}
-              initialDraft={created?.employee.id === employee.id ? created.draft : undefined}
-            />
+            <>
+              <EmployeeDrafts
+                key={employee.id}
+                employee={employee}
+                principal={principal}
+                canManage={actionCandidates.includes("employee_assembly:manage")}
+                onLockChange={setEditorLocked}
+                initialDraft={created?.employee.id === employee.id ? created.draft : undefined}
+              />
+              <CandidateHistory
+                key={`history-${employee.id}`}
+                principal={principal}
+                employeeId={employee.id}
+                actions={actionCandidates}
+              />
+            </>
           ) : null}
         </Card>
       )}

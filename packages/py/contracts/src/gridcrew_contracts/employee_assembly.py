@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -370,3 +371,33 @@ class AssemblyCandidateView(FrozenContract):
         ):
             raise ValueError("candidate checksum mismatch")
         return self
+
+
+class AssemblyCandidateHistoryView(FrozenContract):
+    receipt: AssemblyCandidateView
+    status: Literal["executable", "revoked"]
+    assembled_at: datetime
+    assembled_by: UUID
+    revoked_at: datetime | None
+    publication_id: UUID | None
+    published_at: datetime | None
+    evaluation_gate_id: UUID | None
+    evaluation_gate_decision: Literal["pending"] | None
+    evaluation_service: Literal["not_ready"] = "not_ready"
+
+    @model_validator(mode="after")
+    def real_facts(self) -> Self:
+        non_nil_uuid(self.assembled_by, "assembled_by")
+        if (self.status == "revoked") != (self.revoked_at is not None):
+            raise ValueError("candidate revocation fact mismatch")
+        if (self.publication_id is None) != (self.published_at is None):
+            raise ValueError("candidate publication fact mismatch")
+        if (self.evaluation_gate_id is None) != (self.evaluation_gate_decision is None):
+            raise ValueError("candidate evaluation fact mismatch")
+        return self
+
+
+class AssemblyCandidateHistoryList(FrozenContract):
+    items: tuple[AssemblyCandidateHistoryView, ...]
+    total: Annotated[int, Field(strict=True, ge=0)]
+    next_cursor: str | None

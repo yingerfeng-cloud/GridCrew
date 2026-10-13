@@ -10,6 +10,8 @@ from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
 from gridcrew_application.employee_assembly import AssemblyDraftRecord, AssemblyDraftService
 from gridcrew_contracts.employee_assembly import (
+    AssemblyCandidateHistoryList,
+    AssemblyCandidateHistoryView,
     AssemblyCandidateView,
     AssemblyDraftList,
     AssemblyDraftView,
@@ -135,6 +137,39 @@ def register_employee_assembly_routes(
             expected_revision=_revision(if_match),
             idempotency_key=idempotency_key,
         )
+
+    @app.get(
+        "/api/v1/digital-employees/{employee_id}/assembly-candidates",
+        response_model=AssemblyCandidateHistoryList,
+        responses=ERRORS,
+        tags=["employee-assembly"],
+        operation_id="list_employee_assembly_candidates",
+    )
+    async def candidate_history(
+        employee_id: UUID,
+        request: Request,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: Annotated[str | None, Query(max_length=1024)] = None,
+        subject: AuthorizationSubject = subject_marker,
+    ) -> AssemblyCandidateHistoryList:
+        page = await _service(request).list_candidate_history(
+            subject, employee_id, limit=limit, cursor=cursor
+        )
+        return AssemblyCandidateHistoryList(
+            items=page.items, total=page.total, next_cursor=page.next_cursor
+        )
+
+    @app.get(
+        "/api/v1/employee-releases/{release_id}/assembly-snapshot",
+        response_model=AssemblyCandidateHistoryView,
+        responses=ERRORS,
+        tags=["employee-assembly"],
+        operation_id="get_employee_assembly_candidate_history",
+    )
+    async def candidate_snapshot(
+        release_id: UUID, request: Request, subject: AuthorizationSubject = subject_marker
+    ) -> AssemblyCandidateHistoryView:
+        return await _service(request).get_candidate_history(subject, release_id)
 
 
 def _service(request: Request) -> AssemblyDraftService:

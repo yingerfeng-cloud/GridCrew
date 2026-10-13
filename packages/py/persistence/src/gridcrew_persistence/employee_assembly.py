@@ -14,6 +14,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.access_control import PolicyVersionRecord
 from gridcrew_application.employee_assembly import (
+    AssemblyCandidateHeader,
     AssemblyDraftRecord,
     AssemblyEmployeeSource,
     AssemblySnapshotInvalid,
@@ -23,6 +24,7 @@ from gridcrew_application.platform import VersionConflict
 from gridcrew_application.registry_resolution import ResolvedDependency
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.employee_assembly import (
+    AssemblyCandidateHistoryView,
     AssemblyCandidateView,
     AssemblyContent,
     AssemblyDraftSnapshot,
@@ -44,6 +46,7 @@ from gridcrew_persistence.execution import _VERSIONED_DEPENDENCIES
 from gridcrew_persistence.models import (
     Base,
     DigitalEmployee,
+    EmployeeRelease,
     Position,
     PositionTemplateVersion,
     Principal,
@@ -60,6 +63,27 @@ class SqlAssemblyDraftStore:
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> SqlAssemblyDraftStore:
         return cls(async_sessionmaker(engine, expire_on_commit=False))
+
+    async def candidate_header(
+        self, tenant_id: UUID, release_id: UUID
+    ) -> AssemblyCandidateHeader | None:
+        async with self._sessions() as session:
+            values = await _candidate_headers(session, tenant_id, release_id=release_id)
+            return values[0] if values else None
+
+    async def candidate_headers(
+        self, tenant_id: UUID, employee_id: UUID
+    ) -> tuple[AssemblyCandidateHeader, ...]:
+        async with self._sessions() as session:
+            return await _candidate_headers(session, tenant_id, employee_id=employee_id)
+
+    async def candidate_history(
+        self, tenant_id: UUID, release_id: UUID
+    ) -> AssemblyCandidateHistoryView | None:
+        from gridcrew_persistence.assembly_candidates import candidate_history
+
+        async with self._sessions() as session:
+            return await candidate_history(session, tenant_id, release_id)
 
     async def position_dependency(
         self, tenant_id: UUID, ref: AssetVersionContract
@@ -229,6 +253,58 @@ class SqlAssemblyDraftStore:
             raise ResourceConflict(
                 "Draft revision or reference conflicts with persisted facts"
             ) from error
+
+
+async def _candidate_headers(
+    session: AsyncSession,
+    tenant_id: UUID,
+    *,
+    employee_id: UUID | None = None,
+    release_id: UUID | None = None,
+) -> tuple[AssemblyCandidateHeader, ...]:
+    # Authorize concrete immutable scope and current ownership before reading any body.
+    query = (
+        select(
+            EmployeeRelease.id,
+            EmployeeRelease.digital_employee_id,
+            EmployeeRelease.release_version,
+            EmployeeRelease.status,
+            EmployeeAssemblyDraft.organization_id,
+            DigitalEmployee.owner_principal_id,
+        )
+        .join(
+            EmployeeAssemblyDraft,
+            (EmployeeAssemblyDraft.tenant_id == EmployeeRelease.tenant_id)
+            & (EmployeeAssemblyDraft.id == EmployeeRelease.draft_id)
+            & (EmployeeAssemblyDraft.employee_id == EmployeeRelease.digital_employee_id),
+        )
+        .join(
+            DigitalEmployee,
+            (DigitalEmployee.tenant_id == EmployeeRelease.tenant_id)
+            & (DigitalEmployee.id == EmployeeRelease.digital_employee_id),
+        )
+        .where(EmployeeRelease.tenant_id == tenant_id, EmployeeRelease.source_kind == "assembly")
+    )
+    if employee_id is not None:
+        query = query.where(EmployeeRelease.digital_employee_id == employee_id)
+    if release_id is not None:
+        query = query.where(EmployeeRelease.id == release_id)
+    rows = (
+        await session.execute(
+            query.order_by(EmployeeRelease.release_version.desc(), EmployeeRelease.id)
+        )
+    ).all()
+    return tuple(
+        AssemblyCandidateHeader(
+            row.id,
+            row.digital_employee_id,
+            AssetScope(tenant_id, row.organization_id),
+            row.owner_principal_id,
+            row.release_version,
+            row.status,
+        )
+        for row in rows
+    )
 
 
 async def _source(

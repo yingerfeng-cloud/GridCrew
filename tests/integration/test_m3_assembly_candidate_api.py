@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 import pytest
 from gridcrew_application import (
     AuthorizationRequest,
+    ExecutionFactService,
     ResourceConflict,
     ResourceScope,
     mutation_metadata,
@@ -359,6 +360,145 @@ async def test_historical_replay_rechecks_current_permissions_after_draft_advanc
         )
     before = await facts(ctx)
     assert (await post(ctx, draft, key)).status_code == 403 and await facts(ctx) == before
+
+
+async def enable_history_reads(ctx: Context) -> None:
+    async with ctx.engine.begin() as connection:
+        await actor(
+            connection,
+            ctx.ids,
+            (Action.EMPLOYEE_RELEASE_READ.value,),
+            principal=ctx.ids["owner"],
+        )
+    runtime = ctx.app.state.runtime
+    runtime.execution = ExecutionFactService(
+        runtime.authorization,
+        SqlExecutionFactStore.from_engine(ctx.engine),
+        environment="test",
+        assembly_reader=runtime.assembly_drafts,
+    )
+
+
+async def test_candidate_history_keeps_original_revision_and_serializes_same_public_release(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    """Native SQL-ASGI coverage, intentionally pending while Docker verification is deferred."""
+    ctx, draft, _ = complete
+    await enable_history_reads(ctx)
+    built = await post(ctx, draft)
+    assert built.status_code == 201, built.text
+    original = built.json()
+    update = await ctx.client.patch(
+        f"/api/v1/employee-assembly-drafts/{draft['snapshot']['draft_id']}",
+        json={
+            "content": {**draft["snapshot"]["content"], "responsibilities": ["New duties"]},
+            "reason": "Advance without rewriting historical candidate",
+        },
+        headers={"If-Match": "2", "Idempotency-Key": uuid4().hex},
+    )
+    assert update.status_code == 200, update.text
+    before = await facts(ctx)
+    detail = await ctx.client.get(
+        f"/api/v1/employee-releases/{original['release_id']}/assembly-snapshot"
+    )
+    assert detail.status_code == 200, detail.text
+    history = detail.json()
+    assert history["receipt"] == original
+    assert history["status"] == "executable" and history["publication_id"] is None
+    assert history["evaluation_service"] == "not_ready"
+    page = await ctx.client.get(
+        f"/api/v1/digital-employees/{ctx.ids['employee']}/assembly-candidates"
+    )
+    assert page.status_code == 200 and page.json()["items"] == [history]
+    public = await ctx.client.get(f"/api/v1/employee-releases/{original['release_id']}")
+    assert public.status_code == 200 and public.json()["source_kind"] == "assembly", public.text
+    assert public.json()["checksum"] == original["checksum"]
+    assert await facts(ctx) == before
+
+
+async def test_history_and_public_release_crop_transitive_reads_after_role_withdrawal(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    await enable_history_reads(ctx)
+    built = await post(ctx, draft)
+    assert built.status_code == 201, built.text
+    release = built.json()["release_id"]
+    async with ctx.engine.begin() as connection:
+        await connection.execute(
+            text(
+                "UPDATE role_assignments SET status = 'disabled', version = version + 1 "
+                "WHERE id = :id"
+            ),
+            {"id": ctx.assignments["admin"]},
+        )
+    before = await facts(ctx)
+    page = await ctx.client.get(
+        f"/api/v1/digital-employees/{ctx.ids['employee']}/assembly-candidates"
+    )
+    assert page.status_code == 200, page.text
+    assert page.json()["items"] == [] and page.json()["total"] == 0
+    for path in (
+        f"/api/v1/employee-releases/{release}/assembly-snapshot",
+        f"/api/v1/employee-releases/{release}",
+    ):
+        assert (await ctx.client.get(path)).status_code == 403
+    public = await ctx.client.get("/api/v1/employee-releases")
+    assert public.status_code == 200, public.text
+    assert all(row["id"] != release for row in public.json()["items"])
+    assert await facts(ctx) == before
+
+
+async def test_candidate_scope_does_not_follow_the_employees_new_organization(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    await enable_history_reads(ctx)
+    built = await post(ctx, draft)
+    assert built.status_code == 201, built.text
+    release = UUID(built.json()["release_id"])
+    async with ctx.engine.begin() as connection:
+        new_owner, _ = await actor(
+            connection,
+            ctx.ids,
+            (
+                Action.EMPLOYEE_ASSEMBLY_READ.value,
+                Action.EMPLOYEE_RELEASE_READ.value,
+                Action.POSITION_READ.value,
+            ),
+            scope="organization",
+            org=ctx.scopes[1],
+        )
+        await connection.execute(
+            text(
+                "UPDATE positions SET organization_id = :org, version = version + 1 "
+                "WHERE tenant_id = :tenant AND id = :position"
+            ),
+            {**ctx.ids, "org": ctx.scopes[1]},
+        )
+        await connection.execute(
+            text(
+                "UPDATE digital_employees SET owner_principal_id = :owner, version = version + 1 "
+                "WHERE tenant_id = :tenant AND id = :employee"
+            ),
+            {**ctx.ids, "owner": new_owner.principal_id},
+        )
+    stored = await SqlExecutionFactStore.from_engine(ctx.engine).get_employee_release(
+        ctx.ids["tenant"], release
+    )
+    assert stored is not None and stored.organization_id == ctx.ids["organization"]
+    ctx.selected = new_owner
+    before = await facts(ctx)
+    page = await ctx.client.get(
+        f"/api/v1/digital-employees/{ctx.ids['employee']}/assembly-candidates"
+    )
+    assert page.status_code == 200 and page.json()["items"] == [], page.text
+    for path in (
+        f"/api/v1/employee-releases/{release}/assembly-snapshot",
+        f"/api/v1/employee-releases/{release}",
+    ):
+        assert (await ctx.client.get(path)).status_code == 403
+    assert await facts(ctx) == before
 
 
 async def test_rejected_release_insert_rolls_back_sandbox_identity_and_every_business_fact(

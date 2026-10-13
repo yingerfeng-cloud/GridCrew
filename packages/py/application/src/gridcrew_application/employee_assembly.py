@@ -12,6 +12,7 @@ from uuid import UUID
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.employee_assembly import (
     AssembledWorkflowSnapshot,
+    AssemblyCandidateHistoryView,
     AssemblyCandidateView,
     AssemblyContent,
     AssemblyDraftSnapshot,
@@ -109,7 +110,26 @@ class CandidatePreparation:
     output_schema: dict[str, object]
 
 
+@dataclass(frozen=True, slots=True)
+class AssemblyCandidateHeader:
+    release_id: UUID
+    employee_id: UUID
+    scope: AssetScope
+    owner_principal_id: UUID
+    release_version: int
+    status: str
+
+
 class AssemblyDraftStore(Protocol):
+    async def candidate_header(
+        self, tenant_id: UUID, release_id: UUID
+    ) -> AssemblyCandidateHeader | None: ...
+    async def candidate_headers(
+        self, tenant_id: UUID, employee_id: UUID
+    ) -> tuple[AssemblyCandidateHeader, ...]: ...
+    async def candidate_history(
+        self, tenant_id: UUID, release_id: UUID
+    ) -> AssemblyCandidateHistoryView | None: ...
     async def position_dependency(
         self, tenant_id: UUID, ref: AssetVersionContract
     ) -> ResolvedDependency | None: ...
@@ -471,11 +491,90 @@ class AssemblyDraftService:
             source.employee_status,
         )
         await self._references(subject, saved.snapshot.content, scope, writing=False)
-        from gridcrew_application.assembly_candidates import resolve_candidate_dependencies
+        from gridcrew_application.assembly_candidates import authorize_historical_dependencies
 
-        await resolve_candidate_dependencies(
-            self, subject, saved.snapshot.content, scope, writing=False
+        await authorize_historical_dependencies(self, subject, saved.snapshot)
+
+    async def _candidate_header_authorization(
+        self,
+        subject: AuthorizationSubject,
+        header: AssemblyCandidateHeader,
+    ) -> None:
+        await self._employee(subject, header.employee_id, Action.EMPLOYEE_ASSEMBLY_READ)
+        await self._require(
+            subject,
+            Action.EMPLOYEE_ASSEMBLY_READ,
+            header.release_id,
+            header.scope,
+            header.owner_principal_id,
+            header.status,
         )
+        context, decision = await self._authorization.authorize(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            request=AuthorizationRequest(
+                Action.EMPLOYEE_RELEASE_READ.value,
+                "employee_release",
+                header.release_id,
+                ResourceScope(header.scope.tenant_id, header.scope.organization_id),
+            ),
+            resource=ResourceAttributes(header.owner_principal_id, header.status),
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if context is None or not decision.allowed:
+            raise AuthorizationDenied("Candidate release is not readable")
+
+    async def get_candidate_history(
+        self, subject: AuthorizationSubject, release_id: UUID
+    ) -> AssemblyCandidateHistoryView:
+        header = await self._store.candidate_header(subject.tenant_id, release_id)
+        if header is None:
+            raise ResourceNotFound("Assembly candidate not found")
+        await self._candidate_header_authorization(subject, header)
+        history = await self._store.candidate_history(subject.tenant_id, release_id)
+        if history is None:
+            raise AssemblySnapshotInvalid("Candidate history is unavailable")
+        saved = history.receipt
+        if (
+            saved.release_id != header.release_id
+            or saved.snapshot.employee_id != header.employee_id
+            or saved.snapshot.scope.tenant_id != header.scope.tenant_id
+            or saved.snapshot.scope.organization_id != header.scope.organization_id
+            or saved.snapshot.release_version != header.release_version
+        ):
+            raise AssemblySnapshotInvalid("Candidate history identity differs from its header")
+        from gridcrew_application.assembly_candidates import authorize_historical_dependencies
+
+        await self._references(subject, saved.snapshot.content, header.scope, writing=False)
+        await authorize_historical_dependencies(self, subject, saved.snapshot)
+        current_header = await self._store.candidate_header(subject.tenant_id, release_id)
+        if current_header is None:
+            raise ResourceNotFound("Assembly candidate not found")
+        await self._candidate_header_authorization(subject, current_header)
+        if current_header.status != history.status or current_header.scope != header.scope:
+            raise InvalidMutation("Candidate facts changed during history read")
+        return history
+
+    async def authorize_candidate_read(
+        self, subject: AuthorizationSubject, release_id: UUID
+    ) -> None:
+        await self.get_candidate_history(subject, release_id)
+
+    async def list_candidate_history(
+        self, subject: AuthorizationSubject, employee_id: UUID, *, limit: int, cursor: str | None
+    ) -> Page[AssemblyCandidateHistoryView]:
+        await self._employee(subject, employee_id, Action.EMPLOYEE_ASSEMBLY_READ)
+        visible = []
+        for header in await self._store.candidate_headers(subject.tenant_id, employee_id):
+            try:
+                visible.append(await self.get_candidate_history(subject, header.release_id))
+            except (AuthorizationDenied, ResourceNotFound):
+                continue
+        return _candidate_page(tuple(visible), subject, employee_id, limit, cursor)
 
     async def _references(
         self,
@@ -687,6 +786,56 @@ def _write_source(source: AssemblyEmployeeSource, content: AssemblyContent) -> N
 def _reason(value: str) -> None:
     if not value or value != value.strip():
         raise InvalidMutation("Draft reason must be trimmed")
+
+
+def _candidate_page(
+    records: tuple[AssemblyCandidateHistoryView, ...],
+    subject: AuthorizationSubject,
+    employee_id: UUID,
+    limit: int,
+    cursor: str | None,
+) -> Page[AssemblyCandidateHistoryView]:
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise InvalidCursor("Invalid candidate page limit")
+    ordered = sorted(
+        records, key=lambda r: (-r.receipt.snapshot.release_version, str(r.receipt.release_id))
+    )
+    binding = {
+        "kind": "assembly_candidate",
+        "tenant": str(subject.tenant_id),
+        "actor": str(subject.principal_id),
+        "employee": str(employee_id),
+    }
+    start = 0
+    if cursor is not None:
+        try:
+            if len(cursor) > 1024:
+                raise ValueError("cursor length")
+            value = json.loads(base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)).decode())
+            if not isinstance(value, dict) or {key: value.get(key) for key in binding} != binding:
+                raise ValueError("cursor scope")
+            start = next(
+                i + 1
+                for i, row in enumerate(ordered)
+                if str(row.receipt.release_id) == value["last"]
+            )
+        except (ValueError, UnicodeError, KeyError, StopIteration) as error:
+            raise InvalidCursor("Candidate cursor is invalid for its readable scope") from error
+    items = tuple(ordered[start : start + limit])
+    next_cursor = None
+    if items and start + limit < len(ordered):
+        next_cursor = (
+            base64.urlsafe_b64encode(
+                json.dumps(
+                    {**binding, "last": str(items[-1].receipt.release_id)},
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            )
+            .rstrip(b"=")
+            .decode()
+        )
+    return Page(items, len(ordered), next_cursor)
 
 
 def _page(

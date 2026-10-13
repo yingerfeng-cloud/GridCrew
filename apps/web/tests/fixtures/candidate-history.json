@@ -1,0 +1,389 @@
+{
+  "assembled_at": "2026-10-13T08:00:00Z",
+  "assembled_by": "00000000-0000-0000-0000-000000000006",
+  "status": "executable",
+  "revoked_at": null,
+  "publication_id": null,
+  "published_at": null,
+  "evaluation_gate_id": null,
+  "evaluation_gate_decision": null,
+  "evaluation_service": "not_ready",
+  "receipt": {
+    "release_id": "00000000-0000-0000-0000-000000000099",
+    "checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "evaluation_context_id": "00000000-0000-0000-0000-000000000100",
+    "evaluation_principal_id": "00000000-0000-0000-0000-000000000101",
+    "evaluation_workspace_id": "00000000-0000-0000-0000-000000000102",
+    "evaluation_state": "not_started",
+    "publication_state": "not_published",
+    "snapshot": {
+      "schema_version": 2,
+      "source_kind": "assembly",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "release_version": 2,
+      "draft_id": "00000000-0000-0000-0000-000000000004",
+      "draft_revision": 1,
+      "draft_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "employee": {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "principal_id": "00000000-0000-0000-0000-000000000005",
+        "business_key": "synthetic",
+        "display_name": "合成员工",
+        "owner_principal_id": "00000000-0000-0000-0000-000000000006"
+      },
+      "content": {
+        "schema_version": 1,
+        "position": {
+          "kind": "position",
+          "object_id": "00000000-0000-0000-0000-00000000000a",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        },
+        "responsibilities": ["分析合成文本"],
+        "prohibited_goals": ["禁止越权"],
+        "escalation_rules": [],
+        "workflow": {
+          "reference": {
+            "kind": "workflow",
+            "object_id": "00000000-0000-0000-0000-00000000000b",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1,
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            }
+          },
+          "binding_id": "synthetic.contract.v1",
+          "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+          "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+        },
+        "skills": [
+          {
+            "reference": {
+              "kind": "skill",
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "schema_version": 1,
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              }
+            },
+            "binding_id": "synthetic.contract.v1",
+            "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+            "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+          }
+        ],
+        "tools": [],
+        "connectors": [],
+        "environments": [],
+        "knowledge": [],
+        "permission_policies": [
+          {
+            "kind": "permission_policy",
+            "object_id": "00000000-0000-0000-0000-000000000012",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1,
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            }
+          }
+        ],
+        "model_policy": {
+          "kind": "model_policy",
+          "object_id": "00000000-0000-0000-0000-00000000000d",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        },
+        "autonomy_policy": {
+          "kind": "autonomy_policy",
+          "object_id": "00000000-0000-0000-0000-00000000000e",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        },
+        "memory_policy": {
+          "kind": "memory_policy",
+          "object_id": "00000000-0000-0000-0000-00000000000f",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        },
+        "data_scope_policy": {
+          "kind": "data_scope_policy",
+          "object_id": "00000000-0000-0000-0000-000000000010",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        },
+        "prompt": {
+          "kind": "prompt",
+          "object_id": "00000000-0000-0000-0000-000000000011",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1,
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          }
+        }
+      },
+      "workflow": {
+        "type": "SyntheticWorkflow",
+        "build_id": "synthetic-v1",
+        "contract_version": 1
+      },
+      "input_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "output_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "policy_references": ["00000000-0000-0000-0000-000000000012:1"],
+      "dependency_manifest": {
+        "schema_version": 2,
+        "scope": {
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "workspace_id": null
+        },
+        "nodes": [
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "position",
+                "object_id": "00000000-0000-0000-0000-00000000000a",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "workflow",
+                "object_id": "00000000-0000-0000-0000-00000000000b",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "skill",
+                "object_id": "00000000-0000-0000-0000-00000000000c",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "model_policy",
+                "object_id": "00000000-0000-0000-0000-00000000000d",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "autonomy_policy",
+                "object_id": "00000000-0000-0000-0000-00000000000e",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "memory_policy",
+                "object_id": "00000000-0000-0000-0000-00000000000f",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "data_scope_policy",
+                "object_id": "00000000-0000-0000-0000-000000000010",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "prompt",
+                "object_id": "00000000-0000-0000-0000-000000000011",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "permission_policy",
+                "object_id": "00000000-0000-0000-0000-000000000012",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1,
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                }
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          }
+        ]
+      },
+      "dependency_checksum": "e007be4f536b72e7754c74c2361c95ead05c8eb134a6dcf2a3988b1f6746492c"
+    }
+  }
+}
