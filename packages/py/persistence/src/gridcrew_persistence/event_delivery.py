@@ -47,6 +47,7 @@ BASIC_AGGREGATE_TYPES = frozenset(
         "connector_source_registration",
         "connector_source_intent",
         "evidence",
+        "evaluation_dataset",
         "organization",
         "organization_membership",
         "permission_policy",

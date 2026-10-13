@@ -14,6 +14,7 @@ from gridcrew_persistence.authentication import (
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
+from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
 from gridcrew_persistence.event_delivery import (
     BASIC_AGGREGATE_TYPES,
     SqlBasicProjectionConsumer,
@@ -62,6 +63,7 @@ __all__ = [
     "ConnectorSourceIntent",
     "ConnectorSourceRead",
     "DatabaseProbe",
+    "EvaluationDataset",
     "ModelBudgetPool",
     "ModelCall",
     "Organization",

@@ -32,6 +32,7 @@ import { ScheduleManagement } from "./ScheduleManagement";
 import { TaskExecution } from "./TaskExecution";
 import { EmployeeAssembly } from "./EmployeeAssembly";
 import { SourceRegistration } from "./SourceRegistration";
+import { EvaluationDatasets } from "./EvaluationDatasets";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -175,6 +176,13 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
         principal={principal}
         actionCandidates={scope.data?.action_candidates ?? []}
       />
+      {scope.data?.action_candidates.includes("evaluation:read") ? (
+        <EvaluationDatasets
+          key={`evaluation:${tenantId}:${principal.principal_id}`}
+          principal={principal}
+          actions={scope.data.action_candidates}
+        />
+      ) : null}
       <section className="platform-section platform-section--wide">
         <div className="section-heading">
           <div>

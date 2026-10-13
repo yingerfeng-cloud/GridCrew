@@ -188,6 +188,7 @@ from gridcrew_api.connector_environment_routes import register_connector_environ
 from gridcrew_api.document_source_routes import register_document_source_routes
 from gridcrew_api.employee_assembly_routes import register_employee_assembly_routes
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.evaluation_dataset_routes import register_evaluation_dataset_routes
 from gridcrew_api.knowledge_routes import register_knowledge_routes
 from gridcrew_api.position_blueprint_routes import register_position_blueprint_routes
 from gridcrew_api.registry_routes import register_registry_routes
@@ -258,6 +259,7 @@ def create_app(
     register_connector_environment_routes(app, _platform_subject)
     register_document_source_routes(app, _platform_subject)
     register_source_intent_routes(app, _platform_subject)
+    register_evaluation_dataset_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     _register_contract_schemas(app)
     return app

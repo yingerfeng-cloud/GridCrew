@@ -106,6 +106,8 @@ class Action(StrEnum):
     ARTIFACT_EVIDENCE_LINK = "artifact_evidence:link"
     ARTIFACT_EVIDENCE_UNLINK = "artifact_evidence:unlink"
     AUDIT_READ = "audit:read"
+    EVALUATION_READ = "evaluation:read"
+    EVALUATION_MANAGE = "evaluation:manage"
 
 
 ACTION_CATALOG = frozenset(action.value for action in Action)
@@ -126,6 +128,7 @@ M3_AUTHORING_ACTIONS = frozenset(
         "prompt_template",
         "employee_assembly",
         "knowledge_snapshot",
+        "evaluation",
     }
 )
 ALLOWED_CONDITION_KEYS = frozenset(

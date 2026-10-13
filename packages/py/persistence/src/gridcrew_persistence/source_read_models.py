@@ -77,6 +77,7 @@ class ConnectorSourceRead(Base):
 class ConnectorSourceRegistration(Base):
     __tablename__ = "connector_source_registrations"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_source_registration_tenant"),
         UniqueConstraint(
             "tenant_id",
             "actor_id",
