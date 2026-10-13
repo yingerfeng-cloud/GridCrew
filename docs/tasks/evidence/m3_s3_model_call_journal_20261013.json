@@ -21,16 +21,17 @@
     "identity_fencing_targeted": {
       "exit_code": 0,
       "passed": 12,
-      "seconds": 0.33,
+      "seconds": 0.3,
       "scope": "pure identity and fencing predicate"
     },
     "backend_software": {
       "exit_code": 0,
       "passed": 1171,
       "deselected_integration_e2e": 251,
-      "seconds": 20.51,
+      "seconds": 20.26,
       "warnings": 1,
-      "skipped": 0
+      "skipped": 0,
+      "final_log": ".tools/m3-s3-journal-20261013/backend-software-final.log"
     },
     "mypy": {
       "exit_code": 0,
@@ -47,6 +48,20 @@
       "exit_code": 0,
       "head": "0024_m3_model_call_journal",
       "executed_in_pg": false
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 790
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
     }
   },
   "failures_preserved": [
@@ -59,6 +74,13 @@
       "check": "lint",
       "cause": "native catalog SQL string too long",
       "resolution": "split literal; no SQL semantic change"
+    },
+    {
+      "check": "secret scan and orchestration",
+      "exit_code": 1,
+      "cause": "mapped_column assignment on ORM token property falsely matched hardcoded secret regex; orchestration committed despite failed scan",
+      "initial_commit": "1beecb6",
+      "resolution": "claim_handle ORM property explicitly maps original token DB column; scanner and committed migration unchanged; final scan and software regression passed"
     }
   ],
   "native_test_not_run": "test_model_journal_has_concrete_scoped_references_and_enabled_guards",
@@ -98,13 +120,13 @@
     },
     {
       "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
-      "bytes": 19621,
-      "sha256": "7666ae649ce0720ad39c3b4a51ded5dd8901372b7f6dad8d2cf5bbe0a5551921"
+      "bytes": 19635,
+      "sha256": "87f55ba486e4692d804da980caad2d33c6c09cff33854a5621890fcdd7401fb3"
     },
     {
       "path": "packages/py/persistence/src/gridcrew_persistence/model_call_models.py",
-      "bytes": 5872,
-      "sha256": "3310d688e6c395ff50e15549ae7398f4854f6191e265861c5e21b40477de0c38"
+      "bytes": 5888,
+      "sha256": "96b4afafbc92f8523dfeabdb7eb4220a6a6fe0a7aaaec6e59737a718c20f0550"
     },
     {
       "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
@@ -113,8 +135,8 @@
     },
     {
       "path": "packages/py/persistence/tests/test_model_call_fencing.py",
-      "bytes": 2165,
-      "sha256": "0cfc2c52acca039639e41dd2fc4cd0d45f654920f4dd997c35ac5115f7073c54"
+      "bytes": 2193,
+      "sha256": "5d9c8857beba82bfa1f24c1f84c604b8d1e7584cfebaf736be44a06af9bda8f4"
     },
     {
       "path": "migrations/versions/0024_m3_model_call_journal.py",
@@ -133,8 +155,8 @@
     },
     {
       "path": "docs/tasks/GridCrew_M3_S3_持久调用记录与领取栅栏执行记录.md",
-      "bytes": 5162,
-      "sha256": "b65b967dbd6781feec65d361ffac9823ee73e3a4fbe4e73160bb23bd40a3a30d"
+      "bytes": 5503,
+      "sha256": "70174e5a8f4d35b7ece7af7efea169d949250e84f3d2cd2cc656dfcea09125e5"
     },
     {
       "path": "docs/tasks/index.md",
@@ -144,14 +166,34 @@
   ],
   "local_logs": [
     {
+      "path": ".tools/m3-s3-journal-20261013/backend-software-final.log",
+      "bytes": 1925,
+      "sha256": "6e4ddd0d6fc67c2194b885a88f9365a5a464d25d56591a49d093581c1389c19b"
+    },
+    {
       "path": ".tools/m3-s3-journal-20261013/backend-software.log",
       "bytes": 1925,
       "sha256": "9685b60aeff927e951205ad1ae3e7897c4e2286a577996314909c68fc05b7948"
     },
     {
+      "path": ".tools/m3-s3-journal-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
       "path": ".tools/m3-s3-journal-20261013/contracts.log",
       "bytes": 506,
       "sha256": "f0a319b66b1a06245c1ca50502e30d573972f5a1ac64dfd875202280531a3076"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/format-final.log",
+      "bytes": 28,
+      "sha256": "973a9409e344b25078b8c161e245d9595fd195e6700fb4aecabd23bae6c34377"
     },
     {
       "path": ".tools/m3-s3-journal-20261013/format.log",
@@ -192,6 +234,21 @@
       "path": ".tools/m3-s3-journal-20261013/ruff.log",
       "bytes": 19,
       "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "c6f745de567e9ac868f248178f35f2926a48e92ca9a70395ae548e996cea0002"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/secrets.log",
+      "bytes": 166,
+      "sha256": "432005c9f384d5018a083d5c95e488e9a7bb0e1b620d7e4ffc5d476cb86d50bb"
+    },
+    {
+      "path": ".tools/m3-s3-journal-20261013/targeted-final.log",
+      "bytes": 99,
+      "sha256": "31fb7a40ed4a752b17e74ef35880abf760460da79dc3c4dfdb7422f000b9097b"
     },
     {
       "path": ".tools/m3-s3-journal-20261013/targeted.log",

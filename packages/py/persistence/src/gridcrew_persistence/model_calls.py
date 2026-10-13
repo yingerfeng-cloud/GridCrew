@@ -64,7 +64,7 @@ def send_claim_matches(
         and call.id == claim.call_id
         and call.fence == claim.fence == attempt.fence
         and call.attempt_count == claim.number == attempt.number
-        and attempt.token == claim.token
+        and attempt.claim_handle == claim.token
         and now < attempt.lease_until
         and now < call.deadline
         and attempt.sent_at is None
@@ -262,7 +262,7 @@ class SqlModelCallJournal:
                     call_id=call.id,
                     number=claim.number,
                     fence=claim.fence,
-                    token=claim.token,
+                    claim_handle=claim.token,
                     owner_principal_id=grant.context.principal_id,
                     lease_until=claim.lease_until,
                     target_key=target_key,

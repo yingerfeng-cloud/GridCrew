@@ -20,12 +20,12 @@
 
 ## 验证和限制
 
-- 身份/领取 predicate 软件专项 **12 passed**，0.33s；覆盖物理分配与 tracing/代际不换键、正文更改、输入修订换键、deadline/时区、租约过期、旧 fence/token/tenant/call/attempt，以及 sending/unknown/received 不再授权发送。这不是数据库并发或真实模型回执证明。
-- 最终后端软件回归 **1171 passed / 251 deselected / 0 skip**，20.51s，退出 0；保留原 Starlette 弃用警告。原生集成/e2e 未运行。
+- 身份/领取 predicate 软件专项 **12 passed**，0.30s（最终版本）；覆盖物理分配与 tracing/代际不换键、正文更改、输入修订换键、deadline/时区、租约过期、旧 fence/token/tenant/call/attempt，以及 sending/unknown/received 不再授权发送。这不是数据库并发或真实模型回执证明。
+- 最终后端软件回归 **1171 passed / 251 deselected / 0 skip**，20.26s（领取属性修正后的最终版本），退出 0；保留原 Starlette 弃用警告。原生集成/e2e 未运行。
 - mypy **438** 源、Ruff、**569** 格式文件通过；完整离线迁移 SQL 至 0024 生成退出 0。离线 SQL 不是 PostgreSQL 执行证明。
 - 新增一项原生 catalog 用例，检查具体同租户 FK、attempt 复合主键和六个启用 guard。**尚未运行**；即使未来通过，也不能代替完整 DML、并发、异常回执及恢复测试。
 - 初期可空 attempt cap 的类型收窄和原生用例 SQL 字符串行长问题已修正。审查期间修正回执收集允许独立 collector、审计 revision 在可能 autoflush 之前递增、重试重新使用当前策略限制、发送目标核对及存储预算/deadline 匹配。没有跳过失败或降低门槛。
-- 严格基线、S0 原 20 源、秘密扫描、契约可重现及 staged diff 以最终证据为准；前端无变更，不重复前端回归。
+- 秘密扫描初次命中 ORM `token` 的 mapped_column 赋值（无密钥）；编排错误使该失败后仍提交了代码 `1beecb6`。后续改用 claim_handle 属性并显式保留数据库 token 列，不改扫描规则或已提交迁移，重新检查后追加修复提交。严格基线、S0 原 20 源、秘密扫描、契约可重现及 staged diff 以最终证据为准；前端无变更，不重复前端回归。
 
 Docker、原生数据库/浏览器、真实模型/外部工具及远程 CI 没有运行；真实模型调用和费用仍为 0。没有运行端资金账户或真实 EvaluationRun、publication、activation。S3—S7 未完成，S8 保持另行授权。
 

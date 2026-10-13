@@ -99,7 +99,7 @@ class ModelCallAttempt(Base):
     call_id: Mapped[UUID] = mapped_column(primary_key=True)
     number: Mapped[int] = mapped_column(Integer, primary_key=True)
     fence: Mapped[int] = mapped_column(Integer, nullable=False)
-    token: Mapped[UUID] = mapped_column(nullable=False)
+    claim_handle: Mapped[UUID] = mapped_column("token", nullable=False)
     owner_principal_id: Mapped[UUID] = mapped_column(nullable=False)
     lease_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     target_key: Mapped[str] = mapped_column(String(128), nullable=False)

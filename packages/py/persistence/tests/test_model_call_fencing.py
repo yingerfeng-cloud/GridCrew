@@ -24,11 +24,13 @@ def fixture() -> tuple[ModelCall, ModelCallAttempt, ModelAttemptClaim, datetime]
         tenant_id=call.tenant_id,
         number=2,
         fence=2,
-        token=uuid4(),
+        claim_handle=uuid4(),
         state="claimed",
         lease_until=now + timedelta(seconds=10),
     )
-    claim = ModelAttemptClaim(call.tenant_id, call.id, 2, 2, attempt.token, attempt.lease_until)
+    claim = ModelAttemptClaim(
+        call.tenant_id, call.id, 2, 2, attempt.claim_handle, attempt.lease_until
+    )
     return call, attempt, claim, now
 
 
