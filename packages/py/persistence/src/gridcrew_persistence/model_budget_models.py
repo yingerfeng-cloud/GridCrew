@@ -77,6 +77,41 @@ class ModelBudgetAccount(Base):
     )
 
 
+class ModelBudgetTaskBinding(Base):
+    """Accounting assignment, not an EvaluationRun or permission to execute a Task."""
+
+    __tablename__ = "model_budget_task_bindings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_model_budget_binding_task",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "profile_key"],
+            ["model_budget_pools.tenant_id", "model_budget_pools.profile_key"],
+            name="fk_model_budget_binding_pool",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "round_account_id"],
+            ["model_budget_accounts.tenant_id", "model_budget_accounts.id"],
+            name="fk_model_budget_binding_round",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "created_by"],
+            ["tenant_memberships.tenant_id", "tenant_memberships.principal_id"],
+            name="fk_model_budget_binding_creator",
+        ),
+        CheckConstraint("profile_key = 'm3-acceptance-v1'", name="ck_model_budget_binding_profile"),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+    profile_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    round_account_id: Mapped[UUID] = mapped_column(nullable=False)
+    created_by: Mapped[UUID] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ModelBudgetReservation(Base):
     __tablename__ = "model_budget_reservations"
     __table_args__ = (

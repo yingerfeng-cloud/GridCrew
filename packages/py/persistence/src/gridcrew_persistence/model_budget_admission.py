@@ -32,6 +32,7 @@ from gridcrew_persistence.assembly_models import (
     EmployeeReleaseEvaluationBinding,
 )
 from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget_accounts import verify_sending_day
 from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBudgetReservation
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -263,3 +264,6 @@ class SqlTaskModelBudgetAdmission:
         return await self._charges.verified_charge(
             session, reservation, evidence, amount, additional=additional
         )
+
+    async def verify_sending_day(self, session: AsyncSession, grant: BudgetGrant) -> None:
+        await verify_sending_day(session, grant.context.tenant_id, grant.account_ids)

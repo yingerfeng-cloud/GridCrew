@@ -117,11 +117,14 @@ class Fixture:
         self.events.append("observation")
         return self.grant
 
+    async def verify_sending_day(self, *_: object) -> None:
+        self.events.append("calendar")
+
 
 async def test_all_proofs_are_required_in_order_before_sending() -> None:
     f = Fixture()
     assert await f.authority.authorize(cast(AsyncSession, f), f.request, "send") == f.grant
-    assert f.events == ["budget", "execution", "artifact", "export", "target"]
+    assert f.events == ["budget", "execution", "artifact", "export", "target", "calendar"]
 
 
 @pytest.mark.parametrize(

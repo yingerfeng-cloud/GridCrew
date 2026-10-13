@@ -162,4 +162,6 @@ class SqlModelCallAuthority:
         await self._targets.verify_targets(session, request, grant, stage)
         if stage == "retry" and receipt is None:
             raise InvalidMutation("Retry preflight requires the verified original receipt")
+        if stage == "send":
+            await self._budget.verify_sending_day(session, grant)
         return grant

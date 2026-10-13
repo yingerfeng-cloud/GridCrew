@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "a9b84460871f1a277ddf70fe493e8861237ccfe9",
+  "scope": "M3 S3 task accounting assignment and concrete account allocation",
+  "status": "software_verified_runtime_gates_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "new_migration": "0025_m3_budget_task_binding",
+    "migration_executed": false,
+    "offline_sql_generated": true,
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "model_calls_in_batch": 0,
+    "external_tool_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "runtime_allocator_wired": false,
+    "round_assignment_writer_implemented": false,
+    "round_assignment_proves_evaluation_run": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "targeted": {
+      "exit_code": 0,
+      "passed": 33,
+      "new_tests": 16,
+      "seconds": 0.35,
+      "environment": "SQL session doubles"
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1205,
+      "deselected": 252,
+      "seconds": 19.72,
+      "scope": "integration and e2e excluded"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 446
+    },
+    "ruff_and_format": {
+      "exit_code": 0
+    },
+    "offline_migrations": {
+      "exit_code": 0,
+      "from": "base",
+      "to": "0025_m3_budget_task_binding",
+      "database_connected": false
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 810
+    },
+    "diff_and_docs_format": {
+      "exit_code": 0
+    }
+  },
+  "boundaries": [
+    "accounting binding is not EvaluationRun or workflow authority",
+    "no missing round or pool is minted",
+    "Task/tenant/pool/round matches and immutable FKs required",
+    "pool row lock serializes fresh account allocation",
+    "original reservation graph reused without clock rebind or new money",
+    "database clock and Asia/Shanghai natural day for new daily account and send preflight",
+    "lower policy rejects incompatible fixed shared limit; no resetting counters",
+    "receipt and unsent-release paths retain original accounting history",
+    "no API/worker or supplier wiring"
+  ],
+  "failures_preserved": [
+    {
+      "check": "initial targeted tests",
+      "exit_code": 1,
+      "failed": 2,
+      "passed": 31,
+      "log": ".tools/m3-s3-account-binding-20261013/targeted.log",
+      "causes": [
+        "missing explicit returned round-account ID comparison",
+        "invalid micro-budget fixture violated ordered task/round/day/total caps"
+      ],
+      "resolution": "explicit round identity/scope/kind check and valid ordered fixture"
+    },
+    {
+      "check": "initial types",
+      "exit_code": 1,
+      "log": ".tools/m3-s3-account-binding-20261013/mypy.log",
+      "cause": "tuple and list reused under one local name",
+      "resolution": "separate linked account tuple"
+    },
+    {
+      "check": "initial lint",
+      "exit_code": 1,
+      "log": ".tools/m3-s3-account-binding-20261013/ruff.log",
+      "cause": "SQL trigger line length",
+      "resolution": "split SQL line"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_models.py",
+      "bytes": 9182,
+      "sha256": "589c8002bb92dc6fb4708d204bd98c870f8b9fe94d2c1ce3d8907df96f20c5ef"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_accounts.py",
+      "bytes": 9251,
+      "sha256": "05da406e1aa8c5c1c31c45214832d883204f94bb90ace8ce79fd3094e2fc8d22"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+      "bytes": 11499,
+      "sha256": "46e6ee5e090fbcffda181569152f2af35add360dcf29a7216b4e28afe46fa274"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+      "bytes": 7492,
+      "sha256": "ee6a9e9a1dc92e5c34ef5245fc794751e119541bcdde06049bbd12a984e1daf1"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_budget_accounts.py",
+      "bytes": 8667,
+      "sha256": "5f8ba2f894e154e54394f831dfd1aa03cb1a5b40646f10c5b4ff262ef9bfa5ca"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_call_authority.py",
+      "bytes": 7083,
+      "sha256": "52887dd545f8ecb760f95a9867fe344c80c1071aa3bc3cd613fdf1c46d3cc3c4"
+    },
+    {
+      "path": "migrations/versions/0025_m3_budget_task_binding.py",
+      "bytes": 2646,
+      "sha256": "cab4a29a3ae96f1fe1e62190b41835262d5424caaaa5c88b720de2e13da05bbd"
+    },
+    {
+      "path": "tests/integration/test_m3_budget_task_binding.py",
+      "bytes": 4514,
+      "sha256": "b5bf58667431dcf4bd31fe5e376165f61ec8f35048b6b9212b5f709d4bd309ba"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 20104,
+      "sha256": "c23d54f81f06279480e75d16bebe31241075c71c038421e95451220ea0eb1c60"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_任务预算绑定与账户分配执行记录.md",
+      "bytes": 4666,
+      "sha256": "0411d089952cca4c512b4b8d53bfb798b3579ed71138dfcd52018fbdd77ac11b"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 14204,
+      "sha256": "aae1cb19e3a64d87b02e1d00767394dc383110dc50cc7589fd3c842023d4344a"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "fc291416179ee4865be21710230c0367d10470521f1caa9ac1612466fb6785a9"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "4c55b99b2eb42d4a05521f286b7380d202330b39e0f0c7366ff989fcaf8d1c9f"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/format.log",
+      "bytes": 28,
+      "sha256": "a4b58eb0d394ffbdf7a49a0197b0ce32300e843c6a19c4272771474840656122"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/migrations-offline-final.log",
+      "bytes": 4558,
+      "sha256": "1f0ab0fc3fa59218e537e4db0d64df98fb78a1f68119e9e719d51a5816adc499"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/migrations-offline-final.sql",
+      "bytes": 266894,
+      "sha256": "03f66e2a015383cf98f6093c669ff98299f2120d97e5ffd3b5a4cb62348f9f85"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/migrations-offline.log",
+      "bytes": 4558,
+      "sha256": "1f0ab0fc3fa59218e537e4db0d64df98fb78a1f68119e9e719d51a5816adc499"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/migrations-offline.sql",
+      "bytes": 266890,
+      "sha256": "f5e46e4a1da1b6bf5bc5ae19cb4c590d1d050ee8bcd6815a6809ec32640ce030"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/mypy-final.log",
+      "bytes": 45,
+      "sha256": "e9273a9a384979059a82d19848bc106c7db720bb5299c6583a63a92ba517f51a"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/mypy.log",
+      "bytes": 447,
+      "sha256": "db89b6a05c5cd45775083a4f8915efa32722884e96ec3c4fa50f2546495a802b"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/ruff.log",
+      "bytes": 447,
+      "sha256": "8cfbcd4523207ca58cc2f0f35ffe66006616a5f4914f026d933dde0b394bd5af"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "90e58c6564ee193cd4f8d94031113f2a0739e3e58a6f29bb7bb3c7ef5c44f94e"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "e93e2403d11b1d47776d757f12e830250f1953fd3a5b3785e71fd770a83da1b6"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/targeted-final.log",
+      "bytes": 99,
+      "sha256": "fa677048c8237c5a8fdc17a476315f323647a14658a74cbab6d9a10d432cbf4f"
+    },
+    {
+      "path": ".tools/m3-s3-account-binding-20261013/targeted.log",
+      "bytes": 1648,
+      "sha256": "64b016aba4341d1ddb63a69f218f86e67d4721034d4ce19a244f10c261262cc0"
+    }
+  ],
+  "remaining": [
+    "authorized pool enrollment and real EvaluationRun/round binding writer",
+    "actual execution/export/target/observation and verified-charge authority",
+    "supplier sends, retry charging and receipt aggregation",
+    "native allocation/immutable/FK/concurrency/midnight/fault tests",
+    "real browser and complete S4-S7 qualification",
+    "S8 separate authorization"
+  ]
+}
