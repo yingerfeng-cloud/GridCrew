@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "3801edf267d2f1c6fa94831350c67ef46d3cbaed",
+  "status": "admission_composition_software_verified_runtime_not_wired",
+  "facts": {
+    "model_gateway_wired": false,
+    "account_allocation_implemented": false,
+    "real_charge_verification_implemented": false,
+    "docker_run": false,
+    "native_postgresql_run": false,
+    "oidc_browser_run": false,
+    "provider_calls": 0,
+    "provider_cost_cny": 0,
+    "remote_ci_run": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "targeted": {
+      "exit_code": 0,
+      "passed": 9,
+      "seconds": 0.29,
+      "sql_auth_qualification_doubles": true
+    },
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1159,
+      "deselected_integration_e2e": 249,
+      "seconds": 19.64,
+      "warnings": 1,
+      "skipped": 0,
+      "new_native_test_added_after_collection": true
+    },
+    "types": {
+      "exit_code": 0,
+      "source_files": 431
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 561
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 781
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    }
+  },
+  "failures_preserved": [
+    {
+      "check": "initial targeted",
+      "failed": 3,
+      "passed": 3,
+      "cause": "software fixture policy checksum changed without dependency checksum update",
+      "resolution": "recomputed fixture dependency checksum, retained strict snapshot validation"
+    },
+    {
+      "check": "typecheck",
+      "cause": "iterator inferred to exclude None in formal branch fixture",
+      "resolution": "explicit Iterator[object]"
+    }
+  ],
+  "native_not_run": [
+    "test_real_m2_import_cannot_reach_model_budget_allocation"
+  ],
+  "remaining": [
+    "server account binding/allocation",
+    "actual provider receipt, currency, price and usage verification",
+    "persistent model request/attempt/receipt, stable call identity and fencing",
+    "full sending preflight and provider transport with real primary/fallback proofs",
+    "native admission, concurrency, migration and browser checks",
+    "S4-S7 and separately authorized S8"
+  ],
+  "source_files": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+      "bytes": 11113,
+      "sha256": "d94a552095e01f72b4a9d9d33fb8670a54714fd0821425bc69daf9abdf255fad"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_model_budget_admission.py",
+      "bytes": 10291,
+      "sha256": "be7ecbd14f108ad29a78820604e0c599866616cfcd688745c21e39952c4f1ca3"
+    },
+    {
+      "path": "tests/integration/test_m3_model_budget_admission.py",
+      "bytes": 3670,
+      "sha256": "917c1a549fd679c83948cd89ebc12c5072776bb8b049d77c58e46cdda5ff0cb0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_任务模型准入校验执行记录.md",
+      "bytes": 3928,
+      "sha256": "046d887c913a1cfc1b2a577fbf25bdac9e0c1948f87afee799ee73870157bcb4"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 12922,
+      "sha256": "e330d6ecf217e5c18364e73d99c43750a8f48e15d50c59c3dfc9d6e0dab2a7e6"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s3-admission-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "25c207086877d41c3f6e14b01f6906d1235f3058949d49d29d6fb7b5a0ff8468"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "f8179a86c5f3a3ab6b3083220be3bf8f2b0ce8194938547bff76c71d46f09261"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/format.log",
+      "bytes": 28,
+      "sha256": "efa3241a42eb73a67d4ac57e2afa577cca182f64d538f3a78e0958198a117197"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/mypy-final.log",
+      "bytes": 45,
+      "sha256": "ccd6d8de29e270a45b3c2b0dd054af0cd9a6d09ce2b2de7877115a066568d6a0"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/mypy.log",
+      "bytes": 297,
+      "sha256": "d37fe7a839d418d0f44c682b6593effcc6428097912f471bb4029fb36fe15c7b"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "f450428f1e7cf00c842da417d860b12aee1dede96a24a2bfc2d9425dc2497ab9"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/targeted-final.log",
+      "bytes": 98,
+      "sha256": "5cb1fc00f266cd6a5a55521b731d3e5d8cad8ec6ce30b32f3efe22fc64ab96c8"
+    },
+    {
+      "path": ".tools/m3-s3-admission-20261013/targeted.log",
+      "bytes": 98,
+      "sha256": "5cb1fc00f266cd6a5a55521b731d3e5d8cad8ec6ce30b32f3efe22fc64ab96c8"
+    }
+  ]
+}
