@@ -3,7 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { NewRegistryObjectForm, RegistryVersionEditor } from "../src/RegistryAuthoring";
-import { listOrganizations, listWorkspaces } from "../src/api";
+import {
+  listAuthoringOrganizations as listOrganizations,
+  listAuthoringWorkspaces as listWorkspaces,
+} from "../src/authoringScopeApi";
 import {
   createRegistryObject,
   createRegistryVersion,
@@ -12,7 +15,10 @@ import {
 } from "../src/registryAuthoringApi";
 import { implementation, object, principal, version } from "./fixtures/registry-authoring";
 
-vi.mock("../src/api", () => ({ listOrganizations: vi.fn(), listWorkspaces: vi.fn() }));
+vi.mock("../src/authoringScopeApi", () => ({
+  listAuthoringOrganizations: vi.fn(),
+  listAuthoringWorkspaces: vi.fn(),
+}));
 vi.mock("../src/registryAuthoringApi", () => ({
   createRegistryObject: vi.fn(),
   createRegistryVersion: vi.fn(),

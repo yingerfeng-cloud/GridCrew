@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Collapse, Input, InputNumber, Select, Space, Typography } from "antd";
 import { useRef, useState } from "react";
 
-import { listOrganizations, listWorkspaces } from "./api";
+import { ScopedObjectForm } from "./ScopedObjectForm";
 import {
   createRegistryObject,
   createRegistryVersion,
@@ -12,7 +12,6 @@ import {
   type Dependency,
   type Governance,
   type Implementation,
-  type NewRegistryObject,
 } from "./registryAuthoringApi";
 import { registryFamilies, type RegistryKind, type RegistryObject } from "./registryApi";
 
@@ -33,145 +32,16 @@ export function NewRegistryObjectForm({
   kind: RegistryKind;
   onCreated: (object: RegistryObject) => void;
 }) {
-  const tenant = principal.selected_tenant_id ?? "";
-  const identity = `${tenant}:${principal.principal_id}`;
-  const [businessKey, setBusinessKey] = useState("");
-  const [name, setName] = useState("");
-  const [organizationId, setOrganizationId] = useState<string>();
-  const [workspaceId, setWorkspaceId] = useState<string>();
-  const [reason, setReason] = useState("");
-  const attempt = useRef<{ payload: NewRegistryObject; operation: string } | null>(null);
-  const organizations = useQuery({
-    queryKey: ["registry-authoring-organizations", identity],
-    queryFn: listOrganizations,
-  });
-  const workspaces = useQuery({
-    queryKey: ["registry-authoring-workspaces", identity],
-    queryFn: listWorkspaces,
-  });
-  const create = useMutation({
-    mutationFn: () => {
-      if (!attempt.current) {
-        if (!/^[a-z][a-z0-9_.-]{0,127}$/.test(businessKey.trim()) || !name.trim() || !reason.trim())
-          throw new Error("请填写合法的能力标识、名称和创建说明");
-        const org = organizations.data?.items.find(
-          (item) =>
-            item.id === organizationId && item.tenant_id === tenant && item.status === "active",
-        );
-        const workspace = workspaces.data?.items.find(
-          (item) =>
-            item.id === workspaceId &&
-            item.organization_id === organizationId &&
-            item.tenant_id === tenant &&
-            item.status === "active",
-        );
-        if (
-          (organizationId && (!org || organizations.isError)) ||
-          (workspaceId && (!workspace || workspaces.isError))
-        )
-          throw new Error("所选组织或空间已不可用，请重新查询");
-        attempt.current = {
-          payload: {
-            business_key: businessKey.trim(),
-            name: name.trim(),
-            organization_id: organizationId ?? null,
-            workspace_id: workspaceId ?? null,
-            owner_principal_id: principal.principal_id,
-            reason: reason.trim(),
-          },
-          operation: crypto.randomUUID(),
-        };
-      }
-      return createRegistryObject(
-        kind,
-        tenant,
-        attempt.current.payload,
-        principal.csrf_token,
-        attempt.current.operation,
-      );
-    },
-    onSuccess: (object) => {
-      onCreated(object);
-    },
-  });
-  const locked = create.isPending || attempt.current !== null;
   return (
-    <Card size="small" title={`新建${registryFamilies[kind].label}档案`}>
-      <Space orientation="vertical" className="form-stack">
-        <Typography.Text type="secondary">
-          先保存名称与归属，再为此能力配置受控实现和固定版本。负责人为当前登录人。
-        </Typography.Text>
-        <Input
-          aria-label="新能力标识"
-          placeholder="英文标识，例如 document-check"
-          maxLength={128}
-          value={businessKey}
-          disabled={locked}
-          onChange={(event) => setBusinessKey(event.target.value)}
-        />
-        <Input
-          aria-label="新能力名称"
-          placeholder="能力名称"
-          maxLength={256}
-          value={name}
-          disabled={locked}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Select
-          aria-label="新能力所属组织"
-          allowClear
-          placeholder="租户范围（可选择组织）"
-          value={organizationId}
-          disabled={locked}
-          loading={organizations.isLoading}
-          options={(organizations.isError ? [] : (organizations.data?.items ?? []))
-            .filter((item) => item.tenant_id === tenant && item.status === "active")
-            .map((item) => ({ value: item.id, label: item.name }))}
-          onChange={(value: string | undefined) => {
-            setOrganizationId(value);
-            setWorkspaceId(undefined);
-          }}
-        />
-        <Select
-          aria-label="新能力所属空间"
-          allowClear
-          placeholder="组织范围（可选择空间）"
-          value={workspaceId}
-          disabled={locked || !organizationId}
-          loading={workspaces.isLoading}
-          options={(workspaces.isError ? [] : (workspaces.data?.items ?? []))
-            .filter(
-              (item) =>
-                item.tenant_id === tenant &&
-                item.organization_id === organizationId &&
-                item.status === "active",
-            )
-            .map((item) => ({ value: item.id, label: item.name }))}
-          onChange={setWorkspaceId}
-        />
-        {organizations.isError || workspaces.isError ? (
-          <Alert type="warning" title="部分范围选项读取失败，可刷新后重试" />
-        ) : null}
-        <Input.TextArea
-          aria-label="能力创建说明"
-          placeholder="创建说明"
-          maxLength={512}
-          value={reason}
-          disabled={locked}
-          onChange={(event) => setReason(event.target.value)}
-        />
-        <Button type="primary" loading={create.isPending} onClick={() => create.mutate()}>
-          {attempt.current ? "重试保存同一档案" : "保存能力档案"}
-        </Button>
-        {create.isError ? (
-          <Alert
-            type="error"
-            title="能力档案尚未确认保存"
-            description={`${create.error.message}。已发出的提交保留原参数和操作标识，可重试同一操作；关闭后重新打开会重新读取。`}
-          />
-        ) : null}
-      </Space>
-    </Card>
+    <ScopedObjectForm
+      noun="能力"
+      label={registryFamilies[kind].label}
+      principal={principal}
+      onCreate={(payload, csrf, operation) =>
+        createRegistryObject(kind, principal.selected_tenant_id ?? "", payload, csrf, operation)
+      }
+      onCreated={onCreated}
+    />
   );
 }
 
