@@ -76,6 +76,12 @@ class StructuredOutputValidator[OutputT: FrozenContract]:
             schema_version=schema_version,
             checksum=hashlib.sha256(schema_bytes).hexdigest(),
         )
+        self._schema_bytes = schema_bytes
+
+    @property
+    def schema_bytes(self) -> bytes:
+        """The exact immutable deployment schema used to derive this contract reference."""
+        return self._schema_bytes
 
     def validate(self, response: str | bytes) -> ValidatedOutput[OutputT]:
         try:

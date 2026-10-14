@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "edd6bd8",
+  "scope": "pinned_acceptance_model_messages_preparation_and_exact_count_binding",
+  "verification": {
+    "backend_software_passed": 1730,
+    "new_cases": 46,
+    "targeted_passed": 87,
+    "integration_e2e_deselected": 264,
+    "mypy_files": 526,
+    "ruff_formatted_files": 528,
+    "offline_wheels": 4,
+    "wheel_production_modules_byte_verified": 5,
+    "both_locks_unchanged": true,
+    "openapi_and_types_unchanged": true
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_object_store",
+    "actual_model_tokenization",
+    "real_model_http",
+    "real_oidc",
+    "frontend_preview",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "failures_preserved": [
+    "message_negative_fixture_rejected_before_target_assertion",
+    "oversize_fixture_initially_below_actual_limit",
+    "authority_double_signature_and_identity_types_corrected"
+  ],
+  "model_requests": 0,
+  "model_fees_cny": "0",
+  "not_implemented": [
+    "actual_local_exact_model_and_framing_counter",
+    "account_access_and_price_producers",
+    "persistent_actual_message_count_binding",
+    "repair_and_tool_receipt_context",
+    "semantic_decision_validation",
+    "formal_activity_composition"
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_模型输入构建与计数绑定执行记录.md",
+      "sha256": "bab9c3ccb4281b3fdbdec28e24f80a1b728ee69b1ad810f362936d41e770cd1d",
+      "bytes": 6558
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "80a9e8d71da0bbfce129dd83ce7e31511d880f19878eb543ae387763616e7bfa",
+      "bytes": 20009
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/gateways.py",
+      "sha256": "5b9c61cb1ec4db4548ba29adfccffe542af6e9050472664e01ad9049e188e420",
+      "bytes": 3760
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "sha256": "561636216b3be37390641442cc993b1b40e41169ea267290c0caa1959e9ab5a4",
+      "bytes": 7823
+    },
+    {
+      "path": "packages/py/application/tests/test_model_messages.py",
+      "sha256": "0fc563e0f05cfe48da6ed56ce6ea81ca4ed2dce95ded2650fe0d83609b82160c",
+      "bytes": 7101
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_sending.py",
+      "sha256": "461f5c967ff53397877004a24cbd74770c672db98c7af8004319cb82693bcb2b",
+      "bytes": 1961
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/http_transport.py",
+      "sha256": "9c46ef85d4322a943053d2e2b294be29324d3467dfe840d7659270c627e9af7b",
+      "bytes": 8592
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_http_transport.py",
+      "sha256": "b86d0cf69be12f1b94546af4c92e724e83ae3584efab659d4941cbd907ecabb5",
+      "bytes": 10918
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py",
+      "sha256": "70e7c0b8a11d47fb922ad8d84de11712797dfae1d0f55f3a35afba6f7b74ce3f",
+      "bytes": 7244
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_send_preparation.py",
+      "sha256": "b4c4567607e065dee69b1d7c95d8cf42068f194ae8e7c464da7ddfbaac2d1af5",
+      "bytes": 11523
+    },
+    {
+      "path": "tests/fixtures/m3_model_messages.py",
+      "sha256": "af027a76faa59361e67604941ce08c20b21331760192c63f4a097c7ca90aba5e",
+      "bytes": 5097
+    },
+    {
+      "path": "tests/fixtures/m3_model_sending.py",
+      "sha256": "e5adcb55ff4e895bbabb2b592a789fe471bb1d0a057ac693e8d21776ff4b5c3c",
+      "bytes": 1883
+    }
+  ],
+  "next": "exact_token_assets_and_persistent_input_facts_then_agent_semantic_and_runtime_composition"
+}

@@ -1,0 +1,154 @@
+"""Private input preparation without provider calls or Task state updates."""
+
+import hashlib
+from datetime import UTC, datetime
+
+from gridcrew_application import AuthorizationSubject, InvalidMutation, ResourceNotFound
+from gridcrew_application.artifacts import ArtifactService
+from gridcrew_application.model_messages import ModelMessageComposer, ModelMessageTokenCounter
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_sending import (
+    ModelAttemptClaim,
+    ModelInputTokenCount,
+    PreparedModelExchange,
+)
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_domain.assembly import AssetKind
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.model_call_authority import InputExportProof
+from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
+from gridcrew_persistence.model_calls import (
+    ModelCallAuthority,
+    _grant_matches,
+    _request,
+    send_claim_matches,
+)
+from gridcrew_persistence.models import EmployeeRelease
+
+
+class SqlModelSendPreparer:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        authority: ModelCallAuthority,
+        artifacts: ArtifactService,
+        export: InputExportProof,
+        policies: RuntimePolicyService,
+        inventory: ModelTargetInventory,
+        composer: ModelMessageComposer,
+        counter: ModelMessageTokenCounter,
+    ) -> None:
+        self._sessions, self._authority = sessions, authority
+        self._artifacts, self._export, self._policies = artifacts, export, policies
+        self._inventory, self._composer, self._counter = inventory, composer, counter
+
+    async def prepare(
+        self, request: ModelCallRequest, claim: ModelAttemptClaim
+    ) -> PreparedModelExchange:
+        if (
+            claim.tenant_id != request.context.scope.tenant_id
+            or self._inventory.tenant_id != claim.tenant_id
+            or not self._inventory.calls_enabled
+        ):
+            raise InvalidMutation("Enabled exact tenant model preparation is required")
+        async with self._sessions() as session, session.begin():
+            call = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == claim.tenant_id, ModelCall.id == claim.call_id
+                )
+            )
+            if call is None:
+                raise ResourceNotFound("Model preparation call is unavailable")
+            attempt = await session.get(
+                ModelCallAttempt, (claim.tenant_id, claim.call_id, claim.number)
+            )
+            if (
+                _request(call) != request
+                or attempt is None
+                or not send_claim_matches(call, attempt, claim, datetime.now(UTC))
+            ):
+                raise InvalidMutation("Model preparation claim or original request is stale")
+            grant = await self._authority.authorize(session, request, "claim")
+            _grant_matches(request, grant)
+            targets = [t for t in grant.verified_targets if t.target_key == attempt.target_key]
+            if len(targets) != 1:
+                raise InvalidMutation("Preparation requires one actual verified target")
+            target = targets[0]
+            if target != ModelTargetDescriptor.model_validate(
+                self._inventory.descriptor_data(target.target_key)
+            ):
+                raise InvalidMutation(
+                    "Preparation target differs from its loaded credential snapshot"
+                )
+            subject = AuthorizationSubject(
+                grant.context.principal_id,
+                grant.context.actor_type,
+                grant.context.authentication_method,
+                grant.context.tenant_id,
+                f"model-send:{call.operation_id}",
+                grant.context.correlation_id,
+                grant.context.trace_id,
+            )
+            release = await session.scalar(
+                select(EmployeeRelease).where(
+                    EmployeeRelease.tenant_id == claim.tenant_id,
+                    EmployeeRelease.id == request.context.release.object_id,
+                )
+            )
+            if (
+                release is None
+                or release.source_kind != "assembly"
+                or release.status != "executable"
+                or release.tenant_id != claim.tenant_id
+                or release.id != request.context.release.object_id
+                or release.release_version != request.context.release.version
+                or release.checksum != request.context.release.checksum
+            ):
+                raise InvalidMutation("Preparation requires its current assembled release")
+            try:
+                snapshot = AssembledReleaseSnapshot.model_validate(release.snapshot)
+            except ValueError:
+                raise InvalidMutation("Model preparation release snapshot is invalid") from None
+            ref = snapshot.content.prompt
+            if ref is None:
+                raise InvalidMutation("Preparation requires a pinned prompt")
+            parent = await self._policies.get_object(subject, AssetKind.PROMPT, ref.object_id)
+            if parent.status != "active":
+                raise InvalidMutation("Pinned prompt is disabled")
+            prompt = await self._policies.get_version(
+                subject, AssetKind.PROMPT, ref.object_id, ref.version
+            )
+            sources = []
+            for reference in request.input_references:
+                source = await self._artifacts.download(
+                    subject, reference.artifact_id, reference.artifact_version
+                )
+                await self._export.verify_export(session, subject, request, reference, source)
+                sources.append(source)
+            messages = self._composer.compose(request, snapshot, prompt, tuple(sources))
+        # Count locally. Missing exact model/framing assets never receive a guessed default.
+        try:
+            count = ModelInputTokenCount.model_validate(
+                self._counter.count(request, target, messages).model_dump()
+            )
+        except ValueError:
+            raise InvalidMutation(
+                "Exact model chat token count is unavailable or invalid"
+            ) from None
+        if (
+            count.target != target
+            or count.request_hash != request.request_hash
+            or count.messages_checksum != hashlib.sha256(messages).hexdigest()
+            or count.input_token_upper_bound > request.max_input_tokens
+            or datetime.now(UTC) >= min(request.deadline, claim.lease_until)
+        ):
+            raise InvalidMutation("Counted input differs from its exact model/messages or cap")
+        credential = self._inventory.resolve_credential(
+            claim.tenant_id, target.target_key, target.credential_binding_id
+        )
+        return PreparedModelExchange(request, target, messages, count, credential)

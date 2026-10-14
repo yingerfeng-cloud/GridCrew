@@ -1,6 +1,7 @@
 """Real httpx adapter with explicit in-process transport replacement; no provider traffic."""
 
 import asyncio
+import hashlib
 import json
 from collections.abc import AsyncIterator
 from dataclasses import replace
@@ -157,6 +158,10 @@ async def test_exact_send_descriptor_is_enforced_before_any_http(mode: str) -> N
             "credential_ref": ("credential_ref", "env:GRIDCREW_M3_ARK_API_KEY"),
         }[mode]
         prepared = replace(prepared, target=prepared.target.model_copy(update={field: value}))
+        prepared = replace(
+            prepared,
+            token_count=prepared.token_count.model_copy(update={"target": prepared.target}),
+        )
 
     def forbidden(_: httpx.Request) -> httpx.Response:
         raise AssertionError("invalid send must never reach HTTP")
@@ -173,7 +178,10 @@ def test_malformed_input_is_rejected_without_payload_in_exception(mode: str) -> 
     if mode == "secret":
         prepared = replace(prepared, credential=SecretStr("private-key\r\nInjected: value"))
     elif mode == "tokens":
-        prepared = replace(prepared, input_token_upper_bound=8001)
+        prepared = replace(
+            prepared,
+            token_count=prepared.token_count.model_copy(update={"input_token_upper_bound": 8001}),
+        )
     elif mode == "deadline":
         prepared = replace(
             prepared,
@@ -188,7 +196,13 @@ def test_malformed_input_is_rejected_without_payload_in_exception(mode: str) -> 
             "duplicate": b'[{"role":"system","role":"user","content":"private-prompt"},{}]',
             "bytes": b"private-prompt" * 10000,
         }[mode]
-        prepared = replace(prepared, messages_json=raw)
+        prepared = replace(
+            prepared,
+            messages_json=raw,
+            token_count=prepared.token_count.model_copy(
+                update={"messages_checksum": hashlib.sha256(raw).hexdigest()}
+            ),
+        )
     with pytest.raises(ModelTransportInputError) as caught:
         HttpModelTransport().validate(prepared)
     assert "private-prompt" not in str(caught.value) and "private-key" not in str(caught.value)
@@ -244,3 +258,18 @@ async def test_partial_response_failure_closes_stream_and_cannot_be_parsed_as_co
     )
     assert stream.closed and result.context.transport_error == "connection_lost"
     assert not result.body and result.context.http_status is None
+
+
+@pytest.mark.parametrize(
+    "field", ["request_hash", "messages_checksum", "target", "includes_chat_framing"]
+)
+def test_token_count_cannot_be_reused_for_other_messages_model_or_request(field: str) -> None:
+    prepared, _ = prepared_exchange()
+    value: object = "f" * 64
+    if field == "target":
+        value = prepared.target.model_copy(update={"model": "another-model"})
+    elif field == "includes_chat_framing":
+        value = False
+    prepared = replace(prepared, token_count=prepared.token_count.model_copy(update={field: value}))
+    with pytest.raises(ModelTransportInputError, match="token_count_differs"):
+        HttpModelTransport().validate(prepared)

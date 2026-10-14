@@ -1,6 +1,7 @@
 """Bounded single-request Chinese chat adapters; no implicit SDK, proxy, retry or redirect."""
 
 import asyncio
+import hashlib
 import json
 import re
 from datetime import UTC, datetime
@@ -19,6 +20,14 @@ class ModelTransportInputError(ValueError):
 
 def _body(prepared: PreparedModelExchange) -> bytes:
     r, t = prepared.request, prepared.target
+    count = prepared.token_count
+    if (
+        count.request_hash != r.request_hash
+        or count.target != t
+        or count.messages_checksum != hashlib.sha256(prepared.messages_json).hexdigest()
+        or count.includes_chat_framing is not True
+    ):
+        raise ModelTransportInputError("token_count_differs_from_exact_messages_or_target")
     primary = t.target_key == "bailian.cn.flash.20260715"
     if primary:
         endpoint_allowed = t.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1" or (
