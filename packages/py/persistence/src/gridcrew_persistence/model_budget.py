@@ -5,7 +5,7 @@ The Model Gateway must supply concrete authority before wiring this adapter into
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Protocol
@@ -19,6 +19,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.model_budget import BudgetBalance, money
@@ -47,6 +48,7 @@ class BudgetGrant:
     allowed_model_targets: tuple[str, ...] = ()
     model_policy_reference: AssetVersionContract | None = None
     model_policy_definition: ModelPolicyDefinition | None = None
+    verified_targets: tuple[ModelTargetDescriptor, ...] = field(default=(), repr=False)
     # IDs come from verified server execution/round/calendar bindings, never a model or API payload.
 
 

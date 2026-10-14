@@ -30,7 +30,10 @@ class FakeS3Client:
         return {}
 
     def get_object(self, **kwargs: Any) -> dict[str, Any]:
-        return {"Body": BytesIO(self.objects[kwargs["Key"]])}
+        return {
+            "Body": BytesIO(self.objects[kwargs["Key"]]),
+            "ContentLength": len(self.objects[kwargs["Key"]]),
+        }
 
     def copy_object(self, **kwargs: Any) -> dict[str, Any]:
         source = kwargs["CopySource"]["Key"]
@@ -98,3 +101,47 @@ def test_key_builder_supports_environment_and_tenant_scope() -> None:
 def test_key_builder_rejects_unsafe_paths(key: str) -> None:
     with pytest.raises(ValueError):
         build_object_key(key)
+
+
+@pytest.mark.parametrize("mode", ["normal", "oversized", "lying_length", "unknown_length"])
+def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str) -> None:
+    class Body(BytesIO):
+        sizes: list[int | None]
+
+        def __init__(self) -> None:
+            super().__init__(b"123456")
+            self.sizes = []
+
+        def read(self, size: int | None = -1) -> bytes:
+            self.sizes.append(size)
+            return super().read(size)
+
+    body = Body()
+
+    class Client(FakeS3Client):
+        def get_object(self, **kwargs: Any) -> dict[str, Any]:
+            return {
+                "Body": body,
+                "ContentLength": None
+                if mode == "unknown_length"
+                else 100
+                if mode == "oversized"
+                else 2
+                if mode == "lying_length"
+                else 6,
+            }
+
+    store = S3ObjectStore(settings(), client=Client())
+    if mode == "normal":
+        assert store.get_bytes_bounded("synthetic", 6) == b"123456"
+    else:
+        with pytest.raises(ValueError):
+            store.get_bytes_bounded("synthetic", 6)
+    assert body.closed
+    assert body.sizes == ([] if mode in {"oversized", "unknown_length"} else [7])
+
+
+@pytest.mark.parametrize("bound", [True, -1, 262145])
+def test_invalid_bounded_read_never_queries_storage(bound: int) -> None:
+    with pytest.raises(ValueError, match="invalid_bounded"):
+        S3ObjectStore(settings(), client=FakeS3Client()).get_bytes_bounded("not-present", bound)

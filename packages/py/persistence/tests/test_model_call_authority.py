@@ -15,6 +15,7 @@ from gridcrew_application import (
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain import ActorType
 from gridcrew_persistence.model_budget import BudgetGrant
@@ -108,10 +109,11 @@ class Fixture:
         if self.deny_export:
             raise AuthorizationDenied("not approved for model egress")
 
-    async def verify_targets(self, *_: object) -> None:
+    async def verify_targets(self, *_: object) -> tuple[ModelTargetDescriptor, ...]:
         self.events.append("target")
         if self.deny_target:
             raise AuthorizationDenied("target or price unverified")
+        return ()
 
     async def verify_observation(self, *_: object) -> BudgetGrant:
         self.events.append("observation")

@@ -14,6 +14,7 @@ from gridcrew_application.model_call_identity import (
 )
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -25,6 +26,7 @@ from gridcrew_persistence.model_budget_models import ModelBudgetReservation
 from gridcrew_persistence.model_call_models import (
     ModelCall,
     ModelCallAttempt,
+    ModelCallSendBinding,
     ModelCallStoredReceipt,
 )
 from gridcrew_persistence.models import ActivityOperation, Task
@@ -294,6 +296,32 @@ class SqlModelCallJournal:
             )
             if budget is None or budget.state not in {"held", "pending"}:
                 raise InvalidMutation("Send requires an unresolved held budget")
+            targets = [
+                target
+                for target in grant.verified_targets
+                if target.target_key == attempt.target_key
+            ]
+            if len(targets) != 1:
+                raise InvalidMutation("Send requires its verified exact account/target descriptor")
+            snapshot = ModelSendSnapshot(
+                tenant_id=call.tenant_id,
+                call_id=call.id,
+                attempt=attempt.number,
+                fence=attempt.fence,
+                request_hash=call.request_hash,
+                target=targets[0],
+                sent_at=now,
+            )
+            body = snapshot.model_dump(mode="json")
+            session.add(
+                ModelCallSendBinding(
+                    tenant_id=call.tenant_id,
+                    call_id=call.id,
+                    attempt_number=attempt.number,
+                    snapshot=body,
+                    checksum=payload_checksum(body),
+                )
+            )
             if budget.sent_at is None:
                 budget.sent_at = now
                 await budget_event(session, grant, budget, "sending")
@@ -347,7 +375,7 @@ class SqlModelCallJournal:
             ):
                 unknown = receipt.outcome == "unknown"
                 attempt.state = call.state = "unknown" if unknown else "received"
-                if unknown:
+                if unknown or receipt.cost.status != "actual":
                     budget = await session.get(ModelBudgetReservation, call.budget_reservation_id)
                     if budget is not None and budget.state == "held":
                         budget.state = "pending"

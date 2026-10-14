@@ -43,3 +43,30 @@ async def test_model_journal_has_concrete_scoped_references_and_enabled_guards()
             assert len(guards) == 6 and all(row.tgenabled == "O" for row in guards)
     finally:
         await engine.dispose()
+
+
+async def test_model_send_binding_has_exact_attempt_fk_and_append_only_guards() -> None:
+    """Prepared native catalog/upgrade coverage; not run while Docker is paused."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            links = await connection.run_sync(
+                lambda c: inspect(c).get_foreign_keys("model_call_send_bindings")
+            )
+            link = next(row for row in links if row["name"] == "fk_model_send_binding_attempt")
+            assert link["referred_table"] == "model_call_attempts"
+            assert link["constrained_columns"] == ["tenant_id", "call_id", "attempt_number"]
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "'trg_model_send_binding_guard','trg_model_send_binding_graph',"
+                        "'trg_model_attempt_send_binding_graph')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 3 and all(row.tgenabled == "O" for row in guards)
+    finally:
+        await engine.dispose()

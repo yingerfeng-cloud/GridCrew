@@ -118,6 +118,22 @@ class S3ObjectStore:
         body = response["Body"]
         return cast(bytes, body.read())
 
+    def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes:
+        if type(max_bytes) is not int or not 0 <= max_bytes <= 262144:
+            raise ValueError("invalid_bounded_model_response_size")
+        response = self._client.get_object(Bucket=self.bucket, Key=key)
+        body = response["Body"]
+        try:
+            size = response.get("ContentLength")
+            if type(size) is not int or size < 0 or size > max_bytes:
+                raise ValueError("object_exceeds_bounded_read")
+            content = body.read(max_bytes + 1)
+            if not isinstance(content, bytes) or len(content) != size or len(content) > max_bytes:
+                raise ValueError("bounded_object_bytes_differ")
+            return content
+        finally:
+            body.close()
+
     def delete(self, key: str) -> None:
         self._client.delete_object(Bucket=self.bucket, Key=key)
 

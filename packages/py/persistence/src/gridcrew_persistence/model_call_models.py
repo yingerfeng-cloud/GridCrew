@@ -133,3 +133,30 @@ class ModelCallStoredReceipt(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class ModelCallSendBinding(Base):
+    """Exact nonsecret account/target identity captured in the send transaction."""
+
+    __tablename__ = "model_call_send_bindings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "call_id", "attempt_number"],
+            [
+                "model_call_attempts.tenant_id",
+                "model_call_attempts.call_id",
+                "model_call_attempts.number",
+            ],
+            name="fk_model_send_binding_attempt",
+        ),
+        CheckConstraint("checksum ~ '^[0-9a-f]{64}$'", name="ck_model_send_binding_checksum"),
+        CheckConstraint(
+            "jsonb_typeof(snapshot)='object' AND octet_length(snapshot::text)<=8192",
+            name="ck_model_send_binding_snapshot",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    call_id: Mapped[UUID] = mapped_column(primary_key=True)
+    attempt_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    snapshot: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    checksum: Mapped[str] = mapped_column(String(64), nullable=False)

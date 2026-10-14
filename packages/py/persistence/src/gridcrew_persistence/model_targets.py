@@ -106,7 +106,7 @@ class SqlModelTargetProof:
 
     async def verify_targets(
         self, session: AsyncSession, request: ModelCallRequest, grant: BudgetGrant, stage: str
-    ) -> None:
+    ) -> tuple[ModelTargetDescriptor, ...]:
         inventory, policy = self._inventory, grant.model_policy_definition
         if (
             stage not in {"register", "claim", "send", "retry"}
@@ -137,6 +137,7 @@ class SqlModelTargetProof:
                 "Model target allowance differs from the fixed primary and fallback"
             )
         required = []
+        verified = []
         for key, price_version in (
             (policy.primary_target, policy.primary_price_version),
             (policy.fallback_target, policy.fallback_price_version),
@@ -162,6 +163,7 @@ class SqlModelTargetProof:
                 raise InvalidMutation(
                     "Account quote differs from its exact access proof or token range"
                 )
+            verified.append(target)
             required.append(
                 quote_reservation(
                     input_tokens=request.max_input_tokens,
@@ -190,3 +192,5 @@ class SqlModelTargetProof:
             raise InvalidMutation(
                 "Model request needs actual funds for both targets and all allowed attempts"
             )
+
+        return tuple(verified)

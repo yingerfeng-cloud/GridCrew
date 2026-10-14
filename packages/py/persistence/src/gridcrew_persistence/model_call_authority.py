@@ -3,6 +3,7 @@
 No supplier I/O or lifecycle updates. Observation has separate authority for late receipts.
 """
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Literal, Protocol
 
@@ -11,6 +12,7 @@ from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_contracts.assembly import OutputContractReference, PayloadReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,7 +46,7 @@ class InputExportProof(Protocol):
 class ModelTargetProof(Protocol):
     async def verify_targets(
         self, session: AsyncSession, request: ModelCallRequest, grant: BudgetGrant, stage: str
-    ) -> None: ...
+    ) -> tuple[ModelTargetDescriptor, ...]: ...
 
 
 class ReceiptObservationProof(Protocol):
@@ -159,9 +161,9 @@ class SqlModelCallAuthority:
                 raise InvalidMutation("Model input does not match its real artifact version")
             await self._export.verify_export(session, subject, request, reference, source)
         # Credential readiness, actual model/price/region and data policy belong to this proof.
-        await self._targets.verify_targets(session, request, grant, stage)
+        verified_targets = await self._targets.verify_targets(session, request, grant, stage)
         if stage == "retry" and receipt is None:
             raise InvalidMutation("Retry preflight requires the verified original receipt")
         if stage == "send":
             await self._budget.verify_sending_day(session, grant)
-        return grant
+        return replace(grant, verified_targets=verified_targets)
