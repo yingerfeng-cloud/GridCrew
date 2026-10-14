@@ -3545,6 +3545,8 @@ def _artifact_version_view(record: ArtifactVersionRecord) -> ArtifactVersionView
 
 
 def _evidence_view(record: EvidenceRecord) -> EvidenceView:
+    from gridcrew_api.private_evidence import public_evidence_details
+
     return EvidenceView(
         id=record.id,
         tenant_id=record.tenant_id,
@@ -3557,7 +3559,7 @@ def _evidence_view(record: EvidenceRecord) -> EvidenceView:
         data_time=record.data_time,
         checksum=record.checksum,
         verification_status=cast(Any, record.verification_status),
-        verification_details=record.verification_details,
+        verification_details=public_evidence_details(record),
         schema_version=record.schema_version,
         actor_id=record.actor_id,
         correlation_id=record.correlation_id,

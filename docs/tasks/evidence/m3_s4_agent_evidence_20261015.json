@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "input_commit": "e4203ad",
+  "scope": "stored_model_response_to_agent_validation_evidence",
+  "verification": {
+    "backend_software_passed": 1879,
+    "new_software_cases": 47,
+    "targeted_passed": 87,
+    "integration_e2e_deselected": 267,
+    "new_native_prepared_not_run": 2,
+    "mypy_files_including_migrations": 575,
+    "ruff_formatted_files": 577,
+    "offline_wheels": 5,
+    "wheel_production_modules_byte_verified": 8,
+    "both_locks_unchanged": true,
+    "openapi_and_types_reproducible_unchanged": true,
+    "s0_frozen_sources_unchanged": 20,
+    "migration_sql_offline_generated": true,
+    "native_head": "0033_m3_agent_decision_evidence"
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_object_store",
+    "actual_model_tokenization",
+    "real_model_http",
+    "frontend_preview",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_requests": 0,
+  "model_fees_cny": "0",
+  "failures_preserved": [
+    "first_software_composition_rejected_stale_fixture_collector_tenant",
+    "fixture_optional_uuid_dictionary_and_native_method_override_types_corrected",
+    "undeclared_domain_import_removed_from_supplier_protocol_package"
+  ],
+  "limitations": [
+    "evidence_verification_is_not_execution_permission",
+    "new_software_tests_use_explicit_database_native_counter_and_storage_doubles",
+    "agent_activity_skill_journal_and_temporal_application_not_assembled",
+    "native_migration_functions_transactions_and_real_provider_not_proven"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 134505,
+      "sha256": "7c38f4679a9089c568d53d0a74af536422cd854f271f6f59fcfbed85e60f0fd1"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "bytes": 1765,
+      "sha256": "f41eece0350b46effee58374dd3ae920e3d192055201b85ad4e9b98f4eee48ca"
+    },
+    {
+      "path": "apps/api/tests/test_private_model_evidence.py",
+      "bytes": 4006,
+      "sha256": "2988ffc04e03fd7c9a3e6f630ef8f19d8fb754d6ac6c454aed17a3188c3bbb38"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_模型回执与决策证据执行记录.md",
+      "bytes": 7743,
+      "sha256": "08859578573edcb9bc0ac52992176a2f7637260e454340f5d7a8ff54d6b5f71e"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 21007,
+      "sha256": "c958a37ab8e0d21a946e17e787acdf2e141c58e702781e08dd47e4c0cd4a10a9"
+    },
+    {
+      "path": "migrations/versions/0033_m3_agent_decision_evidence.py",
+      "bytes": 8177,
+      "sha256": "b06c9f46b7cb6e0d727466635ff1815bb91c14716b7e29db819242eca0d4ec67"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+      "bytes": 23999,
+      "sha256": "d2fd65eb914277e85a3ff6ac48fe9e414649d2486e97845cfb5af90278cc9abb"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "bytes": 39881,
+      "sha256": "d5556e6b9dc63ca2b1011e07c9b6439163af9d4bf5661dea42f83905f63b4915"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/agent_evidence.py",
+      "bytes": 2914,
+      "sha256": "ce45817ffcbff56e0136bf3396dd0155a7c047d559410ef909bae79e5c19658d"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/transport_receipt.py",
+      "bytes": 4706,
+      "sha256": "12e4a0a7fe21e7fe9ecbb2e74a541ed058d77b47fc288102e248c684ae0b4a0d"
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_transport_receipt.py",
+      "bytes": 6018,
+      "sha256": "190ad29ed751d9c96c55ce11903463780756c7d080c216e5b0970c091a929221"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "bytes": 22447,
+      "sha256": "d04bdf31fec304c6e10b82a5d1f4cd08b43746da258d0b51347eb2c36b32bfd3"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "bytes": 20988,
+      "sha256": "b2809a60cec082ca9ea3dd82aa321f258ecff12724feebfabd82b5cecb20fda6"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_agent_decision_evidence.py",
+      "bytes": 11376,
+      "sha256": "2d77f6dbbf45c5f55bf3c7df995b8037cedf577481b1a8ac33e4bc1874ad048b"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_input_evidence.py",
+      "bytes": 9711,
+      "sha256": "f4591cb4a612ec06db2a8153821b3d19b4b96e5e5293a1fe129dafe295a2bfac"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "bytes": 7260,
+      "sha256": "21446791b7ea39ab11fa3fae43d941b5fb14e65210bc8ce8c7e763fbfb66bb78"
+    },
+    {
+      "path": "tests/fixtures/m3_agent_evidence_store.py",
+      "bytes": 9616,
+      "sha256": "1cf18c04d71787e3a1b7346b22a33acdac4e89ef3cbcf4bf04cc3b8e9e32af79"
+    },
+    {
+      "path": "tests/fixtures/m3_model_input_store.py",
+      "bytes": 4914,
+      "sha256": "f61196cecc03a886a4574de50b4f7f1d20888cb752e7335131cef98e4b6c851d"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 24412,
+      "sha256": "bb55f09d2ed1285289dcd766bc1e02e56268107326602bd86717f19cb2439c68"
+    }
+  ]
+}

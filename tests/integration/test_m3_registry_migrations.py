@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -28,7 +29,108 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0032_m3_model_input_evidence"
+M3_HEAD = "0033_m3_agent_decision_evidence"
+
+
+@pytest.mark.integration
+async def test_agent_decision_evidence_triggers_are_installed() -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    async with engine.connect() as connection:
+        names = set(
+            await connection.scalars(
+                text(
+                    "SELECT tgname FROM pg_trigger WHERE tgrelid='evidence'::regclass "
+                    "AND NOT tgisinternal"
+                )
+            )
+        )
+        assert {"trg_agent_decision_evidence_graph", "trg_agent_decision_evidence_guard"} <= names
+        body = await connection.scalar(
+            text(
+                "SELECT pg_get_functiondef("
+                "'gridcrew_agent_decision_evidence_graph()'::regprocedure)"
+            )
+        )
+        assert "model_call_receipts" in body and "model_call_send_bindings" in body
+    await engine.dispose()
+
+
+@pytest.mark.integration
+async def test_agent_validation_cannot_be_forged_without_actual_model_graph() -> None:
+    """Prepared PostgreSQL counterexample; not run while Docker verification is deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    ids, _ = await _seed_task_source(engine)
+    now = datetime.now(UTC)
+    evidence_id = uuid4()
+    details = {
+        "profile": "gridcrew.agent.decision-validation.v1",
+        "tenant_id": str(ids["tenant"]),
+        "task_id": str(uuid4()),
+        "call_id": str(uuid4()),
+        "receipt_id": str(uuid4()),
+        "receipt_checksum": "a" * 64,
+        "observation_evidence_id": str(uuid4()),
+        "observation_evidence_checksum": "a" * 64,
+        "input_evidence_id": str(uuid4()),
+        "input_evidence_checksum": "a" * 64,
+        "request_hash": "a" * 64,
+        "candidate_checksum": "a" * 64,
+        "checker_checksum": "a" * 64,
+        "result": "invalid",
+        "reason_code": "agent.invalid",
+        "parsed_decision_checksum": None,
+        "requires_approval": None,
+        "checked_at": now.isoformat(),
+        "body_checksum": "a" * 64,
+        "body_bytes": 1,
+        "object_key": "test/nonexistent.bin",
+        "identity": {
+            "context_checksum": "a" * 64,
+            "release_checksum": "a" * 64,
+            "input_digest": "a" * 64,
+            "input_revision": 1,
+            "run_generation": 1,
+        },
+    }
+    try:
+        async with engine.begin() as connection:
+            with pytest.raises(DBAPIError, match="differs from model input/response graph"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO evidence (id,tenant_id,organization_id,workspace_id,"
+                            "source_kind,source,request_id,service_or_model_version,data_time,checksum,"
+                            "verification_status,verification_details,schema_version,actor_id,"
+                            "correlation_id,trace_id) VALUES (:id,:tenant,:organization,:workspace,"
+                            "'agent_decision_validation_v1','gridcrew.agent-runtime.decision-validation.v1',"
+                            ":request_id,:checker,:now,:sha,'verified',CAST(:details AS jsonb),1,"
+                            ":actor,'native-test','native-test')"
+                        ),
+                        {
+                            "id": evidence_id,
+                            "tenant": ids["tenant"],
+                            "organization": ids["organization"],
+                            "workspace": ids["workspace"],
+                            "request_id": str(evidence_id),
+                            "checker": "a" * 64,
+                            "now": now,
+                            "sha": payload_checksum(details),
+                            "details": json.dumps(details),
+                            "actor": ids["owner"],
+                        },
+                    )
+            assert (
+                await connection.scalar(
+                    text("SELECT count(*) FROM evidence WHERE id=:id"), {"id": evidence_id}
+                )
+                == 0
+            )
+    finally:
+        await engine.dispose()
 
 
 def owned_url() -> str:

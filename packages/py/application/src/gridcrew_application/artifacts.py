@@ -580,6 +580,14 @@ class ArtifactService:
         idempotency_key: str,
     ) -> EvidenceRecord:
         normalized_source_kind = _bounded_text(source_kind, "source_kind", 64)
+        if normalized_source_kind in {
+            "model_input_envelope_v1",
+            "model_transport_observation_v1",
+            "agent_decision_validation_v1",
+        }:
+            raise InvalidMutation(
+                "Private model/Agent Evidence requires its controlled runtime producer"
+            )
         normalized_source = _bounded_text(source, "source", 1024)
         normalized_request_id = _optional_text(request_id, "request_id", 256)
         normalized_version = _optional_text(

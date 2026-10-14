@@ -1,9 +1,61 @@
 """Normalize transport facts only. Candidate text still lacks Agent semantic validation."""
 
+import hashlib
+import json
+from importlib.resources import files
+
+from gridcrew_contracts.agent_evidence import ModelCandidateUnavailable
 from gridcrew_contracts.gateways import CallCost, GatewayError, ModelCallReceipt, TokenUsage
 from gridcrew_contracts.model_observations import ModelWireContext
 
 from gridcrew_model_gateway.chat_reply import decode_chat_reply
+
+
+class ModelCandidateDecoder:
+    @property
+    def checksum(self) -> str:
+        package = files("gridcrew_model_gateway")
+        sources = {
+            name: hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest()
+            for name in ("transport_receipt.py", "chat_reply.py")
+        }
+        return hashlib.sha256(
+            json.dumps(sources, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+
+    def extract(self, context: ModelWireContext, body: bytes) -> bytes:
+        return extract_model_candidate(context, body)
+
+
+def extract_model_candidate(context: ModelWireContext, body: bytes) -> bytes:
+    """Extract only from a complete exact-model protocol reply, never accept caller text."""
+    receipt = normalize_transport_receipt(context, body)
+    if (
+        receipt.error is None
+        or receipt.error.reason_code != "model.semantic_validation_required"
+        or context.http_status != 200
+        or context.received_at is None
+        or context.received_at >= context.request.deadline
+        or receipt.cancelled_late
+    ):
+        raise ModelCandidateUnavailable("agent.model_candidate_unavailable")
+    observed = decode_chat_reply(
+        context.send.target.provider_profile,
+        context.http_status,
+        body,
+        provider_request_id=context.provider_request_id,
+    )
+    if observed.disposition != "candidate" or observed.content is None:
+        raise ModelCandidateUnavailable("agent.model_candidate_unavailable")
+    if (
+        observed.usage.input_tokens is not None
+        and observed.usage.input_tokens > context.request.max_input_tokens
+    ) or (
+        observed.usage.output_tokens is not None
+        and observed.usage.output_tokens > context.request.max_output_tokens
+    ):
+        raise ModelCandidateUnavailable("agent.model_token_limit")
+    return observed.content
 
 
 def normalize_transport_receipt(context: ModelWireContext, body: bytes) -> ModelCallReceipt:

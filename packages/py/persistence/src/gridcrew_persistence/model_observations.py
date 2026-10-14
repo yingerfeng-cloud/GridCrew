@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -60,6 +60,15 @@ class ObservationBlobs(Protocol):
     ) -> None: ...
     def head(self, key: str) -> StoredObjectMetadata: ...
     def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes: ...
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedModelObservation:
+    """Private verified read result; no semantic, execution or billing approval."""
+
+    grant: BudgetGrant = field(repr=False)
+    context: ModelWireContext = field(repr=False)
+    body: bytes = field(repr=False)
 
 
 def receipt_checksum(receipt: ModelCallReceipt) -> str:
@@ -408,6 +417,12 @@ class SqlModelTransportObservations:
     async def verify_observation(
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> BudgetGrant:
+        return (await self.read_observation(session, request, receipt)).grant
+
+    async def read_observation(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> VerifiedModelObservation:
+        """Reverify exact send, scope, metadata, stored bytes and normalized receipt."""
         if len(receipt.evidence_ids) != 1:
             raise InvalidMutation("Transport receipt requires its one exact observation Evidence")
         row = await session.get(Evidence, receipt.evidence_ids[0])
@@ -456,4 +471,4 @@ class SqlModelTransportObservations:
         expected = self._normalize(context, body)
         if receipt_checksum(expected) != receipt_checksum(receipt):
             raise InvalidMutation("Receipt differs from the actual stored transport bytes")
-        return grant
+        return VerifiedModelObservation(grant, context, body)

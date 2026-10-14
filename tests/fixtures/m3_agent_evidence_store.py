@@ -1,0 +1,235 @@
+"""Input/send/observation/decision composition with explicit SQL, token and native doubles."""
+
+import hashlib
+import json
+from dataclasses import replace
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID
+
+import pytest
+from gridcrew_application import (
+    AuthorizationDenied,
+    AuthorizationSnapshot,
+    PolicyGrant,
+    policy_checksum,
+)
+from gridcrew_application.model_call_identity import model_operation_id
+from gridcrew_application.model_execution import NativeModelExecutionVerifier
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_observations import ModelWireContext
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_model_gateway.transport_receipt import ModelCandidateDecoder
+from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    EmployeeRelease,
+    WorkflowExecutionChain,
+    WorkflowExecutionRun,
+)
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from tests.fixtures.m3_agent_decisions import DecisionFixture
+from tests.fixtures.m3_model_input_store import InputStoreFixture
+
+
+class AgentEvidenceFixture(InputStoreFixture):
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        super().__init__(monkeypatch)
+        self.d = DecisionFixture()
+        request = self.d.m.request
+        c = request.context
+        tenant = c.scope.tenant_id
+        assert c.scope.organization_id is not None and c.scope.workspace_id is not None
+        self.prepared = replace(
+            self.prepared,
+            request=request,
+            messages_json=self.d.m.compose(),
+            token_count=self.prepared.token_count.model_copy(
+                update={
+                    "request_hash": request.request_hash,
+                    "messages_checksum": hashlib.sha256(self.d.m.compose()).hexdigest(),
+                }
+            ),
+        )
+        self.counter_template = self.prepared.token_count
+        send = self.context.send.model_copy(
+            update={"tenant_id": tenant, "request_hash": request.request_hash}
+        )
+        self.context = self.context.model_copy(update={"request": request, "send": send})
+        self.call.tenant_id = tenant
+        self.call.operation_id = model_operation_id(request)
+        self.call.call_key, self.call.request_hash = request.call_key, request.request_hash
+        self.call.request_body = request.model_dump(mode="json")
+        self.call.budget_reservation_id, self.call.deadline = (
+            request.budget_reservation_id,
+            request.deadline,
+        )
+        self.attempt.tenant_id = tenant
+        self.attempt.owner_principal_id = c.actor_principal_id
+        self.task.tenant_id, self.task.id = tenant, c.owner_id
+        self.task.organization_id, self.task.workspace_id = (
+            c.scope.organization_id,
+            c.scope.workspace_id,
+        )
+        self.task.employee_release_id = c.release.object_id
+        self.reservation.tenant_id, self.reservation.id = tenant, request.budget_reservation_id
+        self.reservation.operation_id, self.reservation.request_hash = (
+            self.call.operation_id,
+            request.request_hash,
+        )
+        for account in self.accounts:
+            account.tenant_id = tenant
+        self.actor = replace(self.actor, tenant_id=tenant)
+        self.collector = replace(self.collector, tenant_id=tenant)
+        self.inputs._collector = self.collector
+        self.proof._collector = self.collector
+        self.policy = replace(self.policy, workspace_scope=frozenset({self.task.workspace_id}))
+        self.grants = (self.policy,)
+        self.original_actor = replace(self.actor, principal_id=c.actor_principal_id)
+        self.original_actions = ("evidence:read", "execution:read")
+        self.original_policy = replace(
+            self.policy,
+            actions=self.original_actions,
+            checksum=policy_checksum(
+                effect="allow",
+                actions=self.original_actions,
+                conditions={},
+            ),
+        )
+        self.original_grants: tuple[PolicyGrant, ...] = (self.original_policy,)
+        self.grant = replace(
+            self.grant,
+            context=self.original_actor,
+            organization_id=self.task.organization_id,
+            workspace_id=self.task.workspace_id,
+        )
+        self.claim = replace(self.claim, tenant_id=tenant)
+        self.release = EmployeeRelease(
+            id=c.release.object_id,
+            tenant_id=tenant,
+            source_kind="assembly",
+            status="executable",
+            checksum=c.release.checksum,
+            release_version=c.release.version,
+            snapshot=self.d.m.release.model_dump(mode="json"),
+        )
+        self.operation = ActivityOperation(
+            tenant_id=tenant,
+            operation_id=self.call.operation_id,
+            task_id=c.owner_id,
+            request_hash=request.request_hash,
+            operation_type="model_call",
+            target_type="employee_release",
+            target_id=c.release.object_id,
+        )
+        self.chain = WorkflowExecutionChain(
+            tenant_id=tenant,
+            task_id=c.owner_id,
+            namespace="software",
+            workflow_id="software",
+            current_run_id="software",
+            current_generation=c.run_generation,
+            workflow_type="software",
+            task_queue="software",
+            worker_build_id="software",
+        )
+        self.run = WorkflowExecutionRun(
+            tenant_id=tenant,
+            task_id=c.owner_id,
+            run_generation=c.run_generation,
+            run_id="software",
+            worker_build_id="software",
+            closed_at=None,
+            close_status=None,
+        )
+        self.execution = SqlTaskExecutionProof(
+            cast(NativeModelExecutionVerifier, SimpleNamespace(verify=self.native))
+        )
+        self.deny_original = False
+        self.native_checks = 0
+        self.cancel_on = 0
+        self.producer = SqlAgentDecisionEvidence(
+            cast(async_sessionmaker[AsyncSession], self),
+            cast(SqlTaskModelBudgetAdmission, self),
+            self.execution,
+            self.authorization,
+            self.collector,
+            self.d.checker,
+            self.proof,
+            self.inputs,
+            ModelCandidateDecoder(),
+            self.blobs,
+            environment="test",
+        )
+
+        async def audit(_: object, **kwargs: Any) -> None:
+            self.audit.append(kwargs)
+
+        monkeypatch.setattr("gridcrew_persistence.agent_decision_evidence.append_change", audit)
+
+    async def load(self, **kwargs: object) -> AuthorizationSnapshot:
+        if kwargs["principal_id"] == self.original_actor.principal_id:
+            return AuthorizationSnapshot(self.original_actor, self.original_grants)
+        return AuthorizationSnapshot(self.actor, self.grants)
+
+    async def verify_operation(self, session: object, operation: object) -> BudgetGrant:
+        if self.deny_original:
+            raise AuthorizationDenied("software-original-revoked")
+        return self.grant
+
+    async def native(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
+        self.native_checks += 1
+        if self.cancel_on == self.native_checks:
+            from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+
+            raise ModelExecutionProofRejected("software-cancelled")
+        await self.d.verify(binding, request)
+
+    async def scalar(self, query: Any) -> object:
+        entity = query.column_descriptions[0].get("entity")
+        if entity is EmployeeRelease:
+            return self.release
+        if entity is ActivityOperation:
+            return self.operation
+        return await super().scalar(query)
+
+    async def get(self, cls: type[Any], identity: object) -> object:
+        if cls is WorkflowExecutionChain:
+            return self.chain
+        if cls is WorkflowExecutionRun:
+            return self.run
+        return await super().get(cls, identity)
+
+    async def capture_receipt(self, *, content: str | None = None) -> UUID:
+        original_input = await self.capture()
+        send = await self.journal.begin_send(
+            self.claim,
+            expected_target=self.prepared.target,
+            expected_input=original_input,
+        )
+        assert send is not None
+        now = datetime.now(UTC)
+        self.context = ModelWireContext(
+            request=self.prepared.request,
+            send=send,
+            observed_at=now,
+            http_status=200,
+            received_at=now,
+            provider_request_id="software-request-id",
+        )
+        wire = json.loads(self.body)
+        wire["model"] = self.prepared.target.model
+        wire["choices"][0]["message"]["content"] = (
+            content if content is not None else json.dumps(self.d.decision)
+        )
+        self.body = json.dumps(wire).encode()
+        receipt = await self.record()
+        receipt_id = await self.journal.append_receipt(send.tenant_id, send.call_id, receipt)
+        assert self.receipts[-1].checksum == payload_checksum(receipt.model_dump(mode="json"))
+        return receipt_id

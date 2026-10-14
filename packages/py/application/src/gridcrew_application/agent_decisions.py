@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Literal
 
 from gridcrew_contracts.agent_decisions import (
@@ -208,9 +209,8 @@ class AgentDecisionChecker:
             artifacts,
             native,
         )
-        self._contracts = {
-            (item.binding.kind, item.binding.binding_id): item for item in capabilities
-        }
+        entries = {(item.binding.kind, item.binding.binding_id): item for item in capabilities}
+        self._contracts = MappingProxyType(entries)
         if len(self._contracts) != len(capabilities):
             raise ValueError("ambiguous typed agent capability catalog")
         self._deployment = deployment
@@ -220,6 +220,24 @@ class AgentDecisionChecker:
         ):
             raise ValueError("agent capability differs from the server deployment catalog")
         self.validator = agent_decision_validator()
+
+    @property
+    def capabilities_checksum(self) -> str:
+        """Bind effect/count declarations as well as types and implementation identities."""
+        return payload_checksum(
+            [
+                {
+                    "kind": item.binding.kind.value,
+                    "binding_id": item.binding.binding_id,
+                    "implementation_digest": item.binding.implementation_digest,
+                    "input_schema_checksum": item.binding.input_schema_checksum,
+                    "output_schema_checksum": item.binding.output_schema_checksum,
+                    "effect": item.effect,
+                    "tool_operations": item.tool_operations,
+                }
+                for _key, item in sorted(self._contracts.items())
+            ]
+        )
 
     async def check(
         self,

@@ -3,11 +3,62 @@
 import json
 
 import pytest
+from gridcrew_contracts.agent_evidence import ModelCandidateUnavailable
 from gridcrew_contracts.model_observations import ModelWireContext
-from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
+from gridcrew_model_gateway.transport_receipt import (
+    ModelCandidateDecoder,
+    normalize_transport_receipt,
+)
 from pydantic import ValidationError
 
 from tests.fixtures.m3_model_observations import wire_fixture
+
+
+def test_candidate_extraction_preserves_exact_text_without_changing_original_receipt() -> None:
+    context, body = wire_fixture()
+    before = normalize_transport_receipt(context, body)
+    decoder = ModelCandidateDecoder()
+    assert decoder.extract(context, body) == b"untrusted-private-software-text"
+    assert len(decoder.checksum) == 64
+    assert normalize_transport_receipt(context, body) == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "http",
+        "model",
+        "truncated",
+        "native_tool",
+        "missing_model",
+        "input_limit",
+        "output_limit",
+        "late",
+    ],
+)
+def test_candidate_extraction_rejects_noncomplete_or_out_of_policy_reply(change: str) -> None:
+    context, body = wire_fixture()
+    value = json.loads(body)
+    if change == "http":
+        context = context.model_copy(update={"http_status": 429})
+    elif change == "model":
+        value["model"] = "other-model"
+    elif change == "truncated":
+        value["choices"][0]["finish_reason"] = "length"
+    elif change == "native_tool":
+        value["choices"][0]["message"]["tool_calls"] = [{"name": "unapproved"}]
+    elif change == "missing_model":
+        del value["model"]
+    elif change.endswith("limit"):
+        field = "prompt_tokens" if change == "input_limit" else "completion_tokens"
+        value["usage"][field] = 99999
+        value["usage"]["total_tokens"] = sum(
+            value["usage"][f] for f in ("prompt_tokens", "completion_tokens")
+        )
+    else:
+        context = context.model_copy(update={"received_at": context.request.deadline})
+    with pytest.raises(ModelCandidateUnavailable):
+        ModelCandidateDecoder().extract(context, json.dumps(value).encode())
 
 
 def test_valid_text_is_still_failed_until_separate_semantic_validation() -> None:
