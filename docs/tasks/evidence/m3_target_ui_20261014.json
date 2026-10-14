@@ -1,0 +1,154 @@
+{
+  "profile": "gridcrew.m3.target-ui.software-evidence.v1",
+  "date": "2026-10-14",
+  "input_commit": "93ef1e1",
+  "user_direction": "暂缓 Docker 复验，继续界面实现",
+  "files": [
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "sha256": "fc0e5b05bc26a24786bf53f93ac4763ba57cef8bfbcad17e97d4d60e5158f3f8"
+    },
+    {
+      "path": "apps/web/src/RegistryLibrary.tsx",
+      "sha256": "4b4eabfb9dbf3b456263b20c54db27fdb5e0ebfca9757e1a98729837efeaa290"
+    },
+    {
+      "path": "apps/web/src/registryApi.ts",
+      "sha256": "eababd6cca2bd598fe94bd4ecedb2c589ba6a94da6fd1a32d66dd2396c4a7469"
+    },
+    {
+      "path": "apps/web/tests/RegistryLibrary.test.tsx",
+      "sha256": "57651ad44a924e66bbb7dbc6498a65962e8f3996e564bb33100914ca103b6852"
+    },
+    {
+      "path": "apps/web/tests/registryApi.test.ts",
+      "sha256": "d22f59e33758b4ef8d3f1afdd38ae93c0cd2666d6d9fda4df7545c4191c8d30e"
+    },
+    {
+      "path": "packages/py/config/src/gridcrew_config/model_targets.py",
+      "sha256": "b1273d8c93c1013cef2c628c34597ba2fb4afdd22f52c18511f9c913632e566f"
+    },
+    {
+      "path": "packages/py/config/tests/test_model_target_inventory.py",
+      "sha256": "1d058275ab16b8d2b2944d11cc919f94246b1e0b9e94991508e70cd136f56ea6"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_targets.py",
+      "sha256": "f18ac034a6e234fc1aa121817fc2583da5628ba202763d5da3570beafd51af9d"
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/model_prices.py",
+      "sha256": "dee097064128696522976b48e5585a2d340eb8603ce158ac6757eaa3a3ac6359"
+    },
+    {
+      "path": "packages/py/domain/tests/test_model_prices.py",
+      "sha256": "a50d7299e48463899a8cddf4c8358852b356b9279e171e2a8094eeb1cdbc8998"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+      "sha256": "0e5f07f16960c53b3028f13a5704e5837d356166b256deebd112cab7eaadd8bf"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_sql_model_targets.py",
+      "sha256": "1aa0f3f84aa303a698ff825c4b74c2f6e1ae9381dd7c214343125c12ff6285e1"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_能力版本库与模型目标校验执行记录.md",
+      "sha256": "4ba8da31693d973a30ee16873dce9a12399fa917d28a3247564c0bbd10f9bb8d"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "03de0fdfa0d673b1a82cdb6234ee5ede72529b74e0df3e9e7179aaf2d1d2239c"
+    }
+  ],
+  "checks": {
+    "backend": {
+      "passed": 1451,
+      "integration_e2e_deselected": 258,
+      "seconds": 25.03,
+      "log": ".tools/m3-target-ui-20261014/backend.log"
+    },
+    "frontend": {
+      "passed": 150,
+      "test_files": 17,
+      "new_targeted_passed": 22,
+      "final_targeted_log": ".tools/m3-target-ui-20261014/frontend-targeted-fixed.log"
+    },
+    "mypy": {
+      "passed": true,
+      "files": 524
+    },
+    "ruff": {
+      "passed": true,
+      "formatted_files": 526
+    },
+    "frontend_lint": {
+      "passed": true,
+      "first_attempt_errors": 4
+    },
+    "frontend_typecheck": true,
+    "frontend_production_build": true,
+    "contracts_reproducible": true,
+    "s0_freeze": {
+      "passed": true,
+      "unchanged_sources": 20
+    },
+    "wheel_module_bytes": [
+      {
+        "package": "config",
+        "member": "gridcrew_config/model_targets.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "contracts",
+        "member": "gridcrew_contracts/model_targets.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "domain",
+        "member": "gridcrew_domain/model_prices.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "persistence",
+        "member": "gridcrew_persistence/model_targets.py",
+        "source_bytes_match": true
+      }
+    ],
+    "strict_baseline": true,
+    "secret_scan": {
+      "passed": true,
+      "source_files": 930
+    },
+    "prettier": true,
+    "git_diff_check": true
+  },
+  "boundaries": {
+    "docker_run": false,
+    "alternative_database_run": false,
+    "native_database_verified": false,
+    "real_browser_verified": false,
+    "private_environment_read_or_changed": false,
+    "model_requests_sent": 0,
+    "model_cost_incurred_cny": "0",
+    "account_access_verified": false,
+    "account_prices_verified": false,
+    "account_evidence_producer_implemented": false,
+    "model_target_proof_wired_to_formal_sender": false,
+    "evaluation_run_started": false,
+    "runtime_ready": false,
+    "milestone_complete": false,
+    "new_dependencies": false,
+    "lock_changed": false,
+    "remote_ci_run": false
+  },
+  "failure_history": [
+    "Initial mypy test-only constructor/frozen assignment/dictionary errors corrected.",
+    "Initial frontend lint: four test-only type/async errors corrected; build started after lint passed."
+  ],
+  "pending": [
+    "Native PostgreSQL and browser validation remain unrun.",
+    "Account-access/price evidence production and formal Model Gateway assembly.",
+    "Real receipts/cost settlement, Agent/Skill execution, three complete evaluation rounds, publication and recovery gates."
+  ]
+}

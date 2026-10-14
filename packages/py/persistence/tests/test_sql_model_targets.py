@@ -1,0 +1,329 @@
+"""Verified target/evidence and reservation composition with explicit SQL doubles only."""
+
+from collections.abc import Iterator
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any, cast
+from uuid import uuid4
+
+import pytest
+from gridcrew_application import (
+    ActorContext,
+    AuthenticationMethod,
+    InvalidMutation,
+    ResourceNotFound,
+)
+from gridcrew_application.model_call_identity import (
+    model_call_key,
+    model_operation_id,
+    model_request_hash,
+)
+from gridcrew_config.model_gateway import ModelGatewaySettings
+from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_targets import (
+    ModelAccountAccessDocument,
+    ModelAccountPriceDocument,
+    ModelTargetDescriptor,
+)
+from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
+from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget_models import ModelBudgetReservation
+from gridcrew_persistence.model_targets import SqlModelTargetProof
+from gridcrew_persistence.models import Evidence
+from pydantic import SecretStr, ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from tests.fixtures.m3_model_call_inputs import inputs
+
+
+class Rows:
+    def __init__(self, values: list[Evidence]) -> None:
+        self.values = values
+
+    def __iter__(self) -> Iterator[Evidence]:
+        return iter(self.values)
+
+
+class Fixture:
+    def __init__(self, *, enabled: bool = True) -> None:
+        data = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(minutes=1)})
+        self.request = ModelCallRequest(
+            **data.model_dump(),
+            call_key=model_call_key(data),
+            request_hash=model_request_hash(data),
+            budget_reservation_id=uuid4(),
+        )
+        scope = data.context.scope
+        self.policy = ModelPolicyDefinition(name="Synthetic policy")
+        self.settings = ModelGatewaySettings(
+            paid_calls_authorized=True,
+            egress_mode="synthetic_non_sensitive",
+            calls_enabled=enabled,
+            bailian_api_key=SecretStr("software-primary-credential"),
+            ark_api_key=SecretStr("software-backup-credential"),
+            bailian_price_version=self.policy.primary_price_version,
+            ark_price_version=self.policy.fallback_price_version,
+        )
+        self.inventory = ModelTargetInventory(self.settings, tenant_id=scope.tenant_id)
+        self.proof = SqlModelTargetProof(self.inventory)
+        context = ActorContext(
+            data.context.actor_principal_id,
+            ActorType.SERVICE,
+            AuthenticationMethod.TRUSTED_SYSTEM,
+            scope.tenant_id,
+            uuid4(),
+            correlation_id="software",
+            trace_id="a" * 32,
+        )
+        self.grant = BudgetGrant(
+            context,
+            tuple(uuid4() for _ in range(4)),
+            scope.organization_id,
+            scope.workspace_id,
+            ("software:1",),
+            6,
+            (self.policy.primary_target, self.policy.fallback_target),
+            data.policy,
+            self.policy,
+        )
+        self.reservation: ModelBudgetReservation | None = ModelBudgetReservation(
+            id=self.request.budget_reservation_id,
+            tenant_id=scope.tenant_id,
+            operation_id=model_operation_id(self.request),
+            request_hash=self.request.request_hash,
+            amount=Decimal("0.25"),
+            state="held",
+        )
+        self.rows: dict[tuple[str, str], list[Evidence]] = {}
+        self.queries: list[object] = []
+        now = datetime.now(UTC) - timedelta(seconds=1)
+        for key in self.grant.allowed_model_targets:
+            target = ModelTargetDescriptor.model_validate(self.inventory.descriptor_data(key))
+            access = ModelAccountAccessDocument(
+                profile="gridcrew.model.account-access.v1",
+                target=target,
+                observed_at=now,
+                expires_at=now + timedelta(hours=1),
+                provider_request_id="software-access",
+            )
+            access_row = self.evidence(
+                target,
+                "model_account_access_v1",
+                access.model_dump(mode="json"),
+                target.base_url,
+                access.provider_request_id,
+                now,
+            )
+            quote = ModelAccountPriceDocument(
+                profile="gridcrew.model.account-price.v1",
+                target=target,
+                access_evidence_checksum=access_row.checksum,
+                observed_at=now,
+                expires_at=now + timedelta(hours=1),
+                quote_id="software-quote",
+                billing_model="software-billing-model",
+                status="account_quote_confirmed",
+                currency="CNY",
+                unit="per_1000000_tokens",
+                input_tokens_lower_exclusive=0,
+                input_tokens_upper_inclusive=32000,
+                input_cny_per_million=Decimal("1"),
+                output_cny_per_million=Decimal("2"),
+                cache_discount_assumed=False,
+                free_credit_assumed=False,
+                batch_discount_assumed=False,
+            )
+            self.rows[key, "model_account_access_v1"] = [access_row]
+            self.rows[key, "model_account_price_v1"] = [
+                self.evidence(
+                    target,
+                    "model_account_price_v1",
+                    quote.model_dump(mode="json"),
+                    "gridcrew.server.model-account-price-mapping.v1",
+                    quote.quote_id,
+                    now,
+                )
+            ]
+
+    def evidence(
+        self,
+        target: ModelTargetDescriptor,
+        kind: str,
+        document: dict[str, Any],
+        source: str,
+        identity: str,
+        observed: datetime,
+    ) -> Evidence:
+        return Evidence(
+            id=uuid4(),
+            tenant_id=self.inventory.tenant_id,
+            organization_id=None,
+            workspace_id=None,
+            source_kind=kind,
+            source=source,
+            request_id=identity,
+            service_or_model_version=target.model,
+            data_time=observed,
+            checksum=payload_checksum(document),
+            verification_status="verified",
+            verification_details=document,
+            schema_version=1,
+            created_at=observed,
+        )
+
+    async def scalars(self, query: Any) -> Rows:
+        self.queries.append(query)
+        params = query.compile().params
+        key = next(v for v in params.values() if v in self.grant.allowed_model_targets)
+        kind = next(
+            v for v in params.values() if v in ("model_account_access_v1", "model_account_price_v1")
+        )
+        return Rows(self.rows.get((key, kind), []))
+
+    async def scalar(self, _: object) -> ModelBudgetReservation | None:
+        return self.reservation
+
+    async def verify(self, stage: str = "send") -> None:
+        await self.proof.verify_targets(cast(AsyncSession, self), self.request, self.grant, stage)
+
+    def price(self, key: str | None = None) -> Evidence:
+        return self.rows[key or self.policy.primary_target, "model_account_price_v1"][0]
+
+
+def update_document(row: Evidence, **updates: Any) -> None:
+    row.verification_details = {**row.verification_details, **updates}
+    row.checksum = payload_checksum(row.verification_details)
+
+
+async def test_both_current_targets_require_real_evidence_and_sufficient_actual_reservation() -> (
+    None
+):
+    f = Fixture()
+    await f.verify()
+    assert len(f.queries) == 4
+    assert all("verification_details" in str(q) for q in f.queries)
+    assert f.price().verification_details["status"] == "account_quote_confirmed"
+    assert "actual_amount" not in f.price().verification_details
+
+
+async def test_disabled_calls_can_prepare_but_never_send() -> None:
+    f = Fixture(enabled=False)
+    await f.verify("register")
+    with pytest.raises(InvalidMutation):
+        await f.verify("send")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "public_quote",
+        "unverified",
+        "checksum",
+        "expired",
+        "future",
+        "different_binding",
+        "source",
+        "different_tenant",
+        "different_scope",
+        "invalid_scope",
+        "model",
+    ],
+)
+async def test_public_reference_flags_or_stale_account_evidence_never_enable_targets(
+    change: str,
+) -> None:
+    f = Fixture()
+    row = f.price()
+    if change == "public_quote":
+        update_document(row, status="reviewed_public_reference_not_account_verified")
+    elif change == "unverified":
+        row.verification_status = "unverified"
+    elif change == "checksum":
+        row.checksum = "f" * 64
+    elif change == "expired":
+        update_document(row, expires_at=(datetime.now(UTC) - timedelta(seconds=1)).isoformat())
+    elif change == "future":
+        update_document(row, observed_at=(datetime.now(UTC) + timedelta(hours=1)).isoformat())
+    elif change == "different_binding":
+        original_target = row.verification_details["target"]
+        assert isinstance(original_target, dict)
+        target = {**original_target, "credential_binding_id": str(uuid4())}
+        update_document(row, target=target)
+    elif change == "source":
+        row.source = "software-untrusted-source"
+    elif change == "different_tenant":
+        row.tenant_id = uuid4()
+    elif change == "different_scope":
+        row.organization_id = uuid4()
+    elif change == "invalid_scope":
+        row.organization_id = None
+        row.workspace_id = uuid4()
+    else:
+        row.service_or_model_version = "software-other-model"
+    with pytest.raises(ResourceNotFound):
+        await f.verify()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing_backup",
+        "link",
+        "tier",
+        "funds",
+        "reservation_hash",
+        "reservation_operation",
+        "settled",
+        "grant_scope",
+        "expired_request",
+    ],
+)
+async def test_missing_or_incompatible_budget_and_quote_details_reject_send(change: str) -> None:
+    f = Fixture()
+    assert f.reservation
+    if change == "missing_backup":
+        f.rows[f.policy.fallback_target, "model_account_access_v1"] = []
+    elif change == "link":
+        update_document(f.price(), access_evidence_checksum="f" * 64)
+    elif change == "tier":
+        update_document(f.price(), input_tokens_upper_inclusive=100)
+    elif change == "funds":
+        f.reservation.amount = Decimal("0.001")
+    elif change == "reservation_hash":
+        f.reservation.request_hash = "f" * 64
+    elif change == "reservation_operation":
+        f.reservation.operation_id = uuid4()
+    elif change == "settled":
+        f.reservation.state = "settled"
+    elif change == "grant_scope":
+        f.grant = replace(f.grant, workspace_id=uuid4())
+    else:
+        f.request = f.request.model_copy(
+            update={"deadline": datetime.now(UTC) - timedelta(seconds=1)}
+        )
+    with pytest.raises((InvalidMutation, ResourceNotFound)):
+        await f.verify()
+
+
+async def test_new_inventory_cannot_reuse_old_credential_binding_evidence() -> None:
+    f = Fixture()
+    f.proof = SqlModelTargetProof(ModelTargetInventory(f.settings, tenant_id=f.inventory.tenant_id))
+    with pytest.raises(ResourceNotFound):
+        await f.verify()
+
+
+def test_price_contract_cannot_claim_actual_cost_or_add_unverified_account_flags() -> None:
+    f = Fixture()
+    for changes in (
+        {"actual_amount": "0"},
+        {"currency": "USD"},
+        {"input_cny_per_million": "0"},
+        {"account_authentication_verified": True},
+        {"free_credit_assumed": True},
+    ):
+        with pytest.raises(ValidationError):
+            ModelAccountPriceDocument.model_validate({**f.price().verification_details, **changes})
