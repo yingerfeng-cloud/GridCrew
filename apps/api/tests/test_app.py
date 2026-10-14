@@ -49,6 +49,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
+from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
@@ -285,6 +286,7 @@ class FakeRuntime:
         self.source_intents = cast(SourceIntentService, object())
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
+        self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available

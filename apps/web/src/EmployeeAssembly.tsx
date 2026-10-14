@@ -17,6 +17,7 @@ import { useRef, useState } from "react";
 
 import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
+import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
 import { CandidateHistory } from "./CandidateHistory";
 import { AssemblyGovernance } from "./AssemblyGovernance";
 import { EmployeeRoster } from "./EmployeeRoster";
@@ -483,6 +484,14 @@ function DraftEditor({
               title="评测与发布尚未开放"
               description="后续接入真实评测结果和发布门禁。草稿、候选不能入职或在业务空间执行。"
             />
+            {build.data ? (
+              <CandidateEvaluationPreview
+                key={`${build.data.release_id}:${build.data.checksum}`}
+                principal={principal}
+                candidate={build.data}
+                actions={actions}
+              />
+            ) : null}
             <Space>
               <Button disabled>开始评测</Button>
               <Button disabled>发布并入职</Button>

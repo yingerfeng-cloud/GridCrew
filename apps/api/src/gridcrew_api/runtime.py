@@ -24,6 +24,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
+from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
@@ -70,6 +71,7 @@ from gridcrew_persistence import (
 )
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
+from gridcrew_persistence.evaluation_candidate_plans import SqlCandidateEvaluationInspector
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
@@ -140,6 +142,7 @@ class ApiRuntime(Protocol):
     source_intents: SourceIntentService
     evaluation_datasets: EvaluationDatasetService
     evaluation_suites: EvaluationSuiteService
+    evaluation_candidate_plans: CandidateEvaluationPlanService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -296,6 +299,15 @@ class InfrastructureRuntime:
             self.connector_environments,
             SqlEvaluationSourceProofStore.from_engine(self.engine),
             SqlEvaluationSuiteStore.from_engine(self.engine),
+        )
+        self.evaluation_candidate_plans = CandidateEvaluationPlanService(
+            self.assembly_drafts,
+            self.evaluation_suites,
+            self.platform,
+            SqlCandidateEvaluationInspector.from_engine(
+                self.engine, SqlExecutionFactStore.from_engine(self.engine)
+            ),
+            environment=settings.env.value,
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

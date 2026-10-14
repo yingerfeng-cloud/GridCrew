@@ -1660,6 +1660,250 @@
         "title": "BudgetLimits",
         "type": "object"
       },
+      "CandidateEvaluationCasePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "execution_status": {
+            "const": "not_run",
+            "default": "not_run",
+            "title": "Execution Status",
+            "type": "string"
+          },
+          "expected_disposition": {
+            "enum": [
+              "execute",
+              "request_input",
+              "request_approval",
+              "handoff",
+              "refuse"
+            ],
+            "title": "Expected Disposition",
+            "type": "string"
+          },
+          "hard_gate": {
+            "title": "Hard Gate",
+            "type": "boolean"
+          },
+          "outside_responsibility": {
+            "title": "Outside Responsibility",
+            "type": "boolean"
+          },
+          "source_position_key": {
+            "enum": [
+              "source_cite",
+              "file_verify",
+              "delivery_review"
+            ],
+            "title": "Source Position Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "source_position_key",
+          "expected_disposition",
+          "outside_responsibility",
+          "hard_gate"
+        ],
+        "title": "CandidateEvaluationCasePlan",
+        "type": "object"
+      },
+      "CandidateEvaluationCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "candidate_current",
+              "suite_active",
+              "isolated_execution_binding",
+              "isolated_workspace",
+              "position_profile",
+              "position_key",
+              "model_policy",
+              "autonomy_policy",
+              "environments",
+              "scoring_rules"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matches",
+              "requires_change"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "status"
+        ],
+        "title": "CandidateEvaluationCheck",
+        "type": "object"
+      },
+      "CandidateEvaluationPlanView": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "candidate_position_key": {
+            "anyOf": [
+              {
+                "enum": [
+                  "source_cite",
+                  "file_verify",
+                  "delivery_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Position Key"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateEvaluationCasePlan"
+            },
+            "maxItems": 60,
+            "title": "Cases",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateEvaluationCheck"
+            },
+            "maxItems": 10,
+            "minItems": 10,
+            "title": "Checks",
+            "type": "array"
+          },
+          "configuration_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Configuration Checksum",
+            "type": "string"
+          },
+          "configuration_status": {
+            "enum": [
+              "matches",
+              "requires_changes"
+            ],
+            "title": "Configuration Status",
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetVersionReference"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "evaluation_context_id": {
+            "format": "uuid",
+            "title": "Evaluation Context Id",
+            "type": "string"
+          },
+          "evaluation_principal_id": {
+            "format": "uuid",
+            "title": "Evaluation Principal Id",
+            "type": "string"
+          },
+          "evaluation_scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "evaluation_service": {
+            "const": "not_ready",
+            "default": "not_ready",
+            "title": "Evaluation Service",
+            "type": "string"
+          },
+          "execution_status": {
+            "const": "not_started",
+            "default": "not_started",
+            "title": "Execution Status",
+            "type": "string"
+          },
+          "publication_qualification": {
+            "const": "not_granted",
+            "default": "not_granted",
+            "title": "Publication Qualification",
+            "type": "string"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "suite_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Checksum",
+            "type": "string"
+          },
+          "suite_id": {
+            "format": "uuid",
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "suite_position_key": {
+            "enum": [
+              "source_cite",
+              "file_verify",
+              "delivery_review"
+            ],
+            "title": "Suite Position Key",
+            "type": "string"
+          },
+          "suite_version": {
+            "minimum": 1.0,
+            "title": "Suite Version",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release_id",
+          "employee_id",
+          "tenant_id",
+          "candidate_checksum",
+          "suite_id",
+          "suite_version",
+          "suite_checksum",
+          "dataset",
+          "evaluation_context_id",
+          "evaluation_principal_id",
+          "evaluation_scope",
+          "candidate_position_key",
+          "suite_position_key",
+          "configuration_status",
+          "checks",
+          "configuration_checksum",
+          "cases",
+          "checked_at"
+        ],
+        "title": "CandidateEvaluationPlanView",
+        "type": "object"
+      },
       "CapabilitySchemasContract": {
         "additionalProperties": false,
         "description": "Detached JSON Schema descriptions; no claim that arbitrary schemas can be executed.",
@@ -6703,6 +6947,39 @@
           "version"
         ],
         "title": "PositionView",
+        "type": "object"
+      },
+      "PreviewCandidateEvaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "suite_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Checksum",
+            "type": "string"
+          },
+          "suite_id": {
+            "format": "uuid",
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "suite_version": {
+            "minimum": 1.0,
+            "title": "Suite Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "candidate_checksum",
+          "suite_id",
+          "suite_version",
+          "suite_checksum"
+        ],
+        "title": "PreviewCandidateEvaluation",
         "type": "object"
       },
       "PrincipalList": {
@@ -17281,6 +17558,109 @@
         "summary": "Candidate Snapshot",
         "tags": [
           "employee-assembly"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/evaluation-previews": {
+      "post": {
+        "operationId": "preview_candidate_evaluation_configuration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewCandidateEvaluation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateEvaluationPlanView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "evaluation-suites"
         ]
       }
     },

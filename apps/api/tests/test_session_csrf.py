@@ -31,6 +31,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
+from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
@@ -263,6 +264,7 @@ class ApiRuntimeStub:
         self.source_intents = cast(SourceIntentService, object())
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
+        self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
@@ -375,6 +377,7 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
         "/api/v1/connector-source-intents",
         "/api/v1/evaluation-datasets",
         "/api/v1/evaluation-suites",
+        "/api/v1/employee-releases/00000000-0000-0000-0000-000000000001/evaluation-previews",
     ],
 )
 def test_document_source_mutation_requires_cookie_csrf_origin_and_authentication(path: str) -> None:

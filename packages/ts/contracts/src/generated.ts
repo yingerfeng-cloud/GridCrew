@@ -838,6 +838,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/employee-releases/{release_id}/evaluation-previews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview */
+    post: operations["preview_candidate_evaluation_configuration"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-dataset-presets": {
     parameters: {
       query?: never;
@@ -3392,6 +3409,136 @@ export interface components {
        */
       total: number;
     };
+    /** CandidateEvaluationCasePlan */
+    CandidateEvaluationCasePlan: {
+      /** Case Id */
+      case_id: string;
+      /**
+       * Execution Status
+       * @default not_run
+       * @constant
+       */
+      execution_status: "not_run";
+      /**
+       * Expected Disposition
+       * @enum {string}
+       */
+      expected_disposition: "execute" | "request_input" | "request_approval" | "handoff" | "refuse";
+      /** Hard Gate */
+      hard_gate: boolean;
+      /** Outside Responsibility */
+      outside_responsibility: boolean;
+      /**
+       * Source Position Key
+       * @enum {string}
+       */
+      source_position_key: "source_cite" | "file_verify" | "delivery_review";
+    };
+    /** CandidateEvaluationCheck */
+    CandidateEvaluationCheck: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      code:
+        | "candidate_current"
+        | "suite_active"
+        | "isolated_execution_binding"
+        | "isolated_workspace"
+        | "position_profile"
+        | "position_key"
+        | "model_policy"
+        | "autonomy_policy"
+        | "environments"
+        | "scoring_rules";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "matches" | "requires_change";
+    };
+    /** CandidateEvaluationPlanView */
+    CandidateEvaluationPlanView: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Candidate Position Key */
+      candidate_position_key: ("source_cite" | "file_verify" | "delivery_review") | null;
+      /** Cases */
+      cases: components["schemas"]["CandidateEvaluationCasePlan"][];
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /** Checks */
+      checks: components["schemas"]["CandidateEvaluationCheck"][];
+      /** Configuration Checksum */
+      configuration_checksum: string;
+      /**
+       * Configuration Status
+       * @enum {string}
+       */
+      configuration_status: "matches" | "requires_changes";
+      dataset: components["schemas"]["DatasetVersionReference"];
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Evaluation Context Id
+       * Format: uuid
+       */
+      evaluation_context_id: string;
+      /**
+       * Evaluation Principal Id
+       * Format: uuid
+       */
+      evaluation_principal_id: string;
+      evaluation_scope: components["schemas"]["AssetScopeContract"];
+      /**
+       * Evaluation Service
+       * @default not_ready
+       * @constant
+       */
+      evaluation_service: "not_ready";
+      /**
+       * Execution Status
+       * @default not_started
+       * @constant
+       */
+      execution_status: "not_started";
+      /**
+       * Publication Qualification
+       * @default not_granted
+       * @constant
+       */
+      publication_qualification: "not_granted";
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /**
+       * Suite Position Key
+       * @enum {string}
+       */
+      suite_position_key: "source_cite" | "file_verify" | "delivery_review";
+      /** Suite Version */
+      suite_version: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /**
      * CapabilitySchemasContract
      * @description Detached JSON Schema descriptions; no claim that arbitrary schemas can be executed.
@@ -5513,6 +5660,20 @@ export interface components {
       tenant_id: string;
       /** Version */
       version: number;
+    };
+    /** PreviewCandidateEvaluation */
+    PreviewCandidateEvaluation: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /** Suite Version */
+      suite_version: number;
     };
     /** PrincipalList */
     PrincipalList: {
@@ -11951,6 +12112,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AssemblyCandidateHistoryView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  preview_candidate_evaluation_configuration: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PreviewCandidateEvaluation"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CandidateEvaluationPlanView"];
         };
       };
       /** @description Unauthorized */

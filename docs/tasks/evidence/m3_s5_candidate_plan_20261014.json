@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "b0c7246",
+  "scope": "M3 read-only candidate/suite compatibility and complete unrun case plan UI",
+  "status": "software_verified_native_browser_and_evaluation_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "api_and_ui_composed": true,
+    "read_only": true,
+    "planned_cases": 60,
+    "outside_position_hard_refusals": 40,
+    "normal_routing_cases": 10,
+    "configuration_checksum_is_execution_authorization": false,
+    "client_passed_or_execution_identity_accepted": false,
+    "configuration_match_is_evaluation_pass": false,
+    "evaluation_service": "not_ready",
+    "execution_status": "not_started",
+    "publication_qualification": "not_granted",
+    "native_database_or_real_browser_run": false,
+    "docker_or_alternative_postgresql_run": false,
+    "new_migration": false,
+    "actual_database_suite_or_evaluation_run_created": false,
+    "temporal_task_or_workflow_started": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "publication_or_activation_created": false,
+    "new_external_dependency": false,
+    "s5_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1341,
+      "deselected": 258,
+      "seconds": 21.87,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 128,
+      "files": 15,
+      "seconds": 5.95,
+      "new_tests": 6,
+      "scope": "jsdom with explicit API doubles"
+    },
+    "targeted": {
+      "exit_code": 0,
+      "passed": 24,
+      "seconds": 0.73,
+      "scope": "18 service/response, 3 SQL read composition, 3 HTTP guards; explicit doubles"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 506
+    },
+    "ruff_format_typescript_lint": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "unchanged_existing_openapi_schema_or_path_semantics": true,
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 900,
+      "sources": 902
+    },
+    "wheel_build": {
+      "exit_code": 0,
+      "offline": true,
+      "new_module_bytes_equal": true,
+      "resources": [
+        {
+          "name": "synthetic_dataset_v1.json",
+          "bytes": 118802,
+          "sha256": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+          "original_bytes_equal": true
+        },
+        {
+          "name": "candidate_expectations_v1.json",
+          "bytes": 115374,
+          "sha256": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+          "original_bytes_equal": true
+        }
+      ]
+    },
+    "vite_build": {
+      "exit_code": 0,
+      "main_js_kb": 1269.34,
+      "main_js_gzip_kb": 392.54,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    }
+  },
+  "log_directory": ".tools/m3-s5-candidate-plan-20261014",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/app.py",
+    "apps/api/src/gridcrew_api/evaluation_candidate_plan_routes.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_evaluation_candidate_plan_routes.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/web/src/CandidateEvaluationPreview.tsx",
+    "apps/web/src/CandidateHistory.tsx",
+    "apps/web/src/EmployeeAssembly.tsx",
+    "apps/web/tests/CandidateEvaluationPreview.test.tsx",
+    "docs/tasks/GridCrew_M3_S5_候选评测配置核对执行记录.md",
+    "docs/tasks/evidence/m3_s5_candidate_plan_20261014.json",
+    "docs/tasks/index.md",
+    "packages/py/application/src/gridcrew_application/evaluation_candidate_plans.py",
+    "packages/py/application/tests/test_evaluation_candidate_plans.py",
+    "packages/py/contracts/src/gridcrew_contracts/evaluation_candidate_plans.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_candidate_plans.py",
+    "packages/py/persistence/tests/test_sql_evaluation_candidate_plans.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts"
+  ]
+}
