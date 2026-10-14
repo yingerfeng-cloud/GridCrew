@@ -2,6 +2,7 @@ import type { components, CurrentPrincipal } from "@gridcrew/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Input, Select, Space, Typography } from "antd";
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { listAuthoringOrganizations, listAuthoringWorkspaces } from "./authoringScopeApi";
 type Metadata = components["schemas"]["CreateRegistryObjectRequest"];
@@ -12,12 +13,24 @@ export function ScopedObjectForm<T>({
   label,
   onCreate,
   onCreated,
+  intro,
+  saveLabel,
+  validateConfiguration,
+  renderConfiguration,
 }: {
   principal: CurrentPrincipal;
-  noun: "能力" | "策略";
+  noun: "能力" | "策略" | "知识";
   label: string;
   onCreate: (payload: Metadata, csrf: string, operation: string) => Promise<T>;
   onCreated: (object: T) => void;
+  intro?: string;
+  saveLabel?: string;
+  validateConfiguration?: (metadata: Metadata) => void;
+  renderConfiguration?: (state: {
+    locked: boolean;
+    organizationId?: string;
+    workspaceId?: string;
+  }) => ReactNode;
 }) {
   const tenant = principal.selected_tenant_id ?? "";
   const identity = `${tenant}:${principal.principal_id}`;
@@ -56,15 +69,17 @@ export function ScopedObjectForm<T>({
           (workspaceId && (!workspace || workspaces.isError))
         )
           throw new Error("所选组织或空间已不可用，请重新查询");
+        const payload: Metadata = {
+          business_key: businessKey.trim(),
+          name: name.trim(),
+          organization_id: organizationId ?? null,
+          workspace_id: workspaceId ?? null,
+          owner_principal_id: principal.principal_id,
+          reason: reason.trim(),
+        };
+        validateConfiguration?.(payload);
         attempt.current = {
-          payload: {
-            business_key: businessKey.trim(),
-            name: name.trim(),
-            organization_id: organizationId ?? null,
-            workspace_id: workspaceId ?? null,
-            owner_principal_id: principal.principal_id,
-            reason: reason.trim(),
-          },
+          payload,
           operation: crypto.randomUUID(),
         };
       }
@@ -79,7 +94,7 @@ export function ScopedObjectForm<T>({
     <Card size="small" title={`新建${label}档案`}>
       <Space orientation="vertical" className="form-stack">
         <Typography.Text type="secondary">
-          先保存名称与归属，再配置固定版本。负责人为当前登录人。
+          {intro ?? "先保存名称与归属，再配置固定版本。负责人为当前登录人。"}
         </Typography.Text>
         <Input
           aria-label={`新${noun}标识`}
@@ -98,10 +113,11 @@ export function ScopedObjectForm<T>({
           onChange={(event) => setName(event.target.value)}
         />
         <Select
+          key={`organizations:${organizations.isError}`}
           aria-label={`新${noun}所属组织`}
           allowClear
           placeholder="租户范围（可选择组织）"
-          value={organizationId}
+          value={organizations.isError ? undefined : organizationId}
           disabled={locked}
           loading={organizations.isLoading}
           options={(organizations.isError ? [] : (organizations.data?.items ?? []))
@@ -113,10 +129,11 @@ export function ScopedObjectForm<T>({
           }}
         />
         <Select
+          key={`workspaces:${organizationId ?? ""}:${workspaces.isError}`}
           aria-label={`新${noun}所属空间`}
           allowClear
           placeholder="组织范围（可选择空间）"
-          value={workspaceId}
+          value={workspaces.isError ? undefined : workspaceId}
           disabled={locked || !organizationId}
           loading={workspaces.isLoading}
           options={(workspaces.isError ? [] : (workspaces.data?.items ?? []))
@@ -132,6 +149,7 @@ export function ScopedObjectForm<T>({
         {organizations.isError || workspaces.isError ? (
           <Alert type="warning" title="部分范围选项读取失败，可刷新后重试" />
         ) : null}
+        {renderConfiguration?.({ locked, organizationId, workspaceId })}
         <Input.TextArea
           aria-label={`${noun}创建说明`}
           placeholder="创建说明"
@@ -141,7 +159,7 @@ export function ScopedObjectForm<T>({
           onChange={(event) => setReason(event.target.value)}
         />
         <Button type="primary" loading={create.isPending} onClick={() => create.mutate()}>
-          {attempt.current ? "重试保存同一档案" : `保存${noun}档案`}
+          {attempt.current ? "重试保存同一档案" : (saveLabel ?? `保存${noun}档案`)}
         </Button>
         {create.isError ? (
           <Alert

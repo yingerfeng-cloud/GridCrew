@@ -36,6 +36,7 @@ import { EvaluationDatasets } from "./EvaluationDatasets";
 import { EvaluationSuites } from "./EvaluationSuites";
 import { RegistryLibrary } from "./RegistryLibrary";
 import { RuntimePolicyLibrary } from "./RuntimePolicyLibrary";
+import { KnowledgeLibrary } from "./KnowledgeLibrary";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -174,6 +175,11 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
       />
       <RuntimePolicyLibrary
         key={`policies:${tenantId}:${principal.principal_id}`}
+        principal={principal}
+        actions={scope.isError ? [] : (scope.data?.action_candidates ?? [])}
+      />
+      <KnowledgeLibrary
+        key={`knowledge:${tenantId}:${principal.principal_id}`}
         principal={principal}
         actions={scope.isError ? [] : (scope.data?.action_candidates ?? [])}
       />

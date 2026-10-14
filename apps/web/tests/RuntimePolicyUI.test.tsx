@@ -202,6 +202,7 @@ it("disables data-scope save and hides stale references when permission lookup f
     </QueryClientProvider>,
   );
   await screen.findByText(permissionChoice.label);
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "策略权限规则固定版本" }));
   vi.mocked(dataScopePermissionChoices).mockRejectedValue(new Error("权限已撤销"));
   fireEvent.click(screen.getByRole("button", { name: "重新查询策略范围选项" }));
   await screen.findByText("权限规则读取失败");

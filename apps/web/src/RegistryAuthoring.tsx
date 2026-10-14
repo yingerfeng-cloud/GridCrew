@@ -201,7 +201,7 @@ export function RegistryVersionEditor({
           const key = `${requirement.kind}:${requirement.binding_id}`;
           return (
             <Select
-              key={key}
+              key={`${key}:${choices.isError}`}
               aria-label={`必需依赖 ${index + 1}`}
               placeholder={`选择必需的${registryFamilies[requirement.kind].label}固定版本`}
               disabled={locked || choices.isError}

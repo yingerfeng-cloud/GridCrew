@@ -345,6 +345,7 @@ export function RuntimePolicyEditor({
               重新查询策略范围选项
             </Button>
             <Select
+              key={`workspaces:${workspaces.isError}`}
               mode="multiple"
               aria-label="策略数据空间"
               value={workspaces.isError ? [] : definition.workspace_ids}
@@ -353,6 +354,7 @@ export function RuntimePolicyEditor({
               onChange={(value: string[]) => setDefinition({ ...definition, workspace_ids: value })}
             />
             <Select
+              key={`permission-policies:${canReadRules}:${permissionChoices.isError}`}
               mode="multiple"
               aria-label="策略权限规则固定版本"
               value={
