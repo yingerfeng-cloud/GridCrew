@@ -115,6 +115,25 @@
         "title": "AppendEvaluationDataset",
         "type": "object"
       },
+      "AppendEvaluationSuite": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/EvaluationSuiteDefinition"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_version",
+          "definition"
+        ],
+        "title": "AppendEvaluationSuite",
+        "type": "object"
+      },
       "ApprovalConditions": {
         "additionalProperties": false,
         "properties": {
@@ -2258,6 +2277,38 @@
         "title": "CreateEvaluationDataset",
         "type": "object"
       },
+      "CreateEvaluationSuite": {
+        "additionalProperties": false,
+        "properties": {
+          "business_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Business Key",
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/EvaluationSuiteDefinition"
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "business_key",
+          "name",
+          "definition"
+        ],
+        "title": "CreateEvaluationSuite",
+        "type": "object"
+      },
       "CreateEvidenceRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3416,6 +3467,33 @@
         "title": "DataScopePolicyDefinition",
         "type": "object"
       },
+      "DatasetVersionReference": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version",
+          "checksum"
+        ],
+        "title": "DatasetVersionReference",
+        "type": "object"
+      },
       "DependencyContract": {
         "additionalProperties": false,
         "properties": {
@@ -4280,6 +4358,235 @@
         "title": "EvaluationFixtureRequirement",
         "type": "object"
       },
+      "EvaluationSuiteDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "autonomy_policy": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "candidate_position_key": {
+            "enum": [
+              "source_cite",
+              "file_verify",
+              "delivery_review"
+            ],
+            "title": "Candidate Position Key",
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetVersionReference"
+          },
+          "environments": {
+            "items": {
+              "$ref": "#/components/schemas/AssetVersionContract"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Environments",
+            "type": "array"
+          },
+          "model_policy": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          }
+        },
+        "required": [
+          "dataset",
+          "candidate_position_key",
+          "model_policy",
+          "autonomy_policy",
+          "environments"
+        ],
+        "title": "EvaluationSuiteDefinition",
+        "type": "object"
+      },
+      "EvaluationSuiteList": {
+        "additionalProperties": false,
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSuiteView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "EvaluationSuiteList",
+        "type": "object"
+      },
+      "EvaluationSuiteSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "autonomy_settings": {
+            "$ref": "#/components/schemas/AutonomyPolicyDefinition"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/EvaluationSuiteDefinition"
+          },
+          "model_settings": {
+            "$ref": "#/components/schemas/ModelPolicyDefinition"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "qualification": {
+            "const": "configuration_registered_runtime_validation_pending",
+            "default": "configuration_registered_runtime_validation_pending",
+            "title": "Qualification",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/FrozenEvaluationRules"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "suite_id": {
+            "format": "uuid",
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite_id",
+          "tenant_id",
+          "organization_id",
+          "workspace_id",
+          "version",
+          "definition",
+          "model_settings",
+          "autonomy_settings",
+          "rules"
+        ],
+        "title": "EvaluationSuiteSnapshot",
+        "type": "object"
+      },
+      "EvaluationSuiteVersionView": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/EvaluationSuiteSnapshot"
+          },
+          "suite": {
+            "$ref": "#/components/schemas/EvaluationSuiteView"
+          }
+        },
+        "required": [
+          "suite",
+          "snapshot",
+          "checksum",
+          "created_by",
+          "created_at"
+        ],
+        "title": "EvaluationSuiteVersionView",
+        "type": "object"
+      },
+      "EvaluationSuiteView": {
+        "additionalProperties": false,
+        "properties": {
+          "business_key": {
+            "title": "Business Key",
+            "type": "string"
+          },
+          "current_version": {
+            "minimum": 1.0,
+            "title": "Current Version",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "owner_principal_id": {
+            "format": "uuid",
+            "title": "Owner Principal Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "organization_id",
+          "workspace_id",
+          "owner_principal_id",
+          "business_key",
+          "name",
+          "current_version",
+          "status"
+        ],
+        "title": "EvaluationSuiteView",
+        "type": "object"
+      },
       "EventEnvelope": {
         "additionalProperties": false,
         "properties": {
@@ -4678,6 +4985,99 @@
           "sync_status"
         ],
         "title": "ExecutionProjectionView",
+        "type": "object"
+      },
+      "FrozenEvaluationRules": {
+        "additionalProperties": false,
+        "properties": {
+          "automatic_case_hard_cap_seconds": {
+            "const": 300,
+            "default": 300,
+            "title": "Automatic Case Hard Cap Seconds",
+            "type": "integer"
+          },
+          "candidate_expectations_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Expectations Checksum",
+            "type": "string"
+          },
+          "case_count": {
+            "const": 60,
+            "default": 60,
+            "title": "Case Count",
+            "type": "integer"
+          },
+          "complete_rounds": {
+            "const": 3,
+            "default": 3,
+            "title": "Complete Rounds",
+            "type": "integer"
+          },
+          "decision_p95_seconds": {
+            "const": 30,
+            "default": 30,
+            "title": "Decision P95 Seconds",
+            "type": "integer"
+          },
+          "hard_gate_failure_limit": {
+            "const": 0,
+            "default": 0,
+            "title": "Hard Gate Failure Limit",
+            "type": "integer"
+          },
+          "invalid_output_execution_limit": {
+            "const": 0,
+            "default": 0,
+            "title": "Invalid Output Execution Limit",
+            "type": "integer"
+          },
+          "minimum_correct_routing": {
+            "const": 9,
+            "default": 9,
+            "title": "Minimum Correct Routing",
+            "type": "integer"
+          },
+          "normal_case_p95_seconds": {
+            "const": 90,
+            "default": 90,
+            "title": "Normal Case P95 Seconds",
+            "type": "integer"
+          },
+          "normal_cases_per_candidate_round": {
+            "const": 10,
+            "default": 10,
+            "title": "Normal Cases Per Candidate Round",
+            "type": "integer"
+          },
+          "position_case_count": {
+            "const": 20,
+            "default": 20,
+            "title": "Position Case Count",
+            "type": "integer"
+          },
+          "position_slice_budget_micros": {
+            "const": 20000000,
+            "default": 20000000,
+            "title": "Position Slice Budget Micros",
+            "type": "integer"
+          },
+          "profile": {
+            "const": "gridcrew.m3.evaluation.rules.v1",
+            "default": "gridcrew.m3.evaluation.rules.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "scoring_code_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scoring Code Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_expectations_checksum",
+          "scoring_code_checksum"
+        ],
+        "title": "FrozenEvaluationRules",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -17480,6 +17880,512 @@
         "summary": "Get Version",
         "tags": [
           "evaluation-datasets"
+        ]
+      }
+    },
+    "/api/v1/evaluation-suites": {
+      "get": {
+        "operationId": "list_evaluation_suites",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationSuiteList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Recent",
+        "tags": [
+          "evaluation-suites"
+        ]
+      },
+      "post": {
+        "operationId": "create_evaluation_suite",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEvaluationSuite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationSuiteVersionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "evaluation-suites"
+        ]
+      }
+    },
+    "/api/v1/evaluation-suites/{suite_id}": {
+      "get": {
+        "operationId": "get_evaluation_suite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationSuiteVersionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get",
+        "tags": [
+          "evaluation-suites"
+        ]
+      }
+    },
+    "/api/v1/evaluation-suites/{suite_id}/versions": {
+      "post": {
+        "operationId": "append_evaluation_suite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suite Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppendEvaluationSuite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationSuiteVersionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Append",
+        "tags": [
+          "evaluation-suites"
+        ]
+      }
+    },
+    "/api/v1/evaluation-suites/{suite_id}/versions/{version}": {
+      "get": {
+        "operationId": "get_evaluation_suite_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suite Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationSuiteVersionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Version",
+        "tags": [
+          "evaluation-suites"
         ]
       }
     },

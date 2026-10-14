@@ -1,0 +1,237 @@
+"""Suite configuration with explicit port doubles, not native runs or provider evidence."""
+
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from typing import cast
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.evaluation_sources import EvaluationSourceProofStore
+from gridcrew_application.evaluation_suites import EvaluationSuiteService, EvaluationSuiteStore
+from gridcrew_application.policy import Action
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_contracts.evaluation_suites import (
+    AppendEvaluationSuite,
+    CreateEvaluationSuite,
+    DatasetVersionReference,
+    EvaluationSuiteDefinition,
+    EvaluationSuiteSnapshot,
+    EvaluationSuiteVersionView,
+    EvaluationSuiteView,
+)
+from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
+from gridcrew_domain.assembly import payload_checksum
+from pydantic import ValidationError
+from test_evaluation_dataset_service import Sources
+from test_evaluation_dataset_service import fixture as dataset_fixture
+from test_source_registrations import Fixture
+
+
+class Store:
+    record: EvaluationSuiteVersionView | None = None
+    writes = 0
+
+    async def get(self, *_: object) -> EvaluationSuiteView | None:
+        return self.record.suite if self.record else None
+
+    async def get_version(self, *_: object) -> EvaluationSuiteVersionView | None:
+        return self.record
+
+    async def recent(self, *_: object) -> tuple[EvaluationSuiteView, ...]:
+        return (self.record.suite,) if self.record else ()
+
+    async def save(
+        self,
+        context: object,
+        snapshot: EvaluationSuiteSnapshot,
+        metadata: object,
+        creation: CreateEvaluationSuite | None,
+        expected: int,
+    ) -> EvaluationSuiteVersionView:
+        self.writes += 1
+        assert creation is not None
+        self.record = EvaluationSuiteVersionView(
+            suite=EvaluationSuiteView(
+                id=snapshot.suite_id,
+                tenant_id=snapshot.tenant_id,
+                organization_id=snapshot.organization_id,
+                workspace_id=snapshot.workspace_id,
+                owner_principal_id=uuid4(),
+                business_key=creation.business_key,
+                name=creation.name,
+                current_version=1,
+                status="active",
+            ),
+            snapshot=snapshot,
+            checksum=payload_checksum(snapshot.model_dump(mode="json")),
+            created_by=uuid4(),
+            created_at=datetime.now(UTC),
+        )
+        return self.record
+
+
+async def fixture() -> tuple[
+    Fixture, Sources, SimpleNamespace, Store, EvaluationSuiteService, CreateEvaluationSuite
+]:
+    f, _, sources, datasets, request = dataset_fixture()
+    dataset = await datasets.create(f.subject, request, "fixture.dataset")
+    model = f.source.environment.model_copy(update={"kind": "model_policy", "object_id": uuid4()})
+    autonomy = model.model_copy(update={"kind": "autonomy_policy", "object_id": uuid4()})
+    definitions = {
+        model.object_id: ModelPolicyDefinition(name="Model"),
+        autonomy.object_id: AutonomyPolicyDefinition(name="Autonomy"),
+    }
+    state = SimpleNamespace(denied=False, missing_environment=False, active=True)
+
+    async def policy_object(*_: object) -> object:
+        return SimpleNamespace(status="active" if state.active else "disabled")
+
+    async def policy_version(subject: object, kind: object, identity: UUID, version: int) -> object:
+        if state.denied:
+            raise AuthorizationDenied("Current policy read denied")
+        ref = model if identity == model.object_id else autonomy
+        return SimpleNamespace(
+            checksum=ref.checksum,
+            snapshot=SimpleNamespace(
+                kind=ref.kind,
+                object_id=identity,
+                version=version,
+                scope=ref.scope,
+                definition=definitions[identity],
+            ),
+        )
+
+    async def environment(*_: object, **__: object) -> object:
+        return SimpleNamespace(
+            object=SimpleNamespace(
+                tenant_id=f.artifact.tenant_id,
+                organization_id=f.artifact.organization_id,
+                workspace_id=f.artifact.workspace_id,
+            )
+        )
+
+    async def proof(*_: object) -> object:
+        source = f.source
+        if state.missing_environment:
+            source = source.model_copy(
+                update={"environment": source.environment.model_copy(update={"version": 2})}
+            )
+        return (None, source)
+
+    store = Store()
+    service = EvaluationSuiteService(
+        datasets._authorization,
+        datasets._platform,
+        datasets,
+        cast(
+            RuntimePolicyService,
+            SimpleNamespace(get_object=policy_object, get_version=policy_version),
+        ),
+        cast(ConnectorEnvironmentService, SimpleNamespace(get_version=environment)),
+        cast(EvaluationSourceProofStore, SimpleNamespace(get=proof)),
+        cast(EvaluationSuiteStore, store),
+    )
+    payload = CreateEvaluationSuite(
+        workspace_id=request.workspace_id,
+        business_key="fixture.suite",
+        name="Fixture suite",
+        definition=EvaluationSuiteDefinition(
+            dataset=DatasetVersionReference(
+                dataset_id=dataset.dataset.id, version=1, checksum=dataset.checksum
+            ),
+            candidate_position_key="source_cite",
+            model_policy=model,
+            autonomy_policy=autonomy,
+            environments=(f.source.environment,),
+        ),
+    )
+    return f, sources, state, store, service, payload
+
+
+async def test_registration_pins_sixty_cases_three_rounds_policies_and_pending_qualification() -> (
+    None
+):
+    f, _, _, store, service, request = await fixture()
+    value = await service.create(f.subject, request, "suite-create")
+    assert store.writes == 1
+    assert value.snapshot.rules.case_count == 60 and value.snapshot.rules.complete_rounds == 3
+    assert value.snapshot.rules.minimum_correct_routing == 9
+    assert value.snapshot.qualification == "configuration_registered_runtime_validation_pending"
+    assert value.snapshot.model_settings.budgets.task == 1000000
+    assert value.snapshot.model_settings.primary_target == "bailian.cn.flash.20260715"
+
+
+async def test_manage_denial_prevents_any_suite_write() -> None:
+    f, _, _, store, service, request = await fixture()
+    f.denied = Action.EVALUATION_MANAGE
+    with pytest.raises(AuthorizationDenied):
+        await service.create(f.subject, request, "suite-create")
+    assert store.writes == 0
+
+
+@pytest.mark.parametrize("change", ["dataset_sha", "model_sha", "missing_environment", "disabled"])
+async def test_stale_or_incomplete_dependencies_are_rejected(change: str) -> None:
+    f, _, state, store, service, request = await fixture()
+    definition = request.definition
+    if change == "dataset_sha":
+        definition = definition.model_copy(
+            update={"dataset": definition.dataset.model_copy(update={"checksum": "f" * 64})}
+        )
+    elif change == "model_sha":
+        definition = definition.model_copy(
+            update={
+                "model_policy": definition.model_policy.model_copy(update={"checksum": "f" * 64})
+            }
+        )
+    elif change == "missing_environment":
+        state.missing_environment = True
+    else:
+        state.active = False
+    with pytest.raises(InvalidMutation):
+        await service.create(
+            f.subject, request.model_copy(update={"definition": definition}), "suite"
+        )
+    assert store.writes == 0
+
+
+async def test_history_and_list_recheck_current_source_and_policy_permissions() -> None:
+    f, sources, state, store, service, request = await fixture()
+    value = await service.create(f.subject, request, "suite-create")
+    assert await service.get_version(f.subject, value.suite.id, 1) == value
+    state.denied = True
+    with pytest.raises(AuthorizationDenied):
+        await service.get(f.subject, value.suite.id)
+    assert await service.recent(f.subject, 20) == ((), False)
+    state.denied, sources.denied = False, True
+    with pytest.raises(AuthorizationDenied):
+        await service.get(f.subject, value.suite.id)
+    assert store.writes == 1
+
+
+async def test_client_cannot_replace_rules_results_or_runtime_readiness() -> None:
+    _, _, _, _, _, request = await fixture()
+    for field in ("passed", "rules", "qualification", "model_settings"):
+        with pytest.raises(ValidationError):
+            CreateEvaluationSuite.model_validate({**request.model_dump(mode="json"), field: True})
+    with pytest.raises(ValidationError):
+        AppendEvaluationSuite.model_validate(
+            {"expected_version": True, "definition": request.definition.model_dump()}
+        )
+    with pytest.raises(ValidationError):
+        EvaluationSuiteDefinition.model_validate(
+            {**request.definition.model_dump(), "environments": request.definition.environments * 2}
+        )
+
+
+def test_packaged_rules_match_frozen_migration_and_candidate_mapping() -> None:
+    from pathlib import Path
+
+    from gridcrew_application.evaluation_rules import evaluation_rules
+
+    rules = evaluation_rules()
+    migration = Path("migrations/versions/0030_m3_evaluation_suites.py").read_text()
+    assert rules.scoring_code_checksum in migration
+    assert rules.candidate_expectations_checksum in migration
+    assert rules.hard_gate_failure_limit == 0 and rules.invalid_output_execution_limit == 0

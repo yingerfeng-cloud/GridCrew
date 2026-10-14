@@ -33,6 +33,7 @@ import { TaskExecution } from "./TaskExecution";
 import { EmployeeAssembly } from "./EmployeeAssembly";
 import { SourceRegistration } from "./SourceRegistration";
 import { EvaluationDatasets } from "./EvaluationDatasets";
+import { EvaluationSuites } from "./EvaluationSuites";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -179,6 +180,13 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
       {scope.data?.action_candidates.includes("evaluation:read") ? (
         <EvaluationDatasets
           key={`evaluation:${tenantId}:${principal.principal_id}`}
+          principal={principal}
+          actions={scope.data.action_candidates}
+        />
+      ) : null}
+      {scope.data?.action_candidates.includes("evaluation:read") ? (
+        <EvaluationSuites
+          key={`suites:${tenantId}:${principal.principal_id}`}
           principal={principal}
           actions={scope.data.action_candidates}
         />

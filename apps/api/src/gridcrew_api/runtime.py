@@ -26,6 +26,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
+from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
@@ -71,6 +72,7 @@ from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentS
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
+from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
@@ -137,6 +139,7 @@ class ApiRuntime(Protocol):
     source_registrations: SourceRegistrationService
     source_intents: SourceIntentService
     evaluation_datasets: EvaluationDatasetService
+    evaluation_suites: EvaluationSuiteService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -284,6 +287,15 @@ class InfrastructureRuntime:
                 self.connector_environments,
             ),
             SqlEvaluationDatasetStore.from_engine(self.engine),
+        )
+        self.evaluation_suites = EvaluationSuiteService(
+            self.authorization,
+            self.platform,
+            self.evaluation_datasets,
+            self.runtime_policies,
+            self.connector_environments,
+            SqlEvaluationSourceProofStore.from_engine(self.engine),
+            SqlEvaluationSuiteStore.from_engine(self.engine),
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

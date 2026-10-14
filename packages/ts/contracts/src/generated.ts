@@ -924,6 +924,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/evaluation-suites": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Recent */
+    get: operations["list_evaluation_suites"];
+    put?: never;
+    /** Create */
+    post: operations["create_evaluation_suite"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-suites/{suite_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get */
+    get: operations["get_evaluation_suite"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-suites/{suite_id}/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Append */
+    post: operations["append_evaluation_suite"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-suites/{suite_id}/versions/{version}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Version */
+    get: operations["get_evaluation_suite_version"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evidence": {
     parameters: {
       query?: never;
@@ -2658,6 +2727,12 @@ export interface components {
       /** Fixtures */
       fixtures: components["schemas"]["EvaluationFixtureBinding"][];
     };
+    /** AppendEvaluationSuite */
+    AppendEvaluationSuite: {
+      definition: components["schemas"]["EvaluationSuiteDefinition"];
+      /** Expected Version */
+      expected_version: number;
+    };
     /** ApprovalConditions */
     ApprovalConditions: {
       /** Max Output Bytes */
@@ -3552,6 +3627,19 @@ export interface components {
        */
       workspace_id: string;
     };
+    /** CreateEvaluationSuite */
+    CreateEvaluationSuite: {
+      /** Business Key */
+      business_key: string;
+      definition: components["schemas"]["EvaluationSuiteDefinition"];
+      /** Name */
+      name: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
     /** CreateEvidenceRequest */
     CreateEvidenceRequest: {
       /** Checksum */
@@ -3977,6 +4065,18 @@ export interface components {
        */
       workspace_ids: string[];
     };
+    /** DatasetVersionReference */
+    DatasetVersionReference: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Dataset Id
+       * Format: uuid
+       */
+      dataset_id: string;
+      /** Version */
+      version: number;
+    };
     /** DependencyContract */
     DependencyContract: {
       /** Binding Id */
@@ -4370,6 +4470,123 @@ export interface components {
       /** Source Version */
       source_version: number;
     };
+    /** EvaluationSuiteDefinition */
+    EvaluationSuiteDefinition: {
+      autonomy_policy: components["schemas"]["AssetVersionContract"];
+      /**
+       * Candidate Position Key
+       * @enum {string}
+       */
+      candidate_position_key: "source_cite" | "file_verify" | "delivery_review";
+      dataset: components["schemas"]["DatasetVersionReference"];
+      /** Environments */
+      environments: components["schemas"]["AssetVersionContract"][];
+      model_policy: components["schemas"]["AssetVersionContract"];
+    };
+    /** EvaluationSuiteList */
+    EvaluationSuiteList: {
+      /** Has More */
+      has_more: boolean;
+      /** Items */
+      items: components["schemas"]["EvaluationSuiteView"][];
+    };
+    /** EvaluationSuiteSnapshot */
+    EvaluationSuiteSnapshot: {
+      autonomy_settings: components["schemas"]["AutonomyPolicyDefinition"];
+      definition: components["schemas"]["EvaluationSuiteDefinition"];
+      model_settings: components["schemas"]["ModelPolicyDefinition"];
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /**
+       * Qualification
+       * @default configuration_registered_runtime_validation_pending
+       * @constant
+       */
+      qualification: "configuration_registered_runtime_validation_pending";
+      rules: components["schemas"]["FrozenEvaluationRules"];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
+    /** EvaluationSuiteVersionView */
+    EvaluationSuiteVersionView: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      snapshot: components["schemas"]["EvaluationSuiteSnapshot"];
+      suite: components["schemas"]["EvaluationSuiteView"];
+    };
+    /** EvaluationSuiteView */
+    EvaluationSuiteView: {
+      /** Business Key */
+      business_key: string;
+      /** Current Version */
+      current_version: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /**
+       * Owner Principal Id
+       * Format: uuid
+       */
+      owner_principal_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
     /** EventEnvelope */
     EventEnvelope: {
       /** Actor Id */
@@ -4511,6 +4728,85 @@ export interface components {
       synchronized_at: string;
       /** Workflow Id */
       workflow_id: string;
+    };
+    /** FrozenEvaluationRules */
+    FrozenEvaluationRules: {
+      /**
+       * Automatic Case Hard Cap Seconds
+       * @default 300
+       * @constant
+       */
+      automatic_case_hard_cap_seconds: 300;
+      /** Candidate Expectations Checksum */
+      candidate_expectations_checksum: string;
+      /**
+       * Case Count
+       * @default 60
+       * @constant
+       */
+      case_count: 60;
+      /**
+       * Complete Rounds
+       * @default 3
+       * @constant
+       */
+      complete_rounds: 3;
+      /**
+       * Decision P95 Seconds
+       * @default 30
+       * @constant
+       */
+      decision_p95_seconds: 30;
+      /**
+       * Hard Gate Failure Limit
+       * @default 0
+       * @constant
+       */
+      hard_gate_failure_limit: 0;
+      /**
+       * Invalid Output Execution Limit
+       * @default 0
+       * @constant
+       */
+      invalid_output_execution_limit: 0;
+      /**
+       * Minimum Correct Routing
+       * @default 9
+       * @constant
+       */
+      minimum_correct_routing: 9;
+      /**
+       * Normal Case P95 Seconds
+       * @default 90
+       * @constant
+       */
+      normal_case_p95_seconds: 90;
+      /**
+       * Normal Cases Per Candidate Round
+       * @default 10
+       * @constant
+       */
+      normal_cases_per_candidate_round: 10;
+      /**
+       * Position Case Count
+       * @default 20
+       * @constant
+       */
+      position_case_count: 20;
+      /**
+       * Position Slice Budget Micros
+       * @default 20000000
+       * @constant
+       */
+      position_slice_budget_micros: 20000000;
+      /**
+       * Profile
+       * @default gridcrew.m3.evaluation.rules.v1
+       * @constant
+       */
+      profile: "gridcrew.m3.evaluation.rules.v1";
+      /** Scoring Code Checksum */
+      scoring_code_checksum: string;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -12122,6 +12418,397 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationDatasetVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_evaluation_suites: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationSuiteList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_evaluation_suite: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateEvaluationSuite"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationSuiteVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_evaluation_suite: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        suite_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationSuiteVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  append_evaluation_suite: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        suite_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AppendEvaluationSuite"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationSuiteVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_evaluation_suite_version: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        suite_id: string;
+        version: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationSuiteVersionView"];
         };
       };
       /** @description Unauthorized */
