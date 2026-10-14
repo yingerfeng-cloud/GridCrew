@@ -32,6 +32,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.authoring import VersionedObjectRecord
+from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes, evaluate
 from gridcrew_application.registry import RegistryService, _page, _trimmed, _valid_list_grants
@@ -100,6 +101,23 @@ class ConnectorEnvironmentStore(Protocol):
 
 
 class ConnectorEnvironmentService:
+    async def authoring_targets(
+        self, subject: AuthorizationSubject, scope: AssetScope
+    ) -> tuple[ConnectorTarget, ...]:
+        if scope.tenant_id != subject.tenant_id or not await self._store.scope_is_active(scope):
+            raise ResourceNotFound("Active target scope not found")
+        await self._require(
+            subject,
+            Action.CONNECTOR_MANAGE,
+            scope.workspace_id or scope.organization_id or scope.tenant_id,
+            scope,
+            subject.principal_id,
+            "active",
+        )
+        if not isinstance(self._targets, DiscoverableConnectorTargets):
+            return ()
+        return self._targets.scoped_entries(scope)
+
     def __init__(
         self,
         authorization: AuthorizationService,

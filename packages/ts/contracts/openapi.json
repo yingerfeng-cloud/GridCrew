@@ -2274,6 +2274,81 @@
         "title": "ConnectorEnvironmentView",
         "type": "object"
       },
+      "ConnectorTargetChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "const": "configured_health_unverified",
+            "default": "configured_health_unverified",
+            "title": "Availability",
+            "type": "string"
+          },
+          "binding_id": {
+            "const": "gridcrew.m3.synthetic.documents.connector.v1",
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "credential_reference_configured": {
+            "title": "Credential Reference Configured",
+            "type": "boolean"
+          },
+          "protocol_profile": {
+            "const": "gridcrew.synthetic.documents.http.v1",
+            "title": "Protocol Profile",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "target_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Target Checksum",
+            "type": "string"
+          },
+          "target_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Target Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_key",
+          "scope",
+          "target_checksum",
+          "protocol_profile",
+          "binding_id",
+          "credential_reference_configured"
+        ],
+        "title": "ConnectorTargetChoice",
+        "type": "object"
+      },
+      "ConnectorTargetChoices": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorTargetChoice"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope",
+          "items",
+          "total"
+        ],
+        "title": "ConnectorTargetChoices",
+        "type": "object"
+      },
       "CreateAccessRoleRequest": {
         "additionalProperties": false,
         "properties": {
@@ -13840,6 +13915,123 @@
           }
         },
         "summary": "Create",
+        "tags": [
+          "connector-environments"
+        ]
+      }
+    },
+    "/api/v1/connector-environment-bindings/targets": {
+      "get": {
+        "operationId": "list_connector_environment_targets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "organization_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Organization Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorTargetChoices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Targets",
         "tags": [
           "connector-environments"
         ]

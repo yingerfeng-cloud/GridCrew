@@ -17,15 +17,17 @@ export function ScopedObjectForm<T>({
   saveLabel,
   validateConfiguration,
   renderConfiguration,
+  onScopeChange,
 }: {
   principal: CurrentPrincipal;
-  noun: "能力" | "策略" | "知识";
+  noun: "能力" | "策略" | "知识" | "环境";
   label: string;
   onCreate: (payload: Metadata, csrf: string, operation: string) => Promise<T>;
   onCreated: (object: T) => void;
   intro?: string;
   saveLabel?: string;
   validateConfiguration?: (metadata: Metadata) => void;
+  onScopeChange?: (scope: { organizationId?: string; workspaceId?: string }) => void;
   renderConfiguration?: (state: {
     locked: boolean;
     organizationId?: string;
@@ -126,6 +128,7 @@ export function ScopedObjectForm<T>({
           onChange={(value: string | undefined) => {
             setOrganizationId(value);
             setWorkspaceId(undefined);
+            onScopeChange?.({ organizationId: value });
           }}
         />
         <Select
@@ -144,7 +147,10 @@ export function ScopedObjectForm<T>({
                 item.status === "active",
             )
             .map((item) => ({ value: item.id, label: item.name }))}
-          onChange={setWorkspaceId}
+          onChange={(value: string | undefined) => {
+            setWorkspaceId(value);
+            onScopeChange?.({ organizationId, workspaceId: value });
+          }}
         />
         {organizations.isError || workspaces.isError ? (
           <Alert type="warning" title="部分范围选项读取失败，可刷新后重试" />

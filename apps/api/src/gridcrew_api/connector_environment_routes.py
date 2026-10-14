@@ -7,17 +7,25 @@ from typing import Annotated, Literal, cast
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, Path, Query, Request, Response
-from gridcrew_application import AuthorizationSubject
+from gridcrew_application import AuthorizationSubject, InvalidMutation
 from gridcrew_application.connector_environments import (
     ConnectorEnvironmentRecord,
     ConnectorEnvironmentService,
 )
+from gridcrew_application.connector_targets import (
+    DOCUMENT_CONNECTOR_BINDING,
+    DOCUMENT_PROTOCOL_PROFILE,
+)
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.connector_environments import (
     ConnectorEnvironmentList,
     ConnectorEnvironmentView,
+    ConnectorTargetChoice,
+    ConnectorTargetChoices,
     CreateConnectorEnvironmentRequest,
     ReviseConnectorEnvironmentRequest,
 )
+from gridcrew_domain.assembly import AssetScope
 
 from gridcrew_api.registry_routes import ERRORS, _revision
 
@@ -67,6 +75,44 @@ def register_connector_environment_routes(
             items=tuple(_view(v) for v in page.items),
             total=page.total,
             next_cursor=page.next_cursor,
+        )
+
+    @app.get(
+        base + "/targets",
+        response_model=ConnectorTargetChoices,
+        responses=ERRORS,
+        tags=["connector-environments"],
+        operation_id="list_connector_environment_targets",
+    )
+    async def list_targets(
+        request: Request,
+        response: Response,
+        organization_id: UUID | None = None,
+        workspace_id: UUID | None = None,
+        subject: AuthorizationSubject = marker,
+    ) -> ConnectorTargetChoices:
+        try:
+            scope = AssetScope(subject.tenant_id, organization_id, workspace_id)
+        except ValueError:
+            raise InvalidMutation("Target scope is invalid") from None
+        entries = await _service(request).authoring_targets(subject, scope)
+        response.headers["Cache-Control"] = "no-store"
+        return ConnectorTargetChoices(
+            scope=AssetScopeContract.model_validate(scope.to_payload()),
+            items=tuple(
+                ConnectorTargetChoice.model_validate(
+                    {
+                        "target_key": entry.target_key,
+                        "scope": entry.scope.to_payload(),
+                        "target_checksum": entry.checksum,
+                        "protocol_profile": DOCUMENT_PROTOCOL_PROFILE,
+                        "binding_id": DOCUMENT_CONNECTOR_BINDING,
+                        "credential_reference_configured": entry.credential_ref is not None,
+                    }
+                )
+                for entry in entries
+            ),
+            total=len(entries),
         )
 
     @app.get(

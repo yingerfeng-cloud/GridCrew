@@ -145,3 +145,19 @@ class ConnectorEnvironmentList(ContractModel):
     items: tuple[ConnectorEnvironmentView, ...]
     total: Annotated[int, Field(strict=True, ge=0)]
     next_cursor: str | None
+
+
+class ConnectorTargetChoice(FrozenContract):
+    target_key: LogicalKey
+    scope: AssetScopeContract
+    target_checksum: Checksum
+    protocol_profile: Literal["gridcrew.synthetic.documents.http.v1"]
+    binding_id: Literal["gridcrew.m3.synthetic.documents.connector.v1"]
+    credential_reference_configured: Annotated[bool, Field(strict=True)]
+    availability: Literal["configured_health_unverified"] = "configured_health_unverified"
+
+
+class ConnectorTargetChoices(ContractModel):
+    scope: AssetScopeContract
+    items: tuple[ConnectorTargetChoice, ...]
+    total: Annotated[int, Field(strict=True, ge=0)]

@@ -1,0 +1,238 @@
+{
+  "profile": "gridcrew.m3.environment-ui.software-evidence.v1",
+  "date": "2026-10-14",
+  "input_commit": "0d1eb222492ab10731beb832266a9ee38965dc40",
+  "user_direction": "暂缓 Docker 复验，继续界面实现",
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/connector_environment_routes.py",
+      "sha256": "2e48bb8d210ab3166029a8b2bbffc3344d75948959d06111abd5d35b02206caa"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/connector_target_configuration.py",
+      "sha256": "d4418fa5637e3dbf95cdacba54cb67159058aad3f78b28876a1f2affb86f1a09"
+    },
+    {
+      "path": "apps/api/tests/test_connector_target_discovery.py",
+      "sha256": "8ce679d949539cc0ccb7f8212c4e8022f296504ce2d8e161df166aa6400643be"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/connector_environments.py",
+      "sha256": "75ecdb0de88cadbb1a5e7297359fbc77aa64fc47c270a4ab56db7c4999558cf0"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/connector_target_discovery.py",
+      "sha256": "8fee34bb4bf6aa8deec50c63b4ea247a3dec0991827d046a1adde771a9c1203e"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/connector_environments.py",
+      "sha256": "ebc93c5ae7bf279c6fff5182c4856c16af6e83c441e7a80e93b10beab4e38f82"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "bee54d1e9ffd5a0ce63adae288a349eb4420a8be5067c4abe3df65acc8f941e7"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "0fa9d3fba266a9bad29e10db0fb81ecb3d69fb1acd161287dea91b1d8630f62e"
+    },
+    {
+      "path": "apps/web/src/ConnectorEnvironmentLibrary.tsx",
+      "sha256": "8ae7ee9c6b87a7e2c03e77d91db967b835ba91d9c4098746c79950525ff10a26"
+    },
+    {
+      "path": "apps/web/src/connectorEnvironmentApi.ts",
+      "sha256": "2ba2f75e9c07181f613a5b6d2996817dac709922fe5ac4f7eebe9fd99889387f"
+    },
+    {
+      "path": "apps/web/src/ScopedObjectForm.tsx",
+      "sha256": "1dbe5925a4a831fd7b939c8e3cebfcbdf9bd00a1bf0c3c415bf75547075b7633"
+    },
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "sha256": "5fcb41e0512aac9e16ecb152c4f7f564d427145722a00675fa0c97ce671a8df6"
+    },
+    {
+      "path": "apps/web/tests/ConnectorEnvironmentLibrary.test.tsx",
+      "sha256": "5ae591e4aab73db9c8af75c06cd09a9230ebad1ea81badc16472ea60a72464a8"
+    },
+    {
+      "path": "apps/web/tests/connectorEnvironmentApi.test.ts",
+      "sha256": "5f0392c0638cb9dee0bf02a5ca95f9c647b3fe4f81efcf0a1fcb412ae4cde5c5"
+    },
+    {
+      "path": "apps/web/tests/fixtures/connector-environments.ts",
+      "sha256": "125d66f6263d107a06a8b056c6062dd9dd8c28b29a8995b18bc062684edfaa3e"
+    },
+    {
+      "path": "tests/integration/test_m3_environment_api.py",
+      "sha256": "58596f133c60d9a34e0836da5d81b1f1f35b15cd78b914b19ae728db36020352"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_连接环境配置界面执行记录.md",
+      "sha256": "2f072a955a7c791421f18a0a83ab2fee9820d493d6e3f60eaa714225dbc22929"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "05c7a8614d11c54f40b3b8696b33bb9d8418dfd8b11dba629de48f94efba50c3"
+    }
+  ],
+  "checks": {
+    "backend": {
+      "passed": 1480,
+      "integration_e2e_deselected": 263,
+      "seconds": 28.04,
+      "new_tests": 10,
+      "related_targeted_passed": 29
+    },
+    "frontend": {
+      "passed": 266,
+      "files": 27,
+      "seconds": 9.78,
+      "new_tests": 22
+    },
+    "mypy": {
+      "passed": true,
+      "files": 528
+    },
+    "ruff": {
+      "passed": true,
+      "formatted_files": 530
+    },
+    "frontend_typecheck": true,
+    "frontend_lint": true,
+    "frontend_production_build": true,
+    "contracts_reproducible": true,
+    "s0_freeze": {
+      "passed": true,
+      "unchanged_sources": 20
+    },
+    "old_openapi_paths_and_schemas_unchanged": true,
+    "new_public_paths": [
+      "/api/v1/connector-environment-bindings/targets"
+    ],
+    "new_public_schemas": [
+      "ConnectorTargetChoice",
+      "ConnectorTargetChoices"
+    ],
+    "protected_target_not_exported": true,
+    "six_packaged_bindings_unchanged": [
+      {
+        "kind": "skill",
+        "binding_id": "gridcrew.m3.document.cite.skill.v1",
+        "implementation_digest": "271b34ff3ac571c9689e16361548d3d099b3e6d9308fc9a9b29289a36932ee97",
+        "input_schema_checksum": "f059a9ba6f649687eca7c17467b236ff2cc19a22e6f00fc09f91207d65bb39b0",
+        "output_schema_checksum": "6325e2f2f2e9d98236504cf59de16ccb14ec2a54a53943210e56e8bdbabb314b"
+      },
+      {
+        "kind": "skill",
+        "binding_id": "gridcrew.m3.file.verify.skill.v1",
+        "implementation_digest": "7536c5a6e09c2a09122093f4ba4d4a46e2030ffcf5d542e1d08de5584dd2b308",
+        "input_schema_checksum": "6e8d5d312771f8e4e39c99b81f79824ee322e93cb62c3a1863383faea9d57f42",
+        "output_schema_checksum": "3c9f47bbc142c50ad87bad856914701186f58ab729d682426d71d8828183fe7d"
+      },
+      {
+        "kind": "workflow",
+        "binding_id": "gridcrew.m2.file_verify.workflow.v1",
+        "implementation_digest": "c4ce358cd53d844e32833807e90a543409590bee2bb48fef9abca496ba606484",
+        "input_schema_checksum": "52fc12f7aa91bae4a1408e33382c87e5496c51119f34ea293bc3957f036e91a9",
+        "output_schema_checksum": "04bbbc3b78ee14d86f6f720fdb5b6e281dd28179c256c628d378c3c783ff79c2"
+      },
+      {
+        "kind": "tool",
+        "binding_id": "gridcrew.m3.artifact.inspect.tool.v1",
+        "implementation_digest": "df115ca48873eb26f339fc196281211da95ae8d78aa2aa62821489ef48e3ec49",
+        "input_schema_checksum": "6e8d5d312771f8e4e39c99b81f79824ee322e93cb62c3a1863383faea9d57f42",
+        "output_schema_checksum": "66e363976b25ca141233293784bc4461a83f54b6333cc6d176928852040035c2"
+      },
+      {
+        "kind": "tool",
+        "binding_id": "gridcrew.m3.document.read.tool.v1",
+        "implementation_digest": "1282a69829cc1d376fb5375db36ee48a7855197489f3892524856140f16fe105",
+        "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+        "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+      },
+      {
+        "kind": "connector",
+        "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+        "implementation_digest": "98a9d1d04b69b34b9f7e4f9ccf04b1c809fa3e7e7b5dbc917b9c951300c57be8",
+        "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+        "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+      }
+    ],
+    "offline_wheel_modules": [
+      {
+        "package": "contracts",
+        "module": "gridcrew_contracts/connector_environments.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "application",
+        "module": "gridcrew_application/connector_environments.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "application",
+        "module": "gridcrew_application/connector_target_discovery.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "api",
+        "module": "gridcrew_api/connector_environment_routes.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "api",
+        "module": "gridcrew_api/connector_target_configuration.py",
+        "source_bytes_match": true
+      }
+    ],
+    "strict_baseline": true,
+    "secret_scan": {
+      "passed": true,
+      "source_files": 968
+    },
+    "prettier": true,
+    "git_diff_check": true,
+    "typescript_contract_package": {
+      "passed": 2,
+      "typecheck_passed": true
+    }
+  },
+  "prepared_not_run": {
+    "new_native_catalog_case": 1,
+    "native_authentication_matrix_extended": true
+  },
+  "boundaries": {
+    "docker_run": false,
+    "alternative_database_run": false,
+    "native_database_verified": false,
+    "native_browser_run": false,
+    "actual_private_target_manifest_read_or_changed": false,
+    "private_environment_read_or_changed": false,
+    "actual_environment_objects_created": false,
+    "actual_environment_revisions_created": false,
+    "actual_target_availability_verified": false,
+    "model_requests_sent": 0,
+    "model_cost_incurred_cny": "0",
+    "actual_connector_calls_sent": false,
+    "evaluation_run_started": false,
+    "publication_started": false,
+    "new_dependencies": false,
+    "lock_changed": false,
+    "migration_added": false,
+    "remote_ci_run": false,
+    "m3_complete": false,
+    "s8_authorized": false
+  },
+  "failure_history": [
+    "Initial mypy found two str/Literal mismatches; safe DTO projection now validates actual constants at runtime.",
+    "Initial frontend targeted run: 17 passed, 2 failed due to duplicate visible/accessibility option text; target selection locates the visible option, preserving exact request assertions."
+  ],
+  "log_directory": ".tools/m3-environment-ui-20261014",
+  "pending": [
+    "Actual target enrollment and native OIDC/database/browser creation, revision, exact history and assembly integration remain unverified.",
+    "Real Model Gateway account/price/receipt/budget settlement, Agent/Skill/Tool execution, three full evaluation rounds and publication/recovery gates remain incomplete."
+  ],
+  "formatting_note": "One test file required a final formatting pass; final check passed."
+}

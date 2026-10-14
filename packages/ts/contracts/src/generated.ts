@@ -352,6 +352,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/connector-environment-bindings/targets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Targets */
+    get: operations["list_connector_environment_targets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/connector-environment-bindings/{identity}": {
     parameters: {
       query?: never;
@@ -3750,6 +3767,40 @@ export interface components {
       tenant_id: string;
       /** Workspace Id */
       workspace_id: string | null;
+    };
+    /** ConnectorTargetChoice */
+    ConnectorTargetChoice: {
+      /**
+       * Availability
+       * @default configured_health_unverified
+       * @constant
+       */
+      availability: "configured_health_unverified";
+      /**
+       * Binding Id
+       * @constant
+       */
+      binding_id: "gridcrew.m3.synthetic.documents.connector.v1";
+      /** Credential Reference Configured */
+      credential_reference_configured: boolean;
+      /**
+       * Protocol Profile
+       * @constant
+       */
+      protocol_profile: "gridcrew.synthetic.documents.http.v1";
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Target Checksum */
+      target_checksum: string;
+      /** Target Key */
+      target_key: string;
+    };
+    /** ConnectorTargetChoices */
+    ConnectorTargetChoices: {
+      /** Items */
+      items: components["schemas"]["ConnectorTargetChoice"][];
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Total */
+      total: number;
     };
     /** CreateAccessRoleRequest */
     CreateAccessRoleRequest: {
@@ -9350,6 +9401,83 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConnectorEnvironmentView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_connector_environment_targets: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConnectorTargetChoices"];
         };
       };
       /** @description Unauthorized */

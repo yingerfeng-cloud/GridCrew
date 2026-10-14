@@ -37,6 +37,7 @@ import { EvaluationSuites } from "./EvaluationSuites";
 import { RegistryLibrary } from "./RegistryLibrary";
 import { RuntimePolicyLibrary } from "./RuntimePolicyLibrary";
 import { KnowledgeLibrary } from "./KnowledgeLibrary";
+import { ConnectorEnvironmentLibrary } from "./ConnectorEnvironmentLibrary";
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -180,6 +181,11 @@ export function PlatformWorkspace({ principal }: PlatformWorkspaceProps) {
       />
       <KnowledgeLibrary
         key={`knowledge:${tenantId}:${principal.principal_id}`}
+        principal={principal}
+        actions={scope.isError ? [] : (scope.data?.action_candidates ?? [])}
+      />
+      <ConnectorEnvironmentLibrary
+        key={`environments:${tenantId}:${principal.principal_id}`}
         principal={principal}
         actions={scope.isError ? [] : (scope.data?.action_candidates ?? [])}
       />

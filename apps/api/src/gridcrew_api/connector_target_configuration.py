@@ -7,6 +7,7 @@ import stat
 from pathlib import Path
 from typing import Annotated
 
+from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.connector_environments import ProtectedConnectorTarget
@@ -26,7 +27,7 @@ class TargetManifest(FrozenContract):
 
 def load_connector_targets(path: Path | None) -> ConnectorTargetCatalog:
     if path is None:
-        return ConnectorTargetCatalog(())
+        return DiscoverableConnectorTargets(())
     if path.suffix != ".json":
         raise ConnectorTargetConfigurationError("Target manifest must be private JSON")
     descriptor = None
@@ -56,7 +57,7 @@ def load_connector_targets(path: Path | None) -> ConnectorTargetCatalog:
             )
             for item in manifest.targets
         )
-        return ConnectorTargetCatalog(entries)
+        return DiscoverableConnectorTargets(entries)
     except (OSError, ValueError):
         raise ConnectorTargetConfigurationError(
             "Invalid or unavailable private target manifest"

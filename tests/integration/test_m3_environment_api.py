@@ -414,6 +414,7 @@ async def test_authentication_and_origin_guards_cover_five_methods(environments:
     base = "/api/v1/connector-environment-bindings"
     methods = (
         ("GET", base),
+        ("GET", base + "/targets"),
         ("POST", base),
         ("GET", base + "/" + row["id"]),
         ("GET", base + "/" + row["id"] + "/versions/1"),
@@ -441,6 +442,36 @@ async def test_authentication_and_origin_guards_cover_five_methods(environments:
             assert response.status_code == 403 and await facts(ctx) == before
     finally:
         ctx.client.cookies.clear()
+
+
+async def test_target_discovery_scope_revocation_and_safe_projection(environments: Context) -> None:
+    """Prepared native case; not run while Docker/database verification is deferred."""
+    ctx = environments
+    ctx.selected = ctx.actors["env_manager_no_read"]
+    url = "/api/v1/connector-environment-bindings/targets"
+    before = await facts(ctx)
+    for params, count in (
+        ({}, 1),
+        ({"organization_id": str(ctx.scopes[0])}, 2),
+        ({"organization_id": str(ctx.scopes[0]), "workspace_id": str(ctx.scopes[2])}, 3),
+    ):
+        response = await ctx.client.get(url, params=params)
+        assert response.status_code == 200 and response.json()["total"] == count
+        assert response.headers["cache-control"] == "no-store"
+        assert "127.0.0.1" not in response.text and "endpoint_allowlist" not in response.text
+        assert "env:GRIDCREW" not in response.text and await facts(ctx) == before
+    ctx.selected = ctx.actors["env_reader"]
+    response = await ctx.client.get(url)
+    assert response.status_code == 403 and "target_key" not in response.text
+    ctx.selected = ctx.actors["env_manager_no_read"]
+    async with ctx.engine.begin() as connection:
+        await connection.execute(
+            text("UPDATE role_assignments SET status='disabled', version=version+1 WHERE id=:id"),
+            {"id": ctx.assignments["env_manager_no_read"]},
+        )
+    response = await ctx.client.get(url)
+    assert response.status_code == 403 and "target_key" not in response.text
+    assert await facts(ctx) == before
 
 
 async def test_bad_pins_and_cursor_reuse_are_rejected(environments: Context) -> None:
