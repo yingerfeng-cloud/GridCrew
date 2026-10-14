@@ -32,6 +32,8 @@ import {
   requestTaskCancel,
 } from "./api";
 
+import { TaskModelCalls } from "./TaskModelCalls";
+
 const { Text, Title } = Typography;
 type Deliverable = TaskView["deliverables"][number];
 type CreateAttempt = { payload: CreateTaskRequest; key: string };
@@ -496,6 +498,9 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
           </Space>
         </Card>
       </div>
+      {!task.isError && taskId && task.data?.id === taskId ? (
+        <TaskModelCalls key={`${tenantId}:${taskId}`} tenantId={tenantId} taskId={taskId} />
+      ) : null}
       {task.data?.deliverables.length ? (
         <Card title="交付物与来源证据">
           <List

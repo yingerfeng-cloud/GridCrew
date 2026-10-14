@@ -710,6 +710,11 @@ async def test_all_registry_families_authentication_and_browser_mutation_precond
     records = {route: await context.create(route, org, workspace) for route in ROUTES}
     context.app.dependency_overrides.pop(_platform_subject)
     before = await context.facts()
+    # Prepared M3 history authentication checks; native execution remains deferred.
+    task_path = f"/api/v1/tasks/{uuid4()}/model-calls"
+    for path in (task_path, task_path + f"/{uuid4()}/receipts"):
+        response = await context.client.get(path)
+        assert response.status_code == 401 and await context.facts() == before
     for route, record in records.items():
         base = "/api/v1/" + route
         creation = {

@@ -29,6 +29,7 @@ from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -76,6 +77,7 @@ from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
+from gridcrew_persistence.model_call_queries import SqlTaskModelCallStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
@@ -128,6 +130,7 @@ class ApiRuntime(Protocol):
     platform: PlatformService
     schedules: ScheduleService
     tasks: TaskService
+    model_calls: TaskModelCallService
     task_commands: TaskCommandService
     workforce: WorkforceService
     position_blueprints: PlatformPositionService
@@ -246,6 +249,9 @@ class InfrastructureRuntime:
             self.authorization,
             SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
+        )
+        self.model_calls = TaskModelCallService(
+            self.authorization, self.tasks, SqlTaskModelCallStore.from_engine(self.engine)
         )
         self.schedules = ScheduleService(
             self.authorization,

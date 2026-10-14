@@ -53,6 +53,7 @@ from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationP
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -287,6 +288,7 @@ class FakeRuntime:
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
         self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
+        self.model_calls = cast(TaskModelCallService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.available = available
@@ -1109,6 +1111,8 @@ def test_openapi_contains_m0_m1_and_m2_s2_endpoints() -> None:
         "/api/v1/tasks",
         "/api/v1/tasks/{task_id}",
         "/api/v1/tasks/{task_id}/execution",
+        "/api/v1/tasks/{task_id}/model-calls",
+        "/api/v1/tasks/{task_id}/model-calls/{call_id}/receipts",
         "/api/v1/tasks/{task_id}/input-requests",
         "/api/v1/tasks/{task_id}/input-requests/{round}/revisions",
         "/api/v1/tasks/{task_id}/commands/{command_id}/receipt",

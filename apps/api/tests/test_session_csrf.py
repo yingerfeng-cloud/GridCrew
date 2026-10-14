@@ -35,6 +35,7 @@ from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationP
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -265,6 +266,7 @@ class ApiRuntimeStub:
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
         self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
+        self.model_calls = cast(TaskModelCallService, object())
         self.runtime_policies = cast(RuntimePolicyService, object())
         self.position_blueprints = cast(PlatformPositionService, object())
         self.observability = cast(ObservabilityRuntime, create_noop_observability())

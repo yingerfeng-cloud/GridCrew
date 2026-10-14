@@ -24,6 +24,7 @@ def imports_under(path: Path) -> set[str]:
 def test_domain_has_no_framework_dependencies() -> None:
     forbidden = {
         "gridcrew_tool_gateway",
+        "gridcrew_model_gateway",
         "authlib",
         "boto3",
         "fastapi",
@@ -41,6 +42,7 @@ def test_domain_has_no_framework_dependencies() -> None:
 def test_application_has_no_adapter_dependencies() -> None:
     forbidden = {
         "gridcrew_tool_gateway",
+        "gridcrew_model_gateway",
         "asyncpg",
         "authlib",
         "boto3",
@@ -64,6 +66,7 @@ def test_workflows_have_no_external_io_dependencies() -> None:
         "requests",
         "sqlalchemy",
         "gridcrew_tool_gateway",
+        "gridcrew_model_gateway",
     }
     assert imports_under(PY_ROOT / "temporal_workflows/src").isdisjoint(forbidden)
 

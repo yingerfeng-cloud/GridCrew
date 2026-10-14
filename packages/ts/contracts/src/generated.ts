@@ -2262,6 +2262,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tasks/{task_id}/model-calls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Calls */
+    get: operations["list_task_model_calls"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tasks/{task_id}/model-calls/{call_id}/receipts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Receipts */
+    get: operations["list_task_model_call_receipts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tasks/{task_id}/recovery-commands": {
     parameters: {
       query?: never;
@@ -7026,6 +7060,137 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** TaskModelCallList */
+    TaskModelCallList: {
+      /** Items */
+      items: components["schemas"]["TaskModelCallView"][];
+      /** Next Cursor */
+      next_cursor?: string | null;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** TaskModelCallView */
+    TaskModelCallView: {
+      /** Attempt Count */
+      attempt_count: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Deadline
+       * Format: date-time
+       */
+      deadline: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "registered" | "claimed" | "sending" | "unknown" | "received";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
+    /** TaskModelReceiptList */
+    TaskModelReceiptList: {
+      /**
+       * Call Id
+       * Format: uuid
+       */
+      call_id: string;
+      /** Items */
+      items: components["schemas"]["TaskModelReceiptView"][];
+      /** Next Cursor */
+      next_cursor?: string | null;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** TaskModelReceiptView */
+    TaskModelReceiptView: {
+      /** Actual Amount */
+      actual_amount: string | null;
+      /** Attempt */
+      attempt: number;
+      /**
+       * Call Id
+       * Format: uuid
+       */
+      call_id: string;
+      /** Cancelled Late */
+      cancelled_late: boolean;
+      /**
+       * Cost Status
+       * @enum {string}
+       */
+      cost_status: "actual" | "estimated" | "unknown";
+      /** Currency */
+      currency: ("CNY" | "USD") | null;
+      /** Error Category */
+      error_category:
+        | (
+            | "validation"
+            | "authorization"
+            | "privacy"
+            | "budget_exhausted"
+            | "conflict"
+            | "permanent_dependency"
+            | "transient_dependency"
+            | "outcome_unknown"
+            | "cancelled"
+          )
+        | null;
+      /** Estimated Amount */
+      estimated_amount: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "completed" | "failed" | "unknown" | "cancelled";
+      /** Received At */
+      received_at: string | null;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * Schema Validation
+       * @enum {string}
+       */
+      schema_validation: "valid" | "invalid" | "not_checked";
+      /** Sent At */
+      sent_at: string | null;
+      usage: components["schemas"]["TokenUsage"];
+    };
     /** TaskRecoveryCommandRequest */
     TaskRecoveryCommandRequest: {
       /**
@@ -7203,6 +7368,20 @@ export interface components {
       status: "active" | "disabled";
       /** Version */
       version: number;
+    };
+    /**
+     * TokenUsage
+     * @description Normalized totals include their cached/reasoning subsets; None means unavailable.
+     */
+    TokenUsage: {
+      /** Cached Input Tokens */
+      cached_input_tokens?: number | null;
+      /** Input Tokens */
+      input_tokens?: number | null;
+      /** Output Tokens */
+      output_tokens?: number | null;
+      /** Reasoning Output Tokens */
+      reasoning_output_tokens?: number | null;
     };
     /** UpdateAccessRoleRequest */
     UpdateAccessRoleRequest: {
@@ -19985,6 +20164,165 @@ export interface operations {
       };
       /** @description Unprocessable Content */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_task_model_calls: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskModelCallList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_task_model_call_receipts: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        task_id: string;
+        call_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskModelReceiptList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };
