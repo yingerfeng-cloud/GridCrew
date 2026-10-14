@@ -70,3 +70,36 @@ async def test_model_send_binding_has_exact_attempt_fk_and_append_only_guards() 
             assert len(guards) == 3 and all(row.tgenabled == "O" for row in guards)
     finally:
         await engine.dispose()
+
+
+async def test_model_input_evidence_has_scoped_fk_and_native_immutable_guards() -> None:
+    """Prepared catalog check only; Docker/native execution remains deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            links = await connection.run_sync(
+                lambda c: inspect(c).get_foreign_keys("model_call_send_bindings")
+            )
+            link = next(row for row in links if row["name"] == "fk_model_send_input_evidence")
+            assert link["referred_table"] == "evidence"
+            assert link["constrained_columns"] == ["tenant_id", "input_evidence_id"]
+            columns = await connection.run_sync(
+                lambda c: inspect(c).get_columns("model_call_send_bindings")
+            )
+            by_name = {row["name"]: row for row in columns}
+            for name in ("input_evidence_id", "input_evidence_checksum", "input_payload_checksum"):
+                assert by_name[name]["nullable"]
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "'trg_model_send_input_graph','trg_model_attempt_input_graph',"
+                        "'trg_model_input_evidence_graph','trg_model_input_evidence_guard')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 4 and all(row.tgenabled == "O" for row in guards)
+    finally:
+        await engine.dispose()

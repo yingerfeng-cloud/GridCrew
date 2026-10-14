@@ -141,6 +141,20 @@ class ModelCallSendBinding(Base):
     __tablename__ = "model_call_send_bindings"
     __table_args__ = (
         ForeignKeyConstraint(
+            ["tenant_id", "input_evidence_id"],
+            ["evidence.tenant_id", "evidence.id"],
+            name="fk_model_send_input_evidence",
+        ),
+        CheckConstraint(
+            "(input_evidence_id IS NULL AND input_evidence_checksum IS NULL "
+            "AND input_payload_checksum IS NULL) OR "
+            "(input_evidence_id IS NOT NULL AND input_evidence_checksum IS NOT NULL "
+            "AND input_payload_checksum IS NOT NULL "
+            "AND input_evidence_checksum ~ '^[0-9a-f]{64}$' "
+            "AND input_payload_checksum ~ '^[0-9a-f]{64}$')",
+            name="ck_model_send_input_evidence",
+        ),
+        ForeignKeyConstraint(
             ["tenant_id", "call_id", "attempt_number"],
             [
                 "model_call_attempts.tenant_id",
@@ -160,3 +174,6 @@ class ModelCallSendBinding(Base):
     attempt_number: Mapped[int] = mapped_column(Integer, primary_key=True)
     snapshot: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
     checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    input_evidence_id: Mapped[UUID | None] = mapped_column()
+    input_evidence_checksum: Mapped[str | None] = mapped_column(String(64))
+    input_payload_checksum: Mapped[str | None] = mapped_column(String(64))

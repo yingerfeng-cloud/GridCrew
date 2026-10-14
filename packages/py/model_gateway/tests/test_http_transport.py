@@ -13,6 +13,7 @@ from gridcrew_model_gateway.http_transport import (
     MAX_RESPONSE_BYTES,
     HttpModelTransport,
     ModelTransportInputError,
+    encode_chat_payload,
 )
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
 from pydantic import SecretStr
@@ -273,3 +274,51 @@ def test_token_count_cannot_be_reused_for_other_messages_model_or_request(field:
     prepared = replace(prepared, token_count=prepared.token_count.model_copy(update={field: value}))
     with pytest.raises(ModelTransportInputError, match="token_count_differs"):
         HttpModelTransport().validate(prepared)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "missing",
+        "payload_checksum",
+        "messages_checksum",
+        "token_count_checksum",
+        "call_id",
+        "attempt",
+        "fence",
+    ],
+)
+async def test_actual_http_requires_its_exact_persisted_input_binding(field: str) -> None:
+    prepared, send = prepared_exchange()
+    assert prepared.input_binding is not None
+    if field == "missing":
+        binding = None
+    else:
+        value: object = "f" * 64
+        if field == "call_id":
+            from uuid import uuid4
+
+            value = uuid4()
+        elif field in {"attempt", "fence"}:
+            value = 2
+        binding = prepared.input_binding.model_copy(update={field: value})
+    prepared = replace(prepared, input_binding=binding)
+
+    def forbidden(_: httpx.Request) -> httpx.Response:
+        raise AssertionError("mismatched input proof must never reach HTTP")
+
+    with pytest.raises(ModelTransportInputError, match="persisted_input"):
+        await HttpModelTransport(transport=httpx.MockTransport(forbidden)).exchange(prepared, send)
+
+
+def test_input_encoder_never_reads_a_provider_credential(monkeypatch: pytest.MonkeyPatch) -> None:
+    prepared, _ = prepared_exchange()
+
+    def forbidden(_: SecretStr) -> str:
+        raise AssertionError("pure payload encoding must never read an API key")
+
+    monkeypatch.setattr(SecretStr, "get_secret_value", forbidden)
+    body = encode_chat_payload(
+        prepared.request, prepared.target, prepared.messages_json, prepared.token_count
+    )
+    assert "software-only-credential" not in body.decode()

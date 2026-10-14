@@ -2,9 +2,10 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AwareDatetime, Field, SecretStr, field_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, PositiveInteger
 from gridcrew_contracts.gateways import ModelCallRequest
@@ -31,6 +32,34 @@ class ModelInputTokenCount(FrozenContract):
         return True
 
 
+class ModelInputBinding(FrozenContract):
+    tenant_id: UUID
+    call_id: UUID
+    attempt: Annotated[int, Field(strict=True, ge=1, le=6)]
+    fence: PositiveInteger
+    request_hash: Checksum
+    evidence_id: UUID
+    evidence_checksum: Checksum
+    messages_checksum: Checksum
+    payload_checksum: Checksum
+    token_count_checksum: Checksum
+
+
+class ModelInputEnvelopeDocument(FrozenContract):
+    profile: Literal["gridcrew.model.input-envelope.v1"] = "gridcrew.model.input-envelope.v1"
+    tenant_id: UUID
+    call_id: UUID
+    attempt: Annotated[int, Field(strict=True, ge=1, le=6)]
+    fence: PositiveInteger
+    request_hash: Checksum
+    token_count: ModelInputTokenCount
+    captured_at: AwareDatetime
+    payload_checksum: Checksum
+    object_key: Annotated[str, Field(min_length=1, max_length=1024)]
+    body_checksum: Checksum
+    body_bytes: Annotated[int, Field(strict=True, ge=1, le=262144)]
+
+
 @dataclass(frozen=True, slots=True)
 class ModelAttemptClaim:
     tenant_id: UUID
@@ -48,6 +77,7 @@ class PreparedModelExchange:
     messages_json: bytes = field(repr=False)
     token_count: ModelInputTokenCount
     credential: SecretStr = field(repr=False)
+    input_binding: ModelInputBinding | None = None
 
     @property
     def input_token_upper_bound(self) -> int:

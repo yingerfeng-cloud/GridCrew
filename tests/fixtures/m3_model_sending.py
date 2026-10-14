@@ -3,9 +3,15 @@
 import hashlib
 import json
 from dataclasses import replace
+from uuid import uuid4
 
 from gridcrew_contracts.model_observations import ModelSendSnapshot
-from gridcrew_contracts.model_sending import ModelInputTokenCount, PreparedModelExchange
+from gridcrew_contracts.model_sending import (
+    ModelInputBinding,
+    ModelInputTokenCount,
+    PreparedModelExchange,
+)
+from gridcrew_model_gateway.http_transport import encode_chat_payload
 from pydantic import SecretStr
 
 from tests.fixtures.m3_model_observations import wire_fixture
@@ -46,4 +52,28 @@ def prepared_exchange(*, primary: bool = True) -> tuple[PreparedModelExchange, M
         ),
         SecretStr("software-only-credential"),
     )
-    return replace(prepared), context.send.model_copy(update={"target": target})
+    send = context.send.model_copy(update={"target": target})
+    return replace(prepared, input_binding=software_input_binding(prepared, send)), send
+
+
+def software_input_binding(
+    prepared: PreparedModelExchange, send: ModelSendSnapshot
+) -> ModelInputBinding:
+    return ModelInputBinding(
+        tenant_id=send.tenant_id,
+        call_id=send.call_id,
+        attempt=send.attempt,
+        fence=send.fence,
+        request_hash=send.request_hash,
+        evidence_id=uuid4(),
+        evidence_checksum="e" * 64,
+        messages_checksum=hashlib.sha256(prepared.messages_json).hexdigest(),
+        payload_checksum=hashlib.sha256(
+            encode_chat_payload(
+                prepared.request, prepared.target, prepared.messages_json, prepared.token_count
+            )
+        ).hexdigest(),
+        token_count_checksum=hashlib.sha256(
+            prepared.token_count.model_dump_json().encode()
+        ).hexdigest(),
+    )

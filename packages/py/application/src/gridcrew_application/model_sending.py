@@ -1,6 +1,7 @@
 """One persisted send, one exchange, independent evidence capture; no implicit retry or fallback."""
 
 import asyncio
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID
@@ -10,6 +11,7 @@ from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireCo
 from gridcrew_contracts.model_sending import (
     CapturedModelExchange,
     ModelAttemptClaim,
+    ModelInputBinding,
     PreparedModelExchange,
 )
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
@@ -27,7 +29,11 @@ class ModelSendPreparer(Protocol):
 
 class ModelSendJournal(Protocol):
     async def begin_send(
-        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor
+        self,
+        claim: ModelAttemptClaim,
+        *,
+        expected_target: ModelTargetDescriptor,
+        expected_input: ModelInputBinding,
     ) -> ModelSendSnapshot | None: ...
 
     async def append_receipt(
@@ -47,6 +53,12 @@ class ModelObservationRecorder(Protocol):
     async def record(self, context: ModelWireContext, body: bytes) -> ModelCallReceipt: ...
 
 
+class ModelInputRecorder(Protocol):
+    async def record_input(
+        self, prepared: PreparedModelExchange, claim: ModelAttemptClaim
+    ) -> ModelInputBinding: ...
+
+
 class JournaledModelSender:
     def __init__(
         self,
@@ -54,9 +66,11 @@ class JournaledModelSender:
         journal: ModelSendJournal,
         transport: ModelTransport,
         observations: ModelObservationRecorder,
+        inputs: ModelInputRecorder,
     ) -> None:
         self._preparer, self._journal = preparer, journal
         self._transport, self._observations = transport, observations
+        self._inputs = inputs
 
     async def _record(self, captured: CapturedModelExchange) -> ModelCallReceipt:
         receipt = await self._observations.record(captured.context, captured.body)
@@ -73,9 +87,13 @@ class JournaledModelSender:
         if prepared.request != request:
             raise InvalidMutation("Prepared send differs from its exact request")
         self._transport.validate(prepared)
+        binding = await self._inputs.record_input(prepared, claim)
+        prepared = replace(prepared, input_binding=binding)
         # begin_send returns only after its transaction committed the original reservation,
         # exact descriptor, fence and send snapshot. An expired/lost claim never reaches HTTP.
-        send = await self._journal.begin_send(claim, expected_target=prepared.target)
+        send = await self._journal.begin_send(
+            claim, expected_target=prepared.target, expected_input=binding
+        )
         if send is None:
             return None
         if (

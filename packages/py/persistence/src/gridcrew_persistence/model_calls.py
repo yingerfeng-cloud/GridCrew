@@ -15,6 +15,7 @@ from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_sending import ModelAttemptClaim as ModelAttemptClaim
+from gridcrew_contracts.model_sending import ModelInputBinding
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import func, select, text
@@ -47,6 +48,17 @@ class ModelCallAuthority(Protocol):
     ) -> BudgetGrant: ...
 
 
+class ModelInputProof(Protocol):
+    async def verify_input(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        binding: ModelInputBinding,
+    ) -> None: ...
+
+
 def send_claim_matches(
     call: ModelCall, attempt: ModelCallAttempt, claim: ModelAttemptClaim, now: datetime
 ) -> bool:
@@ -66,9 +78,14 @@ def send_claim_matches(
 
 class SqlModelCallJournal:
     def __init__(
-        self, sessions: async_sessionmaker[AsyncSession], authority: ModelCallAuthority
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        authority: ModelCallAuthority,
+        *,
+        inputs: ModelInputProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
+        self._inputs = inputs
 
     async def register(self, request: ModelCallRequest) -> UUID:
         if request.call_key != model_call_key(
@@ -266,15 +283,27 @@ class SqlModelCallJournal:
             return claim
 
     async def mark_sending(self, claim: ModelAttemptClaim) -> bool:
-        return await self._begin_send(claim, expected_target=None) is not None
+        return await self._begin_send(claim, expected_target=None, expected_input=None) is not None
 
     async def begin_send(
-        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor
+        self,
+        claim: ModelAttemptClaim,
+        *,
+        expected_target: ModelTargetDescriptor,
+        expected_input: ModelInputBinding,
     ) -> ModelSendSnapshot | None:
-        return await self._begin_send(claim, expected_target=expected_target)
+        if self._inputs is None:
+            raise InvalidMutation("Actual sending requires the input Evidence proof")
+        return await self._begin_send(
+            claim, expected_target=expected_target, expected_input=expected_input
+        )
 
     async def _begin_send(
-        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor | None
+        self,
+        claim: ModelAttemptClaim,
+        *,
+        expected_target: ModelTargetDescriptor | None,
+        expected_input: ModelInputBinding | None,
     ) -> ModelSendSnapshot | None:
         async with self._sessions() as session, session.begin():
             call = await _locked_call(session, claim.tenant_id, claim.call_id)
@@ -306,6 +335,34 @@ class SqlModelCallJournal:
                 raise InvalidMutation("Send requires its verified exact account/target descriptor")
             if expected_target is not None and targets[0] != expected_target:
                 raise InvalidMutation("Prepared target differs from its verified send descriptor")
+            if expected_input is not None:
+                assert self._inputs is not None
+                if (
+                    expected_input.tenant_id,
+                    expected_input.call_id,
+                    expected_input.attempt,
+                    expected_input.fence,
+                    expected_input.request_hash,
+                ) != (
+                    claim.tenant_id,
+                    claim.call_id,
+                    claim.number,
+                    claim.fence,
+                    request.request_hash,
+                ):
+                    raise InvalidMutation("Input binding differs from its exact claim")
+                await self._inputs.verify_input(session, request, claim, targets[0], expected_input)
+                # Storage reads can outlive a lease, a calendar budget day or current permission.
+                grant = await self._authority.authorize(session, request, "send")
+                _grant_matches(request, grant)
+                if (
+                    targets[0] not in grant.verified_targets
+                    or attempt.target_key not in grant.allowed_model_targets
+                ):
+                    raise InvalidMutation("Verified model target changed during input proof")
+                now = datetime.now(UTC)
+                if not send_claim_matches(call, attempt, claim, now):
+                    return None
             snapshot = ModelSendSnapshot(
                 tenant_id=call.tenant_id,
                 call_id=call.id,
@@ -323,6 +380,13 @@ class SqlModelCallJournal:
                     attempt_number=attempt.number,
                     snapshot=body,
                     checksum=payload_checksum(body),
+                    input_evidence_id=expected_input.evidence_id if expected_input else None,
+                    input_evidence_checksum=expected_input.evidence_checksum
+                    if expected_input
+                    else None,
+                    input_payload_checksum=expected_input.payload_checksum
+                    if expected_input
+                    else None,
                 )
             )
             if budget.sent_at is None:

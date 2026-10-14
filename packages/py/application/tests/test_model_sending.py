@@ -11,7 +11,11 @@ from gridcrew_application import InvalidMutation
 from gridcrew_application.model_sending import JournaledModelSender
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
-from gridcrew_contracts.model_sending import ModelAttemptClaim, PreparedModelExchange
+from gridcrew_contracts.model_sending import (
+    ModelAttemptClaim,
+    ModelInputBinding,
+    PreparedModelExchange,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_model_gateway.http_transport import HttpModelTransport, ModelTransportInputError
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
@@ -38,7 +42,17 @@ class Harness:
         self.committed = False
         self.http_started = asyncio.Event()
         self.transport = HttpModelTransport(transport=httpx.MockTransport(self.handle))
-        self.sender = JournaledModelSender(self, self, self.transport, self)
+        self.sender = JournaledModelSender(self, self, self.transport, self, self)
+
+    async def record_input(
+        self, prepared: PreparedModelExchange, claim: ModelAttemptClaim
+    ) -> ModelInputBinding:
+        assert prepared == self.prepared and claim == self.claim
+        self.order.append("input_evidence")
+        if self.mode == "input_storage_failed":
+            raise InvalidMutation("input evidence storage unavailable")
+        assert prepared.input_binding is not None
+        return prepared.input_binding
 
     async def prepare(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
@@ -50,9 +64,14 @@ class Harness:
         return self.prepared
 
     async def begin_send(
-        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor
+        self,
+        claim: ModelAttemptClaim,
+        *,
+        expected_target: ModelTargetDescriptor,
+        expected_input: ModelInputBinding,
     ) -> ModelSendSnapshot | None:
         assert claim == self.claim and expected_target == self.prepared.target
+        assert expected_input == self.prepared.input_binding
         if self.mode == "send_denied":
             raise InvalidMutation("send authority denied")
         if self.mode == "stale" or self.committed:
@@ -98,7 +117,7 @@ class Harness:
 async def test_http_runs_between_committed_send_and_evidence_receipt() -> None:
     f = Harness()
     receipt = await f.run()
-    assert f.order == ["prepare", "send_committed", "http", "evidence", "receipt"]
+    assert f.order == ["prepare", "input_evidence", "send_committed", "http", "evidence", "receipt"]
     assert receipt is not None and receipt.outcome == "failed" and receipt.cost.status == "unknown"
     assert receipt.error and receipt.error.reason_code == "model.semantic_validation_required"
     assert receipt.evidence_ids and receipt.schema_validation == "not_checked"
@@ -163,3 +182,10 @@ async def test_cross_tenant_claim_is_rejected_before_preparation() -> None:
     with pytest.raises(InvalidMutation, match="tenants differ"):
         await f.sender.send(f.prepared.request, replace(f.claim, tenant_id=uuid4()))
     assert not f.order
+
+
+async def test_input_storage_failure_occurs_before_send_commit_and_http() -> None:
+    f = Harness("input_storage_failed")
+    with pytest.raises(InvalidMutation, match="input evidence storage"):
+        await f.run()
+    assert f.order == ["prepare", "input_evidence"] and not f.committed

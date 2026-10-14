@@ -74,6 +74,65 @@ def request_id_checksum(value: str | None) -> str | None:
         raise InvalidMutation("Invalid transport request identity") from None
 
 
+async def model_collector_context(
+    session: AsyncSession,
+    authorization: AuthorizationService,
+    subject: AuthorizationSubject,
+    request: ModelCallRequest,
+) -> tuple[ActorContext, Task, tuple[str, ...]]:
+    """Current exact Task scope for an independent internal Evidence collector."""
+    if (
+        subject.actor_type != ActorType.SERVICE
+        or subject.authentication_method != AuthenticationMethod.TRUSTED_SYSTEM
+        or subject.tenant_id != request.context.scope.tenant_id
+        or subject.principal_id == request.context.actor_principal_id
+    ):
+        raise AuthorizationDenied("Model capture needs an independent scoped service collector")
+    task = await session.scalar(
+        select(Task).where(Task.tenant_id == subject.tenant_id, Task.id == request.context.owner_id)
+    )
+    if task is None or (task.organization_id, task.workspace_id, task.employee_release_id) != (
+        request.context.scope.organization_id,
+        request.context.scope.workspace_id,
+        request.context.release.object_id,
+    ):
+        raise InvalidMutation("Capture Task differs from original scope or Release")
+    context = None
+    versions: set[str] = set()
+    for action in (Action.EVIDENCE_CREATE, Action.EXECUTION_READ):
+        context, decision = await authorization.authorize(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            request=AuthorizationRequest(
+                action.value,
+                "evidence" if action is Action.EVIDENCE_CREATE else "workflow_execution",
+                None if action is Action.EVIDENCE_CREATE else task.id,
+                ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
+            ),
+            resource=ResourceAttributes(
+                owner_principal_id=subject.principal_id
+                if action is Action.EVIDENCE_CREATE
+                else task.owner_principal_id,
+            ),
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if (
+            context is None
+            or not decision.allowed
+            or context.actor_type != ActorType.SERVICE
+            or (context.tenant_id, context.principal_id)
+            != (subject.tenant_id, subject.principal_id)
+        ):
+            raise AuthorizationDenied("Current model collector permission is unavailable")
+        versions.update(decision.policy_versions)
+    assert context is not None
+    return replace(context, policy_versions=tuple(sorted(versions))), task, tuple(sorted(versions))
+
+
 async def bound_send(
     session: AsyncSession, request: ModelCallRequest, call_id: UUID, number: int
 ) -> tuple[ModelCall, ModelSendSnapshot]:
@@ -140,52 +199,10 @@ class SqlModelTransportObservations:
     async def _grant(
         self, session: AsyncSession, request: ModelCallRequest, call: ModelCall
     ) -> BudgetGrant:
-        subject = self._collector
-        if (
-            subject.actor_type != ActorType.SERVICE
-            or subject.authentication_method != AuthenticationMethod.TRUSTED_SYSTEM
-            or subject.tenant_id != request.context.scope.tenant_id
-        ):
-            raise AuthorizationDenied(
-                "Model observations require an independent scoped service collector"
-            )
-        task = await session.scalar(
-            select(Task).where(
-                Task.tenant_id == subject.tenant_id, Task.id == request.context.owner_id
-            )
+        context, task, versions = await model_collector_context(
+            session, self._authorization, self._collector, request
         )
-        if task is None or (task.organization_id, task.workspace_id, task.employee_release_id) != (
-            request.context.scope.organization_id,
-            request.context.scope.workspace_id,
-            request.context.release.object_id,
-        ):
-            raise InvalidMutation("Observation Task differs from original scope or Release")
-        versions: set[str] = set()
-        context: ActorContext | None = None
-        for action in (Action.EVIDENCE_CREATE, Action.EXECUTION_READ):
-            context, decision = await self._authorization.authorize(
-                principal_id=subject.principal_id,
-                actor_type=subject.actor_type,
-                authentication_method=subject.authentication_method,
-                tenant_id=subject.tenant_id,
-                request=AuthorizationRequest(
-                    action.value,
-                    "evidence" if action is Action.EVIDENCE_CREATE else "workflow_execution",
-                    None if action is Action.EVIDENCE_CREATE else task.id,
-                    ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
-                ),
-                resource=ResourceAttributes(
-                    owner_principal_id=subject.principal_id
-                    if action is Action.EVIDENCE_CREATE
-                    else task.owner_principal_id
-                ),
-                source_fingerprint=subject.source_fingerprint,
-                correlation_id=subject.correlation_id,
-                trace_id=subject.trace_id,
-            )
-            if context is None or not decision.allowed or context.actor_type != ActorType.SERVICE:
-                raise AuthorizationDenied("Current model collector permission is unavailable")
-            versions.update(decision.policy_versions)
+        subject = self._collector
         reservation = await session.scalar(
             select(ModelBudgetReservation).where(
                 ModelBudgetReservation.tenant_id == subject.tenant_id,

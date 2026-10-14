@@ -7,9 +7,15 @@ import re
 from datetime import UTC, datetime
 
 import httpx
+from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
-from gridcrew_contracts.model_sending import CapturedModelExchange, PreparedModelExchange
+from gridcrew_contracts.model_sending import (
+    CapturedModelExchange,
+    ModelInputTokenCount,
+    PreparedModelExchange,
+)
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 MAX_RESPONSE_BYTES = 262144
 
@@ -19,12 +25,28 @@ class ModelTransportInputError(ValueError):
 
 
 def _body(prepared: PreparedModelExchange) -> bytes:
-    r, t = prepared.request, prepared.target
-    count = prepared.token_count
+    if datetime.now(UTC) >= prepared.request.deadline:
+        raise ModelTransportInputError("bounded_current_request_required")
+    secret = prepared.credential.get_secret_value()
+    if not secret or len(secret) > 8192 or any(ord(c) < 33 or ord(c) > 126 for c in secret):
+        raise ModelTransportInputError("invalid_bound_credential")
+    return encode_chat_payload(
+        prepared.request, prepared.target, prepared.messages_json, prepared.token_count
+    )
+
+
+def encode_chat_payload(
+    request: ModelCallRequest,
+    target: ModelTargetDescriptor,
+    messages_json: bytes,
+    token_count: ModelInputTokenCount,
+) -> bytes:
+    """Pure exact body encoding, also usable for historical input proof without reading a key."""
+    r, t, count = request, target, token_count
     if (
         count.request_hash != r.request_hash
         or count.target != t
-        or count.messages_checksum != hashlib.sha256(prepared.messages_json).hexdigest()
+        or count.messages_checksum != hashlib.sha256(messages_json).hexdigest()
         or count.includes_chat_framing is not True
     ):
         raise ModelTransportInputError("token_count_differs_from_exact_messages_or_target")
@@ -48,17 +70,13 @@ def _body(prepared: PreparedModelExchange) -> bytes:
     if not endpoint_allowed or (t.provider_profile, t.model, t.credential_ref) != expected:
         raise ModelTransportInputError("approved_exact_model_endpoint_required")
     if (
-        type(prepared.input_token_upper_bound) is not int
-        or not 1 <= prepared.input_token_upper_bound <= r.max_input_tokens <= 8000
+        type(count.input_token_upper_bound) is not int
+        or not 1 <= count.input_token_upper_bound <= r.max_input_tokens <= 8000
         or not (11 if primary else 1) <= r.max_output_tokens <= 2000
-        or datetime.now(UTC) >= r.deadline
     ):
         raise ModelTransportInputError("bounded_current_request_required")
-    secret = prepared.credential.get_secret_value()
-    if not secret or len(secret) > 8192 or any(ord(c) < 33 or ord(c) > 126 for c in secret):
-        raise ModelTransportInputError("invalid_bound_credential")
     try:
-        messages = decode_json(prepared.messages_json, max_bytes=65536)
+        messages = decode_json(messages_json, max_bytes=65536)
     except (JsonShapeError, TypeError):
         raise ModelTransportInputError("bounded_messages_required") from None
     if not isinstance(messages, list) or not 2 <= len(messages) <= 32:
@@ -102,6 +120,23 @@ class HttpModelTransport:
     ) -> CapturedModelExchange:
         body = _body(prepared)
         request = prepared.request
+        binding = prepared.input_binding
+        count_bytes = prepared.token_count.model_dump_json().encode()
+        if (
+            binding is None
+            or (
+                binding.tenant_id,
+                binding.call_id,
+                binding.attempt,
+                binding.fence,
+                binding.request_hash,
+            )
+            != (send.tenant_id, send.call_id, send.attempt, send.fence, request.request_hash)
+            or binding.messages_checksum != hashlib.sha256(prepared.messages_json).hexdigest()
+            or binding.payload_checksum != hashlib.sha256(body).hexdigest()
+            or binding.token_count_checksum != hashlib.sha256(count_bytes).hexdigest()
+        ):
+            raise ModelTransportInputError("persisted_input_differs_from_actual_send")
         if (
             send.target != prepared.target
             or send.request_hash != request.request_hash
