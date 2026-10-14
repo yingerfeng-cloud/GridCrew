@@ -4,6 +4,9 @@ version = "0.0.0"
 description = "GridCrew platform workflow worker"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "gridcrew-agent-runtime",
+  "gridcrew-application",
+  "gridcrew-contracts",
   "gridcrew-config",
   "gridcrew-observability",
   "gridcrew-temporal-workflows",
@@ -12,6 +15,9 @@ dependencies = [
 ]
 
 [tool.uv.sources]
+gridcrew-agent-runtime = { workspace = true }
+gridcrew-application = { workspace = true }
+gridcrew-contracts = { workspace = true }
 gridcrew-config = { workspace = true }
 gridcrew-observability = { workspace = true }
 gridcrew-temporal-workflows = { workspace = true }

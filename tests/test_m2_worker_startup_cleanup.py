@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -83,4 +83,46 @@ async def test_artifact_startup_bucket_failure_closes_engine_and_telemetry(
     with pytest.raises(RuntimeError, match="unit bucket failure"):
         await artifact.run_worker(_settings())
     engine.dispose.assert_awaited_once()
+    telemetry.shutdown.assert_called_once()
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health_probe(
+    monkeypatch: pytest.MonkeyPatch,
+    enabled: bool,
+) -> None:
+    from typing import Any, cast
+
+    from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
+    from gridcrew_worker_agent.cognition import CognitiveActivities
+
+    telemetry = Mock()
+    monkeypatch.setattr(agent, "configure_observability", lambda _: telemetry)
+    monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
+    registrations: list[dict[str, Any]] = []
+    workers: list[object] = []
+
+    def worker(*args: object, **kwargs: Any) -> object:
+        registrations.append(kwargs)
+        result = object()
+        workers.append(result)
+        return result
+
+    monkeypatch.setattr(agent, "Worker", worker)
+    probe = AsyncMock(return_value=True)
+    monkeypatch.setattr(agent, "probe_owned_pollers", probe)
+
+    async def run(owned: list[object], **kwargs: Any) -> None:
+        assert owned == workers
+        assert await kwargs["probe"]()
+
+    monkeypatch.setattr(agent, "run_owned_workers", run)
+    cognition = cast(CognitiveActivities, SimpleNamespace(step=AsyncMock())) if enabled else None
+    await agent.run_worker(_settings(), cognition)
+    assert len(registrations) == (3 if enabled else 2)
+    if enabled:
+        assert registrations[-1]["task_queue"] == COGNITIVE_TASK_QUEUE
+        assert registrations[-1]["max_concurrent_activities"] == 2
+        assert registrations[-1]["max_concurrent_activity_task_polls"] == 2
+        assert probe.call_args.args[1][-1][0] == COGNITIVE_TASK_QUEUE
     telemetry.shutdown.assert_called_once()

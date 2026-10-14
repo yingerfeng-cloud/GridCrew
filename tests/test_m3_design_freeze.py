@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 
 from scripts.verify_m3_s0_design_freeze import (
+    AGENT_LOCK_ARCHIVE,
+    AGENT_LOCK_EXTENSION,
     LOCK_ARCHIVE,
     LOCK_EXTENSION,
     MANIFEST,
@@ -35,6 +37,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         MODEL_LOCK_EXTENSION,
         TRANSPORT_LOCK_ARCHIVE,
         TRANSPORT_LOCK_EXTENSION,
+        AGENT_LOCK_ARCHIVE,
+        AGENT_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -43,6 +47,40 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+@pytest.mark.parametrize(
+    "change", ["runtime_source", "runtime_dependency", "runtime_pin", "receipt_extra"]
+)
+def test_agent_runtime_extension_remains_an_exact_first_party_delta(
+    frozen_copy: Path, change: str
+) -> None:
+    from hashlib import sha256
+
+    lock = frozen_copy / "uv.lock"
+    text = lock.read_text()
+    receipt_path = frozen_copy / AGENT_LOCK_EXTENSION
+    document = json.loads(receipt_path.read_text())
+    if change == "runtime_source":
+        text = text.replace(
+            'source = { editable = "packages/py/agent_runtime" }',
+            'source = { registry = "https://unapproved.invalid/simple" }',
+            1,
+        )
+    elif change == "runtime_dependency":
+        marker = 'source = { editable = "packages/py/agent_runtime" }\ndependencies = ['
+        text = text.replace(marker, marker + '\n    { name = "unapproved-sdk" },', 1)
+    elif change == "runtime_pin":
+        text = text.replace('specifier = "==1.6.6"', 'specifier = ">=1.6.6"', 1)
+    else:
+        document["allow_other_changes"] = True
+    lock.write_text(text)
+    document.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt_path.write_text(json.dumps(document))
+    assert verify(frozen_copy)
 
 
 def test_frozen_copy_is_valid_before_negative_mutation(frozen_copy: Path) -> None:
@@ -72,7 +110,7 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
     alteration: str,
 ) -> None:
     lock = frozen_copy / "uv.lock"
-    active_receipt = TRANSPORT_LOCK_EXTENSION
+    active_receipt = AGENT_LOCK_EXTENSION
     text = lock.read_text()
     if alteration == "external_version":
         text = text.replace('version = "1.20.0"', 'version = "1.20.1"', 1)

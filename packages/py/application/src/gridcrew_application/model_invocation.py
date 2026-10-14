@@ -1,0 +1,49 @@
+"""One invocation through persisted call facts; retries never blindly create another send."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+from gridcrew_contracts.cognition import ModelInvocationReference
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_sending import ModelAttemptClaim
+
+from gridcrew_application.model_sending import JournaledModelSender
+from gridcrew_application.platform import InvalidMutation
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedModelInvocation:
+    fact: ModelInvocationReference | None
+    claim: ModelAttemptClaim | None
+
+    def __post_init__(self) -> None:
+        if (self.fact is None) == (self.claim is None):
+            raise ValueError("invocation must carry a fact or one unsent fenced claim")
+
+
+class ModelInvocationStore(Protocol):
+    async def prepare(self, request: ModelCallRequest) -> PreparedModelInvocation: ...
+    async def observe(
+        self, request: ModelCallRequest, claim: ModelAttemptClaim
+    ) -> ModelInvocationReference: ...
+
+
+class JournaledModelGateway:
+    """Supplier-neutral orchestration. Actual SQL proofs and one-request transport are required."""
+
+    def __init__(self, store: ModelInvocationStore, sender: JournaledModelSender) -> None:
+        self._store, self._sender = store, sender
+
+    async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
+        prepared = await self._store.prepare(request)
+        if prepared.fact is not None:
+            if prepared.fact.request_hash != request.request_hash:
+                raise InvalidMutation("Invocation fact belongs to another request")
+            return prepared.fact
+        assert prepared.claim is not None
+        await self._sender.send(request, prepared.claim)
+        # Read the committed receipt/unknown fact, never trust the adapter return alone.
+        result = await self._store.observe(request, prepared.claim)
+        if result.request_hash != request.request_hash or result.call_id != prepared.claim.call_id:
+            raise InvalidMutation("Observed invocation differs from its exact claim")
+        return result

@@ -40,6 +40,7 @@ from gridcrew_contracts.agent_evidence import (
     AgentDecisionEvidenceDocument,
     AgentDecisionEvidenceReference,
 )
+from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
@@ -212,6 +213,17 @@ class SqlAgentDecisionEvidence:
                 )
             versions.update(decision.policy_versions)
         return replace(grant, policy_versions=tuple(sorted(versions))), subject
+
+    async def validate(
+        self, request: ModelCallRequest, invocation: ModelInvocationReference
+    ) -> AgentDecisionEvidenceReference:
+        if (
+            invocation.state != "candidate"
+            or invocation.receipt_id is None
+            or invocation.request_hash != request.request_hash
+        ):
+            raise InvalidMutation("Decision validation requires its exact persisted candidate")
+        return (await self.record(request, invocation.call_id, invocation.receipt_id)).evidence
 
     async def _bytes(self, doc: AgentDecisionEvidenceDocument) -> bytes:
         meta = await asyncio.to_thread(self._blobs.head, doc.object_key)

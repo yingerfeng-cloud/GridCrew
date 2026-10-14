@@ -18,6 +18,8 @@ TRANSPORT_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s3_before_model_transport_
 TRANSPORT_LOCK_EXTENSION = Path(
     "docs/tasks/evidence/m3_s3_model_transport_lock_extension_20261014.json"
 )
+AGENT_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s4_before_agent_runtime_20261015.lock")
+AGENT_LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s4_agent_runtime_lock_extension_20261015.json")
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -200,6 +202,74 @@ def _internal_lock_extension(root: Path, original: dict[str, object], current: b
         return False
 
 
+def _agent_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    if _internal_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, AGENT_LOCK_ARCHIVE) or not _owned_file(root, AGENT_LOCK_EXTENSION):
+        return False
+    try:
+        before = (root / AGENT_LOCK_ARCHIVE).read_bytes()
+        if not _internal_lock_extension(root, original, before):
+            return False
+        expected_receipt = {
+            "schema_version": 1,
+            "scope": "planned_first_party_agent_runtime_only",
+            "base_path": str(AGENT_LOCK_ARCHIVE),
+            "base_bytes": len(before),
+            "base_sha256": hashlib.sha256(before).hexdigest(),
+            "implementation_path": "uv.lock",
+            "implementation_bytes": len(current),
+            "implementation_sha256": hashlib.sha256(current).hexdigest(),
+        }
+        if not _same_json(json.loads((root / AGENT_LOCK_EXTENSION).read_text()), expected_receipt):
+            return False
+        expected = tomllib.loads(before.decode())
+        name, path = "gridcrew-agent-runtime", "packages/py/agent_runtime"
+        expected["manifest"]["members"] = sorted([*expected["manifest"]["members"], name])
+        for package in expected["package"]:
+            additions = {}
+            if package["name"] in {"gridcrew-workspace", "gridcrew-worker-agent"}:
+                additions[name] = path
+            if package["name"] == "gridcrew-worker-agent":
+                additions["gridcrew-application"] = "packages/py/application"
+                additions["gridcrew-contracts"] = "packages/py/contracts"
+            if additions:
+                package["dependencies"] = sorted(
+                    [*package["dependencies"], *({"name": n} for n in additions)],
+                    key=lambda p: p["name"],
+                )
+                package["metadata"]["requires-dist"] = sorted(
+                    [
+                        *package["metadata"]["requires-dist"],
+                        *({"name": n, "editable": p} for n, p in additions.items()),
+                    ],
+                    key=lambda p: p["name"],
+                )
+        expected["package"].append(
+            {
+                "name": name,
+                "version": "0.0.0",
+                "source": {"editable": path},
+                "dependencies": [
+                    {"name": n}
+                    for n in ("gridcrew-contracts", "langchain-core", "langgraph", "langsmith")
+                ],
+                "metadata": {
+                    "requires-dist": [
+                        {"name": "gridcrew-contracts", "editable": "packages/py/contracts"},
+                        {"name": "langchain-core", "specifier": "==1.6.6"},
+                        {"name": "langgraph", "specifier": "==1.2.12"},
+                        {"name": "langsmith", "specifier": "==0.14.4"},
+                    ]
+                },
+            }
+        )
+        expected["package"].sort(key=lambda p: p["name"])
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -264,7 +334,7 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _internal_lock_extension(root, entry, content):
+            if path != Path("uv.lock") or not _agent_lock_extension(root, entry, content):
                 errors.append(f"frozen source changed: {path}")
     return errors
 

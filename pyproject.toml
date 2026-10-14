@@ -3,6 +3,7 @@ name = "gridcrew-workspace"
 version = "0.0.0"
 requires-python = "==3.13.14"
 dependencies = [
+  "gridcrew-agent-runtime",
   "gridcrew-api",
   "gridcrew-application",
   "gridcrew-config",
@@ -50,6 +51,7 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
+gridcrew-agent-runtime = { workspace = true }
 gridcrew-api = { workspace = true }
 gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }

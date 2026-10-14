@@ -72,10 +72,40 @@ def test_workflows_have_no_external_io_dependencies() -> None:
 
 
 def test_core_packages_have_no_vendor_or_scenario_sdk() -> None:
-    forbidden = {"anthropic", "dify", "fastgpt", "langchain", "langgraph", "openai"}
+    forbidden = {
+        "anthropic",
+        "dify",
+        "fastgpt",
+        "langchain",
+        "langchain_core",
+        "langgraph",
+        "langsmith",
+        "openai",
+    }
     for package in PY_ROOT.iterdir():
         if package.is_dir():
-            assert imports_under(package / "src").isdisjoint(forbidden), package.name
+            disallowed = (
+                forbidden - {"langgraph", "langchain_core", "langsmith"}
+                if package.name == "agent_runtime"
+                else forbidden
+            )
+            assert imports_under(package / "src").isdisjoint(disallowed), package.name
+
+
+def test_agent_runtime_uses_ports_without_direct_model_tool_or_lifecycle_io() -> None:
+    forbidden = {
+        "gridcrew_persistence",
+        "gridcrew_tool_gateway",
+        "gridcrew_model_gateway",
+        "temporalio",
+        "sqlalchemy",
+        "asyncpg",
+        "httpx",
+        "requests",
+        "boto3",
+        "socket",
+    }
+    assert imports_under(PY_ROOT / "agent_runtime/src").isdisjoint(forbidden)
 
 
 def test_core_package_names_are_platform_neutral() -> None:

@@ -1,0 +1,206 @@
+"""Real native Activity/Graph/retry/Replay with explicit SQL/token/service and HTTP doubles."""
+
+import asyncio
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from temporalio import activity, workflow
+from temporalio.client import Client, WorkflowFailureError
+from temporalio.common import RetryPolicy
+from temporalio.testing import WorkflowEnvironment
+from temporalio.worker import Replayer, Worker
+
+with workflow.unsafe.imports_passed_through():
+    from datetime import timedelta
+
+    from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
+    from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
+    from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+    from gridcrew_contracts.model_execution import ModelActivityAdmission, ModelExecutionBinding
+    from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+    from gridcrew_temporal_workflows import DATA_CONVERTER
+    from gridcrew_temporal_workflows.model_execution import (
+        COGNITIVE_ACTIVITY_NAME,
+        COGNITIVE_TASK_QUEUE,
+        MODEL_ADMISSION_QUERY,
+        TemporalModelExecutionVerifier,
+    )
+    from gridcrew_worker_agent.cognition import CognitiveActivities
+
+    from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
+
+QUEUE = "gridcrew.software.cognitive.workflow"
+BUILD = "gridcrew.software.cognitive-host-v1"
+
+
+@pytest.fixture
+def temporal_test_server_cache() -> str:
+    cache = Path(".tools/temporal-test-server").resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    return str(cache)
+
+
+@workflow.defn(name="GridCrewSoftwareCognitiveHostWorkflow")
+class CognitiveProbeWorkflow:
+    @workflow.run
+    async def run(self, request: ModelCallRequest) -> CognitiveStepResult:
+        self._request = request
+        result = await workflow.execute_activity(
+            COGNITIVE_ACTIVITY_NAME,
+            request,
+            result_type=CognitiveStepResult,
+            activity_id="cognitive-step",
+            task_queue=COGNITIVE_TASK_QUEUE,
+            start_to_close_timeout=timedelta(seconds=30),
+            schedule_to_close_timeout=timedelta(seconds=60),
+            heartbeat_timeout=timedelta(seconds=10),
+            retry_policy=RetryPolicy(
+                maximum_attempts=2, initial_interval=timedelta(milliseconds=1)
+            ),
+            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        )
+        return CognitiveStepResult.model_validate(result)
+
+    @workflow.query(name=MODEL_ADMISSION_QUERY)
+    def admission(self) -> ModelActivityAdmission:
+        return ModelActivityAdmission(
+            phase="model_step",
+            inputs=ModelCallInputs.model_validate(
+                self._request.model_dump(
+                    exclude={"call_key", "request_hash", "budget_reservation_id"}
+                )
+            ),
+            activity_id="cognitive-step",
+            workflow_build_id=BUILD,
+            cancel_requested=False,
+        )
+
+
+class NativeModels:
+    def __init__(self, client: Client, fixture: CognitiveInvocationFixture) -> None:
+        self.client, self.fixture = client, fixture
+        self.retry_once = False
+        self.attempts: list[int] = []
+
+    async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
+        info, f = activity.info(), self.fixture
+        assert info.workflow_id and info.workflow_run_id and info.workflow_type
+        self.attempts.append(info.attempt)
+        f.chain.namespace, f.chain.workflow_id = self.client.namespace, info.workflow_id
+        f.chain.current_run_id, f.run.run_id = info.workflow_run_id, info.workflow_run_id
+        f.chain.workflow_type, f.chain.task_queue = info.workflow_type, QUEUE
+        f.chain.worker_build_id, f.run.worker_build_id = BUILD, BUILD
+        verifier = TemporalModelExecutionVerifier(self.client)
+        f.producer._execution = SqlTaskExecutionProof(verifier)
+        f.d.checker._native = verifier
+        await verifier.verify(
+            ModelExecutionBinding(
+                namespace=self.client.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+                run_generation=1,
+                workflow_type=info.workflow_type,
+                workflow_task_queue=QUEUE,
+                workflow_build_id=BUILD,
+            ),
+            request,
+        )
+        fact = await f.gateway.invoke(request)
+        if self.retry_once and info.attempt == 1:
+            raise RuntimeError("private synthetic failure after persisted model response")
+        return fact
+
+
+async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gateway_io(
+    monkeypatch: pytest.MonkeyPatch,
+    temporal_test_server_cache: str,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    async with await WorkflowEnvironment.start_time_skipping(
+        data_converter=DATA_CONVERTER,
+        download_dest_dir=temporal_test_server_cache,
+    ) as env:
+        models = NativeModels(env.client, f)
+        models.retry_once = True
+        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer))
+        async with (
+            Worker(
+                env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
+            ),
+            Worker(
+                env.client,
+                task_queue=COGNITIVE_TASK_QUEUE,
+                activities=[host.step],
+                max_concurrent_activities=2,
+                max_heartbeat_throttle_interval=timedelta(milliseconds=50),
+            ),
+        ):
+            handle = await env.client.start_workflow(
+                CognitiveProbeWorkflow.run,
+                f.prepared.request,
+                id="cognitive-" + uuid4().hex,
+                task_queue=QUEUE,
+            )
+            result = await asyncio.wait_for(handle.result(), timeout=10)
+            assert result.decision is not None and result.decision.result == "checked_candidate"
+            assert models.attempts == [1, 2] and f.posts == 1 and f.call.attempt_count == 1
+            history = await handle.fetch_history()
+            text = history.to_json()
+            assert "private synthetic failure" not in text and "goal_summary" not in text
+        before = (f.posts, len(f.receipts), len(f.evidence))
+        await Replayer(
+            workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER
+        ).replay_workflow(history)
+        assert (f.posts, len(f.receipts), len(f.evidence)) == before
+    await f.http.aclose()
+
+
+async def test_native_cancellation_retains_unknown_send_without_decision_or_second_request(
+    monkeypatch: pytest.MonkeyPatch,
+    temporal_test_server_cache: str,
+) -> None:
+    import httpx
+
+    f = CognitiveInvocationFixture(monkeypatch)
+    started = asyncio.Event()
+
+    async def wait_reply(_: httpx.Request) -> httpx.Response:
+        f.posts += 1
+        started.set()
+        await asyncio.Event().wait()
+        raise AssertionError("cancelled HTTP exchange cannot return a response")
+
+    f.sender._transport._transport = httpx.MockTransport(wait_reply)  # type: ignore[attr-defined]
+    async with await WorkflowEnvironment.start_time_skipping(
+        data_converter=DATA_CONVERTER,
+        download_dest_dir=temporal_test_server_cache,
+    ) as env:
+        models = NativeModels(env.client, f)
+        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer))
+        async with (
+            Worker(
+                env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
+            ),
+            Worker(
+                env.client,
+                task_queue=COGNITIVE_TASK_QUEUE,
+                activities=[host.step],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=50),
+            ),
+        ):
+            handle = await env.client.start_workflow(
+                CognitiveProbeWorkflow.run,
+                f.prepared.request,
+                id="cognitive-cancel-" + uuid4().hex,
+                task_queue=QUEUE,
+            )
+            await asyncio.wait_for(started.wait(), timeout=5)
+            await handle.cancel()
+            with pytest.raises(WorkflowFailureError):
+                await asyncio.wait_for(handle.result(), timeout=10)
+            assert f.posts == 1 and f.call.state == "unknown" and len(f.receipts) == 1
+            assert not any(
+                row.source_kind == "agent_decision_validation_v1" for row in f.evidence.values()
+            )
+    await f.http.aclose()

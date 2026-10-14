@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "input_commit": "b9127e6",
+  "scope": "durable_model_gateway_and_bounded_cognitive_activity",
+  "verification": {
+    "backend_software_passed": 1932,
+    "new_software_cases": 53,
+    "core_new_cases": 46,
+    "integration_e2e_deselected": 267,
+    "native_sdk_cognition_cases_passed": 2,
+    "mypy_files_including_migrations": 586,
+    "ruff_formatted_files": 588,
+    "offline_wheels": 6,
+    "wheel_production_modules_byte_verified": 9,
+    "external_lock_records_unchanged": 91,
+    "uv_lock_first_party_extension_only": true,
+    "pnpm_lock_unchanged": true,
+    "openapi_and_types_unchanged": true,
+    "s0_frozen_sources_verified": 20,
+    "native_database_head_unexecuted": "0033_m3_agent_decision_evidence"
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_object_store",
+    "actual_model_tokenization",
+    "real_model_http",
+    "frontend_preview",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_requests": 0,
+  "model_fees_cny": "0",
+  "failures_preserved": [
+    "software_fixture_slots_dict_and_preconsumed_http_response_corrected",
+    "native_sdk_info_retry_policy_none_rejected_before_restoring_authoritative_pending_proof",
+    "test_types_and_async_file_preparation_corrected"
+  ],
+  "limitations": [
+    "formal_task_branch_and_runtime_service_factory_not_assembled",
+    "new_native_cognition_uses_explicit_sql_token_preparation_account_and_http_doubles",
+    "single_cognitive_operation_without_automatic_repair_or_fallback",
+    "default_cli_keeps_cognition_unconfigured"
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_持久Gateway与有界认知Activity执行记录.md",
+      "bytes": 8395,
+      "sha256": "ba32f858c6d0f667d28194b3e392ac53a8554d27f07e6f0d396bef5749ebd60b"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_agent_runtime_lock_extension_20261015.json",
+      "bytes": 432,
+      "sha256": "df7a5c658cb27005a4aade227d2076b9f9af5301b097c90ffbb0e53cd0998adc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_before_agent_runtime_20261015.lock",
+      "bytes": 190174,
+      "sha256": "f454fff3e2b4f8be0ecadaded9d7c2c9b9ed7b43ae8afaaddf5f175d18fec3e8"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 21383,
+      "sha256": "6bd44fcbb6390eb5965ec482ab1243ea917bd47b37b1c0b79015f474e3b9686a"
+    },
+    {
+      "path": "packages/py/agent_runtime/pyproject.toml",
+      "bytes": 412,
+      "sha256": "33ee8c2cbae0ba202c58a20783d4b2889ef06edf79f4d138b5dbb6cf9d38d625"
+    },
+    {
+      "path": "packages/py/agent_runtime/src/gridcrew_agent_runtime/__init__.py",
+      "bytes": 84,
+      "sha256": "e568eb3cd25904d8d688a80ae855397db79126d878c83749d571d1df8e5807c3"
+    },
+    {
+      "path": "packages/py/agent_runtime/src/gridcrew_agent_runtime/cognition.py",
+      "bytes": 5249,
+      "sha256": "88942ab11f72d1ee1925bbaaf0b901c78091987021071519fc49f83f5b653894"
+    },
+    {
+      "path": "packages/py/agent_runtime/tests/test_cognition.py",
+      "bytes": 5802,
+      "sha256": "ef7512a039bd116cba80e8374f9f47b9c86b2d74b251d74ab89fad6b37330d35"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+      "bytes": 2152,
+      "sha256": "fb3e8ce89a5565dbdd6e3842e310591089422ab8539c9203831d375ee42bb0e5"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/cognition.py",
+      "bytes": 1859,
+      "sha256": "7bd4182b614ee36bb0250f4601b30e556d821aacc05cf4ca1ccbc3f087f91b7b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "bytes": 23025,
+      "sha256": "32488838af359f3e9f7d552eb107b83648cfb4c264208797a12def8af967d77b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+      "bytes": 8429,
+      "sha256": "5dfe34fbe7a546e71ad6c384629c5bf1f38aa94099c7faa9279ec84b6979e5b1"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_invocation.py",
+      "bytes": 5853,
+      "sha256": "4dc170d867f19f5081540b04017fb19d4ff666f099c399a63ec6d96fecc84ef8"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+      "bytes": 5873,
+      "sha256": "89b88fb7d7d164199ace7a268a5500749a3e09ea9fca530f3f3609ec2ccc79ca"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 3308,
+      "sha256": "3865f2cf580ddaf79a92d492974af427468cd81fd05d50571cb6a6d91dab1823"
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "bytes": 15626,
+      "sha256": "fbddf00a9374d3096faa99c07f2a2a6fcc6fbac22a13aa95ed2e4b131e33da5e"
+    },
+    {
+      "path": "tests/architecture/test_import_boundaries.py",
+      "bytes": 3216,
+      "sha256": "c22ba3137916cab697c9cbfa17b901c63eec167feb318342a758e1b4f37c046a"
+    },
+    {
+      "path": "tests/fixtures/m3_cognitive_invocation.py",
+      "bytes": 3854,
+      "sha256": "bb557dc4b07b2c0263f31a5e7338459e5e708cc1232063a94aa588a980ad7780"
+    },
+    {
+      "path": "tests/test_m2_worker_startup_cleanup.py",
+      "bytes": 4910,
+      "sha256": "57b2a7dafd596122e100e1e723c495ce726dbc6c256032d3b99cd66b6efb044d"
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "bytes": 7246,
+      "sha256": "14e9eca2b4e0b10db0dcc67aaeffe6c493034de0d4cd6faa7ac9647940a25add"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 191207,
+      "sha256": "7b0ba859078790cd45d1168d11bbbe05812b9817e407672129e0fe507dc158c5"
+    },
+    {
+      "path": "workers/agent/pyproject.toml",
+      "bytes": 806,
+      "sha256": "f2c84a1f765af1d2a40882d426841d3452f19b9934bdefba29dedb2e01cbf331"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/cognition.py",
+      "bytes": 3534,
+      "sha256": "a0800e564ad8c536ccbfc224218b374bfde5de7c9b1a293b084d8366bdbca495"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "bytes": 4535,
+      "sha256": "7bf4651599c62b9e5f227fd9fe1173e0b52e2a1e5291e16b2316292a09a1aebb"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_host.py",
+      "bytes": 4298,
+      "sha256": "caddc51fa3064873f84726a2786b11b1c0d3d2d08c0ff9b1bdfd6a24a84c8a0c"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_native.py",
+      "bytes": 8577,
+      "sha256": "3ace1d924582025e8adaaac8e2e6b6a6d6d9fb7f7c2a841aaff3b027329cee36"
+    }
+  ]
+}

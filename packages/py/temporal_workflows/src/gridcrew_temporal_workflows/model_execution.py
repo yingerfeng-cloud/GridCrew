@@ -17,7 +17,7 @@ from temporalio.exceptions import TemporalError
 from temporalio.service import RPCError
 
 COGNITIVE_ACTIVITY_NAME = "gridcrew.agent.cognitive.model_step.v1"
-COGNITIVE_TASK_QUEUE = "gridcrew.agent.cognitive.v1"
+COGNITIVE_TASK_QUEUE = "gridcrew.execution.cognition.v1"
 MODEL_ADMISSION_QUERY = "model_admission_v1"
 
 

@@ -21,6 +21,7 @@ from gridcrew_temporal_workflows import (
     HumanApprovalWorkflow,
     ScheduledEmployeeWorkflow,
 )
+from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
 from temporalio.api.enums.v1 import TaskQueueType
@@ -28,8 +29,10 @@ from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
+from gridcrew_worker_agent.cognition import CognitiveActivities
 
-async def run_worker(settings: Settings) -> None:
+
+async def run_worker(settings: Settings, cognition: CognitiveActivities | None = None) -> None:
     observability = configure_observability(settings)
     try:
         client = await Client.connect(
@@ -71,20 +74,34 @@ async def run_worker(settings: Settings) -> None:
             max_concurrent_workflow_task_polls=min(2, settings.worker_max_workflow_tasks),
             graceful_shutdown_timeout=timedelta(seconds=20),
         )
+        workers = [smoke_worker, workflow_worker]
+        pollers = [
+            (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+            (TASK_WORKFLOW_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+        ]
+        if cognition is not None:
+            workers.append(
+                Worker(
+                    client,
+                    task_queue=COGNITIVE_TASK_QUEUE,
+                    activities=[cognition.step],
+                    max_concurrent_activities=2,
+                    max_concurrent_activity_task_polls=2,
+                    graceful_shutdown_timeout=timedelta(seconds=20),
+                )
+            )
+            pollers.append((COGNITIVE_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY))
         health = WorkerHealth(freshness_seconds=settings.worker_health_probe_interval_seconds + 7)
         health.register_metrics(observability.meter, "agent")
 
         async def probe() -> bool:
             return await probe_owned_pollers(
                 client,
-                [
-                    (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
-                    (TASK_WORKFLOW_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
-                ],
+                pollers,
             )
 
         await run_owned_workers(
-            [smoke_worker, workflow_worker],
+            workers,
             health_server=WorkerHealthServer(health, settings.worker_health_port),
             probe=probe,
             probe_interval_seconds=settings.worker_health_probe_interval_seconds,
