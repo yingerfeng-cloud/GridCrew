@@ -236,6 +236,22 @@ class RegistryService:
             raise ResourceNotFound("Capability not found")
         return record
 
+    async def authoring_bindings(
+        self, subject: AuthorizationSubject, kind: AssetKind, scope: AssetScope
+    ) -> tuple[DeploymentBinding, ...]:
+        if scope.tenant_id != subject.tenant_id or not await self._store.scope_is_active(scope):
+            raise ResourceNotFound("Active target scope not found")
+        await self._require(
+            subject,
+            kind,
+            "manage",
+            scope.workspace_id or scope.organization_id or scope.tenant_id,
+            scope,
+            subject.principal_id,
+            "active",
+        )
+        return self._catalog.bindings(kind)
+
     async def get_object(
         self, subject: AuthorizationSubject, kind: AssetKind, object_id: UUID
     ) -> RegistryObjectRecord:

@@ -722,6 +722,7 @@ async def test_all_registry_families_authentication_and_browser_mutation_precond
         }
         operations = [
             ("GET", base, None),
+            ("GET", base + "/implementations", None),
             ("POST", base, creation),
             ("GET", base + f"/{record['id']}", None),
             ("PATCH", base + f"/{record['id']}", {"name": "denied", "reason": "auth"}),
@@ -755,6 +756,51 @@ async def test_all_registry_families_authentication_and_browser_mutation_precond
             url, json={"name": "denied", "reason": "browser guard"}, headers=headers
         )
         assert response.status_code == 403 and await context.facts() == before
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("route", ROUTES)
+async def test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect(
+    context: Context, route: str
+) -> None:
+    """Prepared native cases; run only with the explicitly owned PostgreSQL fixture."""
+    org_a, org_b, space_a, _, space_b, *_ = context.scopes
+    url = f"/api/v1/{route}/implementations"
+    query = {"organization_id": str(org_a), "workspace_id": str(space_a)}
+    before = await context.facts()
+    for actor_name in ("admin", "org", "workspace", "owner"):
+        context.selected = context.actors[actor_name]
+        response = await context.client.get(url, params=query)
+        assert response.status_code == 200, response.text
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json()["total"] > 0
+        assert all(
+            item["availability"] == "packaged_runtime_unverified"
+            for item in response.json()["items"]
+        )
+        assert await context.facts() == before
+    for actor_name, target in (
+        ("readonly", query),
+        ("other", query),
+        ("workspace", {"organization_id": str(org_b), "workspace_id": str(space_b)}),
+        ("workspace", {"organization_id": str(org_a)}),
+    ):
+        context.selected = context.actors[actor_name]
+        response = await context.client.get(url, params=target)
+        assert response.status_code in {403, 404}, response.text
+        assert "binding_id" not in response.text and await context.facts() == before
+    context.selected = context.actors["workspace"]
+    async with context.engine.begin() as connection:
+        await connection.execute(
+            text(
+                "UPDATE role_assignments SET status = 'disabled', version = version + 1 "
+                "WHERE id = :id"
+            ),
+            {"id": context.assignments["workspace"]},
+        )
+    response = await context.client.get(url, params=query)
+    assert response.status_code == 403 and "binding_id" not in response.text
+    assert await context.facts() == before
 
 
 @pytest.mark.integration

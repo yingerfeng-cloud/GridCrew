@@ -154,3 +154,28 @@ class RegistryVersionView(ContractModel):
 class RegistryVersionList(ContractModel):
     items: list[RegistryVersionView]
     total: Annotated[int, Field(strict=True, ge=0)]
+
+
+class RegistryBindingRequirement(FrozenContract):
+    kind: RegistryKind
+    binding_id: LogicalKey
+
+
+class RegistryImplementationView(FrozenContract):
+    kind: RegistryKind
+    binding_id: LogicalKey
+    name: Name
+    summary: Annotated[str, Field(min_length=1, max_length=1000)]
+    implementation_digest: Checksum
+    schemas: CapabilitySchemasContract
+    workflow_type: str | None
+    workflow_build_id: str | None
+    workflow_contract_version: PositiveInteger | None
+    required_bindings: tuple[RegistryBindingRequirement, ...]
+    availability: Literal["packaged_runtime_unverified"] = "packaged_runtime_unverified"
+
+
+class RegistryImplementationList(ContractModel):
+    scope: AssetScopeContract
+    items: list[RegistryImplementationView]
+    total: Annotated[int, Field(strict=True, ge=0)]

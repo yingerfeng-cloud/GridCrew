@@ -16,6 +16,12 @@ import {
 import { useState } from "react";
 
 import {
+  NewRegistryObjectForm,
+  RegistryVersionEditor,
+  registryManageAction,
+} from "./RegistryAuthoring";
+
+import {
   getRegistryVersion,
   listRegistryObjects,
   listRegistryVersions,
@@ -161,13 +167,18 @@ function ObjectVersions({
   kind,
   id,
   identity,
+  principal,
+  canManage,
 }: {
   tenant: string;
   kind: RegistryKind;
   id: string;
   identity: string;
+  principal: CurrentPrincipal;
+  canManage: boolean;
 }) {
   const [selectedVersion, setSelectedVersion] = useState<number>();
+  const [editing, setEditing] = useState(false);
   const history = useQuery({
     queryKey: ["registry-library", identity, kind, id, "versions"],
     queryFn: () => listRegistryVersions(tenant, kind, id),
@@ -218,6 +229,20 @@ function ObjectVersions({
         className="form-stack"
       />
       {!versions.length ? <Alert type="info" title="当前没有可读取的版本" /> : null}
+      {canManage && object.status === "active" ? (
+        <Space orientation="vertical" className="form-stack">
+          <Button onClick={() => setEditing(!editing)}>
+            {editing ? "关闭版本编辑" : "配置新版本"}
+          </Button>
+          {editing ? (
+            <RegistryVersionEditor
+              object={object}
+              principal={principal}
+              onSaved={() => history.refetch()}
+            />
+          ) : null}
+        </Space>
+      ) : null}
       {selected ? (
         <FixedVersion
           key={`${selected.snapshot.version}:${selected.checksum}`}
@@ -234,15 +259,21 @@ function RegistryBrowser({
   tenant,
   kind,
   identity,
+  principal,
+  canManage,
 }: {
   tenant: string;
   kind: RegistryKind;
   identity: string;
+  principal: CurrentPrincipal;
+  canManage: boolean;
 }) {
   const queryClient = useQueryClient();
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string>();
+  const [createdId, setCreatedId] = useState<string>();
+  const [creating, setCreating] = useState(false);
   const cursor = cursors[cursors.length - 1];
   const page = useQuery({
     queryKey: ["registry-library", identity, kind, "objects", cursor],
@@ -254,6 +285,7 @@ function RegistryBrowser({
     `${item.name} ${item.business_key}`.toLocaleLowerCase().includes(term),
   );
   const selected = filtered.find((item) => item.id === selectedId);
+  const detailId = !page.isError && !term && createdId === selectedId ? createdId : selected?.id;
   const next = page.isError ? null : page.data?.next_cursor;
   const repeatedCursor = next && cursors.includes(next);
   return (
@@ -272,10 +304,28 @@ function RegistryBrowser({
         >
           刷新能力库
         </Button>
+        {canManage ? (
+          <Button onClick={() => setCreating(!creating)}>
+            {creating ? "关闭新建能力" : "新建能力档案"}
+          </Button>
+        ) : null}
         <Typography.Text type="secondary">
           第 {cursors.length} 页 · 本页 {items.length} 项
         </Typography.Text>
       </Space>
+      {canManage && creating ? (
+        <NewRegistryObjectForm
+          principal={principal}
+          kind={kind}
+          onCreated={(object) => {
+            setCreating(false);
+            setSearch("");
+            setCreatedId(object.id);
+            setSelectedId(object.id);
+            void queryClient.invalidateQueries({ queryKey: ["registry-library", identity, kind] });
+          }}
+        />
+      ) : null}
       {page.isError ? (
         <Alert type="error" title="能力列表读取失败" description={page.error.message} />
       ) : null}
@@ -327,13 +377,15 @@ function RegistryBrowser({
         </Button>
       </Space>
       {repeatedCursor ? <Alert type="error" title="分页游标重复，请刷新能力库" /> : null}
-      {selected ? (
+      {detailId ? (
         <ObjectVersions
-          key={selected.id}
+          key={detailId}
           tenant={tenant}
           kind={kind}
-          id={selected.id}
+          id={detailId}
           identity={identity}
+          principal={principal}
+          canManage={canManage}
         />
       ) : null}
     </Space>
@@ -372,6 +424,8 @@ export function RegistryLibrary({
         tenant={tenant}
         kind={kind}
         identity={identity}
+        principal={principal}
+        canManage={principal.actor_type === "human" && actions.includes(registryManageAction(kind))}
       />
     </section>
   );

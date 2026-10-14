@@ -74,6 +74,15 @@ class DeploymentCatalog:
             raise DependencyResolutionError("binding is not deployed")
         return binding
 
+    def bindings(self, kind: AssetKind) -> tuple[DeploymentBinding, ...]:
+        """Packaged server bindings only; this does not prove a running worker is available."""
+        return tuple(
+            sorted(
+                (entry for entry in self._entries.values() if entry.kind is kind),
+                key=lambda entry: entry.binding_id,
+            )
+        )
+
     def verify(self, descriptor: DependencyDescriptor) -> None:
         reference = descriptor.reference
         if reference.kind not in REGISTRY_KINDS:

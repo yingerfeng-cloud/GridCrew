@@ -490,6 +490,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/connectors/implementations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Implementations */
+    get: operations["list_connectors_implementations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/connectors/{object_id}": {
     parameters: {
       query?: never;
@@ -1919,6 +1936,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/skills/implementations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Implementations */
+    get: operations["list_skills_implementations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/skills/{object_id}": {
     parameters: {
       query?: never;
@@ -2281,6 +2315,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tools/implementations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Implementations */
+    get: operations["list_tools_implementations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tools/{object_id}": {
     parameters: {
       query?: never;
@@ -2432,6 +2483,23 @@ export interface paths {
     put?: never;
     /** Create Object */
     post: operations["create_workflow_definitions"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workflow-definitions/implementations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Implementations */
+    get: operations["list_workflow_definitions_implementations"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5741,6 +5809,16 @@ export interface components {
        */
       source_read_id: string;
     };
+    /** RegistryBindingRequirement */
+    RegistryBindingRequirement: {
+      /** Binding Id */
+      binding_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "skill" | "workflow" | "tool" | "connector";
+    };
     /** RegistryGovernance */
     RegistryGovernance: {
       /**
@@ -5777,6 +5855,45 @@ export interface components {
        * @default 60
        */
       timeout_seconds: number;
+    };
+    /** RegistryImplementationList */
+    RegistryImplementationList: {
+      /** Items */
+      items: components["schemas"]["RegistryImplementationView"][];
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Total */
+      total: number;
+    };
+    /** RegistryImplementationView */
+    RegistryImplementationView: {
+      /**
+       * Availability
+       * @default packaged_runtime_unverified
+       * @constant
+       */
+      availability: "packaged_runtime_unverified";
+      /** Binding Id */
+      binding_id: string;
+      /** Implementation Digest */
+      implementation_digest: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "skill" | "workflow" | "tool" | "connector";
+      /** Name */
+      name: string;
+      /** Required Bindings */
+      required_bindings: components["schemas"]["RegistryBindingRequirement"][];
+      schemas: components["schemas"]["CapabilitySchemasContract"];
+      /** Summary */
+      summary: string;
+      /** Workflow Build Id */
+      workflow_build_id: string | null;
+      /** Workflow Contract Version */
+      workflow_contract_version: number | null;
+      /** Workflow Type */
+      workflow_type: string | null;
     };
     /** RegistryObjectList */
     RegistryObjectList: {
@@ -10010,6 +10127,83 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RegistryObjectView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_connectors_implementations: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RegistryImplementationList"];
         };
       };
       /** @description Unauthorized */
@@ -18235,6 +18429,83 @@ export interface operations {
       };
     };
   };
+  list_skills_implementations: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RegistryImplementationList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_skills: {
     parameters: {
       query?: never;
@@ -20015,6 +20286,83 @@ export interface operations {
       };
     };
   };
+  list_tools_implementations: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RegistryImplementationList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_tools: {
     parameters: {
       query?: never;
@@ -20939,6 +21287,83 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RegistryObjectView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_workflow_definitions_implementations: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RegistryImplementationList"];
         };
       };
       /** @description Unauthorized */

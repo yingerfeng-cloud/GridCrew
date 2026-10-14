@@ -192,3 +192,27 @@ it("uses a separate query identity after tenant changes", async () => {
   );
   expect(screen.queryByText("读取并核验合成资料")).toBeNull();
 });
+
+it("shows authoring only for a human with the explicit manage action and hides it on revocation", async () => {
+  const active = { ...object, status: "active" as const };
+  vi.mocked(listRegistryObjects).mockResolvedValue({
+    items: [active],
+    total: 1,
+    next_cursor: null,
+  });
+  vi.mocked(listRegistryVersions).mockResolvedValue({ object: active, versions: [version] });
+  const view = setup(["skill:read", "skill:manage"]);
+  expect(screen.getByRole("button", { name: "新建能力档案" })).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "查看能力 文件核验" }));
+  await screen.findByRole("button", { name: "配置新版本" });
+  view.rerender(view.ui(["skill:read"]));
+  expect(screen.queryByRole("button", { name: "新建能力档案" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "配置新版本" })).toBeNull();
+});
+
+it("does not offer authoring to a service identity even with manage in the snapshot", async () => {
+  const view = setup(["skill:read", "skill:manage"]);
+  view.rerender(view.ui(["skill:read", "skill:manage"], { ...principal, actor_type: "service" }));
+  await screen.findByRole("button", { name: "查看能力 文件核验" });
+  expect(screen.queryByRole("button", { name: "新建能力档案" })).toBeNull();
+});

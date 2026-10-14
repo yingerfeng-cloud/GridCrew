@@ -10,10 +10,12 @@ from fastapi import Depends, FastAPI, Header, Path, Query, Request, Response
 from gridcrew_application.platform import AuthorizationSubject, InvalidMutation
 from gridcrew_application.registry import RegistryObjectRecord, RegistryService
 from gridcrew_contracts import ErrorEnvelope
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.platform import ResourceStatus
 from gridcrew_contracts.registry import (
     CreateRegistryObjectRequest,
     CreateRegistryVersionRequest,
+    RegistryImplementationList,
     RegistryKind,
     RegistryObjectList,
     RegistryObjectView,
@@ -23,8 +25,10 @@ from gridcrew_contracts.registry import (
     RegistryVersionView,
     UpdateRegistryObjectRequest,
 )
-from gridcrew_domain.assembly import AssetKind
+from gridcrew_domain.assembly import AssetKind, AssetScope
 from gridcrew_domain.registry import RegistryVersion
+
+from gridcrew_api.registry_catalog import describe_registry_implementation
 
 FAMILIES = {
     AssetKind.SKILL: "skills",
@@ -94,6 +98,39 @@ def _register_family(
         )
         response.headers["ETag"] = f'"{record.revision}"'
         return _view(record)
+
+    @app.get(
+        base + "/implementations",
+        response_model=RegistryImplementationList,
+        responses=ERRORS,
+        tags=[route],
+        operation_id="list_" + operation + "_implementations",
+    )
+    async def list_implementations(
+        request: Request,
+        response: Response,
+        organization_id: UUID | None = None,
+        workspace_id: UUID | None = None,
+        subject: AuthorizationSubject = subject_marker,
+    ) -> RegistryImplementationList:
+        if workspace_id is not None and organization_id is None:
+            raise InvalidMutation("A workspace needs its organization")
+        try:
+            scope = AssetScope(subject.tenant_id, organization_id, workspace_id)
+        except ValueError:
+            raise InvalidMutation("Target scope is invalid") from None
+        bindings = await _service(request).authoring_bindings(subject, kind, scope)
+        response.headers["Cache-Control"] = "no-store"
+        items = [describe_registry_implementation(binding) for binding in bindings]
+        return RegistryImplementationList(
+            scope=AssetScopeContract(
+                tenant_id=scope.tenant_id,
+                organization_id=scope.organization_id,
+                workspace_id=scope.workspace_id,
+            ),
+            items=items,
+            total=len(items),
+        )
 
     @app.get(
         base + "/{object_id}",
