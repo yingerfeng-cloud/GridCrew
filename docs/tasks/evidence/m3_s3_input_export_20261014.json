@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "c317044",
+  "scope": "M3 current model input export permission, fixed policies and exact synthetic provenance",
+  "status": "software_verified_formal_runtime_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "input_export_proof_implemented": true,
+    "explicit_permission": "model_input:export",
+    "automatic_admin_or_service_grant": false,
+    "approved_payload_records": 80,
+    "source_fixtures": 20,
+    "input_only_case_contexts": 60,
+    "expected_answers_in_case_wire_context": false,
+    "current_permission_and_lineage_rechecked": true,
+    "arbitrary_task_metadata_prompt_or_tool_output_approved": false,
+    "production_api_or_worker_wiring": false,
+    "actual_iam_or_model_input_objects_written": false,
+    "docker_or_database_run": false,
+    "new_dependency_lock_or_migration": false,
+    "public_api_or_frontend_changed": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "evaluation_or_publication_created": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1413,
+      "deselected": 258,
+      "seconds": 22.35,
+      "scope": "integration/e2e excluded; existing native SDK probes included"
+    },
+    "targeted": {
+      "exit_code": 0,
+      "passed": 31,
+      "seconds": 0.36,
+      "scope": "9 corpus/permission and 22 SQL/authority composition checks; explicit doubles",
+      "evidence": "independent tool output; also included in full backend regression; no separate generated log"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 517
+    },
+    "ruff_format": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources": 917
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "modules": [
+        {
+          "package": "gridcrew-application",
+          "module": "gridcrew_application/model_input_exports.py",
+          "bytes": 2825,
+          "sha256": "5197b1a09a8bfcc1354ad211feb2a5754f1c00fcda1b920f005bf4fdb15885d3",
+          "source_bytes_equal": true
+        },
+        {
+          "package": "gridcrew-application",
+          "module": "gridcrew_application/policy.py",
+          "bytes": 17129,
+          "sha256": "a78a7a1e7d28b73eedf0231958ef4ccc2d4a6467c95d0d76fa5c85e75fdb8668",
+          "source_bytes_equal": true
+        },
+        {
+          "package": "gridcrew-persistence",
+          "module": "gridcrew_persistence/model_input_exports.py",
+          "bytes": 12249,
+          "sha256": "011bf9cecb1856ad92ed41aeb7fa4c5d774024977644e1839cd8ac7aa15f83f7",
+          "source_bytes_equal": true
+        }
+      ]
+    },
+    "frontend": "unchanged_not_rerun_in_this_batch"
+  },
+  "log_directory": ".tools/m3-s3-input-export-20261014",
+  "modified_files": [
+    "docs/tasks/GridCrew_M3_S3_模型输入外发证明执行记录.md",
+    "docs/tasks/evidence/m3_s3_input_export_20261014.json",
+    "docs/tasks/index.md",
+    "packages/py/application/src/gridcrew_application/model_input_exports.py",
+    "packages/py/application/src/gridcrew_application/policy.py",
+    "packages/py/application/tests/test_model_input_exports.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_input_exports.py",
+    "packages/py/persistence/tests/test_sql_model_input_exports.py"
+  ]
+}

@@ -108,6 +108,7 @@ class Action(StrEnum):
     AUDIT_READ = "audit:read"
     EVALUATION_READ = "evaluation:read"
     EVALUATION_MANAGE = "evaluation:manage"
+    MODEL_INPUT_EXPORT = "model_input:export"
 
 
 ACTION_CATALOG = frozenset(action.value for action in Action)
@@ -129,6 +130,7 @@ M3_AUTHORING_ACTIONS = frozenset(
         "employee_assembly",
         "knowledge_snapshot",
         "evaluation",
+        "model_input",
     }
 )
 ALLOWED_CONDITION_KEYS = frozenset(
