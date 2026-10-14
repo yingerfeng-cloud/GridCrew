@@ -17,6 +17,11 @@ from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.agent_decisions import (
+    AgentCapabilityContract,
+    agent_decision_validator,
+    decision_identity,
+)
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.position_blueprints import (
@@ -54,7 +59,12 @@ class ModelMessageTokenCounter(Protocol):
 
 
 class ModelMessageComposer:
-    def __init__(self, outputs: Sequence[CompiledModelOutput]) -> None:
+    def __init__(
+        self,
+        outputs: Sequence[CompiledModelOutput],
+        *,
+        agent_capabilities: Sequence[AgentCapabilityContract] = (),
+    ) -> None:
         schemas = {}
         identities = set()
         for output in outputs:
@@ -68,6 +78,14 @@ class ModelMessageComposer:
             identities.add((ref.schema_key, ref.schema_version))
             schemas[ref] = output.schema_bytes.decode("utf-8")
         self._schemas = MappingProxyType(schemas)
+        self._agent_contracts = MappingProxyType(
+            {
+                (item.binding.kind.value, item.binding.binding_id): item
+                for item in agent_capabilities
+            }
+        )
+        if len(self._agent_contracts) != len(agent_capabilities):
+            raise ValueError("agent capability schema catalog is ambiguous")
 
     def compose(
         self,
@@ -139,6 +157,7 @@ class ModelMessageComposer:
                 {
                     "artifact": reference.model_dump(mode="json"),
                     "media_type": source.media_type,
+                    "size_bytes": source.size_bytes,
                     "content_utf8": source.content.decode("utf-8"),
                 }
             )
@@ -161,6 +180,41 @@ class ModelMessageComposer:
                 for dep in (*release.content.skills, *release.content.tools)
             ],
         }
+        if request.output_contract == agent_decision_validator().contract:
+            capabilities = []
+            for node in release.dependency_manifest.nodes:
+                dep = node.descriptor
+                if dep.reference.kind not in {"skill", "tool"}:
+                    continue
+                contract = self._agent_contracts.get((dep.reference.kind, dep.binding_id or ""))
+                if contract is None or (
+                    dep.implementation_digest,
+                    dep.input_schema_checksum,
+                    dep.output_schema_checksum,
+                ) != (
+                    contract.binding.implementation_digest,
+                    contract.binding.input_schema_checksum,
+                    contract.binding.output_schema_checksum,
+                ):
+                    raise InvalidMutation(
+                        "Agent capability schema differs from the pinned deployment"
+                    )
+                capabilities.append(
+                    {
+                        **dep.model_dump(mode="json"),
+                        "input_json_schema": contract.input_type.model_json_schema(),
+                        "output_json_schema": contract.output_type.model_json_schema(),
+                        "effect": contract.effect,
+                    }
+                )
+            system.update(
+                decision_identity=decision_identity(request).model_dump(mode="json"),
+                position_reference=release.content.position.model_dump(mode="json"),
+                selected_skill_options=[
+                    d.reference.model_dump(mode="json") for d in release.content.skills
+                ],
+                capabilities=capabilities,
+            )
         messages = [
             {
                 "role": "system",
