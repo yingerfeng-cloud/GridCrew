@@ -56,3 +56,28 @@ def test_unapproved_aliases_cannot_resolve_to_credentials(key: str) -> None:
     inventory = ModelTargetInventory(configured(), tenant_id=uuid4())
     with pytest.raises(ValueError):
         inventory.descriptor_data(key)
+
+
+@pytest.mark.parametrize("mode", ["disabled", "tenant", "snapshot", "alias"])
+def test_credential_resolution_requires_enabled_exact_tenant_snapshot(mode: str) -> None:
+    settings = configured().model_copy(update={"calls_enabled": mode != "disabled"})
+    inventory = ModelTargetInventory(settings, tenant_id=uuid4())
+    with pytest.raises(ValueError):
+        inventory.resolve_credential(
+            uuid4() if mode == "tenant" else inventory.tenant_id,
+            "unknown.vendor" if mode == "alias" else "bailian.cn.flash.20260715",
+            uuid4() if mode == "snapshot" else inventory.binding_id,
+        )
+
+
+@pytest.mark.parametrize("primary", [True, False])
+def test_enabled_snapshot_returns_only_its_corresponding_secret_wrapper(primary: bool) -> None:
+    settings = configured().model_copy(update={"calls_enabled": True})
+    inventory = ModelTargetInventory(settings, tenant_id=uuid4())
+    value = inventory.resolve_credential(
+        inventory.tenant_id,
+        "bailian.cn.flash.20260715" if primary else "ark.cn.lite.260915",
+        inventory.binding_id,
+    )
+    assert value is (settings.bailian_api_key if primary else settings.ark_api_key)
+    assert "software-primary-credential" not in repr(value)

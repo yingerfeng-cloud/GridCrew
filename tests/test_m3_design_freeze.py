@@ -13,6 +13,8 @@ from scripts.verify_m3_s0_design_freeze import (
     MODEL_LOCK_ARCHIVE,
     MODEL_LOCK_EXTENSION,
     ROOT,
+    TRANSPORT_LOCK_ARCHIVE,
+    TRANSPORT_LOCK_EXTENSION,
     verify,
 )
 
@@ -26,7 +28,14 @@ def frozen_copy(tmp_path: Path) -> Path:
         shutil.copyfile(ROOT / path, tmp_path / path)
     (tmp_path / MANIFEST).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / MANIFEST, tmp_path / MANIFEST)
-    for path in (LOCK_ARCHIVE, LOCK_EXTENSION, MODEL_LOCK_ARCHIVE, MODEL_LOCK_EXTENSION):
+    for path in (
+        LOCK_ARCHIVE,
+        LOCK_EXTENSION,
+        MODEL_LOCK_ARCHIVE,
+        MODEL_LOCK_EXTENSION,
+        TRANSPORT_LOCK_ARCHIVE,
+        TRANSPORT_LOCK_EXTENSION,
+    ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
     return tmp_path
@@ -55,6 +64,7 @@ def test_frozen_copy_is_valid_before_negative_mutation(frozen_copy: Path) -> Non
         "base_archive",
         "receipt",
         "frontend_lock",
+        "httpx_direct_pin",
     ],
 )
 def test_internal_extension_cannot_change_external_or_unplanned_graph(
@@ -62,9 +72,7 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
     alteration: str,
 ) -> None:
     lock = frozen_copy / "uv.lock"
-    active_receipt = (
-        MODEL_LOCK_EXTENSION if (frozen_copy / MODEL_LOCK_EXTENSION).is_file() else LOCK_EXTENSION
-    )
+    active_receipt = TRANSPORT_LOCK_EXTENSION
     text = lock.read_text()
     if alteration == "external_version":
         text = text.replace('version = "1.20.0"', 'version = "1.20.1"', 1)
@@ -103,6 +111,8 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
         body = json.loads(p.read_text())
         body["schema_version"] = True
         p.write_text(json.dumps(body))
+    elif alteration == "httpx_direct_pin":
+        text = text.replace('specifier = "==0.28.1"', 'specifier = ">=0.28.1"', 1)
     else:
         p = frozen_copy / "pnpm-lock.yaml"
         p.write_bytes(p.read_bytes() + b" ")
@@ -119,7 +129,7 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
     assert verify(frozen_copy)
 
 
-@pytest.mark.parametrize("path", [LOCK_EXTENSION, MODEL_LOCK_ARCHIVE])
+@pytest.mark.parametrize("path", [LOCK_EXTENSION, MODEL_LOCK_ARCHIVE, TRANSPORT_LOCK_ARCHIVE])
 def test_model_extension_cannot_break_its_approved_tool_chain(
     frozen_copy: Path, path: Path
 ) -> None:

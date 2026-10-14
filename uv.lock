@@ -479,10 +479,14 @@ version = "0.0.0"
 source = { editable = "packages/py/model_gateway" }
 dependencies = [
     { name = "gridcrew-contracts" },
+    { name = "httpx" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "gridcrew-contracts", editable = "packages/py/contracts" }]
+requires-dist = [
+    { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "httpx", specifier = "==0.28.1" },
+]
 
 [[package]]
 name = "gridcrew-object-store"

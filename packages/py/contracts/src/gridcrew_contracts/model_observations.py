@@ -11,7 +11,7 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 Attempt = Annotated[int, Field(strict=True, ge=1, le=6)]
 TransportError = Literal[
-    "timeout", "connection_lost", "cancelled_after_send", "process_interrupted"
+    "timeout", "connection_lost", "cancelled_after_send", "process_interrupted", "response_rejected"
 ]
 
 

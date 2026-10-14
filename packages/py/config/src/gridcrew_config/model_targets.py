@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
+from pydantic import SecretStr
+
 from gridcrew_config.model_gateway import (
     ARK_CREDENTIAL_REF,
     BAILIAN_CREDENTIAL_REF,
@@ -28,6 +30,27 @@ class ModelTargetInventory:
     @property
     def calls_enabled(self) -> bool:
         return self._settings.calls_enabled
+
+    def resolve_credential(
+        self, tenant_id: UUID, target_key: str, credential_binding_id: UUID
+    ) -> SecretStr:
+        """Private send-time access to this exact loaded snapshot; never load a file here."""
+        if (
+            tenant_id != self.tenant_id
+            or credential_binding_id != self.binding_id
+            or not self.authorized_configuration
+            or not self.calls_enabled
+        ):
+            raise ValueError("enabled tenant-bound credential snapshot is required")
+        self.descriptor_data(target_key)
+        secret = (
+            self._settings.bailian_api_key
+            if target_key == "bailian.cn.flash.20260715"
+            else self._settings.ark_api_key
+        )
+        if secret is None:
+            raise ValueError("configured target credential is unavailable")
+        return secret
 
     def descriptor_data(self, target_key: str) -> dict[str, object]:
         s = self._settings

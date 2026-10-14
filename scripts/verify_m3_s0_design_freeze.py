@@ -14,6 +14,10 @@ LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s0_frozen_uv_20261012.lock")
 LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s1_internal_lock_extension_20261013.json")
 MODEL_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s3_before_model_gateway_20261014.lock")
 MODEL_LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s3_model_gateway_lock_extension_20261014.json")
+TRANSPORT_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s3_before_model_transport_20261014.lock")
+TRANSPORT_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s3_model_transport_lock_extension_20261014.json"
+)
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -102,7 +106,7 @@ def _tool_lock_extension(root: Path, original: dict[str, object], current: bytes
         return False
 
 
-def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+def _codec_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     if _tool_lock_extension(root, original, current):
         return True
     if not _owned_file(root, MODEL_LOCK_ARCHIVE) or not _owned_file(root, MODEL_LOCK_EXTENSION):
@@ -152,6 +156,45 @@ def _internal_lock_extension(root: Path, original: dict[str, object], current: b
             }
         )
         expected["package"].sort(key=lambda value: value["name"])
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
+def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    if _codec_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, TRANSPORT_LOCK_ARCHIVE) or not _owned_file(
+        root, TRANSPORT_LOCK_EXTENSION
+    ):
+        return False
+    try:
+        before = (root / TRANSPORT_LOCK_ARCHIVE).read_bytes()
+        if not _codec_lock_extension(root, original, before):
+            return False
+        receipt = json.loads((root / TRANSPORT_LOCK_EXTENSION).read_text())
+        if not _same_json(
+            receipt,
+            {
+                "schema_version": 1,
+                "scope": "planned_first_party_model_gateway_http_transport_only",
+                "base_path": str(TRANSPORT_LOCK_ARCHIVE),
+                "base_bytes": len(before),
+                "base_sha256": hashlib.sha256(before).hexdigest(),
+                "implementation_path": "uv.lock",
+                "implementation_bytes": len(current),
+                "implementation_sha256": hashlib.sha256(current).hexdigest(),
+            },
+        ):
+            return False
+        expected = tomllib.loads(before.decode())
+        packages = [p for p in expected["package"] if p["name"] == "gridcrew-model-gateway"]
+        if len(packages) != 1:
+            return False
+        package = packages[0]
+        package["dependencies"].append({"name": "httpx"})
+        package["metadata"]["requires-dist"].append({"name": "httpx", "specifier": "==0.28.1"})
+        # Preserve every other first-party record and every external artifact/version/hash.
         return _same_json(tomllib.loads(current.decode()), expected)
     except (ValueError, TypeError, KeyError, UnicodeError):
         return False

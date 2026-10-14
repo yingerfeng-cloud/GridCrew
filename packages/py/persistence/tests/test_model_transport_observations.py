@@ -454,7 +454,9 @@ async def test_storage_readback_failure_never_certifies_an_evidence_or_receipt(
     assert len(f.evidence) == 1
 
 
-@pytest.mark.parametrize("mode", ["valid", "missing_target", "stale_claim"])
+@pytest.mark.parametrize(
+    "mode", ["valid", "missing_target", "stale_claim", "target_drift", "snapshot"]
+)
 async def test_send_transaction_pins_its_verified_actual_target_before_any_sender_can_run(
     monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
@@ -499,8 +501,21 @@ async def test_send_transaction_pins_its_verified_actual_target_before_any_sende
             await journal.mark_sending(claim)
     elif mode == "stale_claim":
         assert not await journal.mark_sending(claim)
+    elif mode == "target_drift":
+        with pytest.raises(InvalidMutation, match="Prepared target differs"):
+            await journal.begin_send(
+                claim,
+                expected_target=f.context.send.target.model_copy(
+                    update={"credential_binding_id": uuid4()}
+                ),
+            )
     else:
-        assert await journal.mark_sending(claim)
+        if mode == "snapshot":
+            snapshot = await journal.begin_send(claim, expected_target=f.context.send.target)
+            assert snapshot is not None and snapshot.call_id == claim.call_id
+            assert snapshot.target == f.context.send.target
+        else:
+            assert await journal.mark_sending(claim)
         assert f.binding.snapshot["target"] == f.context.send.target.model_dump(mode="json")
         sent_at, budget_sent_at = f.send_times()
         assert sent_at is not None
@@ -508,7 +523,7 @@ async def test_send_transaction_pins_its_verified_actual_target_before_any_sende
         assert f.binding.checksum == payload_checksum(f.binding.snapshot)
         assert budget_sent_at == sent_at
         assert f.call.state == "sending"
-    if mode != "valid":
+    if mode not in {"valid", "snapshot"}:
         assert cast(object, f.binding) is None
         assert f.reservation.sent_at is None and f.call.state == "claimed"
 

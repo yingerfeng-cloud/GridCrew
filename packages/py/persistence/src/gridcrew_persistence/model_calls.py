@@ -1,7 +1,6 @@
 """Persistent call facts with fencing; all authority and I/O remain separate."""
 
 import hashlib
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal, Protocol
 from uuid import UUID, uuid4
@@ -15,6 +14,8 @@ from gridcrew_application.model_call_identity import (
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_observations import ModelSendSnapshot
+from gridcrew_contracts.model_sending import ModelAttemptClaim as ModelAttemptClaim
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -44,16 +45,6 @@ class ModelCallAuthority(Protocol):
         stage: Literal["register", "claim", "send", "receipt", "retry"],
         receipt: ModelCallReceipt | None = None,
     ) -> BudgetGrant: ...
-
-
-@dataclass(frozen=True, slots=True)
-class ModelAttemptClaim:
-    tenant_id: UUID
-    call_id: UUID
-    number: int
-    fence: int
-    token: UUID
-    lease_until: datetime
 
 
 def send_claim_matches(
@@ -275,6 +266,16 @@ class SqlModelCallJournal:
             return claim
 
     async def mark_sending(self, claim: ModelAttemptClaim) -> bool:
+        return await self._begin_send(claim, expected_target=None) is not None
+
+    async def begin_send(
+        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor
+    ) -> ModelSendSnapshot | None:
+        return await self._begin_send(claim, expected_target=expected_target)
+
+    async def _begin_send(
+        self, claim: ModelAttemptClaim, *, expected_target: ModelTargetDescriptor | None
+    ) -> ModelSendSnapshot | None:
         async with self._sessions() as session, session.begin():
             call = await _locked_call(session, claim.tenant_id, claim.call_id)
             request = _request(call)
@@ -285,7 +286,7 @@ class SqlModelCallJournal:
             if attempt.target_key not in grant.allowed_model_targets:
                 raise InvalidMutation("Send target is not in its current fixed policy")
             if not send_claim_matches(call, attempt, claim, now):
-                return False
+                return None
             budget = await session.scalar(
                 select(ModelBudgetReservation)
                 .where(
@@ -303,6 +304,8 @@ class SqlModelCallJournal:
             ]
             if len(targets) != 1:
                 raise InvalidMutation("Send requires its verified exact account/target descriptor")
+            if expected_target is not None and targets[0] != expected_target:
+                raise InvalidMutation("Prepared target differs from its verified send descriptor")
             snapshot = ModelSendSnapshot(
                 tenant_id=call.tenant_id,
                 call_id=call.id,
@@ -330,7 +333,7 @@ class SqlModelCallJournal:
             attempt.state = "sending"
             call.state = "sending"
             await _call_event(session, grant, call.id, request, "sending", call.attempt_count)
-            return True
+            return snapshot
 
     async def append_receipt(self, tenant: UUID, call_id: UUID, receipt: ModelCallReceipt) -> UUID:
         async with self._sessions() as session, session.begin():

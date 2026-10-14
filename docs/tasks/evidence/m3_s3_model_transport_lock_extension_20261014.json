@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "planned_first_party_model_gateway_http_transport_only",
+  "base_path": "docs/tasks/evidence/m3_s3_before_model_transport_20261014.lock",
+  "base_bytes": 190095,
+  "base_sha256": "28f314473d8c50a77cdd58b39de306c4b9f6c7a0c3cd120b798f4f64d641c659",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 190174,
+  "implementation_sha256": "f454fff3e2b4f8be0ecadaded9d7c2c9b9ed7b43ae8afaaddf5f175d18fec3e8"
+}
