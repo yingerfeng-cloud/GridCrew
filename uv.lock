@@ -11,6 +11,7 @@ members = [
     "gridcrew-dispatcher",
     "gridcrew-domain",
     "gridcrew-event-publisher",
+    "gridcrew-model-gateway",
     "gridcrew-object-store",
     "gridcrew-observability",
     "gridcrew-persistence",
@@ -473,6 +474,17 @@ requires-dist = [
 ]
 
 [[package]]
+name = "gridcrew-model-gateway"
+version = "0.0.0"
+source = { editable = "packages/py/model_gateway" }
+dependencies = [
+    { name = "gridcrew-contracts" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "gridcrew-contracts", editable = "packages/py/contracts" }]
+
+[[package]]
 name = "gridcrew-object-store"
 version = "0.0.0"
 source = { editable = "packages/py/object_store" }
@@ -661,6 +673,7 @@ dependencies = [
     { name = "gridcrew-dispatcher" },
     { name = "gridcrew-domain" },
     { name = "gridcrew-event-publisher" },
+    { name = "gridcrew-model-gateway" },
     { name = "gridcrew-object-store" },
     { name = "gridcrew-observability" },
     { name = "gridcrew-persistence" },
@@ -691,6 +704,7 @@ requires-dist = [
     { name = "gridcrew-dispatcher", editable = "workers/dispatcher" },
     { name = "gridcrew-domain", editable = "packages/py/domain" },
     { name = "gridcrew-event-publisher", editable = "workers/event_publisher" },
+    { name = "gridcrew-model-gateway", editable = "packages/py/model_gateway" },
     { name = "gridcrew-object-store", editable = "packages/py/object_store" },
     { name = "gridcrew-observability", editable = "packages/py/observability" },
     { name = "gridcrew-persistence", editable = "packages/py/persistence" },

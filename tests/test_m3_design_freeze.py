@@ -6,7 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from scripts.verify_m3_s0_design_freeze import LOCK_ARCHIVE, LOCK_EXTENSION, MANIFEST, ROOT, verify
+from scripts.verify_m3_s0_design_freeze import (
+    LOCK_ARCHIVE,
+    LOCK_EXTENSION,
+    MANIFEST,
+    MODEL_LOCK_ARCHIVE,
+    MODEL_LOCK_EXTENSION,
+    ROOT,
+    verify,
+)
 
 
 @pytest.fixture
@@ -18,7 +26,7 @@ def frozen_copy(tmp_path: Path) -> Path:
         shutil.copyfile(ROOT / path, tmp_path / path)
     (tmp_path / MANIFEST).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / MANIFEST, tmp_path / MANIFEST)
-    for path in (LOCK_ARCHIVE, LOCK_EXTENSION):
+    for path in (LOCK_ARCHIVE, LOCK_EXTENSION, MODEL_LOCK_ARCHIVE, MODEL_LOCK_EXTENSION):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
     return tmp_path
@@ -54,6 +62,9 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
     alteration: str,
 ) -> None:
     lock = frozen_copy / "uv.lock"
+    active_receipt = (
+        MODEL_LOCK_EXTENSION if (frozen_copy / MODEL_LOCK_EXTENSION).is_file() else LOCK_EXTENSION
+    )
     text = lock.read_text()
     if alteration == "external_version":
         text = text.replace('version = "1.20.0"', 'version = "1.20.1"', 1)
@@ -83,12 +94,12 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
         p = frozen_copy / LOCK_ARCHIVE
         p.write_bytes(p.read_bytes() + b" ")
     elif alteration == "receipt":
-        p = frozen_copy / LOCK_EXTENSION
+        p = frozen_copy / active_receipt
         body = json.loads(p.read_text())
         body["scope"] = "all_first_party"
         p.write_text(json.dumps(body))
     elif alteration == "receipt_bool":
-        p = frozen_copy / LOCK_EXTENSION
+        p = frozen_copy / active_receipt
         body = json.loads(p.read_text())
         body["schema_version"] = True
         p.write_text(json.dumps(body))
@@ -100,11 +111,24 @@ def test_internal_extension_cannot_change_external_or_unplanned_graph(
         # Updating the claimed current SHA must not turn a forbidden delta into an admission.
         from hashlib import sha256
 
-        p = frozen_copy / LOCK_EXTENSION
+        p = frozen_copy / active_receipt
         body = json.loads(p.read_text())
         body["implementation_bytes"] = len(lock.read_bytes())
         body["implementation_sha256"] = sha256(lock.read_bytes()).hexdigest()
         p.write_text(json.dumps(body))
+    assert verify(frozen_copy)
+
+
+@pytest.mark.parametrize("path", [LOCK_EXTENSION, MODEL_LOCK_ARCHIVE])
+def test_model_extension_cannot_break_its_approved_tool_chain(
+    frozen_copy: Path, path: Path
+) -> None:
+    if path == LOCK_EXTENSION:
+        document = json.loads((frozen_copy / path).read_text())
+        document["scope"] = "unrestricted"
+        (frozen_copy / path).write_text(json.dumps(document))
+    else:
+        (frozen_copy / path).write_bytes((frozen_copy / path).read_bytes() + b" ")
     assert verify(frozen_copy)
 
 

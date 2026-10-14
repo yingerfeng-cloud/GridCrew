@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path("docs/tasks/evidence/m3_s0_design_freeze_20261012.json")
 LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s0_frozen_uv_20261012.lock")
 LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s1_internal_lock_extension_20261013.json")
+MODEL_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s3_before_model_gateway_20261014.lock")
+MODEL_LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s3_model_gateway_lock_extension_20261014.json")
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -28,7 +30,7 @@ def _same_json(left: object, right: object) -> bool:
     )
 
 
-def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+def _tool_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Only the planned first-party Tool Gateway graph delta; external records remain exact."""
     if not _owned_file(root, LOCK_ARCHIVE) or not _owned_file(root, LOCK_EXTENSION):
         return False
@@ -96,6 +98,61 @@ def _internal_lock_extension(root: Path, original: dict[str, object], current: b
         # This compares the entire TOML structure: all original registry/source/hash/header fields,
         # plus every untouched first-party record, not only external version numbers.
         return _same_json(actual, expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
+def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    if _tool_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, MODEL_LOCK_ARCHIVE) or not _owned_file(root, MODEL_LOCK_EXTENSION):
+        return False
+    try:
+        before = (root / MODEL_LOCK_ARCHIVE).read_bytes()
+        if not _tool_lock_extension(root, original, before):
+            return False
+        receipt = json.loads((root / MODEL_LOCK_EXTENSION).read_text())
+        if not _same_json(
+            receipt,
+            {
+                "schema_version": 1,
+                "scope": "planned_first_party_model_gateway_codec_only",
+                "base_path": str(MODEL_LOCK_ARCHIVE),
+                "base_bytes": len(before),
+                "base_sha256": hashlib.sha256(before).hexdigest(),
+                "implementation_path": "uv.lock",
+                "implementation_bytes": len(current),
+                "implementation_sha256": hashlib.sha256(current).hexdigest(),
+            },
+        ):
+            return False
+        expected = tomllib.loads(before.decode())
+        name, path = "gridcrew-model-gateway", "packages/py/model_gateway"
+        expected["manifest"]["members"] = sorted([*expected["manifest"]["members"], name])
+        for package in expected["package"]:
+            if package["name"] == "gridcrew-workspace":
+                package["dependencies"] = sorted(
+                    [*package["dependencies"], {"name": name}], key=lambda value: value["name"]
+                )
+                package["metadata"]["requires-dist"] = sorted(
+                    [*package["metadata"]["requires-dist"], {"name": name, "editable": path}],
+                    key=lambda value: value["name"],
+                )
+        expected["package"].append(
+            {
+                "name": name,
+                "version": "0.0.0",
+                "source": {"editable": path},
+                "dependencies": [{"name": "gridcrew-contracts"}],
+                "metadata": {
+                    "requires-dist": [
+                        {"name": "gridcrew-contracts", "editable": "packages/py/contracts"}
+                    ]
+                },
+            }
+        )
+        expected["package"].sort(key=lambda value: value["name"])
+        return _same_json(tomllib.loads(current.decode()), expected)
     except (ValueError, TypeError, KeyError, UnicodeError):
         return False
 

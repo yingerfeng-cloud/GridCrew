@@ -1,0 +1,13 @@
+[project]
+name = "gridcrew-model-gateway"
+version = "0.0.0"
+description = "GridCrew isolated supplier protocol normalization"
+requires-python = ">=3.13,<3.14"
+dependencies = ["gridcrew-contracts"]
+
+[tool.uv.sources]
+gridcrew-contracts = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

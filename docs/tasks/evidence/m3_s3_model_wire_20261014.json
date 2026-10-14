@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "56f1837",
+  "scope": "isolated_model_reply_codec",
+  "verification": {
+    "targeted_passed": 72,
+    "backend_software_passed": 1533,
+    "integration_e2e_deselected": 263,
+    "mypy_files": 531,
+    "ruff_formatted_files": 533,
+    "unchanged_external_lock_records": 91,
+    "compatible_installed_packages": 106,
+    "wheel_modules_byte_verified": 2
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_browser",
+    "model_http",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_fees_cny": "0",
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "222daab330e3f882674a269680e41fb57e8345e072653a1f3f440f4521b037d1",
+      "bytes": 3234
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "28f314473d8c50a77cdd58b39de306c4b9f6c7a0c3cd120b798f4f64d641c659",
+      "bytes": 190095
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "sha256": "bb4fafc1314fd3fa9febd6f7f14ca053c24283f417c91397bb60adae9c4c22e3",
+      "bytes": 10293
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "sha256": "20fd18790c69152d4727306d6408397aad6bee43ba4f3a538aed878ee9ea07d4",
+      "bytes": 5575
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s3_before_model_gateway_20261014.lock",
+      "sha256": "220b7c97270b5df856fc892b809d936dddbfa45ba8d938ca47a35a89f75914db",
+      "bytes": 189666
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s3_model_gateway_lock_extension_20261014.json",
+      "sha256": "acae878a487373400be9d00d3b08de0195780a80082e28c2bbc53fd85a35c8b0",
+      "bytes": 438
+    },
+    {
+      "path": "packages/py/model_gateway/pyproject.toml",
+      "sha256": "415ff8a25065ba69c4bfd6525b56f4b45a61f53ec94e9f4e22b6d69b44ef6f1b",
+      "bytes": 333
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/__init__.py",
+      "sha256": "de3ee56cb9101553cd55c4940486c40006f361209329ff907eec6e3588ddbfc9",
+      "bytes": 82
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/chat_reply.py",
+      "sha256": "4be4dbc98753f6b7e272886c146630ac3f4574cc88aa0ffccd027580e8298f38",
+      "bytes": 7502
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_chat_reply.py",
+      "sha256": "d657a255c7ba9224df33fd330c617f01eddd27c6e6a56e873c6fc0daf2ea6b5d",
+      "bytes": 9659
+    }
+  ],
+  "failures_preserved": [
+    "mypy_usage_status_inference_corrected",
+    "invalid_unicode_rejected_at_json_layer_test_expectation_corrected",
+    "pip_module_unavailable_existing_uv_check_used"
+  ],
+  "next": "task_call_read_ui_and_governed_observation_wiring"
+}
