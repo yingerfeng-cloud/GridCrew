@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "ba9263c",
+  "scope": "M3 native Temporal model execution proof with real SDK probes and SQL binding adapter",
+  "status": "software_and_native_sdk_probe_verified_formal_runtime_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "native_temporal_sdk_probe_run": true,
+    "probe_workflow_executions": 5,
+    "probe_activity_attempts": 6,
+    "native_input_change_rejected": true,
+    "native_retry_attempts_observed": [
+      1,
+      2
+    ],
+    "native_cancel_final_status": "CANCELED",
+    "native_history_replay_without_reexecuting_activity": true,
+    "formal_gridcrew_task_verified": false,
+    "postgresql_or_alternative_database_run": false,
+    "docker_run": false,
+    "production_api_or_worker_wiring": false,
+    "public_api_or_frontend_changed": false,
+    "new_migration": false,
+    "new_external_dependency_or_lock_change": false,
+    "m2_workflow_or_existing_deployment_digest_source_changed": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "evaluation_run_or_publication_created": false,
+    "s3_passed": false,
+    "m3_complete": false,
+    "native_workflow_without_admission_query_rejected": true,
+    "unknown_native_retry_limit_rejected": true
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1382,
+      "deselected": 258,
+      "seconds": 22.81,
+      "scope": "integration/e2e excluded; includes native SDK probe"
+    },
+    "targeted": {
+      "exit_code": 0,
+      "passed": 40,
+      "seconds": 0.4,
+      "scope": "explicit SQL/SDK doubles and authority composition"
+    },
+    "native_sdk": {
+      "exit_code": 0,
+      "passed": 1,
+      "seconds": 0.65,
+      "scope": "isolated actual SDK technical probe, not formal Task/PG/provider acceptance"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 513
+    },
+    "ruff_format": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 909,
+      "sources": 911
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": [
+        {
+          "package": "gridcrew-contracts",
+          "module": "gridcrew_contracts/model_execution.py",
+          "bytes": 1027,
+          "sha256": "1010bd9a472f7834475335fb05672afb9d9696f5dad4d3e061399297d285b7eb",
+          "source_bytes_equal": true
+        },
+        {
+          "package": "gridcrew-application",
+          "module": "gridcrew_application/model_execution.py",
+          "bytes": 497,
+          "sha256": "128914d3e5fe335412b4a5644c4fe22248041cae2436f828b5978ee17ddb9901",
+          "source_bytes_equal": true
+        },
+        {
+          "package": "gridcrew-persistence",
+          "module": "gridcrew_persistence/model_execution.py",
+          "bytes": 3093,
+          "sha256": "80e9c84bd14ef570128cea5d53dad349c898cdb189cc4bb96c6c088880f3aa3a",
+          "source_bytes_equal": true
+        },
+        {
+          "package": "gridcrew-temporal-workflows",
+          "module": "gridcrew_temporal_workflows/model_execution.py",
+          "bytes": 5869,
+          "sha256": "f6d66c654ef4a6fb24d26a57686876a6d437f6aa2c3fa035d516b67fe59bc83e",
+          "source_bytes_equal": true
+        }
+      ]
+    },
+    "frontend": "unchanged_not_rerun_in_this_batch"
+  },
+  "failures_preserved": [
+    {
+      "log": ".tools/m3-s3-native-model-proof-20261014/native-sdk.first-failure.log",
+      "reason": "native cancel probe lacked periodic heartbeat"
+    },
+    {
+      "log": ".tools/m3-s3-native-model-proof-20261014/native-sdk.second-failure.log",
+      "reason": "probe swallowed cancellation instead of forwarding it to Temporal"
+    },
+    {
+      "log": ".tools/m3-s3-native-model-proof-20261014/backend.policy-observation-failure.log",
+      "reason": "SDK Activity.Info omitted configured retry policy; strict first check rejected one native probe"
+    },
+    {
+      "log": ".tools/m3-s3-native-model-proof-20261014/native-sdk.policy-observation.log",
+      "reason": "bounded metadata probe confirmed retry_policy=None; native Describe cap now required"
+    }
+  ],
+  "log_directory": ".tools/m3-s3-native-model-proof-20261014",
+  "modified_files": [
+    "docs/tasks/GridCrew_M3_S3_原生模型执行证明执行记录.md",
+    "docs/tasks/evidence/m3_s3_native_model_proof_20261014.json",
+    "docs/tasks/index.md",
+    "packages/py/application/src/gridcrew_application/model_execution.py",
+    "packages/py/contracts/src/gridcrew_contracts/model_execution.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_execution.py",
+    "packages/py/persistence/tests/test_model_execution.py",
+    "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+    "packages/py/temporal_workflows/tests/test_model_execution_native.py",
+    "packages/py/temporal_workflows/tests/test_model_execution_verifier.py"
+  ]
+}

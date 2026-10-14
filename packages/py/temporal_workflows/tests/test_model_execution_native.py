@@ -1,0 +1,250 @@
+"""Actual SDK execution-proof probes; not GridCrew Task/PG/model/provider acceptance."""
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
+
+import pytest
+from temporalio import activity, workflow
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
+from temporalio.common import RetryPolicy
+from temporalio.exceptions import ApplicationError
+from temporalio.testing import WorkflowEnvironment
+from temporalio.worker import Replayer, Worker
+
+with workflow.unsafe.imports_passed_through():
+    from gridcrew_contracts.assembly import FrozenContract
+    from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+    from gridcrew_contracts.model_execution import (
+        ModelActivityAdmission,
+        ModelExecutionBinding,
+        ModelExecutionProofRejected,
+    )
+    from gridcrew_temporal_workflows import DATA_CONVERTER
+    from gridcrew_temporal_workflows.model_execution import (
+        COGNITIVE_ACTIVITY_NAME,
+        COGNITIVE_TASK_QUEUE,
+        MODEL_ADMISSION_QUERY,
+        TemporalModelExecutionVerifier,
+    )
+
+    from tests.fixtures.m3_model_call_inputs import inputs
+
+WORKFLOW_QUEUE = "gridcrew.software.model-execution-proof"
+PROBE_BUILD = "gridcrew.software.model-proof-v1"
+
+
+class ProbeRequest(FrozenContract):
+    request: ModelCallRequest
+    scenario: Literal["current", "changed_input", "retry", "cancel"]
+
+
+@workflow.defn(name="GridCrewSoftwareModelExecutionProofWorkflow")
+class NativeProofWorkflow:
+    @workflow.run
+    async def run(self, request: ProbeRequest) -> str:
+        self._request = request
+        result = await workflow.execute_activity(
+            COGNITIVE_ACTIVITY_NAME,
+            request,
+            activity_id="cognitive-step",
+            result_type=str,
+            task_queue=COGNITIVE_TASK_QUEUE,
+            start_to_close_timeout=timedelta(seconds=30),
+            schedule_to_close_timeout=timedelta(seconds=60),
+            heartbeat_timeout=timedelta(seconds=10),
+            retry_policy=RetryPolicy(
+                initial_interval=timedelta(milliseconds=1), maximum_attempts=2
+            ),
+            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        )
+
+        if not isinstance(result, str):
+            raise TypeError("software probe returned an unexpected result")
+        return result
+
+    @workflow.query(name=MODEL_ADMISSION_QUERY)
+    def admission(self) -> ModelActivityAdmission:
+        data = self._request.request.model_dump(
+            exclude={"call_key", "request_hash", "budget_reservation_id"}
+        )
+        if self._request.scenario == "changed_input":
+            data["context"]["input_digest"] = "f" * 64
+        return ModelActivityAdmission(
+            phase="model_step",
+            inputs=ModelCallInputs.model_validate(data),
+            activity_id="cognitive-step",
+            workflow_build_id=PROBE_BUILD,
+            cancel_requested=False,
+        )
+
+
+@workflow.defn(name="GridCrewSoftwareNoModelAdmissionWorkflow")
+class NoAdmissionWorkflow:
+    @workflow.run
+    async def run(self, request: ProbeRequest) -> str:
+        result = await workflow.execute_activity(
+            COGNITIVE_ACTIVITY_NAME,
+            request,
+            activity_id="cognitive-step",
+            result_type=str,
+            task_queue=COGNITIVE_TASK_QUEUE,
+            start_to_close_timeout=timedelta(seconds=30),
+            schedule_to_close_timeout=timedelta(seconds=60),
+            heartbeat_timeout=timedelta(seconds=10),
+            retry_policy=RetryPolicy(maximum_attempts=1),
+        )
+        if not isinstance(result, str):
+            raise TypeError("software probe returned an unexpected result")
+        return result
+
+
+class NativeProofActivities:
+    def __init__(self, client: Client) -> None:
+        self.client = client
+        self.events: list[str] = []
+        self.retry_limits: list[int | None] = []
+        self.started, self.finished = asyncio.Event(), asyncio.Event()
+
+    @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
+    async def check(self, request: ProbeRequest) -> str:
+        info = activity.info()
+        self.retry_limits.append(info.retry_policy.maximum_attempts if info.retry_policy else None)
+        assert info.workflow_id and info.workflow_run_id and info.workflow_type
+        binding = ModelExecutionBinding(
+            namespace=self.client.namespace,
+            workflow_id=info.workflow_id,
+            run_id=info.workflow_run_id,
+            run_generation=1,
+            workflow_type=info.workflow_type,
+            workflow_task_queue=WORKFLOW_QUEUE,
+            workflow_build_id=PROBE_BUILD,
+        )
+        if request.scenario == "cancel":
+            self.started.set()
+            try:
+                while not activity.is_cancelled():
+                    activity.heartbeat({"phase": "native-proof-cancel-probe"})
+                    try:
+                        await asyncio.wait_for(activity.wait_for_cancelled(), timeout=0.05)
+                    except TimeoutError:
+                        continue
+            except asyncio.CancelledError:
+                pass
+        try:
+            await TemporalModelExecutionVerifier(self.client).verify(binding, request.request)
+        except ModelExecutionProofRejected as error:
+            self.events.append(str(error))
+            self.finished.set()
+            if activity.is_cancelled():
+                raise asyncio.CancelledError from None
+            return "rejected"
+        self.events.append(f"verified.attempt.{info.attempt}")
+        if request.scenario == "retry" and info.attempt == 1:
+            raise ApplicationError(
+                "software probe injects one failure before retry", type="NativeProbeRetry"
+            )
+        return "verified"
+
+
+def request(scenario: Literal["current", "changed_input", "retry", "cancel"]) -> ProbeRequest:
+    data = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(minutes=5)})
+    return ProbeRequest(
+        request=ModelCallRequest(
+            **data.model_dump(),
+            call_key="software.call",
+            request_hash="a" * 64,
+            budget_reservation_id=uuid4(),
+        ),
+        scenario=scenario,
+    )
+
+
+@pytest.fixture
+def temporal_test_server_cache() -> str:
+    cache = Path(".tools/temporal-test-server").resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    return str(cache)
+
+
+async def test_native_query_pending_attempt_input_change_retry_cancellation_and_replay(
+    temporal_test_server_cache: str,
+) -> None:
+    async with await WorkflowEnvironment.start_time_skipping(
+        data_converter=DATA_CONVERTER, download_dest_dir=temporal_test_server_cache
+    ) as environment:
+        activities = NativeProofActivities(environment.client)
+        async with (
+            Worker(
+                environment.client,
+                task_queue=WORKFLOW_QUEUE,
+                workflows=[NativeProofWorkflow, NoAdmissionWorkflow],
+                build_id=PROBE_BUILD,
+            ),
+            Worker(
+                environment.client,
+                task_queue=COGNITIVE_TASK_QUEUE,
+                activities=[activities.check],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=50),
+            ),
+        ):
+            positive = await environment.client.start_workflow(
+                NativeProofWorkflow.run,
+                request("current"),
+                id="model-proof-" + uuid4().hex,
+                task_queue=WORKFLOW_QUEUE,
+            )
+            assert await positive.result() == "verified", (
+                activities.events,
+                activities.retry_limits,
+            )
+            assert activities.events == ["verified.attempt.1"]
+            history = await positive.fetch_history()
+            changed = await environment.client.execute_workflow(
+                NativeProofWorkflow.run,
+                request("changed_input"),
+                id="model-proof-" + uuid4().hex,
+                task_queue=WORKFLOW_QUEUE,
+            )
+            assert (
+                changed == "rejected" and activities.events[-1] == "model.execution.step_mismatch"
+            )
+            unavailable = await environment.client.execute_workflow(
+                NoAdmissionWorkflow.run,
+                request("current"),
+                id="model-proof-" + uuid4().hex,
+                task_queue=WORKFLOW_QUEUE,
+            )
+            assert unavailable == "rejected"
+            assert activities.events[-1] == "model.execution.native_unavailable"
+            retried = await environment.client.execute_workflow(
+                NativeProofWorkflow.run,
+                request("retry"),
+                id="model-proof-" + uuid4().hex,
+                task_queue=WORKFLOW_QUEUE,
+            )
+            assert retried == "verified" and activities.events[-2:] == [
+                "verified.attempt.1",
+                "verified.attempt.2",
+            ]
+            activities.finished.clear()
+            cancelled = await environment.client.start_workflow(
+                NativeProofWorkflow.run,
+                request("cancel"),
+                id="model-proof-" + uuid4().hex,
+                task_queue=WORKFLOW_QUEUE,
+            )
+            await asyncio.wait_for(activities.started.wait(), timeout=5)
+            await cancelled.cancel()
+            await asyncio.wait_for(activities.finished.wait(), timeout=5)
+            with pytest.raises(WorkflowFailureError):
+                await cancelled.result()
+            assert (await cancelled.describe()).status == WorkflowExecutionStatus.CANCELED
+            assert activities.events[-1] == "model.execution.native_context_mismatch"
+        before = tuple(activities.events)
+        await Replayer(
+            workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
+        ).replay_workflow(history)
+        assert tuple(activities.events) == before
