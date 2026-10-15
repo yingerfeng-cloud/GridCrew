@@ -44,6 +44,23 @@ class EvaluationCaseInputs(FrozenContract):
         return self
 
 
+class RegisterEvaluationCaseInputs(FrozenContract):
+    """Explicit registration of the fixed corpus, without caller-provided inputs/answers."""
+
+
+class EvaluationCaseInputRegistration(FrozenContract):
+    dataset_id: UUID
+    dataset_version: Annotated[int, Field(strict=True, ge=1)]
+    cases: tuple[EvaluationCaseInputs, ...] = Field(min_length=60, max_length=60)
+
+    @model_validator(mode="after")
+    def complete_registration(self) -> Self:
+        non_nil_uuid(self.dataset_id, "dataset_id")
+        if len({c.case_id for c in self.cases}) != 60 or any(c.sources for c in self.cases):
+            raise ValueError("registration requires all 60 unique goal inputs only")
+        return self
+
+
 class EvaluationRunSnapshot(FrozenContract):
     schema_version: Literal[1] = 1
     execution_model: Literal["temporal_task_per_case.v1"] = "temporal_task_per_case.v1"

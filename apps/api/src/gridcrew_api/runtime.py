@@ -26,9 +26,14 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_runs import (
+    EvaluationCaseInputRegistrar,
+    EvaluationRunAuthorizer,
+)
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.model_budget_enrollment import ModelBudgetEnrollmentService
 from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
@@ -73,10 +78,16 @@ from gridcrew_persistence import (
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.evaluation_candidate_plans import SqlCandidateEvaluationInspector
+from gridcrew_persistence.evaluation_case_inputs import (
+    SqlEvaluationActorReader,
+    SqlEvaluationCaseInputs,
+)
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
+from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
+from gridcrew_persistence.model_budget_enrollment import SqlModelBudgetEnrollmentStore
 from gridcrew_persistence.model_call_queries import SqlTaskModelCallStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
 from gridcrew_persistence.registry import SqlRegistryStore
@@ -146,6 +157,8 @@ class ApiRuntime(Protocol):
     evaluation_datasets: EvaluationDatasetService
     evaluation_suites: EvaluationSuiteService
     evaluation_candidate_plans: CandidateEvaluationPlanService
+    evaluation_case_inputs: EvaluationCaseInputRegistrar
+    model_budget_enrollment: ModelBudgetEnrollmentService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -314,6 +327,32 @@ class InfrastructureRuntime:
                 self.engine, SqlExecutionFactStore.from_engine(self.engine)
             ),
             environment=settings.env.value,
+        )
+        case_inputs = SqlEvaluationCaseInputs.from_engine(self.engine)
+        self.evaluation_case_inputs = EvaluationCaseInputRegistrar(
+            self.authorization, self.evaluation_datasets, self.artifacts, case_inputs
+        )
+        self.model_budget_enrollment = ModelBudgetEnrollmentService(
+            self.authorization,
+            SqlModelBudgetEnrollmentStore.from_engine(self.engine),
+            environment=settings.env.value,
+        )
+        self.evaluation_run_authority = EvaluationRunAuthorizer(
+            self.authorization,
+            self.assembly_drafts,
+            self.evaluation_candidate_plans,
+            self.evaluation_suites,
+            self.evaluation_datasets,
+            self.platform,
+            self.execution,
+            SqlEvaluationActorReader.from_engine(self.engine),
+            case_inputs,
+            self.artifacts,
+        )
+        # Deliberately no public run route until native/model/worker readiness is
+        # composed. This prepares the actual dependencies without issuing commands.
+        self.evaluation_runs = SqlEvaluationRunStore.from_engine(
+            self.engine, self.evaluation_run_authority
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

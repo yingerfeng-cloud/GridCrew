@@ -4328,6 +4328,13 @@
         "title": "EmployeeReleaseView",
         "type": "object"
       },
+      "EnrollModelBudgetPool": {
+        "additionalProperties": false,
+        "description": "An explicit empty command; callers cannot set tenants, limits or approval flags.",
+        "properties": {},
+        "title": "EnrollModelBudgetPool",
+        "type": "object"
+      },
       "ErrorBody": {
         "additionalProperties": false,
         "properties": {
@@ -4374,6 +4381,65 @@
           "error"
         ],
         "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "EvaluationCaseInputRegistration": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseInputs"
+            },
+            "maxItems": 60,
+            "minItems": 60,
+            "title": "Cases",
+            "type": "array"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "dataset_version": {
+            "minimum": 1.0,
+            "title": "Dataset Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "dataset_version",
+          "cases"
+        ],
+        "title": "EvaluationCaseInputRegistration",
+        "type": "object"
+      },
+      "EvaluationCaseInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "goal_input": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PayloadReference"
+            },
+            "maxItems": 31,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "goal_input"
+        ],
+        "title": "EvaluationCaseInputs",
         "type": "object"
       },
       "EvaluationDatasetList": {
@@ -6044,6 +6110,48 @@
         "title": "MetricSampleView",
         "type": "object"
       },
+      "ModelBudgetPoolEnrollment": {
+        "additionalProperties": false,
+        "properties": {
+          "authorization_reference": {
+            "const": "gridcrew.m3.user-authorization.20261009.v1",
+            "default": "gridcrew.m3.user-authorization.20261009.v1",
+            "title": "Authorization Reference",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/BudgetLimits"
+          },
+          "profile_key": {
+            "const": "m3-acceptance-v1",
+            "default": "m3-acceptance-v1",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "created_by",
+          "created_at"
+        ],
+        "title": "ModelBudgetPoolEnrollment",
+        "type": "object"
+      },
       "ModelPolicyDefinition": {
         "additionalProperties": false,
         "properties": {
@@ -7191,6 +7299,13 @@
           "instructions"
         ],
         "title": "PromptTemplateDefinition",
+        "type": "object"
+      },
+      "RegisterEvaluationCaseInputs": {
+        "additionalProperties": false,
+        "description": "Explicit registration of the fixed corpus, without caller-provided inputs/answers.",
+        "properties": {},
+        "title": "RegisterEvaluationCaseInputs",
         "type": "object"
       },
       "RegisterSourceRequest": {
@@ -19090,6 +19205,119 @@
         ]
       }
     },
+    "/api/v1/evaluation-datasets/{dataset_id}/versions/{version}/case-input-registrations": {
+      "post": {
+        "operationId": "register_evaluation_case_inputs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterEvaluationCaseInputs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationCaseInputRegistration"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Register Inputs",
+        "tags": [
+          "evaluation-datasets"
+        ]
+      }
+    },
     "/api/v1/evaluation-suites": {
       "get": {
         "operationId": "list_evaluation_suites",
@@ -20927,6 +21155,97 @@
         "summary": "Get Version",
         "tags": [
           "memory-policies"
+        ]
+      }
+    },
+    "/api/v1/model-budget-pools/m3-acceptance-v1/enrollments": {
+      "post": {
+        "operationId": "enroll_m3_model_budget_pool",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollModelBudgetPool"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelBudgetPoolEnrollment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Enroll",
+        "tags": [
+          "model-budget"
         ]
       }
     },

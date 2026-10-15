@@ -33,6 +33,7 @@ M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/
 - [M3 架构设计准备](M3_ARCHITECTURE_DESIGN.md)
 - [M3 数据与迁移设计准备](M3_DATA_MODEL.md)
 - [M3 API 与逐路径权限设计准备](M3_API_PERMISSION_MATRIX.md)
+- [M3 准备接口权限增量](M3_准备接口权限增量_20261016.md) - 固定资金池与案例输入登记；原生范围及副作用验收待运行。
 - [M3 Agent/Skill/Gateway 运行契约准备](M3_RUNTIME_CONTRACTS.md)
 - [M3 国内模型接入与费用方案](M3_MODEL_POLICY_PLAN.md)
 - [M3 Flash/Lite公开价格参考（账户未核验）](M3_MODEL_PRICE_REFERENCE.json)

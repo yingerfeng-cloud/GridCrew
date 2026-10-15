@@ -4,15 +4,21 @@ from collections.abc import Awaitable, Callable
 from typing import cast
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, Query, Request
+from fastapi import Depends, FastAPI, Header, Path, Query, Request
 from gridcrew_application import AuthorizationSubject
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_runs import EvaluationCaseInputRegistrar
 from gridcrew_contracts.evaluation_datasets import (
     AppendEvaluationDataset,
     CreateEvaluationDataset,
     EvaluationDatasetList,
     EvaluationDatasetPreset,
     EvaluationDatasetVersionView,
+)
+from gridcrew_contracts.evaluation_runs import (
+    EvaluationCaseInputRegistration,
+    EvaluationCaseInputs,
+    RegisterEvaluationCaseInputs,
 )
 
 from gridcrew_api.registry_routes import ERRORS
@@ -118,3 +124,29 @@ def register_evaluation_dataset_routes(
         return await cast(
             EvaluationDatasetService, request.app.state.runtime.evaluation_datasets
         ).append(subject, dataset_id, payload, idempotency_key)
+
+    @app.post(
+        "/api/v1/evaluation-datasets/{dataset_id}/versions/{version}/case-input-registrations",
+        response_model=EvaluationCaseInputRegistration,
+        responses=ERRORS,
+        tags=["evaluation-datasets"],
+        operation_id="register_evaluation_case_inputs",
+    )
+    async def register_inputs(
+        request: Request,
+        dataset_id: UUID,
+        payload: RegisterEvaluationCaseInputs,
+        version: int = Path(ge=1),
+        subject: AuthorizationSubject = marker,
+    ) -> EvaluationCaseInputRegistration:
+        refs = await cast(
+            EvaluationCaseInputRegistrar, request.app.state.runtime.evaluation_case_inputs
+        ).register(subject, dataset_id, version)
+        return EvaluationCaseInputRegistration(
+            dataset_id=dataset_id,
+            dataset_version=version,
+            cases=tuple(
+                EvaluationCaseInputs(case_id=key, goal_input=ref)
+                for key, ref in sorted(refs.items())
+            ),
+        )

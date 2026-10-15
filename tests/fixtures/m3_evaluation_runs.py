@@ -39,7 +39,8 @@ from gridcrew_contracts.evaluation_runs import StartEvaluationRun
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetScope, payload_checksum
 from gridcrew_domain.release_use import require_release_use
-from test_evaluation_candidate_plans import Fixture as PlanFixture
+
+from tests.fixtures.m3_candidate_evaluation import Fixture as PlanFixture
 
 
 class EvaluationRunFixture(PlanFixture):

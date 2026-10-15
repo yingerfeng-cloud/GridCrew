@@ -33,8 +33,10 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_runs import EvaluationCaseInputRegistrar
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
+from gridcrew_application.model_budget_enrollment import ModelBudgetEnrollmentService
 from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.registry import RegistryService
@@ -264,6 +266,8 @@ class ApiRuntimeStub:
         self.source_registrations = cast(SourceRegistrationService, object())
         self.source_intents = cast(SourceIntentService, object())
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
+        self.evaluation_case_inputs = cast(EvaluationCaseInputRegistrar, object())
+        self.model_budget_enrollment = cast(ModelBudgetEnrollmentService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
         self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
         self.model_calls = cast(TaskModelCallService, object())
@@ -378,6 +382,8 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
         "/api/v1/connector-source-registrations",
         "/api/v1/connector-source-intents",
         "/api/v1/evaluation-datasets",
+        "/api/v1/model-budget-pools/m3-acceptance-v1/enrollments",
+        "/api/v1/evaluation-datasets/11111111-1111-4111-8111-111111111111/versions/1/case-input-registrations",
         "/api/v1/evaluation-suites",
         "/api/v1/employee-releases/00000000-0000-0000-0000-000000000001/evaluation-previews",
     ],

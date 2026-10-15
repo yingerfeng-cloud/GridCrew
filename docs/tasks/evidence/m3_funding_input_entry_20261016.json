@@ -1,0 +1,205 @@
+{
+  "profile": "gridcrew.m3.funding-input-preparation.software.v1",
+  "date": "2026-10-16",
+  "input_commit": "7c463a10fb146f54da17ce913ddf64957d92088b",
+  "milestone_complete": false,
+  "software": {
+    "added": 35,
+    "focused_passed": 96,
+    "focused_seconds": "3.66",
+    "factory_passed": 2,
+    "factory_seconds": "0.59",
+    "passed": 2212,
+    "deselected": 273,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": "47.56"
+  },
+  "actual_code": {
+    "funding_service_and_sql_adapter": true,
+    "existing_tenant_wide_policy_permission_required": true,
+    "cross_actor_singleton_reuse_without_balance_reset": true,
+    "explicit_case_input_registration_api": true,
+    "api_factory_composed": true,
+    "actual_authorization_service_used_in_factory_test": true,
+    "sql_iam_lookup_storage_boundary_doubles": true,
+    "actual_database_enrollment_performed": false,
+    "production_worker_factories_configured": false,
+    "public_evaluation_run_api_enabled": false,
+    "provider_keys_loaded": false
+  },
+  "checks": {
+    "mypy_sources": 633,
+    "ruff_formatted_files": 635,
+    "s0_frozen_sources": 20,
+    "strict_baseline_passed": true,
+    "openapi_typescript_reproducible": true,
+    "typescript_typecheck": [
+      "contracts",
+      "web"
+    ],
+    "offline_wheels": 4,
+    "wheel_source_modules": 8,
+    "dependency_locks_unchanged": true,
+    "migration_head": "0036_m3_evaluation_case_tasks",
+    "migrations_added": 0,
+    "postgresql_executed": false,
+    "docker_executed": false,
+    "frontend_started": false,
+    "secret_scan_passed": true,
+    "secret_scan_sources": 1120,
+    "diff_check_passed": true
+  },
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/model-budget-pools/m3-acceptance-v1/enrollments",
+      "action": "model_policy:manage",
+      "scope": "tenant",
+      "server_singleton_idempotency": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/evaluation-datasets/{dataset_id}/versions/{version}/case-input-registrations",
+      "action": "evaluation:manage",
+      "scope": "actual dataset and source/Artifact scopes",
+      "frozen_input_idempotency": true
+    }
+  ],
+  "commands": [
+    ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+    ".venv/bin/python -m pytest -q apps/api/tests/test_m3_preparation_factory.py",
+    ".venv/bin/mypy apps packages workers tests scripts migrations",
+    ".venv/bin/ruff check apps packages workers tests scripts migrations",
+    ".venv/bin/ruff format --check apps packages workers tests scripts migrations",
+    ".venv/bin/python scripts/check_generated_contracts.py",
+    ".venv/bin/python scripts/verify_m3_s0_design_freeze.py",
+    ".venv/bin/python scripts/verify_project_baseline.py --strict",
+    "pnpm --filter @gridcrew/contracts typecheck",
+    "pnpm --filter @gridcrew/web typecheck"
+  ],
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "deferred_by_user": [
+    "Docker verification",
+    "frontend and preview backend"
+  ],
+  "remaining": [
+    "actual funding/input registration and PostgreSQL constraints/concurrency/object storage proof",
+    "Agent/Tool/Dispatcher production factories and runtime readiness admission",
+    "real account/price/counter assets and per-step Gateway permissions",
+    "SkillRun/ToolCall/output receipts and governed delivery/compensation",
+    "input/approval/handoff/continue-as-new",
+    "real primary/backup/repair/cost proof",
+    "three complete evaluation rounds/version comparison/publication/activation/rollout/rollback",
+    "browser",
+    "S7 and separately authorized S8",
+    "remote CI"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "sha256": "00f908338e401f4929fe97e90b48b009604b948050999072cb5900f475274286"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/evaluation_dataset_routes.py",
+      "sha256": "2fac9481219d1ff9390b40d6c4f17c5af857406ec272a4508a44057d762354e9"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/model_budget_routes.py",
+      "sha256": "9379f3c2567718037b72db08b759ef6954d1696ff8432ef39a60431079e2a80c"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "sha256": "b70302d80ee551e3bb4f64f3910334337949a1df6f7b74042fcaba15cb2955f1"
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "sha256": "b647a5bf36bc0458b9283b6a2573d577f63e1743d7e59321f859a7efe84a319d"
+    },
+    {
+      "path": "apps/api/tests/test_evaluation_case_input_routes.py",
+      "sha256": "8af7d13cab26594e244f399cb2830ea41cc0beb7d0bcf73f631142261ca9e9bc"
+    },
+    {
+      "path": "apps/api/tests/test_m3_preparation_factory.py",
+      "sha256": "507d98ea1ec01bbec9b9db8a304d63886533d3cdbc4aa574177ec33604672be2"
+    },
+    {
+      "path": "apps/api/tests/test_model_budget_routes.py",
+      "sha256": "b144195bc96c62679fdfe10402aec3bee7ee6a7b060cdb101e413ad384c50c03"
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "sha256": "8b112522ecf777a38783e8f3663d73cad540fa877f61acaf8c154329f478a1bf"
+    },
+    {
+      "path": "docs/architecture/M3_准备接口权限增量_20261016.md",
+      "sha256": "4c8ea54b483ba539d6276b1c2cdb9420e2bc7b77eddee49b9cf732628636a7dd"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "sha256": "32bae113b91f0e055bddf4e68f6a5e3e31974dbd58bc106717e360e6e31b87b1"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3S5_资金池与评测输入准备入口执行记录.md",
+      "sha256": "35654abcbad05702d784fb6bef3a29bea032f3433d968e233aeea9228b18c162"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "0f776bad814f0e15536e4cecf072f2b69a3b1ed0885e2d62baf802623eb27a5a"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_budget_enrollment.py",
+      "sha256": "c09902407e2a2aca5d17dc6973253b6d909bb9d5971dce71f31cbd17989b930b"
+    },
+    {
+      "path": "packages/py/application/tests/test_evaluation_candidate_plans.py",
+      "sha256": "edb7db38398dd99f6b1f8f8be05144fb446c8b40fc2c556fdefeac6c8e5658d5"
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_candidate_history.py",
+      "sha256": "a8ec9e98e89a8b6530739d4400804755e3d7f8ff5632488044bbdec531ead113"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_runs.py",
+      "sha256": "2df99b735cf4f78325e160f5b6d0b45de31e7dfe39b330efbf151fb5f62138c9"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_budget_enrollment.py",
+      "sha256": "00bd9919e0bf1a7cfd86192bc694ecc1b6adf383f6083892ed98b24d0f0db82d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_enrollment.py",
+      "sha256": "653e0185f31b1fa941f85f39c243f600a8f94a07dde3b5cf45e0967599e6311a"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_budget_enrollment.py",
+      "sha256": "d412ec831015e609425dcbefe1223e88d487b4684092f1dc9b64703d9873d2ae"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "cbef5ae5f79d6dde69733d6783e86197f32200bc0b972f9a47c0283e9e4db9ba"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "db2b246b98ddab4b8f6cbca401d28d5cb029b56dd7c97119fe0fe7a7baa3a1ba"
+    },
+    {
+      "path": "tests/fixtures/m3_candidate_evaluation.py",
+      "sha256": "c96d2ab0e13525acc47b66ea772c66c68dcc08bde20ddc3a9f23ee7ae2947b40"
+    },
+    {
+      "path": "tests/fixtures/m3_candidate_history.py",
+      "sha256": "56f3da22e9201f46b5d4f6ef87bdb2df55809f4a62d61ad5844f177ae2625480"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_runs.py",
+      "sha256": "9ae27ba760c504275ed3c47923c765369eb273516ae8e58730e670d0364bc196"
+    },
+    {
+      "path": "tests/fixtures/m3_funding_enrollment.py",
+      "sha256": "f4f025e32d1fbd8070e0c95c9c351c9cb9ceeb606b32721035c9f190d9935da0"
+    }
+  ]
+}

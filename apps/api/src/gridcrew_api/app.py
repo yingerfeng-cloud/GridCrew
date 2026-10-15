@@ -192,6 +192,7 @@ from gridcrew_api.evaluation_candidate_plan_routes import register_evaluation_ca
 from gridcrew_api.evaluation_dataset_routes import register_evaluation_dataset_routes
 from gridcrew_api.evaluation_suite_routes import register_evaluation_suite_routes
 from gridcrew_api.knowledge_routes import register_knowledge_routes
+from gridcrew_api.model_budget_routes import register_model_budget_routes
 from gridcrew_api.model_call_routes import register_model_call_routes
 from gridcrew_api.position_blueprint_routes import register_position_blueprint_routes
 from gridcrew_api.registry_routes import register_registry_routes
@@ -267,6 +268,7 @@ def create_app(
     register_evaluation_candidate_plan_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     register_model_call_routes(app, _platform_subject)
+    register_model_budget_routes(app, _platform_subject)
     _register_contract_schemas(app)
     return app
 

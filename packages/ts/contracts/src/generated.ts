@@ -975,6 +975,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/evaluation-datasets/{dataset_id}/versions/{version}/case-input-registrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Register Inputs */
+    post: operations["register_evaluation_case_inputs"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-suites": {
     parameters: {
       query?: never;
@@ -1246,6 +1263,23 @@ export interface paths {
     get: operations["get_memory_policies_version"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/model-budget-pools/m3-acceptance-v1/enrollments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Enroll */
+    post: operations["enroll_m3_model_budget_pool"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4593,6 +4627,11 @@ export interface components {
       /** Workflow Type */
       workflow_type: string;
     };
+    /**
+     * EnrollModelBudgetPool
+     * @description An explicit empty command; callers cannot set tenants, limits or approval flags.
+     */
+    EnrollModelBudgetPool: Record<string, never>;
     /** ErrorBody */
     ErrorBody: {
       /** Code */
@@ -4611,6 +4650,29 @@ export interface components {
     /** ErrorEnvelope */
     ErrorEnvelope: {
       error: components["schemas"]["ErrorBody"];
+    };
+    /** EvaluationCaseInputRegistration */
+    EvaluationCaseInputRegistration: {
+      /** Cases */
+      cases: components["schemas"]["EvaluationCaseInputs"][];
+      /**
+       * Dataset Id
+       * Format: uuid
+       */
+      dataset_id: string;
+      /** Dataset Version */
+      dataset_version: number;
+    };
+    /** EvaluationCaseInputs */
+    EvaluationCaseInputs: {
+      /** Case Id */
+      case_id: string;
+      goal_input: components["schemas"]["PayloadReference"];
+      /**
+       * Sources
+       * @default []
+       */
+      sources: components["schemas"]["PayloadReference"][];
     };
     /** EvaluationDatasetList */
     EvaluationDatasetList: {
@@ -5379,6 +5441,37 @@ export interface components {
       /** Value */
       value: number;
     };
+    /** ModelBudgetPoolEnrollment */
+    ModelBudgetPoolEnrollment: {
+      /**
+       * Authorization Reference
+       * @default gridcrew.m3.user-authorization.20261009.v1
+       * @constant
+       */
+      authorization_reference: "gridcrew.m3.user-authorization.20261009.v1";
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      limits?: components["schemas"]["BudgetLimits"];
+      /**
+       * Profile Key
+       * @default m3-acceptance-v1
+       * @constant
+       */
+      profile_key: "m3-acceptance-v1";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /** ModelPolicyDefinition */
     ModelPolicyDefinition: {
       budgets?: components["schemas"]["BudgetLimits"];
@@ -5885,6 +5978,11 @@ export interface components {
        */
       schema_version: number;
     };
+    /**
+     * RegisterEvaluationCaseInputs
+     * @description Explicit registration of the fixed corpus, without caller-provided inputs/answers.
+     */
+    RegisterEvaluationCaseInputs: Record<string, never>;
     /** RegisterSourceRequest */
     RegisterSourceRequest: {
       artifact: components["schemas"]["PayloadReference"];
@@ -13218,6 +13316,87 @@ export interface operations {
       };
     };
   };
+  register_evaluation_case_inputs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        dataset_id: string;
+        version: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RegisterEvaluationCaseInputs"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationCaseInputRegistration"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_evaluation_suites: {
     parameters: {
       query?: {
@@ -14579,6 +14758,84 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RuntimePolicyVersionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  enroll_m3_model_budget_pool: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnrollModelBudgetPool"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelBudgetPoolEnrollment"];
         };
       };
       /** @description Unauthorized */
