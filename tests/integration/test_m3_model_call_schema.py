@@ -163,3 +163,36 @@ async def test_model_input_evidence_has_scoped_fk_and_native_immutable_guards() 
             assert len(guards) == 4 and all(row.tgenabled == "O" for row in guards)
     finally:
         await engine.dispose()
+
+
+async def test_capability_attempts_have_concrete_run_refs_and_deferred_counter_guards() -> None:
+    """Prepared catalog check; not executed during Docker/native DB deferment."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            for table in ("skill_attempts", "tool_call_attempts"):
+                links = await connection.run_sync(partial(_capability_keys, table=table))
+                assert len(links) == 3 and all(
+                    link["constrained_columns"][0] == "tenant_id" for link in links
+                )
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled,tgdeferrable,tginitdeferred "
+                        "FROM pg_trigger WHERE tgname IN ("
+                        "'trg_skill_attempts_graph','trg_tool_attempts_graph','trg_skill_attempts_guard',"
+                        "'trg_tool_attempts_guard','trg_skill_attempts_counter','trg_tool_attempts_counter',"
+                        "'trg_capability_counter_guard')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 7 and all(row.tgenabled == "O" for row in guards)
+            assert all(
+                row.tgdeferrable and row.tginitdeferred
+                for row in guards
+                if row.tgname in {"trg_skill_attempts_counter", "trg_tool_attempts_counter"}
+            )
+    finally:
+        await engine.dispose()

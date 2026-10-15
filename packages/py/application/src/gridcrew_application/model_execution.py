@@ -4,7 +4,11 @@ from typing import Protocol
 
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
-from gridcrew_contracts.task_agent import TaskAgentDecisionRequest, TaskAgentStepRequest
+from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
+    TaskAgentNativeAttempt,
+    TaskAgentStepRequest,
+)
 
 
 class NativeModelExecutionVerifier(Protocol):
@@ -30,4 +34,12 @@ class NativeTaskAgentPlanVerifier(Protocol):
 class NativeTaskAgentStepVerifier(Protocol):
     async def verify(self, binding: ModelExecutionBinding, request: TaskAgentStepRequest) -> None:
         """Prove this exact pending step in the native Task, without granting tool permission."""
+        ...
+
+
+class NativeTaskAgentAttemptVerifier(Protocol):
+    async def native_attempt(
+        self, binding: ModelExecutionBinding, request: TaskAgentStepRequest
+    ) -> TaskAgentNativeAttempt:
+        """Observe the exact currently pending SDK attempt; never accept caller attempt data."""
         ...

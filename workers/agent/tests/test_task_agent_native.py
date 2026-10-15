@@ -5,6 +5,7 @@ This is native SDK orchestration coverage, not a real Task/API/model acceptance 
 
 import asyncio
 import json
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -18,6 +19,7 @@ from gridcrew_application import (
     AuthorizationDenied,
     AuthorizationSubject,
     InvalidMutation,
+    policy_checksum,
 )
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.assembly import asset_reference_from_contract
@@ -47,6 +49,9 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.capability_attempt_models import SkillAttempt
+from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
+from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
@@ -82,6 +87,7 @@ from temporalio.exceptions import ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
+from tests.fixtures.m3_capability_registrations import RegistrationFixture
 from tests.fixtures.m3_cognitive_composition import closed_composition
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
@@ -154,6 +160,8 @@ class TaskControlDouble:
         self.outputs: dict[Any, FileVerificationOutput] = {}
         self.plan_control: TaskAgentPlanActivities | None = None
         self.step_reader: SqlTaskAgentStepReader | None = None
+        self.registration_store: RegistrationFixture | None = None
+        self.attempt_verifier: TemporalTaskAgentStepVerifier | None = None
         self.prepared = PrepareTaskActivityResult(
             task_id=r.context.owner_id,
             input_digest=r.context.input_digest,
@@ -272,6 +280,29 @@ class TaskControlDouble:
                 non_retryable=True,
             ) from error
         self.step_started.set()
+        if self.mode in {"attempt_once", "attempt_retry"}:
+            assert self.attempt_verifier is not None
+            if self.registration_store is None:
+                self.registration_store = RegistrationFixture(self.f, request)
+                self.registration_store.writer = SqlCapabilityRegistrations(
+                    cast(async_sessionmaker[AsyncSession], self.registration_store),
+                    self.step_reader,
+                    self.f.authorization,
+                )
+            store = self.registration_store
+            await store.writer.register(request)
+            ledger = SqlCapabilityAttempts(
+                cast(async_sessionmaker[AsyncSession], store), store.writer, self.attempt_verifier
+            )
+            admitted = await ledger.admit(request)
+            reused = await ledger.admit(request)
+            assert (
+                not admitted.existing
+                and reused.existing
+                and admitted.attempt_id == reused.attempt_id
+            )
+            if self.mode == "attempt_retry" and activity.info().attempt == 1:
+                raise RuntimeError("synthetic failure after admission before handler")
         if self.mode == "cancel":
             while True:
                 activity.heartbeat()
@@ -371,6 +402,8 @@ def temporal_cache() -> str:
         "step_generation",
         "step_mismatch",
         "cancel_during_source",
+        "attempt_once",
+        "attempt_retry",
     ],
 )
 async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
@@ -395,6 +428,15 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
         )
         f.d.decision["plan"] = [last, first]
     controls = TaskControlDouble(f, mode)
+    if mode in {"attempt_once", "attempt_retry"}:
+        actions = (*f.original_actions, "execution:operate")
+        f.original_grants = (
+            replace(
+                f.original_policy,
+                actions=actions,
+                checksum=policy_checksum(effect="allow", actions=actions, conditions={}),
+            ),
+        )
     if mode == "unresolved":
         f.reply_error = httpx.ReadTimeout("synthetic timeout")
     c = f.prepared.request.context
@@ -420,6 +462,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             f.producer,
             TemporalTaskAgentStepVerifier(env.client),
         )
+        controls.attempt_verifier = TemporalTaskAgentStepVerifier(env.client)
         cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
         if mode in {"factory_unknown", "factory_closed"}:
             if mode == "factory_unknown":
@@ -464,7 +507,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             if mode in {"cancel", "cancel_during_source"}:
                 await asyncio.wait_for(controls.step_started.wait(), timeout=8)
                 await handle.cancel()
-            if mode in {"success", "multi"}:
+            if mode in {"success", "multi", "attempt_once", "attempt_retry"}:
                 result = await asyncio.wait_for(handle.result(), timeout=12)
                 assert result.task_id == c.owner_id and controls.tool_calls == (
                     2 if mode == "multi" else 1
@@ -474,10 +517,16 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 assert controls.events == [
                     "prepare",
                     "plan",
-                    *(["step"] * (2 if mode == "multi" else 1)),
+                    *(["step"] * (2 if mode in {"multi", "attempt_retry"} else 1)),
                     "deliver",
                     "record",
                 ]
+                if mode in {"attempt_once", "attempt_retry"}:
+                    assert controls.registration_store is not None
+                    facts = controls.registration_store.rows[SkillAttempt]
+                    count = 2 if mode == "attempt_retry" else 1
+                    assert [row.number for row in facts] == list(range(1, count + 1))
+                    assert [row.native_attempt for row in facts] == list(range(1, count + 1))
             else:
                 with pytest.raises(WorkflowFailureError):
                     await asyncio.wait_for(handle.result(), timeout=12)
@@ -512,7 +561,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             if mode in {"factory_unknown", "factory_closed"}:
                 assert controls.events == ["prepare"]
                 assert not f.evidence and not f.receipts
-            if mode in {"success", "multi"}:
+            if mode in {"success", "multi", "attempt_once", "attempt_retry"}:
                 scheduled = [
                     e.activity_task_scheduled_event_attributes
                     for e in history.events

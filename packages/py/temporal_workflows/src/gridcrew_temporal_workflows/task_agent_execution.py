@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
+    TaskAgentNativeAttempt,
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
     TaskAgentStepRequest,
@@ -88,6 +89,13 @@ class _TemporalTaskAgentVerifier:
         binding: ModelExecutionBinding,
         request: TaskAgentDecisionRequest | TaskAgentStepRequest,
     ) -> None:
+        await self._verified(binding, request)
+
+    async def _verified(
+        self,
+        binding: ModelExecutionBinding,
+        request: TaskAgentDecisionRequest | TaskAgentStepRequest,
+    ) -> activity.Info:
         step = self._step
         prefix = "task.step" if step else "task.plan"
         info = _activity(binding, self._client, step=step)
@@ -165,6 +173,7 @@ class _TemporalTaskAgentVerifier:
         _activity(binding, self._client, step=step)
         if datetime.now(UTC) >= state.deadline:
             raise ModelExecutionProofRejected(prefix + ".deadline_expired")
+        return _activity(binding, self._client, step=step)
 
 
 class TemporalTaskAgentPlanVerifier(_TemporalTaskAgentVerifier):
@@ -175,3 +184,14 @@ class TemporalTaskAgentPlanVerifier(_TemporalTaskAgentVerifier):
 class TemporalTaskAgentStepVerifier(_TemporalTaskAgentVerifier):
     def __init__(self, client: Client) -> None:
         super().__init__(client, step=True)
+
+    async def native_attempt(
+        self, binding: ModelExecutionBinding, request: TaskAgentStepRequest
+    ) -> TaskAgentNativeAttempt:
+        info = await self._verified(binding, request)
+        return TaskAgentNativeAttempt(
+            binding=binding,
+            activity_id=info.activity_id,
+            attempt=info.attempt,
+            request_checksum=task_step_request_checksum(request),
+        )

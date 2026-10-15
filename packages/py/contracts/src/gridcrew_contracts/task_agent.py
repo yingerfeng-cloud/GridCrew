@@ -18,7 +18,7 @@ from gridcrew_contracts.assembly import (
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.gateways import ModelCallInputs
-from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.model_execution import ModelExecutionBinding, NativeReference
 
 
 class TaskAgentBootstrap(FrozenContract):
@@ -177,6 +177,15 @@ def task_step_request_checksum(request: TaskAgentStepRequest) -> str:
 
 class TaskAgentStepAdmission(TaskAgentPlanAdmission):
     """Native proof of one pending capability step, including its prior receipt refs."""
+
+
+class TaskAgentNativeAttempt(FrozenContract):
+    """Server-observed identity, without task token or any execution permission flag."""
+
+    binding: ModelExecutionBinding
+    activity_id: NativeReference
+    attempt: Annotated[int, Field(strict=True, ge=1, le=3)]
+    request_checksum: Checksum
 
 
 class TaskAgentDeliveryRequest(FrozenContract):

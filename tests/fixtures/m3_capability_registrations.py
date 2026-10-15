@@ -7,10 +7,21 @@ from typing import Any, cast
 import pytest
 from gridcrew_application import policy_checksum
 from gridcrew_contracts.gateways import ModelCallInputs
-from gridcrew_contracts.model_execution import ModelExecutionProofRejected
-from gridcrew_contracts.task_agent import TaskAgentStep, TaskAgentStepRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
+from gridcrew_contracts.task_agent import (
+    TaskAgentNativeAttempt,
+    TaskAgentStep,
+    TaskAgentStepRequest,
+    task_step_request_checksum,
+)
+from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
-from gridcrew_persistence.models import Principal, Task, WorkflowExecutionChain
+from gridcrew_persistence.models import (
+    Principal,
+    Task,
+    WorkflowExecutionChain,
+    WorkflowExecutionRun,
+)
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -38,6 +49,10 @@ class RegistrationFixture:
         self.native_calls = 0
         self.deny_native = False
         self.fail_on: type[object] | None = None
+        self.native_number = 1
+        self.native_activity_id = "software-capability"
+        self.attempt_calls = 0
+        self.change_attempt_on: int | None = None
         self.actor = Principal(
             id=f.original_actor.principal_id, actor_type="service", status="active"
         )
@@ -66,6 +81,13 @@ class RegistrationFixture:
 
     async def scalar(self, query: Any) -> object:
         model = query.column_descriptions[0]["entity"]
+        if model is None:
+            assert query.get_final_froms()[0].name == "tool_call_attempts"
+            values = query.compile().params
+            return sum(
+                all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
+                for r in self.rows.get(ToolCallAttempt, [])
+            )
         records = [self.f.task] if model is Task else self.rows.get(model, [])
         values = query.compile().params
         return next(
@@ -81,8 +103,38 @@ class RegistrationFixture:
         if model is Principal:
             assert identity == self.actor.id
             return self.actor
-        assert model is WorkflowExecutionChain
-        return self.f.chain
+        if model is WorkflowExecutionChain:
+            return self.f.chain
+        assert model is WorkflowExecutionRun
+        return self.f.run
+
+    async def scalars(self, query: Any) -> Any:
+        model = query.column_descriptions[0]["entity"]
+        values = query.compile().params
+        rows = [
+            r
+            for r in self.rows.get(model, [])
+            if all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
+        ]
+
+        class Result:
+            def all(self) -> list[Any]:
+                return sorted(rows, key=lambda r: r.number)
+
+        return Result()
+
+    async def native_attempt(
+        self, binding: ModelExecutionBinding, request: TaskAgentStepRequest
+    ) -> TaskAgentNativeAttempt:
+        self.attempt_calls += 1
+        if self.change_attempt_on == self.attempt_calls:
+            self.native_number = 2
+        return TaskAgentNativeAttempt(
+            binding=binding,
+            activity_id=self.native_activity_id,
+            attempt=self.native_number,
+            request_checksum=task_step_request_checksum(request),
+        )
 
     async def execute(self, query: object, parameters: object) -> None:
         self.locks.append(parameters)

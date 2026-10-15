@@ -296,3 +296,22 @@ async def test_cancel_during_describe_cannot_return_stale_permission(
     f.cancel_on_describe = True
     with pytest.raises(ModelExecutionProofRejected):
         await f.verifier.verify(f.binding, f.request)
+
+
+@pytest.mark.parametrize("number", [1, 2, 3])
+async def test_attempt_identity_is_observed_from_the_pending_sdk_activity(
+    monkeypatch: pytest.MonkeyPatch, number: int
+) -> None:
+    f = Fixture(monkeypatch, step=True)
+    f.info.attempt = f.pending.attempt = number
+    verifier = TemporalTaskAgentStepVerifier(cast(Client, f))
+    assert isinstance(f.request, TaskAgentStepRequest)
+    result = await verifier.native_attempt(f.binding, f.request)
+    assert (
+        result.binding == f.binding
+        and result.attempt == number
+        and result.activity_id == f.info.activity_id
+    )
+    assert result.request_checksum == task_step_request_checksum(f.request)
+    assert f.events == ["query", "describe"]
+    assert "task_token" not in result.model_dump_json()
