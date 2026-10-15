@@ -32,7 +32,7 @@ def test_each_semantic_run_has_its_own_scoped_version_and_source_graph(
 ) -> None:
     table = cast(Table, model.__table__)
     links = {fk.name: fk for fk in table.foreign_key_constraints}
-    assert len(links) == 7
+    assert len(links) == (7 if model is SkillRun else 8)
     assert all(next(iter(link.column_keys)) == "tenant_id" for link in links.values())
     assert {
         element.target_fullname.split(".")[0]
@@ -53,8 +53,23 @@ def test_each_semantic_run_has_its_own_scoped_version_and_source_graph(
         "snapshot",
         "created_by",
         "created_at",
-    }
+    } | (
+        set() if model is SkillRun else {"parent_skill_run_id", "tool_slot", "native_request_hash"}
+    )
     expected = str(CreateTable(table).compile(dialect=PGDialect()))  # type: ignore[no-untyped-call]
+    if model is ToolCall:
+        # 0039 is additive. Compare the 0037 shape after removing only its exact additions.
+        additions = (
+            "parent_skill_run_id ",
+            "tool_slot ",
+            "native_request_hash ",
+            "CONSTRAINT fk_tool_calls_parent_skill ",
+            "CONSTRAINT ck_tool_calls_parent_binding ",
+        )
+        expected = "\n".join(
+            line for line in expected.splitlines() if not line.lstrip().startswith(additions)
+        )
+        expected = re.sub(r",\s*\n\)", "\n)", expected)
     actual = re.search(r"CREATE TABLE " + table.name + r"\s*\(.*?\n\)", ddl(), re.S)
     assert actual is not None
     assert re.sub(r"\s+", " ", expected).strip() == re.sub(r"\s+", " ", actual.group()).strip()

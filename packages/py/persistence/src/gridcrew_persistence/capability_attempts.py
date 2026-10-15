@@ -13,10 +13,13 @@ from gridcrew_application import IdempotencyConflict, InvalidMutation, MutationM
 from gridcrew_application.capability_identity import (
     capability_operation_id,
     capability_request_hash,
+    nested_tool_operation_id,
+    nested_tool_request_hash,
 )
 from gridcrew_application.model_execution import NativeTaskAgentAttemptVerifier
 from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
+    TaskAgentNestedToolRequest,
     TaskAgentStepRequest,
     task_step_request_checksum,
 )
@@ -30,6 +33,7 @@ from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrat
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,13 +50,33 @@ class SqlCapabilityAttempts:
         sessions: async_sessionmaker[AsyncSession],
         registrations: SqlCapabilityRegistrations,
         native: NativeTaskAgentAttemptVerifier,
+        nested: SqlNestedToolCalls | None = None,
     ) -> None:
         self._sessions, self._registrations, self._native = sessions, registrations, native
+        self._nested = nested
 
     async def admit(self, request: TaskAgentStepRequest) -> CapabilityAttemptAdmission:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
-        c, ref = request.decision.inputs.context, request.step.capability
-        operation_id, digest = capability_operation_id(request), capability_request_hash(request)
+        return await self._admit(request, None)
+
+    async def admit_nested(self, request: TaskAgentNestedToolRequest) -> CapabilityAttemptAdmission:
+        request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
+        if self._nested is None:
+            raise InvalidMutation("Nested Tool source verification is unavailable")
+        return await self._admit(request.parent, request)
+
+    async def _admit(
+        self, request: TaskAgentStepRequest, nested: TaskAgentNestedToolRequest | None
+    ) -> CapabilityAttemptAdmission:
+        c = request.decision.inputs.context
+        ref = request.step.capability if nested is None else nested.tool
+        operation_id = (
+            capability_operation_id(request) if nested is None else nested_tool_operation_id(nested)
+        )
+        digest = (
+            capability_request_hash(request) if nested is None else nested_tool_request_hash(nested)
+        )
+        snapshot = (request if nested is None else nested).model_dump(mode="json")
         identity = uuid5(operation_id, "registration")
         root_type = SkillRun if ref.kind == "skill" else ToolCall
         model = SkillAttempt if ref.kind == "skill" else ToolCallAttempt
@@ -64,6 +88,10 @@ class SqlCapabilityAttempts:
                 {"key": f"capability-attempt-task:{c.scope.tenant_id}:{c.owner_id}"},
             )
             context = await self._registrations._authorize(session, request)
+            checked_nested = None
+            if nested is not None:
+                assert self._nested is not None
+                checked_nested = await self._nested.current(session, nested)
             operation = await session.scalar(
                 select(ActivityOperation)
                 .where(
@@ -108,7 +136,7 @@ class SqlCapabilityAttempts:
                 != (
                     operation_id,
                     digest,
-                    request.model_dump(mode="json"),
+                    snapshot,
                     c.owner_id,
                     c.release.object_id,
                     c.scope.organization_id,
@@ -128,6 +156,22 @@ class SqlCapabilityAttempts:
                 raise IdempotencyConflict(
                     "Attempt needs its original pending capability registration"
                 )
+            if isinstance(root, ToolCall):
+                expected_parent = (
+                    (None, None, None)
+                    if checked_nested is None
+                    else (
+                        checked_nested.parent_run_id,
+                        checked_nested.contract.binding.binding_id,
+                        checked_nested.native.request_checksum,
+                    )
+                )
+                if (
+                    root.parent_skill_run_id,
+                    root.tool_slot,
+                    root.native_request_hash,
+                ) != expected_parent:
+                    raise IdempotencyConflict("Tool registration parent binding differs")
             await self._registrations._source.read(request)
             task = await session.scalar(
                 select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
@@ -195,6 +239,35 @@ class SqlCapabilityAttempts:
                     native.request_checksum,
                 ):
                     raise IdempotencyConflict("Original capability attempt identity differs")
+                if isinstance(row, ToolCallAttempt):
+                    if checked_nested is None:
+                        if row.parent_skill_attempt_id is not None:
+                            raise IdempotencyConflict("Direct Tool attempt has a Skill parent")
+                    else:
+                        parent_attempt = await session.scalar(
+                            select(SkillAttempt).where(
+                                SkillAttempt.tenant_id == c.scope.tenant_id,
+                                SkillAttempt.id == row.parent_skill_attempt_id,
+                            )
+                        )
+                        if parent_attempt is None or (
+                            parent_attempt.registration_id,
+                            parent_attempt.task_id,
+                            parent_attempt.snapshot,
+                            parent_attempt.checksum,
+                            parent_attempt.admitted_by,
+                            parent_attempt.id,
+                        ) != (
+                            checked_nested.parent_run_id,
+                            c.owner_id,
+                            row.snapshot,
+                            checksum,
+                            context.principal_id,
+                            uuid5(checked_nested.parent_run_id, checksum),
+                        ):
+                            raise IdempotencyConflict(
+                                "Nested Tool attempt lost its admitted parent"
+                            )
                 if old == native:
                     previous = row
             if previous is None and len(rows) >= 3:
@@ -213,6 +286,10 @@ class SqlCapabilityAttempts:
             await self._registrations._source.read(request)
             if await self._native.native_attempt(binding, request) != native:
                 raise InvalidMutation("Native capability attempt changed during admission")
+            if nested is not None:
+                assert self._nested is not None
+                if await self._nested.current(session, nested) != checked_nested:
+                    raise InvalidMutation("Nested parent changed during Tool admission")
             context = await self._registrations._authorize(session, request)
             if previous is not None:
                 return CapabilityAttemptAdmission(identity, previous.id, previous.number, True)
@@ -236,6 +313,15 @@ class SqlCapabilityAttempts:
                     checksum=checksum,
                     admitted_by=context.principal_id,
                     admitted_at=datetime.now(UTC),
+                    **(
+                        {
+                            "parent_skill_attempt_id": (
+                                None if checked_nested is None else checked_nested.parent_attempt_id
+                            )
+                        }
+                        if ref.kind == "tool"
+                        else {}
+                    ),
                 )
             )
             await session.flush()

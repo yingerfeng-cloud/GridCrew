@@ -38,7 +38,7 @@ class _CapabilityRegistration:
     def __table_args__(cls) -> tuple[object, ...]:
         table = cls.__tablename__
         versions = "skill_versions" if table == "skill_runs" else "tool_versions"
-        return (
+        constraints = (
             UniqueConstraint("tenant_id", "id", name=f"uq_{table}_tenant"),
             UniqueConstraint("tenant_id", "operation_id", name=f"uq_{table}_operation"),
             ForeignKeyConstraint(
@@ -83,6 +83,24 @@ class _CapabilityRegistration:
                 name=f"ck_{table}_snapshot",
             ),
         )
+        if table == "tool_calls":
+            return (
+                *constraints,
+                ForeignKeyConstraint(
+                    ["tenant_id", "parent_skill_run_id"],
+                    ["skill_runs.tenant_id", "skill_runs.id"],
+                    name="fk_tool_calls_parent_skill",
+                ),
+                CheckConstraint(
+                    "(parent_skill_run_id IS NULL AND tool_slot IS NULL "
+                    "AND native_request_hash IS NULL) "
+                    "OR (parent_skill_run_id IS NOT NULL AND tool_slot IS NOT NULL "
+                    "AND length(tool_slot)>0 AND native_request_hash IS NOT NULL "
+                    "AND native_request_hash ~ '^[0-9a-f]{64}$')",
+                    name="ck_tool_calls_parent_binding",
+                ),
+            )
+        return constraints
 
 
 class SkillRun(_CapabilityRegistration, Base):
@@ -91,3 +109,6 @@ class SkillRun(_CapabilityRegistration, Base):
 
 class ToolCall(_CapabilityRegistration, Base):
     __tablename__ = "tool_calls"
+    parent_skill_run_id: Mapped[UUID | None] = mapped_column()
+    tool_slot: Mapped[str | None] = mapped_column(String(128))
+    native_request_hash: Mapped[str | None] = mapped_column(String(64))

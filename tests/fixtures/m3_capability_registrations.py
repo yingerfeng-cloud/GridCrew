@@ -17,6 +17,7 @@ from gridcrew_contracts.task_agent import (
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import (
+    EmployeeRelease,
     Principal,
     Task,
     WorkflowExecutionChain,
@@ -88,7 +89,13 @@ class RegistrationFixture:
                 all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
                 for r in self.rows.get(ToolCallAttempt, [])
             )
-        records = [self.f.task] if model is Task else self.rows.get(model, [])
+        records = (
+            [self.f.task]
+            if model is Task
+            else [self.f.release]
+            if model is EmployeeRelease
+            else self.rows.get(model, [])
+        )
         values = query.compile().params
         return next(
             (

@@ -32,11 +32,18 @@ def test_each_attempt_has_scoped_registration_native_run_and_actor_refs(
 ) -> None:
     table = cast(Table, model.__table__)
     fks = {fk.name: fk for fk in table.foreign_key_constraints}
-    assert len(fks) == 3 and all(next(iter(fk.column_keys)) == "tenant_id" for fk in fks.values())
+    assert len(fks) == (3 if model is SkillAttempt else 4)
+    assert all(next(iter(fk.column_keys)) == "tenant_id" for fk in fks.values())
     assert {
         e.target_fullname.split(".")[0] for e in fks[f"fk_{table.name}_registration"].elements
     } == {parent}
     compiled = str(CreateTable(table).compile(dialect=PGDialect()))  # type: ignore[no-untyped-call]
+    if model is ToolCallAttempt:
+        additions = ("parent_skill_attempt_id ", "CONSTRAINT fk_tool_attempts_parent_skill ")
+        compiled = "\n".join(
+            line for line in compiled.splitlines() if not line.lstrip().startswith(additions)
+        )
+        compiled = re.sub(r",\s*\n\)", "\n)", compiled)
     match = re.search(r"CREATE TABLE " + table.name + r"\s*\(.*?\n\)", ddl(), re.S)
     assert (
         match is not None

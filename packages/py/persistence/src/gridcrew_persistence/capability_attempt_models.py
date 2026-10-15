@@ -40,7 +40,7 @@ class _Attempt:
     def __table_args__(cls) -> tuple[object, ...]:
         table = cls.__tablename__
         parent = "skill_runs" if table == "skill_attempts" else "tool_calls"
-        return (
+        constraints = (
             UniqueConstraint("tenant_id", "id", name=f"uq_{table}_tenant"),
             UniqueConstraint("tenant_id", "registration_id", "number", name=f"uq_{table}_number"),
             UniqueConstraint(
@@ -81,6 +81,16 @@ class _Attempt:
                 name=f"ck_{table}_snapshot",
             ),
         )
+        if table == "tool_call_attempts":
+            return (
+                *constraints,
+                ForeignKeyConstraint(
+                    ["tenant_id", "parent_skill_attempt_id"],
+                    ["skill_attempts.tenant_id", "skill_attempts.id"],
+                    name="fk_tool_attempts_parent_skill",
+                ),
+            )
+        return constraints
 
 
 class SkillAttempt(_Attempt, Base):
@@ -89,6 +99,7 @@ class SkillAttempt(_Attempt, Base):
 
 class ToolCallAttempt(_Attempt, Base):
     __tablename__ = "tool_call_attempts"
+    parent_skill_attempt_id: Mapped[UUID | None] = mapped_column()
 
 
 Index("ix_tool_call_attempts_task", ToolCallAttempt.tenant_id, ToolCallAttempt.task_id)

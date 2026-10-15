@@ -188,6 +188,19 @@ class TaskAgentNativeAttempt(FrozenContract):
     request_checksum: Checksum
 
 
+class TaskAgentNestedToolRequest(FrozenContract):
+    """An internal call of the original planned Skill; never a fabricated Agent plan step."""
+
+    parent: TaskAgentStepRequest
+    tool: AssetVersionContract
+
+    @model_validator(mode="after")
+    def real_parent_and_tool(self) -> Self:
+        if self.parent.step.capability.kind != "skill" or self.tool.kind != "tool":
+            raise ValueError("Nested calls require an original Skill step and a concrete Tool")
+        return self
+
+
 class TaskAgentDeliveryRequest(FrozenContract):
     decision: TaskAgentDecisionRequest
     plan: TaskAgentPlan

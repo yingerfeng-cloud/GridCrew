@@ -23,6 +23,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.nested_tools import NestedToolResolver
 from gridcrew_contracts import (
     CompensateTaskResult,
     InspectTaskArtifactResult,
@@ -44,15 +45,17 @@ from gridcrew_contracts.task_agent import (
     TaskAgentBootstrap,
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
+    TaskAgentNestedToolRequest,
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
-from gridcrew_persistence.capability_attempt_models import SkillAttempt
+from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_temporal_workflows import (
@@ -291,8 +294,17 @@ class TaskControlDouble:
                 )
             store = self.registration_store
             await store.writer.register(request)
+            nested = SqlNestedToolCalls(
+                cast(async_sessionmaker[AsyncSession], store),
+                store.writer,
+                self.attempt_verifier,
+                NestedToolResolver(self.f.d.contracts),
+            )
             ledger = SqlCapabilityAttempts(
-                cast(async_sessionmaker[AsyncSession], store), store.writer, self.attempt_verifier
+                cast(async_sessionmaker[AsyncSession], store),
+                store.writer,
+                self.attempt_verifier,
+                nested,
             )
             admitted = await ledger.admit(request)
             reused = await ledger.admit(request)
@@ -301,6 +313,12 @@ class TaskControlDouble:
                 and reused.existing
                 and admitted.attempt_id == reused.attempt_id
             )
+            tool_request = TaskAgentNestedToolRequest(parent=request, tool=self.f.d.tool)
+            await nested.register(tool_request)
+            tool_admitted = await ledger.admit_nested(tool_request)
+            tool_reused = await ledger.admit_nested(tool_request)
+            assert not tool_admitted.existing and tool_reused.existing
+            assert tool_admitted.attempt_id == tool_reused.attempt_id
             if self.mode == "attempt_retry" and activity.info().attempt == 1:
                 raise RuntimeError("synthetic failure after admission before handler")
         if self.mode == "cancel":
@@ -527,6 +545,12 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     count = 2 if mode == "attempt_retry" else 1
                     assert [row.number for row in facts] == list(range(1, count + 1))
                     assert [row.native_attempt for row in facts] == list(range(1, count + 1))
+                    tool_facts = controls.registration_store.rows[ToolCallAttempt]
+                    assert [row.number for row in tool_facts] == list(range(1, count + 1))
+                    assert [row.parent_skill_attempt_id for row in tool_facts] == [
+                        row.id for row in facts
+                    ]
+                    assert [row.snapshot for row in tool_facts] == [row.snapshot for row in facts]
             else:
                 with pytest.raises(WorkflowFailureError):
                     await asyncio.wait_for(handle.result(), timeout=12)
@@ -583,8 +607,17 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             raw = history.to_json()
             assert "先核对原件" not in raw and "arguments_json" not in raw
         before = (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence))
+        attempt_counts = (
+            None
+            if controls.registration_store is None
+            else {model: len(rows) for model, rows in controls.registration_store.rows.items()}
+        )
         await Replayer(
             workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
         ).replay_workflow(history)
         assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
+        if controls.registration_store is not None:
+            assert {
+                model: len(rows) for model, rows in controls.registration_store.rows.items()
+            } == attempt_counts
     await f.http.aclose()

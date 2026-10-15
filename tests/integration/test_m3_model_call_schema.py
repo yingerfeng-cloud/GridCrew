@@ -28,10 +28,16 @@ async def test_capability_registration_roots_have_independent_scoped_fk_and_immu
                 ("tool_calls", "tool_versions"),
             ):
                 links = await connection.run_sync(partial(_capability_keys, table=table))
-                assert len(links) == 7
+                assert len(links) == (7 if table == "skill_runs" else 8)
                 version = next(link for link in links if link["name"] == f"fk_{table}_version")
                 assert version["referred_table"] == target
                 assert all(link["constrained_columns"][0] == "tenant_id" for link in links)
+                if table == "tool_calls":
+                    parent = next(
+                        link for link in links if link["name"] == "fk_tool_calls_parent_skill"
+                    )
+                    assert parent["referred_table"] == "skill_runs"
+                    assert parent["constrained_columns"] == ["tenant_id", "parent_skill_run_id"]
             guards = (
                 await connection.execute(
                     text(
@@ -174,9 +180,15 @@ async def test_capability_attempts_have_concrete_run_refs_and_deferred_counter_g
         async with engine.connect() as connection:
             for table in ("skill_attempts", "tool_call_attempts"):
                 links = await connection.run_sync(partial(_capability_keys, table=table))
-                assert len(links) == 3 and all(
+                assert len(links) == (3 if table == "skill_attempts" else 4) and all(
                     link["constrained_columns"][0] == "tenant_id" for link in links
                 )
+                if table == "tool_call_attempts":
+                    parent = next(
+                        link for link in links if link["name"] == "fk_tool_attempts_parent_skill"
+                    )
+                    assert parent["referred_table"] == "skill_attempts"
+                    assert parent["constrained_columns"] == ["tenant_id", "parent_skill_attempt_id"]
             guards = (
                 await connection.execute(
                     text(
