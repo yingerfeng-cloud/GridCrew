@@ -12,6 +12,7 @@ from gridcrew_persistence.authentication import (
     StoredLoginTransaction,
 )
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
+from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
@@ -78,6 +79,7 @@ __all__ = [
     "ScheduleStateCommand",
     "ScopedRepository",
     "Skill",
+    "SkillRun",
     "SqlAccessControlStore",
     "SqlAlchemyUnitOfWork",
     "SqlApprovalActivityStore",
@@ -105,6 +107,7 @@ __all__ = [
     "TaskInspectionSource",
     "Tenant",
     "TenantMembership",
+    "ToolCall",
     "Workspace",
     "create_database_engine",
 ]

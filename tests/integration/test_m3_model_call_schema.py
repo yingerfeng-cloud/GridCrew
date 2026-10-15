@@ -1,14 +1,53 @@
 """Real PG catalog guard inspection, not concurrency or supplier proof; pending Docker."""
 
 import asyncio
+from functools import partial
 
 import pytest
 from sqlalchemy import inspect, text
+from sqlalchemy.engine import Connection
+from sqlalchemy.engine.interfaces import ReflectedForeignKeyConstraint
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
 
 pytestmark = pytest.mark.integration
+
+
+async def test_capability_registration_roots_have_independent_scoped_fk_and_immutable_guards() -> (
+    None
+):
+    """Prepared native catalog check; no execution while Docker verification is deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            for table, target in (
+                ("skill_runs", "skill_versions"),
+                ("tool_calls", "tool_versions"),
+            ):
+                links = await connection.run_sync(partial(_capability_keys, table=table))
+                assert len(links) == 7
+                version = next(link for link in links if link["name"] == f"fk_{table}_version")
+                assert version["referred_table"] == target
+                assert all(link["constrained_columns"][0] == "tenant_id" for link in links)
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "'trg_skill_runs_graph','trg_skill_runs_guard',"
+                        "'trg_tool_calls_graph','trg_tool_calls_guard','trg_capability_operation_guard')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 5 and all(row.tgenabled == "O" for row in guards)
+    finally:
+        await engine.dispose()
+
+
+def _capability_keys(connection: Connection, *, table: str) -> list[ReflectedForeignKeyConstraint]:
+    return inspect(connection).get_foreign_keys(table)
 
 
 async def test_original_task_inputs_and_preparation_have_native_immutable_guards() -> None:
