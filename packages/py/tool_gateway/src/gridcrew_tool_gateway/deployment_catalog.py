@@ -1,0 +1,68 @@
+"""Build the shared deployed capability catalog from caller-supplied Workflow resources.
+
+Composition roots provide their actual packaged Workflow directory. This adapter
+never imports the Workflow runtime or accepts executable/ready flags from clients.
+"""
+
+import hashlib
+from importlib.resources.abc import Traversable
+
+from gridcrew_application.execution import (
+    BUILTIN_TASK_CONTRACT_VERSION,
+    BUILTIN_TASK_INPUT_SCHEMA,
+    BUILTIN_TASK_OUTPUT_SCHEMA,
+    BUILTIN_TASK_WORKFLOW,
+    BUILTIN_TASK_WORKFLOW_BUILD,
+)
+from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_domain.assembly import AssetKind, payload_checksum
+from gridcrew_domain.registry import DeploymentBinding
+
+from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
+
+
+def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
+    source_files = (
+        "task.py",
+        "task_agent.py",
+        "task_agent_execution.py",
+        "model_execution.py",
+        "approval.py",
+        "constants.py",
+        "activity_policy.py",
+        "continuation.py",
+    )
+
+    digest = payload_checksum(
+        {
+            "files": [
+                {
+                    "name": name,
+                    "sha256": hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest(),
+                }
+                for name in source_files
+            ],
+            "workflow_type": BUILTIN_TASK_WORKFLOW,
+            "build_id": BUILTIN_TASK_WORKFLOW_BUILD,
+            "contract_version": BUILTIN_TASK_CONTRACT_VERSION,
+        }
+    )
+    # Entries are tied to packaged handlers and exact schemas, never client executable flags.
+    return DeploymentCatalog(
+        (
+            DeploymentBinding(
+                kind=AssetKind.WORKFLOW,
+                binding_id="gridcrew.m2.file_verify.workflow.v1",
+                implementation_digest=digest,
+                input_schema_checksum=payload_checksum(dict(BUILTIN_TASK_INPUT_SCHEMA)),
+                output_schema_checksum=payload_checksum(dict(BUILTIN_TASK_OUTPUT_SCHEMA)),
+                workflow_type=BUILTIN_TASK_WORKFLOW,
+                workflow_build_id=BUILTIN_TASK_WORKFLOW_BUILD,
+                workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
+            ),
+            document_connector_binding(),
+            *platform_bindings(),
+        ),
+        required_dependencies=platform_dependency_requirements(),
+    )

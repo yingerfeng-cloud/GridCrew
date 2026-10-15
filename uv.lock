@@ -453,6 +453,7 @@ dependencies = [
     { name = "gridcrew-observability" },
     { name = "gridcrew-persistence" },
     { name = "gridcrew-temporal-workflows" },
+    { name = "gridcrew-tool-gateway" },
     { name = "temporalio" },
 ]
 
@@ -464,6 +465,7 @@ requires-dist = [
     { name = "gridcrew-observability", editable = "packages/py/observability" },
     { name = "gridcrew-persistence", editable = "packages/py/persistence" },
     { name = "gridcrew-temporal-workflows", editable = "packages/py/temporal_workflows" },
+    { name = "gridcrew-tool-gateway", editable = "packages/py/tool_gateway" },
     { name = "temporalio", specifier = "==1.30.0" },
 ]
 
@@ -673,20 +675,26 @@ name = "gridcrew-worker-tool"
 version = "0.0.0"
 source = { editable = "workers/tool" }
 dependencies = [
+    { name = "gridcrew-application" },
     { name = "gridcrew-config" },
     { name = "gridcrew-contracts" },
+    { name = "gridcrew-object-store" },
     { name = "gridcrew-observability" },
     { name = "gridcrew-persistence" },
+    { name = "gridcrew-temporal-workflows" },
     { name = "gridcrew-tool-gateway" },
     { name = "temporalio" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "gridcrew-application", editable = "packages/py/application" },
     { name = "gridcrew-config", editable = "packages/py/config" },
     { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-object-store", editable = "packages/py/object_store" },
     { name = "gridcrew-observability", editable = "packages/py/observability" },
     { name = "gridcrew-persistence", editable = "packages/py/persistence" },
+    { name = "gridcrew-temporal-workflows", editable = "packages/py/temporal_workflows" },
     { name = "gridcrew-tool-gateway", editable = "packages/py/tool_gateway" },
     { name = "temporalio", specifier = "==1.30.0" },
 ]

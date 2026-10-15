@@ -70,6 +70,7 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
+from gridcrew_dispatcher.factory import task_start_qualification
 from gridcrew_dispatcher.observation import ExecutionMetrics, ExecutionObserver, observe_execution
 from gridcrew_dispatcher.schedule_client import TemporalScheduleClient
 from gridcrew_dispatcher.schedule_dispatch import (
@@ -498,16 +499,18 @@ async def _run_dispatcher(
         data_converter=DATA_CONVERTER,
         interceptors=[TracingInterceptor(observability.tracer)],
     )
+    authorization = AuthorizationService(
+        SqlAuthorizationReader.from_engine(engine),
+        SqlSecurityAuditWriter.from_engine(engine),
+    )
     service = TemporalDispatchService(
-        AuthorizationService(
-            SqlAuthorizationReader.from_engine(engine),
-            SqlSecurityAuditWriter.from_engine(engine),
-        ),
+        authorization,
         SqlTemporalDispatchStore.from_engine(engine),
         TemporalTaskClient(client, tracer=observability.tracer),
         environment=settings.env.value,
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+        assembly_qualification=task_start_qualification(settings, engine, authorization),
     )
     command_service = TemporalCommandDispatchService(
         SqlTaskCommandStore.from_engine(engine),

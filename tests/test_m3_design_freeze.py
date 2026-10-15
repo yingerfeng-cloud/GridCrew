@@ -17,6 +17,8 @@ from scripts.verify_m3_s0_design_freeze import (
     ROOT,
     TRANSPORT_LOCK_ARCHIVE,
     TRANSPORT_LOCK_EXTENSION,
+    WORKER_LOCK_ARCHIVE,
+    WORKER_LOCK_EXTENSION,
     verify,
 )
 
@@ -39,6 +41,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         TRANSPORT_LOCK_EXTENSION,
         AGENT_LOCK_ARCHIVE,
         AGENT_LOCK_EXTENSION,
+        WORKER_LOCK_ARCHIVE,
+        WORKER_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -47,6 +51,37 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+@pytest.mark.parametrize("change", ["external_pin", "extra_edge", "removed_edge", "receipt"])
+def test_worker_composition_extension_cannot_admit_any_other_delta(
+    frozen_copy: Path, change: str
+) -> None:
+    from hashlib import sha256
+
+    lock = frozen_copy / "uv.lock"
+    content = lock.read_text()
+    receipt = frozen_copy / WORKER_LOCK_EXTENSION
+    document = json.loads(receipt.read_text())
+    if change == "external_pin":
+        content = content.replace('specifier = "==1.30.0"', 'specifier = ">=1.30.0"', 1)
+    elif change == "extra_edge":
+        marker = 'source = { editable = "workers/dispatcher" }\ndependencies = ['
+        content = content.replace(marker, marker + '\n    { name = "gridcrew-model-gateway" },', 1)
+    elif change == "removed_edge":
+        marker = 'source = { editable = "workers/tool" }\ndependencies = ['
+        start = content.index(marker)
+        head, tail = content[:start], content[start:]
+        content = head + tail.replace('    { name = "gridcrew-object-store" },\n', "", 1)
+    else:
+        document["allow_other_changes"] = True
+    lock.write_text(content)
+    document.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(document))
+    assert verify(frozen_copy)
 
 
 @pytest.mark.parametrize(

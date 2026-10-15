@@ -30,12 +30,13 @@ from gridcrew_temporal_workflows.model_execution import (
     TemporalModelExecutionVerifier,
 )
 from gridcrew_worker_tool.task_activities import TaskControlActivities
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
+from scripts.generate_openapi import generated_settings
 from tests.fixtures.m3_task_preparation import TaskPreparationFixture
 
 
@@ -92,19 +93,34 @@ def temporal_cache() -> str:
 
 
 @pytest.mark.parametrize("revoked", [False, True])
+@pytest.mark.parametrize("factory_composed", [False, True])
 async def test_registered_task_prepare_produces_exact_native_inputs_or_refuses_before_model(
     monkeypatch: pytest.MonkeyPatch,
     revoked: bool,
     temporal_cache: str,
+    factory_composed: bool,
 ) -> None:
     f = NativeFacts(monkeypatch)
     f.denied = revoked
-    store = SqlTaskActivityStore(
-        cast(async_sessionmaker[AsyncSession], f),
-        cast(AuthorizationService, f),
-        agent_preparer=f.preparer,
-    )
-    controls = TaskControlActivities(store, cast(SqlTaskCompensationStore, None))
+    if factory_composed:
+        from gridcrew_worker_tool import factory
+
+        # The real default factory supplies the controls, Task store and SQL preparer.
+        # IAM/release/policy/Artifact service ports and SQL sessions remain explicit doubles.
+        monkeypatch.setattr(factory, "async_sessionmaker", lambda *a, **k: f)
+        monkeypatch.setattr(factory, "AuthorizationService", lambda *a, **k: f)
+        monkeypatch.setattr(factory, "ExecutionFactService", lambda *a, **k: f)
+        monkeypatch.setattr(factory, "RuntimePolicyService", lambda *a, **k: f)
+        monkeypatch.setattr(factory, "ArtifactService", lambda *a, **k: f)
+        monkeypatch.setattr(factory, "S3ObjectStore", lambda *a, **k: object())
+        controls = factory.task_control_activities(generated_settings(), cast(AsyncEngine, None))
+    else:
+        store = SqlTaskActivityStore(
+            cast(async_sessionmaker[AsyncSession], f),
+            cast(AuthorizationService, f),
+            agent_preparer=f.preparer,
+        )
+        controls = TaskControlActivities(store, cast(SqlTaskCompensationStore, None))
     async with await WorkflowEnvironment.start_time_skipping(
         data_converter=DATA_CONVERTER,
         download_dest_dir=temporal_cache,

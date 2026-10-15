@@ -2,18 +2,14 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from importlib.resources import files
 from typing import cast
 
 from gridcrew_application.connector_targets import DOCUMENT_CONNECTOR_BINDING
 from gridcrew_application.execution import (
-    BUILTIN_TASK_CONTRACT_VERSION,
     BUILTIN_TASK_INPUT_SCHEMA,
     BUILTIN_TASK_OUTPUT_SCHEMA,
-    BUILTIN_TASK_WORKFLOW,
-    BUILTIN_TASK_WORKFLOW_BUILD,
 )
 from gridcrew_application.registry import RegistryNotReady
 from gridcrew_application.registry_resolution import DependencyResolutionError, DeploymentCatalog
@@ -31,64 +27,20 @@ from gridcrew_contracts.registry import (
     RegistryImplementationView,
     RegistryKind,
 )
-from gridcrew_domain.assembly import AssetKind, payload_checksum
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
-from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
     FILE_SKILL_BINDING,
     FILE_TOOL_BINDING,
-    platform_bindings,
     platform_dependency_requirements,
 )
 
 
 def server_deployment_catalog() -> DeploymentCatalog:
-    package = files("gridcrew_temporal_workflows")
-    source_files = (
-        "task.py",
-        "task_agent.py",
-        "task_agent_execution.py",
-        "model_execution.py",
-        "approval.py",
-        "constants.py",
-        "activity_policy.py",
-        "continuation.py",
-    )
-
-    digest = payload_checksum(
-        {
-            "files": [
-                {
-                    "name": name,
-                    "sha256": hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest(),
-                }
-                for name in source_files
-            ],
-            "workflow_type": BUILTIN_TASK_WORKFLOW,
-            "build_id": BUILTIN_TASK_WORKFLOW_BUILD,
-            "contract_version": BUILTIN_TASK_CONTRACT_VERSION,
-        }
-    )
-    # Entries are tied to packaged handlers and exact schemas, never client executable flags.
-    return DeploymentCatalog(
-        (
-            DeploymentBinding(
-                kind=AssetKind.WORKFLOW,
-                binding_id="gridcrew.m2.file_verify.workflow.v1",
-                implementation_digest=digest,
-                input_schema_checksum=payload_checksum(dict(BUILTIN_TASK_INPUT_SCHEMA)),
-                output_schema_checksum=payload_checksum(dict(BUILTIN_TASK_OUTPUT_SCHEMA)),
-                workflow_type=BUILTIN_TASK_WORKFLOW,
-                workflow_build_id=BUILTIN_TASK_WORKFLOW_BUILD,
-                workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
-            ),
-            document_connector_binding(),
-            *platform_bindings(),
-        ),
-        required_dependencies=platform_dependency_requirements(),
-    )
+    return packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
 
 
 def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImplementationView:

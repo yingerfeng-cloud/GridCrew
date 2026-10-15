@@ -21,8 +21,6 @@ from gridcrew_persistence import (
     SqlInputActivityStore,
     SqlScheduleStore,
     SqlSecurityAuditWriter,
-    SqlTaskActivityStore,
-    SqlTaskCompensationStore,
     SqlTaskLifecycleStore,
     SqlTaskStore,
     SqlTemporalDispatchStore,
@@ -39,9 +37,9 @@ from temporalio.worker import Worker
 
 from gridcrew_worker_tool.activities import ToolActivities
 from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
+from gridcrew_worker_tool.factory import task_control_activities
 from gridcrew_worker_tool.input_activities import InputControlActivities
 from gridcrew_worker_tool.schedule_activities import ScheduleControlActivities
-from gridcrew_worker_tool.task_activities import TaskControlActivities
 from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
 from gridcrew_worker_tool.task_runs import TaskRunActivities
 
@@ -67,9 +65,7 @@ async def run_worker(settings: Settings) -> None:
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)
         )
-        task_activities = TaskControlActivities(
-            SqlTaskActivityStore.from_engine(engine), SqlTaskCompensationStore.from_engine(engine)
-        )
+        task_activities = task_control_activities(settings, engine)
         approval_activities = ApprovalControlActivities(
             SqlApprovalActivityStore.from_engine(engine)
         )

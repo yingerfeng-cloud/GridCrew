@@ -20,6 +20,10 @@ TRANSPORT_LOCK_EXTENSION = Path(
 )
 AGENT_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s4_before_agent_runtime_20261015.lock")
 AGENT_LOCK_EXTENSION = Path("docs/tasks/evidence/m3_s4_agent_runtime_lock_extension_20261015.json")
+WORKER_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s4_before_worker_composition_20261016.lock")
+WORKER_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s4_worker_composition_lock_extension_20261016.json"
+)
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -270,6 +274,56 @@ def _agent_lock_extension(root: Path, original: dict[str, object], current: byte
         return False
 
 
+def _worker_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    """Four exact existing first-party edges; preserve every external and other lock field."""
+    if _agent_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, WORKER_LOCK_ARCHIVE) or not _owned_file(root, WORKER_LOCK_EXTENSION):
+        return False
+    try:
+        before = (root / WORKER_LOCK_ARCHIVE).read_bytes()
+        if not _agent_lock_extension(root, original, before):
+            return False
+        expected_receipt = {
+            "schema_version": 1,
+            "scope": "existing_first_party_worker_composition_edges_only",
+            "base_path": str(WORKER_LOCK_ARCHIVE),
+            "base_bytes": len(before),
+            "base_sha256": hashlib.sha256(before).hexdigest(),
+            "implementation_path": "uv.lock",
+            "implementation_bytes": len(current),
+            "implementation_sha256": hashlib.sha256(current).hexdigest(),
+        }
+        if not _same_json(json.loads((root / WORKER_LOCK_EXTENSION).read_text()), expected_receipt):
+            return False
+        expected = tomllib.loads(before.decode())
+        additions = {
+            "gridcrew-worker-tool": {
+                "gridcrew-application": "packages/py/application",
+                "gridcrew-object-store": "packages/py/object_store",
+                "gridcrew-temporal-workflows": "packages/py/temporal_workflows",
+            },
+            "gridcrew-dispatcher": {"gridcrew-tool-gateway": "packages/py/tool_gateway"},
+        }
+        for package in expected["package"]:
+            added = additions.get(package["name"], {})
+            if added:
+                package["dependencies"] = sorted(
+                    [*package["dependencies"], *({"name": n} for n in added)],
+                    key=lambda v: v["name"],
+                )
+                package["metadata"]["requires-dist"] = sorted(
+                    [
+                        *package["metadata"]["requires-dist"],
+                        *({"name": n, "editable": p} for n, p in added.items()),
+                    ],
+                    key=lambda v: v["name"],
+                )
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -334,7 +388,7 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _agent_lock_extension(root, entry, content):
+            if path != Path("uv.lock") or not _worker_lock_extension(root, entry, content):
                 errors.append(f"frozen source changed: {path}")
     return errors
 
