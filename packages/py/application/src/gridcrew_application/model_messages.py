@@ -9,7 +9,7 @@ from typing import Protocol
 
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
@@ -52,7 +52,10 @@ class CompiledModelOutput:
 
 class ModelMessageTokenCounter(Protocol):
     def count(
-        self, request: ModelCallRequest, target: ModelTargetDescriptor, messages_json: bytes
+        self,
+        request: ModelCallInputs | ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages_json: bytes,
     ) -> ModelInputTokenCount:
         """Local deployed exact-model counter, including all chat framing; no remote I/O."""
         ...
@@ -89,7 +92,7 @@ class ModelMessageComposer:
 
     def compose(
         self,
-        request: ModelCallRequest,
+        request: ModelCallInputs | ModelCallRequest,
         release: AssembledReleaseSnapshot,
         prompt: RuntimePolicyVersionRecord,
         sources: tuple[ArtifactDownload, ...],

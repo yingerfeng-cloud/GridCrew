@@ -28,7 +28,7 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.evaluation_datasets import EvaluationFixtureBinding
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
 from pydantic import ValidationError
@@ -133,7 +133,7 @@ class SqlModelInputExportProof:
         self,
         session: AsyncSession,
         subject: AuthorizationSubject,
-        request: ModelCallRequest,
+        request: ModelCallInputs | ModelCallRequest,
         reference: PayloadReference,
         source: ArtifactDownload,
     ) -> None:

@@ -1,0 +1,223 @@
+"""Atomic preparation/funding facts; this adapter does not send or advance a Task."""
+
+import hashlib
+from datetime import UTC, datetime
+
+from gridcrew_application import AuthorizationSubject, IdempotencyConflict, InvalidMutation
+from gridcrew_application.artifacts import ArtifactService
+from gridcrew_application.model_call_identity import (
+    model_call_key,
+    model_operation_id,
+    model_request_hash,
+)
+from gridcrew_application.model_messages import ModelMessageComposer, ModelMessageTokenCounter
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_preparation import ModelPreparationDocument
+from gridcrew_contracts.model_sending import ModelInputTokenCount
+from gridcrew_domain.assembly import AssetKind, payload_checksum
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger
+from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_call_authority import InputExportProof
+from gridcrew_persistence.model_execution import SqlTaskInputExecutionProof
+from gridcrew_persistence.model_targets import SqlModelTargetProof
+from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
+
+
+class SqlModelCallPreparer:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        execution: SqlTaskInputExecutionProof,
+        admission: SqlTaskModelBudgetAdmission,
+        ledger: SqlModelBudgetLedger,
+        targets: SqlModelTargetProof,
+        artifacts: ArtifactService,
+        export: InputExportProof,
+        policies: RuntimePolicyService,
+        composer: ModelMessageComposer,
+        counter: ModelMessageTokenCounter,
+    ) -> None:
+        self._sessions, self._execution, self._admission = sessions, execution, admission
+        self._ledger, self._targets = ledger, targets
+        self._artifacts, self._export, self._policies = artifacts, export, policies
+        self._composer, self._counter = composer, counter
+
+    async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
+        # Do not accept a caller-supplied reservation or a forged model_copy value.
+        inputs = ModelCallInputs.model_validate(inputs.model_dump())
+        self._targets.require_preparation_enabled()
+        c = inputs.context
+        tenant, operation_id = c.scope.tenant_id, model_operation_id(inputs)
+        request_hash = model_request_hash(inputs)
+        async with self._sessions() as session, session.begin():
+            # Match the ledger lock order, before operation, funding-pool or account locks.
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                {"key": f"model-budget:{tenant}:{operation_id}"},
+            )
+            task = await session.scalar(
+                select(Task).where(Task.tenant_id == tenant, Task.id == c.owner_id)
+            )
+            if task is None:
+                raise InvalidMutation("Model preparation requires its concrete Task")
+            native = await self._execution.verify_current_inputs(session, task, inputs)
+            operation = await session.scalar(
+                select(ActivityOperation)
+                .where(
+                    ActivityOperation.tenant_id == tenant,
+                    ActivityOperation.operation_id == operation_id,
+                )
+                .with_for_update()
+            )
+            previous = None
+            if operation is not None:
+                if (
+                    operation.task_id != task.id
+                    or operation.operation_type != "model_call"
+                    or operation.target_type != "employee_release"
+                    or operation.target_id != c.release.object_id
+                    or operation.request_hash != request_hash
+                    or operation.external_receipt is None
+                ):
+                    raise IdempotencyConflict("Original model preparation is absent or differs")
+                previous = ModelPreparationDocument.model_validate(operation.external_receipt)
+                if operation.result_digest != payload_checksum(previous.model_dump(mode="json")):
+                    raise IdempotencyConflict("Original model preparation checksum differs")
+            else:
+                operation = ActivityOperation(
+                    tenant_id=tenant,
+                    operation_id=operation_id,
+                    task_id=task.id,
+                    operation_type="model_call",
+                    target_type="employee_release",
+                    target_id=c.release.object_id,
+                    request_hash=request_hash,
+                    state="claimed",
+                    first_run_id=native.run_id,
+                    attempt_count=0,
+                )
+            grant = await self._admission.verify_operation(session, operation)
+            if (
+                grant.context.tenant_id,
+                grant.context.principal_id,
+                grant.organization_id,
+                grant.workspace_id,
+                grant.model_policy_reference,
+            ) != (
+                tenant,
+                c.actor_principal_id,
+                c.scope.organization_id,
+                c.scope.workspace_id,
+                inputs.policy,
+            ):
+                raise InvalidMutation("Prepared model identity or fixed policy differs")
+            quote = await self._targets.quote(
+                session, inputs, grant, pins=previous.quote_pins if previous else None
+            )
+            messages = await self._messages(session, inputs, grant)
+            counts = []
+            for pin in quote.pins:
+                try:
+                    count = ModelInputTokenCount.model_validate(
+                        self._counter.count(inputs, pin.target, messages).model_dump()
+                    )
+                except ValueError:
+                    raise InvalidMutation(
+                        "Exact model chat count is unavailable or invalid"
+                    ) from None
+                if (
+                    count.request_hash != request_hash
+                    or count.target != pin.target
+                    or count.messages_checksum != hashlib.sha256(messages).hexdigest()
+                    or count.input_token_upper_bound > inputs.max_input_tokens
+                ):
+                    raise InvalidMutation("Prepared model input count differs or exceeds its cap")
+                counts.append(count)
+            # A cancellation or input change during reads must roll back the whole preparation.
+            await self._execution.verify_current_inputs(session, task, inputs)
+            if previous is None:
+                session.add(operation)
+                await session.flush()
+            reservation = await self._ledger.reserve_in_session(
+                session, tenant, operation_id, request_hash, quote.amount
+            )
+            if reservation.state not in {"held", "pending"} or datetime.now(UTC) >= inputs.deadline:
+                raise InvalidMutation("Prepared model funds or deadline are no longer valid")
+            request = ModelCallRequest(
+                **inputs.model_dump(),
+                call_key=model_call_key(inputs),
+                request_hash=request_hash,
+                budget_reservation_id=reservation.id,
+            )
+            document = ModelPreparationDocument(
+                tenant_id=tenant,
+                task_id=task.id,
+                operation_id=operation_id,
+                request_hash=request_hash,
+                reservation_id=reservation.id,
+                amount_cny=reservation.amount,
+                quote_pins=quote.pins,
+                messages_checksum=hashlib.sha256(messages).hexdigest(),
+                counter_profiles=tuple(count.tokenizer_profile for count in counts),
+                count_checksums=tuple(
+                    payload_checksum(count.model_dump(mode="json")) for count in counts
+                ),
+            )
+            if previous is not None and previous != document:
+                raise IdempotencyConflict("Prepared model pins, messages or counts changed")
+            if previous is None:
+                operation.external_receipt = document.model_dump(mode="json")
+                operation.result_digest = payload_checksum(operation.external_receipt)
+            return request
+
+    async def _messages(
+        self, session: AsyncSession, inputs: ModelCallInputs, grant: BudgetGrant
+    ) -> bytes:
+        c = inputs.context
+        release = await session.scalar(
+            select(EmployeeRelease).where(
+                EmployeeRelease.tenant_id == c.scope.tenant_id,
+                EmployeeRelease.id == c.release.object_id,
+            )
+        )
+        if (
+            release is None
+            or release.source_kind != "assembly"
+            or release.status != "executable"
+            or release.release_version != c.release.version
+            or release.checksum != c.release.checksum
+            or datetime.now(UTC) >= inputs.deadline
+        ):
+            raise InvalidMutation("Prepared model release or deadline is invalid")
+        snapshot = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        ref = snapshot.content.prompt
+        if ref is None:
+            raise InvalidMutation("Prepared model requires its fixed prompt")
+        subject = AuthorizationSubject(
+            grant.context.principal_id,
+            grant.context.actor_type,
+            grant.context.authentication_method,
+            grant.context.tenant_id,
+            f"model-prepare:{model_operation_id(inputs)}",
+            grant.context.correlation_id,
+            grant.context.trace_id,
+        )
+        parent = await self._policies.get_object(subject, AssetKind.PROMPT, ref.object_id)
+        if parent.status != "active":
+            raise InvalidMutation("Prepared model prompt is disabled")
+        prompt = await self._policies.get_version(
+            subject, AssetKind.PROMPT, ref.object_id, ref.version
+        )
+        sources = []
+        for reference in inputs.input_references:
+            source = await self._artifacts.download(
+                subject, reference.artifact_id, reference.artifact_version
+            )
+            await self._export.verify_export(session, subject, inputs, reference, source)
+            sources.append(source)
+        return self._composer.compose(inputs, snapshot, prompt, tuple(sources))

@@ -1,14 +1,17 @@
 """Require tenant-bound current account/price evidence and a real sufficient reservation."""
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TypeVar
+from uuid import UUID
 
 from gridcrew_application import InvalidMutation, ResourceNotFound
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_config.model_targets import ModelTargetInventory
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
     ModelAccountPriceDocument,
@@ -22,39 +25,56 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
-from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.models import ActivityOperation, Evidence
 
 Doc = TypeVar("Doc", ModelAccountAccessDocument, ModelAccountPriceDocument)
+
+
+@dataclass(frozen=True, slots=True)
+class ModelFundingQuote:
+    pins: tuple[ModelTargetQuotePin, ...]
+    amount: Decimal
 
 
 class SqlModelTargetProof:
     def __init__(self, inventory: ModelTargetInventory) -> None:
         self._inventory = inventory
 
+    def require_preparation_enabled(self) -> None:
+        if not self._inventory.calls_enabled:
+            raise InvalidMutation(
+                "Model request preparation requires enabled controlled configuration"
+            )
+
     async def _document(
         self,
         session: AsyncSession,
-        request: ModelCallRequest,
+        request: ModelCallInputs | ModelCallRequest,
         target: ModelTargetDescriptor,
         kind: str,
         cls: type[Doc],
+        *,
+        identity: UUID | None = None,
     ) -> tuple[Evidence, Doc]:
         # Only server-verified evidence qualifies; the public Evidence create route is unverified.
-        rows = await session.scalars(
-            select(Evidence)
-            .where(
-                Evidence.tenant_id == request.context.scope.tenant_id,
-                Evidence.source_kind == kind,
-                Evidence.verification_status == "verified",
-                Evidence.service_or_model_version == target.model,
-                Evidence.verification_details["target"]["credential_binding_id"].astext
-                == str(target.credential_binding_id),
-                Evidence.verification_details["target"]["target_key"].astext == target.target_key,
-            )
-            .order_by(Evidence.created_at.desc(), Evidence.id)
-            .limit(20)
+        query = select(Evidence).where(
+            Evidence.tenant_id == request.context.scope.tenant_id,
+            Evidence.source_kind == kind,
+            Evidence.verification_status == "verified",
+            Evidence.service_or_model_version == target.model,
+            Evidence.verification_details["target"]["credential_binding_id"].astext
+            == str(target.credential_binding_id),
+            Evidence.verification_details["target"]["target_key"].astext == target.target_key,
         )
+        # An original pin must remain addressable even after many newer observations.
+        if identity is not None:
+            query = query.where(Evidence.id == identity)
+        else:
+            query = query.order_by(Evidence.created_at.desc(), Evidence.id).limit(20)
+        rows = await session.scalars(query)
         for row in rows:
+            if identity is not None and row.id != identity:
+                continue
             try:
                 evidence_scope = AssetScope(row.tenant_id, row.organization_id, row.workspace_id)
             except ValueError:
@@ -104,13 +124,17 @@ class SqlModelTargetProof:
             "Current verified account/model or price mapping evidence is unavailable"
         )
 
-    async def verify_targets(
-        self, session: AsyncSession, request: ModelCallRequest, grant: BudgetGrant, stage: str
-    ) -> tuple[ModelTargetDescriptor, ...]:
+    async def quote(
+        self,
+        session: AsyncSession,
+        request: ModelCallInputs | ModelCallRequest,
+        grant: BudgetGrant,
+        *,
+        pins: tuple[ModelTargetQuotePin, ...] | None = None,
+    ) -> ModelFundingQuote:
         inventory, policy = self._inventory, grant.model_policy_definition
         if (
-            stage not in {"register", "claim", "send", "retry"}
-            or policy is None
+            policy is None
             or inventory.tenant_id != request.context.scope.tenant_id
             or inventory.tenant_id != grant.context.tenant_id
             or (grant.context.principal_id, grant.organization_id, grant.workspace_id)
@@ -122,7 +146,6 @@ class SqlModelTargetProof:
             or datetime.now(UTC) >= request.deadline
             or grant.model_policy_reference != request.policy
             or not inventory.authorized_configuration
-            or (stage == "send" and not inventory.calls_enabled)
             or request.max_input_tokens > policy.max_input_tokens
             or request.max_output_tokens > policy.max_output_tokens
         ):
@@ -150,11 +173,26 @@ class SqlModelTargetProof:
                 ) from None
             if target.price_version != price_version:
                 raise InvalidMutation("Configured price reference differs from the fixed policy")
+            pin = next((p for p in pins or () if p.target == target), None)
+            if pins is not None and pin is None:
+                raise InvalidMutation(
+                    "Pinned account target differs from its current exact snapshot"
+                )
             access, _ = await self._document(
-                session, request, target, "model_account_access_v1", ModelAccountAccessDocument
+                session,
+                request,
+                target,
+                "model_account_access_v1",
+                ModelAccountAccessDocument,
+                identity=pin.access_evidence_id if pin else None,
             )
-            _, quote = await self._document(
-                session, request, target, "model_account_price_v1", ModelAccountPriceDocument
+            price, quote = await self._document(
+                session,
+                request,
+                target,
+                "model_account_price_v1",
+                ModelAccountPriceDocument,
+                identity=pin.price_evidence_id if pin else None,
             )
             if (
                 quote.access_evidence_checksum != access.checksum
@@ -163,7 +201,16 @@ class SqlModelTargetProof:
                 raise InvalidMutation(
                     "Account quote differs from its exact access proof or token range"
                 )
-            verified.append(target)
+            actual_pin = ModelTargetQuotePin(
+                target=target,
+                access_evidence_id=access.id,
+                access_evidence_checksum=access.checksum,
+                price_evidence_id=price.id,
+                price_evidence_checksum=price.checksum,
+            )
+            if pin is not None and actual_pin != pin:
+                raise InvalidMutation("Pinned account or price Evidence changed")
+            verified.append(actual_pin)
             required.append(
                 quote_reservation(
                     input_tokens=request.max_input_tokens,
@@ -173,6 +220,41 @@ class SqlModelTargetProof:
                     output_rate=quote.output_cny_per_million,
                 )
             )
+        return ModelFundingQuote(tuple(verified), max(required))
+
+    async def verify_targets(
+        self, session: AsyncSession, request: ModelCallRequest, grant: BudgetGrant, stage: str
+    ) -> tuple[ModelTargetDescriptor, ...]:
+        if stage not in {"register", "claim", "send", "retry"}:
+            raise InvalidMutation("Unknown model target verification stage")
+        inventory, policy = self._inventory, grant.model_policy_definition
+        if policy is None or (stage == "send" and not inventory.calls_enabled):
+            raise InvalidMutation("Actual model send must be explicitly enabled")
+        operation = await session.get(
+            ActivityOperation, (request.context.scope.tenant_id, model_operation_id(request))
+        )
+        prepared = None
+        if operation is not None and operation.external_receipt is not None:
+            prepared = ModelPreparationDocument.model_validate(operation.external_receipt)
+            if operation.result_digest != payload_checksum(prepared.model_dump(mode="json")) or (
+                prepared.tenant_id,
+                prepared.task_id,
+                prepared.operation_id,
+                prepared.request_hash,
+                prepared.reservation_id,
+            ) != (
+                request.context.scope.tenant_id,
+                request.context.owner_id,
+                model_operation_id(request),
+                request.request_hash,
+                request.budget_reservation_id,
+            ):
+                raise InvalidMutation("Model preparation differs from its exact funded request")
+        if stage == "send" and prepared is None:
+            raise InvalidMutation("Actual model send requires its original pinned preparation")
+        quote = await self.quote(
+            session, request, grant, pins=prepared.quote_pins if prepared else None
+        )
         reservation = await session.scalar(
             select(ModelBudgetReservation).where(
                 ModelBudgetReservation.tenant_id == inventory.tenant_id,
@@ -186,11 +268,12 @@ class SqlModelTargetProof:
             or reservation.operation_id != model_operation_id(request)
             or reservation.request_hash != request.request_hash
             or reservation.state not in {"held", "pending"}
-            or reservation.amount < max(required)
+            or reservation.amount < quote.amount
+            or (prepared is not None and prepared.amount_cny != reservation.amount)
             or reservation.amount > Decimal(policy.budgets.task) / Decimal(policy.budgets.scale)
         ):
             raise InvalidMutation(
                 "Model request needs actual funds for both targets and all allowed attempts"
             )
 
-        return tuple(verified)
+        return tuple(pin.target for pin in quote.pins)

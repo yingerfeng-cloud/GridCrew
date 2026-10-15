@@ -1,0 +1,142 @@
+{
+  "profile": "gridcrew.m3.model-preparation.software.v1",
+  "date": "2026-10-15",
+  "input_commit": "600d941e97bb77ea8f0ae52b6c3b90dc3fe78fed",
+  "scope": "Controlled preparation prerequisite for the Task cognition branch; milestone incomplete",
+  "software": {
+    "passed": 1965,
+    "deselected": 268,
+    "skipped": 0,
+    "seconds": "34.21",
+    "native_sdk_cases": 3,
+    "added_cases": 33
+  },
+  "checks": {
+    "mypy_sources": 591,
+    "ruff_formatted_files": 593,
+    "offline_wheels": 5,
+    "wheel_source_modules": 13,
+    "lock_unchanged": true,
+    "generated_contracts_unchanged": true,
+    "offline_migration_head": "0034_m3_model_preparation"
+  },
+  "not_run": [
+    "Docker",
+    "PostgreSQL migration/constraints/rollback/concurrency",
+    "frontend",
+    "real-provider access/price/calls/billing",
+    "formal Task branch",
+    "worker restart across credential inventories",
+    "full three-round evaluation",
+    "S7/S8",
+    "remote CI"
+  ],
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_模型请求准备与原子预算绑定执行记录.md",
+      "sha256": "4e844dcb7af40d68a484b4fc5d1b43258da373c5204f20e85342c5895a8ab6ea"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "41e225ba01dbbdfe16df9091b83f2a4b8bbe8e4f0d391804a78eb7c667c8af87"
+    },
+    {
+      "path": "migrations/versions/0034_m3_model_preparation.py",
+      "sha256": "b4f630b0c1ba616d767a75d90e58bf66e5538de41c77791f5b98252afd919282"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+      "sha256": "c4015bcd1a3de69d4a567512c4fd3730381f906c615f3e667c9053dfe89bb06b"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_execution.py",
+      "sha256": "0e381042e1c1950505bea7b6b2ae86c6d59b21768ddf1eb626f9d3c981348bc8"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "sha256": "634c3139a3d6d568d51b1ca933b7fe8e9f831e330d6eed28270507ebd6012544"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_preparation.py",
+      "sha256": "cfe702acffc8e8a547297a079172e62fb45a604099130c2f0dbb555281aee7d7"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_preparation.py",
+      "sha256": "0f7a0352c3b307ae45b9b5f468110d61a878e2db732317447d5bc11533294b8a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+      "sha256": "d722f42ca1d38c4e3591a1fed94938dbe2f3b70f55ae727a568fab6bb0baf03d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+      "sha256": "8d5af4df2785bfc8ab22fd7a74fd1860df839e3b6c7e7e2aba1b58fce98580e7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_execution.py",
+      "sha256": "80d3d17bf56e831727854582dc68c574b05c40eecf10b133bcaa750da1960f1a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_input_exports.py",
+      "sha256": "b95ed0878f307c461ee5ae02aa97a0f12e19ee7c1c279f02f46d3582c6bacc86"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_preparation.py",
+      "sha256": "796b21ff6b0af4d6a8dc231461ce2f7669d68170d954c4eb7b7963ccc5e92bc7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+      "sha256": "0934ace6ba572a2383594e9e4587312b912bc6c1670e163efe8ee76146c52bff"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_execution.py",
+      "sha256": "795923674e7d75d1513dcc89be0f8c03b22ebc95eea5cdf0c336bc127f5f36d0"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_preparation.py",
+      "sha256": "4b007fdd906ab9f4a9b0bdd5f6b3ad673a8e56a3bdbe1f2865cce1d68f8b1327"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_send_preparation.py",
+      "sha256": "fc01484bb0b96ca9cd3f53a59c6f3413e1e68e4425f17a36505ff4093c30cbb4"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_sql_model_targets.py",
+      "sha256": "81c4a0c624d943e4e154f41bd00cf05ebc211918d661ed3644e4fe649130ecfa"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+      "sha256": "320a7ed47cccaba11db409125fe4c913e9544af49e67e411cbd7689fc10ad657"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "sha256": "38d6fb41e276bce36d87d57be9c731fa362982f1f1b7b033539f21d84380c6f5"
+    },
+    {
+      "path": "tests/fixtures/m3_model_input_store.py",
+      "sha256": "02d54037cb8688de96d2318106a6e9b3df4b141eb0b8e7ff49f6abf0a911cce8"
+    },
+    {
+      "path": "tests/integration/test_m3_model_budget.py",
+      "sha256": "27d51ea5904a6b47964cddc8d73f753014db887a7a09873a224d92a44c3348ae"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "sha256": "753575e5525486e8f62354286953cbce2e970bd7f3d9d4bd085ac19917ef500f"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/cognition.py",
+      "sha256": "4d14d9ada773c1f065570eee8852c5a259ddf25389c2c12573b4915f8cd498a2"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_host.py",
+      "sha256": "eedd29f3dba202e17907edff1683318c0609f86ee985ea50318d9b519aaee215"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_native.py",
+      "sha256": "cb68bb32bb0652f5ff99a91eeb5294914f005d6430bada0c35b58c4605e4c79e"
+    }
+  ]
+}

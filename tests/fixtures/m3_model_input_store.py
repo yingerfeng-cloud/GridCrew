@@ -7,7 +7,8 @@ from typing import Any, cast
 
 import pytest
 from gridcrew_application import AuthorizationDenied
-from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_application.model_call_identity import model_request_hash
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_sending import (
     ModelAttemptClaim,
     ModelInputBinding,
@@ -95,11 +96,14 @@ class InputStoreFixture(ObservationStoreFixture):
         return self.prepared
 
     def count(
-        self, request: ModelCallRequest, target: ModelTargetDescriptor, messages: bytes
+        self,
+        request: ModelCallInputs | ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages: bytes,
     ) -> ModelInputTokenCount:
         return self.counter_template.model_copy(
             update={
-                "request_hash": request.request_hash,
+                "request_hash": model_request_hash(request),
                 "target": target,
                 "messages_checksum": hashlib.sha256(messages).hexdigest(),
             }

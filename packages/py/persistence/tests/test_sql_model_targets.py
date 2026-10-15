@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import (
@@ -21,7 +21,8 @@ from gridcrew_application.model_call_identity import (
 )
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
     ModelAccountPriceDocument,
@@ -33,7 +34,7 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
 from gridcrew_persistence.model_targets import SqlModelTargetProof
-from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.models import ActivityOperation, Evidence
 from pydantic import SecretStr, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -49,8 +50,10 @@ class Rows:
 
 
 class Fixture:
-    def __init__(self, *, enabled: bool = True) -> None:
-        data = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(minutes=1)})
+    def __init__(self, *, enabled: bool = True, data: ModelCallInputs | None = None) -> None:
+        data = data or inputs().model_copy(
+            update={"deadline": datetime.now(UTC) + timedelta(minutes=1)}
+        )
         self.request = ModelCallRequest(
             **data.model_dump(),
             call_key=model_call_key(data),
@@ -148,6 +151,33 @@ class Fixture:
                     now,
                 )
             ]
+        document = ModelPreparationDocument(
+            tenant_id=scope.tenant_id,
+            task_id=data.context.owner_id,
+            operation_id=model_operation_id(self.request),
+            request_hash=self.request.request_hash,
+            reservation_id=self.request.budget_reservation_id,
+            amount_cny=Decimal("0.25"),
+            quote_pins=tuple(
+                ModelTargetQuotePin(
+                    target=ModelTargetDescriptor.model_validate(
+                        self.inventory.descriptor_data(key)
+                    ),
+                    access_evidence_id=self.rows[key, "model_account_access_v1"][0].id,
+                    access_evidence_checksum=self.rows[key, "model_account_access_v1"][0].checksum,
+                    price_evidence_id=self.price(key).id,
+                    price_evidence_checksum=self.price(key).checksum,
+                )
+                for key in self.grant.allowed_model_targets
+            ),
+            messages_checksum="c" * 64,
+            counter_profiles=("software.count.v1", "software.count.v1"),
+            count_checksums=("d" * 64, "e" * 64),
+        )
+        self.operation: ActivityOperation | None = ActivityOperation(
+            external_receipt=document.model_dump(mode="json"),
+            result_digest=payload_checksum(document.model_dump(mode="json")),
+        )
 
     def evidence(
         self,
@@ -182,7 +212,20 @@ class Fixture:
         kind = next(
             v for v in params.values() if v in ("model_account_access_v1", "model_account_price_v1")
         )
-        return Rows(self.rows.get((key, kind), []))
+        identities = [
+            v for v in params.values() if isinstance(v, UUID) and v != self.inventory.tenant_id
+        ]
+        return Rows(
+            [
+                row
+                for row in self.rows.get((key, kind), [])
+                if not identities or row.id in identities
+            ]
+        )
+
+    async def get(self, entity: object, _: object) -> ActivityOperation | None:
+        assert entity is ActivityOperation
+        return self.operation
 
     async def scalar(self, _: object) -> ModelBudgetReservation | None:
         return self.reservation
@@ -264,7 +307,59 @@ async def test_public_reference_flags_or_stale_account_evidence_never_enable_tar
         row.workspace_id = uuid4()
     else:
         row.service_or_model_version = "software-other-model"
-    with pytest.raises(ResourceNotFound):
+    with pytest.raises((InvalidMutation, ResourceNotFound)):
+        await f.verify()
+
+
+async def test_quote_works_before_any_reservation_and_pins_both_exact_evidence_rows() -> None:
+    f = Fixture()
+    f.reservation = None
+    semantic = ModelCallInputs.model_validate(
+        f.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+    quote = await f.proof.quote(cast(AsyncSession, f), semantic, f.grant)
+    assert quote.amount == Decimal("0.07200000") and len(quote.pins) == 2
+    assert {p.price_evidence_id for p in quote.pins} == {
+        f.price(k).id for k in f.grant.allowed_model_targets
+    }
+
+
+async def test_send_requires_original_preparation_but_legacy_register_is_readable() -> None:
+    f = Fixture()
+    assert f.operation is not None
+    f.operation.external_receipt = None
+    f.operation.result_digest = None
+    await f.verify("register")
+    with pytest.raises(InvalidMutation, match="original pinned preparation"):
+        await f.verify()
+
+
+async def test_pinned_price_is_loaded_directly_despite_many_newer_quotes() -> None:
+    f = Fixture()
+    original = f.price()
+    assert original.request_id is not None and original.data_time is not None
+    newer = [
+        f.evidence(
+            ModelTargetDescriptor.model_validate(
+                f.inventory.descriptor_data(f.policy.primary_target)
+            ),
+            "model_account_price_v1",
+            original.verification_details,
+            original.source,
+            original.request_id,
+            original.data_time,
+        )
+        for _ in range(25)
+    ]
+    f.rows[f.policy.primary_target, "model_account_price_v1"] = [*newer, original]
+    await f.verify()
+    assert all(q._limit_clause is None and "evidence.id =" in str(q) for q in f.queries)  # type: ignore[attr-defined]
+
+
+async def test_valid_updated_price_cannot_replace_the_original_preparation_pin() -> None:
+    f = Fixture()
+    update_document(f.price(), input_cny_per_million="0.5")
+    with pytest.raises(InvalidMutation, match="Pinned account or price"):
         await f.verify()
 
 
@@ -312,7 +407,7 @@ async def test_missing_or_incompatible_budget_and_quote_details_reject_send(chan
 async def test_new_inventory_cannot_reuse_old_credential_binding_evidence() -> None:
     f = Fixture()
     f.proof = SqlModelTargetProof(ModelTargetInventory(f.settings, tenant_id=f.inventory.tenant_id))
-    with pytest.raises(ResourceNotFound):
+    with pytest.raises(InvalidMutation, match="Pinned account target"):
         await f.verify()
 
 

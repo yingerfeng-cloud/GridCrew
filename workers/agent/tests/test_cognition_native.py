@@ -44,7 +44,7 @@ def temporal_test_server_cache() -> str:
 @workflow.defn(name="GridCrewSoftwareCognitiveHostWorkflow")
 class CognitiveProbeWorkflow:
     @workflow.run
-    async def run(self, request: ModelCallRequest) -> CognitiveStepResult:
+    async def run(self, request: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:
         self._request = request
         result = await workflow.execute_activity(
             COGNITIVE_ACTIVITY_NAME,
@@ -112,9 +112,36 @@ class NativeModels:
         return fact
 
 
+class NativePreparation:
+    """Explicit funding double, with real SDK input proof and no fabricated preflight UUID."""
+
+    def __init__(self, client: Client, fixture: CognitiveInvocationFixture) -> None:
+        self.client, self.fixture, self.checks = client, fixture, 0
+
+    async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
+        info = activity.info()
+        assert info.workflow_id and info.workflow_run_id and info.workflow_type
+        await TemporalModelExecutionVerifier(self.client).verify_inputs(
+            ModelExecutionBinding(
+                namespace=self.client.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+                run_generation=1,
+                workflow_type=info.workflow_type,
+                workflow_task_queue=QUEUE,
+                workflow_build_id=BUILD,
+            ),
+            inputs,
+        )
+        self.checks += 1
+        return self.fixture.prepared.request
+
+
+@pytest.mark.parametrize("unfunded", [False, True])
 async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gateway_io(
     monkeypatch: pytest.MonkeyPatch,
     temporal_test_server_cache: str,
+    unfunded: bool,
 ) -> None:
     f = CognitiveInvocationFixture(monkeypatch)
     async with await WorkflowEnvironment.start_time_skipping(
@@ -123,7 +150,8 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
     ) as env:
         models = NativeModels(env.client, f)
         models.retry_once = True
-        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer))
+        preparation = NativePreparation(env.client, f)
+        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer), preparation)
         async with (
             Worker(
                 env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
@@ -138,7 +166,13 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
         ):
             handle = await env.client.start_workflow(
                 CognitiveProbeWorkflow.run,
-                f.prepared.request,
+                ModelCallInputs.model_validate(
+                    f.prepared.request.model_dump(
+                        exclude={"call_key", "request_hash", "budget_reservation_id"}
+                    )
+                )
+                if unfunded
+                else f.prepared.request,
                 id="cognitive-" + uuid4().hex,
                 task_queue=QUEUE,
             )
@@ -148,6 +182,9 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
             history = await handle.fetch_history()
             text = history.to_json()
             assert "private synthetic failure" not in text and "goal_summary" not in text
+            assert preparation.checks == (2 if unfunded else 0)
+            if unfunded:
+                assert "budget_reservation_id" not in text
         before = (f.posts, len(f.receipts), len(f.evidence))
         await Replayer(
             workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER

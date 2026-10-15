@@ -150,56 +150,69 @@ class SqlModelBudgetLedger:
     async def reserve(
         self, tenant: UUID, operation_id: UUID, request_hash: str, amount: Decimal
     ) -> ReservationFact:
-        amount = money(amount)
         async with self._sessions() as session, session.begin():
-            _, grant = await self._operation(session, tenant, operation_id, request_hash)
-            existing = await session.scalar(
-                select(ModelBudgetReservation).where(
-                    ModelBudgetReservation.tenant_id == tenant,
-                    ModelBudgetReservation.operation_id == operation_id,
-                )
+            return await self.reserve_in_session(
+                session, tenant, operation_id, request_hash, amount
             )
-            if existing is not None:
-                linked = tuple(
-                    (
-                        await session.scalars(
-                            select(ModelBudgetReservationAccount.account_id).where(
-                                ModelBudgetReservationAccount.tenant_id == tenant,
-                                ModelBudgetReservationAccount.reservation_id == existing.id,
-                            )
+
+    async def reserve_in_session(
+        self,
+        session: AsyncSession,
+        tenant: UUID,
+        operation_id: UUID,
+        request_hash: str,
+        amount: Decimal,
+    ) -> ReservationFact:
+        """Same primitive in the caller's transaction; operation and funds commit together."""
+        amount = money(amount)
+        _, grant = await self._operation(session, tenant, operation_id, request_hash)
+        existing = await session.scalar(
+            select(ModelBudgetReservation).where(
+                ModelBudgetReservation.tenant_id == tenant,
+                ModelBudgetReservation.operation_id == operation_id,
+            )
+        )
+        if existing is not None:
+            linked = tuple(
+                (
+                    await session.scalars(
+                        select(ModelBudgetReservationAccount.account_id).where(
+                            ModelBudgetReservationAccount.tenant_id == tenant,
+                            ModelBudgetReservationAccount.reservation_id == existing.id,
                         )
-                    ).all()
-                )
-                if (
-                    existing.request_hash != request_hash
-                    or existing.amount != amount
-                    or set(linked) != set(grant.account_ids)
-                ):
-                    raise IdempotencyConflict("Existing reservation differs from this request")
-                return _fact(existing)
-            accounts = await self._accounts(session, tenant, grant.account_ids)
-            # Calculate every balance before changing any ORM row.
-            balances = [_balance(account).reserve(amount) for account in accounts]
-            reservation = ModelBudgetReservation(
-                id=uuid4(),
-                tenant_id=tenant,
-                operation_id=operation_id,
-                request_hash=request_hash,
-                amount=amount,
-                state="held",
-                revision=1,
-            )
-            session.add(reservation)
-            await session.flush()
-            for account, balance in zip(accounts, balances, strict=True):
-                _set_balance(account, balance)
-                session.add(
-                    ModelBudgetReservationAccount(
-                        tenant_id=tenant, reservation_id=reservation.id, account_id=account.id
                     )
+                ).all()
+            )
+            if (
+                existing.request_hash != request_hash
+                or existing.amount != amount
+                or set(linked) != set(grant.account_ids)
+            ):
+                raise IdempotencyConflict("Existing reservation differs from this request")
+            return _fact(existing)
+        accounts = await self._accounts(session, tenant, grant.account_ids)
+        # Calculate every balance before changing any ORM row.
+        balances = [_balance(account).reserve(amount) for account in accounts]
+        reservation = ModelBudgetReservation(
+            id=uuid4(),
+            tenant_id=tenant,
+            operation_id=operation_id,
+            request_hash=request_hash,
+            amount=amount,
+            state="held",
+            revision=1,
+        )
+        session.add(reservation)
+        await session.flush()
+        for account, balance in zip(accounts, balances, strict=True):
+            _set_balance(account, balance)
+            session.add(
+                ModelBudgetReservationAccount(
+                    tenant_id=tenant, reservation_id=reservation.id, account_id=account.id
                 )
-            await _event(session, grant, reservation, "reserved")
-            return _fact(reservation)
+            )
+        await _event(session, grant, reservation, "reserved")
+        return _fact(reservation)
 
     async def mark_sending(self, tenant: UUID, operation_id: UUID, request_hash: str) -> bool:
         """One durable transition before I/O; false means never send again through this claim."""

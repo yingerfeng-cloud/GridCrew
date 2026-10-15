@@ -146,7 +146,7 @@ def prepare(root: Path, output: Path, project: str = PROJECT) -> PreviewPlan:
         "web": "existing_host_frontend_127.0.0.1:5173",
         "api": "http://127.0.0.1:8000",
         "oidc": "http://127.0.0.1:8081/realms/gridcrew-local",
-        "migration_head": "0033_m3_agent_decision_evidence",
+        "migration_head": "0034_m3_model_preparation",
         "model_keys_loaded": False,
         "model_calls_enabled": False,
         "private_files": ["preview.env", "host.env"],

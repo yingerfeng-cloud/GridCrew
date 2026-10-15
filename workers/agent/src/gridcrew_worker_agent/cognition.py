@@ -5,9 +5,11 @@ from contextlib import suppress
 from datetime import timedelta
 
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
+from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_application.model_preparation import ModelCallPreparer
 from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts.cognition import CognitiveStepResult
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -17,11 +19,13 @@ from temporalio.exceptions import ApplicationError
 
 
 class CognitiveActivities:
-    def __init__(self, runtime: BoundedCognitiveRuntime) -> None:
-        self._runtime = runtime
+    def __init__(
+        self, runtime: BoundedCognitiveRuntime, preparer: ModelCallPreparer | None = None
+    ) -> None:
+        self._runtime, self._preparer = runtime, preparer
 
     @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
-    async def step(self, request: ModelCallRequest) -> CognitiveStepResult:
+    async def step(self, request: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:
         if not activity.in_activity():
             raise ApplicationError(
                 "Cognitive execution requires its native Activity",
@@ -55,6 +59,24 @@ class CognitiveActivities:
 
         pulse = asyncio.create_task(heartbeat())
         try:
+            if isinstance(request, ModelCallInputs):
+                if self._preparer is None:
+                    raise ValueError("Controlled model preparation is unavailable")
+                original = request
+                request = ModelCallRequest.model_validate(
+                    (await self._preparer.prepare(original)).model_dump()
+                )
+                semantic = ModelCallInputs.model_validate(
+                    request.model_dump(
+                        exclude={"call_key", "request_hash", "budget_reservation_id"}
+                    )
+                )
+                if (
+                    semantic != original
+                    or request.request_hash != model_request_hash(original)
+                    or request.call_key != model_call_key(original)
+                ):
+                    raise ValueError("Prepared model semantic inputs differ")
             return await self._runtime.run(request)
         except asyncio.CancelledError:
             raise

@@ -15,11 +15,11 @@ from gridcrew_application import (
     InvalidMutation,
 )
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
-from gridcrew_application.model_call_identity import model_operation_id
+from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
-from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputTokenCount
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain import ActorType
@@ -178,14 +178,17 @@ class Harness:
             raise AuthorizationDenied("current export denied")
 
     def count(
-        self, request: ModelCallRequest, target: ModelTargetDescriptor, messages: bytes
+        self,
+        request: ModelCallInputs | ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages: bytes,
     ) -> ModelInputTokenCount:
         assert self.depth == 0
         self.events.append("local_count")
         if self.mode == "counter_missing":
             raise ValueError("private message must not echo")
         result = ModelInputTokenCount(
-            request_hash=request.request_hash,
+            request_hash=model_request_hash(request),
             target=target,
             messages_checksum=hashlib.sha256(messages).hexdigest(),
             tokenizer_profile="software.counter-double.v1",

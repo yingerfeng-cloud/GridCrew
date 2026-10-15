@@ -9,6 +9,7 @@ import pytest
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application import AuthorizationDenied
 from gridcrew_contracts.cognition import ModelInvocationReference
+from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -114,3 +115,43 @@ async def test_missing_local_retry_policy_can_use_service_pending_proof(
     )
     result = await activity.step(request)
     assert result.invocation.state == "unknown" and result.decision is None
+
+
+@pytest.mark.parametrize("change", ["valid", "unavailable", "context", "hash", "key"])
+async def test_unfunded_inputs_require_exact_prepared_semantics_before_gateway(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    activity, invoke, _info = host(monkeypatch)
+    request = DecisionFixture().m.request
+    semantic = ModelCallInputs.model_validate(
+        request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+    prepared = request
+    if change == "context":
+        prepared = request.model_copy(
+            update={"context": request.context.model_copy(update={"input_digest": "f" * 64})}
+        )
+    elif change == "hash":
+        prepared = request.model_copy(update={"request_hash": "f" * 64})
+    elif change == "key":
+        prepared = request.model_copy(update={"call_key": "software.wrong"})
+    prepare = AsyncMock(return_value=prepared)
+    if change != "unavailable":
+        activity._preparer = SimpleNamespace(prepare=prepare)
+    invoke.return_value = ModelInvocationReference(
+        call_id=uuid4(),
+        request_hash=request.request_hash,
+        state="unknown",
+        reason_code="model.reconciliation_required",
+    )
+    if change == "valid":
+        result = await activity.step(semantic)
+        assert result.invocation.state == "unknown"
+        invoke.assert_awaited_once_with(request)
+    else:
+        with pytest.raises(ApplicationError) as caught:
+            await activity.step(semantic)
+        assert caught.value.non_retryable
+        invoke.assert_not_awaited()
+    if change != "unavailable":
+        prepare.assert_awaited_once_with(semantic)

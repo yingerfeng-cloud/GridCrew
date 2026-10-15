@@ -8,9 +8,9 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
-from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+from gridcrew_persistence.model_execution import SqlTaskExecutionProof, SqlTaskInputExecutionProof
 from gridcrew_persistence.models import Task, WorkflowExecutionChain, WorkflowExecutionRun
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -121,6 +121,29 @@ async def test_native_denial_is_required_and_does_not_leak_native_error_details(
     with pytest.raises(InvalidMutation, match="cannot be verified") as result:
         await f.proof.verify_current_execution(cast(AsyncSession, f), f.task, f.request, "send")
     assert "software-rejection" not in str(result.value)
+
+
+@pytest.mark.parametrize("denied", [False, True])
+async def test_native_input_proof_needs_no_placeholder_budget_reference(denied: bool) -> None:
+    f = Fixture()
+    semantic = ModelCallInputs.model_validate(
+        f.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+
+    async def verify_inputs(binding: ModelExecutionBinding, request: ModelCallInputs) -> None:
+        assert request == semantic and "budget_reservation_id" not in request.model_dump()
+        assert binding.run_id == "run"
+        if denied:
+            raise ModelExecutionProofRejected("private native details")
+
+    proof = SqlTaskInputExecutionProof(SimpleNamespace(verify_inputs=verify_inputs))
+    if denied:
+        with pytest.raises(InvalidMutation, match="cannot be verified"):
+            await proof.verify_current_inputs(cast(AsyncSession, f), f.task, semantic)
+    else:
+        assert (
+            await proof.verify_current_inputs(cast(AsyncSession, f), f.task, semantic)
+        ).run_id == "run"
 
 
 @pytest.mark.parametrize("denied", [False, True])

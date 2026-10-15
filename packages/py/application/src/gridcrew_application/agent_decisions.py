@@ -21,7 +21,7 @@ from gridcrew_contracts.agent_decisions import (
 )
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.registry import RegistryGovernance
@@ -48,7 +48,7 @@ class AgentDecisionError(ValueError):
         super().__init__(reason_code)
 
 
-def decision_identity(request: ModelCallRequest) -> AgentDecisionIdentity:
+def decision_identity(request: ModelCallInputs | ModelCallRequest) -> AgentDecisionIdentity:
     context = request.context
     return AgentDecisionIdentity(
         context_checksum=payload_checksum(context.model_dump(mode="json")),

@@ -18,7 +18,11 @@ from gridcrew_application import (
 from gridcrew_domain import ActorType
 from gridcrew_domain.model_budget import BudgetExhausted
 from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger
-from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBudgetPool
+from gridcrew_persistence.model_budget_models import (
+    ModelBudgetAccount,
+    ModelBudgetPool,
+    ModelBudgetReservation,
+)
 from gridcrew_persistence.models import ActivityOperation, Evidence, Task
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
@@ -148,6 +152,18 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
     with pytest.raises(AuthorizationDenied):
         await ledger.reserve(ctx.ids["tenant"], operations[0], request_hash, Decimal("0.4"))
     admission.denied = False
+    # The preparation adapter uses this same primitive inside its larger transaction.
+    # An error after reserve must roll back the hold and all ledger facts together.
+    with pytest.raises(RuntimeError, match="injected preparation failure"):
+        async with sessions() as session, session.begin():
+            await ledger.reserve_in_session(
+                session, ctx.ids["tenant"], operations[0], request_hash, Decimal("0.4")
+            )
+            raise RuntimeError("injected preparation failure")
+    async with sessions() as session:
+        assert await session.scalar(select(ModelBudgetReservation)) is None
+        balances = tuple((await session.scalars(select(ModelBudgetAccount))).all())
+        assert len(balances) == 4 and all(a.held_amount == 0 for a in balances)
     values = await asyncio.gather(
         *(
             ledger.reserve(ctx.ids["tenant"], op, request_hash, Decimal("0.4"))

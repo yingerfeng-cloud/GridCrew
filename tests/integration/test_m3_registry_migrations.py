@@ -29,7 +29,41 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0033_m3_agent_decision_evidence"
+M3_HEAD = "0034_m3_model_preparation"
+
+
+@pytest.mark.integration
+async def test_model_preparation_guards_are_installed() -> None:
+    """Prepared only while Docker verification remains deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            names = set(
+                await connection.scalars(
+                    text(
+                        "SELECT tgname FROM pg_trigger "
+                        "WHERE tgrelid='activity_operations'::regclass "
+                        "AND NOT tgisinternal"
+                    )
+                )
+            )
+            assert {"trg_model_preparation_graph", "trg_model_preparation_guard"} <= names
+            body = await connection.scalar(
+                text(
+                    "SELECT pg_get_functiondef('gridcrew_model_preparation_graph()'::regprocedure)"
+                )
+            )
+            assert "model_budget_reservations" in body and "model_account_price_v1" in body
+            assert await connection.scalar(
+                text(
+                    "SELECT tgdeferrable AND tginitdeferred FROM pg_trigger "
+                    "WHERE tgname='trg_model_preparation_graph'"
+                )
+            )
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.integration

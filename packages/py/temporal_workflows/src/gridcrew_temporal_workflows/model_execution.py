@@ -66,6 +66,14 @@ class TemporalModelExecutionVerifier:
         self._client = client
 
     async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
+        await self._verify(binding, request)
+
+    async def verify_inputs(self, binding: ModelExecutionBinding, inputs: ModelCallInputs) -> None:
+        await self._verify(binding, inputs)
+
+    async def _verify(
+        self, binding: ModelExecutionBinding, request: ModelCallInputs | ModelCallRequest
+    ) -> None:
         info = _require_activity(binding, self._client)
         if (
             request.context.run_generation != binding.run_generation

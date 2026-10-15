@@ -11,7 +11,7 @@ from gridcrew_application import AuthorizationSubject, InvalidMutation, Resource
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_contracts.assembly import OutputContractReference, PayloadReference
-from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,7 +37,7 @@ class InputExportProof(Protocol):
         self,
         session: AsyncSession,
         subject: AuthorizationSubject,
-        request: ModelCallRequest,
+        request: ModelCallInputs | ModelCallRequest,
         reference: PayloadReference,
         source: ArtifactDownload,
     ) -> None: ...
