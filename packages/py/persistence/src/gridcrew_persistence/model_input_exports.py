@@ -11,17 +11,12 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.artifacts import ArtifactDownload
-from gridcrew_application.authorization import ScopeType
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.policy import (
     Action,
     AuthorizationService,
-    AuthorizationSnapshot,
-    PolicyGrant,
     ResourceAttributes,
-    evaluate,
-    policy_checksum,
 )
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -36,7 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.models import ArtifactEvidenceLink, EmployeeRelease, Evidence, Task
-from gridcrew_persistence.runtime_policies import _permission
+from gridcrew_persistence.selected_permissions import require_selected_permissions
 from gridcrew_persistence.source_read_models import ConnectorSourceRegistration
 
 
@@ -87,47 +82,11 @@ class SqlModelInputExportProof:
         target: AuthorizationRequest,
         attributes: ResourceAttributes,
     ) -> None:
-        grants = []
-        for ref in references:
-            await self._authorize(
-                subject,
-                AuthorizationRequest(
-                    Action.POLICY_READ.value,
-                    "permission_policy",
-                    ref.object_id,
-                    ResourceScope(subject.tenant_id),
-                ),
-                ResourceAttributes(),
-            )
-            version = await _permission(session, subject.tenant_id, ref)
-            if (
-                version is None
-                or version.checksum != ref.checksum
-                or version.checksum
-                != policy_checksum(
-                    effect=version.effect,
-                    actions=version.actions,
-                    conditions=version.conditions,
-                    schema_version=version.schema_version,
-                )
-            ):
-                raise InvalidMutation("Model export permission version is unavailable or changed")
-            grants.append(
-                PolicyGrant(
-                    version.policy_id,
-                    version.version,
-                    version.effect,
-                    version.actions,
-                    version.conditions,
-                    version.schema_version,
-                    version.checksum,
-                    ScopeType.TENANT,
-                )
-            )
-        if not evaluate(AuthorizationSnapshot(context, tuple(grants)), target, attributes).allowed:
-            raise AuthorizationDenied(
-                "Selected release and data policies must explicitly permit model export"
-            )
+        if (context.tenant_id, context.principal_id) != (subject.tenant_id, subject.principal_id):
+            raise AuthorizationDenied("Selected export policy actor differs")
+        await require_selected_permissions(
+            session, self._authorization, subject, references, target, attributes
+        )
 
     async def verify_export(
         self,

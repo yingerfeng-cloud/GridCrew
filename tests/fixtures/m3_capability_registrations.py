@@ -1,5 +1,6 @@
 """Actual source/writer/IAM with explicit SQL/native/storage boundaries; no execution."""
 
+import json
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any, cast
@@ -26,6 +27,7 @@ from gridcrew_persistence.models import (
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
 from tests.fixtures.m3_task_plan import plan_request
 
@@ -156,12 +158,20 @@ class RegistrationFixture:
 
 
 async def registration_fixture(
-    monkeypatch: pytest.MonkeyPatch, *, tool: bool = False
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    tool: bool = False,
+    decision: DecisionFixture | None = None,
 ) -> RegistrationFixture:
-    f = AgentEvidenceFixture(monkeypatch)
+    f = AgentEvidenceFixture(monkeypatch, decision)
     if tool:
+        original = deepcopy(f.d.decision["plan"][0])
+        original["step_key"] = "selected.skill"
         f.d.decision["plan"][0]["capability"] = f.d.tool.model_dump(mode="json")
-        f.d.decision["plan"].append(f.d.step("selected.skill"))
+        arguments = json.loads(original["arguments_json"])
+        if "document" in arguments:
+            f.d.decision["plan"][0]["arguments_json"] = json.dumps(arguments["document"])
+        f.d.decision["plan"].append(original)
     receipt = await f.capture_receipt()
     checked = await f.producer.record(f.prepared.request, f.call.id, receipt)
     assert checked.evidence.result == "checked_candidate"

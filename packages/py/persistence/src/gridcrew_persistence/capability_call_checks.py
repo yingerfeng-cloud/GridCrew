@@ -1,0 +1,433 @@
+"""Materialize the original read-only call and intersect current IAM with fixed policies.
+
+This is pre-send validation, not a dispatch claim, receipt, or enterprise lifecycle engine.
+Deferred inputs require actual persisted output/receipt proof, never caller-supplied models.
+"""
+
+from dataclasses import dataclass, field
+from uuid import UUID
+
+from gridcrew_application import (
+    ActorContext,
+    ArtifactService,
+    AuthorizationRequest,
+    AuthorizationSubject,
+    InvalidMutation,
+    PlatformService,
+    ResourceAttributes,
+    ResourceScope,
+)
+from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.capability_identity import capability_operation_id
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.policy import Action
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.registry_resolution import scope_allows
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
+from gridcrew_contracts.document_connector import DocumentReadInput
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspectionInput
+from gridcrew_contracts.registry import RegistryGovernance
+from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentStepRequest
+from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
+from gridcrew_persistence.models import EmployeeRelease, Task
+from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.selected_permissions import (
+    require_current_actions,
+    require_selected_permissions,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedCapabilityCall:
+    subject: AuthorizationSubject
+    context: ActorContext
+    capability: AssetVersionContract
+    parameters: FrozenContract = field(repr=False)
+    release_checksum: str
+    parameter_checksum: str
+    timeout_seconds: int
+    environment: AssetVersionContract | None = None
+
+
+class SqlCapabilityCallChecks:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        registrations: SqlCapabilityRegistrations,
+        registry: RegistryService,
+        policies: RuntimePolicyService,
+        platform: PlatformService,
+        artifacts: ArtifactService,
+        environments: ConnectorEnvironmentService,
+        nested: SqlNestedToolCalls,
+    ) -> None:
+        self._sessions, self._registrations = sessions, registrations
+        self._registry, self._policies, self._platform = registry, policies, platform
+        self._artifacts, self._environments, self._nested = artifacts, environments, nested
+
+    async def check(self, request: TaskAgentStepRequest) -> CheckedCapabilityCall:
+        request = TaskAgentStepRequest.model_validate(request.model_dump())
+        async with self._sessions() as session:
+            await self._registrations._authorize(session, request)
+        source = await self._registrations._source.read(request)
+        # A plan dependency is not proof that a receipt/output was actually produced.
+        if request.dependencies or request.step.depends_on:
+            raise InvalidMutation(
+                "Capability dependencies require persisted output and receipt proof"
+            )
+        parameters = source.decision.materialize(request.step.step_key, {})
+        async with self._sessions() as session:
+            first = await self._current(session, request, parameters)
+        again = await self._registrations._source.read(request)
+        if again != source:
+            raise InvalidMutation("Capability source changed during call validation")
+        async with self._sessions() as session:
+            last = await self._current(session, request, parameters)
+            if last != first:
+                raise InvalidMutation(
+                    "Capability parameters or authorization changed during validation"
+                )
+        return last
+
+    async def check_nested(self, request: TaskAgentNestedToolRequest) -> CheckedCapabilityCall:
+        request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
+        parent = await self.check(request.parent)
+        async with self._sessions() as session:
+            checked = await self._nested.current(session, request)
+            # The nested native/source probe can suspend: refresh every actual action after it.
+            refreshed = await self._current(session, request.parent, parent.parameters)
+            if refreshed != parent:
+                raise InvalidMutation("Nested action permissions changed during validation")
+        parameters = parent.parameters
+        if isinstance(parameters, DocumentCitationInput):
+            parameters = parameters.document
+        if type(parameters) is not checked.contract.input_type:
+            raise InvalidMutation("Nested parameters differ from the actual Skill tool contract")
+        # Exact typed projection only; models cannot supply a second set of nested arguments.
+        parameters = checked.contract.input_type.model_validate_json(
+            parameters.model_dump_json(), strict=True
+        )
+        return CheckedCapabilityCall(
+            parent.subject,
+            parent.context,
+            request.tool,
+            parameters,
+            parent.release_checksum,
+            payload_checksum(parameters.model_dump(mode="json")),
+            parent.timeout_seconds,
+            parent.environment,
+        )
+
+    async def _current(
+        self,
+        session: AsyncSession,
+        request: TaskAgentStepRequest,
+        parameters: FrozenContract,
+    ) -> CheckedCapabilityCall:
+        c = request.decision.inputs.context
+        context = await self._registrations._authorize(session, request)
+        subject = AuthorizationSubject(
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+            context.tenant_id,
+            f"capability-call:{capability_operation_id(request)}",
+            str(c.correlation_id),
+            c.correlation_id.hex,
+        )
+        task = await session.scalar(
+            select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+        )
+        release = await session.scalar(
+            select(EmployeeRelease).where(
+                EmployeeRelease.tenant_id == c.scope.tenant_id,
+                EmployeeRelease.id == c.release.object_id,
+            )
+        )
+        if (
+            task is None
+            or release is None
+            or (
+                release.source_kind,
+                release.status,
+                release.release_version,
+                release.checksum,
+                payload_checksum(release.snapshot),
+            )
+            != ("assembly", "executable", c.release.version, c.release.checksum, c.release.checksum)
+        ):
+            raise InvalidMutation("Capability call requires its exact active assembled release")
+        snapshot = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        if snapshot.scope != c.release.scope or snapshot.scope.tenant_id != context.tenant_id:
+            raise InvalidMutation("Capability release scope differs")
+        ref = snapshot.content.data_scope_policy
+        if ref is None:
+            raise InvalidMutation("Capability call requires a fixed data scope policy")
+        policy_parent = await self._policies.get_object(
+            subject, AssetKind.DATA_SCOPE_POLICY, ref.object_id
+        )
+        policy = await self._policies.get_version(
+            subject, AssetKind.DATA_SCOPE_POLICY, ref.object_id, ref.version
+        )
+        definition = policy.snapshot.definition
+        if (
+            policy_parent.status != "active"
+            or policy.checksum != ref.checksum
+            or payload_checksum(policy.snapshot.model_dump(mode="json")) != ref.checksum
+            or (
+                policy.snapshot.kind,
+                policy.snapshot.scope,
+                policy.snapshot.object_id,
+                policy.snapshot.version,
+            )
+            != (ref.kind, ref.scope, ref.object_id, ref.version)
+            or not isinstance(definition, DataScopePolicyDefinition)
+            or (definition.workspace_ids and task.workspace_id not in definition.workspace_ids)
+        ):
+            raise InvalidMutation(
+                "Capability data scope policy is unavailable or outside the Task workspace"
+            )
+        workspace = await self._platform.get_workspace(subject, task.workspace_id)
+        if (workspace.tenant_id, workspace.organization_id, workspace.id, workspace.status) != (
+            task.tenant_id,
+            task.organization_id,
+            task.workspace_id,
+            "active",
+        ):
+            raise InvalidMutation("Capability Task workspace is unavailable")
+        targets: list[tuple[AuthorizationRequest, ResourceAttributes]] = []
+
+        def target(
+            action: str,
+            kind: str,
+            identity: UUID,
+            scope: ResourceScope,
+            attributes: ResourceAttributes,
+        ) -> None:
+            targets.append((AuthorizationRequest(action, kind, identity, scope), attributes))
+
+        task_scope = ResourceScope(task.tenant_id, task.organization_id, task.workspace_id)
+        target(
+            Action.EXECUTION_OPERATE.value,
+            "task",
+            task.id,
+            task_scope,
+            ResourceAttributes(task.owner_principal_id),
+        )
+        target(
+            Action.WORKSPACE_READ.value,
+            "workspace",
+            task.workspace_id,
+            task_scope,
+            ResourceAttributes(status="active"),
+        )
+        target(
+            Action.EMPLOYEE_RELEASE_READ.value,
+            "employee_release",
+            release.id,
+            task_scope,
+            ResourceAttributes(status="executable"),
+        )
+        nodes = {n.descriptor.reference: n for n in snapshot.dependency_manifest.nodes}
+        visited: set[AssetVersionContract] = set()
+        governance: list[RegistryGovernance] = []
+
+        async def load(capability: AssetVersionContract) -> None:
+            if capability in visited:
+                return
+            visited.add(capability)
+            node = nodes.get(capability)
+            if node is None or capability.kind not in {"skill", "tool", "connector"}:
+                raise InvalidMutation(
+                    "Capability dependency is not a governed read-only executable"
+                )
+            kind = AssetKind(capability.kind)
+            obj = await self._registry.get_object(subject, kind, capability.object_id)
+            version = await self._registry.get_version(
+                subject, kind, capability.object_id, capability.version
+            )
+            if (
+                (obj.kind, obj.id, obj.scope)
+                != (kind, capability.object_id, asset_reference_from_contract(capability).scope)
+                or obj.status != "active"
+                or version.reference != asset_reference_from_contract(capability)
+                or version.descriptor().to_payload() != node.descriptor.model_dump(mode="json")
+            ):
+                raise InvalidMutation("Capability version is unavailable or changed")
+            governance.append(
+                RegistryGovernance.model_validate_json(version.definition.details_json)
+            )
+            action = {
+                "skill": Action.SKILL_READ,
+                "tool": Action.TOOL_READ,
+                "connector": Action.CONNECTOR_READ,
+            }[capability.kind]
+            target(
+                action.value,
+                capability.kind,
+                obj.id,
+                ResourceScope(obj.tenant_id, obj.organization_id, obj.workspace_id),
+                ResourceAttributes(obj.owner_principal_id, obj.status),
+            )
+            for child in node.dependencies:
+                await load(child.reference)
+
+        await load(request.step.capability)
+        environment = None
+        timeout = min(rule.timeout_seconds for rule in governance)
+        if isinstance(parameters, FileInspectionInput):
+            if parameters.artifact not in request.decision.inputs.input_references:
+                raise InvalidMutation(
+                    "File call is outside the original authorized input references"
+                )
+            artifact = await self._artifacts.get_artifact(subject, parameters.artifact.artifact_id)
+            if (
+                artifact.id,
+                artifact.tenant_id,
+                artifact.organization_id,
+                artifact.workspace_id,
+                artifact.status,
+            ) != (
+                parameters.artifact.artifact_id,
+                task.tenant_id,
+                task.organization_id,
+                task.workspace_id,
+                "active",
+            ):
+                raise InvalidMutation("File call Artifact is outside the exact Task scope")
+            for action in (Action.ARTIFACT_READ, Action.ARTIFACT_DOWNLOAD):
+                target(
+                    action.value,
+                    "artifact",
+                    artifact.id,
+                    task_scope,
+                    ResourceAttributes(status="active"),
+                )
+            versions = await self._artifacts.list_versions(subject, artifact.id)
+            if not any(
+                (v.version, v.checksum, v.size_bytes, v.media_type, v.scan_status, v.storage_status)
+                == (
+                    parameters.artifact.artifact_version,
+                    parameters.artifact.checksum,
+                    parameters.expected_size_bytes,
+                    parameters.expected_media_type,
+                    "clean",
+                    "available",
+                )
+                for v in versions
+            ):
+                raise InvalidMutation(
+                    "File call parameters differ from the actual immutable version"
+                )
+        elif isinstance(parameters, (DocumentReadInput, DocumentCitationInput)):
+            connectors = [ref for ref in visited if ref.kind == "connector"]
+            if len(connectors) != 1:
+                raise InvalidMutation("Document call requires its one actual pinned connector")
+            matching = [
+                pin
+                for pin in snapshot.content.environments
+                if pin in nodes
+                and any(d.reference == connectors[0] for d in nodes[pin].dependencies)
+            ]
+            if len(matching) != 1:
+                raise InvalidMutation(
+                    "Document call requires one unambiguous pinned active environment"
+                )
+            pin = matching[0]
+            value = await self._environments.get_version(subject, pin, writing=True)
+            if (
+                value.reference != pin
+                or value.object.status != "active"
+                or value.snapshot.definition.connector.reference != connectors[0]
+                or not scope_allows(
+                    AssetScope(task.tenant_id, task.organization_id, task.workspace_id),
+                    value.object.scope,
+                )
+            ):
+                raise InvalidMutation(
+                    "Document environment is unavailable or differs from its pinned scope"
+                )
+            environment = value.reference
+            timeout = min(timeout, value.snapshot.definition.target.request_timeout_seconds)
+            target(
+                Action.CONNECTOR_READ.value,
+                "connector_environment",
+                value.object.id,
+                ResourceScope(
+                    value.object.tenant_id, value.object.organization_id, value.object.workspace_id
+                ),
+                ResourceAttributes(value.object.owner_principal_id, value.object.status),
+            )
+        else:
+            raise InvalidMutation(
+                "No trusted read-only resource mapping exists for this input contract"
+            )
+        available = {t.action for t, _ in targets}
+        if any(action not in available for rule in governance for action in rule.required_actions):
+            raise InvalidMutation(
+                "Registry requires an action without a concrete read-only resource binding"
+            )
+        for target_request, attributes in targets:
+            context = await require_selected_permissions(
+                session,
+                self._registrations._authorization,
+                subject,
+                snapshot.content.permission_policies,
+                target_request,
+                attributes,
+            )
+            context = await require_selected_permissions(
+                session,
+                self._registrations._authorization,
+                subject,
+                definition.permission_policies,
+                target_request,
+                attributes,
+            )
+        # A later resource/policy read must not leave an earlier action's IAM decision stale.
+        final = list(targets)
+        for pin in (*snapshot.content.permission_policies, *definition.permission_policies):
+            final.append(
+                (
+                    AuthorizationRequest(
+                        Action.POLICY_READ.value,
+                        "permission_policy",
+                        pin.object_id,
+                        ResourceScope(subject.tenant_id),
+                    ),
+                    ResourceAttributes(),
+                )
+            )
+        final.append(
+            (
+                AuthorizationRequest(
+                    Action.DATA_SCOPE_POLICY_READ.value,
+                    "data_scope_policy",
+                    ref.object_id,
+                    ResourceScope(
+                        ref.scope.tenant_id, ref.scope.organization_id, ref.scope.workspace_id
+                    ),
+                ),
+                ResourceAttributes(policy_parent.owner_principal_id, policy_parent.status),
+            )
+        )
+        context = await require_current_actions(
+            self._registrations._authorization, subject, tuple(final)
+        )
+        return CheckedCapabilityCall(
+            subject,
+            context,
+            request.step.capability,
+            parameters,
+            c.release.checksum,
+            payload_checksum(parameters.model_dump(mode="json")),
+            timeout,
+            environment,
+        )

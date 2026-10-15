@@ -39,9 +39,11 @@ from tests.fixtures.m3_model_input_store import InputStoreFixture
 
 
 class AgentEvidenceFixture(InputStoreFixture):
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def __init__(
+        self, monkeypatch: pytest.MonkeyPatch, decision: DecisionFixture | None = None
+    ) -> None:
         super().__init__(monkeypatch)
-        self.d = DecisionFixture()
+        self.d = decision or DecisionFixture()
         request = self.d.m.request
         c = request.context
         tenant = c.scope.tenant_id

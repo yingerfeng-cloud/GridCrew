@@ -1,0 +1,169 @@
+"""Intersect a current IAM decision with exact selected policy versions; never grant IAM."""
+
+from gridcrew_application import (
+    ActorContext,
+    AuthorizationDenied,
+    AuthorizationRequest,
+    AuthorizationSubject,
+    InvalidMutation,
+    ResourceScope,
+)
+from gridcrew_application.authorization import ScopeType
+from gridcrew_application.policy import (
+    Action,
+    AuthorizationService,
+    AuthorizationSnapshot,
+    PolicyGrant,
+    ResourceAttributes,
+    evaluate,
+    policy_checksum,
+)
+from gridcrew_contracts.assembly import AssetVersionContract
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from gridcrew_persistence.runtime_policies import _permission
+
+
+async def require_current_action(
+    authorization: AuthorizationService,
+    subject: AuthorizationSubject,
+    target: AuthorizationRequest,
+    attributes: ResourceAttributes,
+) -> ActorContext:
+    context, decision = await authorization.authorize(
+        principal_id=subject.principal_id,
+        actor_type=subject.actor_type,
+        authentication_method=subject.authentication_method,
+        tenant_id=subject.tenant_id,
+        request=target,
+        resource=attributes,
+        source_fingerprint=subject.source_fingerprint,
+        correlation_id=subject.correlation_id,
+        trace_id=subject.trace_id,
+    )
+    if (
+        context is None
+        or not decision.allowed
+        or (
+            context.tenant_id,
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+        )
+        != (
+            subject.tenant_id,
+            subject.principal_id,
+            subject.actor_type,
+            subject.authentication_method,
+        )
+    ):
+        raise AuthorizationDenied("Current action permission and exact actor are required")
+    return context
+
+
+async def require_selected_permissions(
+    session: AsyncSession,
+    authorization: AuthorizationService,
+    subject: AuthorizationSubject,
+    references: tuple[AssetVersionContract, ...],
+    target: AuthorizationRequest,
+    attributes: ResourceAttributes,
+) -> ActorContext:
+    await require_current_action(authorization, subject, target, attributes)
+    if not references:
+        raise AuthorizationDenied("Selected policies must explicitly permit this action")
+    grants = []
+    for ref in references:
+        if ref.kind != "permission_policy":
+            raise InvalidMutation("Selected action requires exact permission policy versions")
+        await require_current_action(
+            authorization,
+            subject,
+            AuthorizationRequest(
+                Action.POLICY_READ.value,
+                "permission_policy",
+                ref.object_id,
+                ResourceScope(subject.tenant_id),
+            ),
+            ResourceAttributes(),
+        )
+        version = await _permission(session, subject.tenant_id, ref)
+        if version is None or version.checksum != ref.checksum:
+            raise InvalidMutation("Selected permission version is unavailable or changed")
+        try:
+            checksum = policy_checksum(
+                effect=version.effect,
+                actions=version.actions,
+                conditions=version.conditions,
+                schema_version=version.schema_version,
+            )
+        except (TypeError, ValueError):
+            raise InvalidMutation("Selected permission document is invalid") from None
+        if version.checksum != checksum:
+            raise InvalidMutation("Selected permission version is unavailable or changed")
+        grants.append(
+            PolicyGrant(
+                version.policy_id,
+                version.version,
+                version.effect,
+                version.actions,
+                version.conditions,
+                version.schema_version,
+                version.checksum,
+                ScopeType.TENANT,
+            )
+        )
+    # Policy reads are asynchronous: use a fresh actor/scope after them, never a stale grant.
+    context = await require_current_action(authorization, subject, target, attributes)
+    if not evaluate(AuthorizationSnapshot(context, tuple(grants)), target, attributes).allowed:
+        raise AuthorizationDenied("Selected policies must explicitly permit this action")
+    return context
+
+
+async def require_current_actions(
+    authorization: AuthorizationService,
+    subject: AuthorizationSubject,
+    targets: tuple[tuple[AuthorizationRequest, ResourceAttributes], ...],
+) -> ActorContext:
+    """Evaluate every final resource against one fresh IAM snapshot after asynchronous reads."""
+    if not targets:
+        raise InvalidMutation("A final action set must have actual resource bindings")
+    first, attributes = targets[0]
+    snapshot, decision = await authorization.authorize_with_snapshot(
+        principal_id=subject.principal_id,
+        actor_type=subject.actor_type,
+        authentication_method=subject.authentication_method,
+        tenant_id=subject.tenant_id,
+        request=first,
+        resource=attributes,
+        source_fingerprint=subject.source_fingerprint,
+        correlation_id=subject.correlation_id,
+        trace_id=subject.trace_id,
+    )
+    if (
+        snapshot is None
+        or not decision.allowed
+        or (
+            snapshot.context.tenant_id,
+            snapshot.context.principal_id,
+            snapshot.context.actor_type,
+            snapshot.context.authentication_method,
+        )
+        != (
+            subject.tenant_id,
+            subject.principal_id,
+            subject.actor_type,
+            subject.authentication_method,
+        )
+    ):
+        raise AuthorizationDenied("Final current action set is not allowed")
+    if any(not evaluate(snapshot, target, attrs).allowed for target, attrs in targets):
+        await authorization.record_denial(
+            context=snapshot.context,
+            category="capability_call_final_actions",
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        raise AuthorizationDenied("Final current action set is not allowed")
+    return snapshot.context

@@ -1,0 +1,376 @@
+"""Actual source, typed materialization, IAM and selected policies; no sends or fake results."""
+
+from dataclasses import replace
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import (
+    AuthorizationDenied,
+    AuthorizationRequest,
+    InvalidMutation,
+    policy_checksum,
+)
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.platform_skills import FileInspectionInput
+from gridcrew_contracts.task_agent import (
+    TaskAgentNativeAttempt,
+    TaskAgentNestedToolRequest,
+    TaskAgentStepRequest,
+)
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
+from gridcrew_persistence.models import AuditEvent, OutboxEvent
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from tests.fixtures.m3_capability_calls import ACTIONS, call_fixture
+
+
+@pytest.mark.parametrize("tool", [False, True])
+async def test_original_parameters_require_current_and_selected_actual_resource_permissions(
+    monkeypatch: pytest.MonkeyPatch, tool: bool
+) -> None:
+    f = await call_fixture(monkeypatch, tool=tool)
+    before = {model: len(rows) for model, rows in f.f.rows.items()}
+    checked = await f.checks.check(f.f.request)
+    assert checked.capability == f.f.request.step.capability
+    assert isinstance(checked.parameters, FileInspectionInput)
+    assert checked.parameter_checksum == payload_checksum(
+        checked.parameters.model_dump(mode="json")
+    )
+    assert checked.parameters.artifact == f.f.f.d.m.references[1]
+    assert checked.context.principal_id == f.f.f.original_actor.principal_id
+    assert checked.environment is None and checked.timeout_seconds == 60
+    assert {model: len(rows) for model, rows in f.f.rows.items()} == before
+    assert not f.f.rows.get(AuditEvent) and not f.f.rows.get(OutboxEvent)
+
+
+@pytest.mark.parametrize("action", [a for a in ACTIONS if a != "connector:read"])
+async def test_broad_selected_policy_cannot_grant_an_action_revoked_from_current_iam(
+    monkeypatch: pytest.MonkeyPatch, action: str
+) -> None:
+    f = await call_fixture(monkeypatch)
+    f.f.f.original_grants = (
+        *(
+            replace(
+                g,
+                actions=tuple(a for a in g.actions if a != action),
+                checksum=policy_checksum(
+                    effect="allow",
+                    actions=tuple(a for a in g.actions if a != action),
+                    conditions={},
+                ),
+            )
+            for g in f.f.f.original_grants
+        ),
+    )
+    with pytest.raises(AuthorizationDenied):
+        await f.checks.check(f.f.request)
+    assert not f.f.rows.get(AuditEvent)
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["checksum", "deny", "missing_download", "workspace_condition", "wrong_scope", "unavailable"],
+)
+async def test_iam_alone_cannot_bypass_changed_or_nonpermitting_selected_policy(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = await call_fixture(monkeypatch)
+    row = f.permission
+    if change == "checksum":
+        row.checksum = "f" * 64
+    elif change == "deny":
+        row.effect = "deny"
+    elif change == "missing_download":
+        row.actions = [a for a in row.actions if a != "artifact:download"]
+    elif change == "workspace_condition":
+        row.conditions = {"workspace": {"in": [str(uuid4())]}}
+    elif change == "wrong_scope":
+        row.tenant_id = uuid4()
+    else:
+        f.f.rows[type(row)] = []
+    # Content mutations cannot keep the frozen checksum. Both drift and denial are closed.
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await f.checks.check(f.f.request)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "disabled_workspace",
+        "release_status",
+        "release_hash",
+        "policy_disabled",
+        "file_size",
+        "wrong_artifact_scope",
+    ],
+)
+async def test_live_resource_metadata_and_fixed_parameter_values_are_rechecked(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = await call_fixture(monkeypatch)
+    if change == "disabled_workspace":
+        f.workspace = replace(f.workspace, status="disabled")
+    elif change == "release_status":
+        f.f.f.release.status = "disabled"
+    elif change == "release_hash":
+        f.f.f.release.checksum = "f" * 64
+    elif change == "policy_disabled":
+        f.f.f.d.policies.get_object.return_value = replace(
+            f.f.f.d.policies.get_object.return_value, status="disabled"
+        )
+    elif change == "file_size":
+        old = f.f.f.d.list_versions
+
+        async def versions(subject: object, identity: UUID) -> tuple[object, ...]:
+            result = await old(subject, identity)
+            cast(SimpleNamespace, result[0]).size_bytes += 1
+            return result
+
+        f.f.f.d.artifacts.list_versions.side_effect = versions
+    else:
+        old_artifact = f.f.f.d.get_artifact
+
+        async def artifact(subject: object, identity: UUID) -> object:
+            result = cast(SimpleNamespace, await old_artifact(subject, identity))
+            result.workspace_id = uuid4()
+            return result
+
+        f.f.f.d.artifacts.get_artifact.side_effect = artifact
+    with pytest.raises((InvalidMutation, ValueError)):
+        await f.checks.check(f.f.request)
+
+
+async def test_nested_parameters_are_projected_from_original_skill_after_parent_admission(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await call_fixture(monkeypatch)
+    await f.f.writer.register(f.f.request)
+    ledger = SqlCapabilityAttempts(
+        cast(async_sessionmaker[AsyncSession], f.f), f.f.writer, f.f, f.nested
+    )
+    await ledger.admit(f.f.request)
+    request = TaskAgentNestedToolRequest(parent=f.f.request, tool=f.f.f.d.tool)
+    parent = await f.checks.check(f.f.request)
+    child = await f.checks.check_nested(request)
+    assert child.capability == request.tool and child.parameters == parent.parameters
+    assert child.parameter_checksum == parent.parameter_checksum
+    assert child.subject == parent.subject
+
+
+@pytest.mark.parametrize("case", ["deny", "missing_action", "condition"])
+async def test_valid_frozen_selected_policy_can_still_deny_a_broad_iam_role(
+    monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    f = await call_fixture(
+        monkeypatch,
+        selected_effect="deny" if case == "deny" else "allow",
+        selected_actions=tuple(a for a in ACTIONS if a != "artifact:download")
+        if case == "missing_action"
+        else ACTIONS,
+        selected_conditions={"resource_status": ["disabled"]} if case == "condition" else None,
+    )
+    with pytest.raises(AuthorizationDenied, match="Selected policies"):
+        await f.checks.check(f.f.request)
+
+
+@pytest.mark.parametrize("tool", [False, True])
+async def test_document_call_binds_the_pinned_connector_environment_and_timeout(
+    monkeypatch: pytest.MonkeyPatch, tool: bool
+) -> None:
+    from gridcrew_contracts.document_connector import DocumentReadInput
+    from gridcrew_contracts.platform_skills import DocumentCitationInput
+
+    f = await call_fixture(monkeypatch, document=True, tool=tool)
+    checked = await f.checks.check(f.f.request)
+    assert isinstance(checked.parameters, DocumentReadInput if tool else DocumentCitationInput)
+    assert checked.environment == f.environments.get_version.return_value.reference
+    assert checked.timeout_seconds == 30
+    assert all(
+        call.kwargs == {"writing": True} for call in f.environments.get_version.call_args_list
+    )
+
+
+@pytest.mark.parametrize(
+    "change", ["disabled", "different_version", "different_connector", "permission"]
+)
+async def test_document_call_rejects_unavailable_environment_or_connector_permission(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = await call_fixture(monkeypatch, document=True)
+    environment = f.environments.get_version.return_value
+    if change == "disabled":
+        f.environments.get_version.return_value = replace(
+            environment, object=replace(environment.object, status="disabled")
+        )
+    elif change == "different_version":
+        version = environment.snapshot.model_copy(update={"version": 2})
+        f.environments.get_version.return_value = replace(
+            environment,
+            snapshot=version,
+            checksum=payload_checksum(version.model_dump(mode="json")),
+        )
+    elif change == "different_connector":
+        # Explicit invalid service witness; the real environment service validates exact pins too.
+        f.environments.get_version.return_value = type(
+            "ChangedEnvironment",
+            (),
+            {
+                "reference": environment.reference,
+                "object": environment.object,
+                "snapshot": environment.snapshot.model_copy(
+                    update={
+                        "definition": environment.snapshot.definition.model_copy(
+                            update={
+                                "connector": environment.snapshot.definition.connector.model_copy(
+                                    update={"reference": f.f.f.d.tool}
+                                )
+                            }
+                        )
+                    }
+                ),
+            },
+        )()
+    else:
+        f.f.f.original_grants = tuple(
+            replace(
+                g,
+                actions=tuple(a for a in g.actions if a != "connector:read"),
+                checksum=policy_checksum(
+                    effect=g.effect,
+                    actions=tuple(a for a in g.actions if a != "connector:read"),
+                    conditions=dict(g.conditions),
+                ),
+            )
+            for g in f.f.f.original_grants
+        )
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await f.checks.check(f.f.request)
+
+
+@pytest.mark.parametrize("document", [False, True])
+async def test_nested_native_probe_cannot_hide_a_mid_probe_resource_permission_revocation(
+    monkeypatch: pytest.MonkeyPatch, document: bool
+) -> None:
+    f = await call_fixture(monkeypatch, document=document)
+    await f.f.writer.register(f.f.request)
+    await SqlCapabilityAttempts(cast(async_sessionmaker[AsyncSession], f.f), f.f.writer, f.f).admit(
+        f.f.request
+    )
+    original = f.f.native_attempt
+
+    async def probe(
+        binding: ModelExecutionBinding, parent: TaskAgentStepRequest
+    ) -> TaskAgentNativeAttempt:
+        proof = await original(binding, parent)
+        action = "connector:read" if document else "artifact:download"
+        f.f.f.original_grants = tuple(
+            replace(
+                g,
+                actions=tuple(a for a in g.actions if a != action),
+                checksum=policy_checksum(
+                    effect=g.effect,
+                    actions=tuple(a for a in g.actions if a != action),
+                    conditions=dict(g.conditions),
+                ),
+            )
+            for g in f.f.f.original_grants
+        )
+        return proof
+
+    monkeypatch.setattr(f.f, "native_attempt", probe)
+    with pytest.raises(AuthorizationDenied):
+        await f.checks.check_nested(
+            TaskAgentNestedToolRequest(parent=f.f.request, tool=f.f.f.d.tool)
+        )
+
+
+async def test_citation_nested_tool_gets_document_only_from_original_parent_parameters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gridcrew_contracts.document_connector import DocumentReadInput
+    from gridcrew_contracts.platform_skills import DocumentCitationInput
+
+    f = await call_fixture(monkeypatch, document=True)
+    await f.f.writer.register(f.f.request)
+    await SqlCapabilityAttempts(cast(async_sessionmaker[AsyncSession], f.f), f.f.writer, f.f).admit(
+        f.f.request
+    )
+    parent = await f.checks.check(f.f.request)
+    child = await f.checks.check_nested(
+        TaskAgentNestedToolRequest(parent=f.f.request, tool=f.f.f.d.tool)
+    )
+    assert isinstance(parent.parameters, DocumentCitationInput)
+    assert (
+        isinstance(child.parameters, DocumentReadInput)
+        and child.parameters == parent.parameters.document
+    )
+    assert child.parameter_checksum != parent.parameter_checksum
+    assert child.environment == parent.environment
+
+
+@pytest.mark.parametrize(
+    "action,allowed",
+    [
+        ("artifact:download", True),
+        ("tool:read", True),
+        ("artifact:create", False),
+        ("unregistered:execute", False),
+    ],
+)
+async def test_registry_required_actions_must_bind_to_actual_read_only_resources(
+    monkeypatch: pytest.MonkeyPatch, action: str, allowed: bool
+) -> None:
+    f = await call_fixture(monkeypatch, required_actions=(action,))
+    if allowed:
+        await f.checks.check(f.f.request)
+    else:
+        with pytest.raises(InvalidMutation, match="concrete read-only resource"):
+            await f.checks.check(f.f.request)
+
+
+async def test_caller_supplied_prior_receipt_is_not_an_output_materialization_authority(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await call_fixture(monkeypatch, dependent=True)
+    with pytest.raises(InvalidMutation, match="persisted output and receipt proof"):
+        await f.checks.check(f.f.request)
+    assert not f.f.rows.get(AuditEvent)
+
+
+async def test_final_iam_snapshot_rechecks_earlier_actions_after_later_resource_reads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await call_fixture(monkeypatch)
+    authorization = f.f.f.authorization
+    original = authorization.authorize
+    downloads = 0
+
+    async def authorize(**kwargs: Any) -> object:
+        nonlocal downloads
+        result = await original(**kwargs)
+        target = cast(AuthorizationRequest, kwargs["request"])
+        if target.action == "artifact:download":
+            downloads += 1
+            # Five is in the second complete pass, after execution:operate was checked.
+            if downloads == 5:
+                f.f.f.original_grants = tuple(
+                    replace(
+                        g,
+                        actions=tuple(a for a in g.actions if a != "execution:operate"),
+                        checksum=policy_checksum(
+                            effect=g.effect,
+                            actions=tuple(a for a in g.actions if a != "execution:operate"),
+                            conditions=dict(g.conditions),
+                        ),
+                    )
+                    for g in f.f.f.original_grants
+                )
+        return result
+
+    monkeypatch.setattr(authorization, "authorize", authorize)
+    with pytest.raises(AuthorizationDenied, match="Final current action"):
+        await f.checks.check(f.f.request)
+    assert downloads >= 5
