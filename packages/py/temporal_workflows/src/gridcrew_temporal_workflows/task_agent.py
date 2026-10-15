@@ -15,6 +15,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStepRequest,
+    task_plan_request_checksum,
 )
 from temporalio import workflow
 from temporalio.common import RetryPolicy
@@ -37,12 +38,17 @@ DELIVER = "gridcrew.task.agent.deliver.v1"
 RECORD_RESULT = "gridcrew.task.agent.record_result.v1"
 COMPENSATE = "gridcrew.task.agent.compensate.v1"
 COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
+PLAN_ADMISSION_QUERY = "task_agent_plan_admission_v1"
 
 
 @dataclass
 class TaskAgentQueryState:
     inputs: ModelCallInputs | None = None
     activity_id: str | None = None
+    plan_request_checksum: str | None = None
+    plan_activity_id: str | None = None
+    plan_deadline: datetime | None = None
+    plan_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -109,14 +115,24 @@ async def run_task_agent(
             cognition=cognition,
         )
         phase("loading_agent_plan")
-        plan = await workflow.execute_activity(
-            LOAD_PLAN,
-            decision,
-            result_type=TaskAgentPlan,
-            task_queue=TASK_CONTROL_TASK_QUEUE,
-            **_options(deadline, "verification"),
-            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        state.plan_request_checksum = task_plan_request_checksum(decision)
+        state.plan_activity_id = (
+            f"m3-plan-{inputs.context.input_revision}-{inputs.context.logical_step}"
         )
+        state.plan_deadline, state.plan_generation = deadline, inputs.context.run_generation
+        try:
+            plan = await workflow.execute_activity(
+                LOAD_PLAN,
+                decision,
+                result_type=TaskAgentPlan,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activity_id=state.plan_activity_id,
+                **_options(deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+        finally:
+            state.plan_request_checksum, state.plan_activity_id = None, None
+            state.plan_deadline, state.plan_generation = None, None
         plan = TaskAgentPlan.model_validate(plan.model_dump())
         if plan.decision != cognition.decision:
             raise _reject("Task plan belongs to another decision")

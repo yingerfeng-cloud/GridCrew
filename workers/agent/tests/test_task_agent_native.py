@@ -39,11 +39,11 @@ from gridcrew_contracts.task_agent import (
     TaskAgentDeliveryRequest,
     TaskAgentPlan,
     TaskAgentReceipt,
-    TaskAgentStep,
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_CONTROL_TASK_QUEUE,
@@ -56,6 +56,7 @@ from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
 )
+from gridcrew_temporal_workflows.task_agent_execution import TemporalTaskAgentPlanVerifier
 from gridcrew_tool_gateway.platform_tools import (
     DiagnosticSkillGateway,
     DiagnosticSkillTools,
@@ -64,6 +65,8 @@ from gridcrew_tool_gateway.platform_tools import (
     PlatformToolPermit,
 )
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
@@ -136,6 +139,7 @@ class TaskControlDouble:
         self.report: FileVerificationOutput | None = None
         self.checked: CheckedAgentDecision | None = None
         self.outputs: dict[Any, FileVerificationOutput] = {}
+        self.plan_control: TaskAgentPlanActivities | None = None
         self.prepared = PrepareTaskActivityResult(
             task_id=r.context.owner_id,
             input_digest=r.context.input_digest,
@@ -198,24 +202,34 @@ class TaskControlDouble:
         activity.heartbeat()
         assert request.task_id == self.prepared.task_id and request.inputs == self.inputs
         assert request.cognition.decision is not None
-        assert self.checked is not None
-        steps = tuple(
-            TaskAgentStep(
-                step_key=s.proposal.step_key,
-                capability=s.proposal.capability.model_copy(update={"object_id": uuid4()})
-                if self.mode == "capability"
-                else s.proposal.capability,
-                depends_on=s.proposal.depends_on,
-                tool_operations=s.contract.tool_operations,
+        assert self.plan_control is not None
+        if self.mode == "plan_revoke":
+            self.f.original_grants = ()
+        elif self.mode == "plan_generation":
+            self.f.chain.current_generation += 1
+        elif self.mode == "plan_closed":
+            self.f.run.close_status = "completed"
+        before = (len(self.f.evidence), len(self.f.blobs.data), len(self.f.audit))
+        plan = await self.plan_control.load_plan(request)
+        assert (len(self.f.evidence), len(self.f.blobs.data), len(self.f.audit)) == before
+        # Deliberately faulty control-return cases continue to exercise the independent
+        # deterministic kernel guard after actual persisted-plan/native verification.
+        if self.mode == "capability":
+            plan = plan.model_copy(
+                update={
+                    "steps": tuple(
+                        s.model_copy(
+                            update={
+                                "capability": s.capability.model_copy(update={"object_id": uuid4()})
+                            }
+                        )
+                        for s in plan.steps
+                    )
+                }
             )
-            for s in self.checked.steps
-        )
-        return TaskAgentPlan(
-            decision=request.cognition.decision,
-            disposition="execute",
-            requires_approval=self.mode == "approval",
-            steps=steps,
-        )
+        if self.mode == "approval":
+            plan = plan.model_copy(update={"requires_approval": True})
+        return plan
 
     @activity.defn(name=task_agent.EXECUTE_STEP)
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
@@ -311,6 +325,9 @@ def temporal_cache() -> str:
         "receipt",
         "unresolved",
         "cancel",
+        "plan_revoke",
+        "plan_generation",
+        "plan_closed",
     ],
 )
 async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
@@ -348,6 +365,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
         data_converter=DATA_CONVERTER, download_dest_dir=temporal_cache
     ) as env:
         models = TaskModels(env.client, f)
+        controls.plan_control = TaskAgentPlanActivities(
+            SqlTaskAgentPlanReader(
+                cast(async_sessionmaker[AsyncSession], f),
+                f.producer,
+                TemporalTaskAgentPlanVerifier(env.client),
+            )
+        )
         cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
         async with (
             Worker(

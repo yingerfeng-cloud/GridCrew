@@ -34,6 +34,7 @@ from gridcrew_application.agent_decisions import (
     decision_identity,
 )
 from gridcrew_application.gateways import StructuredOutputError
+from gridcrew_application.model_execution import NativeModelExecutionVerifier
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_application.policy import Action, AuthorizationService
 from gridcrew_contracts.agent_evidence import (
@@ -147,6 +148,22 @@ class SqlAgentDecisionEvidence:
             }
         )
 
+    def with_native(self, native: NativeModelExecutionVerifier) -> SqlAgentDecisionEvidence:
+        """Create an isolated rechecker for the caller's actual native Activity proof."""
+        return SqlAgentDecisionEvidence(
+            self._sessions,
+            self._admission,
+            SqlTaskExecutionProof(native),
+            self._authorization,
+            self._collector,
+            self._checker.with_native(native),
+            self._observations,
+            self._inputs,
+            self._decoder,
+            self._blobs,
+            environment=self._environment,
+        )
+
     async def _original_actor(
         self,
         session: AsyncSession,
@@ -239,8 +256,20 @@ class SqlAgentDecisionEvidence:
         return raw
 
     async def record(
-        self, request: ModelCallRequest, call_id: UUID, receipt_id: UUID
+        self,
+        request: ModelCallRequest,
+        call_id: UUID,
+        receipt_id: UUID,
+        *,
+        expected: AgentDecisionEvidenceReference | None = None,
     ) -> RecordedAgentDecision:
+        if expected is not None and (
+            expected.call_id != call_id
+            or expected.receipt_id != receipt_id
+            or expected.result != "checked_candidate"
+            or expected.identity != decision_identity(request)
+        ):
+            raise InvalidMutation("Task requires its exact original checked decision")
         tenant = request.context.scope.tenant_id
         async with self._sessions() as session, session.begin():
             row = await session.scalar(
@@ -277,6 +306,8 @@ class SqlAgentDecisionEvidence:
             grant, subject = await self._original_actor(
                 session, request, operation, receipt.evidence_ids[0]
             )
+            if expected is not None:
+                await self._original_actor(session, request, operation, expected.evidence_id)
             observed = await self._observations.read_observation(session, request, receipt)
             candidate = self._decoder.extract(observed.context, observed.body)
             task = await session.scalar(
@@ -419,6 +450,8 @@ class SqlAgentDecisionEvidence:
                     "object_key": key,
                 }
             )
+            if expected is not None and (existing is None or _reference(identity, doc) != expected):
+                raise InvalidMutation("Task decision no longer matches its original validation")
             details = doc.model_dump(mode="json")
             collector_context, collector_task, versions = await model_collector_context(
                 session,

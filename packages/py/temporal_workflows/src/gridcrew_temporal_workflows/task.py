@@ -30,6 +30,7 @@ from gridcrew_contracts import (
     approval_subject_digest,
 )
 from gridcrew_contracts.model_execution import ModelActivityAdmission
+from gridcrew_contracts.task_agent import TaskAgentPlanAdmission
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -310,6 +311,30 @@ class DigitalEmployeeTaskWorkflow:
             inputs=state.inputs,
             activity_id=state.activity_id,
             workflow_build_id=workflow.info().get_current_build_id(),
+            cancel_requested=self._closing,
+        )
+
+    @workflow.query(name=task_agent.PLAN_ADMISSION_QUERY)
+    def agent_plan_admission(self) -> TaskAgentPlanAdmission:
+        state = self._agent_query
+        if (
+            self._phase != "loading_agent_plan"
+            or state.plan_request_checksum is None
+            or state.plan_activity_id is None
+            or state.plan_deadline is None
+            or state.plan_generation is None
+        ):
+            raise ApplicationError(
+                "Task has no active Agent plan read",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentPlanAdmission(
+            request_checksum=state.plan_request_checksum,
+            activity_id=state.plan_activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=state.plan_generation,
+            deadline=state.plan_deadline,
             cancel_requested=self._closing,
         )
 

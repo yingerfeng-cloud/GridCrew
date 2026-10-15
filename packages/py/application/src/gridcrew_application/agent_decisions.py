@@ -221,6 +221,17 @@ class AgentDecisionChecker:
             raise ValueError("agent capability differs from the server deployment catalog")
         self.validator = agent_decision_validator()
 
+    def with_native(self, native: NativeModelExecutionVerifier) -> AgentDecisionChecker:
+        """New per-Activity checker; never mutate a shared runtime's execution verifier."""
+        return AgentDecisionChecker(
+            self._registry,
+            self._policies,
+            self._artifacts,
+            native,
+            tuple(self._contracts.values()),
+            self._deployment,
+        )
+
     @property
     def capabilities_checksum(self) -> str:
         """Bind effect/count declarations as well as types and implementation identities."""

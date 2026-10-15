@@ -49,6 +49,8 @@ def server_deployment_catalog() -> DeploymentCatalog:
     source_files = (
         "task.py",
         "task_agent.py",
+        "task_agent_execution.py",
+        "model_execution.py",
         "approval.py",
         "constants.py",
         "activity_policy.py",

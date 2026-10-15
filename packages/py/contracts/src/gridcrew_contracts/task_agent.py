@@ -4,7 +4,7 @@ import hashlib
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import (
@@ -18,6 +18,7 @@ from gridcrew_contracts.assembly import (
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.model_execution import NativeReference
 
 
 class TaskAgentBootstrap(FrozenContract):
@@ -76,6 +77,21 @@ class TaskAgentDecisionRequest(FrozenContract):
         ) != (c.release.checksum, c.input_digest, c.input_revision, c.run_generation):
             raise ValueError("Task candidate belongs to another fixed cognition context")
         return self
+
+
+def task_plan_request_checksum(request: TaskAgentDecisionRequest) -> str:
+    return hashlib.sha256(assembly_bytes(request.model_dump(mode="json"))).hexdigest()
+
+
+class TaskAgentPlanAdmission(FrozenContract):
+    """Native Query fact for one pending plan read, without model text or permission flags."""
+
+    request_checksum: Checksum
+    activity_id: NativeReference
+    workflow_build_id: NativeReference
+    run_generation: Annotated[int, Field(strict=True, ge=1)]
+    deadline: AwareDatetime
+    cancel_requested: Annotated[bool, Field(strict=True)]
 
 
 class TaskAgentStep(FrozenContract):

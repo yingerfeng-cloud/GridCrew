@@ -1,0 +1,127 @@
+"""Rebuild one Task plan from its exact persisted input/receipt/decision, with live proof.
+
+No cached CheckedAgentDecision or model-provided count is an execution authority.
+This reader does not schedule capabilities, change Task state, or create new Evidence.
+"""
+
+from gridcrew_application import InvalidMutation, ResourceNotFound
+from gridcrew_application.model_execution import NativeTaskAgentPlanVerifier
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
+    TaskAgentPlan,
+    TaskAgentStep,
+)
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.agent_decision_evidence import (
+    RecordedAgentDecision,
+    SqlAgentDecisionEvidence,
+)
+from gridcrew_persistence.model_call_models import ModelCall
+from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_execution import _binding
+from gridcrew_persistence.models import Task
+
+
+def _inputs(request: ModelCallRequest) -> ModelCallInputs:
+    return ModelCallInputs.model_validate(
+        request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+
+
+class _BoundPlanProof:
+    """Read-only model revalidation is bound to the original Task plan Activity."""
+
+    def __init__(
+        self, native: NativeTaskAgentPlanVerifier, expected: TaskAgentDecisionRequest
+    ) -> None:
+        self._native, self._expected = native, expected
+
+    async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
+        if _inputs(request) != self._expected.inputs:
+            raise InvalidMutation("Plan validation differs from the original model inputs")
+        await self._native.verify(binding, self._expected)
+
+
+class SqlTaskAgentPlanReader:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        decisions: SqlAgentDecisionEvidence,
+        native: NativeTaskAgentPlanVerifier,
+    ) -> None:
+        self._sessions, self._decisions, self._native = sessions, decisions, native
+
+    async def read(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
+        request = TaskAgentDecisionRequest.model_validate(request.model_dump())
+        candidate, invocation = request.cognition.decision, request.cognition.invocation
+        if (
+            candidate is None
+            or invocation.state != "candidate"
+            or (
+                candidate.call_id,
+                candidate.receipt_id,
+            )
+            != (invocation.call_id, invocation.receipt_id)
+        ):
+            raise InvalidMutation("Task plan requires its exact persisted candidate invocation")
+        async with self._sessions() as session, session.begin():
+            call = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == request.tenant_id,
+                    ModelCall.id == candidate.call_id,
+                )
+            )
+            if call is None:
+                raise ResourceNotFound("Task model call is unavailable")
+            funded = _request(call)
+            if (
+                (call.tenant_id, call.id, call.state, call.request_hash)
+                != (request.tenant_id, candidate.call_id, "received", invocation.request_hash)
+                or funded.request_hash != invocation.request_hash
+                or _inputs(funded) != request.inputs
+            ):
+                raise InvalidMutation("Task plan differs from its stored model request")
+            await self._verify(session, request, funded)
+        # Rebuild from stored source/transport bytes and current Registry/policies. The
+        # expected reference forces read-only reuse; code/catalog drift cannot mint a
+        # replacement decision or silently change an already scheduled Task plan.
+        checked: RecordedAgentDecision = await self._decisions.with_native(
+            _BoundPlanProof(self._native, request)
+        ).record(funded, candidate.call_id, candidate.receipt_id, expected=candidate)
+        if checked.evidence != candidate or checked.checked is None:
+            raise InvalidMutation("Task decision is no longer a checked candidate")
+        plan = TaskAgentPlan(
+            decision=candidate,
+            disposition=checked.checked.proposal.disposition,
+            requires_approval=checked.checked.requires_approval,
+            steps=tuple(
+                TaskAgentStep(
+                    step_key=s.proposal.step_key,
+                    capability=s.proposal.capability,
+                    depends_on=s.proposal.depends_on,
+                    tool_operations=s.contract.tool_operations,
+                )
+                for s in checked.checked.steps
+            ),
+        )
+        async with self._sessions() as session, session.begin():
+            await self._verify(session, request, funded)
+        return plan
+
+    async def _verify(
+        self,
+        session: AsyncSession,
+        request: TaskAgentDecisionRequest,
+        funded: ModelCallRequest,
+    ) -> None:
+        task = await session.scalar(
+            select(Task).where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
+        )
+        if task is None:
+            raise ResourceNotFound("Task is unavailable")
+        binding = await _binding(session, task, funded, "reuse")
+        await self._native.verify(binding, request)
