@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-15T17:11:20.809013+00:00",
+  "input_commit": "0f484d2bf68d2313a5ca5d40d45d0890bf5ae58b",
+  "scope": "native_capability_step_and_immutable_decision_source_not_execution_acceptance",
+  "sources": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_能力步骤原生核验与取消竞态执行记录.md",
+      "bytes": 7921,
+      "sha256": "333cd326b6c454dd7a5857679aea5e4ef507d9080d438a501e38a28a65a2c1fc"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 24909,
+      "sha256": "d4edaf1c284c5c832e6e81043254468af044a09a1bd3f18cd081394eed5cadf6"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_execution.py",
+      "bytes": 1297,
+      "sha256": "f9631a3efe8e8ee8bc473826696066b7325ec23ed097201d71d9666475e5bfb4"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent.py",
+      "bytes": 8445,
+      "sha256": "e23d2cc8e3cbe60f37b51c167a48eb6a835897cc8a83bedd20ab076b301ed9e3"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_task_agent.py",
+      "bytes": 8706,
+      "sha256": "8469bf078dc13ecd3603b8396ed9612e8c914ea64fba1a8d500326c223ad1b04"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_plans.py",
+      "bytes": 5821,
+      "sha256": "2e0553f25cc4bf679bec3bc99ef9f5062dbd311be7c9769d4c3438bb0d3a8fbb"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_steps.py",
+      "bytes": 3017,
+      "sha256": "212acb37e2ccbd683a60b507be44aa452e19d9a82824de78b949b3fe9e5e10f5"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_steps.py",
+      "bytes": 6043,
+      "sha256": "e4a4af0847124a52c37a5907936182cd16bd1ee5660667f13192363955c24569"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 33929,
+      "sha256": "a8ebf85b8a1e7631738ed551581638aa984e764524bb7b7b230fab72d3608c1b"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 10627,
+      "sha256": "ef490e3c293d7b9113da4b27e04d43ff9ed13cf0f8ff4eca0a43b07ce5dd1073"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent_execution.py",
+      "bytes": 7353,
+      "sha256": "4169c3042c4a3515d3e66ae318e3f82521237cf83a0b89990b0426dd3ea36fb3"
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_task_agent_execution.py",
+      "bytes": 10992,
+      "sha256": "2fcb5f927ed4eadeb41e0ffd20e710a9079e5da33319e5c02423c1b0def0ac16"
+    },
+    {
+      "path": "tests/fixtures/m3_history/before_step_admission_manifest.json",
+      "bytes": 4313,
+      "sha256": "cb5a3ba7ca6e64f58ddf63a23cc767183c9653f755c99d422e585f5f922089a6"
+    },
+    {
+      "path": "tests/fixtures/m3_history/task_agent_before_step_admission_cancel.json",
+      "bytes": 45809,
+      "sha256": "51a6e74d4c39f3712da2129e8a8fddb5275b9c037b77111010244c9741cbf74d"
+    },
+    {
+      "path": "tests/fixtures/m3_history/task_agent_before_step_admission_success.json",
+      "bytes": 61631,
+      "sha256": "8e1e59ecf88da1afec7ec9f9a956d004f3ff4f60f230942aa72851535df49228"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_legacy_replay.py",
+      "bytes": 1830,
+      "sha256": "fa0bad508ee40bce97fbee212c22be9f8c408142e6c34a445dac6dba643e910d"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "bytes": 23138,
+      "sha256": "e863dfee1b3998071d6e2ad1272bb1f3fad7358284a6186a6aa35b3e4d8fd0e8"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-step-admission-20261016/backend-software.log",
+      "bytes": 3215,
+      "sha256": "e723b4e4497dfb7f72a380c5881bc53d0e1e457258f9032fde564fa75f70c522",
+      "retention": "local_ignored_full_stdout"
+    },
+    {
+      "path": ".tools/m3-step-admission-20261016/focused.log",
+      "bytes": 180,
+      "sha256": "921b548eadd2d926bf6326d817c86703db8bf72c306523d636544608512b5740",
+      "retention": "local_ignored_full_stdout"
+    }
+  ],
+  "validation": {
+    "full_backend_software": {
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+      "passed": 2315,
+      "deselected": 273,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 70.96,
+      "exit_code": 0
+    },
+    "focused": {
+      "passed": 124,
+      "seconds": 1.66,
+      "exit_code": 0
+    },
+    "native_cancel": {
+      "passed": 2,
+      "deselected": 17,
+      "seconds": 2.06,
+      "exit_code": 0
+    },
+    "prior_history_generation": {
+      "source_commit": "0f484d2",
+      "success_passed": 1,
+      "cancel_passed": 1,
+      "history_bytes_unchanged": true
+    },
+    "prior_history_replay": {
+      "passed": 2,
+      "seconds": 0.68,
+      "isolated_warnings": 3,
+      "exit_code": 0
+    },
+    "mypy": {
+      "sources": 643,
+      "exit_code": 0
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "files": 645,
+      "exit_code": 0
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "offline_build": {
+      "packages": 4,
+      "byte_matched_modules": 7,
+      "exit_code": 0
+    },
+    "uv_lock_unchanged": true,
+    "s0_freeze": {
+      "sources": 20,
+      "exit_code": 0
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "security_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1143,
+      "private_env_ignored": true
+    }
+  },
+  "initial_failures": [
+    "slots_fixture_dict",
+    "immutable_source_tuple_assignment",
+    "native_cancel_race_17_passed_1_failed_then_product_fix_and_additional_race_case",
+    "uv_build_repeated_package_flag_exit_2",
+    "formatting_before_repair"
+  ],
+  "boundaries": {
+    "real_provider_requests": 0,
+    "real_provider_cost_cny": "0",
+    "private_credentials_read": false,
+    "docker_started": false,
+    "postgresql_started": false,
+    "frontend_or_preview_backend_started": false,
+    "remote_ci_run": false,
+    "new_migration": false,
+    "m3_complete": false
+  },
+  "pending": [
+    "actual_skill_run_tool_call_journal",
+    "prior_dependency_receipt_and_output_proofs",
+    "delivery_artifact_evidence",
+    "complete_control_factories",
+    "account_price_and_full_chat_counter_and_charge_assets",
+    "live_provider_and_database_acceptance",
+    "three_full_rounds_and_publication",
+    "S7_S8"
+  ]
+}

@@ -13,7 +13,12 @@ from uuid import uuid4
 import httpx
 import pytest
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
-from gridcrew_application import ArtifactService, AuthorizationSubject
+from gridcrew_application import (
+    ArtifactService,
+    AuthorizationDenied,
+    AuthorizationSubject,
+    InvalidMutation,
+)
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_contracts import (
@@ -27,7 +32,7 @@ from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import (
     FileInspectionInput,
     FileInspectionOutput,
@@ -44,6 +49,7 @@ from gridcrew_contracts.task_agent import (
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
+from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_CONTROL_TASK_QUEUE,
@@ -56,7 +62,10 @@ from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
 )
-from gridcrew_temporal_workflows.task_agent_execution import TemporalTaskAgentPlanVerifier
+from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentPlanVerifier,
+    TemporalTaskAgentStepVerifier,
+)
 from gridcrew_tool_gateway.platform_tools import (
     DiagnosticSkillGateway,
     DiagnosticSkillTools,
@@ -68,7 +77,8 @@ from gridcrew_worker_agent.cognition import CognitiveActivities
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
-from temporalio.client import Client, WorkflowFailureError
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
+from temporalio.exceptions import ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
@@ -143,6 +153,7 @@ class TaskControlDouble:
         self.checked: CheckedAgentDecision | None = None
         self.outputs: dict[Any, FileVerificationOutput] = {}
         self.plan_control: TaskAgentPlanActivities | None = None
+        self.step_reader: SqlTaskAgentStepReader | None = None
         self.prepared = PrepareTaskActivityResult(
             task_id=r.context.owner_id,
             input_digest=r.context.input_digest,
@@ -238,6 +249,28 @@ class TaskControlDouble:
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
         self.events.append("step")
         activity.heartbeat()
+        assert self.step_reader is not None
+        if self.mode == "cancel_during_source":
+            self.step_started.set()
+            # Keep the source check pending while the actual client requests native cancel.
+            await asyncio.sleep(0.1)
+        if self.mode == "step_revoke":
+            self.f.original_grants = ()
+        elif self.mode == "step_generation":
+            self.f.chain.current_generation += 1
+        elif self.mode == "step_mismatch":
+            request = request.model_copy(
+                update={"step": request.step.model_copy(update={"capability": self.f.d.tool})}
+            )
+        try:
+            source = await self.step_reader.read(request)
+            self.checked = source.decision
+        except (AuthorizationDenied, InvalidMutation, ModelExecutionProofRejected) as error:
+            raise ApplicationError(
+                "Software capability source rejected",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            ) from error
         self.step_started.set()
         if self.mode == "cancel":
             while True:
@@ -334,6 +367,10 @@ def temporal_cache() -> str:
         "plan_closed",
         "factory_unknown",
         "factory_closed",
+        "step_revoke",
+        "step_generation",
+        "step_mismatch",
+        "cancel_during_source",
     ],
 )
 async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
@@ -378,6 +415,11 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 TemporalTaskAgentPlanVerifier(env.client),
             )
         )
+        controls.step_reader = SqlTaskAgentStepReader(
+            cast(async_sessionmaker[AsyncSession], f),
+            f.producer,
+            TemporalTaskAgentStepVerifier(env.client),
+        )
         cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
         if mode in {"factory_unknown", "factory_closed"}:
             if mode == "factory_unknown":
@@ -419,7 +461,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 id="task-agent-" + uuid4().hex,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
             )
-            if mode == "cancel":
+            if mode in {"cancel", "cancel_during_source"}:
                 await asyncio.wait_for(controls.step_started.wait(), timeout=8)
                 await handle.cancel()
             if mode in {"success", "multi"}:
@@ -441,8 +483,9 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     await asyncio.wait_for(handle.result(), timeout=12)
                 assert "deliver" not in controls.events and "record" not in controls.events
                 assert controls.tool_calls == (1 if mode == "receipt" else 0)
-                if mode == "cancel":
+                if mode in {"cancel", "cancel_during_source"}:
                     assert controls.events[-1] == "compensate"
+                    assert (await handle.describe()).status == WorkflowExecutionStatus.CANCELED
             assert f.posts == (
                 0 if mode in {"prepared_scope", "factory_unknown", "factory_closed"} else 1
             )
@@ -480,6 +523,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 assert scheduled and all(
                     e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=60)
                     for e in scheduled
+                )
+                steps = [e for e in scheduled if e.activity_type.name == task_agent.EXECUTE_STEP]
+                assert steps and all(
+                    e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=180)
+                    and e.retry_policy.maximum_attempts == 3
+                    and e.heartbeat_timeout.ToTimedelta() == timedelta(seconds=10)
+                    for e in steps
                 )
             raw = history.to_json()
             assert "先核对原件" not in raw and "arguments_json" not in raw

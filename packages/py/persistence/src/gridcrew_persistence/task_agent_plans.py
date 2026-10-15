@@ -5,6 +5,7 @@ This reader does not schedule capabilities, change Task state, or create new Evi
 """
 
 from gridcrew_application import InvalidMutation, ResourceNotFound
+from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.model_execution import NativeTaskAgentPlanVerifier
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
@@ -56,6 +57,12 @@ class SqlTaskAgentPlanReader:
         self._sessions, self._decisions, self._native = sessions, decisions, native
 
     async def read(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
+        plan, _checked = await self.read_checked(request)
+        return plan
+
+    async def read_checked(
+        self, request: TaskAgentDecisionRequest
+    ) -> tuple[TaskAgentPlan, CheckedAgentDecision]:
         request = TaskAgentDecisionRequest.model_validate(request.model_dump())
         candidate, invocation = request.cognition.decision, request.cognition.invocation
         if (
@@ -110,7 +117,7 @@ class SqlTaskAgentPlanReader:
         )
         async with self._sessions() as session, session.begin():
             await self._verify(session, request, funded)
-        return plan
+        return plan, checked.checked
 
     async def _verify(
         self,

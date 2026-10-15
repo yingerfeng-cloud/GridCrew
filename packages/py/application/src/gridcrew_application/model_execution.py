@@ -4,7 +4,7 @@ from typing import Protocol
 
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
-from gridcrew_contracts.task_agent import TaskAgentDecisionRequest
+from gridcrew_contracts.task_agent import TaskAgentDecisionRequest, TaskAgentStepRequest
 
 
 class NativeModelExecutionVerifier(Protocol):
@@ -24,4 +24,10 @@ class NativeTaskAgentPlanVerifier(Protocol):
         self, binding: ModelExecutionBinding, request: TaskAgentDecisionRequest
     ) -> None:
         """Prove the exact plan-read Activity is still pending in the current Task run."""
+        ...
+
+
+class NativeTaskAgentStepVerifier(Protocol):
+    async def verify(self, binding: ModelExecutionBinding, request: TaskAgentStepRequest) -> None:
+        """Prove this exact pending step in the native Task, without granting tool permission."""
         ...

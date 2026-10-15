@@ -16,6 +16,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
     task_plan_request_checksum,
+    task_step_request_checksum,
 )
 from temporalio import workflow
 from temporalio.common import RetryPolicy
@@ -39,6 +40,7 @@ RECORD_RESULT = "gridcrew.task.agent.record_result.v1"
 COMPENSATE = "gridcrew.task.agent.compensate.v1"
 COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
 PLAN_ADMISSION_QUERY = "task_agent_plan_admission_v1"
+STEP_ADMISSION_QUERY = "task_agent_step_admission_v1"
 
 
 @dataclass
@@ -49,6 +51,10 @@ class TaskAgentQueryState:
     plan_activity_id: str | None = None
     plan_deadline: datetime | None = None
     plan_generation: int | None = None
+    step_request_checksum: str | None = None
+    step_activity_id: str | None = None
+    step_deadline: datetime | None = None
+    step_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -62,6 +68,24 @@ def _options(deadline: datetime, category: ActivityCategory) -> ActivityOptions:
     options = activity_options(category, hardened=True, legacy_heartbeat=True)
     options["schedule_to_close_timeout"] = min(options["schedule_to_close_timeout"], remaining)
     options["start_to_close_timeout"] = min(options["start_to_close_timeout"], remaining)
+    return options
+
+
+def _step_options(deadline: datetime) -> ActivityOptions:
+    options = _options(deadline, "artifact")
+    if workflow.patched("m3-task-agent-readonly-budgets-v1"):
+        # Frozen M3 read-only capability limits. Preserve earlier M3 software History
+        # commands on Replay; these limits do not change M2 artifact Activity policy.
+        options["schedule_to_close_timeout"] = min(
+            options["schedule_to_close_timeout"], timedelta(seconds=180)
+        )
+        options["retry_policy"] = RetryPolicy(
+            initial_interval=timedelta(seconds=1),
+            backoff_coefficient=2,
+            maximum_interval=timedelta(seconds=10),
+            maximum_attempts=3,
+            non_retryable_error_types=options["retry_policy"].non_retryable_error_types,
+        )
     return options
 
 
@@ -162,19 +186,29 @@ async def run_task_agent(
                 raise _reject("Task plan has no executable dependency order")
             step = remaining.pop(ready[0])
             phase("executing_agent_capability")
-            receipt = await workflow.execute_activity(
-                EXECUTE_STEP,
-                TaskAgentStepRequest(
-                    decision=decision,
-                    step=step,
-                    dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
-                ),
-                result_type=TaskAgentReceipt,
-                task_queue=TASK_CONTROL_TASK_QUEUE,
-                activity_id=f"m3-capability-{inputs.context.input_revision}-{step.step_key}",
-                **_options(deadline, "artifact"),
-                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            step_request = TaskAgentStepRequest(
+                decision=decision,
+                step=step,
+                dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
             )
+            state.step_request_checksum = task_step_request_checksum(step_request)
+            state.step_activity_id = (
+                f"m3-capability-{inputs.context.input_revision}-{step.step_key}"
+            )
+            state.step_deadline, state.step_generation = deadline, inputs.context.run_generation
+            try:
+                receipt = await workflow.execute_activity(
+                    EXECUTE_STEP,
+                    step_request,
+                    result_type=TaskAgentReceipt,
+                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    activity_id=state.step_activity_id,
+                    **_step_options(deadline),
+                    cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                )
+            finally:
+                state.step_request_checksum, state.step_activity_id = None, None
+                state.step_deadline, state.step_generation = None, None
             receipt = TaskAgentReceipt.model_validate(receipt.model_dump())
             if (receipt.step_key, receipt.capability, receipt.tool_operations) != (
                 step.step_key,

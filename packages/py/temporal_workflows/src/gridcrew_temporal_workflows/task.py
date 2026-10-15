@@ -30,7 +30,7 @@ from gridcrew_contracts import (
     approval_subject_digest,
 )
 from gridcrew_contracts.model_execution import ModelActivityAdmission
-from gridcrew_contracts.task_agent import TaskAgentPlanAdmission
+from gridcrew_contracts.task_agent import TaskAgentPlanAdmission, TaskAgentStepAdmission
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -122,8 +122,20 @@ class DigitalEmployeeTaskWorkflow:
                 )
             return await self._run_and_drain(request)
         except (asyncio.CancelledError, ActivityError, CancelledError, ChildWorkflowError) as error:
-            if self._cleanup_enabled and is_cancelled_exception(error):
+            cancelled = is_cancelled_exception(error)
+            native_cancel_race = (
+                not cancelled
+                and self._agent_mode
+                and workflow.patched("m3-task-agent-native-cancel-race-v1")
+                and workflow.cancellation_reason() is not None
+            )
+            if self._cleanup_enabled and (cancelled or native_cancel_race):
                 await asyncio.shield(self._compensate_cancelled_task(request))
+            if native_cancel_race:
+                # A pending native cancel can make execution proof fail before the
+                # Activity receives its heartbeat cancellation. Keep native cancellation
+                # and compensation authoritative, rather than closing as a failed Task.
+                raise CancelledError("Task cancelled during Agent execution") from None
             raise
 
     async def _run_and_drain(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
@@ -335,6 +347,30 @@ class DigitalEmployeeTaskWorkflow:
             workflow_build_id=workflow.info().get_current_build_id(),
             run_generation=state.plan_generation,
             deadline=state.plan_deadline,
+            cancel_requested=self._closing,
+        )
+
+    @workflow.query(name=task_agent.STEP_ADMISSION_QUERY)
+    def agent_step_admission(self) -> TaskAgentStepAdmission:
+        state = self._agent_query
+        if (
+            self._phase != "executing_agent_capability"
+            or state.step_request_checksum is None
+            or state.step_activity_id is None
+            or state.step_deadline is None
+            or state.step_generation is None
+        ):
+            raise ApplicationError(
+                "Task has no active Agent capability step",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentStepAdmission(
+            request_checksum=state.step_request_checksum,
+            activity_id=state.step_activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=state.step_generation,
+            deadline=state.step_deadline,
             cancel_requested=self._closing,
         )
 

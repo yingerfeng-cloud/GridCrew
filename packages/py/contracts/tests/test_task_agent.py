@@ -18,6 +18,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStep,
     TaskAgentStepRequest,
+    task_step_request_checksum,
 )
 from pydantic import ValidationError
 
@@ -80,6 +81,48 @@ class Fixture:
             evidence_checksum="c" * 64,
             tool_operations=1,
         )
+
+
+@pytest.mark.parametrize("change", ["output", "evidence", "execution", "step", "decision"])
+def test_native_step_digest_binds_the_full_step_decision_and_prior_receipt(change: str) -> None:
+    f = Fixture()
+    request = TaskAgentStepRequest(decision=f.decision, step=f.last, dependencies=(f.receipts[0],))
+    before = task_step_request_checksum(request)
+    if change == "output":
+        receipt = request.dependencies[0]
+        request = request.model_copy(
+            update={
+                "dependencies": (
+                    receipt.model_copy(
+                        update={"output": receipt.output.model_copy(update={"artifact_version": 2})}
+                    ),
+                )
+            }
+        )
+    elif change in {"evidence", "execution"}:
+        field = "evidence_id" if change == "evidence" else "execution_id"
+        request = request.model_copy(
+            update={"dependencies": (request.dependencies[0].model_copy(update={field: uuid4()}),)}
+        )
+    elif change == "step":
+        request = request.model_copy(
+            update={"step": request.step.model_copy(update={"tool_operations": 2})}
+        )
+    else:
+        request = request.model_copy(
+            update={"decision": request.decision.model_copy(update={"task_id": uuid4()})}
+        )
+    assert task_step_request_checksum(request) != before
+    assert (
+        task_step_request_checksum(
+            TaskAgentStepRequest.model_validate_json(
+                TaskAgentStepRequest(
+                    decision=f.decision, step=f.last, dependencies=(f.receipts[0],)
+                ).model_dump_json()
+            )
+        )
+        == before
+    )
 
 
 def test_m2_preparation_wire_does_not_gain_an_agent_placeholder() -> None:

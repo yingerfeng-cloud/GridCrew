@@ -5,15 +5,32 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
-from gridcrew_contracts.task_agent import TaskAgentPlanAdmission, task_plan_request_checksum
+from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
+    TaskAgentPlanAdmission,
+    TaskAgentStep,
+    TaskAgentStepAdmission,
+    TaskAgentStepRequest,
+    task_plan_request_checksum,
+    task_step_request_checksum,
+)
 from gridcrew_temporal_workflows.constants import (
     TASK_CONTROL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
-from gridcrew_temporal_workflows.task_agent import LOAD_PLAN, PLAN_ADMISSION_QUERY
-from gridcrew_temporal_workflows.task_agent_execution import TemporalTaskAgentPlanVerifier
+from gridcrew_temporal_workflows.task_agent import (
+    EXECUTE_STEP,
+    LOAD_PLAN,
+    PLAN_ADMISSION_QUERY,
+    STEP_ADMISSION_QUERY,
+)
+from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentPlanVerifier,
+    TemporalTaskAgentStepVerifier,
+)
 from temporalio import activity
 from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
@@ -24,8 +41,25 @@ from tests.fixtures.m3_task_plan import plan_request
 
 
 class Fixture:
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        self.request = plan_request(inputs())
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, *, step: bool = False) -> None:
+        original = plan_request(inputs())
+        self.request: TaskAgentDecisionRequest | TaskAgentStepRequest = original
+        self.query_name = STEP_ADMISSION_QUERY if step else PLAN_ADMISSION_QUERY
+        if step:
+            self.request = TaskAgentStepRequest(
+                decision=original,
+                step=TaskAgentStep(
+                    step_key="inspect",
+                    depends_on=(),
+                    tool_operations=1,
+                    capability=AssetVersionContract.model_validate(
+                        {
+                            **original.inputs.policy.model_dump(),
+                            "kind": "skill",
+                        }
+                    ),
+                ),
+            )
         self.binding = ModelExecutionBinding(
             namespace="software",
             workflow_id="task",
@@ -39,7 +73,7 @@ class Fixture:
             is_local=False,
             task_token=b"synthetic",
             attempt=1,
-            activity_type=LOAD_PLAN,
+            activity_type=EXECUTE_STEP if step else LOAD_PLAN,
             activity_id="plan",
             task_queue=TASK_CONTROL_TASK_QUEUE,
             namespace="software",
@@ -47,13 +81,17 @@ class Fixture:
             workflow_id="task",
             workflow_run_id="run",
             workflow_type=TASK_WORKFLOW_NAME,
-            heartbeat_timeout=timedelta(seconds=5),
-            start_to_close_timeout=timedelta(seconds=10),
-            schedule_to_close_timeout=timedelta(seconds=30),
+            heartbeat_timeout=timedelta(seconds=10 if step else 5),
+            start_to_close_timeout=timedelta(seconds=60 if step else 10),
+            schedule_to_close_timeout=timedelta(seconds=180 if step else 30),
             retry_policy=SimpleNamespace(maximum_attempts=3),
         )
-        self.state = TaskAgentPlanAdmission(
-            request_checksum=task_plan_request_checksum(self.request),
+        self.state = (TaskAgentStepAdmission if step else TaskAgentPlanAdmission)(
+            request_checksum=(
+                task_step_request_checksum(self.request)
+                if isinstance(self.request, TaskAgentStepRequest)
+                else task_plan_request_checksum(self.request)
+            ),
             activity_id="plan",
             workflow_build_id="software-build",
             run_generation=1,
@@ -62,7 +100,7 @@ class Fixture:
         )
         self.pending = SimpleNamespace(
             activity_id="plan",
-            activity_type=SimpleNamespace(name=LOAD_PLAN),
+            activity_type=SimpleNamespace(name=EXECUTE_STEP if step else LOAD_PLAN),
             attempt=1,
             maximum_attempts=3,
             paused=False,
@@ -81,7 +119,9 @@ class Fixture:
         self.events: list[str] = []
         self.query_failure: Exception | None = None
         self.cancel_on_describe = False
-        self.verifier = TemporalTaskAgentPlanVerifier(cast(Client, self))
+        self.verifier = (TemporalTaskAgentStepVerifier if step else TemporalTaskAgentPlanVerifier)(
+            cast(Client, self)
+        )
         monkeypatch.setattr(activity, "in_activity", lambda: True)
         monkeypatch.setattr(activity, "info", lambda: cast(activity.Info, self.info))
         monkeypatch.setattr(activity, "is_cancelled", lambda: self.cancelled)
@@ -92,7 +132,7 @@ class Fixture:
         return self
 
     async def query(self, name: str, **kwargs: Any) -> TaskAgentPlanAdmission:
-        assert name == PLAN_ADMISSION_QUERY
+        assert name == self.query_name
         assert kwargs["reject_condition"] == QueryRejectCondition.NOT_OPEN
         self.events.append("query")
         if self.query_failure:
@@ -105,10 +145,16 @@ class Fixture:
         return self.description
 
 
+@pytest.fixture(params=[False, True], ids=["plan", "step"])
+def native_profile(request: pytest.FixtureRequest) -> bool:
+    return bool(request.param)
+
+
 async def test_each_read_uses_fixed_run_query_then_native_pending_attempt(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     for _ in range(2):
         await f.verifier.verify(f.binding, f.request)
     assert f.events == ["query", "describe", "query", "describe"]
@@ -135,9 +181,10 @@ async def test_each_read_uses_fixed_run_query_then_native_pending_attempt(
 )
 async def test_native_context_cannot_impersonate_plan_read(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
     change: str,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     if change == "outside":
         monkeypatch.setattr(activity, "in_activity", lambda: False)
     elif change == "cancel":
@@ -157,8 +204,14 @@ async def test_native_context_cannot_impersonate_plan_read(
             "namespace": ("workflow_namespace", "other"),
             "attempt": ("attempt", 4),
             "heartbeat": ("heartbeat_timeout", None),
-            "start_timeout": ("start_to_close_timeout", timedelta(seconds=11)),
-            "schedule_timeout": ("schedule_to_close_timeout", timedelta(seconds=31)),
+            "start_timeout": (
+                "start_to_close_timeout",
+                timedelta(seconds=61 if native_profile else 11),
+            ),
+            "schedule_timeout": (
+                "schedule_to_close_timeout",
+                timedelta(seconds=181 if native_profile else 31),
+            ),
         }[change]
         setattr(f.info, field, value)
     with pytest.raises(ModelExecutionProofRejected):
@@ -171,9 +224,10 @@ async def test_native_context_cannot_impersonate_plan_read(
 )
 async def test_native_query_requires_exact_current_decision_and_deadline(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
     change: str,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     field, value = {
         "request": ("request_checksum", "f" * 64),
         "activity": ("activity_id", "old"),
@@ -194,9 +248,10 @@ async def test_native_query_requires_exact_current_decision_and_deadline(
 )
 async def test_native_describe_must_show_one_current_started_attempt(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
     change: str,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     if change == "closed":
         f.description.status = WorkflowExecutionStatus.COMPLETED
     elif change == "run":
@@ -223,9 +278,10 @@ async def test_native_describe_must_show_one_current_started_attempt(
 @pytest.mark.parametrize("failure", [TimeoutError, ValueError])
 async def test_unavailable_native_query_exposes_only_bounded_reason(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
     failure: type[Exception],
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     f.query_failure = failure("synthetic-private-data")
     with pytest.raises(ModelExecutionProofRejected) as caught:
         await f.verifier.verify(f.binding, f.request)
@@ -234,8 +290,9 @@ async def test_unavailable_native_query_exposes_only_bounded_reason(
 
 async def test_cancel_during_describe_cannot_return_stale_permission(
     monkeypatch: pytest.MonkeyPatch,
+    native_profile: bool,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, step=native_profile)
     f.cancel_on_describe = True
     with pytest.raises(ModelExecutionProofRejected):
         await f.verifier.verify(f.binding, f.request)

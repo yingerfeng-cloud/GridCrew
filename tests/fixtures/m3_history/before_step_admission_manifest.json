@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "source_commit": "0f484d2bf68d2313a5ca5d40d45d0890bf5ae58b",
+  "temporal_sdk_version": "1.30.0",
+  "histories": [
+    {
+      "file": "task_agent_before_step_admission_success.json",
+      "bytes": 61631,
+      "sha256": "8e1e59ecf88da1afec7ec9f9a956d004f3ff4f60f230942aa72851535df49228",
+      "software_case": "success",
+      "event_count": 53
+    },
+    {
+      "file": "task_agent_before_step_admission_cancel.json",
+      "bytes": 45809,
+      "sha256": "51a6e74d4c39f3712da2129e8a8fddb5275b9c037b77111010244c9741cbf74d",
+      "software_case": "cancel",
+      "event_count": 51
+    }
+  ],
+  "workflow_sources": [
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/__init__.py",
+      "sha256": "3681bbf3677d4b3786be9e73099abd8d724c1a74b548ce0452cee4e6b7c787d9"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_observation.py",
+      "sha256": "0ed0de7a5e70880fc8932c3e99b20c2884ca3a7ba6287e872dd1b98fd56271e3"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_policy.py",
+      "sha256": "7f181f15d2beee4a435967ce752ad689d995c1e136969b9467bfc5a5660354ef"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval.py",
+      "sha256": "3a33d9d6facfca58d382da227790dafb53b6a6ffc6eb1eef3794964cb7b13a8e"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/constants.py",
+      "sha256": "590502c28e6a2f14c2cb445570af48fe434959884ffd8e8dd4994563c453ab58"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/continuation.py",
+      "sha256": "7ffd5dc2c60ed0d62371072aaa8fc6779754a32ecbbbad699328f17b2ced198c"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/converter.py",
+      "sha256": "8adaf60e0b4e899dc16bab4a7d268673f69a33324e006fd642ae7e171242178e"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/history.py",
+      "sha256": "5e375569e42a29fa15550151d11f878b42e00f8a9b505c692ea0d945cd012911"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+      "sha256": "320a7ed47cccaba11db409125fe4c913e9544af49e67e411cbd7689fc10ad657"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/runtime_logging.py",
+      "sha256": "ad1cd55cec036f8d164f06a9996d5eb53f282236016375c446f2dba9256cc554"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule.py",
+      "sha256": "4fe4fb74819599435107b2ea88d3f82bcbe0e5faac3a502da5fee37b948f08c2"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule_spec.py",
+      "sha256": "8bd9394c0d2541196a03fad47e8e6594d96f0a3e51aaa6b4c51c1d5729bac847"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/smoke.py",
+      "sha256": "c60c777e72420a3aaea93b5a6804506fa5e116b9de342f6f547cc52524322c8d"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "sha256": "d6fbc0aa3022590d83779438566a16d4a88f32924bbd2003af0c57430c0c7092"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "sha256": "5420ef29a7c2df81e245cfaab76556ad2a1ccc3c1fcc2de043297e4ca97f4fc2"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent_execution.py",
+      "sha256": "2488272141eb1ef1c99e8695cf968fe440d324159d09e0c8716d3a66db34aaf3"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/worker_health.py",
+      "sha256": "f15738457beeab5706ada65fbb394ef2d514a6d6abf700ee3765493e37d39d11"
+    }
+  ],
+  "provenance": "Native time-skipping SDK server; prior Workflow package from git show, byte-exact; prior software test instrumented only to save fetch_history output. SQL/IAM/storage/funding/HTTP boundaries are explicit doubles. No live providers or PostgreSQL.",
+  "source_test": "workers/agent/tests/test_task_agent_native.py at 0f484d2bf68d2313a5ca5d40d45d0890bf5ae58b",
+  "immutable_history_bytes": true
+}
