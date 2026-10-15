@@ -9,6 +9,8 @@ import pytest
 from scripts.verify_m3_s0_design_freeze import (
     AGENT_LOCK_ARCHIVE,
     AGENT_LOCK_EXTENSION,
+    COGNITIVE_LOCK_ARCHIVE,
+    COGNITIVE_LOCK_EXTENSION,
     LOCK_ARCHIVE,
     LOCK_EXTENSION,
     MANIFEST,
@@ -43,6 +45,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         AGENT_LOCK_EXTENSION,
         WORKER_LOCK_ARCHIVE,
         WORKER_LOCK_EXTENSION,
+        COGNITIVE_LOCK_ARCHIVE,
+        COGNITIVE_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -51,6 +55,39 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+@pytest.mark.parametrize("change", ["constraint", "extra_edge", "removed_edge", "receipt", "base"])
+def test_cognitive_composition_extension_preserves_all_unapproved_fields(
+    frozen_copy: Path, change: str
+) -> None:
+    from hashlib import sha256
+
+    lock = frozen_copy / "uv.lock"
+    content = lock.read_text()
+    receipt = frozen_copy / COGNITIVE_LOCK_EXTENSION
+    document = json.loads(receipt.read_text())
+    marker = 'source = { editable = "workers/agent" }'
+    start = content.index(marker)
+    head, tail = content[:start], content[start:]
+    if change == "constraint":
+        tail = tail.replace('specifier = ">=2.0,<2.1"', 'specifier = ">=2.0"', 1)
+    elif change == "extra_edge":
+        tail = tail.replace("dependencies = [", 'dependencies = [\n    { name = "unapproved" },', 1)
+    elif change == "removed_edge":
+        tail = tail.replace('    { name = "gridcrew-model-gateway" },\n', "", 1)
+    elif change == "receipt":
+        document["allow_other_changes"] = True
+    else:
+        path = frozen_copy / COGNITIVE_LOCK_ARCHIVE
+        path.write_bytes(path.read_bytes() + b" ")
+    lock.write_text(head + tail)
+    document.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(document))
+    assert verify(frozen_copy)
 
 
 @pytest.mark.parametrize("change", ["external_pin", "extra_edge", "removed_edge", "receipt"])

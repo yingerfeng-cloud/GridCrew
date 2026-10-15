@@ -629,9 +629,15 @@ dependencies = [
     { name = "gridcrew-application" },
     { name = "gridcrew-config" },
     { name = "gridcrew-contracts" },
+    { name = "gridcrew-domain" },
+    { name = "gridcrew-model-gateway" },
+    { name = "gridcrew-object-store" },
     { name = "gridcrew-observability" },
+    { name = "gridcrew-persistence" },
     { name = "gridcrew-temporal-workflows" },
+    { name = "gridcrew-tool-gateway" },
     { name = "langgraph" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "temporalio" },
 ]
 
@@ -641,9 +647,15 @@ requires-dist = [
     { name = "gridcrew-application", editable = "packages/py/application" },
     { name = "gridcrew-config", editable = "packages/py/config" },
     { name = "gridcrew-contracts", editable = "packages/py/contracts" },
+    { name = "gridcrew-domain", editable = "packages/py/domain" },
+    { name = "gridcrew-model-gateway", editable = "packages/py/model_gateway" },
+    { name = "gridcrew-object-store", editable = "packages/py/object_store" },
     { name = "gridcrew-observability", editable = "packages/py/observability" },
+    { name = "gridcrew-persistence", editable = "packages/py/persistence" },
     { name = "gridcrew-temporal-workflows", editable = "packages/py/temporal_workflows" },
+    { name = "gridcrew-tool-gateway", editable = "packages/py/tool_gateway" },
     { name = "langgraph", specifier = "==1.2.12" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0,<2.1" },
     { name = "temporalio", specifier = "==1.30.0" },
 ]
 

@@ -12,6 +12,7 @@ from gridcrew_observability.worker_lifecycle import (
     WorkerHealthServer,
     run_owned_workers,
 )
+from gridcrew_persistence import DatabaseProbe, create_database_engine
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     DATA_CONVERTER,
@@ -30,10 +31,19 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_agent.factory import CognitiveBindings, cognitive_activities
 
 
-async def run_worker(settings: Settings, cognition: CognitiveActivities | None = None) -> None:
+async def run_worker(
+    settings: Settings,
+    cognition: CognitiveActivities | None = None,
+    *,
+    bindings: CognitiveBindings | None = None,
+) -> None:
+    if cognition is not None and bindings is not None:
+        raise ValueError("Provide one server-owned cognition composition")
     observability = configure_observability(settings)
+    engine = None
     try:
         client = await Client.connect(
             settings.temporal_address,
@@ -51,6 +61,11 @@ async def run_worker(settings: Settings, cognition: CognitiveActivities | None =
                 TracingInterceptor(observability.tracer, always_create_workflow_spans=True)
             ],
         )
+        database_probe = None
+        if bindings is not None:
+            engine = create_database_engine(settings)
+            cognition = cognitive_activities(settings, engine, client, bindings)
+            database_probe = DatabaseProbe(engine)
         smoke_worker = Worker(
             client,
             task_queue=AGENT_TASK_QUEUE,
@@ -95,10 +110,9 @@ async def run_worker(settings: Settings, cognition: CognitiveActivities | None =
         health.register_metrics(observability.meter, "agent")
 
         async def probe() -> bool:
-            return await probe_owned_pollers(
-                client,
-                pollers,
-            )
+            if database_probe is not None and not (await database_probe.check()).available:
+                return False
+            return await probe_owned_pollers(client, pollers)
 
         await run_owned_workers(
             workers,
@@ -107,7 +121,11 @@ async def run_worker(settings: Settings, cognition: CognitiveActivities | None =
             probe_interval_seconds=settings.worker_health_probe_interval_seconds,
         )
     finally:
-        observability.shutdown()
+        try:
+            if engine is not None:
+                await engine.dispose()
+        finally:
+            observability.shutdown()
 
 
 def run() -> None:

@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-15T16:51:03.655208+00:00",
+  "input_commit": "93d1914f8790580d90a3b5d479537e6a6179657a",
+  "scope": "agent_persistent_cognition_composition_software_not_runtime_acceptance",
+  "sources": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Agent持久认知工厂执行记录.md",
+      "bytes": 7757,
+      "sha256": "22e6e13eff57b81328d1ff2657efd035e11bd9affa8b18f267037add4b4f0c25"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_before_cognitive_composition_20261016.lock",
+      "bytes": 191698,
+      "sha256": "9e1ea71adc9c8819da2757a4fb2464ecd9c5d5387f69b6e367641274ae2a470b"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_cognitive_composition_lock_extension_20261016.json",
+      "bytes": 458,
+      "sha256": "4c50dc320c979c254760cfb32acd679792ea0a96299af70a262ccce3b16373b0"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 24540,
+      "sha256": "b9f9b90dec5040ddcb3760360692783dc750401bd0854fa61bd05de30d07ee34"
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "bytes": 20979,
+      "sha256": "03a8861d47e0e4b37b99163f91ad7b00e6d33225f87f63dd376f2c77d93281b6"
+    },
+    {
+      "path": "tests/fixtures/m3_cognitive_composition.py",
+      "bytes": 2567,
+      "sha256": "ff6c52158bb0996973fd69a734e80e55fbb27859d764aa7c4e0b61b86286115d"
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "bytes": 9175,
+      "sha256": "6c13ad5bb9c2b0039f8630027dabb8aa743da385bb02137c696d036fd302b9f5"
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "bytes": 10198,
+      "sha256": "0c6b0d807863b99cb64e0fdac33bd49e48c9428d9ed2be2df3643df605111f6e"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 192402,
+      "sha256": "42303127dc2ac64e75c929038e973e767f36060eca33d54afe6949e3ff6138b8"
+    },
+    {
+      "path": "workers/agent/pyproject.toml",
+      "bytes": 1189,
+      "sha256": "de58a3ed5209602f9acd3f5c87de216bd0bce1434fec788424d049b93c619680"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "bytes": 9025,
+      "sha256": "68e90ee14a72a663f6c1fef7f6f2d83f8e8c17bfd06a0ed690fa456c6e5268c0"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "bytes": 5332,
+      "sha256": "527db34f1c2b72347d238371003b26eb728973599642ec8d874cd58610aa0eb0"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "bytes": 20888,
+      "sha256": "9811aea1c6f1da14a2d8c94a91ed5544ecef29e968ac38228dbaa3f4b11889bd"
+    }
+  ],
+  "validation": {
+    "full_backend_software": {
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+      "exit_code": 0,
+      "passed": 2257,
+      "deselected": 273,
+      "skipped": 0,
+      "warnings": 1,
+      "duration_seconds": 69.17
+    },
+    "focused_software": {
+      "passed": 66,
+      "exit_code": 0,
+      "duration_seconds": 22.52
+    },
+    "new_native_temporal": {
+      "passed": 2,
+      "deselected": 13,
+      "exit_code": 0,
+      "duration_seconds": 1.79,
+      "strict_replay": true
+    },
+    "mypy": {
+      "sources": 640,
+      "exit_code": 0
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "files": 642,
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "source_count": 20,
+      "exit_code": 0
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "licenses": {
+      "node_packages": 380,
+      "python_packages": 89,
+      "exit_code": 0
+    },
+    "offline_agent_build": {
+      "exit_code": 0,
+      "wheel_modules_byte_equal": [
+        "factory.py",
+        "main.py"
+      ]
+    },
+    "external_lock_records_unchanged": 91,
+    "output_provenance": "Observed tool results. This JSON is a result summary, not an archived full stdout log."
+  },
+  "boundaries": {
+    "docker_started": false,
+    "postgresql_started": false,
+    "frontend_started": false,
+    "preview_backend_started": false,
+    "real_credentials_read": false,
+    "real_provider_requests": 0,
+    "real_provider_cost_cny": "0",
+    "remote_ci_run": false,
+    "new_migration": false,
+    "m3_complete": false
+  },
+  "pending": [
+    "actual_account_access_and_price_evidence",
+    "full_chat_token_counter_assets",
+    "charge_verifier",
+    "cli_cognition_activation",
+    "plan_and_capability_delivery_factories",
+    "real_database_and_provider_acceptance",
+    "full_three_round_evaluation",
+    "S7_S8"
+  ]
+}

@@ -25,7 +25,7 @@ from gridcrew_contracts import (
 )
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
-from gridcrew_contracts.cognition import ModelInvocationReference
+from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.platform_skills import (
@@ -72,6 +72,7 @@ from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
+from tests.fixtures.m3_cognitive_composition import closed_composition
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
 BUILD = "gridcrew.software.actual-task-agent-v1"
@@ -331,6 +332,8 @@ def temporal_cache() -> str:
         "plan_revoke",
         "plan_generation",
         "plan_closed",
+        "factory_unknown",
+        "factory_closed",
     ],
 )
 async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
@@ -376,6 +379,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             )
         )
         cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
+        if mode in {"factory_unknown", "factory_closed"}:
+            if mode == "factory_unknown":
+                f.call.state = "unknown"
+            cognition = closed_composition(monkeypatch, f, env.client, native_double=False)
+            # Funding/SQL preparation remains an explicit double. The resulting Gateway,
+            # journal, target gate, native verifier and Activity are the composed classes.
+            cognition._preparer = models
         async with (
             Worker(
                 env.client,
@@ -433,8 +443,32 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 assert controls.tool_calls == (1 if mode == "receipt" else 0)
                 if mode == "cancel":
                     assert controls.events[-1] == "compensate"
-            assert f.posts == (0 if mode == "prepared_scope" else 1)
+            assert f.posts == (
+                0 if mode in {"prepared_scope", "factory_unknown", "factory_closed"} else 1
+            )
             history = await handle.fetch_history()
+            if mode == "factory_unknown":
+                completed = [
+                    e.activity_task_completed_event_attributes
+                    for e in history.events
+                    if e.HasField("activity_task_completed_event_attributes")
+                ]
+                cognitive_ids = {
+                    e.event_id
+                    for e in history.events
+                    if e.HasField("activity_task_scheduled_event_attributes")
+                    and e.activity_task_scheduled_event_attributes.task_queue.name
+                    == COGNITIVE_TASK_QUEUE
+                }
+                cognitive_results = [e for e in completed if e.scheduled_event_id in cognitive_ids]
+                assert len(cognitive_results) == 1
+                decoded = await DATA_CONVERTER.decode(
+                    cognitive_results[0].result.payloads, [CognitiveStepResult]
+                )
+                assert decoded[0].invocation.state == "unknown" and decoded[0].decision is None
+            if mode in {"factory_unknown", "factory_closed"}:
+                assert controls.events == ["prepare"]
+                assert not f.evidence and not f.receipts
             if mode in {"success", "multi"}:
                 scheduled = [
                     e.activity_task_scheduled_event_attributes
