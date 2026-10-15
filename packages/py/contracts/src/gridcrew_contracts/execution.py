@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import Field
 
 from gridcrew_contracts.base import ContractModel
+from gridcrew_contracts.task_agent import TaskAgentBootstrap
 from gridcrew_contracts.task_commands import ApprovalWorkflowOutcome
 
 
@@ -235,6 +236,7 @@ class PrepareTaskActivityResult(ContractModel):
     approver_principal_id: UUID | None = None
     escalation_principal_id: UUID | None = None
     requester_principal_id: UUID | None = None
+    agent: TaskAgentBootstrap | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class InspectTaskArtifactResult(ContractModel):

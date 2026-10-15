@@ -1,0 +1,187 @@
+"""Deterministic M3 branch of the existing Task kernel. All I/O is in Activities."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID
+
+from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.execution import InspectTaskArtifactResult
+from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.task_agent import (
+    TaskAgentBootstrap,
+    TaskAgentDecisionRequest,
+    TaskAgentDeliveryRequest,
+    TaskAgentPlan,
+    TaskAgentReceipt,
+    TaskAgentStepRequest,
+)
+from temporalio import workflow
+from temporalio.common import RetryPolicy
+from temporalio.exceptions import ApplicationError
+
+from gridcrew_temporal_workflows.activity_policy import (
+    ActivityCategory,
+    ActivityOptions,
+    activity_options,
+)
+from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE
+from gridcrew_temporal_workflows.model_execution import (
+    COGNITIVE_ACTIVITY_NAME,
+    COGNITIVE_TASK_QUEUE,
+)
+
+LOAD_PLAN = "gridcrew.task.agent.load_plan.v1"
+EXECUTE_STEP = "gridcrew.task.agent.execute_step.v1"
+DELIVER = "gridcrew.task.agent.deliver.v1"
+RECORD_RESULT = "gridcrew.task.agent.record_result.v1"
+COMPENSATE = "gridcrew.task.agent.compensate.v1"
+COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
+
+
+@dataclass
+class TaskAgentQueryState:
+    inputs: ModelCallInputs | None = None
+    activity_id: str | None = None
+
+
+def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
+    return ApplicationError(message, type=kind, non_retryable=True)
+
+
+def _options(deadline: datetime, category: ActivityCategory) -> ActivityOptions:
+    remaining = deadline - workflow.now()
+    if remaining <= timedelta(0):
+        raise _reject("Task automatic execution deadline expired", "GridCrewAgentLimit")
+    options = activity_options(category, hardened=True, legacy_heartbeat=True)
+    options["schedule_to_close_timeout"] = min(options["schedule_to_close_timeout"], remaining)
+    options["start_to_close_timeout"] = min(options["start_to_close_timeout"], remaining)
+    return options
+
+
+async def run_task_agent(
+    bootstrap: TaskAgentBootstrap,
+    *,
+    tenant_id: UUID,
+    task_id: UUID,
+    state: TaskAgentQueryState,
+    phase: Callable[[str], None],
+) -> InspectTaskArtifactResult:
+    try:
+        bootstrap = TaskAgentBootstrap.model_validate(bootstrap.model_dump())
+        inputs = bootstrap.inputs
+        deadline = workflow.now() + timedelta(seconds=bootstrap.max_automatic_seconds)
+        if inputs.deadline <= workflow.now() or inputs.deadline > deadline:
+            raise _reject("Task model deadline is outside its automatic execution budget")
+        phase("model_step")
+        state.inputs = inputs
+        state.activity_id = (
+            f"m3-cognition-{inputs.context.input_revision}-{inputs.context.logical_step}"
+        )
+        try:
+            cognition = await workflow.execute_activity(
+                COGNITIVE_ACTIVITY_NAME,
+                inputs,
+                result_type=CognitiveStepResult,
+                activity_id=state.activity_id,
+                task_queue=COGNITIVE_TASK_QUEUE,
+                start_to_close_timeout=min(timedelta(seconds=90), deadline - workflow.now()),
+                schedule_to_close_timeout=min(timedelta(seconds=180), deadline - workflow.now()),
+                heartbeat_timeout=timedelta(seconds=10),
+                retry_policy=RetryPolicy(maximum_attempts=2),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+        finally:
+            state.inputs, state.activity_id = None, None
+        cognition = CognitiveStepResult.model_validate(cognition.model_dump())
+        if cognition.invocation.state != "candidate" or cognition.decision is None:
+            raise _reject(
+                "Model call has no dispatchable decision", "GridCrewAgentOutcomeUnresolved"
+            )
+        if cognition.decision.result != "checked_candidate":
+            raise _reject(
+                "Model decision failed its server validation", "GridCrewAgentDecisionRejected"
+            )
+        decision = TaskAgentDecisionRequest(
+            tenant_id=tenant_id,
+            task_id=task_id,
+            inputs=inputs,
+            cognition=cognition,
+        )
+        phase("loading_agent_plan")
+        plan = await workflow.execute_activity(
+            LOAD_PLAN,
+            decision,
+            result_type=TaskAgentPlan,
+            task_queue=TASK_CONTROL_TASK_QUEUE,
+            **_options(deadline, "verification"),
+            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        )
+        plan = TaskAgentPlan.model_validate(plan.model_dump())
+        if plan.decision != cognition.decision:
+            raise _reject("Task plan belongs to another decision")
+        if plan.disposition != "execute" or plan.requires_approval:
+            # The candidate is not an approval. Native input/approval integration must
+            # supply the corresponding Task continuation before these paths can execute.
+            raise _reject(
+                "Task requires controlled input, approval or handoff",
+                "GridCrewAgentInterventionRequired",
+            )
+        if (
+            len(plan.steps) > bootstrap.max_steps
+            or sum(s.tool_operations for s in plan.steps) > bootstrap.max_tool_operations
+            or any(s.capability not in bootstrap.capabilities for s in plan.steps)
+        ):
+            raise _reject(
+                "Task plan exceeds its pinned capabilities or execution budget",
+                "GridCrewAgentLimit",
+            )
+        remaining = {s.step_key: s for s in plan.steps}
+        receipts: dict[str, TaskAgentReceipt] = {}
+        while remaining:
+            ready = sorted(k for k, s in remaining.items() if set(s.depends_on) <= receipts.keys())
+            if not ready:
+                raise _reject("Task plan has no executable dependency order")
+            step = remaining.pop(ready[0])
+            phase("executing_agent_capability")
+            receipt = await workflow.execute_activity(
+                EXECUTE_STEP,
+                TaskAgentStepRequest(
+                    decision=decision,
+                    step=step,
+                    dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
+                ),
+                result_type=TaskAgentReceipt,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activity_id=f"m3-capability-{inputs.context.input_revision}-{step.step_key}",
+                **_options(deadline, "artifact"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            receipt = TaskAgentReceipt.model_validate(receipt.model_dump())
+            if (receipt.step_key, receipt.capability, receipt.tool_operations) != (
+                step.step_key,
+                step.capability,
+                step.tool_operations,
+            ):
+                raise _reject("Capability receipt differs from its exact planned step")
+            receipts[step.step_key] = receipt
+        phase("delivering_agent_result")
+        result = await workflow.execute_activity(
+            DELIVER,
+            TaskAgentDeliveryRequest(
+                decision=decision, plan=plan, receipts=tuple(receipts.values())
+            ),
+            result_type=InspectTaskArtifactResult,
+            task_queue=TASK_CONTROL_TASK_QUEUE,
+            **_options(deadline, "artifact"),
+            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        )
+        result = InspectTaskArtifactResult.model_validate(result.model_dump())
+        if result.task_id != task_id or result.source_checksum not in {
+            r.checksum for r in inputs.input_references
+        }:
+            raise _reject("Task deliverable differs from the original Task inputs")
+        _options(deadline, "projection")
+        return result
+    except ValueError:
+        raise _reject("Task cognition or capability facts are invalid") from None

@@ -1,4 +1,4 @@
-"""Deterministic M2 digital employee task workflow."""
+"""One deterministic Task kernel, retaining M2 History and a bounded M3 branch."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from gridcrew_contracts import (
     TaskWorkflowResult,
     approval_subject_digest,
 )
+from gridcrew_contracts.model_execution import ModelActivityAdmission
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -39,6 +40,7 @@ from temporalio.exceptions import (
     is_cancelled_exception,
 )
 
+from gridcrew_temporal_workflows import task_agent
 from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
@@ -62,11 +64,12 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.continuation import MAX_CONTINUATION_BYTES, should_continue
+from gridcrew_temporal_workflows.model_execution import MODEL_ADMISSION_QUERY
 
 
 @workflow.defn(name=TASK_WORKFLOW_NAME)
 class DigitalEmployeeTaskWorkflow:
-    """Validate trusted facts, inspect real bytes, and commit a verified deliverable."""
+    """Keep lifecycle, cancellation and ordered capability scheduling in Temporal."""
 
     def __init__(self) -> None:
         self._phase = "initializing"
@@ -87,6 +90,8 @@ class DigitalEmployeeTaskWorkflow:
         self._continue_enabled = False
         self._run_commands = 0
         self._run_input_rounds = 0
+        self._agent_mode = False
+        self._agent_query = task_agent.TaskAgentQueryState()
 
     @workflow.run
     async def run(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
@@ -153,7 +158,7 @@ class DigitalEmployeeTaskWorkflow:
     async def _attempt_compensation(self, request: TaskWorkflowInput) -> bool:
         try:
             await workflow.execute_activity(
-                TASK_COMPENSATE_ACTIVITY_NAME,
+                task_agent.COMPENSATE if self._agent_mode else TASK_COMPENSATE_ACTIVITY_NAME,
                 self._projection_request(request),
                 task_queue=TASK_CONTROL_TASK_QUEUE,
                 result_type=CompensateTaskResult,
@@ -173,7 +178,9 @@ class DigitalEmployeeTaskWorkflow:
             self._phase = "recording_compensation_pending"
             try:
                 await workflow.execute_activity(
-                    TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
+                    task_agent.COMPENSATION_PENDING
+                    if self._agent_mode
+                    else TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
                     MarkTaskCompensationPendingInput(
                         request=self._projection_request(request),
                         failure_code="compensation_activity_failed",
@@ -213,7 +220,44 @@ class DigitalEmployeeTaskWorkflow:
             ),
             cancellation_type=self._cancellation_type(),
         )
-        if prepared.approval_required:
+        if prepared.agent is not None:
+            if not workflow.patched("m3-task-agent-branch-v1"):
+                raise ApplicationError(
+                    "Task Agent branch is unavailable for this History",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            inputs = prepared.agent.inputs
+            generation = request.continuation.run_generation if request.continuation else 1
+            if (
+                prepared.task_id,
+                inputs.context.scope.tenant_id,
+                inputs.context.owner_id,
+                inputs.context.input_digest,
+                inputs.context.release.checksum,
+                inputs.context.run_generation,
+            ) != (
+                request.task_id,
+                request.tenant_id,
+                request.task_id,
+                prepared.input_digest,
+                prepared.employee_release_checksum,
+                generation,
+            ):
+                raise ApplicationError(
+                    "Task Agent bootstrap differs from the prepared Task",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            self._agent_mode = True
+            result = await task_agent.run_task_agent(
+                prepared.agent,
+                tenant_id=request.tenant_id,
+                task_id=request.task_id,
+                state=self._agent_query,
+                phase=self._set_agent_phase,
+            )
+        elif prepared.approval_required:
             result = await self._approved_result(request, prepared)
         else:
             result = await workflow.execute_activity(
@@ -225,7 +269,7 @@ class DigitalEmployeeTaskWorkflow:
                 cancellation_type=self._cancellation_type(),
             )
         await workflow.execute_activity(
-            TASK_RECORD_RESULT_ACTIVITY_NAME,
+            task_agent.RECORD_RESULT if self._agent_mode else TASK_RECORD_RESULT_ACTIVITY_NAME,
             RecordTaskResultInput(request=self._projection_request(request), result=result),
             task_queue=TASK_CONTROL_TASK_QUEUE,
             result_type=PrepareTaskActivityResult,
@@ -247,6 +291,26 @@ class DigitalEmployeeTaskWorkflow:
             evidence_id=result.evidence_id,
             byte_count=result.byte_count,
             content_summary=result.content_summary,
+        )
+
+    def _set_agent_phase(self, phase: str) -> None:
+        self._phase = phase
+
+    @workflow.query(name=MODEL_ADMISSION_QUERY)
+    def model_admission(self) -> ModelActivityAdmission:
+        state = self._agent_query
+        if state.inputs is None or state.activity_id is None or self._phase != "model_step":
+            raise ApplicationError(
+                "Task has no active cognition step",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return ModelActivityAdmission(
+            phase="model_step",
+            inputs=state.inputs,
+            activity_id=state.activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            cancel_requested=self._closing,
         )
 
     async def _approved_result(

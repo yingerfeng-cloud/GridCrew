@@ -1,0 +1,418 @@
+"""Actual Task kernel/cognition/Skill/Tool code with explicit SQL/IAM/storage/HTTP doubles.
+
+This is native SDK orchestration coverage, not a real Task/API/model acceptance run.
+"""
+
+import asyncio
+import json
+from datetime import timedelta
+from pathlib import Path
+from typing import Any, cast
+from uuid import uuid4
+
+import httpx
+import pytest
+from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
+from gridcrew_application import ArtifactService, AuthorizationSubject
+from gridcrew_application.agent_decisions import CheckedAgentDecision
+from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_contracts import (
+    CompensateTaskResult,
+    InspectTaskArtifactResult,
+    PrepareTaskActivityResult,
+    RecordTaskResultInput,
+    TaskWorkflowInput,
+)
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
+from gridcrew_contracts.assembly import FrozenContract, PayloadReference
+from gridcrew_contracts.cognition import ModelInvocationReference
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.platform_skills import (
+    FileInspectionInput,
+    FileInspectionOutput,
+    FileVerificationOutput,
+)
+from gridcrew_contracts.task_agent import (
+    TaskAgentBootstrap,
+    TaskAgentDecisionRequest,
+    TaskAgentDeliveryRequest,
+    TaskAgentPlan,
+    TaskAgentReceipt,
+    TaskAgentStep,
+    TaskAgentStepRequest,
+)
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.model_execution import SqlTaskExecutionProof
+from gridcrew_temporal_workflows import (
+    DATA_CONVERTER,
+    TASK_CONTROL_TASK_QUEUE,
+    TASK_PREPARE_ACTIVITY_NAME,
+    TASK_WORKFLOW_TASK_QUEUE,
+    DigitalEmployeeTaskWorkflow,
+    task_agent,
+)
+from gridcrew_temporal_workflows.model_execution import (
+    COGNITIVE_TASK_QUEUE,
+    TemporalModelExecutionVerifier,
+)
+from gridcrew_tool_gateway.platform_tools import (
+    DiagnosticSkillGateway,
+    DiagnosticSkillTools,
+    FileInspectionGateway,
+    PlatformSkillPermit,
+    PlatformToolPermit,
+)
+from gridcrew_worker_agent.cognition import CognitiveActivities
+from temporalio import activity
+from temporalio.client import Client, WorkflowFailureError
+from temporalio.testing import WorkflowEnvironment
+from temporalio.worker import Replayer, Worker
+
+from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
+
+BUILD = "gridcrew.software.actual-task-agent-v1"
+
+
+class TaskModels:
+    def __init__(self, client: Client, facts: CognitiveInvocationFixture) -> None:
+        self.client, self.f = client, facts
+
+    def binding(self) -> tuple[TemporalModelExecutionVerifier, ModelExecutionBinding]:
+        f, info = self.f, activity.info()
+        assert info.workflow_id and info.workflow_run_id and info.workflow_type
+        f.chain.namespace, f.chain.workflow_id = self.client.namespace, info.workflow_id
+        f.chain.current_run_id, f.run.run_id = info.workflow_run_id, info.workflow_run_id
+        f.chain.workflow_type, f.chain.task_queue = info.workflow_type, TASK_WORKFLOW_TASK_QUEUE
+        f.chain.worker_build_id = f.run.worker_build_id = BUILD
+        verifier = TemporalModelExecutionVerifier(self.client)
+        f.producer._execution = SqlTaskExecutionProof(verifier)
+        f.d.checker._native = verifier
+        return verifier, ModelExecutionBinding(
+            namespace=self.client.namespace,
+            workflow_id=info.workflow_id,
+            run_id=info.workflow_run_id,
+            run_generation=f.prepared.request.context.run_generation,
+            workflow_type=info.workflow_type,
+            workflow_task_queue=TASK_WORKFLOW_TASK_QUEUE,
+            workflow_build_id=BUILD,
+        )
+
+    async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
+        verifier, binding = self.binding()
+        await verifier.verify_inputs(binding, inputs)
+        # Explicit funding/SQL double: return the fixture's original held reservation.
+        return self.f.prepared.request
+
+    async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
+        verifier, binding = self.binding()
+        await verifier.verify(binding, request)
+        return await self.f.gateway.invoke(request)
+
+
+class TaskControlDouble:
+    def __init__(self, facts: CognitiveInvocationFixture, mode: str) -> None:
+        self.f, self.mode = facts, mode
+        r = facts.prepared.request
+        self.inputs = ModelCallInputs.model_validate(
+            r.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+        )
+        self.bootstrap = TaskAgentBootstrap(
+            inputs=self.inputs, capabilities=(facts.d.skill, facts.d.tool)
+        )
+        if mode == "budget":
+            self.bootstrap = self.bootstrap.model_copy(update={"max_tool_operations": 1})
+        if mode == "prepared_scope":
+            self.bootstrap = self.bootstrap.model_copy(
+                update={
+                    "inputs": self.inputs.model_copy(
+                        update={"context": r.context.model_copy(update={"owner_id": uuid4()})}
+                    )
+                }
+            )
+        self.events: list[str] = []
+        self.tool_calls = 0
+        self.step_started = asyncio.Event()
+        self.report: FileVerificationOutput | None = None
+        self.checked: CheckedAgentDecision | None = None
+        self.outputs: dict[Any, FileVerificationOutput] = {}
+        self.prepared = PrepareTaskActivityResult(
+            task_id=r.context.owner_id,
+            input_digest=r.context.input_digest,
+            employee_release_checksum=r.context.release.checksum,
+            input_count=len(r.input_references),
+            requester_principal_id=r.context.actor_principal_id,
+            agent=self.bootstrap,
+        )
+        self.tools = FileInspectionGateway(self, cast(ArtifactService, facts.d.artifacts))
+        self.skills = DiagnosticSkillGateway(self, cast(DiagnosticSkillTools, self))
+
+    async def validate(
+        self, request: ModelCallRequest, invocation: ModelInvocationReference
+    ) -> AgentDecisionEvidenceReference:
+        assert invocation.receipt_id is not None
+        recorded = await self.f.producer.record(request, invocation.call_id, invocation.receipt_id)
+        self.checked = recorded.checked
+        return recorded.evidence
+
+    async def require_diagnostic_tool(
+        self, subject: AuthorizationSubject, tool: Any, digest: str
+    ) -> PlatformToolPermit:
+        self.tool_calls += 1
+        assert subject == self.f.d.subject and tool == self.f.d.tool
+        return PlatformToolPermit(
+            self.f.grant.context, self.f.d.records[tool.object_id].descriptor(), digest
+        )
+
+    async def require_diagnostic_skill(
+        self, subject: AuthorizationSubject, skill: Any, digest: str
+    ) -> PlatformSkillPermit:
+        assert subject == self.f.d.subject and skill == self.f.d.skill
+        return PlatformSkillPermit(
+            self.f.grant.context,
+            self.f.d.records[skill.object_id].descriptor(),
+            (asset_reference_from_contract(self.f.d.tool),),
+            digest,
+        )
+
+    def actor_matches(self, subject: AuthorizationSubject) -> bool:
+        return subject == self.f.d.subject
+
+    def bound_reference(self, binding: str):  # type: ignore[no-untyped-def]
+        assert binding == "gridcrew.m3.artifact.inspect.tool.v1"
+        return asset_reference_from_contract(self.f.d.tool)
+
+    async def inspect_file(self, request: FileInspectionInput) -> FileInspectionOutput:
+        return await self.tools.inspect_file(self.f.d.subject, self.f.d.tool, request)
+
+    @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
+    async def prepare(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
+        self.events.append("prepare")
+        activity.heartbeat()
+        assert request.task_id == self.prepared.task_id
+        return self.prepared
+
+    @activity.defn(name=task_agent.LOAD_PLAN)
+    async def plan(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
+        self.events.append("plan")
+        activity.heartbeat()
+        assert request.task_id == self.prepared.task_id and request.inputs == self.inputs
+        assert request.cognition.decision is not None
+        assert self.checked is not None
+        steps = tuple(
+            TaskAgentStep(
+                step_key=s.proposal.step_key,
+                capability=s.proposal.capability.model_copy(update={"object_id": uuid4()})
+                if self.mode == "capability"
+                else s.proposal.capability,
+                depends_on=s.proposal.depends_on,
+                tool_operations=s.contract.tool_operations,
+            )
+            for s in self.checked.steps
+        )
+        return TaskAgentPlan(
+            decision=request.cognition.decision,
+            disposition="execute",
+            requires_approval=self.mode == "approval",
+            steps=steps,
+        )
+
+    @activity.defn(name=task_agent.EXECUTE_STEP)
+    async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
+        self.events.append("step")
+        activity.heartbeat()
+        self.step_started.set()
+        if self.mode == "cancel":
+            while True:
+                activity.heartbeat()
+                await asyncio.sleep(0.05)
+        assert self.checked is not None
+        prior: dict[str, FrozenContract] = {
+            r.step_key: self.outputs[r.execution_id] for r in request.dependencies
+        }
+        parameters = self.checked.materialize(request.step.step_key, prior)
+        assert isinstance(parameters, FileInspectionInput)
+        self.report = await self.skills.verify_file(
+            self.f.d.subject, request.step.capability, parameters
+        )
+        execution_id = uuid4()
+        self.outputs[execution_id] = self.report
+        return TaskAgentReceipt(
+            execution_id=execution_id,
+            step_key="wrong" if self.mode == "receipt" else request.step.step_key,
+            capability=request.step.capability,
+            output=PayloadReference(
+                artifact_id=uuid4(),
+                artifact_version=1,
+                checksum=payload_checksum(self.report.model_dump(mode="json")),
+            ),
+            evidence_id=uuid4(),
+            evidence_checksum="a" * 64,
+            tool_operations=1,
+        )
+
+    @activity.defn(name=task_agent.DELIVER)
+    async def deliver(self, request: TaskAgentDeliveryRequest) -> InspectTaskArtifactResult:
+        self.events.append("deliver")
+        activity.heartbeat()
+        assert self.report is not None and len(request.receipts) == (
+            2 if self.mode == "multi" else 1
+        )
+        source = self.f.prepared.request.input_references[1]
+        return InspectTaskArtifactResult(
+            task_id=request.decision.task_id,
+            source_artifact_id=source.artifact_id,
+            source_artifact_version=source.artifact_version,
+            output_artifact_id=uuid4(),
+            output_artifact_version=1,
+            evidence_id=request.receipts[0].evidence_id,
+            source_checksum=source.checksum,
+            output_checksum=request.receipts[0].output.checksum,
+            byte_count=self.report.size_bytes,
+            content_summary={"verified_bytes": self.report.size_bytes},
+            operation_id=uuid4(),
+        )
+
+    @activity.defn(name=task_agent.RECORD_RESULT)
+    async def record(self, request: RecordTaskResultInput) -> PrepareTaskActivityResult:
+        self.events.append("record")
+        activity.heartbeat()
+        assert request.result.task_id == self.prepared.task_id
+        return self.prepared
+
+    @activity.defn(name=task_agent.COMPENSATE)
+    async def compensate(self, request: TaskWorkflowInput) -> CompensateTaskResult:
+        self.events.append("compensate")
+        activity.heartbeat()
+        return CompensateTaskResult(
+            task_id=request.task_id,
+            original_operation_id=uuid4(),
+            compensation_operation_id=uuid4(),
+            outcome="no_delivery",
+            output_artifact_id=None,
+            evidence_id=None,
+        )
+
+
+@pytest.fixture
+def temporal_cache() -> str:
+    return str(Path(".tools/temporal-test-server").absolute())
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "success",
+        "multi",
+        "prepared_scope",
+        "capability",
+        "budget",
+        "approval",
+        "receipt",
+        "unresolved",
+        "cancel",
+    ],
+)
+async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+    temporal_cache: str,
+    mode: str,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    if mode in {"multi", "budget"}:
+        first, last = f.d.step("a-first"), f.d.step("z-last")
+        arguments = json.loads(last["arguments_json"])
+        arguments.pop("artifact")
+        last.update(
+            arguments_json=json.dumps(arguments),
+            depends_on=["a-first"],
+            input_references=[
+                {
+                    "parameter": "artifact",
+                    "value": {"kind": "step_output", "step_key": "a-first", "path": ["artifact"]},
+                }
+            ],
+        )
+        f.d.decision["plan"] = [last, first]
+    controls = TaskControlDouble(f, mode)
+    if mode == "unresolved":
+        f.reply_error = httpx.ReadTimeout("synthetic timeout")
+    c = f.prepared.request.context
+    request = TaskWorkflowInput(
+        tenant_id=c.scope.tenant_id,
+        task_id=c.owner_id,
+        correlation_id=str(c.correlation_id),
+        trace_id=c.correlation_id.hex,
+    )
+    async with await WorkflowEnvironment.start_time_skipping(
+        data_converter=DATA_CONVERTER, download_dest_dir=temporal_cache
+    ) as env:
+        models = TaskModels(env.client, f)
+        cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
+        async with (
+            Worker(
+                env.client,
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                workflows=[DigitalEmployeeTaskWorkflow],
+                build_id=BUILD,
+            ),
+            Worker(
+                env.client,
+                task_queue=COGNITIVE_TASK_QUEUE,
+                activities=[cognition.step],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=20),
+            ),
+            Worker(
+                env.client,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activities=[
+                    controls.prepare,
+                    controls.plan,
+                    controls.execute,
+                    controls.deliver,
+                    controls.record,
+                    controls.compensate,
+                ],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=20),
+            ),
+        ):
+            handle = await env.client.start_workflow(
+                DigitalEmployeeTaskWorkflow.run,
+                request,
+                id="task-agent-" + uuid4().hex,
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+            )
+            if mode == "cancel":
+                await asyncio.wait_for(controls.step_started.wait(), timeout=8)
+                await handle.cancel()
+            if mode in {"success", "multi"}:
+                result = await asyncio.wait_for(handle.result(), timeout=12)
+                assert result.task_id == c.owner_id and controls.tool_calls == (
+                    2 if mode == "multi" else 1
+                )
+                assert controls.report is not None
+                assert result.byte_count == len(f.d.m.sources[1].content)
+                assert controls.events == [
+                    "prepare",
+                    "plan",
+                    *(["step"] * (2 if mode == "multi" else 1)),
+                    "deliver",
+                    "record",
+                ]
+            else:
+                with pytest.raises(WorkflowFailureError):
+                    await asyncio.wait_for(handle.result(), timeout=12)
+                assert "deliver" not in controls.events and "record" not in controls.events
+                assert controls.tool_calls == (1 if mode == "receipt" else 0)
+                if mode == "cancel":
+                    assert controls.events[-1] == "compensate"
+            assert f.posts == (0 if mode == "prepared_scope" else 1)
+            history = await handle.fetch_history()
+            raw = history.to_json()
+            assert "先核对原件" not in raw and "arguments_json" not in raw
+        before = (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence))
+        await Replayer(
+            workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
+        ).replay_workflow(history)
+        assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
+    await f.http.aclose()

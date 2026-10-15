@@ -202,6 +202,7 @@ class DecisionFixture:
     async def get_artifact(self, subject: object, artifact_id: UUID) -> object:
         c = self.m.request.context.scope
         return SimpleNamespace(
+            id=artifact_id,
             status="active",
             tenant_id=c.tenant_id,
             organization_id=c.organization_id,
@@ -210,10 +211,17 @@ class DecisionFixture:
 
     async def list_versions(self, subject: object, artifact_id: UUID) -> tuple[object, ...]:
         ref = next(ref for ref in self.m.references if ref.artifact_id == artifact_id)
+        source = next(
+            data
+            for pin, data in zip(self.m.references, self.m.sources, strict=True)
+            if pin.artifact_id == artifact_id
+        )
         return (
             SimpleNamespace(
                 version=ref.artifact_version,
                 checksum=ref.checksum,
+                size_bytes=source.size_bytes,
+                media_type=source.media_type,
                 storage_status="available",
                 scan_status=self.scan_status,
             ),

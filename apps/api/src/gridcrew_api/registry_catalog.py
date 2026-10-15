@@ -48,6 +48,7 @@ def server_deployment_catalog() -> DeploymentCatalog:
     package = files("gridcrew_temporal_workflows")
     source_files = (
         "task.py",
+        "task_agent.py",
         "approval.py",
         "constants.py",
         "activity_policy.py",
