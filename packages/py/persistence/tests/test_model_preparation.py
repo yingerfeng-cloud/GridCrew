@@ -15,6 +15,7 @@ from gridcrew_application import AuthorizationDenied, IdempotencyConflict, Inval
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
+from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.model_preparation import ModelPreparationDocument
@@ -24,8 +25,10 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_budget import BudgetGrant, ReservationFact, SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
+from gridcrew_persistence.model_call_models import ModelCall
 from gridcrew_persistence.model_execution import SqlTaskInputExecutionProof
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
+from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -82,6 +85,7 @@ class Harness(TargetFixture):
         self.events: list[str] = []
         self.in_transaction = False
         self.native_checks = 0
+        self.model_call: ModelCall | None = None
         self.preparer = SqlModelCallPreparer(
             cast(async_sessionmaker[AsyncSession], self),
             cast(SqlTaskInputExecutionProof, self),
@@ -133,6 +137,10 @@ class Harness(TargetFixture):
         if entity is EmployeeRelease:
             assert self.release.id in params
             return None if self.mode == "release_missing" else self.release
+        if entity is ModelCall:
+            return self.model_call
+        if entity is ModelBudgetReservation:
+            return self.reservation
         assert entity is ActivityOperation
         assert model_operation_id(self.semantic) in params
         return self.operation
@@ -380,3 +388,107 @@ def test_preparation_document_rejects_nonfinite_funds_and_duplicate_targets() ->
     assert isinstance(pins, list)
     with pytest.raises(ValidationError):
         ModelPreparationDocument.model_validate({**d, "quote_pins": [pins[0], pins[0]]})
+
+
+@pytest.mark.parametrize("state", ["received", "unknown", "sending"])
+@pytest.mark.parametrize("funds", ["held", "pending", "settled"])
+async def test_sent_preparation_recovery_does_not_reload_credentials_recount_or_reserve(
+    state: str,
+    funds: str,
+) -> None:
+    f = Harness()
+    request = await f.preparer.prepare(f.semantic)
+    assert f.operation is not None and f.reservation is not None
+    original = f.operation.external_receipt
+    f.reservation.state, f.reservation.sent_at = funds, datetime.now(UTC)
+    f.model_call = ModelCall(
+        id=uuid4(),
+        tenant_id=f.task.tenant_id,
+        operation_id=f.operation.operation_id,
+        call_key=request.call_key,
+        request_hash=request.request_hash,
+        request_body=request.model_dump(mode="json"),
+        budget_reservation_id=request.budget_reservation_id,
+        deadline=request.deadline,
+        state=state,
+    )
+    # A new process has new credential bindings, possibly no keys and calls disabled.
+    from gridcrew_config.model_gateway import ModelGatewaySettings
+
+    restarted = ModelTargetInventory(ModelGatewaySettings(), f.task.tenant_id)
+    assert restarted.binding_id != f.inventory.binding_id and not restarted.calls_enabled
+    f.preparer._targets = SqlModelTargetProof(restarted)
+    f.mode = "counter_missing"
+    f.events.clear()
+    assert await f.preparer.prepare(f.semantic) == request
+    assert f.events == [
+        "begin",
+        "budget_lock",
+        "native",
+        "admission",
+        "export",
+        "export",
+        "native",
+        "commit",
+    ]
+    assert f.operation.external_receipt == original
+
+
+@pytest.mark.parametrize("state", ["registered", "claimed"])
+async def test_unsent_preparation_cannot_use_the_recovery_path(state: str) -> None:
+    from gridcrew_config.model_gateway import ModelGatewaySettings
+
+    f = Harness()
+    request = await f.preparer.prepare(f.semantic)
+    assert f.operation is not None
+    f.model_call = ModelCall(
+        id=uuid4(),
+        tenant_id=f.task.tenant_id,
+        operation_id=f.operation.operation_id,
+        call_key=request.call_key,
+        request_hash=request.request_hash,
+        request_body=request.model_dump(mode="json"),
+        budget_reservation_id=request.budget_reservation_id,
+        deadline=request.deadline,
+        state=state,
+    )
+    f.preparer._targets = SqlModelTargetProof(
+        ModelTargetInventory(ModelGatewaySettings(), f.task.tenant_id)
+    )
+    f.events.clear()
+    with pytest.raises(InvalidMutation, match="enabled controlled configuration"):
+        await f.preparer.prepare(f.semantic)
+    assert "reserve" not in f.events and "count" not in f.events
+
+
+@pytest.mark.parametrize("change", ["released", "unsent", "amount", "identity", "missing"])
+async def test_saved_response_does_not_bypass_original_funding_facts(change: str) -> None:
+    f = Harness()
+    request = await f.preparer.prepare(f.semantic)
+    assert f.operation is not None and f.reservation is not None
+    f.reservation.sent_at = datetime.now(UTC)
+    f.model_call = ModelCall(
+        id=uuid4(),
+        tenant_id=f.task.tenant_id,
+        operation_id=f.operation.operation_id,
+        call_key=request.call_key,
+        request_hash=request.request_hash,
+        request_body=request.model_dump(mode="json"),
+        deadline=request.deadline,
+        budget_reservation_id=request.budget_reservation_id,
+        state="received",
+    )
+    if change == "released":
+        f.reservation.state = "released"
+    elif change == "unsent":
+        f.reservation.sent_at = None
+    elif change == "amount":
+        f.reservation.amount += Decimal("0.01")
+    elif change == "identity":
+        f.reservation.id = uuid4()
+    else:
+        f.reservation = None
+    f.events.clear()
+    with pytest.raises(InvalidMutation, match="original sent funding"):
+        await f.preparer.prepare(f.semantic)
+    assert "reserve" not in f.events and "count" not in f.events

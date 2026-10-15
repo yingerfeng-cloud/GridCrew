@@ -18,6 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_call_models import ModelCall
+from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.models import (
     ActivityOperation,
     EmployeeRelease,
@@ -74,7 +76,7 @@ class SqlModelCallAuthority:
         self,
         session: AsyncSession,
         request: ModelCallRequest,
-        stage: Literal["register", "claim", "send", "receipt", "retry"],
+        stage: Literal["register", "claim", "send", "receipt", "retry", "reuse"],
         receipt: ModelCallReceipt | None = None,
     ) -> BudgetGrant:
         if stage == "receipt":
@@ -160,6 +162,22 @@ class SqlModelCallAuthority:
             if source.checksum != reference.checksum:
                 raise InvalidMutation("Model input does not match its real artifact version")
             await self._export.verify_export(session, subject, request, reference, source)
+        if stage == "reuse":
+            # Current permission to read an existing outcome never grants another send.
+            call = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == request.context.scope.tenant_id,
+                    ModelCall.operation_id == model_operation_id(request),
+                    ModelCall.call_key == request.call_key,
+                )
+            )
+            if (
+                call is None
+                or call.state not in {"sending", "unknown", "received"}
+                or _request(call) != request
+            ):
+                raise InvalidMutation("Model reuse requires its exact already-sent call")
+            return replace(grant, verified_targets=())
         # Credential readiness, actual model/price/region and data policy belong to this proof.
         verified_targets = await self._targets.verify_targets(session, request, grant, stage)
         if stage == "retry" and receipt is None:

@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID
 
 from gridcrew_application import InvalidMutation
@@ -51,7 +52,10 @@ class SqlModelInvocationStore:
             call = await _locked_call(session, tenant, call_id)
             if _request(call) != request:
                 raise InvalidMutation("Invocation differs from its original exact request")
-            grant = await self._authority.authorize(session, request, "claim")
+            stage: Literal["reuse", "claim"] = (
+                "reuse" if call.state in {"sending", "unknown", "received"} else "claim"
+            )
+            grant = await self._authority.authorize(session, request, stage)
             _grant_matches(request, grant)
 
             def fact(

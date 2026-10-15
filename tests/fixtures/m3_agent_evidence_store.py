@@ -200,6 +200,9 @@ class AgentEvidenceFixture(InputStoreFixture):
         return await super().scalar(query)
 
     async def get(self, cls: type[Any], identity: object) -> object:
+        if cls is ActivityOperation:
+            assert identity == (self.operation.tenant_id, self.operation.operation_id)
+            return self.operation
         if cls is WorkflowExecutionChain:
             return self.chain
         if cls is WorkflowExecutionRun:

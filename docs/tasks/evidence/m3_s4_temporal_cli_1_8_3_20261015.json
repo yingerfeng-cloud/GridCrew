@@ -1,0 +1,18 @@
+{
+  "profile": "gridcrew.m3.native-recovery-test-tool.v1",
+  "purpose": "Actual local Temporal API/Worker replacement verification; SDK Java test service lacks ResetStickyTaskQueue",
+  "cli_version": "1.8.3",
+  "server_version": "1.31.2",
+  "upstream_release": "https://github.com/temporalio/cli/releases/tag/v1.8.3",
+  "license": "MIT",
+  "license_source": "https://github.com/temporalio/cli/blob/v1.8.3/LICENSE",
+  "platform": "darwin_arm64",
+  "archive_url": "https://github.com/temporalio/cli/releases/download/v1.8.3/temporal_cli_1.8.3_darwin_arm64.tar.gz",
+  "archive_size": 39425081,
+  "archive_sha256": "77c5bef1753ddfcdcaced2a2d44207aeced1c776e7bcbf94520c7911bd0c4080",
+  "binary_sha256": "b5855c2f9fa9f44c9ab6a84cf41f0278c58f90bd781e1467736ce3d197697f37",
+  "downloaded_to": ".tools/temporal-cli-1.8.3/temporal",
+  "server_options": {"ip": "127.0.0.1", "port": "SDK-selected unused port", "ui": false, "storage": "per-test owned Temporal SQLite"},
+  "does_not_change": ["formal Compose runtime and images", "Python/Node locks", "model configuration", "Docker deferral", "frontend deferral"],
+  "limits": ["macOS ARM64 tool pin only", "not PostgreSQL or real-provider verification", "binary excluded from Git and customer distribution"]
+}

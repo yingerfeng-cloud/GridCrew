@@ -43,7 +43,7 @@ class ModelCallAuthority(Protocol):
         self,
         session: AsyncSession,
         request: ModelCallRequest,
-        stage: Literal["register", "claim", "send", "receipt", "retry"],
+        stage: Literal["register", "claim", "send", "receipt", "retry", "reuse"],
         receipt: ModelCallReceipt | None = None,
     ) -> BudgetGrant: ...
 
@@ -98,8 +98,6 @@ class SqlModelCallJournal:
         operation_id = model_operation_id(request)
         async with self._sessions() as session, session.begin():
             await _lock_operation(session, tenant, operation_id)
-            grant = await self._authority.authorize(session, request, "register")
-            _grant_matches(request, grant)
             operation = await session.scalar(
                 select(ActivityOperation).where(
                     ActivityOperation.tenant_id == tenant,
@@ -119,11 +117,15 @@ class SqlModelCallJournal:
                     ModelCall.tenant_id == tenant, ModelCall.call_key == request.call_key
                 )
             )
+            stage: Literal["register", "reuse"] = (
+                "reuse"
+                if existing is not None and existing.state in {"sending", "unknown", "received"}
+                else "register"
+            )
+            grant = await self._authority.authorize(session, request, stage)
+            _grant_matches(request, grant)
             if existing is not None:
-                if (
-                    existing.request_hash != request.request_hash
-                    or existing.budget_reservation_id != request.budget_reservation_id
-                ):
+                if _request(existing) != request:
                     raise IdempotencyConflict("Call key already binds a different request")
                 return existing.id
             reservation = await session.scalar(

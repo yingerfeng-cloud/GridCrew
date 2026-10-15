@@ -26,7 +26,7 @@ class SqlTaskExecutionProof:
         request: ModelCallRequest,
         stage: str,
     ) -> None:
-        if stage not in {"register", "claim", "send", "retry"}:
+        if stage not in {"register", "claim", "send", "retry", "reuse"}:
             raise InvalidMutation("Unknown funded model execution stage")
         binding = await _binding(session, task, request, stage)
         try:
@@ -62,7 +62,7 @@ async def _binding(
 ) -> ModelExecutionBinding:
     context = request.context
     if (
-        stage not in {"prepare", "register", "claim", "send", "retry"}
+        stage not in {"prepare", "register", "claim", "send", "retry", "reuse"}
         or datetime.now(UTC) >= request.deadline
         or context.owner_type != "task"
         or (

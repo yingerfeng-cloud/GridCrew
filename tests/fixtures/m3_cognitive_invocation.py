@@ -2,17 +2,26 @@
 
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
+from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.model_invocation import JournaledModelGateway
 from gridcrew_application.model_sending import JournaledModelSender
+from gridcrew_config.model_gateway import ModelGatewaySettings
+from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.model_sending import ModelAttemptClaim
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_model_gateway.http_transport import HttpModelTransport
+from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
 from gridcrew_persistence.model_call_models import ModelCallAttempt, ModelCallStoredReceipt
+from gridcrew_persistence.model_calls import SqlModelCallJournal
 from gridcrew_persistence.model_invocation import SqlModelInvocationStore
+from gridcrew_persistence.model_targets import SqlModelTargetProof
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
@@ -52,6 +61,36 @@ class CognitiveInvocationFixture(AgentEvidenceFixture):
             self.proof,
         )
         self.gateway = JournaledModelGateway(self.store, self.sender)
+
+    def restarted_reader(self) -> tuple[JournaledModelGateway, ModelTargetInventory, AsyncMock]:
+        """Rebuild services over the same facts, with real authority and no new credentials.
+
+        SQL, IAM qualification, export and exact token counting remain explicit doubles.
+        The new target proof is concrete and its closed configuration cannot send.
+        """
+        request = self.prepared.request
+        inventory = ModelTargetInventory(ModelGatewaySettings(), request.context.scope.tenant_id)
+        self.grant = replace(self.grant, model_policy_reference=request.policy)
+        authority = SqlModelCallAuthority(
+            cast(SqlTaskModelBudgetAdmission, self),
+            cast(ArtifactService, self.d.artifacts),
+            self.producer._execution,
+            SimpleNamespace(verify_export=AsyncMock()),
+            SqlModelTargetProof(inventory),
+            self.proof,
+            (request.output_contract,),
+        )
+        sessions = cast(async_sessionmaker[AsyncSession], self)
+        journal = SqlModelCallJournal(sessions, authority, inputs=self.inputs)
+        store = SqlModelInvocationStore(sessions, authority, journal, self.proof)
+        forbidden_send = AsyncMock(side_effect=AssertionError("recovery must never send"))
+        return (
+            JournaledModelGateway(
+                store, cast(JournaledModelSender, SimpleNamespace(send=forbidden_send))
+            ),
+            inventory,
+            forbidden_send,
+        )
 
     async def reply(self, request: httpx.Request) -> httpx.Response:
         self.posts += 1

@@ -2,6 +2,7 @@
 
 import asyncio
 from pathlib import Path
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -55,9 +56,7 @@ class CognitiveProbeWorkflow:
             start_to_close_timeout=timedelta(seconds=30),
             schedule_to_close_timeout=timedelta(seconds=60),
             heartbeat_timeout=timedelta(seconds=10),
-            retry_policy=RetryPolicy(
-                maximum_attempts=2, initial_interval=timedelta(milliseconds=1)
-            ),
+            retry_policy=RetryPolicy(maximum_attempts=2, initial_interval=timedelta(seconds=10)),
             cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
         )
         return CognitiveStepResult.model_validate(result)
@@ -81,6 +80,9 @@ class NativeModels:
     def __init__(self, client: Client, fixture: CognitiveInvocationFixture) -> None:
         self.client, self.fixture = client, fixture
         self.retry_once = False
+        self.persisted = asyncio.Event()
+        self.reconstruct = False
+        self.reconstructed_send: AsyncMock | None = None
         self.attempts: list[int] = []
 
     async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
@@ -106,7 +108,14 @@ class NativeModels:
             ),
             request,
         )
-        fact = await f.gateway.invoke(request)
+        gateway = f.gateway
+        if self.reconstruct:
+            gateway, inventory, send = f.restarted_reader()
+            assert not inventory.calls_enabled and not inventory.authorized_configuration
+            assert inventory.binding_id != f.prepared.target.credential_binding_id
+            self.reconstructed_send = send
+        fact = await gateway.invoke(request)
+        self.persisted.set()
         if self.retry_once and info.attempt == 1:
             raise RuntimeError("private synthetic failure after persisted model response")
         return fact
@@ -154,7 +163,10 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
         host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer), preparation)
         async with (
             Worker(
-                env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
+                env.client,
+                task_queue=QUEUE,
+                workflows=[CognitiveProbeWorkflow],
+                build_id=BUILD,
             ),
             Worker(
                 env.client,
@@ -186,6 +198,69 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
             if unfunded:
                 assert "budget_reservation_id" not in text
         before = (f.posts, len(f.receipts), len(f.evidence))
+        await Replayer(
+            workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER
+        ).replay_workflow(history)
+        assert (f.posts, len(f.receipts), len(f.evidence)) == before
+    await f.http.aclose()
+
+
+@pytest.mark.integration
+async def test_native_worker_replacement_reuses_response_with_no_current_model_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Real server/SDK Worker replacement; SQL/counter/HTTP are still explicit doubles."""
+    from scripts.prepare_m3_temporal_cli import prepare
+
+    cli = await asyncio.to_thread(prepare, download=False)
+    f = CognitiveInvocationFixture(monkeypatch)
+    async with await WorkflowEnvironment.start_local(
+        data_converter=DATA_CONVERTER,
+        dev_server_existing_path=str(cli),
+        dev_server_database_filename=str(tmp_path / "temporal.sqlite"),
+        namespace="m3-reuse-" + uuid4().hex,
+        ip="127.0.0.1",
+        ui=False,
+    ) as env:
+        first = NativeModels(env.client, f)
+        first.retry_once = True
+        original = CognitiveActivities(BoundedCognitiveRuntime(first, f.producer))
+        async with (
+            Worker(
+                env.client,
+                task_queue=QUEUE,
+                workflows=[CognitiveProbeWorkflow],
+                build_id=BUILD,
+            ),
+            Worker(env.client, task_queue=COGNITIVE_TASK_QUEUE, activities=[original.step]),
+        ):
+            handle = await env.client.start_workflow(
+                CognitiveProbeWorkflow.run,
+                f.prepared.request,
+                id="cognitive-replace-" + uuid4().hex,
+                task_queue=QUEUE,
+            )
+            await asyncio.wait_for(first.persisted.wait(), timeout=5)
+        # The original SDK Workers have shut down. Services/pollers are new instances;
+        # facts intentionally remain in explicit SQL/blob doubles, not a native PG claim.
+        replacement = NativeModels(env.client, f)
+        replacement.reconstruct = True
+        restarted = CognitiveActivities(BoundedCognitiveRuntime(replacement, f.producer))
+        async with (
+            Worker(
+                env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
+            ),
+            Worker(env.client, task_queue=COGNITIVE_TASK_QUEUE, activities=[restarted.step]),
+        ):
+            result = await asyncio.wait_for(handle.result(), timeout=25)
+            assert result.decision is not None and result.decision.result == "checked_candidate"
+            assert first.attempts == [1] and replacement.attempts == [2]
+            assert f.posts == 1 and f.call.attempt_count == 1 and len(f.receipts) == 1
+            assert replacement.reconstructed_send is not None
+            replacement.reconstructed_send.assert_not_awaited()
+            history = await handle.fetch_history()
+        before = f.posts, len(f.receipts), len(f.evidence)
         await Replayer(
             workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER
         ).replay_workflow(history)

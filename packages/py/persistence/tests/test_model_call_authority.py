@@ -1,5 +1,6 @@
 """Preflight ordering with SQL/artifact/runtime doubles; not live authorization proof."""
 
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import cast
@@ -21,6 +22,7 @@ from gridcrew_domain import ActorType
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
+from gridcrew_persistence.model_call_models import ModelCall
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_model_call_inputs import inputs
@@ -71,7 +73,7 @@ class Fixture:
         self.release = SimpleNamespace(
             checksum=value.context.release.checksum, release_version=value.context.release.version
         )
-        self.rows = iter((self.operation, self.task, self.release))
+        self.rows: Iterator[object] = iter((self.operation, self.task, self.release))
         self.events: list[str] = []
         self.deny_live = self.deny_export = self.deny_target = False
         self.checksum = value.input_references[0].checksum
@@ -186,3 +188,54 @@ async def test_late_observation_does_not_reuse_task_execution_permission() -> No
     )
     await f.authority.authorize(cast(AsyncSession, f), f.request, "receipt", receipt)
     assert f.events == ["observation"]
+
+
+def sent_call(f: Fixture, state: str = "received") -> ModelCall:
+    r = f.request
+    return ModelCall(
+        id=uuid4(),
+        tenant_id=r.context.scope.tenant_id,
+        operation_id=f.operation.operation_id,
+        call_key=r.call_key,
+        request_hash=r.request_hash,
+        request_body=r.model_dump(mode="json"),
+        deadline=r.deadline,
+        budget_reservation_id=r.budget_reservation_id,
+        state=state,
+    )
+
+
+@pytest.mark.parametrize("state", ["sending", "unknown", "received"])
+async def test_current_reuse_authority_never_needs_new_send_credentials_or_quotes(
+    state: str,
+) -> None:
+    f = Fixture()
+    f.rows = iter((f.operation, f.task, f.release, sent_call(f, state)))
+    f.deny_target = True
+    grant = await f.authority.authorize(cast(AsyncSession, f), f.request, "reuse")
+    assert grant.verified_targets == ()
+    assert f.events == ["budget", "execution", "artifact", "export"]
+
+
+@pytest.mark.parametrize("state", ["registered", "claimed", "absent", "changed"])
+async def test_reuse_cannot_authorize_an_unsent_missing_or_different_request(state: str) -> None:
+    f = Fixture()
+    call = None if state == "absent" else sent_call(f, state)
+    if state == "changed":
+        assert call is not None
+        call.state = "received"
+        call.request_hash = "f" * 64
+    f.rows = iter((f.operation, f.task, f.release, call))
+    with pytest.raises(InvalidMutation):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "reuse")
+    assert "target" not in f.events
+
+
+@pytest.mark.parametrize("denial", ["deny_live", "deny_export"])
+async def test_reuse_still_requires_current_native_and_input_permissions(denial: str) -> None:
+    f = Fixture()
+    f.rows = iter((f.operation, f.task, f.release, sent_call(f)))
+    setattr(f, denial, True)
+    with pytest.raises(AuthorizationDenied):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, "reuse")
+    assert "target" not in f.events

@@ -22,7 +22,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_budget_models import ModelBudgetReservation
 from gridcrew_persistence.model_call_authority import InputExportProof
+from gridcrew_persistence.model_call_models import ModelCall
+from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_execution import SqlTaskInputExecutionProof
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
@@ -50,7 +53,6 @@ class SqlModelCallPreparer:
     async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
         # Do not accept a caller-supplied reservation or a forged model_copy value.
         inputs = ModelCallInputs.model_validate(inputs.model_dump())
-        self._targets.require_preparation_enabled()
         c = inputs.context
         tenant, operation_id = c.scope.tenant_id, model_operation_id(inputs)
         request_hash = model_request_hash(inputs)
@@ -116,10 +118,16 @@ class SqlModelCallPreparer:
                 inputs.policy,
             ):
                 raise InvalidMutation("Prepared model identity or fixed policy differs")
+            messages = await self._messages(session, inputs, grant)
+            if previous is not None:
+                recovered = await self._recover(session, inputs, previous, messages)
+                if recovered is not None:
+                    await self._execution.verify_current_inputs(session, task, inputs)
+                    return recovered
+            self._targets.require_preparation_enabled()
             quote = await self._targets.quote(
                 session, inputs, grant, pins=previous.quote_pins if previous else None
             )
-            messages = await self._messages(session, inputs, grant)
             counts = []
             for pin in quote.pins:
                 try:
@@ -174,6 +182,68 @@ class SqlModelCallPreparer:
                 operation.external_receipt = document.model_dump(mode="json")
                 operation.result_digest = payload_checksum(operation.external_receipt)
             return request
+
+    async def _recover(
+        self,
+        session: AsyncSession,
+        inputs: ModelCallInputs,
+        prepared: ModelPreparationDocument,
+        messages: bytes,
+    ) -> ModelCallRequest | None:
+        call = await session.scalar(
+            select(ModelCall).where(
+                ModelCall.tenant_id == inputs.context.scope.tenant_id,
+                ModelCall.operation_id == model_operation_id(inputs),
+            )
+        )
+        if call is None or call.state not in {"sending", "unknown", "received"}:
+            return None
+        request = _request(call)
+        if ModelCallInputs.model_validate(
+            request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+        ) != inputs or (
+            prepared.tenant_id,
+            prepared.task_id,
+            prepared.operation_id,
+            prepared.request_hash,
+            prepared.reservation_id,
+            prepared.messages_checksum,
+        ) != (
+            inputs.context.scope.tenant_id,
+            inputs.context.owner_id,
+            model_operation_id(inputs),
+            model_request_hash(inputs),
+            request.budget_reservation_id,
+            hashlib.sha256(messages).hexdigest(),
+        ):
+            raise IdempotencyConflict("Recovered model call differs from original preparation")
+        reservation = await session.scalar(
+            select(ModelBudgetReservation).where(
+                ModelBudgetReservation.tenant_id == prepared.tenant_id,
+                ModelBudgetReservation.id == prepared.reservation_id,
+            )
+        )
+        if (
+            reservation is None
+            or (
+                reservation.tenant_id,
+                reservation.id,
+                reservation.operation_id,
+                reservation.request_hash,
+                reservation.amount,
+            )
+            != (
+                prepared.tenant_id,
+                prepared.reservation_id,
+                prepared.operation_id,
+                prepared.request_hash,
+                prepared.amount_cny,
+            )
+            or reservation.state not in {"held", "pending", "settled"}
+            or reservation.sent_at is None
+        ):
+            raise InvalidMutation("Recovered model call has no original sent funding fact")
+        return request
 
     async def _messages(
         self, session: AsyncSession, inputs: ModelCallInputs, grant: BudgetGrant

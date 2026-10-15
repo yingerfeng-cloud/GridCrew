@@ -30,6 +30,53 @@ async def test_graph_gateway_and_decision_reuse_one_actual_recorded_exchange(
         await f.http.aclose()
 
 
+async def test_reconstructed_reader_uses_original_response_with_new_closed_credential_inventory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    try:
+        first = await BoundedCognitiveRuntime(f.gateway, f.producer).run(f.prepared.request)
+        gateway, inventory, send = f.restarted_reader()
+        assert inventory.binding_id != f.prepared.target.credential_binding_id
+        assert not inventory.calls_enabled and not inventory.authorized_configuration
+        second = await BoundedCognitiveRuntime(gateway, f.producer).run(f.prepared.request)
+        assert second == first and second.decision is not None
+        assert f.posts == 1 and len(f.receipts) == 1 and f.call.attempt_count == 1
+        send.assert_not_awaited()
+    finally:
+        await f.http.aclose()
+
+
+async def test_closed_reconstructed_reader_cannot_send_a_previously_unsent_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    gateway, _inventory, send = f.restarted_reader()
+    try:
+        with pytest.raises(InvalidMutation):
+            await gateway.invoke(f.prepared.request)
+        assert f.posts == 0
+        send.assert_not_awaited()
+    finally:
+        await f.http.aclose()
+
+
+async def test_reconstructed_reader_does_not_restore_revoked_current_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    await f.gateway.invoke(f.prepared.request)
+    gateway, _inventory, send = f.restarted_reader()
+    f.deny_original = True
+    try:
+        with pytest.raises(AuthorizationDenied):
+            await gateway.invoke(f.prepared.request)
+        assert f.posts == 1
+        send.assert_not_awaited()
+    finally:
+        await f.http.aclose()
+
+
 @pytest.mark.parametrize("state", ["sending", "unknown"])
 async def test_sent_or_unknown_call_never_generates_another_request(
     monkeypatch: pytest.MonkeyPatch,
