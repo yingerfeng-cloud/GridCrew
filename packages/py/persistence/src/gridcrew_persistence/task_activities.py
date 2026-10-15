@@ -62,6 +62,7 @@ from gridcrew_persistence.models import (
     WorkflowExecutionChain,
     WorkflowExecutionRun,
 )
+from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 
 _ACTIVITY_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/task-activity/v1")
 
@@ -91,18 +92,24 @@ class SqlTaskActivityStore:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
+        *,
+        agent_preparer: SqlTaskAgentPreparer | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._authorization = authorization
+        self._agent_preparer = agent_preparer
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> SqlTaskActivityStore:
+    def from_engine(
+        cls, engine: AsyncEngine, *, agent_preparer: SqlTaskAgentPreparer | None = None
+    ) -> SqlTaskActivityStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
             AuthorizationService(
                 SqlAuthorizationReader.from_engine(engine),
                 SqlSecurityAuditWriter.from_engine(engine),
             ),
+            agent_preparer=agent_preparer,
         )
 
     async def prepare_task(
@@ -113,6 +120,21 @@ class SqlTaskActivityStore:
         workflow_id: str,
         run_id: str,
     ) -> PrepareTaskActivityResult:
+        if self._agent_preparer is not None:
+            async with self._session_factory() as session:
+                source = await session.scalar(
+                    select(EmployeeRelease.source_kind)
+                    .join(
+                        Task,
+                        (Task.tenant_id == EmployeeRelease.tenant_id)
+                        & (Task.employee_release_id == EmployeeRelease.id),
+                    )
+                    .where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
+                )
+            if source == "assembly":
+                return await self._agent_preparer.prepare_task(
+                    request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                )
         async with self._session_factory() as session, session.begin():
             task, release, _, inputs = await _validated_task(
                 session, request, workflow_id=workflow_id, run_id=run_id

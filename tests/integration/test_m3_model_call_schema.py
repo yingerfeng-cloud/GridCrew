@@ -11,6 +11,27 @@ from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owne
 pytestmark = pytest.mark.integration
 
 
+async def test_original_task_inputs_and_preparation_have_native_immutable_guards() -> None:
+    """Prepared catalog verification, not executed while Docker/native DB tests are paused."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            rows = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "'trg_task_agent_inputs_guard','trg_task_agent_preparation_guard',"
+                        "'trg_task_agent_preparation_graph')"
+                    )
+                )
+            ).all()
+            assert len(rows) == 3 and all(row.tgenabled == "O" for row in rows)
+    finally:
+        await engine.dispose()
+
+
 async def test_model_journal_has_concrete_scoped_references_and_enabled_guards() -> None:
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)

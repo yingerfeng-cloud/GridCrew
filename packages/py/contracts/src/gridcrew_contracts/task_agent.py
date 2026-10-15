@@ -28,6 +28,7 @@ class TaskAgentBootstrap(FrozenContract):
     max_steps: Annotated[int, Field(strict=True, ge=1, le=8)] = 8
     max_tool_operations: Annotated[int, Field(strict=True, ge=1, le=4)] = 4
     max_automatic_seconds: Annotated[int, Field(strict=True, ge=1, le=300)] = 300
+    require_approval: Annotated[bool, Field(strict=True)] = False
 
     @model_validator(mode="after")
     def fixed_capabilities(self) -> Self:

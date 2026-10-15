@@ -1,0 +1,139 @@
+{
+  "profile": "gridcrew.m3.task-preparation.software-native.v1",
+  "date": "2026-10-15",
+  "input_commit": "7ff96cf555c9e3149151ace53456f0a217bbcd6a",
+  "milestone_complete": false,
+  "software": {
+    "added": 46,
+    "passed": 2123,
+    "deselected": 270,
+    "skipped": 0,
+    "seconds": "44.49"
+  },
+  "native_task_components": {
+    "cases": 15,
+    "actual_prepare_activity_code": true,
+    "actual_sql_preparer_code": true,
+    "native_cognitive_query_describe": true,
+    "fixed_original_deadline_in_capability_history": true,
+    "task_approval_preserved": true,
+    "strict_replay": true,
+    "sql_iam_qualification_storage_model_doubles": true,
+    "new_preparation_probe_returns_unresolved": true,
+    "production_task_created": false,
+    "production_cli_factory_configured": false
+  },
+  "checks": {
+    "m2_archive_tests_passed": 21,
+    "m2_archive_seconds": "4.70",
+    "mypy_sources": 608,
+    "ruff_formatted_files": 610,
+    "s0_frozen_sources": 20,
+    "offline_wheels": 4,
+    "wheel_source_modules": 7,
+    "dependency_locks_unchanged": true,
+    "api_role_enum_generated": true,
+    "typescript_typecheck": [
+      "contracts",
+      "web"
+    ],
+    "preview_offline_tests": 5,
+    "migration_head": "0035_m3_task_agent_preparation",
+    "migration_sql_generated_only": true,
+    "postgresql_executed": false
+  },
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "remaining": [
+    "authorized Task/round/budget-assignment writers",
+    "production factories and default entry",
+    "step-specific native/Gateway permissions",
+    "SQL SkillRun/ToolCall and output receipts",
+    "delivery/record/compensation and input/approval/handoff/continue-as-new",
+    "real account/price/counter assets",
+    "PostgreSQL full environment and constraints/concurrency",
+    "actual primary/backup/repair/costs",
+    "evaluation/publication/activation/rollback",
+    "browser",
+    "S7/S8",
+    "remote CI"
+  ],
+  "files": [
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/execution.py",
+      "sha256": "1cd134afff1488974a1f9748fcf2f5b470bd52c489c79741e49b1d6136c4c2be"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent.py",
+      "sha256": "78dff2cfa5d6ba3ce5c3b7b9ab6531cfcc2ac73ffb2874d8328ea86c05675f2c"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_inputs.py",
+      "sha256": "95119b5d9cb3402bb6429912272f5aade1b09f789ab5a856d6103a4809a84e39"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_activities.py",
+      "sha256": "356031dcce12aa8fdbec6bdaa1918eba4e797a8c7513e78e5894904796d98753"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_preparation.py",
+      "sha256": "a7af993bfb0895ef21d050612098fcb0c81eac06d1cb882434caa0af89471d40"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_preparation.py",
+      "sha256": "c8f2fcece2cea2f0f33460cd4353ae15c96d702a406e49979727a87064a3fa64"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "sha256": "5420ef29a7c2df81e245cfaab76556ad2a1ccc3c1fcc2de043297e4ca97f4fc2"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/task_activities.py",
+      "sha256": "7c45372ee6bfbb99188b525d739665bc3156addaac9c006c2f7b41e462d691d1"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "sha256": "60af54903887a63270cb71b5ee6fd17f6f13f9ce89de4deaa70326ca667bf805"
+    },
+    {
+      "path": "workers/agent/tests/test_task_preparation_native.py",
+      "sha256": "d44c8aba4bbb0c7f16131d13ff9434f210bd140742f99a5de1ef52ba80cc9f62"
+    },
+    {
+      "path": "tests/fixtures/m3_task_preparation.py",
+      "sha256": "e14dfff2d1de6f6e314d08ac33e45f2b5e258ea62a0dc2426eaab534f9e9962e"
+    },
+    {
+      "path": "migrations/versions/0035_m3_task_agent_preparation.py",
+      "sha256": "5ea983efe31755aada73afebcb79b0322d36cdeecc705e29d671e80a8b000f99"
+    },
+    {
+      "path": "tests/integration/test_m3_model_call_schema.py",
+      "sha256": "891b304db77b512004a2599806df5ece436732490bc168f00eb606ae0c439f4e"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "sha256": "b852642f456f2518219526a76a87e70700fde2b2e1b31acdb72b6f76bbd9b795"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "sha256": "be0f6fe56a381d095b071e435dd37d27280104d8f1c13b5abbf603da1a32d5e7"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "d2e9c6841bd15d023687bd01af4992c2f1b31a56f8c4135d08b82d625e078af3"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "aa9524c8bdac47c45588d40a4d7d2d9ea75ba25cc17aad91d9d464120500658d"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Task输入准备与固定截止时间执行记录.md",
+      "sha256": "1fce8b9ba66f80b187e738f427187d6229adfe22a7f9bde4719637bf5f8f8a10"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "d0f58e7e8ce0cf2beff9b6c8d88a607fb73b38a99820b514c8add00a5a549420"
+    }
+  ]
+}

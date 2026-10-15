@@ -64,7 +64,7 @@ class CreateTaskRequest(ContractModel):
 class TaskInputArtifactView(ContractModel):
     artifact_id: UUID
     artifact_version: int = Field(ge=1)
-    input_role: Literal["primary"]
+    input_role: Literal["primary", "source"]
 
 
 class TaskDeliverableView(ContractModel):

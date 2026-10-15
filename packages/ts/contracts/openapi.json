@@ -9923,7 +9923,10 @@
             "type": "integer"
           },
           "input_role": {
-            "const": "primary",
+            "enum": [
+              "primary",
+              "source"
+            ],
             "title": "Input Role",
             "type": "string"
           }

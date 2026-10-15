@@ -125,6 +125,8 @@ class TaskControlDouble:
         )
         if mode == "budget":
             self.bootstrap = self.bootstrap.model_copy(update={"max_tool_operations": 1})
+        if mode == "task_approval":
+            self.bootstrap = self.bootstrap.model_copy(update={"require_approval": True})
         if mode == "prepared_scope":
             self.bootstrap = self.bootstrap.model_copy(
                 update={
@@ -322,6 +324,7 @@ def temporal_cache() -> str:
         "capability",
         "budget",
         "approval",
+        "task_approval",
         "receipt",
         "unresolved",
         "cancel",
@@ -432,6 +435,18 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     assert controls.events[-1] == "compensate"
             assert f.posts == (0 if mode == "prepared_scope" else 1)
             history = await handle.fetch_history()
+            if mode in {"success", "multi"}:
+                scheduled = [
+                    e.activity_task_scheduled_event_attributes
+                    for e in history.events
+                    if e.HasField("activity_task_scheduled_event_attributes")
+                    and e.activity_task_scheduled_event_attributes.activity_type.name
+                    in {task_agent.EXECUTE_STEP, task_agent.DELIVER}
+                ]
+                assert scheduled and all(
+                    e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=60)
+                    for e in scheduled
+                )
             raw = history.to_json()
             assert "先核对原件" not in raw and "arguments_json" not in raw
         before = (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence))

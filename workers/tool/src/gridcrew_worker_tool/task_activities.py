@@ -1,4 +1,4 @@
-"""Control-plane Activities for the M2 Task workflow."""
+"""Control-plane Activities for the existing Task kernel and qualified preparation."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class TaskControlActivities:
         except ApplicationError:
             raise
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
     @activity.defn(name=TASK_RECORD_RESULT_ACTIVITY_NAME)
     async def record_result(self, request: RecordTaskResultInput) -> PrepareTaskActivityResult:
@@ -99,9 +99,16 @@ def _activity_error(error: Exception) -> ApplicationError:
         "InvalidMutation",
         "ResourceConflict",
         "ResourceNotFound",
+        "IdempotencyConflict",
+        "AuthorizationDenied",
+        "ValidationError",
     }
     return ApplicationError(
         "Task control Activity failed",
-        type="GridCrewInvalidTaskFact" if non_retryable else "GridCrewTaskControlUnavailable",
+        type="GridCrewAuthorizationDenied"
+        if error_type == "AuthorizationDenied"
+        else "GridCrewInvalidTaskFact"
+        if non_retryable
+        else "GridCrewTaskControlUnavailable",
         non_retryable=non_retryable,
     )

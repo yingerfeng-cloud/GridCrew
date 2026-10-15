@@ -7047,9 +7047,9 @@ export interface components {
       artifact_version: number;
       /**
        * Input Role
-       * @constant
+       * @enum {string}
        */
-      input_role: "primary";
+      input_role: "primary" | "source";
     };
     /** TaskList */
     TaskList: {

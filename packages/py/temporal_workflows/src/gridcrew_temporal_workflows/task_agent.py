@@ -76,8 +76,10 @@ async def run_task_agent(
     try:
         bootstrap = TaskAgentBootstrap.model_validate(bootstrap.model_dump())
         inputs = bootstrap.inputs
-        deadline = workflow.now() + timedelta(seconds=bootstrap.max_automatic_seconds)
-        if inputs.deadline <= workflow.now() or inputs.deadline > deadline:
+        deadline = inputs.deadline
+        if deadline <= workflow.now() or deadline > workflow.now() + timedelta(
+            seconds=bootstrap.max_automatic_seconds
+        ):
             raise _reject("Task model deadline is outside its automatic execution budget")
         phase("model_step")
         state.inputs = inputs
@@ -136,7 +138,7 @@ async def run_task_agent(
         plan = TaskAgentPlan.model_validate(plan.model_dump())
         if plan.decision != cognition.decision:
             raise _reject("Task plan belongs to another decision")
-        if plan.disposition != "execute" or plan.requires_approval:
+        if plan.disposition != "execute" or plan.requires_approval or bootstrap.require_approval:
             # The candidate is not an approval. Native input/approval integration must
             # supply the corresponding Task continuation before these paths can execute.
             raise _reject(
