@@ -10,6 +10,7 @@ from gridcrew_application import (
     OpenWorkflowExecution,
     ResourceConflict,
     StartDispatch,
+    TaskCreationSource,
     WorkerBuildObservation,
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
@@ -19,6 +20,7 @@ from gridcrew_domain import ActorType
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_task_start import assembled_task_start_source
 from gridcrew_persistence.models import (
     Approval,
     ApprovalRound,
@@ -185,20 +187,28 @@ class SqlTemporalDispatchStore:
                     if task is not None
                     else None
                 )
+                source: TaskCreationSource | None = None
                 try:
-                    source = (
-                        await _resolve_creation_source(
-                            session,
-                            tenant_id=record.tenant_id,
-                            workspace_id=task.workspace_id,
-                            employee_release_id=task.employee_release_id,
-                            artifact_id=input_artifact.artifact_id,
-                            artifact_version=input_artifact.artifact_version,
+                    if (
+                        task is not None
+                        and release is not None
+                        and release.source_kind == "assembly"
+                    ):
+                        source = await assembled_task_start_source(session, task, release)
+                    else:
+                        source = (
+                            await _resolve_creation_source(
+                                session,
+                                tenant_id=record.tenant_id,
+                                workspace_id=task.workspace_id,
+                                employee_release_id=task.employee_release_id,
+                                artifact_id=input_artifact.artifact_id,
+                                artifact_version=input_artifact.artifact_version,
+                            )
+                            if task is not None and input_artifact is not None
+                            else None
                         )
-                        if task is not None and input_artifact is not None
-                        else None
-                    )
-                except InvalidMutation:
+                except (InvalidMutation, ValueError):
                     source = None
                 if task is None or release is None or principal is None or source is None:
                     record.status = "rejected"

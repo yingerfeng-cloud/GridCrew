@@ -292,6 +292,26 @@ class EvaluationSuiteService:
         obj, _, _, _ = await self._object(subject, identity, Action.EVALUATION_READ)
         return await self.get_version(subject, identity, obj.current_version)
 
+    async def verify_for_run(
+        self, subject: AuthorizationSubject, identity: UUID, version: int
+    ) -> EvaluationSuiteVersionView:
+        record = await self.get_version(subject, identity, version)
+        if record.suite.status != "active" or record.snapshot.rules != evaluation_rules():
+            raise InvalidMutation("Evaluation run suite or frozen scoring rules are unavailable")
+        workspace = await self._platform.get_workspace(subject, record.snapshot.workspace_id)
+        checked = await self._snapshot(
+            subject,
+            workspace,
+            identity,
+            version,
+            record.snapshot.definition,
+            writing=True,
+            rules=record.snapshot.rules,
+        )
+        if checked != record.snapshot:
+            raise InvalidMutation("Evaluation run suite dependencies changed")
+        return record
+
     async def recent(
         self, subject: AuthorizationSubject, limit: int
     ) -> tuple[tuple[EvaluationSuiteView, ...], bool]:

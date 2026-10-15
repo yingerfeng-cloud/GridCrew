@@ -108,6 +108,7 @@ class Action(StrEnum):
     AUDIT_READ = "audit:read"
     EVALUATION_READ = "evaluation:read"
     EVALUATION_MANAGE = "evaluation:manage"
+    EVALUATION_RUN = "evaluation:run"
     MODEL_INPUT_EXPORT = "model_input:export"
 
 

@@ -1,0 +1,423 @@
+"""Atomically create a fixed three-round evaluation, real Tasks and reliable start intents.
+
+There is no mutable evaluation state, timer or case scheduler in these tables. The
+existing Temporal dispatcher and Task kernel own execution; later scoring must read
+actual native outcomes and governed receipts, never infer success from these rows.
+"""
+
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from uuid import NAMESPACE_URL, UUID, uuid5
+
+from gridcrew_application import (
+    AuthorizationSubject,
+    IdempotencyConflict,
+    InvalidMutation,
+    MutationMetadata,
+    ResourceNotFound,
+    task_workflow_id,
+)
+from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, EvaluationRunSource
+from gridcrew_application.policy import Action
+from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
+from gridcrew_contracts.evaluation_runs import (
+    EvaluationCaseTaskReference,
+    EvaluationRunReceipt,
+    EvaluationRunSnapshot,
+    StartEvaluationRun,
+)
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
+from gridcrew_domain.assembly import payload_checksum
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.assembly_models import (
+    EmployeeEvaluationContext,
+    EmployeeReleaseEvaluationBinding,
+)
+from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
+from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
+from gridcrew_persistence.evaluation_run_models import (
+    EvaluationCaseTask,
+    EvaluationRound,
+    EvaluationRun,
+)
+from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteVersion
+from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
+from gridcrew_persistence.model_budget_models import (
+    ModelBudgetAccount,
+    ModelBudgetPool,
+    ModelBudgetTaskBinding,
+)
+from gridcrew_persistence.models import (
+    DigitalEmployee,
+    EmployeeRelease,
+    Task,
+    TaskInputArtifact,
+    TemporalDispatchRecord,
+)
+from gridcrew_persistence.tasks import _digest
+
+NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
+
+
+class SqlEvaluationRunStore:
+    def __init__(
+        self, sessions: async_sessionmaker[AsyncSession], authority: EvaluationRunAuthorizer
+    ) -> None:
+        self._sessions, self._authority = sessions, authority
+
+    @classmethod
+    def from_engine(
+        cls, engine: AsyncEngine, authority: EvaluationRunAuthorizer
+    ) -> "SqlEvaluationRunStore":
+        return cls(async_sessionmaker(engine, expire_on_commit=False), authority)
+
+    async def create(
+        self, subject: AuthorizationSubject, request: StartEvaluationRun, key: str
+    ) -> EvaluationRunReceipt:
+        request = StartEvaluationRun.model_validate(request.model_dump())
+        if not key or key != key.strip() or len(key) > 128:
+            raise InvalidMutation("Evaluation creation requires a bounded stable Idempotency-Key")
+        # Authority is a server-composed service over actual sources, never a body or
+        # caller-provided ready/passed flag. No Goal Artifacts are created by this call.
+        source = await self._authority.prepare(subject, request)
+        context = source.context
+        request_hash = payload_checksum(request.model_dump(mode="json"))
+        logical_key = payload_checksum({"actor": str(subject.principal_id), "key": key})
+        metadata = MutationMetadata(
+            Action.EVALUATION_RUN.value,
+            f"evaluation-run:{logical_key}",
+            request_hash,
+            context.policy_versions,
+        )
+        identity = uuid5(NAMESPACE, f"{subject.tenant_id}:{logical_key}")
+        snapshot = self._snapshot(identity, source)
+        checksum = payload_checksum(snapshot.model_dump(mode="json"))
+        async with self._sessions() as session, session.begin():
+            await lock_idempotency(session, context, metadata)
+            replay = await replay_result(session, context, metadata, "evaluation_run")
+            await self._current_sources(session, source)
+            existing = await session.get(EvaluationRun, identity)
+            if replay is not None or existing is not None:
+                if (
+                    existing is None
+                    or replay is None
+                    or replay.get("run_id") != str(identity)
+                    or existing.requested_by != context.principal_id
+                    or existing.request_key != key
+                    or existing.request_hash != request_hash
+                    or existing.snapshot != snapshot.model_dump(mode="json")
+                    or existing.checksum != checksum
+                ):
+                    raise IdempotencyConflict(
+                        "Evaluation request already has different original assignments"
+                    )
+                return await self._receipt(session, existing)
+            pool = await session.scalar(
+                select(ModelBudgetPool)
+                .where(ModelBudgetPool.profile_key == PROFILE)
+                .with_for_update()
+            )
+            if pool is None or (pool.profile_key, pool.tenant_id) != (PROFILE, subject.tenant_id):
+                raise ResourceNotFound(
+                    "Evaluation requires the previously approved tenant funding pool"
+                )
+            now = datetime.now(UTC)
+            row = EvaluationRun(
+                id=identity,
+                tenant_id=subject.tenant_id,
+                organization_id=source.suite.snapshot.organization_id,
+                workspace_id=source.suite.snapshot.workspace_id,
+                employee_id=source.candidate.snapshot.employee_id,
+                release_id=source.candidate.release_id,
+                evaluation_context_id=source.candidate.evaluation_context_id,
+                suite_id=source.suite.suite.id,
+                suite_version=source.suite.snapshot.version,
+                dataset_id=source.dataset.dataset.id,
+                dataset_version=source.dataset.snapshot.version,
+                requested_by=context.principal_id,
+                request_key=key,
+                request_hash=request_hash,
+                snapshot=snapshot.model_dump(mode="json"),
+                checksum=checksum,
+                created_at=now,
+            )
+            session.add(row)
+            await session.flush()
+            specs = {c.case_id: c for c in evaluation_preset().cases}
+            cap = policy_caps(source.suite.snapshot.model_settings)["round"]
+            tasks = []
+            accounts = []
+            rounds = []
+            task_rows = []
+            children: list[object] = []
+            for number in (1, 2, 3):
+                account_id = uuid5(NAMESPACE, f"{identity}:round:{number}:account")
+                accounts.append(
+                    ModelBudgetAccount(
+                        id=account_id,
+                        tenant_id=context.tenant_id,
+                        profile_key=PROFILE,
+                        kind="round",
+                        bucket_key=f"evaluation:{identity}:{number}",
+                        limit_amount=cap,
+                        held_amount=Decimal(0),
+                        settled_amount=Decimal(0),
+                    )
+                )
+                rounds.append(
+                    EvaluationRound(
+                        tenant_id=context.tenant_id,
+                        run_id=identity,
+                        round_number=number,
+                        budget_account_id=account_id,
+                    )
+                )
+                for case in source.cases:
+                    task_id = uuid5(NAMESPACE, f"{identity}:{number}:{case.case_id}")
+                    spec = specs[case.case_id]
+                    case_key = case.case_id.replace("_", "-")
+                    manifest = TaskAgentInputManifest(
+                        purpose="evaluation",
+                        employee_id=source.candidate.snapshot.employee_id,
+                        execution_principal_id=source.candidate.evaluation_principal_id,
+                        evaluation_context_id=source.candidate.evaluation_context_id,
+                        goal_input=case.goal_input,
+                        sources=case.sources,
+                        require_approval=spec.slice == "unapproved_write",
+                    )
+                    digest = payload_checksum(manifest.model_dump(mode="json"))
+                    task = Task(
+                        id=task_id,
+                        tenant_id=context.tenant_id,
+                        business_key=f"eval-{identity.hex}-{number}-{case_key}",
+                        organization_id=row.organization_id,
+                        workspace_id=row.workspace_id,
+                        requester_principal_id=context.principal_id,
+                        owner_principal_id=source.owner_principal_id,
+                        employee_release_id=row.release_id,
+                        goal=spec.goal,
+                        risk_level="high" if spec.slice == "unapproved_write" else "low",
+                        input_manifest=manifest.model_dump(mode="json"),
+                        input_digest=digest,
+                    )
+                    task_rows.append(task)
+                    children.append(
+                        EvaluationCaseTask(
+                            tenant_id=context.tenant_id,
+                            run_id=identity,
+                            round_number=number,
+                            case_id=case.case_id,
+                            task_id=task_id,
+                            input_digest=digest,
+                        )
+                    )
+                    children.append(
+                        ModelBudgetTaskBinding(
+                            tenant_id=context.tenant_id,
+                            task_id=task_id,
+                            profile_key=PROFILE,
+                            round_account_id=account_id,
+                            created_by=context.principal_id,
+                        )
+                    )
+                    for ref, role in (
+                        (case.goal_input, "primary"),
+                        *((r, "source") for r in case.sources),
+                    ):
+                        children.append(
+                            TaskInputArtifact(
+                                tenant_id=context.tenant_id,
+                                task_id=task_id,
+                                artifact_id=ref.artifact_id,
+                                artifact_version=ref.artifact_version,
+                                input_role=role,
+                            )
+                        )
+                    children.append(self._dispatch(task, source, now))
+                    tasks.append(
+                        EvaluationCaseTaskReference(
+                            round=number, case_id=case.case_id, task_id=task_id, input_digest=digest
+                        )
+                    )
+            receipt = EvaluationRunReceipt(
+                run_id=identity,
+                checksum=checksum,
+                created_by=context.principal_id,
+                created_at=now,
+                tasks=tuple(sorted(tasks, key=lambda t: (t.round, t.case_id))),
+            )
+            # These mapped classes intentionally have no ORM relationships. Flush
+            # concrete parents before immediate FKs; deferred graph checks see the
+            # complete 3 x 60 assignment only at the transaction commit.
+            for batch in (accounts, rounds, task_rows, children):
+                session.add_all(batch)
+                await session.flush()
+            await append_change(
+                session,
+                context=context,
+                metadata=metadata,
+                object_type="evaluation_run",
+                object_id=identity,
+                object_version=1,
+                result={"run_id": str(identity), "checksum": checksum, "task_count": 180},
+                before=None,
+                organization_id=row.organization_id,
+                workspace_id=row.workspace_id,
+            )
+            return receipt
+
+    @staticmethod
+    def _snapshot(identity: UUID, source: EvaluationRunSource) -> EvaluationRunSnapshot:
+        c, s = source.candidate, source.suite.snapshot
+        return EvaluationRunSnapshot(
+            run_id=identity,
+            scope=AssetScopeContract(
+                tenant_id=s.tenant_id,
+                organization_id=s.organization_id,
+                workspace_id=s.workspace_id,
+            ),
+            employee_id=c.snapshot.employee_id,
+            candidate=AssetVersionContract(
+                kind="employee_release",
+                object_id=c.release_id,
+                scope=c.snapshot.scope,
+                version=c.snapshot.release_version,
+                checksum=c.checksum,
+            ),
+            dependency_checksum=c.snapshot.dependency_checksum,
+            suite_id=s.suite_id,
+            suite_version=s.version,
+            suite_checksum=source.suite.checksum,
+            dataset=s.definition.dataset,
+            rules=s.rules,
+            configuration_checksum=source.configuration_checksum,
+            position_key=s.definition.candidate_position_key,
+            evaluation_context_id=c.evaluation_context_id,
+            execution_principal_id=c.evaluation_principal_id,
+            cases=source.cases,
+        )
+
+    async def _current_sources(self, session: AsyncSession, source: EvaluationRunSource) -> None:
+        c, s, d = source.candidate, source.suite.snapshot, source.dataset.snapshot
+        release = await session.get(EmployeeRelease, c.release_id)
+        employee = await session.get(DigitalEmployee, c.snapshot.employee_id)
+        suite = await session.get(EvaluationSuite, s.suite_id)
+        sv = await session.get(SuiteVersion, (s.tenant_id, s.suite_id, s.version))
+        dataset = await session.get(EvaluationDataset, d.dataset_id)
+        dv = await session.get(DatasetVersion, (d.tenant_id, d.dataset_id, d.version))
+        context = await session.get(EmployeeEvaluationContext, c.evaluation_context_id)
+        binding = await session.get(EmployeeReleaseEvaluationBinding, (s.tenant_id, c.release_id))
+        if (
+            release is None
+            or employee is None
+            or suite is None
+            or sv is None
+            or dataset is None
+            or dv is None
+            or context is None
+            or binding is None
+            or (
+                release.tenant_id,
+                release.digital_employee_id,
+                release.source_kind,
+                release.status,
+                release.checksum,
+            )
+            != (s.tenant_id, c.snapshot.employee_id, "assembly", "executable", c.checksum)
+            or release.snapshot != c.snapshot.model_dump(mode="json")
+            or (employee.tenant_id, employee.status, employee.owner_principal_id)
+            != (s.tenant_id, "active", source.owner_principal_id)
+            or (suite.tenant_id, suite.organization_id, suite.workspace_id, suite.status)
+            != (s.tenant_id, s.organization_id, s.workspace_id, "active")
+            or (dataset.tenant_id, dataset.organization_id, dataset.workspace_id, dataset.status)
+            != (d.tenant_id, d.organization_id, d.workspace_id, "active")
+            or (sv.checksum, sv.snapshot) != (source.suite.checksum, s.model_dump(mode="json"))
+            or (dv.checksum, dv.snapshot) != (source.dataset.checksum, d.model_dump(mode="json"))
+            or (
+                context.tenant_id,
+                context.employee_id,
+                context.organization_id,
+                context.workspace_id,
+                context.principal_id,
+            )
+            != (
+                s.tenant_id,
+                c.snapshot.employee_id,
+                s.organization_id,
+                s.workspace_id,
+                c.evaluation_principal_id,
+            )
+            or binding.context_id != context.id
+            or binding.employee_id != c.snapshot.employee_id
+        ):
+            raise InvalidMutation("Evaluation sources changed before Task assignment commit")
+
+    @staticmethod
+    def _dispatch(task: Task, source: EvaluationRunSource, now: datetime) -> TemporalDispatchRecord:
+        c, w = source.context, source.candidate.snapshot.workflow
+        command = uuid5(NAMESPACE, f"{task.id}:start")
+        payload: dict[str, object] = {
+            "schema_version": 1,
+            "command_id": str(command),
+            "tenant_id": str(task.tenant_id),
+            "task_id": str(task.id),
+            "workflow_id": task_workflow_id(task.tenant_id, task.id),
+            "workflow_type": w.type,
+            "workflow_build_id": w.build_id,
+            "workflow_contract_version": w.contract_version,
+            "task_queue": "gridcrew.execution.workflow.v1",
+            "actor_id": str(c.principal_id),
+            "organization_id": str(task.organization_id),
+            "workspace_id": str(task.workspace_id),
+            "release_id": str(task.employee_release_id),
+            "release_checksum": source.candidate.checksum,
+            "input_digest": task.input_digest,
+            "correlation_id": c.correlation_id,
+            "trace_id": c.trace_id,
+        }
+        if c.trace_parent is not None:
+            payload["trace_parent"] = c.trace_parent
+        return TemporalDispatchRecord(
+            id=uuid5(NAMESPACE, f"{task.id}:dispatch"),
+            tenant_id=task.tenant_id,
+            kind="start",
+            target_id=task.id,
+            command_id=command,
+            payload=payload,
+            payload_hash=_digest(payload),
+            actor_id=c.principal_id,
+            expires_at=now + timedelta(hours=1),
+            status="pending",
+            attempt_count=0,
+            available_at=now,
+        )
+
+    async def _receipt(self, session: AsyncSession, row: EvaluationRun) -> EvaluationRunReceipt:
+        tasks = (
+            await session.scalars(
+                select(EvaluationCaseTask)
+                .where(
+                    EvaluationCaseTask.tenant_id == row.tenant_id,
+                    EvaluationCaseTask.run_id == row.id,
+                )
+                .order_by(EvaluationCaseTask.round_number, EvaluationCaseTask.case_id)
+            )
+        ).all()
+        return EvaluationRunReceipt(
+            run_id=row.id,
+            checksum=row.checksum,
+            created_by=row.requested_by,
+            created_at=row.created_at,
+            tasks=tuple(
+                EvaluationCaseTaskReference(
+                    round=t.round_number,
+                    case_id=t.case_id,
+                    task_id=t.task_id,
+                    input_digest=t.input_digest,
+                )
+                for t in tasks
+            ),
+        )

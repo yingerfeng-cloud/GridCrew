@@ -29,7 +29,87 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0035_m3_task_agent_preparation"
+M3_HEAD = "0036_m3_evaluation_case_tasks"
+
+
+@pytest.mark.integration
+async def test_evaluation_assignment_tables_have_scoped_keys_and_immutable_graph_guards() -> None:
+    """Prepared catalog verification; not run while Docker verification is deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            for table in (
+                "evaluation_case_inputs",
+                "evaluation_runs",
+                "evaluation_rounds",
+                "evaluation_case_tasks",
+            ):
+                triggers = set(
+                    await connection.scalars(
+                        text(
+                            "SELECT tgname FROM pg_trigger WHERE tgrelid=to_regclass(:table) "
+                            "AND NOT tgisinternal"
+                        ),
+                        {"table": table},
+                    )
+                )
+                assert f"trg_{table}_immutable" in triggers
+                fks = await connection.run_sync(
+                    lambda sync, name: inspect(sync).get_foreign_keys(name), table
+                )
+                assert fks and all(fk["constrained_columns"][0] == "tenant_id" for fk in fks)
+            assert await connection.scalar(
+                text(
+                    "SELECT tgdeferrable AND tginitdeferred FROM pg_trigger "
+                    "WHERE tgname='trg_evaluation_run_graph'"
+                )
+            )
+            body = await connection.scalar(
+                text("SELECT pg_get_functiondef('gridcrew_evaluation_run_graph()'::regprocedure)")
+            )
+            assert all(
+                name in body
+                for name in (
+                    "model_budget_task_bindings",
+                    "task_input_artifacts",
+                    "employee_release_evaluation_bindings",
+                    "temporal_dispatch_records",
+                )
+            )
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("case", ["unknown-case", "source_cite-N01"])
+async def test_case_input_cannot_be_forged_without_frozen_scoped_artifact(case: str) -> None:
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.begin() as connection:
+            with pytest.raises(DBAPIError, match="differs from frozen scoped bytes"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO evaluation_case_inputs (tenant_id,dataset_id,"
+                            "dataset_version,case_id,artifact_id,artifact_version,checksum,"
+                            "preset_checksum,created_by,created_at) VALUES "
+                            "(:tenant,:dataset,1,:case,:artifact,1,:sha,:sha,:actor,now())"
+                        ),
+                        {
+                            "tenant": uuid4(),
+                            "dataset": uuid4(),
+                            "case": case,
+                            "artifact": uuid4(),
+                            "sha": "a" * 64,
+                            "actor": uuid4(),
+                        },
+                    )
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.integration

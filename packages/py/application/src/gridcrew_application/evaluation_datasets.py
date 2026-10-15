@@ -243,6 +243,28 @@ class EvaluationDatasetService:
         obj, _, _, _ = await self._object(subject, identity, Action.EVALUATION_READ)
         return await self.get_version(subject, identity, obj.current_version)
 
+    async def verify_for_run(
+        self, subject: AuthorizationSubject, identity: UUID, version: int
+    ) -> EvaluationDatasetVersionView:
+        record = await self.get_version(subject, identity, version)
+        if record.dataset.status != "active":
+            raise InvalidMutation("Disabled evaluation dataset cannot start a run")
+        workspace = await self._platform.get_workspace(subject, record.snapshot.workspace_id)
+        bindings = tuple(
+            EvaluationFixtureBinding(
+                fixture_key=v.fixture_key,
+                source_version=v.source_version,
+                source_registration_id=v.source_registration_id,
+            )
+            for v in record.snapshot.fixtures
+        )
+        checked = await self._snapshot(
+            subject, workspace, identity, version, bindings, verify_bytes=True
+        )
+        if checked != record.snapshot:
+            raise InvalidMutation("Evaluation run dataset bytes or provenance changed")
+        return record
+
     async def recent(
         self, subject: AuthorizationSubject, limit: int
     ) -> tuple[tuple[EvaluationDatasetView, ...], bool]:

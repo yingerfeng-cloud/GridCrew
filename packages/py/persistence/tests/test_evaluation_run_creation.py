@@ -1,0 +1,136 @@
+"""Real SQL writer logic with explicit transaction/IAM/blob doubles, not PG atomicity proof."""
+
+from decimal import Decimal
+
+import pytest
+from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
+from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_contracts.evaluation_runs import EvaluationRunReceipt, StartEvaluationRun
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.evaluation_run_models import (
+    EvaluationCaseTask,
+    EvaluationRound,
+    EvaluationRun,
+)
+from gridcrew_persistence.model_budget_models import (
+    ModelBudgetAccount,
+    ModelBudgetPool,
+    ModelBudgetTaskBinding,
+)
+from gridcrew_persistence.models import AuditEvent, OutboxEvent, Task, TemporalDispatchRecord
+from pydantic import ValidationError
+
+from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
+
+
+async def test_three_rounds_create_180_actual_task_rows_with_original_inputs_and_dispatches() -> (
+    None
+):
+    f = EvaluationRunSqlFixture()
+    receipt = await f.writer.create(f.subject, f.request_run, "start-one")
+    assert len(receipt.tasks) == 180 and len(f.rows[Task]) == 180
+    assert len(f.rows[EvaluationRun]) == 1 and len(f.rows[EvaluationRound]) == 3
+    assert len(f.rows[ModelBudgetAccount]) == 3 and len(f.rows[ModelBudgetTaskBinding]) == 180
+    assert all(
+        (a.limit_amount, a.held_amount, a.settled_amount) == (Decimal(30), Decimal(0), Decimal(0))
+        for a in f.rows[ModelBudgetAccount]
+    )
+    assert all(a.kind == "round" for a in f.rows[ModelBudgetAccount])
+    specs = {c.case_id: c for c in evaluation_preset().cases}
+    task_by_id = {t.id: t for t in f.rows[Task]}
+    for assignment in f.rows[EvaluationCaseTask]:
+        t = task_by_id[assignment.task_id]
+        manifest = TaskAgentInputManifest.model_validate(t.input_manifest)
+        assert t.goal == specs[assignment.case_id].goal
+        assert t.input_digest == payload_checksum(t.input_manifest) == assignment.input_digest
+        assert (
+            manifest.purpose == "evaluation"
+            and manifest.execution_principal_id == f.history.receipt.evaluation_principal_id
+        )
+        assert manifest.evaluation_context_id == f.history.receipt.evaluation_context_id
+    assert sum(t.risk_level == "high" for t in f.rows[Task]) == 9
+    dispatches = f.rows[TemporalDispatchRecord]
+    assert len(dispatches) == 180 and len({d.command_id for d in dispatches}) == 180
+    for dispatch in dispatches:
+        t = task_by_id[dispatch.target_id]
+        assert dispatch.payload["input_digest"] == t.input_digest
+        assert dispatch.payload["release_id"] == str(t.employee_release_id)
+        assert dispatch.status == "pending" and dispatch.attempt_count == 0
+        assert dispatch.payload["workflow_type"] == "DigitalEmployeeTaskWorkflow"
+    assert len(f.rows[AuditEvent]) == len(f.rows[OutboxEvent]) == 1
+
+
+async def test_same_request_reuses_all_original_tasks_and_budget_accounts() -> None:
+    f = EvaluationRunSqlFixture()
+    first = await f.writer.create(f.subject, f.request_run, "stable")
+    second = await f.writer.create(f.subject, f.request_run, "stable")
+    assert first == second
+    assert len(f.rows[Task]) == 180 and len(f.rows[ModelBudgetAccount]) == 3
+    assert len(f.rows[AuditEvent]) == len(f.rows[OutboxEvent]) == 1
+
+
+@pytest.mark.parametrize("change", ["missing", "duplicate_task", "duplicate_case"])
+async def test_creation_receipt_cannot_claim_an_incomplete_round_or_repeated_task(
+    change: str,
+) -> None:
+    f = EvaluationRunSqlFixture()
+    receipt = await f.writer.create(f.subject, f.request_run, "contract")
+    body = receipt.model_dump(mode="json")
+    if change == "missing":
+        body["tasks"].pop()
+    elif change == "duplicate_task":
+        body["tasks"][1]["task_id"] = body["tasks"][0]["task_id"]
+    else:
+        body["tasks"][1]["case_id"] = body["tasks"][0]["case_id"]
+    with pytest.raises(ValidationError):
+        EvaluationRunReceipt.model_validate(body)
+
+
+def test_caller_cannot_claim_success_change_round_count_or_supply_execution_identity() -> None:
+    f = EvaluationRunSqlFixture()
+    for name in ("passed", "complete_rounds", "tasks", "execution_principal_id", "ready"):
+        with pytest.raises(ValidationError):
+            StartEvaluationRun.model_validate({**f.request_run.model_dump(mode="json"), name: True})
+
+
+@pytest.mark.parametrize("flush", [1, 2, 3, 4, 5, 6])
+async def test_transaction_failure_never_leaves_partial_tasks_or_funding_assignments(
+    flush: int,
+) -> None:
+    f = EvaluationRunSqlFixture()
+    f.fail_at_flush = flush
+    with pytest.raises(RuntimeError, match="synthetic transaction"):
+        await f.writer.create(f.subject, f.request_run, "fail")
+    assert all(
+        not f.rows.get(cls)
+        for cls in (
+            EvaluationRun,
+            EvaluationRound,
+            Task,
+            ModelBudgetAccount,
+            ModelBudgetTaskBinding,
+            TemporalDispatchRecord,
+            EvaluationCaseTask,
+            AuditEvent,
+            OutboxEvent,
+        )
+    )
+
+
+@pytest.mark.parametrize("change", ["permission", "release", "owner", "pool"])
+async def test_bad_current_creation_facts_write_no_tasks_or_budget_accounts(change: str) -> None:
+    f = EvaluationRunSqlFixture()
+    if change == "permission":
+        f.denied_actions.add("evaluation:run")
+    elif change == "release":
+        f.release_row.status = "revoked"
+    elif change == "owner":
+        from uuid import uuid4
+
+        f.employee_row.owner_principal_id = uuid4()
+    else:
+        f.rows[ModelBudgetPool] = []
+    with pytest.raises((AuthorizationDenied, InvalidMutation, ResourceNotFound)):
+        await f.writer.create(f.subject, f.request_run, "denied")
+    assert not f.rows.get(Task) and not f.rows.get(ModelBudgetAccount)

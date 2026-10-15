@@ -83,7 +83,9 @@ async def fixture() -> tuple[
         model.object_id: ModelPolicyDefinition(name="Model"),
         autonomy.object_id: AutonomyPolicyDefinition(name="Autonomy"),
     }
-    state = SimpleNamespace(denied=False, missing_environment=False, active=True)
+    state = SimpleNamespace(
+        denied=False, missing_environment=False, active=True, environment_writing=[]
+    )
 
     async def policy_object(*_: object) -> object:
         return SimpleNamespace(status="active" if state.active else "disabled")
@@ -103,7 +105,8 @@ async def fixture() -> tuple[
             ),
         )
 
-    async def environment(*_: object, **__: object) -> object:
+    async def environment(*_: object, **options: object) -> object:
+        state.environment_writing.append(options.get("writing"))
         return SimpleNamespace(
             object=SimpleNamespace(
                 tenant_id=f.artifact.tenant_id,
@@ -207,6 +210,39 @@ async def test_history_and_list_recheck_current_source_and_policy_permissions() 
     state.denied, sources.denied = False, True
     with pytest.raises(AuthorizationDenied):
         await service.get(f.subject, value.suite.id)
+    assert store.writes == 1
+
+
+async def test_run_verification_rechecks_current_active_policy_and_environment() -> None:
+    f, _, state, store, service, request = await fixture()
+    value = await service.create(f.subject, request, "suite-create")
+    state.environment_writing.clear()
+    assert await service.verify_for_run(f.subject, value.suite.id, 1) == value
+    assert state.environment_writing == [False, True]
+    assert store.writes == 1
+
+
+@pytest.mark.parametrize("change", ["suite_disabled", "policy_disabled", "rules", "permission"])
+async def test_run_verification_refuses_historical_but_unavailable_configuration(
+    change: str,
+) -> None:
+    f, _, state, store, service, request = await fixture()
+    value = await service.create(f.subject, request, "suite-create")
+    if change == "suite_disabled":
+        store.record = value.model_copy(
+            update={"suite": value.suite.model_copy(update={"status": "disabled"})}
+        )
+    elif change == "policy_disabled":
+        state.active = False
+    elif change == "rules":
+        rules = value.snapshot.rules.model_copy(update={"minimum_correct_routing": 8})
+        store.record = value.model_copy(
+            update={"snapshot": value.snapshot.model_copy(update={"rules": rules})}
+        )
+    else:
+        state.denied = True
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await service.verify_for_run(f.subject, value.suite.id, 1)
     assert store.writes == 1
 
 

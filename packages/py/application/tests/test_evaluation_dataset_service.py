@@ -179,6 +179,44 @@ async def test_get_and_list_reauthorize_every_source_and_hide_revoked_reads() ->
     assert store.writes == 1
 
 
+async def test_run_verification_rereads_all_source_bytes_without_changing_registration() -> None:
+    f, store, sources, service, request = fixture()
+    value = await service.create(f.subject, request, "fixture-create")
+    sources.calls.clear()
+    assert await service.verify_for_run(f.subject, value.dataset.id, 1) == value
+    assert sources.calls == [False] * 20 + [True] * 20
+    assert store.writes == 1
+
+
+@pytest.mark.parametrize("change", ["disabled", "permission", "bytes", "provenance"])
+async def test_run_verification_refuses_disabled_revoked_or_changed_source(
+    change: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    f, store, sources, service, request = fixture()
+    value = await service.create(f.subject, request, "fixture-create")
+    if change == "disabled":
+        store.record = value.model_copy(
+            update={"dataset": value.dataset.model_copy(update={"status": "disabled"})}
+        )
+    elif change == "permission":
+        sources.denied = True
+    else:
+        original = sources.resolve
+
+        async def changed(*args: Any, **kwargs: Any) -> VerifiedEvaluationFixture:
+            record = await original(*args, **kwargs)
+            if kwargs["verify_bytes"]:
+                if change == "bytes":
+                    raise InvalidMutation("Actual source bytes changed")
+                return record.model_copy(update={"source_read_id": uuid4()})
+            return record
+
+        monkeypatch.setattr(sources, "resolve", changed)
+    with pytest.raises((AuthorizationDenied, InvalidMutation)):
+        await service.verify_for_run(f.subject, value.dataset.id, 1)
+    assert store.writes == 1
+
+
 async def test_changed_fixture_key_is_rejected_before_any_source_resolution() -> None:
     f, store, sources, service, request = fixture()
     changed = request.fixtures[0].model_copy(update={"fixture_key": "unapproved.fixture"})
@@ -199,10 +237,15 @@ def test_client_cannot_reduce_count_or_add_answers_passed_or_thresholds() -> Non
 
 
 def test_evaluation_actions_require_explicit_grants_instead_of_automatic_admin() -> None:
-    assert {Action.EVALUATION_READ.value, Action.EVALUATION_MANAGE.value} <= M3_AUTHORING_ACTIONS
+    assert {
+        Action.EVALUATION_READ.value,
+        Action.EVALUATION_MANAGE.value,
+        Action.EVALUATION_RUN.value,
+    } <= M3_AUTHORING_ACTIONS
     from gridcrew_application.access_control import BASELINE_ROLE_ACTIONS
 
     assert not set(BASELINE_ROLE_ACTIONS["tenant_admin"]) & {
         Action.EVALUATION_READ.value,
         Action.EVALUATION_MANAGE.value,
+        Action.EVALUATION_RUN.value,
     }

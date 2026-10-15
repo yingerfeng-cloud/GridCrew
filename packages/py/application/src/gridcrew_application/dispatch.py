@@ -16,6 +16,7 @@ from gridcrew_application.authorization import (
     AuthorizationRequest,
     ResourceScope,
 )
+from gridcrew_application.platform import AuthorizationDenied, InvalidMutation, ResourceNotFound
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes
 
 
@@ -37,6 +38,10 @@ class StartDispatch:
     payload_hash: str
     attempt_count: int
     expires_at: datetime
+
+
+class AssembledTaskStartQualification(Protocol):
+    async def require_current(self, dispatch: StartDispatch) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,6 +160,7 @@ class TemporalDispatchService:
         environment: str,
         batch_size: int = 20,
         lease_duration: timedelta = timedelta(seconds=30),
+        assembly_qualification: AssembledTaskStartQualification | None = None,
     ) -> None:
         self._authorization = authorization
         self._store = store
@@ -162,6 +168,7 @@ class TemporalDispatchService:
         self._environment = environment
         self._batch_size = batch_size
         self._lease_duration = lease_duration
+        self._assembly_qualification = assembly_qualification
 
     async def run_once(self, worker_id: str) -> DispatchRunResult:
         now = datetime.now(UTC)
@@ -276,6 +283,13 @@ class TemporalDispatchService:
         )
         if snapshot is None or not decision.allowed:
             return "authorization_revoked"
+        if dispatch.release_source_kind == "assembly":
+            if self._assembly_qualification is None:
+                return "assembly_dispatch_not_configured"
+            try:
+                await self._assembly_qualification.require_current(dispatch)
+            except (AuthorizationDenied, InvalidMutation, ResourceNotFound, ValueError):
+                return "assembly_dispatch_not_qualified"
         return None
 
 
