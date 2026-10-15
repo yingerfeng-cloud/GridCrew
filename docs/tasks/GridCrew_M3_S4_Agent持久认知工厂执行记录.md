@@ -32,7 +32,7 @@ Agent 增加对现有 domain、model-gateway、object-store、persistence、tool
 
 mypy **640 源文件**、Ruff、**642 文件**格式、严格资料基线、S0 冻结、OpenAPI/TypeScript 可复现、差异检查及密钥扫描通过。许可证检查 **380 Node / 89 Python** 通过。M2 历史回放/默认入口回归包含在软件全量中；本轮没有修改 Workflow 实现源或重录历史，也没有新增 API/前端。
 
-初次局部 mypy 只传两个模块，因工作区源码未纳入而报未声明 typed；改用项目规定的全源码检查通过。初次测试误用了不存在的认证枚举，两次运行分别报错后改为实际 browser_session；busy 用例原预期忽略了关闭 inventory 的当前目标检查，已改为验证拒绝且零发送。新增原生断言最初误认为无副作用失败应进入补偿，实际仅准备即终止；更正后验证原 unknown 返回和零工具/交付，并严格回放通过。这些失败均不计通过，没有调整产品门禁去迎合测试。
+初次局部 mypy 只传两个模块，因工作区源码未纳入而报未声明 typed；改用项目规定的全源码检查通过。初次测试误用了不存在的认证枚举，两次运行分别报错后改为实际 browser_session；busy 用例原预期忽略了关闭 inventory 的当前目标检查，已改为验证拒绝且零发送。新增原生断言最初误认为无副作用失败应进入补偿，实际仅准备即终止；更正后验证原 unknown 返回和零工具/交付，并严格回放通过。资料严格检查还曾在机器记录文件生成前启动，报该链接缺失；文件生成后已按顺序复验通过。这些失败均不计通过，没有调整产品门禁去迎合测试。
 
 公开 Tokenization 能力尚不能直接替代完整聊天计量：[百炼文档](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/text-generation)说明角色和模板边界也占输入 Token；[火山分词接口](https://docs.volcengine.com/docs/ark/tokenization-api?lang=en)展示的是文本分词。当前未取得这两个固定模型的完整聊天计量依据，不以字数/文本 Token 猜测并标记 includes_chat_framing。此项仍待完成，没有放宽冻结输入/预算上限。
 

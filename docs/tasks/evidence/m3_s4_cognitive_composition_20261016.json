@@ -6,8 +6,8 @@
   "sources": [
     {
       "path": "docs/tasks/GridCrew_M3_S4_Agent持久认知工厂执行记录.md",
-      "bytes": 7757,
-      "sha256": "22e6e13eff57b81328d1ff2657efd035e11bd9affa8b18f267037add4b4f0c25"
+      "bytes": 7883,
+      "sha256": "abd845c6b96b2b34f49bc8c548e5490c0ea43157100559057251b36999eb3122"
     },
     {
       "path": "docs/tasks/evidence/m3_s4_before_cognitive_composition_20261016.lock",
@@ -126,7 +126,12 @@
       ]
     },
     "external_lock_records_unchanged": 91,
-    "output_provenance": "Observed tool results. This JSON is a result summary, not an archived full stdout log."
+    "output_provenance": "Observed tool results. This JSON is a result summary, not an archived full stdout log.",
+    "security_scan": {
+      "exit_code": 0,
+      "candidate_source_count": 1135,
+      "private_env_ignored": true
+    }
   },
   "boundaries": {
     "docker_started": false,
@@ -149,5 +154,12 @@
     "real_database_and_provider_acceptance",
     "full_three_round_evaluation",
     "S7_S8"
+  ],
+  "initial_failures_recorded": [
+    "partial_mypy_without_workspace_sources",
+    "nonexistent_authentication_enum",
+    "closed_inventory_busy_expectation",
+    "no_side_effect_compensation_expectation",
+    "baseline_started_before_evidence_file_was_written"
   ]
 }
