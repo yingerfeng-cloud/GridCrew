@@ -11,7 +11,7 @@ from collections.abc import AsyncIterable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 from uuid import UUID, uuid5
 
 from gridcrew_domain import ActorType
@@ -208,6 +208,11 @@ class ArtifactObjectStore(Protocol):
     def get_bytes(self, key: str) -> bytes: ...
 
     def delete(self, key: str) -> None: ...
+
+
+@runtime_checkable
+class BoundedArtifactObjectStore(Protocol):
+    def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes: ...
 
 
 class ArtifactStore(Protocol):
@@ -584,6 +589,7 @@ class ArtifactService:
             "model_input_envelope_v1",
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
+            "capability_execution_result_v1",
         }:
             raise InvalidMutation(
                 "Private model/Agent Evidence requires its controlled runtime producer"
@@ -852,6 +858,18 @@ class ArtifactService:
         artifact_id: UUID,
         version: int,
     ) -> ArtifactDownload:
+        return await self._download(subject, artifact_id, version, None)
+
+    async def download_bounded(
+        self, subject: AuthorizationSubject, artifact_id: UUID, version: int, *, max_bytes: int
+    ) -> ArtifactDownload:
+        if type(max_bytes) is not int or not 1 <= max_bytes <= 262144:
+            raise InvalidMutation("Bounded Artifact download requires a supported positive limit")
+        return await self._download(subject, artifact_id, version, max_bytes)
+
+    async def _download(
+        self, subject: AuthorizationSubject, artifact_id: UUID, version: int, max_bytes: int | None
+    ) -> ArtifactDownload:
         artifact = await self._artifact(subject, artifact_id)
         await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, artifact)
         stored_version = await self._store.get_version(subject.tenant_id, artifact.id, version)
@@ -859,10 +877,19 @@ class ArtifactService:
             raise ResourceNotFound("artifact version not found")
         if stored_version.scan_status in {"blocked", "failed"}:
             raise ArtifactContentRejected("artifact version is not downloadable")
+        if max_bytes is not None and stored_version.size_bytes > max_bytes:
+            raise ArtifactTooLarge("artifact version exceeds the bounded download limit")
         try:
-            content = await asyncio.to_thread(
-                self._object_store.get_bytes, stored_version.object_key
-            )
+            if max_bytes is None:
+                content = await asyncio.to_thread(
+                    self._object_store.get_bytes, stored_version.object_key
+                )
+            else:
+                if not isinstance(self._object_store, BoundedArtifactObjectStore):
+                    raise ArtifactStorageUnavailable("bounded object reads are unavailable")
+                content = await asyncio.to_thread(
+                    self._object_store.get_bytes_bounded, stored_version.object_key, max_bytes
+                )
         except Exception as error:
             raise ArtifactStorageUnavailable("object storage read failed") from error
         checksum = hashlib.sha256(content).hexdigest()

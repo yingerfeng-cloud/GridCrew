@@ -26,6 +26,7 @@ from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
         "model_input_envelope_v1",
         "model_transport_observation_v1",
         "agent_decision_validation_v1",
+        "capability_execution_result_v1",
     ],
 )
 async def test_manual_evidence_creation_rejects_reserved_runtime_sources_before_storage(

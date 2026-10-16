@@ -35,6 +35,7 @@ from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import EmployeeRelease, Task
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
@@ -67,10 +68,12 @@ class SqlCapabilityCallChecks:
         artifacts: ArtifactService,
         environments: ConnectorEnvironmentService,
         nested: SqlNestedToolCalls,
+        outputs: SqlTaskCapabilityOutputs | None = None,
     ) -> None:
         self._sessions, self._registrations = sessions, registrations
         self._registry, self._policies, self._platform = registry, policies, platform
         self._artifacts, self._environments, self._nested = artifacts, environments, nested
+        self._outputs = outputs
 
     async def check(self, request: TaskAgentStepRequest) -> CheckedCapabilityCall:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
@@ -78,16 +81,23 @@ class SqlCapabilityCallChecks:
             await self._registrations._authorize(session, request)
         source = await self._registrations._source.read(request)
         # A plan dependency is not proof that a receipt/output was actually produced.
+        prior = {}
         if request.dependencies or request.step.depends_on:
-            raise InvalidMutation(
-                "Capability dependencies require persisted output and receipt proof"
-            )
-        parameters = source.decision.materialize(request.step.step_key, {})
+            if self._outputs is None:
+                raise InvalidMutation(
+                    "Capability dependencies require persisted output and receipt proof"
+                )
+            prior = await self._outputs.read(request)
+        parameters = source.decision.materialize(request.step.step_key, prior)
         async with self._sessions() as session:
             first = await self._current(session, request, parameters)
         again = await self._registrations._source.read(request)
         if again != source:
             raise InvalidMutation("Capability source changed during call validation")
+        if request.dependencies:
+            assert self._outputs is not None
+            if await self._outputs.read(request) != prior:
+                raise InvalidMutation("Capability predecessor output changed during validation")
         async with self._sessions() as session:
             last = await self._current(session, request, parameters)
             if last != first:

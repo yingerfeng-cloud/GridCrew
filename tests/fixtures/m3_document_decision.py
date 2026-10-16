@@ -114,7 +114,7 @@ def citation_graph(d: DecisionFixture) -> ConnectorEnvironmentRecord:
                         "expected_checksum": d.m.references[1].checksum,
                     },
                     "start_line": 1,
-                    "end_line": 2,
+                    "end_line": 1,
                 }
             ),
         }

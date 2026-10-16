@@ -208,3 +208,34 @@ async def test_capability_attempts_have_concrete_run_refs_and_deferred_counter_g
             )
     finally:
         await engine.dispose()
+
+
+async def test_capability_results_have_scoped_output_graph_and_atomic_evidence_guard() -> None:
+    """Prepared native catalog check; Docker/PostgreSQL validation remains deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            for table in ("skill_run_results", "tool_call_results"):
+                links = await connection.run_sync(partial(_capability_keys, table=table))
+                assert len(links) == 7 and all(
+                    link["constrained_columns"][0] == "tenant_id" for link in links
+                )
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled,tgdeferrable,tginitdeferred FROM pg_trigger "
+                        "WHERE tgname IN ("
+                        "'trg_skill_run_results_graph','trg_tool_call_results_graph','trg_skill_run_results_guard',"
+                        "'trg_tool_call_results_guard','trg_capability_result_evidence_guard','trg_capability_result_evidence_graph')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 6 and all(row.tgenabled == "O" for row in guards)
+            deferred = next(
+                row for row in guards if row.tgname == "trg_capability_result_evidence_graph"
+            )
+            assert deferred.tgdeferrable and deferred.tginitdeferred
+    finally:
+        await engine.dispose()

@@ -1,5 +1,7 @@
 """Real source/checker/IAM with explicit Registry/policy/SQL/storage test data."""
 
+import json
+from copy import deepcopy
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
@@ -122,8 +124,20 @@ def decision_with_permissions(
         d.decision["selected_skill"] = d.skill.model_dump(mode="json")
         d.decision["plan"][0]["capability"] = d.skill.model_dump(mode="json")
     if dependent:
-        d.decision["plan"].insert(0, d.step("first"))
+        first = deepcopy(d.decision["plan"][0])
+        first["step_key"] = "first"
+        d.decision["plan"].insert(0, first)
         d.decision["plan"][1]["depends_on"] = ["first"]
+        arguments = json.loads(d.decision["plan"][1]["arguments_json"])
+        if "artifact" in arguments:
+            arguments.pop("artifact")
+            d.decision["plan"][1]["arguments_json"] = json.dumps(arguments)
+            d.decision["plan"][1]["input_references"] = [
+                {
+                    "parameter": "artifact",
+                    "value": {"kind": "step_output", "step_key": "first", "path": ["artifact"]},
+                }
+            ]
     body = d.m.body
     ref = body["content"]["permission_policies"][0]
     ref["scope"] = {

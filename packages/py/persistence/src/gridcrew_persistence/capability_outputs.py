@@ -1,0 +1,799 @@
+"""Read actual immutable result/attempt/Evidence/Artifact graphs for one pending Task step.
+
+No caller output model is accepted. This module does not produce a result or dispatch a tool.
+"""
+
+import hashlib
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import cast
+from uuid import UUID, uuid5
+
+from gridcrew_application import (
+    ArtifactService,
+    AuthorizationRequest,
+    AuthorizationSubject,
+    InvalidMutation,
+    ResourceAttributes,
+    ResourceScope,
+)
+from gridcrew_application.agent_decisions import AgentCapabilityContract
+from gridcrew_application.artifacts import ArtifactVersionRecord
+from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.authoring import VersionedObjectRecord
+from gridcrew_application.capability_identity import (
+    capability_operation_id,
+    capability_request_hash,
+    nested_tool_operation_id,
+    nested_tool_request_hash,
+)
+from gridcrew_application.platform_skills import cite_document, verify_file
+from gridcrew_application.policy import Action
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
+from gridcrew_contracts.capability_results import (
+    CAPABILITY_RESULT_KIND,
+    CAPABILITY_RESULT_SOURCE,
+    CapabilityResultDocument,
+)
+from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.platform_skills import (
+    DocumentCitationInput,
+    DocumentCitationOutput,
+    FileInspectionInput,
+    FileInspectionOutput,
+    FileVerificationOutput,
+)
+from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
+from gridcrew_contracts.task_agent import (
+    TaskAgentNestedToolRequest,
+    TaskAgentReceipt,
+    TaskAgentStep,
+    TaskAgentStepRequest,
+    task_step_request_checksum,
+)
+from gridcrew_domain.assembly import AssetKind, payload_checksum
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
+from gridcrew_persistence.capability_models import SkillRun, ToolCall
+from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
+from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    ArtifactEvidenceLink,
+    EmployeeRelease,
+    Task,
+)
+from gridcrew_persistence.selected_permissions import (
+    require_current_actions,
+    require_selected_permissions,
+)
+from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
+
+
+class _RecordedTool:
+    def __init__(self, parameters: FrozenContract, output: FrozenContract) -> None:
+        self.parameters, self.output = parameters, output
+
+    async def inspect_file(self, request: FileInspectionInput) -> FileInspectionOutput:
+        if request != self.parameters or not isinstance(self.output, FileInspectionOutput):
+            raise InvalidMutation("Stored File Skill children differ from the actual Tool contract")
+        return self.output
+
+    async def read_document(self, request: DocumentReadInput) -> DocumentReadOutput:
+        if request != self.parameters or not isinstance(self.output, DocumentReadOutput):
+            raise InvalidMutation("Stored citation children differ from the actual Tool contract")
+        return self.output
+
+
+@dataclass
+class _Read:
+    request: TaskAgentStepRequest
+    source: CheckedTaskAgentStep
+    release: AssembledReleaseSnapshot
+    subject: AuthorizationSubject
+    scope: ResourceScope
+    groups: tuple[tuple[AssetVersionContract, ...], ...]
+    targets: list[tuple[AuthorizationRequest, ResourceAttributes]]
+    active: set[UUID]
+    proofs: list[tuple[UUID, UUID, CapabilityResultDocument]] = field(default_factory=list)
+    count: int = 0
+
+
+class SqlTaskCapabilityOutputs:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        registrations: SqlCapabilityRegistrations,
+        registry: RegistryService,
+        policies: RuntimePolicyService,
+        artifacts: ArtifactService,
+        contracts: Sequence[AgentCapabilityContract],
+    ) -> None:
+        self._sessions, self._registrations, self._registry, self._policies, self._artifacts = (
+            sessions,
+            registrations,
+            registry,
+            policies,
+            artifacts,
+        )
+        self._contracts = {(c.binding.kind, c.binding.binding_id): c for c in contracts}
+        if len(self._contracts) != len(contracts):
+            raise ValueError("Capability result output catalog must be unambiguous")
+
+    async def _policy(
+        self, session: AsyncSession, request: TaskAgentStepRequest, subject: AuthorizationSubject
+    ) -> tuple[AssembledReleaseSnapshot, DataScopePolicyDefinition, VersionedObjectRecord]:
+        c = request.decision.inputs.context
+        release = await session.scalar(
+            select(EmployeeRelease).where(
+                EmployeeRelease.tenant_id == c.scope.tenant_id,
+                EmployeeRelease.id == c.release.object_id,
+            )
+        )
+        if release is None or (
+            release.status,
+            release.source_kind,
+            release.checksum,
+            payload_checksum(release.snapshot),
+        ) != ("executable", "assembly", c.release.checksum, c.release.checksum):
+            raise InvalidMutation("Output read requires the exact active assembled release")
+        snapshot = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        if (
+            snapshot.scope != c.release.scope
+            or release.release_version != c.release.version
+            or snapshot.release_version != c.release.version
+        ):
+            raise InvalidMutation("Output release scope differs")
+        pin = snapshot.content.data_scope_policy
+        assert pin is not None
+        obj = await self._policies.get_object(subject, AssetKind.DATA_SCOPE_POLICY, pin.object_id)
+        version = await self._policies.get_version(
+            subject, AssetKind.DATA_SCOPE_POLICY, pin.object_id, pin.version
+        )
+        definition = version.snapshot.definition
+        if (
+            obj.status != "active"
+            or (
+                version.snapshot.kind,
+                version.snapshot.scope,
+                version.snapshot.object_id,
+                version.snapshot.version,
+                version.checksum,
+                payload_checksum(version.snapshot.model_dump(mode="json")),
+            )
+            != (pin.kind, pin.scope, pin.object_id, pin.version, pin.checksum, pin.checksum)
+            or not isinstance(definition, DataScopePolicyDefinition)
+            or (definition.workspace_ids and c.scope.workspace_id not in definition.workspace_ids)
+        ):
+            raise InvalidMutation("Output data policy is unavailable or outside the Task workspace")
+        return snapshot, definition, obj
+
+    async def _actions(
+        self,
+        session: AsyncSession,
+        state: _Read,
+        requests: tuple[tuple[AuthorizationRequest, ResourceAttributes], ...],
+    ) -> None:
+        for target, attrs in requests:
+            for group in state.groups:
+                await require_selected_permissions(
+                    session, self._registrations._authorization, state.subject, group, target, attrs
+                )
+            state.targets.append((target, attrs))
+
+    async def _output_metadata(
+        self, state: _Read, doc: CapabilityResultDocument
+    ) -> ArtifactVersionRecord:
+        c = state.request.decision.inputs.context
+        artifact = await self._artifacts.get_artifact(state.subject, doc.output.artifact_id)
+        if (
+            artifact.id,
+            artifact.tenant_id,
+            artifact.organization_id,
+            artifact.workspace_id,
+            artifact.status,
+        ) != (
+            doc.output.artifact_id,
+            c.scope.tenant_id,
+            c.scope.organization_id,
+            c.scope.workspace_id,
+            "active",
+        ):
+            raise InvalidMutation("Output Artifact is outside the active Task scope")
+        versions = await self._artifacts.list_versions(state.subject, artifact.id)
+        version = next((v for v in versions if v.version == doc.output.artifact_version), None)
+        if (
+            version is None
+            or (version.checksum, version.media_type, version.scan_status, version.storage_status)
+            != (doc.output.checksum, "application/json", "clean", "available")
+            or not 0 < version.size_bytes <= 131072
+        ):
+            raise InvalidMutation(
+                "Output version is unavailable or differs from its immutable reference"
+            )
+        return version
+
+    async def read(self, request: TaskAgentStepRequest) -> dict[str, FrozenContract]:
+        request = TaskAgentStepRequest.model_validate(request.model_dump())
+        async with self._sessions() as session:
+            context = await self._registrations._authorize(session, request)
+        source = await self._registrations._source.read(request)
+        c = request.decision.inputs.context
+        subject = AuthorizationSubject(
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+            context.tenant_id,
+            f"capability-output:{capability_operation_id(request)}",
+            str(c.correlation_id),
+            c.correlation_id.hex,
+        )
+        async with self._sessions() as session:
+            release, definition, _ = await self._policy(session, request, subject)
+            pin = release.content.data_scope_policy
+            assert pin is not None
+            state = _Read(
+                request,
+                source,
+                release,
+                subject,
+                ResourceScope(c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id),
+                (release.content.permission_policies, definition.permission_policies),
+                [],
+                set(),
+            )
+            task = await session.scalar(
+                select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            )
+            if task is None:
+                raise InvalidMutation("Output Task is unavailable")
+            await self._actions(
+                session,
+                state,
+                (
+                    (
+                        AuthorizationRequest(
+                            Action.EXECUTION_READ.value, "workflow_execution", task.id, state.scope
+                        ),
+                        ResourceAttributes(task.owner_principal_id),
+                    ),
+                ),
+            )
+            outputs = {}
+            for receipt in request.dependencies:
+                model = SkillRunResult if receipt.capability.kind == "skill" else ToolCallResult
+                _, output = await self._one(
+                    session, state, model, receipt.execution_id, receipt=receipt
+                )
+                outputs[receipt.step_key] = output
+            if await self._registrations._source.read(request) != source:
+                raise InvalidMutation("Output source changed during read")
+            latest = await self._policy(session, request, subject)
+            if latest[:2] != (release, definition):
+                raise InvalidMutation("Output policy changed during read")
+            for link_id, evidence_id, doc in state.proofs:
+                link = await session.scalar(
+                    select(ArtifactEvidenceLink).where(
+                        ArtifactEvidenceLink.tenant_id == c.scope.tenant_id,
+                        ArtifactEvidenceLink.id == link_id,
+                    )
+                )
+                if link is None or (
+                    link.artifact_id,
+                    link.artifact_version,
+                    link.evidence_id,
+                    link.status,
+                ) != (doc.output.artifact_id, doc.output.artifact_version, evidence_id, "active"):
+                    raise InvalidMutation("Output link was revoked during read")
+                await self._output_metadata(state, doc)
+            # Immutable policy bodies are verified; use one last actor for all reads.
+            for group in state.groups:
+                for ref in group:
+                    state.targets.append(
+                        (
+                            AuthorizationRequest(
+                                Action.POLICY_READ.value,
+                                "permission_policy",
+                                ref.object_id,
+                                ResourceScope(subject.tenant_id),
+                            ),
+                            ResourceAttributes(),
+                        )
+                    )
+            state.targets.append(
+                (
+                    AuthorizationRequest(
+                        Action.DATA_SCOPE_POLICY_READ.value,
+                        "data_scope_policy",
+                        pin.object_id,
+                        ResourceScope(
+                            pin.scope.tenant_id, pin.scope.organization_id, pin.scope.workspace_id
+                        ),
+                    ),
+                    ResourceAttributes(latest[2].owner_principal_id, latest[2].status),
+                )
+            )
+            await require_current_actions(
+                self._registrations._authorization, subject, tuple(state.targets)
+            )
+        return outputs
+
+    async def _one(
+        self,
+        session: AsyncSession,
+        state: _Read,
+        model: type[SkillRunResult] | type[ToolCallResult],
+        identity: UUID,
+        *,
+        receipt: TaskAgentReceipt | None = None,
+        parent: tuple[UUID, TaskAgentStepRequest] | None = None,
+    ) -> tuple[FrozenContract, FrozenContract]:
+        state.count += 1
+        if identity in state.active or state.count > 64:
+            raise InvalidMutation("Capability output graph is cyclic or exceeds its bound")
+        state.active.add(identity)
+        try:
+            return await self._value(
+                session, state, model, identity, receipt=receipt, parent=parent
+            )
+        finally:
+            state.active.remove(identity)
+
+    async def _value(
+        self,
+        session: AsyncSession,
+        state: _Read,
+        model: type[SkillRunResult] | type[ToolCallResult],
+        identity: UUID,
+        *,
+        receipt: TaskAgentReceipt | None,
+        parent: tuple[UUID, TaskAgentStepRequest] | None,
+    ) -> tuple[FrozenContract, FrozenContract]:
+        c = state.request.decision.inputs.context
+        row = cast(
+            SkillRunResult | ToolCallResult | None,
+            await session.scalar(
+                select(model).where(model.tenant_id == c.scope.tenant_id, model.id == identity)
+            ),
+        )
+        if row is None:
+            raise InvalidMutation("Prior capability has no actual persistent result")
+        doc = CapabilityResultDocument.model_validate(row.body)
+        root_type = SkillRun if model is SkillRunResult else ToolCall
+        attempt_type = SkillAttempt if model is SkillRunResult else ToolCallAttempt
+        root = cast(
+            SkillRun | ToolCall | None,
+            await session.scalar(
+                select(root_type).where(
+                    root_type.tenant_id == c.scope.tenant_id, root_type.id == row.registration_id
+                )
+            ),
+        )
+        attempt = cast(
+            SkillAttempt | ToolCallAttempt | None,
+            await session.scalar(
+                select(attempt_type).where(
+                    attempt_type.tenant_id == c.scope.tenant_id, attempt_type.id == row.attempt_id
+                )
+            ),
+        )
+        if root is None or attempt is None:
+            raise InvalidMutation("Output has no concrete registration or admitted attempt")
+        if isinstance(root, ToolCall) and root.parent_skill_run_id is not None:
+            nested = TaskAgentNestedToolRequest.model_validate(root.snapshot)
+            if parent is None or (root.parent_skill_run_id, nested.parent) != parent:
+                raise InvalidMutation("Nested Tool result cannot impersonate a top-level result")
+            original, ref = nested.parent, nested.tool
+            operation_id, request_hash = (
+                nested_tool_operation_id(nested),
+                nested_tool_request_hash(nested),
+            )
+            expected_snapshot = nested.model_dump(mode="json")
+        else:
+            if parent is not None:
+                raise InvalidMutation("Skill child must be its actual nested Tool result")
+            original = TaskAgentStepRequest.model_validate(root.snapshot)
+            ref = original.step.capability
+            operation_id, request_hash = (
+                capability_operation_id(original),
+                capability_request_hash(original),
+            )
+            expected_snapshot = original.model_dump(mode="json")
+        step = next(
+            (
+                s
+                for s in state.source.decision.steps
+                if s.proposal.step_key == original.step.step_key
+            ),
+            None,
+        )
+        if (
+            step is None
+            or original.decision != state.request.decision
+            or original.step
+            != TaskAgentStep(
+                step_key=step.proposal.step_key,
+                capability=step.proposal.capability,
+                depends_on=step.proposal.depends_on,
+                tool_operations=step.contract.tool_operations,
+            )
+        ):
+            raise InvalidMutation(
+                "Result belongs to another original decision, input or planned step"
+            )
+        node = next(
+            (n for n in state.release.dependency_manifest.nodes if n.descriptor.reference == ref),
+            None,
+        )
+        contract = (
+            None
+            if node is None
+            else self._contracts.get((AssetKind(ref.kind), node.descriptor.binding_id or ""))
+        )
+        if (
+            node is None
+            or contract is None
+            or contract.effect != "read"
+            or (
+                contract.binding.implementation_digest,
+                contract.binding.input_schema_checksum,
+                contract.binding.output_schema_checksum,
+            )
+            != (
+                node.descriptor.implementation_digest,
+                node.descriptor.input_schema_checksum,
+                node.descriptor.output_schema_checksum,
+            )
+        ):
+            raise InvalidMutation("Result differs from the pinned typed read-only handler")
+        if parent is not None:
+            parent_node = next(
+                n
+                for n in state.release.dependency_manifest.nodes
+                if n.descriptor.reference == original.step.capability
+            )
+            if node.descriptor not in parent_node.dependencies:
+                raise InvalidMutation("Result Tool is outside its actual Skill dependency")
+        if isinstance(root, ToolCall):
+            expected_binding = (
+                (None, None)
+                if parent is None
+                else (node.descriptor.binding_id, task_step_request_checksum(original))
+            )
+            if (root.tool_slot, root.native_request_hash) != expected_binding:
+                raise InvalidMutation("Result Tool parent slot or native request binding differs")
+        if isinstance(attempt, ToolCallAttempt):
+            if parent is None and attempt.parent_skill_attempt_id is not None:
+                raise InvalidMutation("Top-level Tool result has a Skill attempt parent")
+            if parent is not None:
+                parent_attempt = await session.scalar(
+                    select(SkillAttempt).where(
+                        SkillAttempt.tenant_id == c.scope.tenant_id,
+                        SkillAttempt.id == attempt.parent_skill_attempt_id,
+                    )
+                )
+                native_checksum = payload_checksum(doc.native_attempt.model_dump(mode="json"))
+                if parent_attempt is None or (
+                    parent_attempt.id,
+                    parent_attempt.registration_id,
+                    parent_attempt.task_id,
+                    parent_attempt.snapshot,
+                    parent_attempt.checksum,
+                    parent_attempt.admitted_by,
+                ) != (
+                    uuid5(parent[0], native_checksum),
+                    parent[0],
+                    c.owner_id,
+                    doc.native_attempt.model_dump(mode="json"),
+                    native_checksum,
+                    c.actor_principal_id,
+                ):
+                    raise InvalidMutation(
+                        "Nested result has no exact admitted Skill parent attempt"
+                    )
+        candidate = state.request.decision.cognition.decision
+        assert candidate is not None
+        kind = "skill_run" if model is SkillRunResult else "tool_call"
+        checksum = payload_checksum(doc.model_dump(mode="json"))
+        if (
+            assembly_bytes(root.snapshot) != assembly_bytes(expected_snapshot)
+            or assembly_bytes(row.body) != assembly_bytes(doc.model_dump(mode="json"))
+        ) or (
+            (
+                row.id,
+                row.registration_id,
+                row.attempt_id,
+                row.task_id,
+                row.output_artifact_id,
+                row.output_artifact_version,
+                row.output_checksum,
+                row.checksum,
+                row.created_by,
+                row.created_at,
+                row.body,
+            )
+            != (
+                uuid5(doc.attempt_id, "result"),
+                doc.registration_id,
+                doc.attempt_id,
+                c.owner_id,
+                doc.output.artifact_id,
+                doc.output.artifact_version,
+                doc.output.checksum,
+                checksum,
+                doc.collector_principal_id,
+                doc.recorded_at,
+                doc.model_dump(mode="json"),
+            )
+            or (
+                doc.kind,
+                doc.task_id,
+                doc.capability,
+                doc.request_checksum,
+                doc.implementation_digest,
+                doc.output_schema_checksum,
+                doc.actor_principal_id,
+            )
+            != (
+                kind,
+                c.owner_id,
+                ref,
+                request_hash,
+                contract.binding.implementation_digest,
+                contract.binding.output_schema_checksum,
+                c.actor_principal_id,
+            )
+            or (
+                root.id,
+                root.operation_id,
+                root.request_hash,
+                root.task_id,
+                root.release_id,
+                root.organization_id,
+                root.workspace_id,
+                root.capability_id,
+                root.capability_version,
+                root.created_by,
+                root.decision_evidence_id,
+            )
+            != (
+                uuid5(operation_id, "registration"),
+                operation_id,
+                request_hash,
+                c.owner_id,
+                c.release.object_id,
+                c.scope.organization_id,
+                c.scope.workspace_id,
+                ref.object_id,
+                ref.version,
+                c.actor_principal_id,
+                candidate.evidence_id,
+            )
+            or (
+                attempt.registration_id,
+                attempt.task_id,
+                attempt.snapshot,
+                attempt.checksum,
+                attempt.id,
+                attempt.admitted_by,
+            )
+            != (
+                root.id,
+                c.owner_id,
+                doc.native_attempt.model_dump(mode="json"),
+                payload_checksum(doc.native_attempt.model_dump(mode="json")),
+                doc.attempt_id,
+                c.actor_principal_id,
+            )
+            or doc.native_attempt.request_checksum != task_step_request_checksum(original)
+        ):
+            raise InvalidMutation("Stored output identities or native admission facts differ")
+        if (
+            (
+                attempt.run_generation,
+                attempt.namespace,
+                attempt.workflow_id,
+                attempt.native_run_id,
+                attempt.native_activity_id,
+                attempt.native_attempt,
+            )
+            != (
+                doc.native_attempt.binding.run_generation,
+                doc.native_attempt.binding.namespace,
+                doc.native_attempt.binding.workflow_id,
+                doc.native_attempt.binding.run_id,
+                doc.native_attempt.activity_id,
+                doc.native_attempt.attempt,
+            )
+            or attempt.id != uuid5(root.id, attempt.checksum)
+            or doc.native_attempt.binding.run_generation != c.run_generation
+        ):
+            raise InvalidMutation("Output native identity or generation differs")
+        op = await session.scalar(
+            select(ActivityOperation).where(
+                ActivityOperation.tenant_id == c.scope.tenant_id,
+                ActivityOperation.operation_id == operation_id,
+            )
+        )
+        if (
+            op is None
+            or (op.task_id, op.request_hash, op.operation_type, op.target_type, op.target_id)
+            != (c.owner_id, request_hash, kind, ref.kind, ref.object_id)
+            or not 1 <= attempt.number <= op.attempt_count <= 3
+        ):
+            raise InvalidMutation("Output operation or original attempt counter differs")
+        if receipt is not None and receipt != TaskAgentReceipt(
+            execution_id=row.id,
+            step_key=original.step.step_key,
+            capability=ref,
+            output=doc.output,
+            evidence_id=row.evidence_id,
+            evidence_checksum=checksum,
+            tool_operations=doc.tool_operations,
+        ):
+            raise InvalidMutation("Prior receipt differs from its real persistent result")
+        if receipt is not None and doc.tool_operations != original.step.tool_operations:
+            raise InvalidMutation("Result declared Tool count differs from the planned handler")
+        prior = {}
+        for dependency in original.dependencies:
+            previous_model = (
+                SkillRunResult if dependency.capability.kind == "skill" else ToolCallResult
+            )
+            _, previous = await self._one(
+                session, state, previous_model, dependency.execution_id, receipt=dependency
+            )
+            prior[dependency.step_key] = previous
+        parameters = state.source.decision.materialize(original.step.step_key, prior)
+        if parent is not None and isinstance(parameters, DocumentCitationInput):
+            parameters = parameters.document
+        if (
+            type(parameters) is not contract.input_type
+            or payload_checksum(parameters.model_dump(mode="json")) != doc.parameter_checksum
+        ):
+            raise InvalidMutation("Output input parameters differ from the original real inputs")
+        obj = await self._registry.get_object(state.subject, AssetKind(ref.kind), ref.object_id)
+        if obj.status != "active" or obj.scope != asset_reference_from_contract(ref).scope:
+            raise InvalidMutation("Output capability is unavailable or outside its pinned scope")
+        await self._actions(
+            session,
+            state,
+            (
+                (
+                    AuthorizationRequest(
+                        Action.SKILL_READ.value if ref.kind == "skill" else Action.TOOL_READ.value,
+                        ref.kind,
+                        ref.object_id,
+                        ResourceScope(obj.tenant_id, obj.organization_id, obj.workspace_id),
+                    ),
+                    ResourceAttributes(obj.owner_principal_id, obj.status),
+                ),
+            ),
+        )
+        evidence = await self._artifacts.get_evidence(state.subject, row.evidence_id)
+        link = await session.scalar(
+            select(ArtifactEvidenceLink).where(
+                ArtifactEvidenceLink.tenant_id == c.scope.tenant_id,
+                ArtifactEvidenceLink.id == row.link_id,
+            )
+        )
+        if (
+            (row.evidence_id, row.link_id) != (uuid5(row.id, "evidence"), uuid5(row.id, "link"))
+            or (
+                evidence.id,
+                evidence.tenant_id,
+                evidence.organization_id,
+                evidence.workspace_id,
+                evidence.source_kind,
+                evidence.source,
+                evidence.request_id,
+                evidence.service_or_model_version,
+                evidence.verification_status,
+                evidence.checksum,
+                evidence.verification_details,
+                evidence.actor_id,
+                evidence.data_time,
+                evidence.schema_version,
+            )
+            != (
+                row.evidence_id,
+                c.scope.tenant_id,
+                c.scope.organization_id,
+                c.scope.workspace_id,
+                CAPABILITY_RESULT_KIND,
+                CAPABILITY_RESULT_SOURCE,
+                str(row.id),
+                doc.implementation_digest,
+                "verified",
+                checksum,
+                doc.model_dump(mode="json"),
+                doc.collector_principal_id,
+                doc.recorded_at,
+                1,
+            )
+            or link is None
+            or (link.artifact_id, link.artifact_version, link.evidence_id, link.status)
+            != (doc.output.artifact_id, doc.output.artifact_version, row.evidence_id, "active")
+        ):
+            raise InvalidMutation("Output Evidence or active Artifact link differs")
+        version = await self._output_metadata(state, doc)
+        await self._actions(
+            session,
+            state,
+            (
+                (
+                    AuthorizationRequest(
+                        Action.EVIDENCE_READ.value, "evidence", row.evidence_id, state.scope
+                    ),
+                    ResourceAttributes(status="active"),
+                ),
+                (
+                    AuthorizationRequest(
+                        Action.ARTIFACT_READ.value, "artifact", doc.output.artifact_id, state.scope
+                    ),
+                    ResourceAttributes(status="active"),
+                ),
+                (
+                    AuthorizationRequest(
+                        Action.ARTIFACT_DOWNLOAD.value,
+                        "artifact",
+                        doc.output.artifact_id,
+                        state.scope,
+                    ),
+                    ResourceAttributes(status="active"),
+                ),
+            ),
+        )
+        downloaded = await self._artifacts.download_bounded(
+            state.subject, doc.output.artifact_id, doc.output.artifact_version, max_bytes=131072
+        )
+        if (downloaded.media_type, downloaded.checksum, downloaded.size_bytes) != (
+            "application/json",
+            doc.output.checksum,
+            len(downloaded.content),
+        ) or hashlib.sha256(downloaded.content).hexdigest() != doc.output.checksum:
+            raise InvalidMutation("Output bytes differ from their stored reference")
+        if downloaded.size_bytes != version.size_bytes:
+            raise InvalidMutation("Output download size differs from its version")
+        try:
+            decode_json(downloaded.content, max_bytes=131072)
+            output = contract.output_type.model_validate_json(downloaded.content, strict=True)
+            if assembly_bytes(output.model_dump(mode="json")) != downloaded.content:
+                raise ValueError("noncanonical output")
+        except ValueError:
+            raise InvalidMutation("Output bytes violate the actual typed contract") from None
+        children = [
+            await self._one(session, state, ToolCallResult, child, parent=(root.id, original))
+            for child in doc.child_result_ids
+        ]
+        state.proofs.append((row.link_id, row.evidence_id, doc))
+        if doc.kind == "skill_run":
+            if len(children) != 1:
+                raise InvalidMutation(
+                    "No trusted materialized handler exists for these Skill children"
+                )
+            tools = _RecordedTool(*children[0])
+            rebuilt: FrozenContract
+            try:
+                if isinstance(parameters, FileInspectionInput) and isinstance(
+                    output, FileVerificationOutput
+                ):
+                    rebuilt = await verify_file(parameters, tools)
+                elif isinstance(parameters, DocumentCitationInput) and isinstance(
+                    output, DocumentCitationOutput
+                ):
+                    rebuilt = await cite_document(parameters, tools)
+                else:
+                    raise InvalidMutation(
+                        "Stored Skill has no trusted deterministic result verifier"
+                    )
+            except ValueError:
+                raise InvalidMutation("Stored Skill children violate the verified inputs") from None
+            if rebuilt != output:
+                raise InvalidMutation("Skill output differs from its actual Tool results")
+        return parameters, output
