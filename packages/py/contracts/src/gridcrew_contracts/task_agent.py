@@ -232,3 +232,11 @@ class TaskAgentDeliveryRequest(FrozenContract):
         ):
             raise ValueError("Task delivery receipts differ from the complete fixed plan")
         return self
+
+
+def task_delivery_request_checksum(request: TaskAgentDeliveryRequest) -> str:
+    return hashlib.sha256(assembly_bytes(request.model_dump(mode="json"))).hexdigest()
+
+
+class TaskAgentDeliveryAdmission(TaskAgentPlanAdmission):
+    """Native proof of the complete plan/receipt set awaiting final delivery."""

@@ -3,32 +3,42 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
+from uuid import uuid4
 
 import pytest
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
+    TaskAgentDeliveryAdmission,
+    TaskAgentDeliveryRequest,
+    TaskAgentPlan,
     TaskAgentPlanAdmission,
+    TaskAgentReceipt,
     TaskAgentStep,
     TaskAgentStepAdmission,
     TaskAgentStepRequest,
+    task_delivery_request_checksum,
     task_plan_request_checksum,
     task_step_request_checksum,
 )
 from gridcrew_temporal_workflows.constants import (
+    TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
     TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    DELIVER,
+    DELIVERY_ADMISSION_QUERY,
     EXECUTE_STEP,
     LOAD_PLAN,
     PLAN_ADMISSION_QUERY,
     STEP_ADMISSION_QUERY,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentDeliveryVerifier,
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
@@ -60,10 +70,102 @@ async def test_step_queue_is_bound_to_its_actual_native_workflow_query(
         await f.verifier.verify(f.binding, f.request)
 
 
+def delivery_native_fixture(monkeypatch: pytest.MonkeyPatch) -> "Fixture":
+    f = Fixture(monkeypatch, step=True)
+    assert isinstance(f.request, TaskAgentStepRequest)
+    assert f.request.decision.cognition.decision is not None
+    request = TaskAgentDeliveryRequest(
+        decision=f.request.decision,
+        plan=TaskAgentPlan(
+            decision=f.request.decision.cognition.decision,
+            disposition="execute",
+            requires_approval=False,
+            steps=(f.request.step,),
+        ),
+        receipts=(
+            TaskAgentReceipt(
+                execution_id=uuid4(),
+                step_key=f.request.step.step_key,
+                capability=f.request.step.capability,
+                output=f.request.decision.inputs.input_references[0],
+                evidence_id=uuid4(),
+                evidence_checksum="a" * 64,
+                tool_operations=1,
+            ),
+        ),
+    )
+    f.request = request
+    f.query_name = DELIVERY_ADMISSION_QUERY
+    f.info.activity_type = DELIVER
+    f.info.task_queue = TASK_ARTIFACT_TASK_QUEUE
+    f.info.schedule_to_close_timeout = timedelta(seconds=300)
+    f.info.retry_policy.maximum_attempts = 4
+    f.pending.activity_type.name = DELIVER
+    f.pending.maximum_attempts = 4
+    f.state = TaskAgentDeliveryAdmission(
+        request_checksum=task_delivery_request_checksum(request),
+        activity_id=f.info.activity_id,
+        workflow_build_id=f.binding.workflow_build_id,
+        run_generation=1,
+        cancel_requested=False,
+        deadline=datetime.now(UTC) + timedelta(minutes=1),
+    )
+    f.verifier = TemporalTaskAgentDeliveryVerifier(cast(Client, f))
+    return f
+
+
+async def test_delivery_proves_its_complete_receipt_envelope_and_fourth_actual_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = delivery_native_fixture(monkeypatch)
+    f.info.attempt = f.pending.attempt = 4
+    await f.verifier.verify(f.binding, f.request)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "queue",
+        "receipt_set",
+        "deadline",
+        "closed",
+        "cancel",
+        "post_cancel",
+        "pending",
+        "retry_limit",
+    ],
+)
+async def test_delivery_native_verifier_rejects_unrelated_phase_receipts_or_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    f = delivery_native_fixture(monkeypatch)
+    if change == "queue":
+        f.info.task_queue = TASK_CONTROL_TASK_QUEUE
+    elif change == "receipt_set":
+        f.state = f.state.model_copy(update={"request_checksum": "f" * 64})
+    elif change == "deadline":
+        f.state = f.state.model_copy(update={"deadline": datetime.now(UTC) - timedelta(seconds=1)})
+    elif change == "closed":
+        f.description.status = WorkflowExecutionStatus.COMPLETED
+    elif change == "cancel":
+        f.cancelled = True
+    elif change == "post_cancel":
+        f.cancel_on_describe = True
+    elif change == "pending":
+        f.pending.state = PendingActivityState.PENDING_ACTIVITY_STATE_SCHEDULED
+    else:
+        f.info.retry_policy.maximum_attempts = 5
+    with pytest.raises(ModelExecutionProofRejected):
+        await f.verifier.verify(f.binding, f.request)
+
+
 class Fixture:
     def __init__(self, monkeypatch: pytest.MonkeyPatch, *, step: bool = False) -> None:
         original = plan_request(inputs())
-        self.request: TaskAgentDecisionRequest | TaskAgentStepRequest = original
+        self.request: TaskAgentDecisionRequest | TaskAgentStepRequest | TaskAgentDeliveryRequest = (
+            original
+        )
         self.query_name = STEP_ADMISSION_QUERY if step else PLAN_ADMISSION_QUERY
         if step:
             self.request = TaskAgentStepRequest(
@@ -139,7 +241,11 @@ class Fixture:
         self.events: list[str] = []
         self.query_failure: Exception | None = None
         self.cancel_on_describe = False
-        self.verifier = (TemporalTaskAgentStepVerifier if step else TemporalTaskAgentPlanVerifier)(
+        self.verifier: (
+            TemporalTaskAgentStepVerifier
+            | TemporalTaskAgentPlanVerifier
+            | TemporalTaskAgentDeliveryVerifier
+        ) = (TemporalTaskAgentStepVerifier if step else TemporalTaskAgentPlanVerifier)(
             cast(Client, self)
         )
         monkeypatch.setattr(activity, "in_activity", lambda: True)

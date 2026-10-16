@@ -16,6 +16,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
     TaskCapabilityQueue,
+    task_delivery_request_checksum,
     task_plan_request_checksum,
     task_step_request_checksum,
 )
@@ -28,7 +29,11 @@ from gridcrew_temporal_workflows.activity_policy import (
     ActivityOptions,
     activity_options,
 )
-from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
+from gridcrew_temporal_workflows.constants import (
+    TASK_ARTIFACT_TASK_QUEUE,
+    TASK_CONTROL_TASK_QUEUE,
+    TASK_TOOL_TASK_QUEUE,
+)
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -43,6 +48,8 @@ COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
 PLAN_ADMISSION_QUERY = "task_agent_plan_admission_v1"
 STEP_ADMISSION_QUERY = "task_agent_step_admission_v1"
 CAPABILITY_QUEUE_PATCH = "m3-capability-isolated-tool-queue-v1"
+DELIVERY_ADMISSION_QUERY = "task_agent_delivery_admission_v1"
+DELIVERY_QUEUE_PATCH = "m3-task-delivery-artifact-queue-proof-v1"
 
 
 @dataclass
@@ -58,6 +65,10 @@ class TaskAgentQueryState:
     step_deadline: datetime | None = None
     step_generation: int | None = None
     step_task_queue: TaskCapabilityQueue = TASK_CONTROL_TASK_QUEUE
+    delivery_request_checksum: str | None = None
+    delivery_activity_id: str | None = None
+    delivery_deadline: datetime | None = None
+    delivery_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -226,16 +237,40 @@ async def run_task_agent(
                 raise _reject("Capability receipt differs from its exact planned step")
             receipts[step.step_key] = receipt
         phase("delivering_agent_result")
-        result = await workflow.execute_activity(
-            DELIVER,
-            TaskAgentDeliveryRequest(
-                decision=decision, plan=plan, receipts=tuple(receipts.values())
-            ),
-            result_type=InspectTaskArtifactResult,
-            task_queue=TASK_CONTROL_TASK_QUEUE,
-            **_options(deadline, "artifact"),
-            cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        delivery = TaskAgentDeliveryRequest(
+            decision=decision, plan=plan, receipts=tuple(receipts.values())
         )
+        if workflow.patched(DELIVERY_QUEUE_PATCH):
+            state.delivery_request_checksum = task_delivery_request_checksum(delivery)
+            state.delivery_activity_id = (
+                f"m3-delivery-{inputs.context.input_revision}-{inputs.context.logical_step}"
+            )
+            state.delivery_deadline, state.delivery_generation = (
+                deadline,
+                inputs.context.run_generation,
+            )
+            try:
+                result = await workflow.execute_activity(
+                    DELIVER,
+                    delivery,
+                    result_type=InspectTaskArtifactResult,
+                    task_queue=TASK_ARTIFACT_TASK_QUEUE,
+                    activity_id=state.delivery_activity_id,
+                    **_options(deadline, "artifact"),
+                    cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                )
+            finally:
+                state.delivery_request_checksum, state.delivery_activity_id = None, None
+                state.delivery_deadline, state.delivery_generation = None, None
+        else:
+            result = await workflow.execute_activity(
+                DELIVER,
+                delivery,
+                result_type=InspectTaskArtifactResult,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                **_options(deadline, "artifact"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
         result = InspectTaskArtifactResult.model_validate(result.model_dump())
         if result.task_id != task_id or result.source_checksum not in {
             r.checksum for r in inputs.input_references

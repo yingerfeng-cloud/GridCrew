@@ -6,6 +6,7 @@ from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
+    TaskAgentDeliveryRequest,
     TaskAgentNativeAttempt,
     TaskAgentStepRequest,
 )
@@ -35,6 +36,12 @@ class NativeTaskAgentStepVerifier(Protocol):
     async def verify(self, binding: ModelExecutionBinding, request: TaskAgentStepRequest) -> None:
         """Prove this exact pending step in the native Task, without granting tool permission."""
         ...
+
+
+class NativeTaskAgentDeliveryVerifier(Protocol):
+    async def verify(
+        self, binding: ModelExecutionBinding, request: TaskAgentDeliveryRequest
+    ) -> None: ...
 
 
 class NativeTaskAgentAttemptVerifier(Protocol):

@@ -6,10 +6,13 @@ from datetime import UTC, datetime, timedelta
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
+    TaskAgentDeliveryAdmission,
+    TaskAgentDeliveryRequest,
     TaskAgentNativeAttempt,
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
     TaskAgentStepRequest,
+    task_delivery_request_checksum,
     task_plan_request_checksum,
     task_step_request_checksum,
 )
@@ -21,12 +24,15 @@ from temporalio.exceptions import TemporalError
 from temporalio.service import RPCError
 
 from gridcrew_temporal_workflows.constants import (
+    TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
     TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    DELIVER,
+    DELIVERY_ADMISSION_QUERY,
     EXECUTE_STEP,
     LOAD_PLAN,
     PLAN_ADMISSION_QUERY,
@@ -35,9 +41,10 @@ from gridcrew_temporal_workflows.task_agent import (
 
 
 def _activity(
-    binding: ModelExecutionBinding, client: Client, *, step: bool = False
+    binding: ModelExecutionBinding, client: Client, *, step: bool = False, delivery: bool = False
 ) -> activity.Info:
-    prefix = "task.step" if step else "task.plan"
+    prefix = "task.delivery" if delivery else "task.step" if step else "task.plan"
+    attempts = {1, 2, 3, 4} if delivery else {1, 2, 3}
     if not activity.in_activity():
         raise ModelExecutionProofRejected(prefix + ".activity_required")
     info = activity.info()
@@ -46,20 +53,28 @@ def _activity(
         or binding.workflow_task_queue != TASK_WORKFLOW_TASK_QUEUE
         or info.is_local
         or not info.task_token
-        or info.attempt not in {1, 2, 3}
+        or info.attempt not in attempts
         or info.heartbeat_timeout is None
-        or not timedelta(0) < info.heartbeat_timeout <= timedelta(seconds=10 if step else 5)
+        or not timedelta(0)
+        < info.heartbeat_timeout
+        <= timedelta(seconds=10 if step or delivery else 5)
         or info.start_to_close_timeout is None
-        or not timedelta(0) < info.start_to_close_timeout <= timedelta(seconds=60 if step else 10)
+        or not timedelta(0)
+        < info.start_to_close_timeout
+        <= timedelta(seconds=60 if step or delivery else 10)
         or info.schedule_to_close_timeout is None
         or not timedelta(0)
         < info.schedule_to_close_timeout
-        <= timedelta(seconds=180 if step else 30)
-        or (info.retry_policy is not None and info.retry_policy.maximum_attempts not in {1, 2, 3})
-        or info.activity_type != (EXECUTE_STEP if step else LOAD_PLAN)
+        <= timedelta(seconds=300 if delivery else 180 if step else 30)
+        or (info.retry_policy is not None and info.retry_policy.maximum_attempts not in attempts)
+        or info.activity_type != (DELIVER if delivery else EXECUTE_STEP if step else LOAD_PLAN)
         or info.task_queue
         not in (
-            {TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE} if step else {TASK_CONTROL_TASK_QUEUE}
+            {TASK_ARTIFACT_TASK_QUEUE}
+            if delivery
+            else {TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE}
+            if step
+            else {TASK_CONTROL_TASK_QUEUE}
         )
         or (
             info.namespace,
@@ -85,26 +100,35 @@ def _activity(
 
 
 class _TemporalTaskAgentVerifier:
-    def __init__(self, client: Client, *, step: bool) -> None:
-        self._client, self._step = client, step
+    def __init__(self, client: Client, *, step: bool, delivery: bool = False) -> None:
+        if step and delivery:
+            raise ValueError("Native proof must name exactly one Activity category")
+        self._client, self._step, self._delivery = client, step, delivery
 
     async def verify(
         self,
         binding: ModelExecutionBinding,
-        request: TaskAgentDecisionRequest | TaskAgentStepRequest,
+        request: TaskAgentDecisionRequest | TaskAgentStepRequest | TaskAgentDeliveryRequest,
     ) -> None:
         await self._verified(binding, request)
 
     async def _verified(
         self,
         binding: ModelExecutionBinding,
-        request: TaskAgentDecisionRequest | TaskAgentStepRequest,
+        request: TaskAgentDecisionRequest | TaskAgentStepRequest | TaskAgentDeliveryRequest,
     ) -> activity.Info:
         step = self._step
-        prefix = "task.step" if step else "task.plan"
-        info = _activity(binding, self._client, step=step)
+        delivery = self._delivery
+        prefix = "task.delivery" if delivery else "task.step" if step else "task.plan"
+        info = _activity(binding, self._client, step=step, delivery=delivery)
         try:
-            if step:
+            if delivery:
+                if not isinstance(request, TaskAgentDeliveryRequest):
+                    raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
+                request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
+                generation = request.decision.inputs.context.run_generation
+                checksum = task_delivery_request_checksum(request)
+            elif step:
                 if not isinstance(request, TaskAgentStepRequest):
                     raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
                 request = TaskAgentStepRequest.model_validate(request.model_dump())
@@ -121,14 +145,26 @@ class _TemporalTaskAgentVerifier:
             handle = self._client.get_workflow_handle(binding.workflow_id, run_id=binding.run_id)
             async with asyncio.timeout(5):
                 state = await handle.query(
-                    STEP_ADMISSION_QUERY if step else PLAN_ADMISSION_QUERY,
-                    result_type=TaskAgentStepAdmission if step else TaskAgentPlanAdmission,
+                    DELIVERY_ADMISSION_QUERY
+                    if delivery
+                    else STEP_ADMISSION_QUERY
+                    if step
+                    else PLAN_ADMISSION_QUERY,
+                    result_type=TaskAgentDeliveryAdmission
+                    if delivery
+                    else TaskAgentStepAdmission
+                    if step
+                    else TaskAgentPlanAdmission,
                     reject_condition=QueryRejectCondition.NOT_OPEN,
                     rpc_timeout=timedelta(seconds=2),
                 )
-                state = (TaskAgentStepAdmission if step else TaskAgentPlanAdmission).model_validate(
-                    state
-                )
+                state = (
+                    TaskAgentDeliveryAdmission
+                    if delivery
+                    else TaskAgentStepAdmission
+                    if step
+                    else TaskAgentPlanAdmission
+                ).model_validate(state)
                 if (
                     state.request_checksum != checksum
                     or state.activity_id != info.activity_id
@@ -170,18 +206,24 @@ class _TemporalTaskAgentVerifier:
         ]
         if (
             len(pending) != 1
-            or pending[0].activity_type.name != (EXECUTE_STEP if step else LOAD_PLAN)
+            or pending[0].activity_type.name
+            != (DELIVER if delivery else EXECUTE_STEP if step else LOAD_PLAN)
             or pending[0].attempt != info.attempt
-            or pending[0].maximum_attempts not in {1, 2, 3}
+            or pending[0].maximum_attempts not in ({1, 2, 3, 4} if delivery else {1, 2, 3})
             or info.attempt > pending[0].maximum_attempts
             or pending[0].paused
             or pending[0].state != PendingActivityState.PENDING_ACTIVITY_STATE_STARTED
         ):
             raise ModelExecutionProofRejected(prefix + ".attempt_not_pending")
-        _activity(binding, self._client, step=step)
+        _activity(binding, self._client, step=step, delivery=delivery)
         if datetime.now(UTC) >= state.deadline:
             raise ModelExecutionProofRejected(prefix + ".deadline_expired")
-        return _activity(binding, self._client, step=step)
+        return _activity(binding, self._client, step=step, delivery=delivery)
+
+
+class TemporalTaskAgentDeliveryVerifier(_TemporalTaskAgentVerifier):
+    def __init__(self, client: Client) -> None:
+        super().__init__(client, step=False, delivery=True)
 
 
 class TemporalTaskAgentPlanVerifier(_TemporalTaskAgentVerifier):

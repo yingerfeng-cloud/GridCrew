@@ -6,7 +6,7 @@ No caller output model is accepted. This module does not produce a result or dis
 import base64
 import binascii
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import cast
 from uuid import UUID, uuid5
@@ -58,6 +58,7 @@ from gridcrew_contracts.platform_skills import (
 )
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent import (
+    TaskAgentDeliveryRequest,
     TaskAgentNestedToolRequest,
     TaskAgentReceipt,
     TaskAgentStep,
@@ -85,6 +86,7 @@ from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permissions,
 )
+from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
 
 
@@ -111,6 +113,7 @@ class _Read:
     subject: AuthorizationSubject
     scope: ResourceScope
     groups: tuple[tuple[AssetVersionContract, ...], ...]
+    definition: DataScopePolicyDefinition
     targets: list[tuple[AuthorizationRequest, ResourceAttributes]]
     active: set[UUID]
     proofs: list[tuple[UUID, UUID, CapabilityResultDocument]] = field(default_factory=list)
@@ -129,6 +132,7 @@ class SqlTaskCapabilityOutputs:
         contracts: Sequence[AgentCapabilityContract],
         *,
         environments: ConnectorEnvironmentService | None = None,
+        delivery: SqlTaskAgentDeliveryReader | None = None,
     ) -> None:
         self._sessions, self._registrations, self._registry, self._policies, self._artifacts = (
             sessions,
@@ -139,6 +143,7 @@ class SqlTaskCapabilityOutputs:
         )
         self._contracts = {(c.binding.kind, c.binding.binding_id): c for c in contracts}
         self._environments = environments
+        self._delivery = delivery
         if len(self._contracts) != len(contracts):
             raise ValueError("Capability result output catalog must be unambiguous")
 
@@ -537,15 +542,57 @@ class SqlTaskCapabilityOutputs:
         values = await self._read(parent, (receipt, nested))
         return values[parent.step.step_key]
 
+    async def read_delivery(self, request: TaskAgentDeliveryRequest) -> dict[str, FrozenContract]:
+        """Reauthorize the entire completed plan under its own live delivery proof."""
+        request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
+        reader = self._delivery
+        if reader is None:
+            raise InvalidMutation(
+                "Complete result reads require actual native delivery verification"
+            )
+        original = await reader.read_checked(request)
+        receipts = {r.step_key: r for r in request.receipts}
+        states: list[_Read] = []
+        result = {}
+
+        async def source(step: TaskAgentStepRequest) -> CheckedTaskAgentStep:
+            return await reader.step(request, step)
+
+        for step in request.plan.steps:
+            own = TaskAgentStepRequest(
+                decision=request.decision,
+                step=step,
+                dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
+            )
+            values = await self._read(
+                own, (receipts[step.step_key], None), _source=source, _states=states
+            )
+            result[step.step_key] = values[step.step_key]
+        async with self._sessions() as session:
+            if await reader.read_checked(request) != original:
+                raise InvalidMutation("Complete delivery source changed during its result reads")
+            for state in states:
+                await self._recheck_state(session, state)
+            await require_current_actions(
+                self._registrations._authorization,
+                states[-1].subject,
+                tuple(target for state in states for target in state.targets),
+            )
+        return result
+
     async def _read(
         self,
         request: TaskAgentStepRequest,
         current: tuple[TaskAgentReceipt, TaskAgentNestedToolRequest | None] | None = None,
+        *,
+        _source: Callable[[TaskAgentStepRequest], Awaitable[CheckedTaskAgentStep]] | None = None,
+        _states: list[_Read] | None = None,
     ) -> dict[str, FrozenContract]:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             context = await self._registrations._authorize(session, request)
-        source = await self._registrations._source.read(request)
+        source_read = _source or self._registrations._source.read
+        source = await source_read(request)
         c = request.decision.inputs.context
         subject = AuthorizationSubject(
             context.principal_id,
@@ -567,6 +614,7 @@ class SqlTaskCapabilityOutputs:
                 subject,
                 ResourceScope(c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id),
                 (release.content.permission_policies, definition.permission_policies),
+                definition,
                 [],
                 set(),
             )
@@ -608,59 +656,70 @@ class SqlTaskCapabilityOutputs:
                     else (uuid5(capability_operation_id(request), "registration"), request),
                 )
                 outputs[request.step.step_key] = output
-            if await self._registrations._source.read(request) != source:
+            if await source_read(request) != source:
                 raise InvalidMutation("Output source changed during read")
-            latest = await self._policy(session, request, subject)
-            if latest[:2] != (release, definition):
-                raise InvalidMutation("Output policy changed during read")
-            for link_id, evidence_id, doc in state.proofs:
-                link = await session.scalar(
-                    select(ArtifactEvidenceLink).where(
-                        ArtifactEvidenceLink.tenant_id == c.scope.tenant_id,
-                        ArtifactEvidenceLink.id == link_id,
-                    )
-                )
-                if link is None or (
-                    link.artifact_id,
-                    link.artifact_version,
-                    link.evidence_id,
-                    link.status,
-                ) != (doc.output.artifact_id, doc.output.artifact_version, evidence_id, "active"):
-                    raise InvalidMutation("Output link was revoked during read")
-                await self._output_metadata(state, doc)
-            for sent in state.documents:
-                await self._document_environment(session, state, sent)
-            # Immutable policy bodies are verified; use one last actor for all reads.
-            for group in state.groups:
-                for ref in group:
-                    state.targets.append(
-                        (
-                            AuthorizationRequest(
-                                Action.POLICY_READ.value,
-                                "permission_policy",
-                                ref.object_id,
-                                ResourceScope(subject.tenant_id),
-                            ),
-                            ResourceAttributes(),
-                        )
-                    )
-            state.targets.append(
-                (
-                    AuthorizationRequest(
-                        Action.DATA_SCOPE_POLICY_READ.value,
-                        "data_scope_policy",
-                        pin.object_id,
-                        ResourceScope(
-                            pin.scope.tenant_id, pin.scope.organization_id, pin.scope.workspace_id
-                        ),
-                    ),
-                    ResourceAttributes(latest[2].owner_principal_id, latest[2].status),
-                )
-            )
+            await self._recheck_state(session, state)
             await require_current_actions(
                 self._registrations._authorization, subject, tuple(state.targets)
             )
+            if _states is not None:
+                _states.append(state)
         return outputs
+
+    async def _recheck_state(self, session: AsyncSession, state: _Read) -> None:
+        request, subject = state.request, state.subject
+        c = request.decision.inputs.context
+        release = state.release
+        definition = state.definition
+        pin = release.content.data_scope_policy
+        assert pin is not None
+        latest = await self._policy(session, request, subject)
+        if latest[:2] != (release, definition):
+            raise InvalidMutation("Output policy changed during read")
+        for link_id, evidence_id, doc in state.proofs:
+            link = await session.scalar(
+                select(ArtifactEvidenceLink).where(
+                    ArtifactEvidenceLink.tenant_id == c.scope.tenant_id,
+                    ArtifactEvidenceLink.id == link_id,
+                )
+            )
+            if link is None or (
+                link.artifact_id,
+                link.artifact_version,
+                link.evidence_id,
+                link.status,
+            ) != (doc.output.artifact_id, doc.output.artifact_version, evidence_id, "active"):
+                raise InvalidMutation("Output link was revoked during read")
+            await self._output_metadata(state, doc)
+        for sent in state.documents:
+            await self._document_environment(session, state, sent)
+        # Immutable policy bodies are verified; use one last actor for all reads.
+        for group in state.groups:
+            for ref in group:
+                state.targets.append(
+                    (
+                        AuthorizationRequest(
+                            Action.POLICY_READ.value,
+                            "permission_policy",
+                            ref.object_id,
+                            ResourceScope(subject.tenant_id),
+                        ),
+                        ResourceAttributes(),
+                    )
+                )
+        state.targets.append(
+            (
+                AuthorizationRequest(
+                    Action.DATA_SCOPE_POLICY_READ.value,
+                    "data_scope_policy",
+                    pin.object_id,
+                    ResourceScope(
+                        pin.scope.tenant_id, pin.scope.organization_id, pin.scope.workspace_id
+                    ),
+                ),
+                ResourceAttributes(latest[2].owner_principal_id, latest[2].status),
+            )
+        )
 
     async def _one(
         self,

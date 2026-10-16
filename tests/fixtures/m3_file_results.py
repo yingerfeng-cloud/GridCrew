@@ -301,13 +301,19 @@ class FileResultFixture:
 
 
 async def file_result_fixture(
-    monkeypatch: pytest.MonkeyPatch, *, nested: bool = False, timeout_seconds: int | None = None
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    nested: bool = False,
+    timeout_seconds: int | None = None,
+    dependent: bool = False,
+    prepare_parent: bool = True,
 ) -> FileResultFixture:
     f = await call_fixture(
         monkeypatch,
         tool=not nested,
         selected_actions=(*ACTIONS, "evidence:read", "execution:read"),
         timeout_seconds=timeout_seconds,
+        dependent=dependent,
     )
     # Explicit current collector role fixture, never a production role grant.
     actions = (
@@ -329,7 +335,8 @@ async def file_result_fixture(
     )
     result = FileResultFixture(f)
     if nested:
-        await f.f.writer.register(f.f.request)
-        await result.attempts.admit(f.f.request)
+        if prepare_parent:
+            await f.f.writer.register(f.f.request)
+            await result.attempts.admit(f.f.request)
         result.request = TaskAgentNestedToolRequest(parent=f.f.request, tool=f.f.f.d.tool)
     return result

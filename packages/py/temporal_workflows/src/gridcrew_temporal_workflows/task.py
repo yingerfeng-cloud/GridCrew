@@ -30,7 +30,11 @@ from gridcrew_contracts import (
     approval_subject_digest,
 )
 from gridcrew_contracts.model_execution import ModelActivityAdmission
-from gridcrew_contracts.task_agent import TaskAgentPlanAdmission, TaskAgentStepAdmission
+from gridcrew_contracts.task_agent import (
+    TaskAgentDeliveryAdmission,
+    TaskAgentPlanAdmission,
+    TaskAgentStepAdmission,
+)
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -373,6 +377,30 @@ class DigitalEmployeeTaskWorkflow:
             deadline=state.step_deadline,
             cancel_requested=self._closing,
             task_queue=state.step_task_queue,
+        )
+
+    @workflow.query(name=task_agent.DELIVERY_ADMISSION_QUERY)
+    def agent_delivery_admission(self) -> TaskAgentDeliveryAdmission:
+        state = self._agent_query
+        if (
+            self._phase != "delivering_agent_result"
+            or state.delivery_request_checksum is None
+            or state.delivery_activity_id is None
+            or state.delivery_deadline is None
+            or state.delivery_generation is None
+        ):
+            raise ApplicationError(
+                "Task has no pending Agent delivery",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentDeliveryAdmission(
+            request_checksum=state.delivery_request_checksum,
+            activity_id=state.delivery_activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=state.delivery_generation,
+            deadline=state.delivery_deadline,
+            cancel_requested=self._closing,
         )
 
     async def _approved_result(

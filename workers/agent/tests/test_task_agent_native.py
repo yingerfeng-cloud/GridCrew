@@ -66,12 +66,13 @@ from gridcrew_temporal_workflows import (
     DigitalEmployeeTaskWorkflow,
     task_agent,
 )
-from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
+from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentDeliveryVerifier,
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
@@ -166,6 +167,7 @@ class TaskControlDouble:
         self.step_reader: SqlTaskAgentStepReader | None = None
         self.registration_store: RegistrationFixture | None = None
         self.attempt_verifier: TemporalTaskAgentStepVerifier | None = None
+        self.delivery_verifier: TemporalTaskAgentDeliveryVerifier | None = None
         self.prepared = PrepareTaskActivityResult(
             task_id=r.context.owner_id,
             input_digest=r.context.input_digest,
@@ -354,6 +356,22 @@ class TaskControlDouble:
 
     @activity.defn(name=task_agent.DELIVER)
     async def deliver(self, request: TaskAgentDeliveryRequest) -> InspectTaskArtifactResult:
+        assert activity.info().task_queue == TASK_ARTIFACT_TASK_QUEUE
+        assert self.delivery_verifier is not None
+        info = activity.info()
+        assert info.workflow_id and info.workflow_run_id and info.workflow_type
+        await self.delivery_verifier.verify(
+            ModelExecutionBinding(
+                namespace=info.namespace,
+                workflow_id=info.workflow_id,
+                run_id=info.workflow_run_id,
+                run_generation=request.decision.inputs.context.run_generation,
+                workflow_type=info.workflow_type,
+                workflow_task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                workflow_build_id=BUILD,
+            ),
+            request,
+        )
         self.events.append("deliver")
         activity.heartbeat()
         assert self.report is not None and len(request.receipts) == (
@@ -483,6 +501,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             TemporalTaskAgentStepVerifier(env.client),
         )
         controls.attempt_verifier = TemporalTaskAgentStepVerifier(env.client)
+        controls.delivery_verifier = TemporalTaskAgentDeliveryVerifier(env.client)
         cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
         if mode in {"factory_unknown", "factory_closed"}:
             if mode == "factory_unknown":
@@ -510,7 +529,6 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 activities=[
                     controls.prepare,
                     controls.plan,
-                    controls.deliver,
                     controls.record,
                     controls.compensate,
                 ],
@@ -521,6 +539,12 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 task_queue=TASK_TOOL_TASK_QUEUE,
                 activities=[controls.execute],
                 max_concurrent_activities=4,
+                max_heartbeat_throttle_interval=timedelta(milliseconds=20),
+            ),
+            Worker(
+                env.client,
+                task_queue=TASK_ARTIFACT_TASK_QUEUE,
+                activities=[controls.deliver],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
         ):
