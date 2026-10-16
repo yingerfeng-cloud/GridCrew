@@ -53,10 +53,10 @@ def attach_delivery(f: FileResultFixture, request: TaskAgentDeliveryRequest) -> 
 
 
 async def delivery_fixture(
-    monkeypatch: pytest.MonkeyPatch, *, multiple: bool = False
+    monkeypatch: pytest.MonkeyPatch, *, multiple: bool = False, include_tool: bool = False
 ) -> DeliveryFixture:
     f = await file_result_fixture(
-        monkeypatch, nested=True, dependent=multiple, prepare_parent=False
+        monkeypatch, nested=not include_tool, dependent=multiple, prepare_parent=False
     )
     original = f.f.f.request
     source = await f.f.f.writer._source.read(original)
@@ -100,7 +100,11 @@ async def delivery_fixture(
         )
         f.f.f.request = request
         f.f.f.native_activity_id = "software-" + step.step_key
-        receipts[step.step_key] = await executor.execute(request)
+        receipts[step.step_key] = (
+            await f.gateway.execute_and_publish(request, f.publisher)
+            if step.capability.kind == "tool"
+            else await executor.execute(request)
+        )
     delivery = TaskAgentDeliveryRequest(
         decision=original.decision, plan=plan, receipts=tuple(receipts.values())
     )

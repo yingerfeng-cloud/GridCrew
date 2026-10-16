@@ -1,0 +1,116 @@
+"""Build deterministic Task delivery bytes only from a current complete result-graph reader.
+
+This prepares content, writes no Artifact/Evidence/Task fact, and grants no lasting permission.
+A publisher must re-read the original delivery source before committing its own publication.
+"""
+
+import hashlib
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.document_connector import DocumentReadOutput
+from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.platform_skills import (
+    DocumentCitationOutput,
+    FileInspectionOutput,
+    FileVerificationOutput,
+)
+from gridcrew_contracts.task_agent import (
+    TaskAgentDeliveryRequest,
+    task_delivery_request_checksum,
+)
+from gridcrew_contracts.task_delivery import (
+    DeliveredDocumentCitation,
+    DeliveredDocumentRead,
+    DeliveredFacts,
+    DeliveredFileInspection,
+    DeliveredFileVerification,
+    DocumentReadFacts,
+    TaskAgentDeliveryDocument,
+    TaskDeliveredStep,
+)
+from pydantic import ValidationError
+
+from gridcrew_application.platform import InvalidMutation
+
+
+class TaskDeliveryOutputs(Protocol):
+    async def read_delivery(
+        self, request: TaskAgentDeliveryRequest
+    ) -> dict[str, FrozenContract]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class TaskDeliveryContent:
+    document: TaskAgentDeliveryDocument = field(repr=False)
+    content: bytes = field(repr=False)
+    checksum: str
+
+
+def _facts(output: FrozenContract) -> DeliveredFacts:
+    # Exact installed output types only; neither model-authored tags nor subclasses choose a path.
+    if type(output) not in (
+        FileInspectionOutput,
+        FileVerificationOutput,
+        DocumentReadOutput,
+        DocumentCitationOutput,
+    ):
+        raise InvalidMutation("Delivery output has an unsupported capability contract")
+    output = type(output).model_validate_json(output.model_dump_json(), strict=True)
+    if isinstance(output, FileInspectionOutput):
+        return DeliveredFileInspection(facts=output)
+    if isinstance(output, FileVerificationOutput):
+        return DeliveredFileVerification(facts=output)
+    if isinstance(output, DocumentCitationOutput):
+        return DeliveredDocumentCitation(facts=output)
+    assert isinstance(output, DocumentReadOutput)
+    return DeliveredDocumentRead(
+        facts=DocumentReadFacts.model_validate(
+            output.model_dump(exclude={"content_base64", "request_key"}), strict=True
+        )
+    )
+
+
+class TaskAgentDeliveryAssembler:
+    def __init__(self, outputs: TaskDeliveryOutputs) -> None:
+        self._outputs = outputs
+
+    async def prepare(self, request: TaskAgentDeliveryRequest) -> TaskDeliveryContent:
+        try:
+            request = TaskAgentDeliveryRequest.model_validate_json(
+                request.model_dump_json(), strict=True
+            )
+        except ValidationError:
+            raise InvalidMutation("Delivery request violates its complete plan contract") from None
+        outputs = await self._outputs.read_delivery(request)
+        expected = {s.step_key: s for s in request.plan.steps}
+        if set(outputs) != set(expected):
+            raise InvalidMutation("Delivery outputs differ from the complete original plan")
+        receipts = {r.step_key: r for r in request.receipts}
+        c = request.decision.inputs.context
+        try:
+            document = TaskAgentDeliveryDocument(
+                scope=c.scope,
+                task_id=c.owner_id,
+                release=c.release,
+                input_revision=c.input_revision,
+                run_generation=c.run_generation,
+                request_checksum=task_delivery_request_checksum(request),
+                plan=request.plan,
+                results=tuple(
+                    TaskDeliveredStep(
+                        receipt=receipts[key],
+                        depends_on=tuple(sorted(expected[key].depends_on)),
+                        result=_facts(outputs[key]),
+                    )
+                    for key in sorted(expected)
+                ),
+                tool_operations=sum(r.tool_operations for r in request.receipts),
+            )
+        except ValidationError:
+            raise InvalidMutation("Delivery output violates its bounded factual contract") from None
+        raw = assembly_bytes(document.model_dump(mode="json"))
+        if not 0 < len(raw) <= 131072:
+            raise InvalidMutation("Delivery content exceeds its bounded publication size")
+        return TaskDeliveryContent(document, raw, hashlib.sha256(raw).hexdigest())

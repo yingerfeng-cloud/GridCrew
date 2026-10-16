@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "recorded_at_utc": "2026-10-16T16:13:19.583152+00:00",
+  "input_head": "a944bfc22f89c76852992a3d34c1363618a384bd",
+  "scope": "current_complete_result_graph_to_bounded_deterministic_task_delivery_content",
+  "status": "software_prepared_formal_publication_and_runtime_pending",
+  "M2_provenance_commit": "a944bfc",
+  "sources": [
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_delivery.py",
+      "bytes": 4803,
+      "sha256": "1677199bd2af9567cfb9a73e757e23cf57becf421c6306b27c1088bc2d7f27da"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_delivery.py",
+      "bytes": 4614,
+      "sha256": "06eb094fecc3ff2b7cd0cee00e057f702d7de86e0a52d9a77cb1363bd071d21d"
+    },
+    {
+      "path": "packages/py/application/tests/test_task_delivery.py",
+      "bytes": 6496,
+      "sha256": "6f0df7106f66915a746998d32c8917f456d17475a47181f9ccf39baa3b3f311a"
+    },
+    {
+      "path": "tests/fixtures/m3_delivery.py",
+      "bytes": 4164,
+      "sha256": "e76edf69d50042bc15cde8a5746f8e51c87f40226532758666986320880a4b82"
+    },
+    {
+      "path": "tests/test_m3_delivery_http.py",
+      "bytes": 6931,
+      "sha256": "3b4b6a637fbfa234141e3d0798db1eba33edef8fe8da6a5a77279f0fbd9138eb"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_最终交付内容聚合执行记录.md",
+      "bytes": 5177,
+      "sha256": "aee1cde580c244a75ef8296a077ba26841aafc9eab810428c2803339c7b8ac25"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-delivery-content-20261017/focused.log",
+      "sha256": "d0b551105c95f082948ac4a5877e8d05cdfa30bfe6d5ccec97f2de0b01ca6efc",
+      "bytes": 3284
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/focused-repaired.log",
+      "sha256": "c24165dfa211074fafd08acbbc5ab33d5b331c34d6be0568ccfca45f3e9689ee",
+      "bytes": 100
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/http.log",
+      "sha256": "9bb406b187fe7bfce30624dfffede43826c7e2e980aa7b304f1ed816d8eb6e9e",
+      "bytes": 3542
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/http-repaired.log",
+      "sha256": "321830316504656fc1674b56de34c8df866f05e3cb31e5c9ae25c113cd97b105",
+      "bytes": 98
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/software.log",
+      "sha256": "f7fb0228dd70c7d56309b53b42fa5a798bf8fd9c6f79762ec31a6640e0c06895",
+      "bytes": 153092
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/software-permitted.log",
+      "sha256": "0a96d9120be7684b0d0a0657801d6cac06093c8b7fedeed1f4683ec983e5b6eb",
+      "bytes": 3616
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/mypy-final.log",
+      "sha256": "303318fcc4a990e6e3e9bf967745f337b5ac9540fe0fde0878723b978b14bd69",
+      "bytes": 45
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/ruff-final.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/format-final.log",
+      "sha256": "b43c790958885fbec1b3aed9dc475af58a6485aee95fec48567718e278a1fa9b",
+      "bytes": 28
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/contracts.log",
+      "sha256": "aebb25130398adf4bff4e65c61614e79a013760c4b87de4f6bfcea8b710b4b6b",
+      "bytes": 504
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/frozen.log",
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "bytes": 74
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/build-contracts.log",
+      "sha256": "612d3f2f2e175ee7c2c1d67d01ddc82de2b1ff0d8ff244f28a492f97220c64af",
+      "bytes": 269
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/build-application.log",
+      "sha256": "f883e3863bc6fcac70ffacb065ca67fb4c1159f91f6afc58a4b63a0c0d0cd914",
+      "bytes": 273
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/baseline-final.log",
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "bytes": 145
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/security-final.log",
+      "sha256": "763b0e707c8b1dc44bb73def4a8b4160d93e7bb026cb9e4d82a57d469d878dbc",
+      "bytes": 41
+    }
+  ],
+  "results": {
+    "new_software_cases": 16,
+    "focused_software_passed": 49,
+    "actual_loopback_HTTP_passed": 5,
+    "full_software": {
+      "passed": 2673,
+      "deselected": 363,
+      "warnings": 1,
+      "seconds": 145.86,
+      "skipped": 0
+    },
+    "mypy_sources": 724,
+    "ruff": "passed",
+    "formatted_files": 913,
+    "generated_contracts": "reproducible",
+    "S0_frozen_sources": 20,
+    "third_party_lock_records": 91,
+    "strict_document_baseline": "passed",
+    "security_source_files": 1257,
+    "git_diff_check": "passed"
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-delivery-content-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "sha256": "a00e0df16410699e80c2c0ecbd7be2729d673c7322351962e23355c100762e52",
+      "module": "packages/py/contracts/src/gridcrew_contracts/task_delivery.py",
+      "module_bytes_match": true
+    },
+    {
+      "path": ".tools/m3-delivery-content-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "sha256": "23a0417aeb5a2bb4c82960c8482f45ad84f4ed262d43f385c40f5d20382c2655",
+      "module": "packages/py/application/src/gridcrew_application/task_delivery.py",
+      "module_bytes_match": true
+    }
+  ],
+  "locks": [
+    {
+      "path": "uv.lock",
+      "sha256": "42303127dc2ac64e75c929038e973e767f36060eca33d54afe6949e3ff6138b8",
+      "unchanged": true
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "unchanged": true
+    }
+  ],
+  "covered_invariants": [
+    "complete_original_plan_receipts_and_dependencies",
+    "exact_four_platform_output_types",
+    "actual_file_and_document_facts_not_model_claims",
+    "service_receipt_and_original_HTTP_data_time_match",
+    "bounded_canonical_bytes_and_SHA256",
+    "source_body_and_internal_request_key_excluded_from_document_summary",
+    "current_native_and_entire_result_graph_read_each_prepare",
+    "late_raw_proof_revocation_blocks_aggregation",
+    "no_Artifact_Evidence_TaskDeliverable_or_Task_state_write",
+    "no_cache_of_prepared_permission"
+  ],
+  "failures_preserved": [
+    {
+      "scope": "initial_file_expectation",
+      "result": "2 failed / 12 passed",
+      "reason": "JSON input correctly includes json verification; test omitted it",
+      "log": ".tools/m3-baseline-handoff-20261016/delivery-focused-initial.log"
+    },
+    {
+      "scope": "incomplete_direct_Tool_fixture",
+      "result": "1 software and 1 HTTP case failed",
+      "reason": "fixture omitted original planned Skill; complete-plan production reader correctly refused",
+      "resolution": "execute original Tool and Skill plan through actual handlers and publishers"
+    },
+    {
+      "scope": "full_default_sandbox",
+      "result": "48 failed / 2625 passed / 363 deselected",
+      "reason": "32 native test-server permission denials, 14 loopback permission errors and 2 health-observation assertion failures",
+      "resolution": "same full selection rerun with approved local test-service execution permission"
+    },
+    {
+      "scope": "initial_document_baseline",
+      "reason": "evidence JSON not yet generated; broken links rejected",
+      "log": ".tools/m3-delivery-content-20261017/baseline.log",
+      "resolution": "generate actual evidence then rerun strict baseline"
+    },
+    {
+      "scope": "initial_import_and_line_style",
+      "reason": "Ruff import ordering and long lines; corrected before final regression",
+      "evidence": "original tool outputs retained in conversation"
+    }
+  ],
+  "runtime_boundary": {
+    "SQL_IAM_registry_native_source_blob": "explicit software doubles for aggregation composition",
+    "HTTP_fixture": "actual owned loopback service",
+    "SDK_workflow_regression": "actual SDK local test services and retained History replay in permitted full software suite",
+    "formal_database_acceptance": "not_run_paused",
+    "formal_delivery_publication": "not_implemented",
+    "default_DELIVER_worker_registration": "pending",
+    "model_calls": 0,
+    "model_fees_CNY": "0",
+    "frontend_preview": "deferred",
+    "remote_CI": "not_run_no_remote"
+  },
+  "remaining": [
+    "final Artifact upload and protected delivery Evidence",
+    "atomic TaskDeliverable and stable publication operation",
+    "original Task M3 result projection and compensation controls",
+    "production Artifact worker composition and CLI assets",
+    "real model accounting/budget and database runtime gates",
+    "three formal evaluation rounds and publication/browser acceptance",
+    "24 final milestone criteria and separately authorized S8"
+  ],
+  "goal_status": "active_not_complete",
+  "evidence_self_hash": "excluded; final local Git commit identifies this record"
+}
