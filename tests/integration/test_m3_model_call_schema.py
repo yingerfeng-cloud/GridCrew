@@ -52,6 +52,33 @@ async def test_capability_registration_roots_have_independent_scoped_fk_and_immu
         await engine.dispose()
 
 
+async def test_file_dispatch_has_actual_attempt_graph_and_immutable_guards() -> None:
+    """Prepared catalog check; not run while Docker/PostgreSQL validation is deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            links = await connection.run_sync(
+                partial(_capability_keys, table="file_tool_dispatches")
+            )
+            assert len(links) == 4 and all(
+                link["constrained_columns"][0] == "tenant_id" for link in links
+            )
+            guards = (
+                await connection.execute(
+                    text(
+                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN "
+                        "('trg_file_tool_dispatch_graph','trg_file_tool_dispatch_guard',"
+                        "'trg_file_tool_result_dispatch')"
+                    )
+                )
+            ).all()
+            assert len(guards) == 3 and all(row.tgenabled == "O" for row in guards)
+    finally:
+        await engine.dispose()
+
+
 def _capability_keys(connection: Connection, *, table: str) -> list[ReflectedForeignKeyConstraint]:
     return inspect(connection).get_foreign_keys(table)
 

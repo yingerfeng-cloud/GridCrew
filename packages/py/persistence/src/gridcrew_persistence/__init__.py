@@ -27,6 +27,7 @@ from gridcrew_persistence.event_delivery import (
     SqlOutboxReplayStore,
 )
 from gridcrew_persistence.execution import SqlExecutionFactStore
+from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.input_activities import SqlInputActivityStore
 from gridcrew_persistence.model_budget_models import ModelBudgetPool
@@ -71,6 +72,7 @@ __all__ = [
     "EvaluationDataset",
     "EvaluationRun",
     "EvaluationSuite",
+    "FileToolDispatchRecord",
     "ModelBudgetPool",
     "ModelCall",
     "Organization",

@@ -29,7 +29,7 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0040_m3_capability_results"
+M3_HEAD = "0041_m3_file_tool_dispatches"
 
 
 @pytest.mark.integration

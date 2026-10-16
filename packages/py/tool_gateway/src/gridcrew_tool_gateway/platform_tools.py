@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from dataclasses import dataclass
 from importlib.resources import files
@@ -11,12 +12,18 @@ from gridcrew_application import ActorContext, ArtifactService, AuthorizationSub
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.connector_targets import DOCUMENT_CONNECTOR_BINDING
 from gridcrew_application.platform_skills import cite_document, verify_file
+from gridcrew_application.task_file_tools import (
+    FileToolObservation,
+    FileToolRequest,
+    TaskFileToolAuthority,
+)
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.document_connector import (
     ConnectorDiagnosticReadRequest,
     DocumentReadInput,
     DocumentReadOutput,
 )
+from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING as FILE_TOOL_BINDING
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -25,6 +32,7 @@ from gridcrew_contracts.platform_skills import (
     FileInspectionOutput,
     FileVerificationOutput,
 )
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_domain.assembly import (
     AssetKind,
     AssetVersionReference,
@@ -35,7 +43,6 @@ from gridcrew_domain.registry import DeploymentBinding
 
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 
-FILE_TOOL_BINDING = "gridcrew.m3.artifact.inspect.tool.v1"
 DOCUMENT_TOOL_BINDING = "gridcrew.m3.document.read.tool.v1"
 FILE_SKILL_BINDING = "gridcrew.m3.file.verify.skill.v1"
 CITATION_SKILL_BINDING = "gridcrew.m3.document.cite.skill.v1"
@@ -93,6 +100,8 @@ def platform_bindings() -> tuple[DeploymentBinding, ...]:
         for name, source in (
             ("contracts/platform_skills.py", contracts.joinpath("platform_skills.py")),
             ("application/platform_skills.py", application.joinpath("platform_skills.py")),
+            ("application/task_file_tools.py", application.joinpath("task_file_tools.py")),
+            ("contracts/file_tool_dispatches.py", contracts.joinpath("file_tool_dispatches.py")),
             ("gateway/platform_tools.py", gateway.joinpath("platform_tools.py")),
         )
     ]
@@ -156,45 +165,101 @@ class FileInspectionGateway:
         await _require(
             self._authority, subject, tool, FILE_TOOL_BINDING, request.model_dump(mode="json")
         )
-        artifact = await self._artifacts.get_artifact(subject, request.artifact.artifact_id)
-        if artifact.status != "active":
-            raise PlatformToolError("artifact_unavailable")
-        versions = await self._artifacts.list_versions(subject, artifact.id)
-        version = next(
-            (v for v in versions if v.version == request.artifact.artifact_version), None
+        return await _inspect_file(self._artifacts, subject, request, bounded=False)
+
+
+class TaskFileInspectionGateway:
+    """Only a fresh persistent dispatch can reach actual file bytes.
+
+    Observations are internal; they are not a published receipt or Task completion.
+    A timeout/cancellation keeps the dispatch fact and cannot reopen this attempt.
+    """
+
+    def __init__(self, authority: TaskFileToolAuthority, artifacts: ArtifactService) -> None:
+        self._authority, self._artifacts = authority, artifacts
+
+    async def execute(self, request: FileToolRequest) -> FileToolObservation:
+        dispatch = await self._authority.claim(request)
+        document = dispatch.document
+        binding = _binding(FILE_TOOL_BINDING)
+        parent = request.parent if isinstance(request, TaskAgentNestedToolRequest) else request
+        capability = (
+            request.tool
+            if isinstance(request, TaskAgentNestedToolRequest)
+            else parent.step.capability
         )
         if (
-            version is None
-            or version.scan_status != "clean"
-            or version.storage_status != "available"
-            or version.size_bytes != request.expected_size_bytes
-            or version.checksum != request.artifact.checksum
-            or version.media_type != request.expected_media_type
+            dispatch.request != request
+            or document.capability != capability
+            or document.actor_principal_id != dispatch.subject.principal_id
+            or parent.decision.inputs.context.scope.tenant_id != dispatch.subject.tenant_id
+            or document.task_id != parent.decision.inputs.context.owner_id
+            or document.binding_id != binding.binding_id
+            or document.implementation_digest != binding.implementation_digest
+            or document.output_schema_checksum != binding.output_schema_checksum
+            or document.parameter_checksum
+            != payload_checksum(document.parameters.model_dump(mode="json"))
         ):
-            raise PlatformToolError("artifact_reference_mismatch")
-        downloaded = await self._artifacts.download(subject, artifact.id, version.version)
-        if (
-            downloaded.size_bytes != request.expected_size_bytes
-            or len(downloaded.content) != request.expected_size_bytes
-            or downloaded.checksum != request.artifact.checksum
-            or downloaded.media_type != request.expected_media_type
-            or hashlib.sha256(downloaded.content).hexdigest() != request.artifact.checksum
-        ):
-            raise PlatformToolError("artifact_content_mismatch")
-        try:
-            text = downloaded.content.decode("utf-8", errors="strict")
-            if request.expected_media_type == "application/json":
-                decode_json(downloaded.content, max_bytes=65536)
-        except (UnicodeError, JsonShapeError):
-            raise PlatformToolError("artifact_content_contract") from None
-        return FileInspectionOutput(
-            artifact=request.artifact,
-            media_type=request.expected_media_type,
-            size_bytes=len(downloaded.content),
-            character_count=len(text),
-            line_count=max(1, len(text.splitlines())),
-            json_valid=True if request.expected_media_type == "application/json" else None,
+            raise PlatformToolError("task_file_dispatch_witness_mismatch")
+        async with asyncio.timeout(document.timeout_seconds):
+            # Recheck current source, native attempt and all selected permissions after commit.
+            await self._authority.validate(dispatch)
+            output = await _inspect_file(
+                self._artifacts, dispatch.subject, document.parameters, bounded=True
+            )
+        return FileToolObservation(dispatch, output)
+
+
+async def _inspect_file(
+    artifacts: ArtifactService,
+    subject: AuthorizationSubject,
+    request: FileInspectionInput,
+    *,
+    bounded: bool,
+) -> FileInspectionOutput:
+    artifact = await artifacts.get_artifact(subject, request.artifact.artifact_id)
+    if artifact.status != "active":
+        raise PlatformToolError("artifact_unavailable")
+    versions = await artifacts.list_versions(subject, artifact.id)
+    version = next((v for v in versions if v.version == request.artifact.artifact_version), None)
+    if (
+        version is None
+        or version.scan_status != "clean"
+        or version.storage_status != "available"
+        or version.size_bytes != request.expected_size_bytes
+        or version.checksum != request.artifact.checksum
+        or version.media_type != request.expected_media_type
+    ):
+        raise PlatformToolError("artifact_reference_mismatch")
+    downloaded = (
+        await artifacts.download_bounded(
+            subject, artifact.id, version.version, max_bytes=request.expected_size_bytes
         )
+        if bounded
+        else await artifacts.download(subject, artifact.id, version.version)
+    )
+    if (
+        downloaded.size_bytes != request.expected_size_bytes
+        or len(downloaded.content) != request.expected_size_bytes
+        or downloaded.checksum != request.artifact.checksum
+        or downloaded.media_type != request.expected_media_type
+        or hashlib.sha256(downloaded.content).hexdigest() != request.artifact.checksum
+    ):
+        raise PlatformToolError("artifact_content_mismatch")
+    try:
+        text = downloaded.content.decode("utf-8", errors="strict")
+        if request.expected_media_type == "application/json":
+            decode_json(downloaded.content, max_bytes=65536)
+    except (UnicodeError, JsonShapeError):
+        raise PlatformToolError("artifact_content_contract") from None
+    return FileInspectionOutput(
+        artifact=request.artifact,
+        media_type=request.expected_media_type,
+        size_bytes=len(downloaded.content),
+        character_count=len(text),
+        line_count=max(1, len(text.splitlines())),
+        json_valid=True if request.expected_media_type == "application/json" else None,
+    )
 
 
 class DocumentReadToolGateway:
