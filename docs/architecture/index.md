@@ -35,6 +35,7 @@ M0 与 M1 均已独立验收通过；证据见 [M1 独立验收报告](../tasks/
 - [M3 API 与逐路径权限设计准备](M3_API_PERMISSION_MATRIX.md)
 - [M3 准备接口权限增量](M3_准备接口权限增量_20261016.md) - 固定资金池与案例输入登记；原生范围及副作用验收待运行。
 - [M3 能力登记权限增量](M3_能力登记权限增量_20261016.md) - 原生步骤/当前 execution:operate 约束的内部登记；不授予实际执行许可，原生数据库待验证。
+- [M3 最终交付发布权限与事实增量](M3_交付发布权限增量_20261017.md) - 独立受控发布主体、既有 M1 权限、稳定操作/原子结果及事件；Task 生命周期仍由 Temporal 控制，0044 与默认 Worker 运行待验证。
 - [M3 Agent/Skill/Gateway 运行契约准备](M3_RUNTIME_CONTRACTS.md)
 - [M3 国内模型接入与费用方案](M3_MODEL_POLICY_PLAN.md)
 - [M3 Flash/Lite公开价格参考（账户未核验）](M3_MODEL_PRICE_REFERENCE.json)

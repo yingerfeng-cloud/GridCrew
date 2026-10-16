@@ -18,6 +18,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -1218,6 +1219,13 @@ class TaskDeliverable(Base):
             ],
             name="fk_task_deliverables_version",
         ),
+        Index(
+            "uq_task_agent_delivery",
+            "tenant_id",
+            "task_id",
+            unique=True,
+            postgresql_where=text("relation_type='agent_result'"),
+        ),
     )
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)
@@ -1856,6 +1864,13 @@ class ActivityOperation(Base):
             name="ck_activity_operations_state",
         ),
         CheckConstraint("attempt_count >= 0", name="ck_activity_operations_attempts"),
+        Index(
+            "uq_agent_delivery_task",
+            "tenant_id",
+            "task_id",
+            unique=True,
+            postgresql_where=text("operation_type='agent_delivery'"),
+        ),
     )
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), primary_key=True)

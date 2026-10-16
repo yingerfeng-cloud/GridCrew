@@ -15,6 +15,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStep,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument
 from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.models import ArtifactEvidenceLink
@@ -24,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_delivery import attach_delivery
 from tests.fixtures.m3_document_results import document_result_fixture
+from tests.fixtures.m3_task_delivery_publication import attach_publication
 from tests.integration.m3_document_service import CONTENT, SHA, Service
 from tests.integration.m3_document_service import service as service
 
@@ -31,12 +33,12 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.mark.parametrize("revoke", [False, True])
-@pytest.mark.parametrize("aggregate", [False, True])
+@pytest.mark.parametrize("phase", ["read", "aggregate", "publish"])
 async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_proof(
     monkeypatch: pytest.MonkeyPatch,
     service: Service,
     revoke: bool,
-    aggregate: bool,
+    phase: str,
 ) -> None:
     f, tools, gateway = await document_result_fixture(
         monkeypatch, service.origin, SHA, nested=True, prepare_parent=False
@@ -69,11 +71,20 @@ async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_
     d = attach_delivery(f, delivery)
 
     async def read() -> dict[str, DocumentCitationOutput]:
-        if aggregate:
-            material = await TaskAgentDeliveryAssembler(f.outputs).prepare(d.request)
-            step = material.document.results[0]
+        if phase in {"aggregate", "publish"}:
+            if phase == "publish":
+                result = await attach_publication(d).deliver(d.request)
+                version = f.store.versions[
+                    result.output_artifact_id, result.output_artifact_version
+                ]
+                document = TaskAgentDeliveryDocument.model_validate_json(
+                    f.blobs.data[version.object_key][0], strict=True
+                )
+            else:
+                document = (await TaskAgentDeliveryAssembler(f.outputs).prepare(d.request)).document
+            step = document.results[0]
             assert step.result.kind == "document_citation"
-            assert step.receipt == receipt and material.document.plan == delivery.plan
+            assert step.receipt == receipt and document.plan == delivery.plan
             return {step.receipt.step_key: step.result.facts}
         return cast(dict[str, DocumentCitationOutput], await f.outputs.read_delivery(d.request))
 
@@ -102,8 +113,9 @@ async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_
     assert len(service.journal) == 1
 
 
+@pytest.mark.parametrize("publish", [False, True])
 async def test_document_delivery_keeps_actual_service_facts_and_references_source_bytes(
-    monkeypatch: pytest.MonkeyPatch, service: Service
+    monkeypatch: pytest.MonkeyPatch, service: Service, publish: bool
 ) -> None:
     f, tools, gateway = await document_result_fixture(monkeypatch, service.origin, SHA)
     assert isinstance(f.request, TaskAgentStepRequest)
@@ -148,7 +160,7 @@ async def test_document_delivery_keeps_actual_service_facts_and_references_sourc
         ),
         receipts=(receipt, citation),
     )
-    attach_delivery(f, delivery)
+    d = attach_delivery(f, delivery)
     material = await TaskAgentDeliveryAssembler(f.outputs).prepare(delivery)
     result = next(r for r in material.document.results if r.result.kind == "document_read")
     assert result.result.kind == "document_read" and result.receipt == receipt
@@ -164,4 +176,9 @@ async def test_document_delivery_keeps_actual_service_facts_and_references_sourc
         original.data_time,
     )
     assert b"content_base64" not in material.content and b"request_key" not in material.content
+    if publish:
+        published = await attach_publication(d).deliver(delivery)
+        version = f.store.versions[published.output_artifact_id, published.output_artifact_version]
+        assert f.blobs.data[version.object_key][0] == material.content
+        assert published.output_checksum == material.checksum
     assert len(service.journal) == 2

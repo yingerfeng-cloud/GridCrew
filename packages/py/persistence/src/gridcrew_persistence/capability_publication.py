@@ -36,7 +36,9 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.gateways import GatewayExecutionContext
 from gridcrew_contracts.task_agent import (
+    TaskAgentDeliveryRequest,
     TaskAgentNativeAttempt,
     TaskAgentNestedToolRequest,
     TaskAgentReceipt,
@@ -56,6 +58,14 @@ from gridcrew_persistence.selected_permissions import require_current_actions
 
 def _parent(request: FileToolRequest) -> TaskAgentStepRequest:
     return request.parent if isinstance(request, TaskAgentNestedToolRequest) else request
+
+
+def _context(request: FileToolRequest | TaskAgentDeliveryRequest) -> GatewayExecutionContext:
+    return (
+        request.decision.inputs.context
+        if isinstance(request, TaskAgentDeliveryRequest)
+        else _parent(request).decision.inputs.context
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,14 +141,13 @@ class SqlCapabilityResultPublication:
     async def _collector_context(
         self,
         session: AsyncSession,
-        request: FileToolRequest,
+        request: FileToolRequest | TaskAgentDeliveryRequest,
         result_id: UUID,
         artifact_id: UUID | None = None,
         *,
         extra_artifact_ids: tuple[UUID, ...] = (),
     ) -> tuple[ActorContext, Task]:
-        parent = _parent(request)
-        c = parent.decision.inputs.context
+        c = _context(request)
         subject = self._collector
         if subject.tenant_id != c.scope.tenant_id or subject.principal_id == c.actor_principal_id:
             raise AuthorizationDenied(
@@ -201,9 +210,10 @@ class SqlCapabilityResultPublication:
         context = await require_current_actions(self._authorization, subject, tuple(targets))
         return context, task
 
-    async def _bytes(self, pin: PayloadReference, raw: bytes, request: FileToolRequest) -> None:
-        parent = _parent(request)
-        c = parent.decision.inputs.context
+    async def _bytes(
+        self, pin: PayloadReference, raw: bytes, request: FileToolRequest | TaskAgentDeliveryRequest
+    ) -> None:
+        c = _context(request)
         artifact = await self._artifacts.get_artifact(self._collector, pin.artifact_id)
         if (
             artifact.tenant_id,

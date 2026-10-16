@@ -590,6 +590,7 @@ class ArtifactService:
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
             "capability_execution_result_v1",
+            "task_agent_delivery_v1",
         }:
             raise InvalidMutation(
                 "Private model/Agent Evidence requires its controlled runtime producer"

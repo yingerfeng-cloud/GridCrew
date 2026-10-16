@@ -5,21 +5,27 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import (
     AssetScopeContract,
     AssetVersionContract,
     Checksum,
     FrozenContract,
     LogicalKey,
+    PayloadReference,
     non_nil_uuid,
 )
 from gridcrew_contracts.document_connector import DocumentVersion
+from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
     FileVerificationOutput,
 )
 from gridcrew_contracts.task_agent import TaskAgentPlan, TaskAgentReceipt
+
+TASK_DELIVERY_KIND = "task_agent_delivery_v1"
+TASK_DELIVERY_SOURCE = "gridcrew.task.agent.delivery.v1"
 
 
 class DeliveredFileInspection(FrozenContract):
@@ -47,6 +53,38 @@ class DocumentReadFacts(FrozenContract):
     @model_validator(mode="after")
     def concrete_service_receipt(self) -> Self:
         non_nil_uuid(self.receipt_id, "receipt_id")
+        return self
+
+
+class TaskAgentDeliveryEvidence(FrozenContract):
+    """Immutable publication provenance; contains references and facts, never model input text."""
+
+    profile: Literal["gridcrew.task.agent.delivery.v1"] = "gridcrew.task.agent.delivery.v1"
+    scope: AssetScopeContract
+    task_id: UUID
+    operation_id: UUID
+    binding: ModelExecutionBinding
+    request_checksum: Checksum
+    decision: AgentDecisionEvidenceReference
+    source: PayloadReference
+    source_bytes: Annotated[int, Field(strict=True, ge=1)]
+    output: PayloadReference
+    output_bytes: Annotated[int, Field(strict=True, ge=1, le=131072)]
+    actor_principal_id: UUID
+    collector_principal_id: UUID
+    delivered_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def fixed_publication(self) -> Self:
+        for name in ("task_id", "operation_id", "actor_principal_id", "collector_principal_id"):
+            non_nil_uuid(getattr(self, name), name)
+        if (
+            self.actor_principal_id == self.collector_principal_id
+            or self.source.artifact_id == self.output.artifact_id
+            or self.binding.run_generation != self.decision.identity.run_generation
+            or self.decision.result != "checked_candidate"
+        ):
+            raise ValueError("Task publication must describe its exact independent delivery")
         return self
 
 

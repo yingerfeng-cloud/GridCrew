@@ -7,6 +7,7 @@ A publisher must re-read the original delivery source before committing its own 
 import hashlib
 from dataclasses import dataclass, field
 from typing import Protocol
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadOutput
@@ -30,9 +31,29 @@ from gridcrew_contracts.task_delivery import (
     TaskAgentDeliveryDocument,
     TaskDeliveredStep,
 )
+from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
 
 from gridcrew_application.platform import InvalidMutation
+
+_DELIVERY_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/task/agent-delivery/v1")
+
+
+def task_delivery_operation_id(tenant_id: UUID, task_id: UUID) -> UUID:
+    """One reversible publication per original Task, also usable before cognition starts."""
+    return uuid5(_DELIVERY_NAMESPACE, f"{tenant_id}:{task_id}")
+
+
+def task_delivery_request_hash(tenant_id: UUID, task_id: UUID, workflow_id: str) -> str:
+    """Stable business subject; exact plan, receipts and Run are recorded separately."""
+    return payload_checksum(
+        {
+            "profile": "gridcrew.task.agent.delivery.v1",
+            "tenant_id": str(tenant_id),
+            "task_id": str(task_id),
+            "workflow_id": workflow_id,
+        }
+    )
 
 
 class TaskDeliveryOutputs(Protocol):

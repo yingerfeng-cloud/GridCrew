@@ -22,6 +22,7 @@ class _DeliveryProof:
         self, native: NativeTaskAgentDeliveryVerifier, expected: TaskAgentDeliveryRequest
     ) -> None:
         self.native, self.expected = native, expected
+        self.binding: ModelExecutionBinding | None = None
 
     async def verify(
         self, binding: ModelExecutionBinding, request: TaskAgentDecisionRequest
@@ -29,6 +30,9 @@ class _DeliveryProof:
         if request != self.expected.decision:
             raise InvalidMutation("Delivery source differs from its exact original decision")
         await self.native.verify(binding, self.expected)
+        if self.binding is not None and self.binding != binding:
+            raise InvalidMutation("Delivery native source changed during verification")
+        self.binding = binding
 
 
 class SqlTaskAgentDeliveryReader:
@@ -43,13 +47,22 @@ class SqlTaskAgentDeliveryReader:
     async def read_checked(
         self, request: TaskAgentDeliveryRequest
     ) -> tuple[TaskAgentPlan, CheckedAgentDecision]:
+        plan, checked, _ = await self.read_execution(request)
+        return plan, checked
+
+    async def read_execution(
+        self, request: TaskAgentDeliveryRequest
+    ) -> tuple[TaskAgentPlan, CheckedAgentDecision, ModelExecutionBinding]:
         request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
+        proof = _DeliveryProof(self._native, request)
         plan, checked = await SqlTaskAgentPlanReader(
-            self._sessions, self._decisions, _DeliveryProof(self._native, request)
+            self._sessions, self._decisions, proof
         ).read_checked(request.decision)
         if plan != request.plan or plan.disposition != "execute" or plan.requires_approval:
             raise InvalidMutation("Delivery differs from its entire actual executable plan")
-        return plan, checked
+        if proof.binding is None:
+            raise InvalidMutation("Delivery requires an actual verified native source")
+        return plan, checked, proof.binding
 
     async def step(
         self, request: TaskAgentDeliveryRequest, step: TaskAgentStepRequest
