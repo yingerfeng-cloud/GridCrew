@@ -1,5 +1,7 @@
 # GridCrew Project Status
 
+2026-10-16 M3 继续执行，M2 基线对应已明确：已验收产品通过 `e9304f5` 内容接入，M2 标签/历史保留；两份过程资料与权限矩阵从验收收口提交原字节补齐。见[基线对应记录](docs/baseline/M2_M3_BASELINE_HANDOFF.md)。不以 Git 合并为继续开发门槛；Docker/数据库与前端预览仍暂缓，M3 最终验收尚未完成。
+
 Current Release: R1
 Current Milestone: M3 S0; Formal Dependencies and Dedicated Model Configuration Adopted; Account Credentials Pending
 M-1: Completed

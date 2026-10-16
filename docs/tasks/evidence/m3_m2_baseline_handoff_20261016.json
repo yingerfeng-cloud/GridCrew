@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-16T15:54:41.766675+00:00",
+  "input_head": "6b5c85aebdb760e31eb744b0d8b8314ef728c209",
+  "M2_product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+  "M2_closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+  "M2_accepted_tag": "refs/tags/codex/m2-s8-accepted-20261008",
+  "common_ancestor": "f760b29495c85ced3139e5da41c81c38d8ba1738",
+  "M3_content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+  "integration_method": "content_import_without_merge_or_rebase",
+  "M2_closeout_is_M3_ancestor": false,
+  "product_test_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "accepted_blob": "1f13f6085ab72005f4c5deb5769282bebf7dfedf",
+      "imported_blob": "1f13f6085ab72005f4c5deb5769282bebf7dfedf",
+      "input_blob": "c13e449ae73562f3344787f026e07aca02c96fed",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "apps/web/src/TaskExecution.tsx",
+      "accepted_blob": "8e19b1135a9a542f1390b355e54e12fd90f18407",
+      "imported_blob": "8e19b1135a9a542f1390b355e54e12fd90f18407",
+      "input_blob": "80f6fab4a0c24fc4ff163592f7aad5ba5edb6c1c",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "apps/web/src/api.ts",
+      "accepted_blob": "3300ad1fafd4bb98d2e250593fe96e7ce4b79a42",
+      "imported_blob": "3300ad1fafd4bb98d2e250593fe96e7ce4b79a42",
+      "input_blob": "55cf05af02f4e2feb2f0b27c30dd2458e6a7062a",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/__init__.py",
+      "accepted_blob": "f610f1755432a76e5c0a2e4362c798c9b39974f2",
+      "imported_blob": "f610f1755432a76e5c0a2e4362c798c9b39974f2",
+      "input_blob": "f610f1755432a76e5c0a2e4362c798c9b39974f2",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "accepted_blob": "4fcfc91915968c9cc1487ff93e21eb9dcc648824",
+      "imported_blob": "4fcfc91915968c9cc1487ff93e21eb9dcc648824",
+      "input_blob": "d7dc1f9b179b838fb88de8d4ca07cea14cf28465",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/tasks.py",
+      "accepted_blob": "0ce5b8451042f40a52e3e06f2bc5ec20a9c5a3d0",
+      "imported_blob": "0ce5b8451042f40a52e3e06f2bc5ec20a9c5a3d0",
+      "input_blob": "9853dfce89cc14967f3fcdf5158a3470e1d43f0c",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/application/tests/test_permission_policy.py",
+      "accepted_blob": "31efd29cab77aa844b42769a917b43173c2eb935",
+      "imported_blob": "31efd29cab77aa844b42769a917b43173c2eb935",
+      "input_blob": "31efd29cab77aa844b42769a917b43173c2eb935",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/application/tests/test_task_timeline.py",
+      "accepted_blob": "d3101ee7f17b9f38c96daba9cd8fdf230c5beedf",
+      "imported_blob": "d3101ee7f17b9f38c96daba9cd8fdf230c5beedf",
+      "input_blob": "d3101ee7f17b9f38c96daba9cd8fdf230c5beedf",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/__init__.py",
+      "accepted_blob": "534344342153592c06e87f4c81618a2b94b407e3",
+      "imported_blob": "534344342153592c06e87f4c81618a2b94b407e3",
+      "input_blob": "534344342153592c06e87f4c81618a2b94b407e3",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/execution.py",
+      "accepted_blob": "76018e011d5f8388f04172778142f7be1cc53fd6",
+      "imported_blob": "76018e011d5f8388f04172778142f7be1cc53fd6",
+      "input_blob": "399d940d020a91f843d9cd01c7e55a2183c44924",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/tasks.py",
+      "accepted_blob": "ddc964c08e5da56e2cbfe1419bb9f1a24df23d2e",
+      "imported_blob": "ddc964c08e5da56e2cbfe1419bb9f1a24df23d2e",
+      "input_blob": "cb6b9043a60567ee7e036a17881598eb28f3a070",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "accepted_blob": "d9c35a22cbe81a6cb8838d7ccd6328460d15a4f9",
+      "imported_blob": "d9c35a22cbe81a6cb8838d7ccd6328460d15a4f9",
+      "input_blob": "0bfcd81c9f1ec803656b929c4728112c9eb3f38e",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "accepted_blob": "0b2c918ac6395eede42efe284acc823c620811b7",
+      "imported_blob": "0b2c918ac6395eede42efe284acc823c620811b7",
+      "input_blob": "dfd6ce247f47ad92bfd19d19fcf14f2236548921",
+      "current_status": "M3_increment",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "packages/ts/contracts/src/index.ts",
+      "accepted_blob": "fda8c7d9f86ed4ca71693a5411b5bb795a4fcfe2",
+      "imported_blob": "fda8c7d9f86ed4ca71693a5411b5bb795a4fcfe2",
+      "input_blob": "fda8c7d9f86ed4ca71693a5411b5bb795a4fcfe2",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "scripts/m2_verification_results.py",
+      "accepted_blob": "a86cef8b360c967458123dc38cf1e74267989806",
+      "imported_blob": "a86cef8b360c967458123dc38cf1e74267989806",
+      "input_blob": "a86cef8b360c967458123dc38cf1e74267989806",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/e2e/m2-s7-task-result.spec.ts",
+      "accepted_blob": "fda2ce24ea5299a87df9c35b3d70239b7dbc2a94",
+      "imported_blob": "fda2ce24ea5299a87df9c35b3d70239b7dbc2a94",
+      "input_blob": "fda2ce24ea5299a87df9c35b3d70239b7dbc2a94",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/integration/m2_s8_scope_support.py",
+      "accepted_blob": "d9809d42d48722bbf04701d26a0dccbf78436cce",
+      "imported_blob": "d9809d42d48722bbf04701d26a0dccbf78436cce",
+      "input_blob": "d9809d42d48722bbf04701d26a0dccbf78436cce",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/integration/test_m2_s8_access_scope.py",
+      "accepted_blob": "abe96db65046705bc384e114167b29afab04ccd8",
+      "imported_blob": "abe96db65046705bc384e114167b29afab04ccd8",
+      "input_blob": "abe96db65046705bc384e114167b29afab04ccd8",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/integration/test_m2_schedule_create.py",
+      "accepted_blob": "9c1f22096849a97e39f7d0c9f229fb2ffe9b28b0",
+      "imported_blob": "9c1f22096849a97e39f7d0c9f229fb2ffe9b28b0",
+      "input_blob": "9c1f22096849a97e39f7d0c9f229fb2ffe9b28b0",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/integration/test_m2_trace_delivery.py",
+      "accepted_blob": "0038d7065aca69fa0f41e0b4c99ef72a690491ac",
+      "imported_blob": "0038d7065aca69fa0f41e0b4c99ef72a690491ac",
+      "input_blob": "0038d7065aca69fa0f41e0b4c99ef72a690491ac",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/test_m2_schedule_browser_media.py",
+      "accepted_blob": "8c2a495db26b8e0d08ec9d7834461b00229885ad",
+      "imported_blob": "8c2a495db26b8e0d08ec9d7834461b00229885ad",
+      "input_blob": "8c2a495db26b8e0d08ec9d7834461b00229885ad",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/test_m2_service_credential_freshness.py",
+      "accepted_blob": "f133a62d5c68ffbb1bbbabd4dd4b95bf2c742667",
+      "imported_blob": "f133a62d5c68ffbb1bbbabd4dd4b95bf2c742667",
+      "input_blob": "f133a62d5c68ffbb1bbbabd4dd4b95bf2c742667",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    },
+    {
+      "path": "tests/test_m2_verification_results.py",
+      "accepted_blob": "b45b266527b1d789f039f64f1ca0bddb0af7b640",
+      "imported_blob": "b45b266527b1d789f039f64f1ca0bddb0af7b640",
+      "input_blob": "b45b266527b1d789f039f64f1ca0bddb0af7b640",
+      "current_status": "unchanged",
+      "M2_patch_reverse_check": "passed"
+    }
+  ],
+  "original_migrations_and_configuration": [
+    {
+      "path": "migrations/alembic.ini",
+      "blob": "405f7e83637f4dd112a1b137596dc7b903bce159"
+    },
+    {
+      "path": "migrations/versions/0001_platform_metadata.py",
+      "blob": "4ac0a7eb1437922b39abbad771f68d417c6a82d7"
+    },
+    {
+      "path": "migrations/versions/0002_m1_identity_tenancy.py",
+      "blob": "c92664c6b121eeefc50968f68f7fe985d345e0aa"
+    },
+    {
+      "path": "migrations/versions/0003_m1_access_governance.py",
+      "blob": "c01665e8dd31f6faf708d5ac7fcbb886ec9a2eb1"
+    },
+    {
+      "path": "migrations/versions/0004_m1_artifacts_events.py",
+      "blob": "30d3ab8d46481ef8e520e2da5f29ec4a970293bb"
+    },
+    {
+      "path": "migrations/versions/0005_m1_assignment_versions.py",
+      "blob": "8403919d09e4ea6bb7f4902c37d1e6a525db90ca"
+    },
+    {
+      "path": "migrations/versions/0006_m1_role_assignment_uniqueness.py",
+      "blob": "2cefe0b7bea81b56d862ec9a4ec99a41e25e43cc"
+    },
+    {
+      "path": "migrations/versions/0007_m1_audit_event_scope.py",
+      "blob": "ae4733d59d86487e849602f09205299fa08c2126"
+    },
+    {
+      "path": "migrations/versions/0008_m1_projection_aggregate_type.py",
+      "blob": "0b314af3d68dad4c00ea3ce61be8e25a050de257"
+    },
+    {
+      "path": "migrations/versions/0009_m1_artifact_security_scope.py",
+      "blob": "dac96a64f0313d296c884f36c68b1bd8cd2a1123"
+    },
+    {
+      "path": "migrations/versions/0010_m2_employee_releases_tasks.py",
+      "blob": "1710b5933b48cb183717916a070a6d5dd834966a"
+    },
+    {
+      "path": "migrations/versions/0011_m2_commands_approvals.py",
+      "blob": "9dcb881494cd1e9ae56c7ebb5007f73238777d3a"
+    },
+    {
+      "path": "migrations/versions/0012_m2_schedules_execution.py",
+      "blob": "ae32fe566e01cb5cc7ffb2302b4d85ca83369a07"
+    },
+    {
+      "path": "migrations/versions/0013_m2_reconcile_fairness.py",
+      "blob": "58d7789f615300a0b312052ee38d39da007d570e"
+    },
+    {
+      "path": "migrations/versions/0014_m2_continued_runs.py",
+      "blob": "c459622f0ad5d6ca981aa12d56ded7584aa15f11"
+    },
+    {
+      "path": "migrations/versions/0015_m2_worker_build_observations.py",
+      "blob": "681c191b8ae8b89a943b40a8de756dabc07a3904"
+    },
+    {
+      "path": "migrations/versions/0016_m2_worker_build_scope.py",
+      "blob": "2df88ef8752bff3cf385416f82968f4339f362bc"
+    }
+  ],
+  "production_files": {
+    "accepted": 218,
+    "missing": [],
+    "unchanged": 174,
+    "M3_increment": 44
+  },
+  "restored_archives_and_matrix": [
+    {
+      "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+      "source_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "source_blob": "da10eb1763e6976832efba913ed6a9560e6a2a22",
+      "bytes": 20319,
+      "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+      "source_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "source_blob": "836172bb8f642d81d92904aa658a2429f58cdb78",
+      "bytes": 12977,
+      "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+      "source_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "source_blob": "63a7fbdc4c5ab6e95bee19dd6a04ce600308ae21",
+      "bytes": 9861,
+      "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f",
+      "byte_identical": true
+    }
+  ],
+  "independent_acceptance_evidence": [
+    {
+      "path": "docs/tasks/evidence/m2_s8_final_attestation_20261008.json",
+      "sha256": "a37e9175210cfb208a9b9e153913e04f1562221856e8addeb5ca8964853ace57",
+      "matches_final_report": true,
+      "origin": "post_closeout_external_signature"
+    },
+    {
+      "path": "docs/tasks/evidence/m2_s8_final_conclusion_20261009.md",
+      "sha256": "23874475ab168e3b6df2051b6297c319cfff60090486f5543e6884e31240d8d2",
+      "matches_final_report": true,
+      "origin": "post_closeout_external_signature"
+    },
+    {
+      "path": "docs/tasks/evidence/m2_s8_independent_review_r4.md",
+      "sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9",
+      "matches_accepted_tree": true
+    },
+    {
+      "path": "docs/tasks/evidence/m2_s8_independent_review_r4.json",
+      "sha256": "761e5ed6a2436794c5070b469346d7efcdccf6174aa4f88e3311a26e394497e1",
+      "matches_accepted_tree": true
+    }
+  ],
+  "prior_turn_tests": {
+    "input_head": "6b5c85aebdb760e31eb744b0d8b8314ef728c209",
+    "passed": 117,
+    "scope": "targeted software and offline original M2 History replay",
+    "rerun_for_document_changes": false
+  },
+  "product_changes_this_handoff": false,
+  "M2_worktree_or_refs_modified": false,
+  "goal_status": "active_not_complete",
+  "restrictions_preserved": [
+    "Docker_PostgreSQL_paused",
+    "frontend_preview_deferred",
+    "S8_separate_authorization",
+    "real_model_calls_zero"
+  ],
+  "verification_boundary": "content completeness and provenance; does not certify full M3 runtime or integration regression",
+  "generation_script": ".tools/m3-baseline-handoff-20261016/verify.py",
+  "failures_preserved": [
+    {
+      "operation": "initial helper invocation",
+      "failure": "system Python 3.9 lacks datetime.UTC; guessed Node path absent",
+      "resolution": "used existing project Python 3.13 and locked Node 24.18.0; no dependency change"
+    },
+    {
+      "operation": "explicit Prettier on M3 implementation plan",
+      "failure": "rewrote a historical underscore-bearing link; strict baseline rejected it",
+      "resolution": "restored entire prior body and retained only new baseline note; excluded that historical body from mechanical formatting",
+      "log": ".tools/m3-baseline-handoff-20261016/baseline-final.log"
+    }
+  ]
+}

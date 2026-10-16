@@ -31,13 +31,15 @@ M1 基线角色新增权限时仍执行 grant-subset 和 scope 检查。`member`
 | `GET /tasks`、`/{id}` | `task:read` | 列表/详情范围一致；返回投影来源、同步状态和真实执行链 |
 | `GET /tasks/{id}/timeline` | `task:read` + `execution:read` | 按 chain_sequence；脱敏、分页；旧 Run 可追溯 |
 | `GET /tasks/{id}/execution` | `execution:read` | 真实 namespace/workflow/run/build 引用；不暴露管理凭据 |
-| `GET /tasks/{id}/commands/{command_id}` | 命令对应动作或 `task:read` | persisted/accepted/processing/completed/rejected/unknown 分开 |
+| `GET /tasks/{id}/commands/{command_id}/receipt` | 命令对应动作或 `task:read` | persisted/accepted/processing/completed/rejected/unknown 分开 |
 
 `POST /tasks` 请求只包含 employee release、goal、输入 ArtifactVersion 引用、风险和业务幂等键；actor/tenant/scope 由服务端会话构建。异租户或不可见引用按 M1 防枚举规则返回 404/403，不泄露存在性。
 
 S6 构建维度补记：`GET /tasks/{id}/execution` 的 `workflow_build_id` 来自已绑定的不可变 EmployeeRelease；各 Run 的 `worker_build_observations` 返回实际 native WorkflowTaskCompleted 的 event_id/build_id/observed_at。空列表表示尚未观察到，不回填快照版本或当前配置。旧 `worker_build_id` 为兼容保留并标记 deprecated，不能作为 runtime build 证据；新字段沿用 execution:read 与原 Task 范围授权，不提供任意 Run/构建写入入口。
 
 S7 查询显示补正：上述实现路由一直为单数 `/execution`，此处修正文档路径笔误，不增加或改名 HTTP 入口。沿用 Task/read 与 execution:read 范围检查后，API 只读 Query 精确 current_run_id；命名空间、Workflow 类型/队列、Run 代际或响应不匹配时返回 `query_status=unavailable`。新增兼容字段 `query_status/live_phase/query_observed_at` 与原持久化投影分开；已记录关闭的 Run 为 `closed`、不查询。失败保留带时间的原投影，不假装实时成功，不回写状态，不把 Query 的 issued sequence 当命令并发版本。生产连接复用已有配置身份，浏览器仍不直连 Temporal。
+
+S8 整改补记（2026-10-06）：独立审查发现上述既定 timeline 路由此前缺失；经用户批准补齐原范围，只读现有真实 `ExecutionTimelineEvent`，不创建第二套执行状态。两项读权限及任务实际范围全部通过后才查询；`limit` 为 1—100（默认 50），游标绑定任务和已存在的链序号，按 `chain_sequence` 升序，返回 `items/total/next_cursor`。公开字段仅含事件/任务 ID、链序号、Run ID/代际/序号、事件类型、来源和发生/观测时间，不返回任意 summary、原始 History payload 或对象凭据。Web 从此入口加载真实时间线及下一页。命令回执路径同时按既有实现补记 `/receipt` 后缀，不更改该入口。
 
 ## 3. 补参、审批、取消和恢复
 
