@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Protocol
 
@@ -16,6 +17,7 @@ from gridcrew_application.task_file_tools import (
     FileToolObservation,
     FileToolRequest,
     TaskFileToolAuthority,
+    TaskFileToolResults,
 )
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.document_connector import (
@@ -32,7 +34,7 @@ from gridcrew_contracts.platform_skills import (
     FileInspectionOutput,
     FileVerificationOutput,
 )
-from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentReceipt
 from gridcrew_domain.assembly import (
     AssetKind,
     AssetVersionReference,
@@ -207,7 +209,21 @@ class TaskFileInspectionGateway:
             output = await _inspect_file(
                 self._artifacts, dispatch.subject, document.parameters, bounded=True
             )
-        return FileToolObservation(dispatch, output)
+        return FileToolObservation(dispatch, output, datetime.now(UTC))
+
+    async def execute_and_publish(
+        self, request: FileToolRequest, results: TaskFileToolResults
+    ) -> TaskAgentReceipt:
+        previous = await results.reuse(request)
+        if previous is not None:
+            return previous
+        await results.capture(await self.execute(request))
+        # Preserve late facts, but only a fresh authorized read may return a usable
+        # receipt to the current Activity. Temporal still decides application.
+        recorded = await results.reuse(request)
+        if recorded is None:
+            raise PlatformToolError("task_file_result_missing_after_publication")
+        return recorded
 
 
 async def _inspect_file(

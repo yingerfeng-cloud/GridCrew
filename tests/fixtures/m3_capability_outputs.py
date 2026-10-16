@@ -28,6 +28,7 @@ from gridcrew_contracts.capability_results import (
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -48,6 +49,7 @@ from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
+from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink
 from gridcrew_tool_gateway.platform_tools import FileInspectionGateway, PlatformToolPermit
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -313,6 +315,38 @@ class OutputFixture:
             tool_operations=1,
             child_result_ids=children,
         )
+        if kind == "tool_call" and isinstance(parameters, FileInspectionInput):
+            # Explicit history fixture only, never an actual dispatch or owner permit.
+            dispatch = FileToolDispatchDocument(
+                registration_id=root_id,
+                attempt_id=attempt_id,
+                task_id=c.owner_id,
+                capability=ref,
+                request_checksum=digest,
+                release_checksum=c.release.checksum,
+                parameter_checksum=doc.parameter_checksum,
+                implementation_digest=descriptor.implementation_digest,
+                output_schema_checksum=descriptor.output_schema_checksum,
+                parameters=parameters,
+                native_attempt=native,
+                actor_principal_id=c.actor_principal_id,
+                timeout_seconds=30,
+                dispatched_at=now,
+            )
+            f.add(
+                FileToolDispatchRecord(
+                    id=uuid5(attempt_id, "dispatch"),
+                    tenant_id=c.scope.tenant_id,
+                    registration_id=root_id,
+                    attempt_id=attempt_id,
+                    task_id=c.owner_id,
+                    body=dispatch.model_dump(mode="json"),
+                    checksum=payload_checksum(dispatch.model_dump(mode="json")),
+                    owner_token_digest="f" * 64,
+                    created_by=c.actor_principal_id,
+                    created_at=now,
+                )
+            )
         checksum = payload_checksum(doc.model_dump(mode="json"))
         evidence_id, link_id = uuid5(identity, "evidence"), uuid5(identity, "link")
         self.evidence[evidence_id] = EvidenceRecord(

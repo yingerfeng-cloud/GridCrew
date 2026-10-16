@@ -39,6 +39,7 @@ from gridcrew_contracts.capability_results import (
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING, FileToolDispatchDocument
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -63,6 +64,7 @@ from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCal
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
+from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import (
     ActivityOperation,
     ArtifactEvidenceLink,
@@ -220,6 +222,30 @@ class SqlTaskCapabilityOutputs:
         return version
 
     async def read(self, request: TaskAgentStepRequest) -> dict[str, FrozenContract]:
+        return await self._read(request)
+
+    async def read_result(
+        self,
+        request: TaskAgentStepRequest | TaskAgentNestedToolRequest,
+        receipt: TaskAgentReceipt,
+    ) -> FrozenContract:
+        """Reauthorize an existing fact for this exact current step; never execute it again."""
+        nested = request if isinstance(request, TaskAgentNestedToolRequest) else None
+        parent = nested.parent if nested is not None else cast(TaskAgentStepRequest, request)
+        ref = nested.tool if nested is not None else parent.step.capability
+        receipt = TaskAgentReceipt.model_validate(receipt.model_dump())
+        if (receipt.step_key, receipt.capability) != (parent.step.step_key, ref):
+            raise InvalidMutation(
+                "Current result receipt differs from the exact pending capability"
+            )
+        values = await self._read(parent, (receipt, nested))
+        return values[parent.step.step_key]
+
+    async def _read(
+        self,
+        request: TaskAgentStepRequest,
+        current: tuple[TaskAgentReceipt, TaskAgentNestedToolRequest | None] | None = None,
+    ) -> dict[str, FrozenContract]:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             context = await self._registrations._authorize(session, request)
@@ -272,6 +298,20 @@ class SqlTaskCapabilityOutputs:
                     session, state, model, receipt.execution_id, receipt=receipt
                 )
                 outputs[receipt.step_key] = output
+            if current is not None:
+                own, nested = current
+                model = SkillRunResult if own.capability.kind == "skill" else ToolCallResult
+                _, output = await self._one(
+                    session,
+                    state,
+                    model,
+                    own.execution_id,
+                    receipt=own,
+                    parent=None
+                    if nested is None
+                    else (uuid5(capability_operation_id(request), "registration"), request),
+                )
+                outputs[request.step.step_key] = output
             if await self._registrations._source.read(request) != source:
                 raise InvalidMutation("Output source changed during read")
             latest = await self._policy(session, request, subject)
@@ -657,6 +697,67 @@ class SqlTaskCapabilityOutputs:
             or payload_checksum(parameters.model_dump(mode="json")) != doc.parameter_checksum
         ):
             raise InvalidMutation("Output input parameters differ from the original real inputs")
+        if model is ToolCallResult and contract.binding.binding_id == FILE_TOOL_BINDING:
+            sent = await session.scalar(
+                select(FileToolDispatchRecord).where(
+                    FileToolDispatchRecord.tenant_id == c.scope.tenant_id,
+                    FileToolDispatchRecord.attempt_id == row.attempt_id,
+                )
+            )
+            if sent is None:
+                raise InvalidMutation("File result has no actual persistent dispatch")
+            dispatch = FileToolDispatchDocument.model_validate(sent.body)
+            if (
+                assembly_bytes(sent.body) != assembly_bytes(dispatch.model_dump(mode="json"))
+                or (
+                    sent.id,
+                    sent.registration_id,
+                    sent.attempt_id,
+                    sent.task_id,
+                    sent.created_by,
+                    sent.created_at,
+                    sent.checksum,
+                )
+                != (
+                    uuid5(row.attempt_id, "dispatch"),
+                    root.id,
+                    row.attempt_id,
+                    c.owner_id,
+                    c.actor_principal_id,
+                    dispatch.dispatched_at,
+                    payload_checksum(sent.body),
+                )
+                or (
+                    dispatch.registration_id,
+                    dispatch.attempt_id,
+                    dispatch.task_id,
+                    dispatch.actor_principal_id,
+                    dispatch.capability,
+                    dispatch.native_attempt,
+                    dispatch.request_checksum,
+                    dispatch.release_checksum,
+                    dispatch.parameter_checksum,
+                    dispatch.parameters,
+                    dispatch.implementation_digest,
+                    dispatch.output_schema_checksum,
+                )
+                != (
+                    root.id,
+                    row.attempt_id,
+                    c.owner_id,
+                    c.actor_principal_id,
+                    ref,
+                    doc.native_attempt,
+                    request_hash,
+                    c.release.checksum,
+                    doc.parameter_checksum,
+                    parameters,
+                    doc.implementation_digest,
+                    doc.output_schema_checksum,
+                )
+                or doc.recorded_at < dispatch.dispatched_at
+            ):
+                raise InvalidMutation("File result differs from its actual immutable dispatch")
         obj = await self._registry.get_object(state.subject, AssetKind(ref.kind), ref.object_id)
         if obj.status != "active" or obj.scope != asset_reference_from_contract(ref).scope:
             raise InvalidMutation("Output capability is unavailable or outside its pinned scope")

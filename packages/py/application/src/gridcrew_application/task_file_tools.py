@@ -1,12 +1,17 @@
 """Internal Task file-tool port; no client permit, Task state, or diagnostic authority."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.platform_skills import FileInspectionOutput
-from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentStepRequest
+from gridcrew_contracts.task_agent import (
+    TaskAgentNestedToolRequest,
+    TaskAgentReceipt,
+    TaskAgentStepRequest,
+)
 
 from gridcrew_application.platform import AuthorizationSubject, InvalidMutation
 
@@ -31,9 +36,16 @@ class FileToolObservation:
 
     dispatch: FileToolDispatch = field(repr=False)
     output: FileInspectionOutput
+    observed_at: datetime
 
 
 class TaskFileToolAuthority(Protocol):
     async def claim(self, request: FileToolRequest) -> FileToolDispatch: ...
 
     async def validate(self, dispatch: FileToolDispatch) -> None: ...
+
+
+class TaskFileToolResults(Protocol):
+    async def capture(self, observation: FileToolObservation) -> TaskAgentReceipt: ...
+
+    async def reuse(self, request: FileToolRequest) -> TaskAgentReceipt | None: ...
