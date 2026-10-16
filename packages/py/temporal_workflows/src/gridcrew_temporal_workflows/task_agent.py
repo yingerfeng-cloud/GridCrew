@@ -15,6 +15,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStepRequest,
+    TaskCapabilityQueue,
     task_plan_request_checksum,
     task_step_request_checksum,
 )
@@ -27,7 +28,7 @@ from gridcrew_temporal_workflows.activity_policy import (
     ActivityOptions,
     activity_options,
 )
-from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE
+from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -41,6 +42,7 @@ COMPENSATE = "gridcrew.task.agent.compensate.v1"
 COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
 PLAN_ADMISSION_QUERY = "task_agent_plan_admission_v1"
 STEP_ADMISSION_QUERY = "task_agent_step_admission_v1"
+CAPABILITY_QUEUE_PATCH = "m3-capability-isolated-tool-queue-v1"
 
 
 @dataclass
@@ -55,6 +57,7 @@ class TaskAgentQueryState:
     step_activity_id: str | None = None
     step_deadline: datetime | None = None
     step_generation: int | None = None
+    step_task_queue: TaskCapabilityQueue = TASK_CONTROL_TASK_QUEUE
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -196,12 +199,17 @@ async def run_task_agent(
                 f"m3-capability-{inputs.context.input_revision}-{step.step_key}"
             )
             state.step_deadline, state.step_generation = deadline, inputs.context.run_generation
+            state.step_task_queue = (
+                TASK_TOOL_TASK_QUEUE
+                if workflow.patched(CAPABILITY_QUEUE_PATCH)
+                else TASK_CONTROL_TASK_QUEUE
+            )
             try:
                 receipt = await workflow.execute_activity(
                     EXECUTE_STEP,
                     step_request,
                     result_type=TaskAgentReceipt,
-                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    task_queue=state.step_task_queue,
                     activity_id=state.step_activity_id,
                     **_step_options(deadline),
                     cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,

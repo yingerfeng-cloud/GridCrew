@@ -1,0 +1,57 @@
+"""Dispatch only four deployed read-only bindings through their governed executors."""
+
+from gridcrew_application import InvalidMutation
+from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
+from gridcrew_domain.assembly import AssetKind
+from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
+from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
+from gridcrew_persistence.file_tool_results import SqlFileToolResults
+from gridcrew_tool_gateway.platform_tools import (
+    CITATION_SKILL_BINDING,
+    DOCUMENT_TOOL_BINDING,
+    FILE_SKILL_BINDING,
+    FILE_TOOL_BINDING,
+    TaskFileInspectionGateway,
+)
+from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
+
+from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
+
+
+class TaskCapabilityExecutor:
+    def __init__(
+        self,
+        checks: SqlCapabilityCallChecks,
+        file_gateway: TaskFileInspectionGateway,
+        file_results: SqlFileToolResults,
+        document_gateway: TaskDocumentReadGateway,
+        document_results: SqlDocumentToolResults,
+        file_skill: TaskFileSkillExecutor,
+        citation_skill: TaskCitationSkillExecutor,
+    ) -> None:
+        self._checks = checks
+        self._file_gateway, self._file_results = file_gateway, file_results
+        self._document_gateway, self._document_results = document_gateway, document_results
+        self._file_skill, self._citation_skill = file_skill, citation_skill
+
+    async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
+        request = TaskAgentStepRequest.model_validate(request.model_dump())
+        checked = await self._checks.check(request)
+        version = await self._checks._registry.get_version(
+            checked.subject,
+            AssetKind(checked.capability.kind),
+            checked.capability.object_id,
+            checked.capability.version,
+        )
+        binding = version.definition.binding
+        key = (binding.kind, binding.binding_id)
+        if key == (AssetKind.TOOL, FILE_TOOL_BINDING):
+            return await self._file_gateway.execute_and_publish(request, self._file_results)
+        if key == (AssetKind.TOOL, DOCUMENT_TOOL_BINDING):
+            return await self._document_gateway.execute_and_publish(request, self._document_results)
+        if key == (AssetKind.SKILL, FILE_SKILL_BINDING):
+            return await self._file_skill.execute(request)
+        if key == (AssetKind.SKILL, CITATION_SKILL_BINDING):
+            return await self._citation_skill.execute(request)
+        raise InvalidMutation("Task has no deployed read-only executor for this exact binding")

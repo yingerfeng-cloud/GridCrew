@@ -11,8 +11,11 @@ from temporalio import activity
 from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
 
 from gridcrew_temporal_workflows import constants as names
+from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP, LOAD_PLAN
 
 OPERATIONS = {
+    LOAD_PLAN: "task.agent_plan",
+    EXECUTE_STEP: "task.capability",
     names.TOOL_ACTIVITY_NAME: "smoke.database",
     names.ARTIFACT_ACTIVITY_NAME: "smoke.object_store",
     names.TASK_PREPARE_ACTIVITY_NAME: "task.prepare",
@@ -47,8 +50,9 @@ _UUID_FIELDS = (
     "source_artifact_id",
     "output_artifact_id",
     "evidence_id",
+    "execution_id",
 )
-_NESTED_FIELDS = ("request", "message", "result", "stage", "approval")
+_NESTED_FIELDS = ("request", "message", "result", "stage", "approval", "decision")
 
 
 def uuid_references(*values: object, depth: int = 0) -> dict[str, str]:

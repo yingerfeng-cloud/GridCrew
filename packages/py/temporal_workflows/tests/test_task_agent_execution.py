@@ -18,6 +18,7 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_temporal_workflows.constants import (
     TASK_CONTROL_TASK_QUEUE,
+    TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -38,6 +39,25 @@ from temporalio.common import QueryRejectCondition
 
 from tests.fixtures.m3_model_call_inputs import inputs
 from tests.fixtures.m3_task_plan import plan_request
+
+
+@pytest.mark.parametrize("queue", [TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE])
+async def test_step_queue_is_bound_to_its_actual_native_workflow_query(
+    monkeypatch: pytest.MonkeyPatch, queue: str
+) -> None:
+    f = Fixture(monkeypatch, step=True)
+    f.info.task_queue = queue
+    f.state = f.state.model_copy(update={"task_queue": queue})
+    await f.verifier.verify(f.binding, f.request)
+    f.state = f.state.model_copy(
+        update={
+            "task_queue": TASK_CONTROL_TASK_QUEUE
+            if queue == TASK_TOOL_TASK_QUEUE
+            else TASK_TOOL_TASK_QUEUE
+        }
+    )
+    with pytest.raises(ModelExecutionProofRejected, match="step_mismatch"):
+        await f.verifier.verify(f.binding, f.request)
 
 
 class Fixture:

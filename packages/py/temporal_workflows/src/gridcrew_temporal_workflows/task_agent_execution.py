@@ -22,6 +22,7 @@ from temporalio.service import RPCError
 
 from gridcrew_temporal_workflows.constants import (
     TASK_CONTROL_TASK_QUEUE,
+    TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -56,7 +57,10 @@ def _activity(
         <= timedelta(seconds=180 if step else 30)
         or (info.retry_policy is not None and info.retry_policy.maximum_attempts not in {1, 2, 3})
         or info.activity_type != (EXECUTE_STEP if step else LOAD_PLAN)
-        or info.task_queue != TASK_CONTROL_TASK_QUEUE
+        or info.task_queue
+        not in (
+            {TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE} if step else {TASK_CONTROL_TASK_QUEUE}
+        )
         or (
             info.namespace,
             info.workflow_namespace,
@@ -132,6 +136,10 @@ class _TemporalTaskAgentVerifier:
                     or state.run_generation != binding.run_generation
                     or state.cancel_requested
                     or datetime.now(UTC) >= state.deadline
+                    or (
+                        isinstance(state, TaskAgentStepAdmission)
+                        and state.task_queue != info.task_queue
+                    )
                 ):
                     raise ModelExecutionProofRejected(prefix + ".step_mismatch")
                 description = await handle.describe(rpc_timeout=timedelta(seconds=2))

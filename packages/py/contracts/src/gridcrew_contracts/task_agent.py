@@ -175,8 +175,13 @@ def task_step_request_checksum(request: TaskAgentStepRequest) -> str:
     return hashlib.sha256(assembly_bytes(request.model_dump(mode="json"))).hexdigest()
 
 
+type TaskCapabilityQueue = Literal["gridcrew.execution.control.v1", "gridcrew.execution.tool.v1"]
+
+
 class TaskAgentStepAdmission(TaskAgentPlanAdmission):
     """Native proof of one pending capability step, including its prior receipt refs."""
+
+    task_queue: TaskCapabilityQueue = "gridcrew.execution.control.v1"
 
 
 class TaskAgentNativeAttempt(FrozenContract):

@@ -372,6 +372,7 @@ class DigitalEmployeeTaskWorkflow:
             run_generation=state.step_generation,
             deadline=state.step_deadline,
             cancel_requested=self._closing,
+            task_queue=state.step_task_queue,
         )
 
     async def _approved_result(

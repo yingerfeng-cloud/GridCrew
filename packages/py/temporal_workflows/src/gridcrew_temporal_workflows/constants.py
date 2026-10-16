@@ -1,5 +1,7 @@
 """Stable Temporal type and task queue names."""
 
+from typing import Final
+
 SMOKE_WORKFLOW_NAME = "GridCrewPlatformSmokeWorkflow"
 TOOL_ACTIVITY_NAME = "gridcrew.platform.smoke.probe_postgresql"
 ARTIFACT_ACTIVITY_NAME = "gridcrew.platform.smoke.round_trip_object"
@@ -30,5 +32,6 @@ AGENT_TASK_QUEUE = "gridcrew.platform.smoke"
 TOOL_TASK_QUEUE = "gridcrew.tool.default"
 ARTIFACT_TASK_QUEUE = "gridcrew.artifact.default"
 TASK_WORKFLOW_TASK_QUEUE = "gridcrew.execution.workflow.v1"
-TASK_CONTROL_TASK_QUEUE = "gridcrew.execution.control.v1"
+TASK_CONTROL_TASK_QUEUE: Final = "gridcrew.execution.control.v1"
+TASK_TOOL_TASK_QUEUE: Final = "gridcrew.execution.tool.v1"
 TASK_ARTIFACT_TASK_QUEUE = "gridcrew.execution.artifact.v1"

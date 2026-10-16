@@ -66,6 +66,7 @@ from gridcrew_temporal_workflows import (
     DigitalEmployeeTaskWorkflow,
     task_agent,
 )
+from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
@@ -258,6 +259,7 @@ class TaskControlDouble:
 
     @activity.defn(name=task_agent.EXECUTE_STEP)
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
+        assert activity.info().task_queue == TASK_TOOL_TASK_QUEUE
         self.events.append("step")
         activity.heartbeat()
         assert self.step_reader is not None
@@ -508,11 +510,17 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 activities=[
                     controls.prepare,
                     controls.plan,
-                    controls.execute,
                     controls.deliver,
                     controls.record,
                     controls.compensate,
                 ],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=20),
+            ),
+            Worker(
+                env.client,
+                task_queue=TASK_TOOL_TASK_QUEUE,
+                activities=[controls.execute],
+                max_concurrent_activities=4,
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
         ):
@@ -600,6 +608,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 steps = [e for e in scheduled if e.activity_type.name == task_agent.EXECUTE_STEP]
                 assert steps and all(
                     e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=180)
+                    and e.task_queue.name == TASK_TOOL_TASK_QUEUE
                     and e.retry_policy.maximum_attempts == 3
                     and e.heartbeat_timeout.ToTimedelta() == timedelta(seconds=10)
                     for e in steps

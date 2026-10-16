@@ -1,0 +1,226 @@
+"""Activity, process composition and ownership with explicit native/SQL/S3 boundaries."""
+
+import asyncio
+from dataclasses import replace
+from datetime import timedelta
+from types import SimpleNamespace
+from typing import Any, cast
+from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
+
+import pytest
+from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application.connector_targets import ConnectorTargetCatalog
+from gridcrew_contracts.task_agent import TaskAgentStepRequest
+from gridcrew_domain import ActorType
+from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
+from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
+from gridcrew_tool_gateway.document_connector import ConnectorReadError
+from gridcrew_worker_tool import main
+from gridcrew_worker_tool.capability_activities import TaskCapabilityActivities
+from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
+from gridcrew_worker_tool.capability_factory import CapabilityBindings, capability_activities
+from sqlalchemy.ext.asyncio import AsyncEngine
+from temporalio import activity
+from temporalio.client import Client
+from temporalio.exceptions import ApplicationError
+
+from scripts.generate_openapi import generated_settings
+from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+
+
+def host(monkeypatch: pytest.MonkeyPatch) -> tuple[TaskCapabilityActivities, Mock, SimpleNamespace]:
+    executor = Mock(execute=AsyncMock(return_value=Mock()))
+    info = SimpleNamespace(
+        is_local=False,
+        attempt=1,
+        task_token=b"synthetic",
+        activity_type=EXECUTE_STEP,
+        task_queue=TASK_TOOL_TASK_QUEUE,
+        heartbeat_timeout=timedelta(seconds=10),
+        start_to_close_timeout=timedelta(seconds=60),
+        schedule_to_close_timeout=timedelta(seconds=180),
+        retry_policy=SimpleNamespace(maximum_attempts=3),
+    )
+    monkeypatch.setattr(activity, "in_activity", lambda: True)
+    monkeypatch.setattr(activity, "info", lambda: info)
+    monkeypatch.setattr(activity, "is_cancelled", lambda: False)
+    monkeypatch.setattr(activity, "is_worker_shutdown", lambda: False)
+    monkeypatch.setattr(activity, "heartbeat", Mock())
+    return TaskCapabilityActivities(cast(TaskCapabilityExecutor, executor)), executor, info
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("task_queue", TASK_CONTROL_TASK_QUEUE),
+        ("is_local", True),
+        ("attempt", 4),
+        ("task_token", b""),
+        ("activity_type", "other"),
+        ("heartbeat_timeout", None),
+        ("start_to_close_timeout", timedelta(seconds=61)),
+        ("schedule_to_close_timeout", timedelta(seconds=181)),
+    ],
+)
+async def test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor(
+    monkeypatch: pytest.MonkeyPatch, field: str, value: object
+) -> None:
+    service, executor, info = host(monkeypatch)
+    setattr(info, field, value)
+    with pytest.raises(ApplicationError) as error:
+        await service.execute_step(cast(TaskAgentStepRequest, None))
+    assert error.value.non_retryable and error.value.type == "GridCrewCapabilityContext"
+    executor.execute.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "error,kind,retry",
+    [
+        (AuthorizationDenied("synthetic.private"), "GridCrewAuthorizationDenied", False),
+        (InvalidMutation("synthetic.private"), "GridCrewInvalidTaskFact", False),
+        (ConnectorReadError("synthetic.private"), "GridCrewToolOutcomeUnresolved", False),
+        (RuntimeError("synthetic.private"), "GridCrewCapabilityDependency", True),
+    ],
+)
+async def test_host_returns_finite_errors_without_private_exception_text(
+    monkeypatch: pytest.MonkeyPatch, error: Exception, kind: str, retry: bool
+) -> None:
+    service, executor, _ = host(monkeypatch)
+    executor.execute.side_effect = error
+    with pytest.raises(ApplicationError) as result:
+        await service.execute_step(cast(TaskAgentStepRequest, None))
+    assert result.value.type == kind and result.value.non_retryable is not retry
+    assert "synthetic.private" not in str(result.value)
+
+
+def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_handlers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    decision = f.producer
+    bindings = CapabilityBindings(f.collector, decision, ConnectorTargetCatalog(()))
+    # All constructors are real; no source read, provider credential lookup or network is invoked.
+    graph = capability_activities(generated_settings(), cast(AsyncEngine, None), Mock(), bindings)
+    executor = graph.capabilities._executor
+    checks = executor._checks
+    assert checks._outputs is not None and checks._outputs._environments is checks._environments
+    assert executor._file_results._dispatches._checks is checks
+    assert executor._document_results._dispatches._checks is checks
+    assert executor._file_skill._skills._checks is checks
+    assert executor._citation_skill._skills._checks is checks
+    assert checks._registrations._source._decisions is decision
+    assert graph.plans._reader._decisions is decision
+
+
+async def test_legacy_control_queue_step_is_refused_without_executing_tools(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, executor, _ = host(monkeypatch)
+    with pytest.raises(ApplicationError) as error:
+        await service.reject_legacy_step(cast(TaskAgentStepRequest, None))
+    assert (
+        error.value.non_retryable and error.value.type == "GridCrewLegacyCapabilityRecoveryRequired"
+    )
+    executor.execute.assert_not_awaited()
+
+
+async def test_host_cancellation_stops_its_owned_heartbeat(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, executor, _ = host(monkeypatch)
+    started, never = asyncio.Event(), asyncio.Event()
+
+    async def hold(request: object) -> None:
+        started.set()
+        await never.wait()
+
+    executor.execute.side_effect = hold
+    running = asyncio.create_task(service.execute_step(cast(TaskAgentStepRequest, None)))
+    await started.wait()
+    running.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await running
+    assert not any(
+        not task.done()
+        and "TaskCapabilityActivities.execute_step.<locals>.heartbeat" in str(task.get_coro())
+        for task in asyncio.all_tasks()
+    )
+
+
+@pytest.mark.parametrize("change", ["collector", "tenant", "target_catalog", "environment"])
+def test_missing_or_mismatched_process_assets_cannot_enable_factory(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    with pytest.raises(ValueError):
+        bindings = CapabilityBindings(
+            replace(f.collector, actor_type=ActorType.HUMAN)
+            if change == "collector"
+            else replace(f.collector, tenant_id=uuid4())
+            if change == "tenant"
+            else f.collector,
+            f.producer,
+            cast(ConnectorTargetCatalog, None)
+            if change == "target_catalog"
+            else ConnectorTargetCatalog(()),
+        )
+        assert change == "environment"
+        f.producer._environment = "production"
+        capability_activities(generated_settings(), cast(AsyncEngine, None), Mock(), bindings)
+
+
+def test_model_and_tool_collectors_can_be_distinct_without_granting_permissions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    before = f.grants
+    collector = replace(f.collector, principal_id=uuid4())
+    bindings = CapabilityBindings(collector, f.producer, ConnectorTargetCatalog(()))
+    assert bindings.collector.principal_id != bindings.decisions._collector.principal_id
+    assert f.grants == before
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources(
+    monkeypatch: pytest.MonkeyPatch, enabled: bool
+) -> None:
+    telemetry = Mock()
+    engine = Mock(dispose=AsyncMock())
+    client = Mock()
+    graph = SimpleNamespace(
+        plans=SimpleNamespace(load_plan=Mock()),
+        capabilities=SimpleNamespace(execute_step=Mock(), reject_legacy_step=Mock()),
+    )
+    monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
+    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(Client, "connect", AsyncMock(return_value=client))
+    monkeypatch.setattr(main, "task_control_activities", lambda *a: Mock())
+    create = Mock(return_value=graph)
+    monkeypatch.setattr(main, "capability_activities", create)
+    registrations: list[dict[str, Any]] = []
+
+    def worker(*args: object, **kwargs: Any) -> Mock:
+        registrations.append(kwargs)
+        return Mock()
+
+    monkeypatch.setattr(main, "Worker", worker)
+    run = AsyncMock()
+    monkeypatch.setattr(main, "run_owned_workers", run)
+    await main.run_worker(
+        generated_settings(), bindings=cast(CapabilityBindings, object()) if enabled else None
+    )
+    assert len(registrations) == (3 if enabled else 2)
+    control = next(r for r in registrations if r["task_queue"] == TASK_CONTROL_TASK_QUEUE)
+    if enabled:
+        create.assert_called_once()
+        tool = next(r for r in registrations if r["task_queue"] == TASK_TOOL_TASK_QUEUE)
+        assert tool["activities"] == [graph.capabilities.execute_step]
+        assert tool["max_concurrent_activities"] <= 4
+        assert graph.plans.load_plan in control["activities"]
+        assert graph.capabilities.execute_step not in control["activities"]
+    else:
+        create.assert_not_called()
+    engine.dispose.assert_awaited_once()
+    telemetry.shutdown.assert_called_once()

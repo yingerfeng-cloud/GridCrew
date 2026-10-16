@@ -1,0 +1,204 @@
+"""Compose governed capabilities from explicit process-owned persistent decision services."""
+
+from dataclasses import dataclass
+from importlib.resources import files
+
+from gridcrew_application import (
+    ArtifactService,
+    AuthenticationMethod,
+    AuthorizationService,
+    AuthorizationSubject,
+    PlatformService,
+)
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.connector_targets import ConnectorTargetCatalog
+from gridcrew_application.nested_tools import NestedToolResolver
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_config import Settings
+from gridcrew_domain import ActorType
+from gridcrew_object_store import S3ObjectStore
+from gridcrew_persistence import (
+    SqlArtifactStore,
+    SqlAuthorizationReader,
+    SqlPlatformStore,
+    SqlSecurityAuditWriter,
+)
+from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
+from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
+from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
+from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches
+from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
+from gridcrew_persistence.file_skill_results import SqlFileSkillResults
+from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
+from gridcrew_persistence.file_tool_results import SqlFileToolResults
+from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
+from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
+from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentPlanVerifier,
+    TemporalTaskAgentStepVerifier,
+)
+from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.document_connector import (
+    ConnectorCredentialResolver,
+    document_connector_binding,
+)
+from gridcrew_tool_gateway.platform_tools import (
+    CITATION_SKILL_BINDING,
+    DOCUMENT_TOOL_BINDING,
+    FILE_SKILL_BINDING,
+    FILE_TOOL_BINDING,
+    TaskFileInspectionGateway,
+    platform_bindings,
+)
+from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+from temporalio.client import Client
+
+from gridcrew_worker_tool.capability_activities import TaskCapabilityActivities
+from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
+from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
+from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class CapabilityBindings:
+    collector: AuthorizationSubject
+    decisions: SqlAgentDecisionEvidence
+    connector_targets: ConnectorTargetCatalog
+    credentials: ConnectorCredentialResolver | None = None
+
+    def __post_init__(self) -> None:
+        if (
+            self.collector.actor_type is not ActorType.SERVICE
+            or self.collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
+            or self.collector.principal_id.int == 0
+            or self.collector.tenant_id.int == 0
+            or self.decisions._collector.tenant_id != self.collector.tenant_id
+            or self.connector_targets is None
+        ):
+            raise ValueError(
+                "Capabilities require trusted collector and decision services in one tenant"
+            )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class CapabilityComposition:
+    plans: TaskAgentPlanActivities
+    capabilities: TaskCapabilityActivities
+
+
+def capability_activities(
+    settings: Settings, engine: AsyncEngine, client: Client, bindings: CapabilityBindings
+) -> CapabilityComposition:
+    if bindings.decisions._environment != settings.env.value:
+        raise ValueError("Capability decision storage environment differs")
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    authorization = AuthorizationService(
+        SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
+    )
+    deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    artifacts = ArtifactService(
+        authorization,
+        SqlArtifactStore.from_engine(engine),
+        S3ObjectStore(settings),
+        environment=settings.env.value,
+        max_upload_bytes=settings.artifact_max_upload_bytes,
+    )
+    registry = RegistryService(authorization, SqlRegistryStore.from_engine(engine), deployment)
+    policies = RuntimePolicyService(authorization, SqlRuntimePolicyStore.from_engine(engine))
+    environments = ConnectorEnvironmentService(
+        authorization,
+        SqlConnectorEnvironmentStore.from_engine(engine),
+        registry,
+        bindings.connector_targets,
+    )
+    native = TemporalTaskAgentStepVerifier(client)
+    source = SqlTaskAgentStepReader(sessions, bindings.decisions, native)
+    registrations = SqlCapabilityRegistrations(sessions, source, authorization)
+    contracts = platform_agent_contracts()
+    nested = SqlNestedToolCalls(sessions, registrations, native, NestedToolResolver(contracts))
+    outputs = SqlTaskCapabilityOutputs(
+        sessions, registrations, registry, policies, artifacts, contracts, environments=environments
+    )
+    checks = SqlCapabilityCallChecks(
+        sessions,
+        registrations,
+        registry,
+        policies,
+        PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+        artifacts,
+        environments,
+        nested,
+        outputs,
+    )
+    attempts = SqlCapabilityAttempts(sessions, registrations, native, nested)
+    deployed = {b.binding_id: b for b in platform_bindings()}
+    file_dispatches = SqlFileToolDispatches(
+        sessions, checks, attempts, native, deployed[FILE_TOOL_BINDING]
+    )
+    doc_dispatches = SqlDocumentToolDispatches(
+        sessions,
+        checks,
+        attempts,
+        native,
+        deployed[DOCUMENT_TOOL_BINDING],
+        document_connector_binding(),
+        bindings.connector_targets,
+    )
+    file_results = SqlFileToolResults(
+        sessions, file_dispatches, authorization, bindings.collector, artifacts, outputs
+    )
+    doc_results = SqlDocumentToolResults(
+        sessions, doc_dispatches, authorization, bindings.collector, artifacts, outputs
+    )
+    file_gateway = TaskFileInspectionGateway(file_dispatches, artifacts)
+    doc_gateway = TaskDocumentReadGateway(doc_dispatches, bindings.credentials)
+    file_skills = SqlFileSkillResults(
+        sessions,
+        checks,
+        attempts,
+        native,
+        authorization,
+        bindings.collector,
+        artifacts,
+        outputs,
+        deployed[FILE_SKILL_BINDING],
+    )
+    citations = SqlCitationSkillResults(
+        sessions,
+        checks,
+        attempts,
+        native,
+        authorization,
+        bindings.collector,
+        artifacts,
+        outputs,
+        deployed[CITATION_SKILL_BINDING],
+    )
+    executor = TaskCapabilityExecutor(
+        checks,
+        file_gateway,
+        file_results,
+        doc_gateway,
+        doc_results,
+        TaskFileSkillExecutor(file_skills, file_gateway, file_results),
+        TaskCitationSkillExecutor(citations, doc_gateway, doc_results),
+    )
+    return CapabilityComposition(
+        TaskAgentPlanActivities(
+            SqlTaskAgentPlanReader(
+                sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
+            )
+        ),
+        TaskCapabilityActivities(executor),
+    )
