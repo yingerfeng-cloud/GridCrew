@@ -7,7 +7,8 @@ import base64
 import binascii
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Protocol
 
@@ -133,70 +134,93 @@ class ReadOnlyDocumentGateway:
             or descriptor.output_schema_checksum != expected.output_schema_checksum
         ):
             raise ConnectorReadError("authorization_witness_mismatch")
-        headers = {
-            "X-GridCrew-Request-Key": request.operation_key,
-            "Accept": "application/json",
-            "Accept-Encoding": "identity",
-        }
-        if permit.target.credential_ref is not None:
-            credential = await self._credentials.resolve(permit) if self._credentials else None
-            if (
-                not credential
-                or len(credential) > 8192
-                or re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", credential) is None
-            ):
-                raise ConnectorReadError("credential_unavailable")
-            headers["Authorization"] = "Bearer " + credential
-        url = (
-            permit.target.origin
-            + "/v1/documents/"
-            + request.input.document_key
-            + "/versions/"
-            + str(request.input.document_version)
+        credential = (
+            await self._credentials.resolve(permit)
+            if permit.target.credential_ref is not None and self._credentials is not None
+            else None
         )
-        try:
-            async with asyncio.timeout(permit.target.request_timeout_seconds):
-                async with (
-                    httpx.AsyncClient(
-                        trust_env=False,
-                        follow_redirects=False,
-                        timeout=httpx.Timeout(10, connect=5),
-                        transport=httpx.AsyncHTTPTransport(retries=0),
-                    ) as client,
-                    client.stream("GET", url, headers=headers) as response,
-                ):
-                    if response.status_code != 200:
-                        raise ConnectorReadError("connector_http_failure")
-                    if response.headers.get("Content-Encoding", "identity") != "identity":
-                        raise ConnectorReadError("unsupported_response_encoding")
-                    if (
-                        response.headers.get("Content-Type", "").split(";", 1)[0]
-                        != "application/json"
-                    ):
-                        raise ConnectorReadError("unsupported_response_type")
-                    raw = bytearray()
-                    async for chunk in response.aiter_raw():
-                        if len(raw) + len(chunk) > 98304:
-                            raise ConnectorReadError("response_byte_limit")
-                        raw.extend(chunk)
-                output = self._validator.validate(bytes(raw)).value
-        except (TimeoutError, httpx.TimeoutException):
-            raise ConnectorReadError("connector_timeout") from None
-        except httpx.RequestError:
-            raise ConnectorReadError("connector_transport_failure") from None
-        except StructuredOutputError:
-            raise ConnectorReadError("connector_output_contract") from None
-        try:
-            content = base64.b64decode(output.content_base64, validate=True)
-        except (ValueError, binascii.Error):
-            raise ConnectorReadError("connector_content_encoding") from None
+        return (
+            await _read_document_http(
+                permit.target, request.operation_key, request.input, credential, self._validator
+            )
+        ).output
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentHttpObservation:
+    output: DocumentReadOutput = field(repr=False)
+    raw_response: bytes = field(repr=False)
+    observed_at: datetime
+
+
+async def _read_document_http(
+    target: ConnectorTarget,
+    operation_key: str,
+    request: DocumentReadInput,
+    credential: str | None,
+    validator: StructuredOutputValidator[DocumentReadOutput],
+) -> DocumentHttpObservation:
+    """Private bounded transport shared by separately authorized entry points."""
+    headers = {
+        "X-GridCrew-Request-Key": operation_key,
+        "Accept": "application/json",
+        "Accept-Encoding": "identity",
+    }
+    if target.credential_ref is not None:
         if (
-            output.request_key != request.operation_key
-            or output.document_key != request.input.document_key
-            or output.document_version != request.input.document_version
-            or output.checksum != request.input.expected_checksum
-            or len(content) != output.size_bytes
-            or hashlib.sha256(content).hexdigest() != output.checksum
+            not credential
+            or len(credential) > 8192
+            or re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", credential) is None
         ):
-            raise ConnectorReadError("connector_receipt_mismatch")
-        return output
+            raise ConnectorReadError("credential_unavailable")
+        headers["Authorization"] = "Bearer " + credential
+    url = (
+        target.origin
+        + "/v1/documents/"
+        + request.document_key
+        + "/versions/"
+        + str(request.document_version)
+    )
+    try:
+        async with asyncio.timeout(target.request_timeout_seconds):
+            async with (
+                httpx.AsyncClient(
+                    trust_env=False,
+                    follow_redirects=False,
+                    timeout=httpx.Timeout(10, connect=5),
+                    transport=httpx.AsyncHTTPTransport(retries=0),
+                ) as client,
+                client.stream("GET", url, headers=headers) as response,
+            ):
+                if response.status_code != 200:
+                    raise ConnectorReadError("connector_http_failure")
+                if response.headers.get("Content-Encoding", "identity") != "identity":
+                    raise ConnectorReadError("unsupported_response_encoding")
+                if response.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
+                    raise ConnectorReadError("unsupported_response_type")
+                raw = bytearray()
+                async for chunk in response.aiter_raw():
+                    if len(raw) + len(chunk) > 98304:
+                        raise ConnectorReadError("response_byte_limit")
+                    raw.extend(chunk)
+            output = validator.validate(bytes(raw)).value
+    except (TimeoutError, httpx.TimeoutException):
+        raise ConnectorReadError("connector_timeout") from None
+    except httpx.RequestError:
+        raise ConnectorReadError("connector_transport_failure") from None
+    except StructuredOutputError:
+        raise ConnectorReadError("connector_output_contract") from None
+    try:
+        content = base64.b64decode(output.content_base64, validate=True)
+    except (ValueError, binascii.Error):
+        raise ConnectorReadError("connector_content_encoding") from None
+    if (
+        output.request_key != operation_key
+        or output.document_key != request.document_key
+        or output.document_version != request.document_version
+        or output.checksum != request.expected_checksum
+        or len(content) != output.size_bytes
+        or hashlib.sha256(content).hexdigest() != output.checksum
+    ):
+        raise ConnectorReadError("connector_receipt_mismatch")
+    return DocumentHttpObservation(output, bytes(raw), datetime.now(UTC))

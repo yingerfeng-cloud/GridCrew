@@ -25,6 +25,9 @@ from gridcrew_contracts.document_connector import (
     DocumentReadInput,
     DocumentReadOutput,
 )
+from gridcrew_contracts.document_tool_dispatches import (
+    DOCUMENT_TOOL_BINDING as DOCUMENT_TOOL_BINDING,
+)
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING as FILE_TOOL_BINDING
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.platform_skills import (
@@ -48,7 +51,6 @@ from gridcrew_domain.registry import DeploymentBinding
 
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 
-DOCUMENT_TOOL_BINDING = "gridcrew.m3.document.read.tool.v1"
 CITATION_SKILL_BINDING = "gridcrew.m3.document.cite.skill.v1"
 
 
@@ -107,6 +109,12 @@ def platform_bindings() -> tuple[DeploymentBinding, ...]:
             ("application/task_file_tools.py", application.joinpath("task_file_tools.py")),
             ("contracts/file_tool_dispatches.py", contracts.joinpath("file_tool_dispatches.py")),
             ("gateway/platform_tools.py", gateway.joinpath("platform_tools.py")),
+            ("gateway/task_document_gateway.py", gateway.joinpath("task_document_gateway.py")),
+            ("application/task_document_tools.py", application.joinpath("task_document_tools.py")),
+            (
+                "contracts/document_tool_dispatches.py",
+                contracts.joinpath("document_tool_dispatches.py"),
+            ),
         )
     ]
     configurations = (

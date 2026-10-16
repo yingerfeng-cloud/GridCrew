@@ -23,7 +23,13 @@ from gridcrew_tool_gateway.platform_tools import CITATION_SKILL_BINDING, DOCUMEN
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 
 
-def citation_graph(d: DecisionFixture) -> ConnectorEnvironmentRecord:
+def citation_graph(
+    d: DecisionFixture,
+    *,
+    origin: str = "http://127.0.0.1:18081",
+    document: DocumentReadInput | None = None,
+    credential_ref: str | None = None,
+) -> ConnectorEnvironmentRecord:
     old = d.records[d.skill.object_id].reference
     binding = document_connector_binding()
     definition = RegistryDefinition(
@@ -64,7 +70,7 @@ def citation_graph(d: DecisionFixture) -> ConnectorEnvironmentRecord:
                 "dependencies": [dep.to_payload() for dep in value.definition.dependencies],
             }
         )
-    target = ConnectorTarget("software-documents", old.scope, "http://127.0.0.1:18081")
+    target = ConnectorTarget("software-documents", old.scope, origin, credential_ref)
     protected = ProtectedConnectorTarget.model_validate(target.payload())
     descriptor = DependencyContract.model_validate(connector.descriptor().to_payload())
     env = StoredConnectorEnvironmentSnapshot(
@@ -108,11 +114,14 @@ def citation_graph(d: DecisionFixture) -> ConnectorEnvironmentRecord:
             "capability": d.skill.model_dump(mode="json"),
             "arguments_json": json.dumps(
                 {
-                    "document": {
-                        "document_key": "software-document",
-                        "document_version": 1,
-                        "expected_checksum": d.m.references[1].checksum,
-                    },
+                    "document": (
+                        document
+                        or DocumentReadInput(
+                            document_key="software-document",
+                            document_version=1,
+                            expected_checksum=d.m.references[1].checksum,
+                        )
+                    ).model_dump(mode="json"),
                     "start_line": 1,
                     "end_line": 1,
                 }

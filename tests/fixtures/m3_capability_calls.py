@@ -21,6 +21,7 @@ from gridcrew_application.nested_tools import NestedToolResolver
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
 from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.employee_assembly import ReleaseDependencyManifest
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import RuntimePolicySnapshot
@@ -95,6 +96,9 @@ def decision_with_permissions(
     required_actions: tuple[str, ...] = (),
     dependent: bool = False,
     timeout_seconds: int | None = None,
+    document_origin: str = "http://127.0.0.1:18081",
+    document_input: DocumentReadInput | None = None,
+    document_credential_ref: str | None = None,
 ) -> tuple[
     DecisionFixture,
     RuntimePolicyVersionRecord,
@@ -102,7 +106,16 @@ def decision_with_permissions(
     ConnectorEnvironmentRecord | None,
 ]:
     d = DecisionFixture()
-    environment = citation_graph(d) if document else None
+    environment = (
+        citation_graph(
+            d,
+            origin=document_origin,
+            document=document_input,
+            credential_ref=document_credential_ref,
+        )
+        if document
+        else None
+    )
     if required_actions or timeout_seconds is not None:
         governance = RegistryGovernance(summary="Software read", required_actions=required_actions)
         if timeout_seconds is not None:
@@ -247,6 +260,9 @@ async def call_fixture(
     required_actions: tuple[str, ...] = (),
     dependent: bool = False,
     timeout_seconds: int | None = None,
+    document_origin: str = "http://127.0.0.1:18081",
+    document_input: DocumentReadInput | None = None,
+    document_credential_ref: str | None = None,
 ) -> CallFixture:
     decision, data, permission, environment = decision_with_permissions(
         document=document,
@@ -256,6 +272,9 @@ async def call_fixture(
         required_actions=required_actions,
         dependent=dependent,
         timeout_seconds=timeout_seconds,
+        document_origin=document_origin,
+        document_input=document_input,
+        document_credential_ref=document_credential_ref,
     )
     f = await registration_fixture(monkeypatch, tool=tool, decision=decision)
     if dependent:
