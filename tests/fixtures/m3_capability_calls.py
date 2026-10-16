@@ -99,6 +99,7 @@ def decision_with_permissions(
     document_origin: str = "http://127.0.0.1:18081",
     document_input: DocumentReadInput | None = None,
     document_credential_ref: str | None = None,
+    citation_lines: tuple[int, int] = (1, 1),
 ) -> tuple[
     DecisionFixture,
     RuntimePolicyVersionRecord,
@@ -112,6 +113,7 @@ def decision_with_permissions(
             origin=document_origin,
             document=document_input,
             credential_ref=document_credential_ref,
+            citation_lines=citation_lines,
         )
         if document
         else None
@@ -263,6 +265,7 @@ async def call_fixture(
     document_origin: str = "http://127.0.0.1:18081",
     document_input: DocumentReadInput | None = None,
     document_credential_ref: str | None = None,
+    citation_lines: tuple[int, int] = (1, 1),
 ) -> CallFixture:
     decision, data, permission, environment = decision_with_permissions(
         document=document,
@@ -275,6 +278,7 @@ async def call_fixture(
         document_origin=document_origin,
         document_input=document_input,
         document_credential_ref=document_credential_ref,
+        citation_lines=citation_lines,
     )
     f = await registration_fixture(monkeypatch, tool=tool, decision=decision)
     if dependent:

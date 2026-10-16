@@ -11,6 +11,7 @@ from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, Pa
 from gridcrew_contracts.document_connector import DocumentReadInput
 
 FILE_SKILL_BINDING = "gridcrew.m3.file.verify.skill.v1"
+CITATION_SKILL_BINDING = "gridcrew.m3.document.cite.skill.v1"
 
 VerificationCheck = Literal["version", "sha256", "size", "media_type", "utf8", "json"]
 

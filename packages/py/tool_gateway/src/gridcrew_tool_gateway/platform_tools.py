@@ -31,6 +31,9 @@ from gridcrew_contracts.document_tool_dispatches import (
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING as FILE_TOOL_BINDING
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.platform_skills import (
+    CITATION_SKILL_BINDING as CITATION_SKILL_BINDING,
+)
+from gridcrew_contracts.platform_skills import (
     FILE_SKILL_BINDING as FILE_SKILL_BINDING,
 )
 from gridcrew_contracts.platform_skills import (
@@ -50,8 +53,6 @@ from gridcrew_domain.assembly import (
 from gridcrew_domain.registry import DeploymentBinding
 
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
-
-CITATION_SKILL_BINDING = "gridcrew.m3.document.cite.skill.v1"
 
 
 def platform_dependency_requirements() -> dict[

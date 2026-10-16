@@ -29,6 +29,7 @@ def citation_graph(
     origin: str = "http://127.0.0.1:18081",
     document: DocumentReadInput | None = None,
     credential_ref: str | None = None,
+    citation_lines: tuple[int, int] = (1, 1),
 ) -> ConnectorEnvironmentRecord:
     old = d.records[d.skill.object_id].reference
     binding = document_connector_binding()
@@ -122,8 +123,8 @@ def citation_graph(
                             expected_checksum=d.m.references[1].checksum,
                         )
                     ).model_dump(mode="json"),
-                    "start_line": 1,
-                    "end_line": 1,
+                    "start_line": citation_lines[0],
+                    "end_line": citation_lines[1],
                 }
             ),
         }

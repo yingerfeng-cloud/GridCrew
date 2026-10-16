@@ -19,11 +19,21 @@ from tests.fixtures.m3_file_results import FileResultFixture
 
 
 async def document_result_fixture(
-    monkeypatch: pytest.MonkeyPatch, origin: str, checksum: str, *, nested: bool = False
+    monkeypatch: pytest.MonkeyPatch,
+    origin: str,
+    checksum: str,
+    *,
+    nested: bool = False,
+    timeout_seconds: int | None = None,
+    prepare_parent: bool = True,
+    citation_lines: tuple[int, int] = (1, 1),
 ) -> tuple[FileResultFixture, SqlDocumentToolResults, TaskDocumentReadGateway]:
     f, dispatches, _ = await document_call_fixture(
         monkeypatch,
         nested=nested,
+        timeout_seconds=timeout_seconds,
+        prepare_parent=prepare_parent,
+        citation_lines=citation_lines,
         origin=origin,
         document=DocumentReadInput(
             document_key="document.v1", document_version=1, expected_checksum=checksum

@@ -24,6 +24,8 @@ async def document_call_fixture(
     document: DocumentReadInput | None = None,
     credential_ref: str | None = None,
     timeout_seconds: int | None = None,
+    prepare_parent: bool = True,
+    citation_lines: tuple[int, int] = (1, 1),
 ) -> tuple[CallFixture, SqlDocumentToolDispatches, ConnectorTarget]:
     f = await call_fixture(
         monkeypatch,
@@ -32,12 +34,13 @@ async def document_call_fixture(
         document_origin=origin,
         document_input=document,
         document_credential_ref=credential_ref,
+        citation_lines=citation_lines,
         timeout_seconds=timeout_seconds,
         selected_actions=(*ACTIONS, "evidence:read", "execution:read"),
     )
     sessions = cast(async_sessionmaker[AsyncSession], f.f)
     attempts = SqlCapabilityAttempts(sessions, f.f.writer, f.f, f.nested)
-    if nested:
+    if nested and prepare_parent:
         await f.f.writer.register(f.f.request)
         await attempts.admit(f.f.request)
     environment = f.environments.get_version.return_value
