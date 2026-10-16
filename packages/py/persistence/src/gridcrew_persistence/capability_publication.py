@@ -134,6 +134,8 @@ class SqlCapabilityResultPublication:
         request: FileToolRequest,
         result_id: UUID,
         artifact_id: UUID | None = None,
+        *,
+        extra_artifact_ids: tuple[UUID, ...] = (),
     ) -> tuple[ActorContext, Task]:
         parent = _parent(request)
         c = parent.decision.inputs.context
@@ -163,26 +165,27 @@ class SqlCapabilityResultPublication:
             )
         ]
         # Concrete output ID is checked after idempotent creation; no inferred actor bypass.
-        for action in (
-            Action.ARTIFACT_CREATE,
-            Action.ARTIFACT_CREATE_VERSION,
-            Action.ARTIFACT_READ,
-            Action.ARTIFACT_DOWNLOAD,
-            Action.ARTIFACT_EVIDENCE_LINK,
-        ):
-            targets.append(
-                (
-                    AuthorizationRequest(
-                        action.value,
-                        "artifact",
-                        None if action is Action.ARTIFACT_CREATE else artifact_id,
-                        scope,
-                    ),
-                    ResourceAttributes()
-                    if action is Action.ARTIFACT_CREATE
-                    else ResourceAttributes(status="active"),
+        for actual_id in (artifact_id, *extra_artifact_ids):
+            for action in (
+                Action.ARTIFACT_CREATE,
+                Action.ARTIFACT_CREATE_VERSION,
+                Action.ARTIFACT_READ,
+                Action.ARTIFACT_DOWNLOAD,
+                Action.ARTIFACT_EVIDENCE_LINK,
+            ):
+                targets.append(
+                    (
+                        AuthorizationRequest(
+                            action.value,
+                            "artifact",
+                            None if action is Action.ARTIFACT_CREATE else actual_id,
+                            scope,
+                        ),
+                        ResourceAttributes()
+                        if action is Action.ARTIFACT_CREATE
+                        else ResourceAttributes(status="active"),
+                    )
                 )
-            )
         for action in (Action.EVIDENCE_CREATE, Action.EVIDENCE_READ):
             targets.append(
                 (
@@ -246,6 +249,13 @@ class SqlCapabilityResultPublication:
         self,
         request: FileToolRequest,
         verify: Callable[[AsyncSession], Awaitable[CapabilityResultOrigin]],
+        *,
+        extra_artifact_ids: tuple[UUID, ...] = (),
+        finalize: Callable[
+            [AsyncSession, CapabilityResultDocument, SkillRunResult | ToolCallResult | None],
+            Awaitable[None],
+        ]
+        | None = None,
     ) -> TaskAgentReceipt:
         async with self._sessions() as session:
             origin = await verify(session)
@@ -360,7 +370,9 @@ class SqlCapabilityResultPublication:
                 )
             )
             await self._bytes(pin, raw, request)
-            context, task = await self._collector_context(session, request, result_id, artifact.id)
+            context, task = await self._collector_context(
+                session, request, result_id, artifact.id, extra_artifact_ids=extra_artifact_ids
+            )
             if previous is not None:
                 if (
                     (
@@ -520,6 +532,15 @@ class SqlCapabilityResultPublication:
                     organization_id=task.organization_id,
                     workspace_id=task.workspace_id,
                 )
+            if finalize is not None:
+                await finalize(session, doc, previous)
+                final_context, _ = await self._collector_context(
+                    session, request, result_id, artifact.id, extra_artifact_ids=extra_artifact_ids
+                )
+                if final_context != context:
+                    raise InvalidMutation(
+                        "Collector permission snapshot changed during final publication"
+                    )
         parent = _parent(request)
         return TaskAgentReceipt(
             execution_id=result_id,

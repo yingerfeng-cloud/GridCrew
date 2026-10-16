@@ -8,6 +8,7 @@ from uuid import uuid4, uuid5
 
 from gridcrew_application import (
     ActorContext,
+    AuthenticationMethod,
     IdempotencyConflict,
     InvalidMutation,
     MutationMetadata,
@@ -32,6 +33,7 @@ from gridcrew_contracts.document_tool_dispatches import (
 )
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentStepRequest
+from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 from sqlalchemy import select, text
@@ -267,6 +269,88 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
                 workspace_id=c.scope.workspace_id,
             )
         return DocumentToolDispatch(doc, checked.call.subject, request, token)
+
+    async def recorded(
+        self, session: AsyncSession, dispatch: DocumentToolDispatch
+    ) -> DocumentToolDispatchDocument:
+        """Historical owner/source proof for capture; never permits another HTTP read."""
+        request = _request(dispatch.request)
+        doc = DocumentToolDispatchDocument.model_validate(dispatch.document.model_dump())
+        parent, op_id, digest = tool_request_identity(request)
+        c = parent.decision.inputs.context
+        ref = (
+            request.tool
+            if isinstance(request, TaskAgentNestedToolRequest)
+            else request.step.capability
+        )
+        if (
+            dispatch.subject.actor_type not in {ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE}
+            or dispatch.subject.authentication_method != AuthenticationMethod.TRUSTED_SYSTEM
+        ):
+            raise IdempotencyConflict("Document capture requires its original trusted actor")
+        if (
+            doc.task_id,
+            doc.registration_id,
+            doc.operation_id,
+            doc.request_checksum,
+            doc.release_checksum,
+            doc.actor_principal_id,
+            dispatch.subject.tenant_id,
+            dispatch.subject.principal_id,
+            doc.capability,
+            doc.parameter_checksum,
+            doc.implementation_digest,
+            doc.output_schema_checksum,
+            doc.connector.binding_id,
+            doc.connector.implementation_digest,
+            doc.connector.input_schema_checksum,
+            doc.connector.output_schema_checksum,
+        ) != (
+            c.owner_id,
+            uuid5(op_id, "registration"),
+            op_id,
+            digest,
+            c.release.checksum,
+            c.actor_principal_id,
+            c.scope.tenant_id,
+            c.actor_principal_id,
+            ref,
+            payload_checksum(doc.parameters.model_dump(mode="json")),
+            self._binding.implementation_digest,
+            self._binding.output_schema_checksum,
+            self._connector_binding.binding_id,
+            self._connector_binding.implementation_digest,
+            self._connector_binding.input_schema_checksum,
+            self._connector_binding.output_schema_checksum,
+        ):
+            raise IdempotencyConflict("Document capture differs from its immutable source")
+        row = await session.scalar(
+            select(DocumentToolDispatchRecord).where(
+                DocumentToolDispatchRecord.tenant_id == c.scope.tenant_id,
+                DocumentToolDispatchRecord.id == uuid5(doc.attempt_id, "dispatch"),
+            )
+        )
+        if (
+            row is None
+            or row.body != doc.model_dump(mode="json")
+            or row.checksum != payload_checksum(row.body)
+            or (row.registration_id, row.attempt_id, row.task_id, row.created_by, row.created_at)
+            != (
+                doc.registration_id,
+                doc.attempt_id,
+                doc.task_id,
+                doc.actor_principal_id,
+                doc.dispatched_at,
+            )
+            or not hmac.compare_digest(
+                row.owner_token_digest, hashlib.sha256(dispatch.owner_token.bytes).hexdigest()
+            )
+        ):
+            raise IdempotencyConflict("Document capture is not its actual persisted owner witness")
+        await self._recorded_sources(
+            session, request, doc.registration_id, doc.attempt_id, doc.native_attempt
+        )
+        return doc
 
     async def validate(self, dispatch: DocumentToolDispatch) -> ActorContext:
         request = _request(dispatch.request)

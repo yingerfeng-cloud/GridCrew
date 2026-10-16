@@ -7,6 +7,7 @@ from uuid import UUID
 
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
+from gridcrew_contracts.task_agent import TaskAgentReceipt
 
 from gridcrew_application import ActorContext, AuthorizationSubject, InvalidMutation
 from gridcrew_application.task_file_tools import FileToolRequest
@@ -35,3 +36,8 @@ class DocumentToolObservation:
 class TaskDocumentToolAuthority(Protocol):
     async def claim(self, request: FileToolRequest) -> DocumentToolDispatch: ...
     async def validate(self, dispatch: DocumentToolDispatch) -> ActorContext: ...
+
+
+class TaskDocumentToolResults(Protocol):
+    async def capture(self, observation: DocumentToolObservation) -> TaskAgentReceipt: ...
+    async def reuse(self, request: FileToolRequest) -> TaskAgentReceipt | None: ...

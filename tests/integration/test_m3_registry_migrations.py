@@ -29,7 +29,52 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0042_m3_document_dispatches"
+M3_HEAD = "0043_m3_document_transport"
+
+
+@pytest.mark.integration
+async def test_document_transport_has_scoped_keys_and_atomic_immutable_guards() -> None:
+    """Prepared catalog check; not run while PostgreSQL/Docker verification is deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            fks = await connection.run_sync(
+                lambda sync: inspect(sync).get_foreign_keys("document_transport_observations")
+            )
+            assert len(fks) == 9 and all(f["constrained_columns"][0] == "tenant_id" for f in fks)
+            names = set(
+                await connection.scalars(
+                    text(
+                        "SELECT tgname FROM pg_trigger WHERE "
+                        "tgrelid='document_transport_observations'::regclass AND NOT tgisinternal"
+                    )
+                )
+            )
+            assert {"trg_document_transport_graph", "trg_document_transport_guard"} <= names
+            assert await connection.scalar(
+                text(
+                    "SELECT tgdeferrable AND tginitdeferred FROM pg_trigger "
+                    "WHERE tgname='trg_document_transport_result'"
+                )
+            )
+            graph = await connection.scalar(
+                text(
+                    "SELECT pg_get_functiondef('gridcrew_document_transport_graph()'::regprocedure)"
+                )
+            )
+            assert all(
+                v in graph
+                for v in (
+                    "sent.checksum",
+                    "result.output_checksum",
+                    "raw_size_bytes",
+                    "server_receipt_id",
+                )
+            )
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.integration

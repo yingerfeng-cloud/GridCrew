@@ -15,6 +15,7 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_application.task_document_tools import (
     DocumentToolObservation,
     TaskDocumentToolAuthority,
+    TaskDocumentToolResults,
 )
 from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts.document_connector import DocumentReadOutput
@@ -22,7 +23,11 @@ from gridcrew_contracts.document_tool_dispatches import (
     DOCUMENT_TOOL_BINDING,
     DocumentToolDispatchDocument,
 )
-from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, task_step_request_checksum
+from gridcrew_contracts.task_agent import (
+    TaskAgentNestedToolRequest,
+    TaskAgentReceipt,
+    task_step_request_checksum,
+)
 from gridcrew_domain.assembly import AssetScope, DependencyDescriptor, payload_checksum
 
 from gridcrew_tool_gateway.document_connector import (
@@ -171,3 +176,15 @@ class TaskDocumentReadGateway:
         return DocumentToolObservation(
             dispatch, response.output, response.raw_response, response.observed_at
         )
+
+    async def execute_and_publish(
+        self, request: FileToolRequest, results: TaskDocumentToolResults
+    ) -> TaskAgentReceipt:
+        previous = await results.reuse(request)
+        if previous is not None:
+            return previous
+        await results.capture(await self.execute(request))
+        current = await results.reuse(request)
+        if current is None:
+            raise ConnectorReadError("formal_result_missing_after_publication")
+        return current

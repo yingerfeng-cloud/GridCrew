@@ -327,5 +327,5 @@ async def test_inconsistent_tool_receipts_are_controlled_refusals(
         else {"media_type": "text/plain", "json_valid": None}
     )
     reseal_output(f, f.child, assembly_bytes(changed.model_dump(mode="json")))
-    with pytest.raises(InvalidMutation, match="children violate"):
+    with pytest.raises(InvalidMutation, match="HTTP proof" if document else "children violate"):
         await f.reader.read(f.f.f.request)

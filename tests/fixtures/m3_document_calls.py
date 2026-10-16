@@ -13,7 +13,7 @@ from gridcrew_tool_gateway.document_connector import document_connector_binding
 from gridcrew_tool_gateway.platform_tools import DOCUMENT_TOOL_BINDING, platform_bindings
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from tests.fixtures.m3_capability_calls import CallFixture, call_fixture
+from tests.fixtures.m3_capability_calls import ACTIONS, CallFixture, call_fixture
 
 
 async def document_call_fixture(
@@ -33,6 +33,7 @@ async def document_call_fixture(
         document_input=document,
         document_credential_ref=credential_ref,
         timeout_seconds=timeout_seconds,
+        selected_actions=(*ACTIONS, "evidence:read", "execution:read"),
     )
     sessions = cast(async_sessionmaker[AsyncSession], f.f)
     attempts = SqlCapabilityAttempts(sessions, f.f.writer, f.f, f.nested)

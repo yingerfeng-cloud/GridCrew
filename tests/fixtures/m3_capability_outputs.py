@@ -19,6 +19,7 @@ from gridcrew_application.capability_identity import (
     nested_tool_operation_id,
     nested_tool_request_hash,
 )
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.capability_results import (
@@ -27,6 +28,8 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
+from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.model_execution import ModelExecutionBinding
@@ -49,6 +52,8 @@ from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
+from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
+from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink
 from gridcrew_tool_gateway.platform_tools import FileInspectionGateway, PlatformToolPermit
@@ -89,6 +94,7 @@ class OutputFixture:
             f.checks._policies,
             cast(ArtifactService, d.artifacts),
             d.contracts,
+            environments=cast(ConnectorEnvironmentService, f.environments),
         )
         f.checks = SqlCapabilityCallChecks(
             sessions,
@@ -268,6 +274,9 @@ class OutputFixture:
             )
         )
         identity = uuid5(attempt_id, "result")
+        if kind == "tool_call" and isinstance(output, DocumentReadOutput):
+            output = output.model_copy(update={"request_key": f"task-document:{opid}"})
+            self.tool_value = output
         content = assembly_bytes(output.model_dump(mode="json"))
         sha = hashlib.sha256(content).hexdigest()
         output_id = uuid4()
@@ -349,6 +358,127 @@ class OutputFixture:
             )
         checksum = payload_checksum(doc.model_dump(mode="json"))
         evidence_id, link_id = uuid5(identity, "evidence"), uuid5(identity, "link")
+        if (
+            kind == "tool_call"
+            and isinstance(parameters, DocumentReadInput)
+            and isinstance(output, DocumentReadOutput)
+        ):
+            # Explicit immutable history/HTTP metadata fixtures, not a real send or receipt.
+            env = self.f.environments.get_version.return_value
+            sent = DocumentToolDispatchDocument(
+                registration_id=root_id,
+                operation_id=opid,
+                attempt_id=attempt_id,
+                task_id=c.owner_id,
+                capability=ref,
+                request_checksum=digest,
+                release_checksum=c.release.checksum,
+                parameter_checksum=doc.parameter_checksum,
+                implementation_digest=descriptor.implementation_digest,
+                output_schema_checksum=descriptor.output_schema_checksum,
+                parameters=parameters,
+                connector=env.snapshot.definition.connector,
+                environment=env.reference,
+                target=env.snapshot.definition.target,
+                target_checksum=env.snapshot.definition.target_checksum,
+                operation_key=f"task-document:{opid}",
+                native_attempt=native,
+                actor_principal_id=c.actor_principal_id,
+                timeout_seconds=30,
+                dispatched_at=now,
+            )
+            f.add(
+                DocumentToolDispatchRecord(
+                    id=uuid5(attempt_id, "dispatch"),
+                    tenant_id=c.scope.tenant_id,
+                    registration_id=root_id,
+                    attempt_id=attempt_id,
+                    task_id=c.owner_id,
+                    body=sent.model_dump(mode="json"),
+                    checksum=payload_checksum(sent.model_dump(mode="json")),
+                    owner_token_digest="f" * 64,
+                    created_by=c.actor_principal_id,
+                    created_at=now,
+                )
+            )
+            raw_id = uuid4()
+            raw_link = uuid5(uuid5(attempt_id, "document-transport"), "raw-link")
+            raw_pin = PayloadReference(artifact_id=raw_id, artifact_version=1, checksum=sha)
+            self.outputs[raw_id] = (
+                ArtifactRecord(
+                    raw_id,
+                    c.scope.tenant_id,
+                    c.scope.organization_id,
+                    c.scope.workspace_id,
+                    "software-http",
+                    "Software HTTP",
+                    "active",
+                    1,
+                    1,
+                ),
+                ArtifactVersionRecord(
+                    raw_id,
+                    1,
+                    "software/http",
+                    sha,
+                    len(content),
+                    "application/json",
+                    "available",
+                    "clean",
+                    c.actor_principal_id,
+                ),
+                ArtifactDownload("http.json", "application/json", sha, len(content), content),
+            )
+            proof = DocumentTransportDocument(
+                result_id=identity,
+                dispatch_id=uuid5(attempt_id, "dispatch"),
+                registration_id=root_id,
+                attempt_id=attempt_id,
+                task_id=c.owner_id,
+                evidence_id=evidence_id,
+                raw_link_id=raw_link,
+                dispatch_checksum=payload_checksum(sent.model_dump(mode="json")),
+                raw=raw_pin,
+                raw_size_bytes=len(content),
+                output_checksum=sha,
+                server_receipt_id=output.receipt_id,
+                operation_key=sent.operation_key,
+                collector_principal_id=c.actor_principal_id,
+                observed_at=now,
+            )
+            f.add(
+                ArtifactEvidenceLink(
+                    id=raw_link,
+                    tenant_id=c.scope.tenant_id,
+                    artifact_id=raw_id,
+                    artifact_version=1,
+                    evidence_id=evidence_id,
+                    relation_type="supports",
+                    status="active",
+                    created_by=c.actor_principal_id,
+                    created_at=now,
+                )
+            )
+            f.add(
+                DocumentTransportRecord(
+                    id=uuid5(attempt_id, "document-transport"),
+                    tenant_id=c.scope.tenant_id,
+                    result_id=identity,
+                    dispatch_id=proof.dispatch_id,
+                    registration_id=root_id,
+                    attempt_id=attempt_id,
+                    task_id=c.owner_id,
+                    evidence_id=evidence_id,
+                    raw_artifact_id=raw_id,
+                    raw_artifact_version=1,
+                    raw_checksum=sha,
+                    raw_link_id=raw_link,
+                    body=proof.model_dump(mode="json"),
+                    checksum=payload_checksum(proof.model_dump(mode="json")),
+                    created_by=c.actor_principal_id,
+                    created_at=now,
+                )
+            )
         self.evidence[evidence_id] = EvidenceRecord(
             evidence_id,
             c.scope.tenant_id,

@@ -3,6 +3,8 @@
 No caller output model is accepted. This module does not produce a result or dispatch a tool.
 """
 
+import base64
+import binascii
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -27,6 +29,7 @@ from gridcrew_application.capability_identity import (
     nested_tool_operation_id,
     nested_tool_request_hash,
 )
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
@@ -38,6 +41,11 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_tool_dispatches import (
+    DOCUMENT_TOOL_BINDING,
+    DocumentToolDispatchDocument,
+)
+from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING, FileToolDispatchDocument
 from gridcrew_contracts.json_values import decode_json
@@ -64,6 +72,8 @@ from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCal
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
+from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
+from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -104,6 +114,7 @@ class _Read:
     targets: list[tuple[AuthorizationRequest, ResourceAttributes]]
     active: set[UUID]
     proofs: list[tuple[UUID, UUID, CapabilityResultDocument]] = field(default_factory=list)
+    documents: list[DocumentToolDispatchDocument] = field(default_factory=list)
     count: int = 0
 
 
@@ -116,6 +127,8 @@ class SqlTaskCapabilityOutputs:
         policies: RuntimePolicyService,
         artifacts: ArtifactService,
         contracts: Sequence[AgentCapabilityContract],
+        *,
+        environments: ConnectorEnvironmentService | None = None,
     ) -> None:
         self._sessions, self._registrations, self._registry, self._policies, self._artifacts = (
             sessions,
@@ -125,6 +138,7 @@ class SqlTaskCapabilityOutputs:
             artifacts,
         )
         self._contracts = {(c.binding.kind, c.binding.binding_id): c for c in contracts}
+        self._environments = environments
         if len(self._contracts) != len(contracts):
             raise ValueError("Capability result output catalog must be unambiguous")
 
@@ -220,6 +234,288 @@ class SqlTaskCapabilityOutputs:
                 "Output version is unavailable or differs from its immutable reference"
             )
         return version
+
+    async def _document_environment(
+        self, session: AsyncSession, state: _Read, sent: DocumentToolDispatchDocument
+    ) -> None:
+        if self._environments is None:
+            raise InvalidMutation(
+                "Document result requires current enrolled environment verification"
+            )
+        if sent.environment not in state.release.content.environments:
+            raise InvalidMutation(
+                "Document result environment is outside its actual pinned Release"
+            )
+        environment = await self._environments.get_version(
+            state.subject, sent.environment, writing=True
+        )
+        connector = await self._registry.get_object(
+            state.subject, AssetKind.CONNECTOR, sent.connector.reference.object_id
+        )
+        version = await self._registry.get_version(
+            state.subject, AssetKind.CONNECTOR, connector.id, sent.connector.reference.version
+        )
+        if (
+            environment.reference != sent.environment
+            or environment.object.status != "active"
+            or connector.status != "active"
+            or (
+                environment.snapshot.definition.connector,
+                environment.snapshot.definition.target,
+                environment.snapshot.definition.target_checksum,
+                version.descriptor().to_payload(),
+            )
+            != (
+                sent.connector,
+                sent.target,
+                sent.target_checksum,
+                sent.connector.model_dump(mode="json"),
+            )
+        ):
+            raise InvalidMutation(
+                "Document result current environment, target or Connector differs"
+            )
+        for obj in (environment.object, connector):
+            await self._actions(
+                session,
+                state,
+                (
+                    (
+                        AuthorizationRequest(
+                            Action.CONNECTOR_READ.value,
+                            "connector_environment"
+                            if obj.kind is AssetKind.CONNECTOR_ENVIRONMENT
+                            else "connector",
+                            obj.id,
+                            ResourceScope(obj.tenant_id, obj.organization_id, obj.workspace_id),
+                        ),
+                        ResourceAttributes(obj.owner_principal_id, obj.status),
+                    ),
+                ),
+            )
+
+    async def _document_transport(
+        self,
+        session: AsyncSession,
+        state: _Read,
+        row: ToolCallResult,
+        doc: CapabilityResultDocument,
+        parameters: DocumentReadInput,
+        output: DocumentReadOutput,
+    ) -> None:
+        c = state.request.decision.inputs.context
+        dispatch = await session.scalar(
+            select(DocumentToolDispatchRecord).where(
+                DocumentToolDispatchRecord.tenant_id == c.scope.tenant_id,
+                DocumentToolDispatchRecord.attempt_id == doc.attempt_id,
+            )
+        )
+        record = await session.scalar(
+            select(DocumentTransportRecord).where(
+                DocumentTransportRecord.tenant_id == c.scope.tenant_id,
+                DocumentTransportRecord.attempt_id == doc.attempt_id,
+            )
+        )
+        if dispatch is None or record is None:
+            raise InvalidMutation("Document result has no real dispatch and HTTP observation proof")
+        sent = DocumentToolDispatchDocument.model_validate(dispatch.body)
+        proof = DocumentTransportDocument.model_validate(record.body)
+        if assembly_bytes(dispatch.body) != assembly_bytes(sent.model_dump(mode="json")) or (
+            dispatch.id,
+            dispatch.registration_id,
+            dispatch.attempt_id,
+            dispatch.task_id,
+            dispatch.checksum,
+            dispatch.created_by,
+            dispatch.created_at,
+            sent.registration_id,
+            sent.attempt_id,
+            sent.task_id,
+            sent.actor_principal_id,
+            sent.capability,
+            sent.native_attempt,
+            sent.request_checksum,
+            sent.release_checksum,
+            sent.parameter_checksum,
+            sent.parameters,
+            sent.implementation_digest,
+            sent.output_schema_checksum,
+        ) != (
+            uuid5(doc.attempt_id, "dispatch"),
+            row.registration_id,
+            doc.attempt_id,
+            c.owner_id,
+            payload_checksum(dispatch.body),
+            c.actor_principal_id,
+            sent.dispatched_at,
+            row.registration_id,
+            doc.attempt_id,
+            c.owner_id,
+            c.actor_principal_id,
+            doc.capability,
+            doc.native_attempt,
+            doc.request_checksum,
+            c.release.checksum,
+            doc.parameter_checksum,
+            parameters,
+            doc.implementation_digest,
+            doc.output_schema_checksum,
+        ):
+            raise InvalidMutation("Document result differs from its original dispatch")
+        if (
+            assembly_bytes(record.body) != assembly_bytes(proof.model_dump(mode="json"))
+            or (
+                record.id,
+                record.result_id,
+                record.dispatch_id,
+                record.registration_id,
+                record.attempt_id,
+                record.task_id,
+                record.evidence_id,
+                record.raw_artifact_id,
+                record.raw_artifact_version,
+                record.raw_checksum,
+                record.raw_link_id,
+                record.checksum,
+                record.created_by,
+                record.created_at,
+                proof.result_id,
+                proof.dispatch_id,
+                proof.registration_id,
+                proof.attempt_id,
+                proof.task_id,
+                proof.evidence_id,
+                proof.dispatch_checksum,
+                proof.output_checksum,
+                proof.server_receipt_id,
+                proof.operation_key,
+                proof.collector_principal_id,
+                proof.observed_at,
+            )
+            != (
+                uuid5(doc.attempt_id, "document-transport"),
+                row.id,
+                dispatch.id,
+                row.registration_id,
+                doc.attempt_id,
+                c.owner_id,
+                row.evidence_id,
+                proof.raw.artifact_id,
+                proof.raw.artifact_version,
+                proof.raw.checksum,
+                proof.raw_link_id,
+                payload_checksum(record.body),
+                doc.collector_principal_id,
+                doc.recorded_at,
+                row.id,
+                dispatch.id,
+                row.registration_id,
+                doc.attempt_id,
+                c.owner_id,
+                row.evidence_id,
+                dispatch.checksum,
+                doc.output.checksum,
+                output.receipt_id,
+                sent.operation_key,
+                doc.collector_principal_id,
+                doc.recorded_at,
+            )
+            or doc.recorded_at < sent.dispatched_at
+        ):
+            raise InvalidMutation("Document HTTP proof identities or original response differ")
+        await self._document_environment(session, state, sent)
+        link = await session.scalar(
+            select(ArtifactEvidenceLink).where(
+                ArtifactEvidenceLink.tenant_id == c.scope.tenant_id,
+                ArtifactEvidenceLink.id == proof.raw_link_id,
+            )
+        )
+        if link is None or (
+            link.artifact_id,
+            link.artifact_version,
+            link.evidence_id,
+            link.relation_type,
+            link.status,
+            link.created_by,
+        ) != (
+            proof.raw.artifact_id,
+            proof.raw.artifact_version,
+            row.evidence_id,
+            "supports",
+            "active",
+            doc.collector_principal_id,
+        ):
+            raise InvalidMutation("Document raw response association is unavailable")
+        raw_doc = doc.model_copy(update={"output": proof.raw})
+        metadata = await self._output_metadata(state, raw_doc)
+        if (
+            metadata.size_bytes != proof.raw_size_bytes
+            or metadata.created_by != doc.collector_principal_id
+        ):
+            raise InvalidMutation("Document original HTTP version differs from its observed bytes")
+        await self._actions(
+            session,
+            state,
+            tuple(
+                (
+                    AuthorizationRequest(
+                        action.value, "artifact", proof.raw.artifact_id, state.scope
+                    ),
+                    ResourceAttributes(status="active"),
+                )
+                for action in (Action.ARTIFACT_READ, Action.ARTIFACT_DOWNLOAD)
+            ),
+        )
+        raw = await self._artifacts.download_bounded(
+            state.subject, proof.raw.artifact_id, proof.raw.artifact_version, max_bytes=98304
+        )
+        try:
+            decode_json(raw.content, max_bytes=98304)
+            wire = DocumentReadOutput.model_validate_json(raw.content, strict=True)
+        except ValueError:
+            raise InvalidMutation(
+                "Document raw response violates its actual transport contract"
+            ) from None
+        try:
+            content = base64.b64decode(wire.content_base64, validate=True)
+        except (ValueError, binascii.Error):
+            raise InvalidMutation("Document original content encoding differs") from None
+        if (
+            (
+                raw.checksum,
+                raw.size_bytes,
+                raw.media_type,
+                len(raw.content),
+                hashlib.sha256(raw.content).hexdigest(),
+                wire,
+            )
+            != (
+                proof.raw.checksum,
+                proof.raw_size_bytes,
+                "application/json",
+                proof.raw_size_bytes,
+                proof.raw.checksum,
+                output,
+            )
+            or (
+                wire.request_key,
+                wire.document_key,
+                wire.document_version,
+                wire.checksum,
+                wire.size_bytes,
+            )
+            != (
+                sent.operation_key,
+                parameters.document_key,
+                parameters.document_version,
+                parameters.expected_checksum,
+                len(content),
+            )
+            or hashlib.sha256(content).hexdigest() != parameters.expected_checksum
+        ):
+            raise InvalidMutation("Document original HTTP bytes, receipt or content SHA differs")
+        state.proofs.append((proof.raw_link_id, row.evidence_id, raw_doc))
+        state.documents.append(sent)
 
     async def read(self, request: TaskAgentStepRequest) -> dict[str, FrozenContract]:
         return await self._read(request)
@@ -332,6 +628,8 @@ class SqlTaskCapabilityOutputs:
                 ) != (doc.output.artifact_id, doc.output.artifact_version, evidence_id, "active"):
                     raise InvalidMutation("Output link was revoked during read")
                 await self._output_metadata(state, doc)
+            for sent in state.documents:
+                await self._document_environment(session, state, sent)
             # Immutable policy bodies are verified; use one last actor for all reads.
             for group in state.groups:
                 for ref in group:
@@ -868,6 +1166,14 @@ class SqlTaskCapabilityOutputs:
                 raise ValueError("noncanonical output")
         except ValueError:
             raise InvalidMutation("Output bytes violate the actual typed contract") from None
+        if contract.binding.binding_id == DOCUMENT_TOOL_BINDING:
+            if (
+                not isinstance(row, ToolCallResult)
+                or not isinstance(parameters, DocumentReadInput)
+                or not isinstance(output, DocumentReadOutput)
+            ):
+                raise InvalidMutation("Document result has a different concrete output contract")
+            await self._document_transport(session, state, row, doc, parameters, output)
         children = [
             await self._one(session, state, ToolCallResult, child, parent=(root.id, original))
             for child in doc.child_result_ids

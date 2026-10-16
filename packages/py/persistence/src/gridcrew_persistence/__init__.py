@@ -18,6 +18,7 @@ from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCa
 from gridcrew_persistence.database import DatabaseProbe, create_database_engine
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
+from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
 from gridcrew_persistence.evaluation_suite_models import EvaluationSuite
@@ -71,6 +72,7 @@ __all__ = [
     "ConnectorSourceRead",
     "DatabaseProbe",
     "DocumentToolDispatchRecord",
+    "DocumentTransportRecord",
     "EvaluationDataset",
     "EvaluationRun",
     "EvaluationSuite",

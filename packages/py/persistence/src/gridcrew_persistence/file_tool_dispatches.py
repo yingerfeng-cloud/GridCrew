@@ -35,7 +35,6 @@ from gridcrew_contracts.platform_skills import FileInspectionInput, FileInspecti
 from gridcrew_contracts.task_agent import (
     TaskAgentNestedToolRequest,
     TaskAgentStepRequest,
-    task_step_request_checksum,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
@@ -43,7 +42,7 @@ from gridcrew_domain.registry import DeploymentBinding
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
+from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_attempts import (
     CapabilityAttemptAdmission,
     SqlCapabilityAttempts,
@@ -52,10 +51,8 @@ from gridcrew_persistence.capability_call_checks import (
     CheckedCapabilityCall,
     SqlCapabilityCallChecks,
 )
-from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
-from gridcrew_persistence.models import ActivityOperation
 from gridcrew_persistence.pending_tool_checks import SqlPendingToolChecks
 
 
@@ -237,7 +234,7 @@ class SqlFileToolDispatches(SqlPendingToolChecks):
         """
         request = _request(dispatch.request)
         document = FileToolDispatchDocument.model_validate(dispatch.document.model_dump())
-        parent, operation_id, digest = _identity(request)
+        parent, _, digest = _identity(request)
         c = parent.decision.inputs.context
         ref = (
             request.tool
@@ -296,139 +293,9 @@ class SqlFileToolDispatches(SqlPendingToolChecks):
             )
         ):
             raise IdempotencyConflict("File dispatch is not its actual persisted owner witness")
-        root = await session.scalar(
-            select(ToolCall).where(
-                ToolCall.tenant_id == c.scope.tenant_id, ToolCall.id == document.registration_id
-            )
+        await self._recorded_sources(
+            session, request, document.registration_id, document.attempt_id, document.native_attempt
         )
-        attempt = await session.scalar(
-            select(ToolCallAttempt).where(
-                ToolCallAttempt.tenant_id == c.scope.tenant_id,
-                ToolCallAttempt.id == document.attempt_id,
-            )
-        )
-        native = document.native_attempt
-        checksum = payload_checksum(native.model_dump(mode="json"))
-        candidate = parent.decision.cognition.decision
-        if (
-            root is None
-            or attempt is None
-            or candidate is None
-            or (
-                root.id,
-                root.operation_id,
-                root.snapshot,
-                root.request_hash,
-                root.task_id,
-                root.release_id,
-                root.organization_id,
-                root.workspace_id,
-                root.capability_id,
-                root.capability_version,
-                root.created_by,
-                root.decision_evidence_id,
-                attempt.id,
-                attempt.registration_id,
-                attempt.task_id,
-                attempt.admitted_by,
-                attempt.snapshot,
-                attempt.checksum,
-                attempt.namespace,
-                attempt.workflow_id,
-                attempt.native_run_id,
-                attempt.run_generation,
-                attempt.native_activity_id,
-                attempt.native_attempt,
-                native.request_checksum,
-            )
-            != (
-                uuid5(operation_id, "registration"),
-                operation_id,
-                request.model_dump(mode="json"),
-                digest,
-                c.owner_id,
-                c.release.object_id,
-                c.scope.organization_id,
-                c.scope.workspace_id,
-                ref.object_id,
-                ref.version,
-                c.actor_principal_id,
-                candidate.evidence_id,
-                uuid5(document.registration_id, checksum),
-                document.registration_id,
-                c.owner_id,
-                c.actor_principal_id,
-                native.model_dump(mode="json"),
-                checksum,
-                native.binding.namespace,
-                native.binding.workflow_id,
-                native.binding.run_id,
-                native.binding.run_generation,
-                native.activity_id,
-                native.attempt,
-                task_step_request_checksum(parent),
-            )
-        ):
-            raise IdempotencyConflict("Recorded file dispatch lost its immutable original attempt")
-        operation = await session.scalar(
-            select(ActivityOperation).where(
-                ActivityOperation.tenant_id == c.scope.tenant_id,
-                ActivityOperation.operation_id == operation_id,
-            )
-        )
-        if (
-            operation is None
-            or (
-                operation.task_id,
-                operation.operation_type,
-                operation.target_type,
-                operation.target_id,
-                operation.request_hash,
-            )
-            != (c.owner_id, "tool_call", "tool", ref.object_id, digest)
-            or not 1 <= attempt.number <= operation.attempt_count <= 3
-        ):
-            raise IdempotencyConflict("Recorded file dispatch operation differs")
-        # The insertion guard owns exact nested parent identity; recheck that same immutable graph.
-        if isinstance(request, TaskAgentNestedToolRequest):
-            parent_id = uuid5(capability_operation_id(parent), "registration")
-            parent_root = await session.scalar(
-                select(SkillRun).where(
-                    SkillRun.tenant_id == c.scope.tenant_id, SkillRun.id == parent_id
-                )
-            )
-            parent_attempt_id = uuid5(parent_id, checksum)
-            parent_attempt = await session.scalar(
-                select(SkillAttempt).where(
-                    SkillAttempt.tenant_id == c.scope.tenant_id,
-                    SkillAttempt.id == parent_attempt_id,
-                )
-            )
-            if (
-                parent_root is None
-                or parent_root.snapshot != parent.model_dump(mode="json")
-                or parent_attempt is None
-                or parent_attempt.snapshot != native.model_dump(mode="json")
-                or parent_attempt.registration_id != parent_id
-                or parent_attempt.task_id != c.owner_id
-                or parent_attempt.checksum != checksum
-                or parent_attempt.admitted_by != c.actor_principal_id
-                or (
-                    root.parent_skill_run_id,
-                    root.tool_slot,
-                    root.native_request_hash,
-                    attempt.parent_skill_attempt_id,
-                )
-                != (parent_id, self._binding.binding_id, native.request_checksum, parent_attempt_id)
-            ):
-                raise IdempotencyConflict("Recorded file dispatch lost its real Skill parent")
-        elif (
-            root.parent_skill_run_id,
-            root.tool_slot,
-            root.native_request_hash,
-            attempt.parent_skill_attempt_id,
-        ) != (None, None, None, None):
-            raise IdempotencyConflict("Recorded direct file dispatch has a Skill parent")
         return document
 
     async def validate(self, dispatch: FileToolDispatch) -> None:
