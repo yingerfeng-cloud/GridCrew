@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from gridcrew_contracts import (
     CompensateTaskResult,
     MarkTaskCompensationPendingInput,
@@ -19,11 +21,21 @@ from gridcrew_temporal_workflows import (
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+if TYPE_CHECKING:
+    from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
+
 
 class TaskControlActivities:
-    def __init__(self, store: SqlTaskActivityStore, compensation: SqlTaskCompensationStore) -> None:
+    def __init__(
+        self,
+        store: SqlTaskActivityStore,
+        compensation: SqlTaskCompensationStore,
+        *,
+        agent: TaskAgentControlActivities | None = None,
+    ) -> None:
         self._store = store
         self._compensation = compensation
+        self.agent = agent
 
     @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
     async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:

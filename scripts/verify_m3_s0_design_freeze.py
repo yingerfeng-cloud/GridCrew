@@ -30,6 +30,10 @@ COGNITIVE_LOCK_ARCHIVE = Path(
 COGNITIVE_LOCK_EXTENSION = Path(
     "docs/tasks/evidence/m3_s4_cognitive_composition_lock_extension_20261016.json"
 )
+DELIVERY_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s4_before_delivery_worker_20261017.lock")
+DELIVERY_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s4_delivery_worker_lock_extension_20261017.json"
+)
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -388,6 +392,60 @@ def _cognitive_lock_extension(root: Path, original: dict[str, object], current: 
         return False
 
 
+def _delivery_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    """Only Artifact Worker's three existing workspace service dependencies."""
+    if _cognitive_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, DELIVERY_LOCK_ARCHIVE) or not _owned_file(
+        root, DELIVERY_LOCK_EXTENSION
+    ):
+        return False
+    try:
+        before = (root / DELIVERY_LOCK_ARCHIVE).read_bytes()
+        if not _cognitive_lock_extension(root, original, before):
+            return False
+        expected_receipt = {
+            "schema_version": 1,
+            "scope": "existing_artifact_delivery_worker_edges_only",
+            "base_path": str(DELIVERY_LOCK_ARCHIVE),
+            "base_bytes": len(before),
+            "base_sha256": hashlib.sha256(before).hexdigest(),
+            "implementation_path": "uv.lock",
+            "implementation_bytes": len(current),
+            "implementation_sha256": hashlib.sha256(current).hexdigest(),
+        }
+        if not _same_json(
+            json.loads((root / DELIVERY_LOCK_EXTENSION).read_text()), expected_receipt
+        ):
+            return False
+        expected = tomllib.loads(before.decode())
+        additions = {
+            "gridcrew-application": "packages/py/application",
+            "gridcrew-temporal-workflows": "packages/py/temporal_workflows",
+            "gridcrew-tool-gateway": "packages/py/tool_gateway",
+        }
+        for package in expected["package"]:
+            if package["name"] != "gridcrew-worker-artifact":
+                continue
+            package["dependencies"] = sorted(
+                [
+                    *package["dependencies"],
+                    *({"name": n} for n in additions),
+                ],
+                key=lambda v: v["name"],
+            )
+            package["metadata"]["requires-dist"] = sorted(
+                [
+                    *package["metadata"]["requires-dist"],
+                    *({"name": n, "editable": p} for n, p in additions.items()),
+                ],
+                key=lambda v: v["name"],
+            )
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -452,7 +510,7 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _cognitive_lock_extension(root, entry, content):
+            if path != Path("uv.lock") or not _delivery_lock_extension(root, entry, content):
                 errors.append(f"frozen source changed: {path}")
     return errors
 

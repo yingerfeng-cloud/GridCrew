@@ -15,11 +15,13 @@ from gridcrew_persistence import (
     SqlTaskCompensationStore,
 )
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from gridcrew_worker_tool.task_activities import TaskControlActivities
+from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
 
 
 def task_control_activities(settings: Settings, engine: AsyncEngine) -> TaskControlActivities:
@@ -42,7 +44,9 @@ def task_control_activities(settings: Settings, engine: AsyncEngine) -> TaskCont
         max_upload_bytes=settings.artifact_max_upload_bytes,
     )
     preparer = SqlTaskAgentPreparer(sessions, authorization, execution, policies, artifacts)
+    agent = SqlTaskAgentControlStore(sessions, authorization, artifacts)
     return TaskControlActivities(
         SqlTaskActivityStore(sessions, authorization, agent_preparer=preparer),
-        SqlTaskCompensationStore.from_engine(engine),
+        SqlTaskCompensationStore.from_engine(engine, agent_controls=agent),
+        agent=TaskAgentControlActivities(agent),
     )

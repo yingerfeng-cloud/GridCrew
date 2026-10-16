@@ -56,6 +56,7 @@ from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_temporal_workflows import (
@@ -84,6 +85,7 @@ from gridcrew_tool_gateway.platform_tools import (
     PlatformToolPermit,
 )
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_artifact.task_delivery import TaskAgentDeliveryActivities
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
@@ -544,7 +546,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             Worker(
                 env.client,
                 task_queue=TASK_ARTIFACT_TASK_QUEUE,
-                activities=[controls.deliver],
+                # SQL/blob publication remains an explicit double, while this
+                # is the real bounded Artifact Activity under native SDK context.
+                activities=[
+                    TaskAgentDeliveryActivities(
+                        cast(SqlTaskAgentDeliveryPublisher, controls)
+                    ).deliver
+                ],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
         ):

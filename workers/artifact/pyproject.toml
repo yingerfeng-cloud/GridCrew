@@ -4,20 +4,26 @@ version = "0.0.0"
 description = "GridCrew platform artifact activity worker"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "gridcrew-application",
   "gridcrew-config",
   "gridcrew-contracts",
   "gridcrew-object-store",
   "gridcrew-observability",
   "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "gridcrew-tool-gateway",
   "temporalio==1.30.0",
 ]
 
 [tool.uv.sources]
+gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }
 gridcrew-contracts = { workspace = true }
 gridcrew-object-store = { workspace = true }
 gridcrew-observability = { workspace = true }
 gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
 
 [project.scripts]
 gridcrew-worker-artifact = "gridcrew_worker_artifact.main:run"

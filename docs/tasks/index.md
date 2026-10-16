@@ -38,6 +38,8 @@
 
 ## M3 已恢复执行（S0设计冻结，进入S1）
 
+- [M3 S4 成果 Worker 与 Task 补偿控制](GridCrew_M3_S4_成果Worker与Task补偿控制执行记录.md) - 实际交付 Activity、成果队列组合、已提交结果回读及原 Task 取消/待补偿围栏；实际部署与数据库复验仍待完成，前端/Docker 暂缓。
+
 - [M3 S4 最终成果与交付事实发布](GridCrew_M3_S4_最终成果与交付事实发布执行记录.md) - 真实聚合/M1 上传、独立交付 Evidence 与 TaskDeliverable/Audit/Outbox 原子发布；0044 仅准备，成果 Worker、结果/补偿控制及真实运行仍待完成。
 
 - [M3 S4 最终交付内容聚合](GridCrew_M3_S4_最终交付内容聚合执行记录.md) - 完整实际结果图到有界可复核 JSON；保留原回执/依赖及四类事实，正式成果发布、Task 结果/补偿和真实部署仍待完成。

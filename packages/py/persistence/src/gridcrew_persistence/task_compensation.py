@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Self, cast
+from typing import TYPE_CHECKING, Self, cast
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from gridcrew_application import ResourceConflict, ResourceNotFound
@@ -37,14 +37,48 @@ from gridcrew_persistence.task_activities import (
 
 _ACTION = "abandon_verification_delivery"
 
+if TYPE_CHECKING:
+    from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
+
 
 class SqlTaskCompensationStore:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        *,
+        agent_controls: SqlTaskAgentControlStore | None = None,
+    ) -> None:
         self._session_factory = session_factory
+        self._agent_controls = agent_controls
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> Self:
-        return cls(async_sessionmaker(engine, expire_on_commit=False))
+    def from_engine(
+        cls, engine: AsyncEngine, *, agent_controls: SqlTaskAgentControlStore | None = None
+    ) -> Self:
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False), agent_controls=agent_controls
+        )
+
+    async def _is_agent_task(self, request: TaskWorkflowInput) -> bool:
+        if self._agent_controls is None:
+            return False
+        # Cancellation may arrive before prepare returns its M3 bootstrap. Choose
+        # cleanup from the immutable Release fact, never a caller mode flag.
+        async with self._session_factory() as session:
+            task = await session.scalar(
+                select(Task).where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
+            )
+            if task is None:
+                raise ResourceNotFound("compensation task not found")
+            release = await session.scalar(
+                select(EmployeeRelease).where(
+                    EmployeeRelease.tenant_id == request.tenant_id,
+                    EmployeeRelease.id == task.employee_release_id,
+                )
+            )
+            if release is None:
+                raise ResourceNotFound("compensation release not found")
+            return release.source_kind == "assembly"
 
     async def compensate_inspection(
         self,
@@ -54,6 +88,11 @@ class SqlTaskCompensationStore:
         workflow_id: str,
         run_id: str,
     ) -> CompensateTaskResult:
+        if await self._is_agent_task(request):
+            assert self._agent_controls is not None
+            return await self._agent_controls.compensate_result(
+                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
         operation_id = inspection_operation_id(request)
         compensation_id = uuid5(NAMESPACE_URL, f"gridcrew/m2/{operation_id}/{_ACTION}/v1")
         request_hash = inspection_request_hash(request, workflow_id)
@@ -297,6 +336,12 @@ class SqlTaskCompensationStore:
         workflow_id: str,
         run_id: str,
     ) -> None:
+        if await self._is_agent_task(request):
+            assert self._agent_controls is not None
+            await self._agent_controls.mark_pending(
+                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
+            return
         operation_id = inspection_operation_id(request)
         async with self._session_factory() as session, session.begin():
             await lock_inspection_operation(session, operation_id)

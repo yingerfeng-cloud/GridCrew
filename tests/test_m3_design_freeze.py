@@ -11,6 +11,8 @@ from scripts.verify_m3_s0_design_freeze import (
     AGENT_LOCK_EXTENSION,
     COGNITIVE_LOCK_ARCHIVE,
     COGNITIVE_LOCK_EXTENSION,
+    DELIVERY_LOCK_ARCHIVE,
+    DELIVERY_LOCK_EXTENSION,
     LOCK_ARCHIVE,
     LOCK_EXTENSION,
     MANIFEST,
@@ -47,6 +49,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         WORKER_LOCK_EXTENSION,
         COGNITIVE_LOCK_ARCHIVE,
         COGNITIVE_LOCK_EXTENSION,
+        DELIVERY_LOCK_ARCHIVE,
+        DELIVERY_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -55,6 +59,39 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+@pytest.mark.parametrize("change", ["pin", "extra_edge", "removed_edge", "receipt", "base"])
+def test_delivery_worker_extension_admits_only_three_existing_internal_edges(
+    frozen_copy: Path,
+    change: str,
+) -> None:
+    from hashlib import sha256
+
+    lock = frozen_copy / "uv.lock"
+    content = lock.read_text()
+    receipt = frozen_copy / DELIVERY_LOCK_EXTENSION
+    doc = json.loads(receipt.read_text())
+    start = content.index('source = { editable = "workers/artifact" }')
+    head, tail = content[:start], content[start:]
+    if change == "pin":
+        tail = tail.replace('specifier = "==1.30.0"', 'specifier = ">=1.30.0"', 1)
+    elif change == "extra_edge":
+        tail = tail.replace("dependencies = [", 'dependencies = [\n    { name = "unapproved" },', 1)
+    elif change == "removed_edge":
+        tail = tail.replace('    { name = "gridcrew-application" },\n', "", 1)
+    elif change == "receipt":
+        doc["allow_other_changes"] = True
+    else:
+        base = frozen_copy / DELIVERY_LOCK_ARCHIVE
+        base.write_bytes(base.read_bytes() + b" ")
+    lock.write_text(head + tail)
+    doc.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(doc))
+    assert verify(frozen_copy)
 
 
 @pytest.mark.parametrize("change", ["constraint", "extra_edge", "removed_edge", "receipt", "base"])

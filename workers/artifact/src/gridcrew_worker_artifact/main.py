@@ -29,9 +29,12 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_artifact.activities import ArtifactActivities
+from gridcrew_worker_artifact.delivery_factory import DeliveryBindings, delivery_activities
 
 
-async def run_worker(settings: Settings) -> None:
+async def run_worker(
+    settings: Settings, *, delivery_bindings: DeliveryBindings | None = None
+) -> None:
     observability = configure_observability(settings)
     engine = None
     try:
@@ -59,6 +62,11 @@ async def run_worker(settings: Settings) -> None:
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)
         )
+        delivery = (
+            delivery_activities(settings, engine, client, delivery_bindings)
+            if delivery_bindings is not None
+            else None
+        )
         smoke_worker = Worker(
             client,
             task_queue=ARTIFACT_TASK_QUEUE,
@@ -75,6 +83,7 @@ async def run_worker(settings: Settings) -> None:
                 activities.inspect_task_artifact,
                 activities.stage_task_artifact,
                 activities.commit_approved_task,
+                *([delivery.deliver] if delivery is not None else []),
             ],
             interceptors=[observation],
             max_concurrent_activities=settings.worker_max_activities,

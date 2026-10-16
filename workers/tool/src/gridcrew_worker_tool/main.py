@@ -101,6 +101,15 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             graceful_shutdown_timeout=timedelta(seconds=20),
         )
         agent_controls: list[Callable[..., Any]] = []
+        if task_activities.agent is not None:
+            agent_controls.extend(
+                [
+                    task_activities.agent.record_result,
+                    task_activities.agent.compensate_result,
+                    task_activities.agent.mark_pending,
+                    task_activities.agent.reject_legacy_delivery,
+                ]
+            )
         if capability is not None:
             agent_controls.extend(
                 [
