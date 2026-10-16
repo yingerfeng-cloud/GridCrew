@@ -56,6 +56,7 @@ from gridcrew_persistence.model_budget_admission import (
 )
 from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
 from gridcrew_persistence.model_calls import SqlModelCallJournal
+from gridcrew_persistence.model_charges import SqlModelChargeVerification
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof, SqlTaskInputExecutionProof
 from gridcrew_persistence.model_input_evidence import SqlModelInputEnvelopes
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
@@ -86,7 +87,8 @@ class CognitiveBindings:
     collector: AuthorizationSubject
     inventory: ModelTargetInventory = field(repr=False)
     counter: ModelMessageTokenCounter = field(repr=False)
-    charges: BudgetChargeVerification = field(repr=False)
+    # None selects the built-in confirmed-account-statement verifier, never an estimate.
+    charges: BudgetChargeVerification | None = field(repr=False)
     connector_targets: ConnectorTargetCatalog = field(repr=False)
 
     def __post_init__(self) -> None:
@@ -97,7 +99,7 @@ class CognitiveBindings:
             or self.collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
         ):
             raise ValueError("Cognition requires a tenant-bound trusted service collector")
-        if any(value is None for value in (self.counter, self.charges, self.connector_targets)):
+        if any(value is None for value in (self.counter, self.connector_targets)):
             raise ValueError("Cognition deployment assets must be explicit")
 
 
@@ -140,8 +142,22 @@ def cognitive_activities(
             SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
         ),
     )
+    observations = SqlModelTransportObservations(
+        sessions,
+        authorization,
+        bindings.collector,
+        blobs,
+        normalize_transport_receipt,
+        environment=settings.env.value,
+    )
     admission = SqlTaskModelBudgetAdmission(
-        authorization, execution, policies, SqlBoundModelBudgetAccounts(), bindings.charges
+        authorization,
+        execution,
+        policies,
+        SqlBoundModelBudgetAccounts(),
+        bindings.charges
+        if bindings.charges is not None
+        else SqlModelChargeVerification(observations, artifacts),
     )
     ledger = SqlModelBudgetLedger(sessions, admission)
     native = TemporalModelExecutionVerifier(client)
@@ -155,14 +171,6 @@ def cognitive_activities(
         agent_capabilities=platform_agent_contracts(),
     )
     targets = SqlModelTargetProof(bindings.inventory)
-    observations = SqlModelTransportObservations(
-        sessions,
-        authorization,
-        bindings.collector,
-        blobs,
-        normalize_transport_receipt,
-        environment=settings.env.value,
-    )
     authority = SqlModelCallAuthority(
         admission, artifacts, execution_proof, export, targets, observations, (output.contract,)
     )
