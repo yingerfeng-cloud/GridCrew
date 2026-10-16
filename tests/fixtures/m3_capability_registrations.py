@@ -101,7 +101,7 @@ class RegistrationFixture:
         values = query.compile().params
         if query._limit_clause is not None:
             # Explicit result lookup boundary: honor its bounded deterministic order.
-            assert model.__tablename__ == "tool_call_results"
+            assert model.__tablename__ in {"tool_call_results", "skill_run_results"}
             assert values.pop("param_1") == query._limit_clause.value == 1
             records = sorted(records, key=lambda r: (r.created_at, r.id))
         return next(

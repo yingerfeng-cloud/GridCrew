@@ -28,6 +28,9 @@ from gridcrew_contracts.document_connector import (
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING as FILE_TOOL_BINDING
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.platform_skills import (
+    FILE_SKILL_BINDING as FILE_SKILL_BINDING,
+)
+from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
     DocumentCitationOutput,
     FileInspectionInput,
@@ -46,7 +49,6 @@ from gridcrew_domain.registry import DeploymentBinding
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 
 DOCUMENT_TOOL_BINDING = "gridcrew.m3.document.read.tool.v1"
-FILE_SKILL_BINDING = "gridcrew.m3.file.verify.skill.v1"
 CITATION_SKILL_BINDING = "gridcrew.m3.document.cite.skill.v1"
 
 

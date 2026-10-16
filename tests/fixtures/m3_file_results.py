@@ -301,10 +301,13 @@ class FileResultFixture:
 
 
 async def file_result_fixture(
-    monkeypatch: pytest.MonkeyPatch, *, nested: bool = False
+    monkeypatch: pytest.MonkeyPatch, *, nested: bool = False, timeout_seconds: int | None = None
 ) -> FileResultFixture:
     f = await call_fixture(
-        monkeypatch, tool=not nested, selected_actions=(*ACTIONS, "evidence:read", "execution:read")
+        monkeypatch,
+        tool=not nested,
+        selected_actions=(*ACTIONS, "evidence:read", "execution:read"),
+        timeout_seconds=timeout_seconds,
     )
     # Explicit current collector role fixture, never a production role grant.
     actions = (

@@ -94,6 +94,7 @@ def decision_with_permissions(
     selected_conditions: dict[str, object] | None = None,
     required_actions: tuple[str, ...] = (),
     dependent: bool = False,
+    timeout_seconds: int | None = None,
 ) -> tuple[
     DecisionFixture,
     RuntimePolicyVersionRecord,
@@ -102,17 +103,18 @@ def decision_with_permissions(
 ]:
     d = DecisionFixture()
     environment = citation_graph(d) if document else None
-    if required_actions:
+    if required_actions or timeout_seconds is not None:
+        governance = RegistryGovernance(summary="Software read", required_actions=required_actions)
+        if timeout_seconds is not None:
+            governance = RegistryGovernance.model_validate(
+                {**governance.model_dump(mode="json"), "timeout_seconds": timeout_seconds}
+            )
         value = d.records[d.skill.object_id]
         value = d.finish_version(
             value.reference,
             replace(
                 value.definition,
-                details_json=canonical_object(
-                    RegistryGovernance(
-                        summary="Software read", required_actions=required_actions
-                    ).model_dump(mode="json")
-                ),
+                details_json=canonical_object(governance.model_dump(mode="json")),
             ),
         )
         d.records[value.reference.object_id] = value
@@ -244,6 +246,7 @@ async def call_fixture(
     selected_conditions: dict[str, object] | None = None,
     required_actions: tuple[str, ...] = (),
     dependent: bool = False,
+    timeout_seconds: int | None = None,
 ) -> CallFixture:
     decision, data, permission, environment = decision_with_permissions(
         document=document,
@@ -252,6 +255,7 @@ async def call_fixture(
         selected_conditions=selected_conditions,
         required_actions=required_actions,
         dependent=dependent,
+        timeout_seconds=timeout_seconds,
     )
     f = await registration_fixture(monkeypatch, tool=tool, decision=decision)
     if dependent:
