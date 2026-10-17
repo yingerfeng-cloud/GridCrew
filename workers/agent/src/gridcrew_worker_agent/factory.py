@@ -33,6 +33,7 @@ from gridcrew_config import Settings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport, encode_chat_payload
+from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,
     normalize_transport_receipt,
@@ -151,6 +152,7 @@ def cognitive_activities(
         normalize_transport_receipt,
         environment=settings.env.value,
         usage_factory=SqlModelUsageEstimates,
+        rejection_classifier=is_unaccepted_model_request,
     )
     admission = SqlTaskModelBudgetAdmission(
         authorization,

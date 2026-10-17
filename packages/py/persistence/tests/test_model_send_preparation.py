@@ -241,6 +241,21 @@ async def test_real_composer_and_bound_counter_result_reach_private_prepared_sen
     assert "private-filename" not in prepared.messages_json.decode()
 
 
+async def test_fallback_is_composed_and_counted_for_its_exact_model_and_credential() -> None:
+    f = Harness()
+    backup = ModelTargetDescriptor.model_validate(f.inventory.descriptor_data("ark.cn.lite.260915"))
+    f.attempt.target_key = backup.target_key
+    f.grant = replace(
+        f.grant, allowed_model_targets=(backup.target_key,), verified_targets=(backup,)
+    )
+    prepared = await f.preparer.prepare(f.request, f.claim)
+    assert prepared.target == prepared.token_count.target == backup
+    assert prepared.credential is f.inventory._settings.ark_api_key
+    assert prepared.token_count.includes_chat_framing
+    assert prepared.request.budget_reservation_id == f.request.budget_reservation_id
+    assert f.call.state == "claimed" and f.attempt.sent_at is None
+
+
 @pytest.mark.parametrize(
     "mode",
     [

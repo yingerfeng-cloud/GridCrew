@@ -44,7 +44,12 @@ from gridcrew_persistence.model_budget_models import (
     ModelBudgetReservation,
     ModelBudgetReservationAccount,
 )
-from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt, ModelCallSendBinding
+from gridcrew_persistence.model_call_models import (
+    ModelCall,
+    ModelCallAttempt,
+    ModelCallSendBinding,
+    ModelCallStoredReceipt,
+)
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.models import Evidence, Task
 
@@ -203,12 +208,14 @@ class SqlModelTransportObservations:
         *,
         environment: str,
         usage_factory: Callable[[SqlModelTransportObservations], ModelUsageRecorder] | None = None,
+        rejection_classifier: Callable[[ModelWireContext, bytes], bool] | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit_observation_storage_environment_required")
         self._sessions, self._authorization, self._collector = sessions, authorization, collector
         self._blobs, self._normalize, self._environment = blobs, normalizer, environment
         self._usage = usage_factory(self) if usage_factory is not None else None
+        self._rejection_classifier = rejection_classifier
 
     def _key(self, send: ModelSendSnapshot, checksum: str) -> str:
         return (
@@ -436,6 +443,66 @@ class SqlModelTransportObservations:
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> BudgetGrant:
         return (await self.read_observation(session, request, receipt)).grant
+
+    async def is_unaccepted(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> bool:
+        """Re-read original send/bytes; caller-supplied error fields are never proof."""
+        verified = await self.read_observation(session, request, receipt)
+        return self._unaccepted_receipt(receipt, verified)
+
+    def _unaccepted_receipt(
+        self, receipt: ModelCallReceipt, verified: VerifiedModelObservation
+    ) -> bool:
+        return (
+            receipt.outcome == "failed"
+            and receipt.error is not None
+            and receipt.error.category == "transient_dependency"
+            and self._rejection_classifier is not None
+            and self._rejection_classifier(verified.context, verified.body) is True
+        )
+
+    async def verify_retry(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> None:
+        original = await self.read_observation(session, request, receipt)
+        if not self._unaccepted_receipt(receipt, original):
+            raise InvalidMutation("Failover requires a verified unaccepted original request")
+        rows = tuple(
+            await session.scalars(
+                select(ModelCallStoredReceipt)
+                .where(
+                    ModelCallStoredReceipt.tenant_id == original.context.send.tenant_id,
+                    ModelCallStoredReceipt.call_id == original.context.send.call_id,
+                    ModelCallStoredReceipt.attempt_number == receipt.attempt,
+                )
+                .order_by(ModelCallStoredReceipt.created_at, ModelCallStoredReceipt.id)
+                .limit(3)
+            )
+        )
+        if not 1 <= len(rows) <= 2:
+            raise InvalidMutation("Failover needs bounded unambiguous original receipts")
+        found = False
+        for row in rows:
+            other = ModelCallReceipt.model_validate(row.body)
+            if (
+                (row.tenant_id, row.call_id, row.attempt_number)
+                != (
+                    original.context.send.tenant_id,
+                    original.context.send.call_id,
+                    receipt.attempt,
+                )
+                or row.checksum != payload_checksum(other.model_dump(mode="json"))
+                or receipt_checksum(other) != receipt_checksum(receipt)
+            ):
+                raise InvalidMutation("Conflicting stored response blocks failover")
+            if other != receipt:
+                verified = await self.read_observation(session, request, other)
+                if verified.body != original.body:
+                    raise InvalidMutation("Conflicting original response bytes block failover")
+            found = found or other == receipt
+        if not found:
+            raise InvalidMutation("Failover receipt has not been committed")
 
     async def read_observation(
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt

@@ -35,6 +35,18 @@ class JournaledModelGateway:
         self._store, self._sender = store, sender
 
     async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
+        result = await self._invoke_once(request)
+        if result.state == "failed":
+            # SQL re-verifies the original rejection, current native execution,
+            # target/egress and shared funds before granting one fixed fallback.
+            # An unknown exchange is returned directly and never enters this path.
+            retried = await self._invoke_once(request)
+            if retried.call_id != result.call_id:
+                raise InvalidMutation("Fallback differs from its original logical call")
+            return retried
+        return result
+
+    async def _invoke_once(self, request: ModelCallRequest) -> ModelInvocationReference:
         prepared = await self._store.prepare(request)
         if prepared.fact is not None:
             if prepared.fact.request_hash != request.request_hash:

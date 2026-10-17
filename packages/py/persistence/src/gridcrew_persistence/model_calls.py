@@ -205,15 +205,22 @@ class SqlModelCallJournal:
                 if prior is None:
                     raise InvalidMutation("Explicit retry receipt is unavailable")
                 receipt = ModelCallReceipt.model_validate(prior.body)
+                policy = grant.model_policy_definition
                 if (
-                    receipt.outcome != "failed"
+                    prior.checksum != payload_checksum(receipt.model_dump(mode="json"))
+                    or receipt.call_key != request.call_key
+                    or receipt.request_hash != request.request_hash
+                    or receipt.attempt != call.attempt_count
+                    or receipt.outcome != "failed"
                     or receipt.error is None
                     or receipt.error.category != "transient_dependency"
                     or receipt.received_at is None
-                    or receipt.cost.status != "actual"
+                    or policy is None
+                    or receipt.requested_target != policy.primary_target
+                    or target_key != policy.fallback_target
                 ):
                     raise ModelCallOutcomeUnknown(
-                        "Retry needs a trusted, known-cost transient failure"
+                        "Failover needs the exact primary failure and fixed fallback target"
                     )
                 grant = await self._authority.authorize(session, request, "retry", receipt)
                 _grant_matches(request, grant)
@@ -318,6 +325,7 @@ class SqlModelCallJournal:
                 raise InvalidMutation("Send target is not in its current fixed policy")
             if not send_claim_matches(call, attempt, claim, now):
                 return None
+            await self._verify_fallback(session, call, attempt, request, grant)
             budget = await session.scalar(
                 select(ModelBudgetReservation)
                 .where(
@@ -354,6 +362,7 @@ class SqlModelCallJournal:
                 ):
                     raise InvalidMutation("Input binding differs from its exact claim")
                 await self._inputs.verify_input(session, request, claim, targets[0], expected_input)
+                await self._verify_fallback(session, call, attempt, request, grant)
                 # Storage reads can outlive a lease, a calendar budget day or current permission.
                 grant = await self._authority.authorize(session, request, "send")
                 _grant_matches(request, grant)
@@ -362,9 +371,9 @@ class SqlModelCallJournal:
                     or attempt.target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Verified model target changed during input proof")
-                now = datetime.now(UTC)
-                if not send_claim_matches(call, attempt, claim, now):
-                    return None
+            now = datetime.now(UTC)
+            if not send_claim_matches(call, attempt, claim, now):
+                return None
             snapshot = ModelSendSnapshot(
                 tenant_id=call.tenant_id,
                 call_id=call.id,
@@ -400,6 +409,54 @@ class SqlModelCallJournal:
             call.state = "sending"
             await _call_event(session, grant, call.id, request, "sending", call.attempt_count)
             return snapshot
+
+    async def _verify_fallback(
+        self,
+        session: AsyncSession,
+        call: ModelCall,
+        attempt: ModelCallAttempt,
+        request: ModelCallRequest,
+        grant: BudgetGrant,
+    ) -> None:
+        """An unsent fallback claim cannot outlive its original rejection proof."""
+        policy = grant.model_policy_definition
+        if policy is None or attempt.target_key != policy.fallback_target:
+            return
+        primary = await session.scalar(
+            select(ModelCallAttempt)
+            .where(
+                ModelCallAttempt.tenant_id == call.tenant_id,
+                ModelCallAttempt.call_id == call.id,
+                ModelCallAttempt.number < attempt.number,
+                ModelCallAttempt.target_key == policy.primary_target,
+                ModelCallAttempt.sent_at.is_not(None),
+            )
+            .order_by(ModelCallAttempt.number.desc())
+            .limit(1)
+        )
+        if primary is None or primary.state != "received":
+            raise InvalidMutation("Fallback send requires its original rejected primary attempt")
+        row = await session.scalar(
+            select(ModelCallStoredReceipt)
+            .where(
+                ModelCallStoredReceipt.tenant_id == call.tenant_id,
+                ModelCallStoredReceipt.call_id == call.id,
+                ModelCallStoredReceipt.attempt_number == primary.number,
+            )
+            .order_by(ModelCallStoredReceipt.created_at, ModelCallStoredReceipt.id)
+            .limit(1)
+        )
+        if row is None:
+            raise InvalidMutation("Original primary rejection receipt is unavailable")
+        receipt = ModelCallReceipt.model_validate(row.body)
+        if receipt.requested_target != policy.primary_target or row.checksum != payload_checksum(
+            receipt.model_dump(mode="json")
+        ):
+            raise InvalidMutation("Original primary rejection receipt differs")
+        current = await self._authority.authorize(session, request, "retry", receipt)
+        _grant_matches(request, current)
+        if current.model_policy_definition != policy:
+            raise InvalidMutation("Fallback policy changed while proving its original rejection")
 
     async def append_receipt(self, tenant: UUID, call_id: UUID, receipt: ModelCallReceipt) -> UUID:
         async with self._sessions() as session, session.begin():

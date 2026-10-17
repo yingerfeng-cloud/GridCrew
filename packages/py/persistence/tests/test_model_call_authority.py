@@ -121,6 +121,9 @@ class Fixture:
         self.events.append("observation")
         return self.grant
 
+    async def verify_retry(self, *_: object) -> None:
+        self.events.append("retry-proof")
+
     async def verify_sending_day(self, *_: object) -> None:
         self.events.append("calendar")
 

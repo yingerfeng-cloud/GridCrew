@@ -56,6 +56,10 @@ class ReceiptObservationProof(Protocol):
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> BudgetGrant: ...
 
+    async def verify_retry(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> None: ...
+
 
 class SqlModelCallAuthority:
     def __init__(
@@ -180,8 +184,10 @@ class SqlModelCallAuthority:
             return replace(grant, verified_targets=())
         # Credential readiness, actual model/price/region and data policy belong to this proof.
         verified_targets = await self._targets.verify_targets(session, request, grant, stage)
-        if stage == "retry" and receipt is None:
-            raise InvalidMutation("Retry preflight requires the verified original receipt")
+        if stage == "retry":
+            if receipt is None:
+                raise InvalidMutation("Retry preflight requires the verified original receipt")
+            await self._observations.verify_retry(session, request, receipt)
         if stage == "send":
             await self._budget.verify_sending_day(session, grant)
         return replace(grant, verified_targets=verified_targets)
