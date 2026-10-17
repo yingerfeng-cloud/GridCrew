@@ -12,9 +12,14 @@ from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
 )
+from gridcrew_contracts.task_agent_review_values import (
+    TaskAgentReviewInputSchema,
+    TaskAgentReviewInputValues,
+)
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.agent_review_feedback import approved_review_feedback
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.model_call_identity import model_request_hash
 
@@ -22,12 +27,16 @@ from gridcrew_application.model_call_identity import model_request_hash
 def task_agent_revision_digest(
     task_id: UUID,
     input_round: int,
-    schema: TaskAgentInputRequestSchema,
-    values: TaskAgentInputValues,
+    schema: TaskAgentInputRequestSchema | TaskAgentReviewInputSchema,
+    values: TaskAgentInputValues | TaskAgentReviewInputValues,
 ) -> str:
+    if isinstance(schema, TaskAgentReviewInputSchema) != isinstance(
+        values, TaskAgentReviewInputValues
+    ):
+        raise InvalidMutation("Input schema and accepted value profiles differ")
     return payload_checksum(
         {
-            "schema_version": 2,
+            "schema_version": values.schema_version,
             "task_id": str(task_id),
             "round": input_round,
             "revision": 1,
@@ -44,8 +53,9 @@ class TaskModelInputRevision:
     request_id: UUID
     input_round: int
     input_digest: str
-    schema: TaskAgentInputRequestSchema
-    values: TaskAgentInputValues = field(repr=False)
+    schema: TaskAgentInputRequestSchema | TaskAgentReviewInputSchema
+    values: TaskAgentInputValues | TaskAgentReviewInputValues = field(repr=False)
+    review_text: str | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,8 +80,9 @@ class TaskModelInputRevisions:
         previous = None
         identities: set[UUID] = set()
         for number, revision in enumerate(self.revisions, 1):
-            schema = TaskAgentInputRequestSchema.model_validate(revision.schema.model_dump())
-            values = TaskAgentInputValues.model_validate(revision.values.model_dump())
+            schema, values = parse_agent_input_revision(
+                revision.schema.model_dump(), revision.values.model_dump()
+            )
             if (
                 revision.input_round != number
                 or not revision.revision_id.int
@@ -83,14 +94,47 @@ class TaskModelInputRevisions:
                 or schema.release != c.release
                 or schema.input_revision != number
                 or (previous is not None and schema.baseline_input_digest != previous)
-                or {(v.step_key, v.parameter) for v in values.fields}
-                != {(v.step_key, v.parameter) for v in schema.requirements}
                 or revision.input_digest
                 != task_agent_revision_digest(c.owner_id, number, schema, values)
             ):
                 raise InvalidMutation("Input revision chain or checked field set differs")
             identities.update((revision.revision_id, revision.request_id))
             previous = revision.input_digest
+            if isinstance(schema, TaskAgentReviewInputSchema):
+                if (
+                    not isinstance(values, TaskAgentReviewInputValues)
+                    or (revision.request_id, revision.revision_id)
+                    != (schema.request_id, schema.revision_id)
+                    or (values.source_command_id, values.reason_checksum)
+                    != (schema.origin.command_id, schema.origin.reason_checksum)
+                ):
+                    raise InvalidMutation("Review input differs from its original human command")
+                feedback = approved_review_feedback(revision.review_text, values.reason_checksum)
+                items.append(
+                    {
+                        "revision_id": str(revision.revision_id),
+                        "request_id": str(revision.request_id),
+                        "round": number,
+                        "input_digest": revision.input_digest,
+                        "request_checksum": payload_checksum(schema.model_dump(mode="json")),
+                        "review_feedback": {
+                            "source_command_id": str(values.source_command_id),
+                            "approval_id": str(schema.origin.approval_id),
+                            "subject_digest": schema.origin.subject_digest,
+                            "decision": "changes_requested",
+                            "reason_checksum": values.reason_checksum,
+                            "text": feedback,
+                        },
+                    }
+                )
+                continue
+            if (
+                not isinstance(values, TaskAgentInputValues)
+                or revision.review_text is not None
+                or {(v.step_key, v.parameter) for v in values.fields}
+                != {(v.step_key, v.parameter) for v in schema.requirements}
+            ):
+                raise InvalidMutation("Input revision checked field set differs")
             fields = []
             for value in values.fields:
                 parsed = decode_json(value.value_json, max_bytes=4096, max_depth=8, max_nodes=256)
@@ -126,6 +170,26 @@ class TaskModelInputRevisions:
                 "Combined input revisions exceed their bounded envelope"
             ) from None
         return payload
+
+
+def parse_agent_input_revision(
+    schema_body: object, values_body: object
+) -> (
+    tuple[TaskAgentInputRequestSchema, TaskAgentInputValues]
+    | tuple[TaskAgentReviewInputSchema, TaskAgentReviewInputValues]
+):
+    if (
+        isinstance(schema_body, dict)
+        and schema_body.get("profile") == "gridcrew.task.agent.review-input.v1"
+    ):
+        return (
+            TaskAgentReviewInputSchema.model_validate(schema_body),
+            TaskAgentReviewInputValues.model_validate(values_body),
+        )
+    return (
+        TaskAgentInputRequestSchema.model_validate(schema_body),
+        TaskAgentInputValues.model_validate(values_body),
+    )
 
 
 def require_revision_context(

@@ -117,6 +117,11 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert graph.approval_subjects is not None
     assert graph.approval_subjects.decisions is decision
     assert graph.approval_subjects.authorization is graph.approval_opening._preparer.authorization
+    assert graph.review_inputs is not None
+    assert graph.review_inputs.inputs.subjects.decisions is decision
+    assert (
+        graph.review_inputs.inputs.subjects.authorization is graph.approval_subjects.authorization
+    )
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(
@@ -202,6 +207,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         input_opening=SimpleNamespace(open_input=Mock()),
         approval_opening=SimpleNamespace(prepare_approval=Mock()),
         approval_subjects=None,
+        review_inputs=SimpleNamespace(review_input=Mock()),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
@@ -231,6 +237,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         assert graph.plans.load_plan in control["activities"]
         assert graph.input_opening.open_input in control["activities"]
         assert graph.approval_opening.prepare_approval in control["activities"]
+        assert graph.review_inputs.review_input in control["activities"]
         assert graph.capabilities.execute_step not in control["activities"]
     else:
         create.assert_not_called()

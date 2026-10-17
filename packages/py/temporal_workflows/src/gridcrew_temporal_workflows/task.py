@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -52,6 +52,7 @@ from gridcrew_contracts.task_agent_approval_execution import (
 )
 from gridcrew_contracts.task_agent_approval_round import (
     TaskAgentApprovalRoundAdmission,
+    TaskAgentApprovalWorkflowInput,
     agent_approval_child_input,
     agent_approval_round_checksum,
 )
@@ -71,6 +72,7 @@ from gridcrew_contracts.task_agent_resume import (
     TaskAgentResumeRequest,
     task_agent_resume_checksum,
 )
+from gridcrew_contracts.task_agent_review import TaskAgentReviewRequest, task_agent_review_checksum
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -445,7 +447,7 @@ class DigitalEmployeeTaskWorkflow:
         bootstrap: TaskAgentBootstrap,
         decision: TaskAgentDecisionRequest,
         plan: TaskAgentPlan,
-    ) -> TaskAgentApprovalExecution:
+    ) -> TaskAgentApprovalExecution | TaskAgentBootstrap:
         assignment = bootstrap.human_approval
         if assignment is None:
             raise ApplicationError(
@@ -516,6 +518,19 @@ class DigitalEmployeeTaskWorkflow:
                     type="GridCrewInvalidTaskFact",
                     non_retryable=True,
                 )
+            if outcome.decision == "changes_requested" and workflow.patched(
+                task_agent.REVIEW_PATCH
+            ):
+                child_run_id = child.first_execution_run_id
+                if child_run_id is None:
+                    raise ApplicationError(
+                        "Review child has no actual execution identity",
+                        type="GridCrewInvalidTaskFact",
+                        non_retryable=True,
+                    )
+                return await self._resume_agent_review(
+                    request, bootstrap, child_request, outcome, child_run_id, paused, credit
+                )
             if outcome.decision not in {"approved", "conditionally_approved"}:
                 raise ApplicationError(
                     "Task approval did not authorize this plan",
@@ -556,6 +571,66 @@ class DigitalEmployeeTaskWorkflow:
             return result
         finally:
             state.approval_round = None
+
+    async def _resume_agent_review(
+        self,
+        request: TaskWorkflowInput,
+        bootstrap: TaskAgentBootstrap,
+        child_request: TaskAgentApprovalWorkflowInput,
+        outcome: ApprovalWorkflowOutcome,
+        child_run_id: str,
+        paused: datetime,
+        credit: int,
+    ) -> TaskAgentBootstrap:
+        resumed = workflow.now()
+        frame = TaskAgentReviewRequest(
+            previous=bootstrap,
+            frame=child_request,
+            outcome=outcome,
+            child_run_id=child_run_id,
+            paused_at=paused,
+            resumed_at=resumed,
+            remaining_microseconds=credit,
+            deadline=resumed + timedelta(microseconds=credit),
+        )
+        state = self._agent_query
+        self._phase = "recording_agent_review"
+        state.review_checksum = task_agent_review_checksum(frame)
+        state.review_activity_id = f"m3-review-input-{bootstrap.inputs.context.input_revision}"
+        state.review_deadline, state.review_generation = (
+            frame.deadline,
+            bootstrap.inputs.context.run_generation,
+        )
+        try:
+            revision = await workflow.execute_activity(
+                task_agent.REVIEW_INPUT,
+                frame,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=InputRevisionOutcome,
+                activity_id=state.review_activity_id,
+                **task_agent._options(frame.deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            revision = InputRevisionOutcome.model_validate(revision.model_dump())
+            if (revision.round, revision.revision, revision.submitted_by) != (
+                bootstrap.inputs.context.input_revision,
+                1,
+                outcome.decided_by,
+            ):
+                raise ApplicationError(
+                    "Review input differs from its actual human outcome",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+        finally:
+            state.review_checksum, state.review_activity_id = None, None
+            state.review_deadline, state.review_generation = None, None
+        self._run_input_rounds += 1
+        # Review projection and preparation consume the preserved automatic credit.
+        # The full human wait is never charged again and no new Task budget is granted.
+        return await self._resume_agent_revision(
+            request, bootstrap, revision, paused, resumed, credit
+        )
 
     @workflow.query(name=task_agent.APPROVAL_EXECUTION_QUERY)
     def agent_approval_execution_admission(self) -> TaskAgentApprovalExecutionAdmission:
@@ -666,6 +741,20 @@ class DigitalEmployeeTaskWorkflow:
             self._input_request = None
         self._run_input_rounds += 1
         resumed = workflow.now()
+        return await self._resume_agent_revision(
+            request, bootstrap, revision, paused, resumed, credit
+        )
+
+    async def _resume_agent_revision(
+        self,
+        request: TaskWorkflowInput,
+        bootstrap: TaskAgentBootstrap,
+        revision: InputRevisionOutcome,
+        paused: datetime,
+        resumed: datetime,
+        credit: int,
+    ) -> TaskAgentBootstrap:
+        inputs, state = bootstrap.inputs, self._agent_query
         frame = TaskAgentResumeRequest(
             request=self._projection_request(request),
             previous=bootstrap,
@@ -800,6 +889,10 @@ class DigitalEmployeeTaskWorkflow:
     @workflow.query(name=task_agent.APPROVAL_OPEN_ADMISSION_QUERY)
     def agent_approval_prepare_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("approval_open", "preparing_agent_approval")
+
+    @workflow.query(name=task_agent.REVIEW_ADMISSION_QUERY)
+    def agent_review_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("review", "recording_agent_review")
 
     @workflow.query(name=AGENT_APPROVAL_ROUND_QUERY)
     def agent_approval_round_admission(self) -> TaskAgentApprovalRoundAdmission:

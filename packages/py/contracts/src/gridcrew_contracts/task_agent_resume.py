@@ -71,6 +71,7 @@ class TaskAgentResumeRequest(FrozenContract):
             )
             or new.inputs.policy != old.inputs.policy
             or new.inputs.output_contract != old.inputs.output_contract
+            or new.human_approval != old.human_approval
             or len(set(new.inputs.input_references)) != len(new.inputs.input_references)
             or not set(old.inputs.input_references) <= set(new.inputs.input_references)
             or (new.inputs.max_input_tokens, new.inputs.max_output_tokens)

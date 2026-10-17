@@ -44,11 +44,13 @@ from gridcrew_persistence.task_agent_approval_opening import SqlTaskAgentApprova
 from gridcrew_persistence.task_agent_approval_rounds import SqlTaskAgentApprovalSubjects
 from gridcrew_persistence.task_agent_input_opening import SqlTaskAgentInputOpener
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
+from gridcrew_persistence.task_agent_review_inputs import SqlTaskAgentReviewInputs
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.agent_approval_execution import (
     TemporalTaskAgentApprovalRoundVerifier,
 )
+from gridcrew_temporal_workflows.review_agent_execution import TemporalTaskAgentReviewVerifier
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentApprovalOpenVerifier,
     TemporalTaskAgentInputOpenVerifier,
@@ -80,6 +82,7 @@ from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
 from gridcrew_worker_tool.task_agent_approval_opening import TaskAgentApprovalOpenActivities
 from gridcrew_worker_tool.task_agent_input_opening import TaskAgentInputOpenActivities
+from gridcrew_worker_tool.task_agent_review_inputs import TaskAgentReviewActivities
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -111,6 +114,7 @@ class CapabilityComposition:
     input_opening: TaskAgentInputOpenActivities
     approval_opening: TaskAgentApprovalOpenActivities | None = None
     approval_subjects: SqlTaskAgentApprovalSubjects | None = None
+    review_inputs: TaskAgentReviewActivities | None = None
 
 
 def capability_activities(
@@ -235,5 +239,12 @@ def capability_activities(
         ),
         SqlTaskAgentApprovalSubjects(
             bindings.decisions, authorization, TemporalTaskAgentApprovalRoundVerifier(client)
+        ),
+        TaskAgentReviewActivities(
+            SqlTaskAgentReviewInputs(
+                sessions,
+                SqlTaskAgentApprovalSubjects(bindings.decisions, authorization, None),
+                TemporalTaskAgentReviewVerifier(client),
+            )
         ),
     )

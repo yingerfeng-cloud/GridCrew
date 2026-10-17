@@ -16,7 +16,10 @@ from gridcrew_application.task_delivery import (
     task_delivery_operation_id,
     task_delivery_request_hash,
 )
-from gridcrew_application.task_input_revisions import task_agent_revision_digest
+from gridcrew_application.task_input_revisions import (
+    parse_agent_input_revision,
+    task_agent_revision_digest,
+)
 from gridcrew_contracts import (
     CompensateTaskResult,
     PrepareTaskActivityResult,
@@ -25,7 +28,6 @@ from gridcrew_contracts import (
 )
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
-    TaskAgentInputValues,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -281,8 +283,7 @@ class SqlTaskAgentControlStore:
         ) != (input_revision, 1, task.id, latest.round, "provided"):
             raise ResourceConflict("Agent delivery does not bind the current provided input")
         try:
-            schema = TaskAgentInputRequestSchema.model_validate(opening.schema)
-            values = TaskAgentInputValues.model_validate(latest.values)
+            schema, values = parse_agent_input_revision(opening.schema, latest.values)
         except ValueError:
             raise ResourceConflict("Agent delivery input facts are invalid") from None
         if (

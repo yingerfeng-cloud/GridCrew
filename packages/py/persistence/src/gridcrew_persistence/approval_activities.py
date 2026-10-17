@@ -33,6 +33,7 @@ from gridcrew_domain import ActorType
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.approval_facts import _outcome_from_decision as _outcome_from_decision
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.command_lock import lock_approval, lock_command
 from gridcrew_persistence.models import (
@@ -744,23 +745,6 @@ async def _append_receipt(
         )
     )
     await session.flush()
-
-
-def _outcome_from_decision(
-    round_record: ApprovalRound, decision: ApprovalDecision
-) -> ApprovalWorkflowOutcome:
-    return ApprovalWorkflowOutcome.model_validate(
-        {
-            "approval_id": round_record.approval_id,
-            "round": round_record.round,
-            "subject_digest": round_record.subject_digest,
-            "decision": decision.decision,
-            "command_id": decision.command_id,
-            "decided_by": decision.decided_by,
-            "conditions": decision.conditions or None,
-            "decided_at": decision.decided_at,
-        }
-    )
 
 
 async def _audit_decision(

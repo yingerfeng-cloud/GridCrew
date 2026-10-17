@@ -6126,6 +6126,9 @@
               },
               {
                 "$ref": "#/components/schemas/TaskAgentInputValues"
+              },
+              {
+                "$ref": "#/components/schemas/TaskAgentReviewInputValues"
               }
             ],
             "title": "Values"
@@ -10852,6 +10855,33 @@
           "fields"
         ],
         "title": "TaskAgentInputValues",
+        "type": "object"
+      },
+      "TaskAgentReviewInputValues": {
+        "additionalProperties": false,
+        "properties": {
+          "reason_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Reason Checksum",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 3,
+            "default": 3,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_command_id": {
+            "format": "uuid",
+            "title": "Source Command Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_command_id",
+          "reason_checksum"
+        ],
+        "title": "TaskAgentReviewInputValues",
         "type": "object"
       },
       "TaskDeliverableView": {

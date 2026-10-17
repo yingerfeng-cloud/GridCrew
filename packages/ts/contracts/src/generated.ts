@@ -5534,7 +5534,8 @@ export interface components {
       /** Values */
       values:
         | components["schemas"]["ReviewContextValues"]
-        | components["schemas"]["TaskAgentInputValues"];
+        | components["schemas"]["TaskAgentInputValues"]
+        | components["schemas"]["TaskAgentReviewInputValues"];
     };
     /** IntervalScheduleTiming */
     IntervalScheduleTiming: {
@@ -7549,6 +7550,22 @@ export interface components {
        * @constant
        */
       schema_version: 2;
+    };
+    /** TaskAgentReviewInputValues */
+    TaskAgentReviewInputValues: {
+      /** Reason Checksum */
+      reason_checksum: string;
+      /**
+       * Schema Version
+       * @default 3
+       * @constant
+       */
+      schema_version: 3;
+      /**
+       * Source Command Id
+       * Format: uuid
+       */
+      source_command_id: string;
     };
     /** TaskDeliverableView */
     TaskDeliverableView: {

@@ -68,6 +68,9 @@ PREPARE_APPROVAL = "gridcrew.task.agent.prepare_approval.v1"
 APPROVAL_OPEN_ADMISSION_QUERY = "task_agent_approval_prepare_admission_v1"
 APPROVAL_WAIT_PATCH = "m3-task-agent-human-approval-v1"
 APPROVAL_EXECUTION_QUERY = "task_agent_approval_execution_v1"
+REVIEW_INPUT = "gridcrew.task.agent.review_input.v1"
+REVIEW_ADMISSION_QUERY = "task_agent_review_admission_v1"
+REVIEW_PATCH = "m3-task-agent-human-review-replan-v1"
 
 
 @dataclass
@@ -109,6 +112,10 @@ class TaskAgentQueryState:
     approval_open_generation: int | None = None
     approval_round: TaskAgentApprovalWorkflowInput | None = None
     approval_execution: TaskAgentApprovalExecution | None = None
+    review_checksum: str | None = None
+    review_activity_id: str | None = None
+    review_deadline: datetime | None = None
+    review_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -156,7 +163,7 @@ async def run_task_agent(
     | None = None,
     approval_wait: Callable[
         [TaskAgentBootstrap, TaskAgentDecisionRequest, TaskAgentPlan],
-        Awaitable[TaskAgentApprovalExecution],
+        Awaitable[TaskAgentApprovalExecution | TaskAgentBootstrap],
     ]
     | None = None,
 ) -> InspectTaskArtifactResult:
@@ -235,32 +242,38 @@ async def run_task_agent(
             ):
                 bootstrap = await input_wait(bootstrap, decision, plan)
                 continue
-            break
-        approval = None
-        if (
-            plan.disposition in {"execute", "request_approval"}
-            and (
-                plan.disposition == "request_approval"
+            approval = None
+            if (
+                plan.disposition in {"execute", "request_approval"}
+                and (
+                    plan.disposition == "request_approval"
+                    or plan.requires_approval
+                    or bootstrap.require_approval
+                )
+                and approval_wait is not None
+                and workflow.patched(APPROVAL_WAIT_PATCH)
+            ):
+                continuation = await approval_wait(bootstrap, decision, plan)
+                if isinstance(continuation, TaskAgentBootstrap):
+                    bootstrap = continuation
+                    continue
+                approval = continuation
+                if (
+                    approval.plan_checksum
+                    != hashlib.sha256(assembly_bytes(plan.model_dump(mode="json"))).hexdigest()
+                ):
+                    raise _reject("Approved execution differs from its original plan")
+                deadline = approval.deadline
+            elif (
+                plan.disposition != "execute"
                 or plan.requires_approval
                 or bootstrap.require_approval
-            )
-            and approval_wait is not None
-            and workflow.patched(APPROVAL_WAIT_PATCH)
-        ):
-            approval = await approval_wait(bootstrap, decision, plan)
-            if (
-                approval.plan_checksum
-                != hashlib.sha256(assembly_bytes(plan.model_dump(mode="json"))).hexdigest()
             ):
-                raise _reject("Approved execution differs from its original plan")
-            deadline = approval.deadline
-        elif plan.disposition != "execute" or plan.requires_approval or bootstrap.require_approval:
-            # The candidate is not an approval. Native input/approval integration must
-            # supply the corresponding Task continuation before these paths can execute.
-            raise _reject(
-                "Task requires controlled input, approval or handoff",
-                "GridCrewAgentInterventionRequired",
-            )
+                raise _reject(
+                    "Task requires controlled input, approval or handoff",
+                    "GridCrewAgentInterventionRequired",
+                )
+            break
         if (
             len(plan.steps) > bootstrap.max_steps
             or sum(s.tool_operations for s in plan.steps) > bootstrap.max_tool_operations

@@ -54,6 +54,7 @@ from gridcrew_contracts.task_agent_resume import (
     TaskAgentResumeRequest,
     task_agent_resume_checksum,
 )
+from gridcrew_contracts.task_agent_review_values import TaskAgentReviewInputSchema
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
@@ -250,6 +251,27 @@ class SqlTaskAgentPreparer:
         facts = await self._revisions.read_for_preparation(session, subject, inputs)
         if facts.revisions[-1].revision_id != resume.revision.revision_id:
             raise InvalidMutation("Resume sources differ from the accepted Workflow input")
+        latest_schema = facts.revisions[-1].schema
+        if isinstance(latest_schema, TaskAgentReviewInputSchema):
+            origin = latest_schema.origin
+            if (
+                resume.paused_at,
+                resume.resumed_at,
+                resume.remaining_microseconds,
+                resume.deadline,
+                resume.previous.inputs.deadline,
+                self._resume_binding(chain, run),
+            ) != (
+                origin.paused_at,
+                origin.resumed_at,
+                origin.remaining_microseconds,
+                origin.deadline,
+                origin.original_deadline,
+                origin.parent,
+            ):
+                raise InvalidMutation(
+                    "Review preparation cannot replenish the original automatic credit"
+                )
         identity = resume_preparation_operation_id(inputs)
         operation = await session.get(ActivityOperation, (task.tenant_id, identity))
         metadata_id: UUID | None = identity

@@ -12,6 +12,7 @@ from pydantic import Field, model_validator
 
 from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
+from gridcrew_contracts.task_agent_review_values import TaskAgentReviewInputValues
 
 CommandPhase = Literal[
     "persisted", "delivery_unknown", "accepted", "processing", "completed", "rejected"
@@ -94,7 +95,7 @@ class InputRevisionView(ContractModel):
     round: int = Field(ge=1)
     revision: int = Field(ge=1)
     submitted_by: UUID
-    values: ReviewContextValues | TaskAgentInputValues
+    values: ReviewContextValues | TaskAgentInputValues | TaskAgentReviewInputValues
     input_digest: str = Field(pattern="^[0-9a-f]{64}$")
     created_at: datetime
 
