@@ -303,6 +303,13 @@ class InputValueFixture:
     async def scalars(self, query: Any) -> Rows:
         return self.matching(query)
 
+    async def get(self, model: type[Any], key: Any) -> Any:
+        for row in self.rows.get(model, []):
+            actual = tuple(getattr(row, column.key) for column in model.__mapper__.primary_key)
+            if actual == (key if isinstance(key, tuple) else (key,)):
+                return row
+        return None
+
     def add(self, row: Any) -> None:
         if type(row) is self.fail_on:
             raise RuntimeError("synthetic input transaction failure")

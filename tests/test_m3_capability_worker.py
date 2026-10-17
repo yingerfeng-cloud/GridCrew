@@ -193,6 +193,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         plans=SimpleNamespace(load_plan=Mock()),
         capabilities=SimpleNamespace(execute_step=Mock(), reject_legacy_step=Mock()),
         input_values=Mock(),
+        input_opening=SimpleNamespace(open_input=Mock()),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
@@ -220,6 +221,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         assert tool["activities"] == [graph.capabilities.execute_step]
         assert tool["max_concurrent_activities"] <= 4
         assert graph.plans.load_plan in control["activities"]
+        assert graph.input_opening.open_input in control["activities"]
         assert graph.capabilities.execute_step not in control["activities"]
     else:
         create.assert_not_called()

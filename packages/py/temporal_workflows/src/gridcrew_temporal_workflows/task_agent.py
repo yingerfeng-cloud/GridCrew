@@ -50,6 +50,8 @@ STEP_ADMISSION_QUERY = "task_agent_step_admission_v1"
 CAPABILITY_QUEUE_PATCH = "m3-capability-isolated-tool-queue-v1"
 DELIVERY_ADMISSION_QUERY = "task_agent_delivery_admission_v1"
 DELIVERY_QUEUE_PATCH = "m3-task-delivery-artifact-queue-proof-v1"
+OPEN_INPUT = "gridcrew.task.agent.open_input.v1"
+INPUT_OPEN_ADMISSION_QUERY = "task_agent_input_open_admission_v1"
 
 
 @dataclass
@@ -69,6 +71,10 @@ class TaskAgentQueryState:
     delivery_activity_id: str | None = None
     delivery_deadline: datetime | None = None
     delivery_generation: int | None = None
+    input_open_checksum: str | None = None
+    input_open_activity_id: str | None = None
+    input_open_deadline: datetime | None = None
+    input_open_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:

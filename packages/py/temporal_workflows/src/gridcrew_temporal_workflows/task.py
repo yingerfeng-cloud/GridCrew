@@ -35,6 +35,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
 )
+from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenAdmission
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -401,6 +402,30 @@ class DigitalEmployeeTaskWorkflow:
             run_generation=state.delivery_generation,
             deadline=state.delivery_deadline,
             cancel_requested=self._closing,
+        )
+
+    @workflow.query(name=task_agent.INPUT_OPEN_ADMISSION_QUERY)
+    def agent_input_open_admission(self) -> TaskAgentInputOpenAdmission:
+        state = self._agent_query
+        if (
+            self._phase != "opening_agent_input"
+            or state.input_open_checksum is None
+            or state.input_open_activity_id is None
+            or state.input_open_deadline is None
+            or state.input_open_generation is None
+        ):
+            raise ApplicationError(
+                "Task has no pending Agent input opening",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentInputOpenAdmission(
+            request_checksum=state.input_open_checksum,
+            activity_id=state.input_open_activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=state.input_open_generation,
+            deadline=state.input_open_deadline,
+            cancel_requested=self._closing or workflow.cancellation_reason() is not None,
         )
 
     async def _approved_result(

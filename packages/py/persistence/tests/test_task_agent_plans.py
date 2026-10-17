@@ -103,6 +103,20 @@ async def test_missing_fields_survive_exact_source_reread_without_input_or_resul
     assert (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count) == before
 
 
+async def test_plan_reader_clones_control_proof_without_replacing_shared_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f, request, original, reader = await prepare(monkeypatch, missing_input=True)
+    replacement = NativePlanDouble()
+    isolated = reader.with_native(replacement)
+    assert isolated is not reader and reader._native is original
+    assert isolated._native is replacement and isolated._decisions is reader._decisions
+    before = (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count)
+    assert await isolated.read(request) == await reader.read(request)
+    assert replacement.calls and original.calls
+    assert (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count) == before
+
+
 @pytest.mark.parametrize(
     "change",
     [

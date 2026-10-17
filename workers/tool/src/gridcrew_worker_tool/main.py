@@ -118,6 +118,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             agent_controls.extend(
                 [
                     capability.plans.load_plan,
+                    capability.input_opening.open_input,
                     capability.capabilities.reject_legacy_step,
                 ]
             )

@@ -22,6 +22,11 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_input_opening import (
+    TaskAgentInputOpenAdmission,
+    TaskAgentInputOpenRequest,
+    task_agent_input_open_checksum,
+)
 from gridcrew_temporal_workflows.constants import (
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
@@ -33,12 +38,15 @@ from gridcrew_temporal_workflows.task_agent import (
     DELIVER,
     DELIVERY_ADMISSION_QUERY,
     EXECUTE_STEP,
+    INPUT_OPEN_ADMISSION_QUERY,
     LOAD_PLAN,
+    OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
     STEP_ADMISSION_QUERY,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentDeliveryVerifier,
+    TemporalTaskAgentInputOpenVerifier,
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
@@ -163,9 +171,12 @@ async def test_delivery_native_verifier_rejects_unrelated_phase_receipts_or_atte
 class Fixture:
     def __init__(self, monkeypatch: pytest.MonkeyPatch, *, step: bool = False) -> None:
         original = plan_request(inputs())
-        self.request: TaskAgentDecisionRequest | TaskAgentStepRequest | TaskAgentDeliveryRequest = (
-            original
-        )
+        self.request: (
+            TaskAgentDecisionRequest
+            | TaskAgentStepRequest
+            | TaskAgentDeliveryRequest
+            | TaskAgentInputOpenRequest
+        ) = original
         self.query_name = STEP_ADMISSION_QUERY if step else PLAN_ADMISSION_QUERY
         if step:
             self.request = TaskAgentStepRequest(
@@ -245,6 +256,7 @@ class Fixture:
             TemporalTaskAgentStepVerifier
             | TemporalTaskAgentPlanVerifier
             | TemporalTaskAgentDeliveryVerifier
+            | TemporalTaskAgentInputOpenVerifier
         ) = (TemporalTaskAgentStepVerifier if step else TemporalTaskAgentPlanVerifier)(
             cast(Client, self)
         )
@@ -441,3 +453,118 @@ async def test_attempt_identity_is_observed_from_the_pending_sdk_activity(
     assert result.request_checksum == task_step_request_checksum(f.request)
     assert f.events == ["query", "describe"]
     assert "task_token" not in result.model_dump_json()
+
+
+def opening_native_fixture(monkeypatch: pytest.MonkeyPatch) -> Fixture:
+    f = Fixture(monkeypatch)
+    assert isinstance(f.request, TaskAgentDecisionRequest)
+    f.request = f.request.model_copy(
+        update={
+            "inputs": f.request.inputs.model_copy(
+                update={"deadline": datetime.now(UTC) + timedelta(minutes=1)}
+            )
+        }
+    )
+    request = TaskAgentInputOpenRequest(
+        decision=f.request,
+        plan_checksum="a" * 64,
+        input_round=1,
+        assignee_principal_id=uuid4(),
+        deadline_at=datetime.now(UTC) + timedelta(hours=23),
+        correlation_id="software",
+        trace_id="software",
+    )
+    f.request = request
+    f.query_name = INPUT_OPEN_ADMISSION_QUERY
+    f.info.activity_type = f.pending.activity_type.name = OPEN_INPUT
+    f.state = TaskAgentInputOpenAdmission(
+        request_checksum=task_agent_input_open_checksum(request),
+        activity_id="plan",
+        workflow_build_id=f.binding.workflow_build_id,
+        run_generation=1,
+        deadline=request.decision.inputs.deadline,
+        cancel_requested=False,
+    )
+    f.verifier = TemporalTaskAgentInputOpenVerifier(cast(Client, f))
+    return f
+
+
+async def test_input_opening_proves_exact_current_frame_and_actual_pending_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = opening_native_fixture(monkeypatch)
+    await f.verifier.verify(f.binding, f.request)
+    assert f.events == ["query", "describe"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "legacy_type",
+        "queue",
+        "body",
+        "assignee",
+        "round",
+        "human_deadline",
+        "generation",
+        "cancel",
+        "deadline",
+        "closed",
+        "pending",
+        "attempt",
+        "retry_cap",
+        "late_cancel",
+        "state_deadline",
+        "expired_model_deadline",
+    ],
+)
+async def test_input_opening_cannot_borrow_plan_phase_or_old_current_run(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = opening_native_fixture(monkeypatch)
+    assert isinstance(f.request, TaskAgentInputOpenRequest)
+    if change == "legacy_type":
+        f.info.activity_type = LOAD_PLAN
+    elif change == "queue":
+        f.info.task_queue = TASK_TOOL_TASK_QUEUE
+    elif change in {"body", "assignee", "human_deadline"}:
+        field, value = {
+            "body": ("plan_checksum", "b" * 64),
+            "assignee": ("assignee_principal_id", uuid4()),
+            "human_deadline": ("deadline_at", datetime.now(UTC) + timedelta(hours=2)),
+        }[change]
+        f.request = f.request.model_copy(update={field: value})
+    elif change == "round":
+        f.request = f.request.model_copy(update={"input_round": 2})
+    elif change == "generation":
+        f.state = f.state.model_copy(update={"run_generation": 2})
+    elif change == "cancel":
+        f.state = f.state.model_copy(update={"cancel_requested": True})
+    elif change == "deadline":
+        f.state = f.state.model_copy(update={"deadline": datetime.now(UTC) - timedelta(seconds=1)})
+    elif change == "closed":
+        f.description.status = WorkflowExecutionStatus.COMPLETED
+    elif change == "pending":
+        f.pending.state = PendingActivityState.PENDING_ACTIVITY_STATE_SCHEDULED
+    elif change == "attempt":
+        f.pending.attempt = 2
+    elif change == "state_deadline":
+        f.state = f.state.model_copy(update={"deadline": f.state.deadline + timedelta(seconds=1)})
+    elif change == "expired_model_deadline":
+        f.request = f.request.model_copy(
+            update={
+                "decision": f.request.decision.model_copy(
+                    update={
+                        "inputs": f.request.decision.inputs.model_copy(
+                            update={"deadline": datetime.now(UTC) - timedelta(seconds=1)}
+                        )
+                    }
+                )
+            }
+        )
+    elif change == "retry_cap":
+        f.pending.maximum_attempts = 4
+    else:
+        f.cancel_on_describe = True
+    with pytest.raises(ModelExecutionProofRejected):
+        await f.verifier.verify(f.binding, f.request)

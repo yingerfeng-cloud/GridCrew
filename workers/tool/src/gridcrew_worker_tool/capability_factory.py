@@ -40,10 +40,12 @@ from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_input_opening import SqlTaskAgentInputOpener
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentInputOpenVerifier,
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
@@ -70,6 +72,7 @@ from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+from gridcrew_worker_tool.task_agent_input_opening import TaskAgentInputOpenActivities
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -98,6 +101,7 @@ class CapabilityComposition:
     plans: TaskAgentPlanActivities
     capabilities: TaskCapabilityActivities
     input_values: CheckedTaskAgentInputValues
+    input_opening: TaskAgentInputOpenActivities
 
 
 def capability_activities(
@@ -197,14 +201,18 @@ def capability_activities(
         TaskFileSkillExecutor(file_skills, file_gateway, file_results),
         TaskCitationSkillExecutor(citations, doc_gateway, doc_results),
     )
+    plan_reader = SqlTaskAgentPlanReader(
+        sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
+    )
     return CapabilityComposition(
-        TaskAgentPlanActivities(
-            SqlTaskAgentPlanReader(
-                sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
-            )
-        ),
+        TaskAgentPlanActivities(plan_reader),
         TaskCapabilityActivities(executor),
         CheckedTaskAgentInputValues(
             registry, artifacts, contracts, deployment, source=SqlTaskInputValueSource(sessions)
+        ),
+        TaskAgentInputOpenActivities(
+            SqlTaskAgentInputOpener(
+                sessions, plan_reader, TemporalTaskAgentInputOpenVerifier(client), authorization
+            )
         ),
     )

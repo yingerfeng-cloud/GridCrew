@@ -56,6 +56,10 @@ class SqlTaskAgentPlanReader:
     ) -> None:
         self._sessions, self._decisions, self._native = sessions, decisions, native
 
+    def with_native(self, native: NativeTaskAgentPlanVerifier) -> "SqlTaskAgentPlanReader":
+        """Isolated rechecking for another exact Task control Activity."""
+        return SqlTaskAgentPlanReader(self._sessions, self._decisions, native)
+
     async def read(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
         plan, _checked = await self.read_checked(request)
         return plan
