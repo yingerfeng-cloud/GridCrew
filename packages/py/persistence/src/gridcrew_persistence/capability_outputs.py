@@ -563,6 +563,7 @@ class SqlTaskCapabilityOutputs:
                 decision=request.decision,
                 step=step,
                 dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
+                approval=request.approval,
             )
             values = await self._read(
                 own, (receipts[step.step_key], None), _source=source, _states=states

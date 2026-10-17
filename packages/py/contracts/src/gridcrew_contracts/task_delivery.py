@@ -3,6 +3,7 @@
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
+from gridcrew_domain.assembly import payload_checksum
 from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
@@ -23,6 +24,7 @@ from gridcrew_contracts.platform_skills import (
     FileVerificationOutput,
 )
 from gridcrew_contracts.task_agent import TaskAgentPlan, TaskAgentReceipt
+from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 
 TASK_DELIVERY_KIND = "task_agent_delivery_v1"
 TASK_DELIVERY_SOURCE = "gridcrew.task.agent.delivery.v1"
@@ -73,6 +75,9 @@ class TaskAgentDeliveryEvidence(FrozenContract):
     actor_principal_id: UUID
     collector_principal_id: UUID
     delivered_at: AwareDatetime
+    approval: TaskAgentApprovalExecution | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def fixed_publication(self) -> Self:
@@ -83,6 +88,10 @@ class TaskAgentDeliveryEvidence(FrozenContract):
             or self.source.artifact_id == self.output.artifact_id
             or self.binding.run_generation != self.decision.identity.run_generation
             or self.decision.result != "checked_candidate"
+            or (
+                self.approval is not None
+                and not self.approval.resumed_at <= self.delivered_at < self.approval.deadline
+            )
         ):
             raise ValueError("Task publication must describe its exact independent delivery")
         return self
@@ -133,6 +142,9 @@ class TaskAgentDeliveryDocument(FrozenContract):
     plan: TaskAgentPlan
     results: tuple[TaskDeliveredStep, ...] = Field(min_length=1, max_length=8)
     tool_operations: Annotated[int, Field(strict=True, ge=0, le=4)]
+    approval: TaskAgentApprovalExecution | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def exact_complete_plan(self) -> Self:
@@ -145,8 +157,18 @@ class TaskAgentDeliveryDocument(FrozenContract):
             or self.release.scope.tenant_id != self.scope.tenant_id
             or self.release.scope.organization_id not in {None, self.scope.organization_id}
             or self.release.scope.workspace_id not in {None, self.scope.workspace_id}
-            or self.plan.disposition != "execute"
-            or self.plan.requires_approval
+            or (
+                self.approval is None
+                and (self.plan.disposition != "execute" or self.plan.requires_approval)
+            )
+            or (
+                self.approval is not None
+                and (
+                    self.plan.disposition not in {"execute", "request_approval"}
+                    or self.approval.plan_checksum
+                    != payload_checksum(self.plan.model_dump(mode="json"))
+                )
+            )
             or (identity.release_checksum, identity.input_revision, identity.run_generation)
             != (self.release.checksum, self.input_revision, self.run_generation)
             or keys != tuple(sorted(planned))

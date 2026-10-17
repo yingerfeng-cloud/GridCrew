@@ -119,6 +119,7 @@ class TaskAgentDeliveryAssembler:
                 run_generation=c.run_generation,
                 request_checksum=task_delivery_request_checksum(request),
                 plan=request.plan,
+                approval=request.approval,
                 results=tuple(
                     TaskDeliveredStep(
                         receipt=receipts[key],

@@ -40,6 +40,7 @@ from gridcrew_contracts.gateways import GatewayExecutionContext, ModelCallInputs
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 from gridcrew_contracts.task_agent_checkpoint import (
     TaskAgentRestoreDocument,
     task_agent_restore_checksum,
@@ -775,6 +776,16 @@ class SqlTaskAgentPreparer:
                 max_automatic_seconds=autonomy.max_automatic_seconds,
                 require_approval=manifest.require_approval
                 or task.risk_level in {"high", "critical"},
+                human_approval=(
+                    previous.bootstrap.human_approval
+                    if previous is not None
+                    else TaskAgentHumanAssignment(
+                        approver_principal_id=manifest.approver_principal_id,
+                        escalation_principal_id=manifest.escalation_principal_id,
+                    )
+                    if manifest.approver_principal_id is not None
+                    else None
+                ),
             )
             document = TaskAgentPreparationDocument(
                 tenant_id=task.tenant_id,

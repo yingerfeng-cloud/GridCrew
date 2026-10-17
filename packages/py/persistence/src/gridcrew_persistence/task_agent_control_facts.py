@@ -474,6 +474,7 @@ async def read_delivery_for_result(
             manifest.run_generation,
             manifest.request_checksum,
             manifest.plan.decision,
+            manifest.approval,
         )
         != (
             task.id,
@@ -484,6 +485,7 @@ async def read_delivery_for_result(
             context.run.run_generation,
             doc.request_checksum,
             doc.decision,
+            doc.approval,
         )
         or facts.result.content_summary
         != {

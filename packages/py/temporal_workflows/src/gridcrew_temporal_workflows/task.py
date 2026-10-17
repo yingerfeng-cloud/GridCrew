@@ -40,8 +40,19 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
 )
+from gridcrew_contracts.task_agent_approval import (
+    TaskAgentApprovalOpenRequest,
+    TaskAgentApprovalReference,
+    task_agent_approval_open_checksum,
+)
+from gridcrew_contracts.task_agent_approval_execution import (
+    TaskAgentApprovalExecution,
+    TaskAgentApprovalExecutionAdmission,
+    task_agent_approval_execution_checksum,
+)
 from gridcrew_contracts.task_agent_approval_round import (
     TaskAgentApprovalRoundAdmission,
+    agent_approval_child_input,
     agent_approval_round_checksum,
 )
 from gridcrew_contracts.task_agent_checkpoint import (
@@ -387,6 +398,7 @@ class DigitalEmployeeTaskWorkflow:
                 state=self._agent_query,
                 phase=self._set_agent_phase,
                 input_wait=input_wait,
+                approval_wait=lambda b, d, p: self._wait_agent_approval(request, b, d, p),
             )
         elif prepared.approval_required:
             result = await self._approved_result(request, prepared)
@@ -426,6 +438,154 @@ class DigitalEmployeeTaskWorkflow:
 
     def _set_agent_phase(self, phase: str) -> None:
         self._phase = phase
+
+    async def _wait_agent_approval(
+        self,
+        request: TaskWorkflowInput,
+        bootstrap: TaskAgentBootstrap,
+        decision: TaskAgentDecisionRequest,
+        plan: TaskAgentPlan,
+    ) -> TaskAgentApprovalExecution:
+        assignment = bootstrap.human_approval
+        if assignment is None:
+            raise ApplicationError(
+                "Task has no fixed independent human assignment",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        state, inputs = self._agent_query, decision.inputs
+        opening = TaskAgentApprovalOpenRequest(
+            decision=decision,
+            plan_checksum=hashlib.sha256(assembly_bytes(plan.model_dump(mode="json"))).hexdigest(),
+            round=1,
+            approver_principal_id=assignment.approver_principal_id,
+            escalation_principal_id=assignment.escalation_principal_id,
+            deadline_at=workflow.now() + timedelta(days=1),
+            correlation_id=request.correlation_id,
+            trace_id=request.trace_id,
+        )
+        self._phase = "preparing_agent_approval"
+        state.approval_open_checksum = task_agent_approval_open_checksum(opening)
+        state.approval_open_activity_id = f"m3-approval-prepare-{inputs.context.input_revision}"
+        state.approval_open_deadline, state.approval_open_generation = (
+            inputs.deadline,
+            inputs.context.run_generation,
+        )
+        try:
+            reference = await workflow.execute_activity(
+                task_agent.PREPARE_APPROVAL,
+                opening,
+                result_type=TaskAgentApprovalReference,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activity_id=state.approval_open_activity_id,
+                **task_agent._options(inputs.deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            reference = TaskAgentApprovalReference.model_validate(reference.model_dump())
+            child_request = agent_approval_child_input(opening, reference)
+        finally:
+            state.approval_open_checksum, state.approval_open_activity_id = None, None
+            state.approval_open_deadline, state.approval_open_generation = None, None
+        paused = workflow.now()
+        credit = (inputs.deadline - paused) // timedelta(microseconds=1)
+        if credit <= 0:
+            raise ApplicationError(
+                "Task automatic credit exhausted before approval",
+                type="GridCrewAgentLimit",
+                non_retryable=True,
+            )
+        self._phase, self._human_round = "waiting_agent_approval", child_request.round
+        state.approval_round = child_request
+        try:
+            child = await workflow.start_child_workflow(
+                APPROVAL_WORKFLOW_NAME,
+                child_request,
+                id=child_request.child_workflow_id,
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                result_type=ApprovalWorkflowOutcome,
+                cancellation_type=workflow.ChildWorkflowCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            outcome = ApprovalWorkflowOutcome.model_validate((await child).model_dump())
+            if (outcome.approval_id, outcome.round, outcome.subject_digest) != (
+                child_request.approval_id,
+                child_request.round,
+                child_request.subject_digest,
+            ):
+                raise ApplicationError(
+                    "Approval outcome differs from its exact Task subject",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            if outcome.decision not in {"approved", "conditionally_approved"}:
+                raise ApplicationError(
+                    "Task approval did not authorize this plan",
+                    type="GridCrewAgentInterventionRequired",
+                    non_retryable=True,
+                )
+            resumed = workflow.now()
+            conditions = outcome.conditions
+            child_run_id = child.first_execution_run_id
+            if child_run_id is None:
+                raise ApplicationError(
+                    "Approval child has no actual execution identity",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            result = TaskAgentApprovalExecution(
+                approval_id=reference.approval_id,
+                round=reference.round,
+                subject_digest=reference.subject_checksum,
+                preparation_operation_id=reference.operation_id,
+                preparation_checksum=reference.document_checksum,
+                plan_checksum=opening.plan_checksum,
+                child_workflow_id=child_request.child_workflow_id,
+                child_run_id=child_run_id,
+                outcome_checksum=hashlib.sha256(
+                    assembly_bytes(outcome.model_dump(mode="json"))
+                ).hexdigest(),
+                original_deadline=inputs.deadline,
+                approval_deadline=child_request.deadline_at,
+                paused_at=paused,
+                resumed_at=resumed,
+                remaining_microseconds=credit,
+                deadline=min(resumed + timedelta(microseconds=credit), child_request.deadline_at),
+                max_output_bytes=conditions.max_output_bytes if conditions else None,
+                require_source_checksum=conditions.require_source_checksum if conditions else None,
+            )
+            state.approval_execution = result
+            return result
+        finally:
+            state.approval_round = None
+
+    @workflow.query(name=task_agent.APPROVAL_EXECUTION_QUERY)
+    def agent_approval_execution_admission(self) -> TaskAgentApprovalExecutionAdmission:
+        ref = self._agent_query.approval_execution
+        generation = (
+            self._agent_query.step_generation
+            if self._phase == "executing_agent_capability"
+            else self._agent_query.delivery_generation
+        )
+        if (
+            ref is None
+            or generation is None
+            or self._phase
+            not in {
+                "executing_agent_capability",
+                "delivering_agent_result",
+            }
+        ):
+            raise ApplicationError(
+                "Task has no current approved execution",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentApprovalExecutionAdmission(
+            reference_checksum=task_agent_approval_execution_checksum(ref),
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=generation,
+            deadline=ref.deadline,
+            cancel_requested=self._closing or workflow.cancellation_reason() is not None,
+        )
 
     async def _wait_agent_input(
         self,

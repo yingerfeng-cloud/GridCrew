@@ -1,6 +1,7 @@
 """Reference-only Task orchestration facts; none grant tool or publication permission."""
 
 import hashlib
+from datetime import datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -19,6 +20,8 @@ from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import ModelExecutionBinding, NativeReference
+from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
+from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 
 
 class TaskAgentBootstrap(FrozenContract):
@@ -29,6 +32,9 @@ class TaskAgentBootstrap(FrozenContract):
     max_tool_operations: Annotated[int, Field(strict=True, ge=1, le=4)] = 4
     max_automatic_seconds: Annotated[int, Field(strict=True, ge=1, le=300)] = 300
     require_approval: Annotated[bool, Field(strict=True)] = False
+    human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     preparation_operation_id: UUID | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -200,6 +206,13 @@ class TaskAgentStepRequest(FrozenContract):
     decision: TaskAgentDecisionRequest
     step: TaskAgentStep
     dependencies: tuple[TaskAgentReceipt, ...] = Field(default=(), max_length=7)
+    approval: TaskAgentApprovalExecution | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+    @property
+    def execution_deadline(self) -> datetime:
+        return self.approval.deadline if self.approval else self.decision.inputs.deadline
 
     @model_validator(mode="after")
     def exact_dependencies(self) -> Self:
@@ -248,13 +261,31 @@ class TaskAgentDeliveryRequest(FrozenContract):
     decision: TaskAgentDecisionRequest
     plan: TaskAgentPlan
     receipts: tuple[TaskAgentReceipt, ...] = Field(min_length=1, max_length=8)
+    approval: TaskAgentApprovalExecution | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+    @property
+    def execution_deadline(self) -> datetime:
+        return self.approval.deadline if self.approval else self.decision.inputs.deadline
 
     @model_validator(mode="after")
     def completed_plan(self) -> Self:
         if (
             self.plan.decision != self.decision.cognition.decision
-            or self.plan.disposition != "execute"
-            or self.plan.requires_approval
+            or (
+                self.approval is None
+                and (self.plan.disposition != "execute" or self.plan.requires_approval)
+            )
+            or (
+                self.approval is not None
+                and (
+                    self.plan.disposition not in {"execute", "request_approval"}
+                    or self.approval.plan_checksum
+                    != hashlib.sha256(assembly_bytes(self.plan.model_dump(mode="json"))).hexdigest()
+                    or self.approval.original_deadline != self.decision.inputs.deadline
+                )
+            )
         ):
             raise ValueError("Task delivery requires its exact executable decision plan")
         expected = {s.step_key: s for s in self.plan.steps}

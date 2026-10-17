@@ -21,7 +21,11 @@ from gridcrew_application import (
     ResourceNotFound,
     ResourceScope,
 )
-from gridcrew_application.model_execution import NativeTaskAgentApprovalRoundVerifier
+from gridcrew_application.agent_decisions import CheckedAgentDecision
+from gridcrew_application.model_execution import (
+    NativeModelExecutionVerifier,
+    NativeTaskAgentApprovalRoundVerifier,
+)
 from gridcrew_application.policy import Action
 from gridcrew_application.task_agent_approvals import prepare_task_agent_approval_subject
 from gridcrew_application.task_agent_plans import task_agent_plan
@@ -30,6 +34,7 @@ from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
+from gridcrew_contracts.task_agent import TaskAgentPlan
 from gridcrew_contracts.task_agent_approval import (
     TaskAgentApprovalDocument,
     TaskAgentApprovalReference,
@@ -95,9 +100,18 @@ class SqlTaskAgentApprovalSubjects:
         self,
         decisions: SqlAgentDecisionEvidence,
         authorization: AuthorizationService,
-        native: NativeTaskAgentApprovalRoundVerifier,
+        native: NativeTaskAgentApprovalRoundVerifier | None,
     ) -> None:
         self.decisions, self.authorization, self.native = decisions, authorization, native
+
+    async def _verify_round(
+        self, request: TaskAgentApprovalWorkflowInput, phase: ApprovalRoundPhase
+    ) -> None:
+        if self.native is None:
+            raise InvalidMutation(
+                "Captured source reader cannot impersonate a human-round Activity"
+            )
+        await self.native.verify(request, phase)
 
     async def revalidate(
         self,
@@ -130,7 +144,7 @@ class SqlTaskAgentApprovalSubjects:
             ):
                 raise InvalidMutation("Human round targets a stale accepted input")
         await self._execution(session, task, request)
-        await self.native.verify(request, phase)
+        await self._verify_round(request, phase)
 
     async def _authorize(
         self, session: AsyncSession, task: Task, approval_id: UUID
@@ -267,7 +281,7 @@ class SqlTaskAgentApprovalSubjects:
             ):
                 raise InvalidMutation("Human subject assignment changed")
         await self._execution(session, task, request)
-        await self.native.verify(request, phase)
+        await self._verify_round(request, phase)
         document, reference = await self._load(session, task, request.preparation.operation_id)
         if request != agent_approval_workflow_input(document, reference):
             raise InvalidMutation("Human round frame differs from its original preparation")
@@ -287,7 +301,7 @@ class SqlTaskAgentApprovalSubjects:
             await self._authorize(session, task, request.approval_id)
         # Timeout only records a negative Temporal fact; source revocation cannot erase it.
         await self._execution(session, task, request)
-        await self.native.verify(request, phase)
+        await self._verify_round(request, phase)
         return document
 
     async def _execution(
@@ -341,9 +355,11 @@ class SqlTaskAgentApprovalSubjects:
         task: Task,
         frame: TaskAgentApprovalWorkflowInput,
         document: TaskAgentApprovalDocument,
-        phase: ApprovalRoundPhase,
-    ) -> None:
-        """Recheck actual captured bytes without reissuing or extending a model request."""
+        phase: ApprovalRoundPhase | None,
+        *,
+        source_proof: NativeModelExecutionVerifier | None = None,
+    ) -> tuple[TaskAgentPlan, CheckedAgentDecision]:
+        """Recheck captured bytes under the actual round or current approved execution."""
         decision = document.request.decision
         candidate = decision.cognition.decision
         assert candidate is not None
@@ -495,9 +511,13 @@ class SqlTaskAgentApprovalSubjects:
             != (frame.parent.workflow_type, frame.parent.workflow_build_id)
         ):
             raise InvalidMutation("Human subject assembled release changed")
-        checked = await producer._checker.with_native(
-            _RoundSourceProof(self.native, frame, original, phase)
-        ).check(
+        if source_proof is None:
+            if phase is None:
+                raise InvalidMutation("Captured subject requires its current native source proof")
+            if self.native is None:
+                raise InvalidMutation("Human-round native proof is unavailable")
+            source_proof = _RoundSourceProof(self.native, frame, original, phase)
+        checked = await producer._checker.with_native(source_proof).check(
             subject=subject,
             binding=frame.parent,
             request=original,
@@ -522,3 +542,4 @@ class SqlTaskAgentApprovalSubjects:
             document.parameters,
         ):
             raise InvalidMutation("Current human subject parameters or governance changed")
+        return plan, checked

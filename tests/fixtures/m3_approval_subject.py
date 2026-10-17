@@ -89,7 +89,11 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
 
     @classmethod
     async def create(
-        cls, monkeypatch: pytest.MonkeyPatch, dependency_risk: Risk | None = None
+        cls,
+        monkeypatch: pytest.MonkeyPatch,
+        dependency_risk: Risk | None = None,
+        *,
+        automatic_seconds: int | None = None,
     ) -> "ApprovalSubjectFixture":
         d = DecisionFixture()
         if dependency_risk is not None:
@@ -148,6 +152,11 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
                     exclude={"call_key", "request_hash", "budget_reservation_id"}
                 ),
                 "operation": "plan",
+                **(
+                    {"deadline": datetime.now(UTC) + timedelta(seconds=automatic_seconds)}
+                    if automatic_seconds is not None
+                    else {}
+                ),
                 "context": {
                     **c.model_dump(),
                     "purpose": "sandbox",

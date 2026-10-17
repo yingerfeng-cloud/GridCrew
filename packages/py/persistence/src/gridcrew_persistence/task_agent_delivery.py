@@ -13,6 +13,7 @@ from gridcrew_contracts.task_agent import (
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.task_agent_approved_plans import SqlTaskAgentApprovedPlans
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
 
@@ -54,6 +55,17 @@ class SqlTaskAgentDeliveryReader:
         self, request: TaskAgentDeliveryRequest
     ) -> tuple[TaskAgentPlan, CheckedAgentDecision, ModelExecutionBinding]:
         request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
+        if request.approval is not None:
+
+            async def verify(binding: ModelExecutionBinding) -> None:
+                await self._native.verify(binding, request)
+
+            plan, checked, binding = await SqlTaskAgentApprovedPlans(
+                self._sessions, self._decisions
+            ).read(request, verify)
+            if plan != request.plan:
+                raise InvalidMutation("Approved delivery differs from its exact original plan")
+            return plan, checked, binding
         proof = _DeliveryProof(self._native, request)
         plan, checked = await SqlTaskAgentPlanReader(
             self._sessions, self._decisions, proof
@@ -76,6 +88,7 @@ class SqlTaskAgentDeliveryReader:
             or step.decision != request.decision
             or step.step != planned
             or step.dependencies != tuple(receipts[k] for k in sorted(planned.depends_on))
+            or step.approval != request.approval
         ):
             raise InvalidMutation("Delivery result does not belong to its exact complete plan")
         original = next(s for s in checked.steps if s.proposal.step_key == planned.step_key)

@@ -78,8 +78,12 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
         dependency_risk: Risk | None = None,
         *,
         prepare_subject: bool = True,
+        automatic_seconds: int | None = None,
     ) -> "ApprovalRoundFixture":
-        self = cast(ApprovalRoundFixture, await super().create(monkeypatch, dependency_risk))
+        self = cast(
+            ApprovalRoundFixture,
+            await super().create(monkeypatch, dependency_risk, automatic_seconds=automatic_seconds),
+        )
         self.approvals, self.rounds, self.commands = {}, {}, {}
         self.decisions, self.command_receipts = [], []
         self.round_native_calls, self.round_native_denied = 0, False

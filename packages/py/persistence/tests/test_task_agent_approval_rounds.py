@@ -233,6 +233,7 @@ async def test_last_fence_rolls_back_decision_receipts_audit_and_outbox_after_fa
         command_id=command.command_id,
         round=1,
     )
+    assert f.round_reader.native is not None
     native = f.round_reader.native.verify
 
     async def after_facts(frame, phase):  # type: ignore[no-untyped-def]

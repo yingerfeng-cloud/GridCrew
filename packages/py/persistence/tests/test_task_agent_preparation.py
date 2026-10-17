@@ -59,6 +59,41 @@ async def test_replacement_activity_reuses_original_deadline_without_replacing_f
     assert op.external_receipt == old and op.attempt_count == 1
 
 
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_fixed_human_assignment_is_projected_only_for_new_preparations(
+    monkeypatch: pytest.MonkeyPatch, legacy: bool
+) -> None:
+    f = TaskPreparationFixture(monkeypatch)
+    approver, escalation = uuid4(), uuid4()
+    f.manifest = f.manifest.model_copy(
+        update={
+            "approver_principal_id": approver,
+            "escalation_principal_id": escalation,
+        }
+    )
+    f.task.input_manifest = f.manifest.model_dump(mode="json")
+    f.task.input_digest = payload_checksum(f.task.input_manifest)
+    first = await f.prepare()
+    assert first.agent is not None and first.agent.human_approval is not None
+    assert first.agent.human_approval.approver_principal_id == approver
+    if legacy:
+        # Simulate an immutable preparation produced before assignment projection existed.
+        op = next(iter(f.operations.values()))
+        old = deepcopy(op.external_receipt)
+        assert old is not None
+        bootstrap = old["bootstrap"]
+        assert isinstance(bootstrap, dict)
+        bootstrap.pop("human_approval")
+        op.external_receipt, op.result_digest = old, payload_checksum(old)
+    retried = await f.prepare()
+    assert retried.agent is not None
+    if legacy:
+        assert retried.agent.human_approval is None
+        assert "human_approval" not in retried.agent.model_dump(mode="json")
+    else:
+        assert retried == first
+
+
 @pytest.mark.parametrize(
     "change",
     [

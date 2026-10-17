@@ -43,6 +43,7 @@ from temporalio.common import QueryRejectCondition
 from temporalio.exceptions import TemporalError
 from temporalio.service import RPCError
 
+from gridcrew_temporal_workflows.approved_agent_execution import verify_approved_execution
 from gridcrew_temporal_workflows.constants import (
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
@@ -298,12 +299,18 @@ class _TemporalTaskAgentVerifier:
                 request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
                 generation = request.decision.inputs.context.run_generation
                 checksum = task_delivery_request_checksum(request)
+                opening_deadline = (
+                    request.execution_deadline if request.approval is not None else None
+                )
             elif step:
                 if not isinstance(request, TaskAgentStepRequest):
                     raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
                 request = TaskAgentStepRequest.model_validate(request.model_dump())
                 generation = request.decision.inputs.context.run_generation
                 checksum = task_step_request_checksum(request)
+                opening_deadline = (
+                    request.execution_deadline if request.approval is not None else None
+                )
             else:
                 if not isinstance(request, TaskAgentDecisionRequest):
                     raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
@@ -437,6 +444,11 @@ class _TemporalTaskAgentVerifier:
         )
         if datetime.now(UTC) >= state.deadline:
             raise ModelExecutionProofRejected(prefix + ".deadline_expired")
+        if (
+            isinstance(request, TaskAgentStepRequest | TaskAgentDeliveryRequest)
+            and request.approval is not None
+        ):
+            await verify_approved_execution(self._client, binding, request, description)
         return _activity(
             binding,
             self._client,

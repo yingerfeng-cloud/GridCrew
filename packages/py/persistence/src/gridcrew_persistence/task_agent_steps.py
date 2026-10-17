@@ -11,9 +11,11 @@ from gridcrew_application.agent_decisions import CheckedAgentDecision, CheckedAg
 from gridcrew_application.model_execution import NativeTaskAgentStepVerifier
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import TaskAgentDecisionRequest, TaskAgentStepRequest
+from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.task_agent_approved_plans import SqlTaskAgentApprovedPlans
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 
 
@@ -50,12 +52,25 @@ class SqlTaskAgentStepReader:
         reader = SqlTaskAgentPlanReader(
             self._sessions, self._decisions, _BoundStepProof(self._native, request)
         )
-        plan, checked = await reader.read_checked(request.decision)
-        if plan.disposition != "execute" or plan.requires_approval:
+        if request.approval is not None:
+
+            async def verify(binding: ModelExecutionBinding) -> None:
+                await self._native.verify(binding, request)
+
+            plan, checked, _ = await SqlTaskAgentApprovedPlans(
+                self._sessions, self._decisions
+            ).read(request, verify)
+        else:
+            plan, checked = await reader.read_checked(request.decision)
+        if request.approval is None and (plan.disposition != "execute" or plan.requires_approval):
             raise InvalidMutation("Capability source requires controlled intervention")
         planned = [s for s in plan.steps if s.step_key == request.step.step_key]
         if len(planned) != 1 or planned[0] != request.step:
             raise InvalidMutation("Capability differs from its exact persisted planned step")
+        if request.approval is not None and request.approval.plan_checksum != payload_checksum(
+            plan.model_dump(mode="json")
+        ):
+            raise InvalidMutation("Approved capability plan changed")
         source = next(s for s in checked.steps if s.proposal.step_key == request.step.step_key)
         if source.contract.effect != "read" or source.missing_parameters:
             raise InvalidMutation("Capability source is not a complete read-only proposal")

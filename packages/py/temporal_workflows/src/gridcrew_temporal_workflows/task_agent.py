@@ -1,11 +1,13 @@
 """Deterministic M3 branch of the existing Task kernel. All I/O is in Activities."""
 
+import hashlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
 
 from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.execution import InspectTaskArtifactResult
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.task_agent import (
@@ -20,6 +22,7 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 from gridcrew_contracts.task_agent_approval_round import TaskAgentApprovalWorkflowInput
 from temporalio import workflow
 from temporalio.common import RetryPolicy
@@ -63,6 +66,8 @@ RESTORE_ADMISSION_QUERY = "task_agent_restore_admission_v1"
 CONTINUE_PATCH = "m3-task-agent-continue-as-new-v1"
 PREPARE_APPROVAL = "gridcrew.task.agent.prepare_approval.v1"
 APPROVAL_OPEN_ADMISSION_QUERY = "task_agent_approval_prepare_admission_v1"
+APPROVAL_WAIT_PATCH = "m3-task-agent-human-approval-v1"
+APPROVAL_EXECUTION_QUERY = "task_agent_approval_execution_v1"
 
 
 @dataclass
@@ -103,6 +108,7 @@ class TaskAgentQueryState:
     approval_open_deadline: datetime | None = None
     approval_open_generation: int | None = None
     approval_round: TaskAgentApprovalWorkflowInput | None = None
+    approval_execution: TaskAgentApprovalExecution | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -146,6 +152,11 @@ async def run_task_agent(
     phase: Callable[[str], None],
     input_wait: Callable[
         [TaskAgentBootstrap, TaskAgentDecisionRequest, TaskAgentPlan], Awaitable[TaskAgentBootstrap]
+    ]
+    | None = None,
+    approval_wait: Callable[
+        [TaskAgentBootstrap, TaskAgentDecisionRequest, TaskAgentPlan],
+        Awaitable[TaskAgentApprovalExecution],
     ]
     | None = None,
 ) -> InspectTaskArtifactResult:
@@ -225,7 +236,25 @@ async def run_task_agent(
                 bootstrap = await input_wait(bootstrap, decision, plan)
                 continue
             break
-        if plan.disposition != "execute" or plan.requires_approval or bootstrap.require_approval:
+        approval = None
+        if (
+            plan.disposition in {"execute", "request_approval"}
+            and (
+                plan.disposition == "request_approval"
+                or plan.requires_approval
+                or bootstrap.require_approval
+            )
+            and approval_wait is not None
+            and workflow.patched(APPROVAL_WAIT_PATCH)
+        ):
+            approval = await approval_wait(bootstrap, decision, plan)
+            if (
+                approval.plan_checksum
+                != hashlib.sha256(assembly_bytes(plan.model_dump(mode="json"))).hexdigest()
+            ):
+                raise _reject("Approved execution differs from its original plan")
+            deadline = approval.deadline
+        elif plan.disposition != "execute" or plan.requires_approval or bootstrap.require_approval:
             # The candidate is not an approval. Native input/approval integration must
             # supply the corresponding Task continuation before these paths can execute.
             raise _reject(
@@ -253,6 +282,7 @@ async def run_task_agent(
                 decision=decision,
                 step=step,
                 dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
+                approval=approval,
             )
             state.step_request_checksum = task_step_request_checksum(step_request)
             state.step_activity_id = (
@@ -287,7 +317,10 @@ async def run_task_agent(
             receipts[step.step_key] = receipt
         phase("delivering_agent_result")
         delivery = TaskAgentDeliveryRequest(
-            decision=decision, plan=plan, receipts=tuple(receipts.values())
+            decision=decision,
+            plan=plan,
+            receipts=tuple(receipts.values()),
+            approval=approval,
         )
         if workflow.patched(DELIVERY_QUEUE_PATCH):
             state.delivery_request_checksum = task_delivery_request_checksum(delivery)

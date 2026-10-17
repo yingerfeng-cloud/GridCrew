@@ -163,6 +163,12 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
             _, task = await self._collector_context(session, request, operation_id)
             primary = await self._primary(session, request)
             await self._operation(session, request, binding)
+        if (
+            request.approval is not None
+            and request.approval.max_output_bytes is not None
+            and len(material.content) > request.approval.max_output_bytes
+        ):
+            raise InvalidMutation("Task delivery exceeds its actual approval condition")
         artifact = await self._artifacts.create_artifact(
             self._collector,
             workspace_id=task.workspace_id,
@@ -271,6 +277,7 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                 actor_principal_id=c.actor_principal_id,
                 collector_principal_id=context.principal_id,
                 delivered_at=now,
+                approval=request.approval,
             )
             body = doc.model_dump(mode="json")
             checksum = payload_checksum(body)

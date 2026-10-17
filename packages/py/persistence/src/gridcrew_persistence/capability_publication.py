@@ -318,6 +318,12 @@ class SqlCapabilityResultPublication:
         raw = assembly_bytes(origin.output.model_dump(mode="json"))
         if not 0 < len(raw) <= 131072:
             raise InvalidMutation("Capability result output exceeds its bounded contract")
+        if (
+            parent.approval is not None
+            and parent.approval.max_output_bytes is not None
+            and len(raw) > parent.approval.max_output_bytes
+        ):
+            raise InvalidMutation("Capability output exceeds its actual approval condition")
         sha = hashlib.sha256(raw).hexdigest()
         artifact = await self._artifacts.create_artifact(
             self._collector,
