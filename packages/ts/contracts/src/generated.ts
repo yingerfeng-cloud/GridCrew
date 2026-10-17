@@ -74,6 +74,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/approvals/{approval_id}/rounds/{round}/agent-subject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Agent Approval Subject */
+    get: operations["get_agent_approval_subject_api_v1_approvals__approval_id__rounds__round__agent_subject_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/approvals/{approval_id}/rounds/{round}/decisions": {
     parameters: {
       query?: never;
@@ -2948,6 +2965,28 @@ export interface components {
     ApprovalList: {
       /** Items */
       items: components["schemas"]["ApprovalView"][];
+    };
+    /** ApprovalReviewCapability */
+    ApprovalReviewCapability: {
+      /** Name */
+      name: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /** Step Key */
+      step_key: string;
+    };
+    /** ApprovalReviewSource */
+    ApprovalReviewSource: {
+      /** Media Type */
+      media_type: string;
+      reference: components["schemas"]["PayloadReference"];
+      /** Size Bytes */
+      size_bytes: number;
+      /** Title */
+      title: string;
     };
     /** ApprovalRoundView */
     ApprovalRoundView: {
@@ -7222,6 +7261,8 @@ export interface components {
        * @enum {string}
        */
       decision: "approved" | "rejected" | "changes_requested" | "conditionally_approved";
+      /** Expected Subject Digest */
+      expected_subject_digest?: string | null;
       /** Reason */
       reason: string;
     };
@@ -7254,6 +7295,164 @@ export interface components {
       service: string;
       /** Smoke Endpoint Enabled */
       smoke_endpoint_enabled: boolean;
+    };
+    /** TaskAgentApprovalParameters */
+    TaskAgentApprovalParameters: {
+      /** Parameters Json */
+      parameters_json: string;
+      /** Step Key */
+      step_key: string;
+    };
+    /**
+     * TaskAgentApprovalPreviewReference
+     * @description A real read-only preview must be independently checked by its server producer.
+     */
+    TaskAgentApprovalPreviewReference: {
+      connector: components["schemas"]["AssetVersionContract"];
+      environment: components["schemas"]["AssetVersionContract"];
+      /** Evidence Checksum */
+      evidence_checksum: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      parameters: components["schemas"]["PayloadReference"];
+      /** Parameters Checksum */
+      parameters_checksum: string;
+      target: components["schemas"]["PayloadReference"];
+      tool: components["schemas"]["AssetVersionContract"];
+    };
+    /** TaskAgentApprovalReview */
+    TaskAgentApprovalReview: {
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /** Capabilities */
+      capabilities: components["schemas"]["ApprovalReviewCapability"][];
+      /**
+       * Current Task Risk Level
+       * @enum {string}
+       */
+      current_task_risk_level: "low" | "medium" | "high" | "critical";
+      /** Document Checksum */
+      document_checksum: string;
+      /**
+       * Input Status
+       * @enum {string}
+       */
+      input_status: "current" | "superseded";
+      /** Parameters */
+      parameters: components["schemas"]["TaskAgentApprovalParameters"][];
+      /**
+       * Prepared At
+       * Format: date-time
+       */
+      prepared_at: string;
+      /**
+       * Profile
+       * @default gridcrew.task.agent.approval-review.v1
+       * @constant
+       */
+      profile: "gridcrew.task.agent.approval-review.v1";
+      /** Round */
+      round: number;
+      /** Sources */
+      sources: components["schemas"]["ApprovalReviewSource"][];
+      subject: components["schemas"]["TaskAgentApprovalSubject"];
+      /** Subject Digest */
+      subject_digest: string;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
+    /** TaskAgentApprovalStep */
+    TaskAgentApprovalStep: {
+      /** Binding Id */
+      binding_id: string;
+      capability: components["schemas"]["AssetVersionContract"];
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: "read" | "draft" | "write";
+      /** Governance Checksum */
+      governance_checksum: string;
+      /** Implementation Checksum */
+      implementation_checksum: string;
+      /** Input Schema Checksum */
+      input_schema_checksum: string;
+      /** Output Schema Checksum */
+      output_schema_checksum: string;
+      /** Parameters Checksum */
+      parameters_checksum: string;
+      preview?: components["schemas"]["TaskAgentApprovalPreviewReference"] | null;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /** Step Key */
+      step_key: string;
+      /** Tool Operations */
+      tool_operations: number;
+    };
+    /** TaskAgentApprovalSubject */
+    TaskAgentApprovalSubject: {
+      /** Input Digest */
+      input_digest: string;
+      /** Input Revision */
+      input_revision: number;
+      /** Input Revision Id */
+      input_revision_id?: string | null;
+      /** Plan Checksum */
+      plan_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.task.agent.approval-subject.v1
+       * @constant
+       */
+      profile: "gridcrew.task.agent.approval-subject.v1";
+      release: components["schemas"]["AssetVersionContract"];
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Sources */
+      sources: components["schemas"]["PayloadReference"][];
+      /** Steps */
+      steps: components["schemas"]["TaskAgentApprovalStep"][];
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Task Risk Level
+       * @enum {string}
+       */
+      task_risk_level: "low" | "medium" | "high" | "critical";
     };
     /** TaskAgentInputValue */
     TaskAgentInputValue: {
@@ -8307,6 +8506,65 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_agent_approval_subject_api_v1_approvals__approval_id__rounds__round__agent_subject_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+        round: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAgentApprovalReview"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };

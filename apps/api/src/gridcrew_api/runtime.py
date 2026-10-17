@@ -99,6 +99,7 @@ from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.source_intents import SqlSourceIntentStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
+from gridcrew_persistence.task_approval_reviews import SqlTaskApprovalReviews
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
@@ -115,6 +116,7 @@ from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
 from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
+from sqlalchemy.ext.asyncio import async_sessionmaker
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
@@ -299,6 +301,11 @@ class InfrastructureRuntime:
                 platform_agent_contracts(),
                 server_deployment_catalog(),
                 source=SqlTaskInputValueSource.from_engine(self.engine),
+            ),
+            approval_reviews=SqlTaskApprovalReviews(
+                async_sessionmaker(self.engine, expire_on_commit=False),
+                self.authorization,
+                self.registry,
             ),
         )
         self.source_registrations = SourceRegistrationService(

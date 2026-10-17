@@ -4,6 +4,7 @@ import type {
   ArtifactVersionList,
   ArtifactView,
   ApprovalList,
+  TaskAgentApprovalReview,
   CommandReceiptView,
   CreateTaskRequest,
   CurrentAuthorizationScope,
@@ -299,6 +300,16 @@ export function listApprovals(): Promise<ApprovalList> {
   return request<ApprovalList>("/api/v1/approvals");
 }
 
+export function getAgentApprovalSubject(
+  approvalId: string,
+  round: number,
+): Promise<TaskAgentApprovalReview> {
+  return request<TaskAgentApprovalReview>(
+    `/api/v1/approvals/${approvalId}/rounds/${round}/agent-subject`,
+    { cache: "no-store" },
+  );
+}
+
 export function submitInputRevision(
   taskId: string,
   round: number,
@@ -326,11 +337,18 @@ export function submitApprovalDecision(
   csrfToken: string,
   commandId: string,
   conditions?: { require_source_checksum?: string; max_output_bytes?: number },
+  expectedSubjectDigest?: string,
 ): Promise<CommandReceiptView> {
   return request<CommandReceiptView>(`/api/v1/approvals/${approvalId}/rounds/${round}/decisions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
-    body: JSON.stringify({ command_id: commandId, decision, reason, conditions }),
+    body: JSON.stringify({
+      command_id: commandId,
+      decision,
+      reason,
+      conditions,
+      expected_subject_digest: expectedSubjectDigest,
+    }),
   });
 }
 

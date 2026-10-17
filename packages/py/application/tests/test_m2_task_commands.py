@@ -39,10 +39,12 @@ class _Authorization:
         self.context = context
         self.allow = True
         self.actions: list[str] = []
+        self.requests: list[AuthorizationRequest] = []
 
     async def authorize(self, **values: object) -> tuple[ActorContext, AuthorizationDecision]:
         request = cast(AuthorizationRequest, values["request"])
         self.actions.append(request.action)
+        self.requests.append(request)
         return self.context, AuthorizationDecision(self.allow, ("policy:1",), "test")
 
 
@@ -296,6 +298,7 @@ async def test_read_only_inbox_is_assignee_and_policy_scoped() -> None:
     inbox = await service.list_approvals(subject)
     assert inbox[0].id == commands.approval.approval_id
     assert authorization.actions[-1] == "approval:read"
+    assert authorization.requests[-1].resource_type == "approval"
     assert (await service.get_approval(subject, commands.approval.approval_id)).id == inbox[0].id
 
     other = replace(subject, principal_id=uuid4())

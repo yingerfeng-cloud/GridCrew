@@ -8,6 +8,7 @@ from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
@@ -26,6 +27,7 @@ from gridcrew_application.platform import (
     AuthorizationSubject,
     InvalidMutation,
     MutationMetadata,
+    ResourceConflict,
     ResourceNotFound,
     mutation_metadata,
 )
@@ -34,6 +36,7 @@ from gridcrew_application.policy import (
     AuthorizationService,
     ResourceAttributes,
 )
+from gridcrew_application.task_approval_reviews import TaskApprovalReviewReader
 from gridcrew_application.task_input_values import (
     TaskAgentInputValueValidator,
     TaskInputValueTarget,
@@ -168,11 +171,13 @@ class TaskCommandService:
         commands: TaskCommandStore,
         *,
         input_values: TaskAgentInputValueValidator | None = None,
+        approval_reviews: TaskApprovalReviewReader | None = None,
     ) -> None:
         self._authorization = authorization
         self._tasks = tasks
         self._commands = commands
         self._input_values = input_values
+        self._approval_reviews = approval_reviews
 
     async def list_input_requests(
         self, subject: AuthorizationSubject, task_id: UUID
@@ -210,6 +215,35 @@ class TaskCommandService:
         task = await self._task(subject, approval.task_id)
         await self._require(subject, task, Action.APPROVAL_READ, approval_id)
         return approval
+
+    async def get_approval_subject(
+        self, subject: AuthorizationSubject, approval_id: UUID, round: int
+    ) -> TaskAgentApprovalReview:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("approval review requires a human principal")
+        if type(round) is not int or not 1 <= round <= 6:
+            raise InvalidMutation("Agent approval round is outside its bound")
+        record = await self._commands.get_approval_round(subject.tenant_id, approval_id, round)
+        if record is None or record.approver_principal_id != subject.principal_id:
+            raise ResourceNotFound("approval subject not found")
+        task = await self._task(subject, record.task_id)
+        await self._require(subject, task, Action.APPROVAL_READ, approval_id)
+        await self._require(subject, task, Action.TASK_READ)
+        if record.target_action != "task:execute_agent_plan":
+            raise ResourceNotFound("Agent approval subject not found")
+        if self._approval_reviews is None:
+            raise InvalidMutation("Agent approval review is unavailable")
+        view = await self._approval_reviews.read(subject, approval_id, round)
+        if (view.approval_id, view.task_id, view.round, view.subject_digest) != (
+            approval_id,
+            task.id,
+            round,
+            record.subject_digest,
+        ):
+            raise InvalidMutation("Approval review differs from its assigned round")
+        await self._require(subject, task, Action.APPROVAL_READ, approval_id)
+        await self._require(subject, task, Action.TASK_READ)
+        return view
 
     async def submit_input_revision(
         self,
@@ -309,6 +343,7 @@ class TaskCommandService:
         decision_kind: str,
         conditions: dict[str, object] | None,
         reason: str,
+        expected_subject_digest: str | None = None,
     ) -> CommandReceiptRecord:
         if subject.actor_type is not ActorType.HUMAN:
             raise AuthorizationDenied("approval requires a human principal")
@@ -322,11 +357,32 @@ class TaskCommandService:
             raise AuthorizationDenied("the requester cannot approve their own task")
         if approval.approver_principal_id != subject.principal_id:
             raise AuthorizationDenied("approval is assigned to another principal")
+        if approval.target_action == "task:execute_agent_plan" and expected_subject_digest is None:
+            raise InvalidMutation("Agent approval requires the reviewed subject digest")
+        if (
+            expected_subject_digest is not None
+            and expected_subject_digest != approval.subject_digest
+        ):
+            raise ResourceConflict("Approval subject changed; reload the recorded plan")
         _approval_conditions(decision_kind, conditions)
         normalized_reason = _bounded(reason, "reason", 512)
         context, auth = await self._require(
             subject, task, Action.APPROVAL_DECIDE, resource_id=approval_id
         )
+        if approval.target_action == "task:execute_agent_plan":
+            view = await self.get_approval_subject(subject, approval_id, round)
+            if (
+                view.subject_digest != expected_subject_digest
+                or view.input_status != "current"
+                or view.current_task_risk_level != view.subject.task_risk_level
+                or any(item.status != "active" for item in view.capabilities)
+            ):
+                raise ResourceConflict(
+                    "Approval input, capability, risk or subject changed; reload the recorded plan"
+                )
+            context, auth = await self._require(
+                subject, task, Action.APPROVAL_DECIDE, resource_id=approval_id
+            )
         payload: dict[str, object] = {
             "approval_id": str(approval_id),
             "decision": decision_kind,
@@ -485,7 +541,9 @@ class TaskCommandService:
             tenant_id=subject.tenant_id,
             request=AuthorizationRequest(
                 action=action.value,
-                resource_type="task" if action is not Action.APPROVAL_DECIDE else "approval",
+                resource_type="approval"
+                if action in {Action.APPROVAL_READ, Action.APPROVAL_DECIDE}
+                else "task",
                 resource_id=resource_id or task.id,
                 scope=ResourceScope(
                     subject.tenant_id,

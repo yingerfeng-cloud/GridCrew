@@ -34,6 +34,7 @@ export type EvidenceView = components["schemas"]["EvidenceView"];
 export type PrincipalList = components["schemas"]["PrincipalList"];
 export type InputRequestList = components["schemas"]["InputRequestList"];
 export type ApprovalList = components["schemas"]["ApprovalList"];
+export type TaskAgentApprovalReview = components["schemas"]["TaskAgentApprovalReview"];
 export type CommandReceiptView = components["schemas"]["CommandReceiptView"];
 export type CreateScheduleRequest = components["schemas"]["CreateScheduleRequest"];
 export type CreateScheduleRevisionRequest = components["schemas"]["CreateScheduleRevisionRequest"];

@@ -59,6 +59,9 @@ class SubmitApprovalDecisionRequest(ContractModel):
     command_id: UUID
     decision: ApprovalDecisionKind
     conditions: ApprovalConditions | None = None
+    expected_subject_digest: str | None = Field(
+        default=None, pattern="^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
     reason: str = Field(min_length=1, max_length=512)
 
     @model_validator(mode="after")

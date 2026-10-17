@@ -12,7 +12,8 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { AgentApprovalSubject, approvalReviewKey } from "./AgentApprovalSubject";
 
 import {
   getCommandReceipt,
@@ -40,6 +41,7 @@ type ApprovalSubmission = {
   decision: Decision;
   reason: string;
   maxOutputBytes?: number;
+  expectedSubjectDigest?: string;
 };
 
 export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
@@ -51,6 +53,10 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
   const [decision, setDecision] = useState<Decision>("approved");
   const [decisionReason, setDecisionReason] = useState("");
   const [maxOutputBytes, setMaxOutputBytes] = useState<number>();
+  const [reviewed, setReviewed] = useState<Record<string, string | undefined>>({});
+  const onReview = useCallback((key: string, digest: string | undefined) => {
+    setReviewed((current) => (current[key] === digest ? current : { ...current, [key]: digest }));
+  }, []);
   const [receiptTarget, setReceiptTarget] = useState<{ taskId: string; commandId: string }>();
 
   const tasks = useQuery({
@@ -115,6 +121,7 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
       decision,
       reason,
       maxOutputBytes,
+      expectedSubjectDigest,
     }: ApprovalSubmission) => {
       if (!reason) throw new Error("请填写审批原因");
       if (decision === "conditionally_approved" && !maxOutputBytes) {
@@ -129,6 +136,7 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
         principal.csrf_token,
         commandId,
         decision === "conditionally_approved" ? { max_output_bytes: maxOutputBytes } : undefined,
+        expectedSubjectDigest,
       );
     },
     onSuccess: async (value) => {
@@ -142,7 +150,8 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
   const pendingInput = inputs.data?.items.find(
     (item) => item.close_reason === null && item.assignee_principal_id === principal.principal_id,
   );
-  const pendingApprovals = (approvals.data?.items ?? []).flatMap((approval) =>
+  const visibleApprovals = approvals.isError ? [] : (approvals.data?.items ?? []);
+  const pendingApprovals = visibleApprovals.flatMap((approval) =>
     approval.rounds
       .filter(
         (round) =>
@@ -152,7 +161,7 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
       )
       .map((round) => ({ approval, round })),
   );
-  const decidedApprovals = (approvals.data?.items ?? []).flatMap((approval) =>
+  const decidedApprovals = visibleApprovals.flatMap((approval) =>
     approval.rounds
       .filter((round) => round.decision !== null)
       .map((round) => ({ approval, round })),
@@ -249,6 +258,17 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
                   </Text>
                   <Text type="secondary">截止 {round.deadline_at}</Text>
                   <Text code>对象摘要 {round.subject_digest}</Text>
+                  {approval.approval_type === "agent_plan" ? (
+                    <AgentApprovalSubject
+                      tenantId={tenantId}
+                      principalId={principal.principal_id}
+                      approvalId={approval.id}
+                      taskId={approval.task_id}
+                      round={round.round}
+                      subjectDigest={round.subject_digest}
+                      onReview={onReview}
+                    />
+                  ) : null}
                   <Select
                     aria-label="审批决定"
                     value={decision}
@@ -280,6 +300,17 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
                     loading={decide.isPending}
                     disabled={
                       decide.isError ||
+                      (approval.approval_type === "agent_plan" &&
+                        !reviewed[
+                          approvalReviewKey({
+                            tenantId,
+                            principalId: principal.principal_id,
+                            approvalId: approval.id,
+                            taskId: approval.task_id,
+                            round: round.round,
+                            subjectDigest: round.subject_digest,
+                          })
+                        ]) ||
                       !decisionReason.trim() ||
                       (decision === "conditionally_approved" && !maxOutputBytes)
                     }
@@ -292,13 +323,43 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
                         decision,
                         reason: decisionReason.trim(),
                         maxOutputBytes,
+                        expectedSubjectDigest:
+                          approval.approval_type === "agent_plan"
+                            ? reviewed[
+                                approvalReviewKey({
+                                  tenantId,
+                                  principalId: principal.principal_id,
+                                  approvalId: approval.id,
+                                  taskId: approval.task_id,
+                                  round: round.round,
+                                  subjectDigest: round.subject_digest,
+                                })
+                              ]
+                            : undefined,
                       })
                     }
                   >
                     提交审批命令
                   </Button>
-                  {decide.isError && decide.variables ? (
-                    <Button onClick={() => decide.mutate(decide.variables)}>
+                  {decide.isError &&
+                  decide.variables?.approvalId === approval.id &&
+                  decide.variables.round === round.round ? (
+                    <Button
+                      disabled={
+                        approval.approval_type === "agent_plan" &&
+                        reviewed[
+                          approvalReviewKey({
+                            tenantId,
+                            principalId: principal.principal_id,
+                            approvalId: approval.id,
+                            taskId: approval.task_id,
+                            round: round.round,
+                            subjectDigest: round.subject_digest,
+                          })
+                        ] !== decide.variables.expectedSubjectDigest
+                      }
+                      onClick={() => decide.mutate(decide.variables)}
+                    >
                       用原命令 ID 重试审批
                     </Button>
                   ) : null}

@@ -177,6 +177,7 @@ from gridcrew_contracts import (
     WorkspaceList,
     WorkspaceView,
 )
+from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
@@ -2353,6 +2354,30 @@ def _register_routes(app: FastAPI) -> None:
             await _runtime(request).task_commands.get_approval(subject, approval_id)
         )
 
+    @app.get(
+        "/api/v1/approvals/{approval_id}/rounds/{round}/agent-subject",
+        response_model=TaskAgentApprovalReview,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["approvals"],
+    )
+    async def get_agent_approval_subject(
+        approval_id: UUID,
+        round: int,
+        request: Request,
+        response: Response,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> TaskAgentApprovalReview:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Vary"] = "Cookie"
+        return await _runtime(request).task_commands.get_approval_subject(
+            subject, approval_id, round
+        )
+
     @app.post(
         "/api/v1/tasks/{task_id}/input-requests/{round}/revisions",
         response_model=CommandReceiptView,
@@ -2483,6 +2508,7 @@ def _register_routes(app: FastAPI) -> None:
             if payload.conditions is not None
             else None,
             reason=payload.reason,
+            expected_subject_digest=payload.expected_subject_digest,
         )
         return _command_receipt_view(record)
 

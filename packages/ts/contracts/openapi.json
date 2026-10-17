@@ -183,6 +183,70 @@
         "title": "ApprovalList",
         "type": "object"
       },
+      "ApprovalReviewCapability": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Step Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_key",
+          "name",
+          "status"
+        ],
+        "title": "ApprovalReviewCapability",
+        "type": "object"
+      },
+      "ApprovalReviewSource": {
+        "additionalProperties": false,
+        "properties": {
+          "media_type": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "size_bytes": {
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "title",
+          "size_bytes",
+          "media_type"
+        ],
+        "title": "ApprovalReviewSource",
+        "type": "object"
+      },
       "ApprovalRoundView": {
         "additionalProperties": false,
         "properties": {
@@ -10136,6 +10200,18 @@
             "title": "Decision",
             "type": "string"
           },
+          "expected_subject_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Subject Digest"
+          },
           "reason": {
             "maxLength": 512,
             "minLength": 1,
@@ -10217,6 +10293,395 @@
           "smoke_endpoint_enabled"
         ],
         "title": "SystemInfo",
+        "type": "object"
+      },
+      "TaskAgentApprovalParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "parameters_json": {
+            "maxLength": 16384,
+            "minLength": 2,
+            "title": "Parameters Json",
+            "type": "string"
+          },
+          "step_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Step Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_key",
+          "parameters_json"
+        ],
+        "title": "TaskAgentApprovalParameters",
+        "type": "object"
+      },
+      "TaskAgentApprovalPreviewReference": {
+        "additionalProperties": false,
+        "description": "A real read-only preview must be independently checked by its server producer.",
+        "properties": {
+          "connector": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "evidence_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Checksum",
+            "type": "string"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "parameters_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Parameters Checksum",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          }
+        },
+        "required": [
+          "operation_id",
+          "tool",
+          "connector",
+          "environment",
+          "target",
+          "parameters",
+          "parameters_checksum",
+          "evidence_id",
+          "evidence_checksum",
+          "observed_at",
+          "expires_at"
+        ],
+        "title": "TaskAgentApprovalPreviewReference",
+        "type": "object"
+      },
+      "TaskAgentApprovalReview": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalReviewCapability"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "current_task_risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Current Task Risk Level",
+            "type": "string"
+          },
+          "document_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Document Checksum",
+            "type": "string"
+          },
+          "input_status": {
+            "enum": [
+              "current",
+              "superseded"
+            ],
+            "title": "Input Status",
+            "type": "string"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/TaskAgentApprovalParameters"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Parameters",
+            "type": "array"
+          },
+          "prepared_at": {
+            "format": "date-time",
+            "title": "Prepared At",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.task.agent.approval-review.v1",
+            "default": "gridcrew.task.agent.approval-review.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalReviewSource"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/TaskAgentApprovalSubject"
+          },
+          "subject_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Subject Digest",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "task_id",
+          "round",
+          "subject_digest",
+          "document_checksum",
+          "prepared_at",
+          "input_status",
+          "current_task_risk_level",
+          "subject",
+          "parameters",
+          "sources",
+          "capabilities"
+        ],
+        "title": "TaskAgentApprovalReview",
+        "type": "object"
+      },
+      "TaskAgentApprovalStep": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "capability": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "effect": {
+            "enum": [
+              "read",
+              "draft",
+              "write"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "governance_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Governance Checksum",
+            "type": "string"
+          },
+          "implementation_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Implementation Checksum",
+            "type": "string"
+          },
+          "input_schema_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Schema Checksum",
+            "type": "string"
+          },
+          "output_schema_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Output Schema Checksum",
+            "type": "string"
+          },
+          "parameters_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Parameters Checksum",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAgentApprovalPreviewReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "step_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Step Key",
+            "type": "string"
+          },
+          "tool_operations": {
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Tool Operations",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_key",
+          "capability",
+          "binding_id",
+          "implementation_checksum",
+          "input_schema_checksum",
+          "output_schema_checksum",
+          "parameters_checksum",
+          "governance_checksum",
+          "effect",
+          "risk_level",
+          "tool_operations"
+        ],
+        "title": "TaskAgentApprovalStep",
+        "type": "object"
+      },
+      "TaskAgentApprovalSubject": {
+        "additionalProperties": false,
+        "properties": {
+          "input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "input_revision": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Input Revision",
+            "type": "integer"
+          },
+          "input_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Revision Id"
+          },
+          "plan_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.task.agent.approval-subject.v1",
+            "default": "gridcrew.task.agent.approval-subject.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "release": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PayloadReference"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TaskAgentApprovalStep"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "task_risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Task Risk Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "task_id",
+          "release",
+          "input_revision",
+          "input_digest",
+          "plan_checksum",
+          "task_risk_level",
+          "risk_level",
+          "sources",
+          "steps"
+        ],
+        "title": "TaskAgentApprovalSubject",
         "type": "object"
       },
       "TaskAgentInputValue": {
@@ -12466,6 +12931,88 @@
           }
         },
         "summary": "Get Approval",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/{approval_id}/rounds/{round}/agent-subject": {
+      "get": {
+        "operationId": "get_agent_approval_subject_api_v1_approvals__approval_id__rounds__round__agent_subject_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Approval Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "round",
+            "required": true,
+            "schema": {
+              "title": "Round",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAgentApprovalReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Get Agent Approval Subject",
         "tags": [
           "approvals"
         ]

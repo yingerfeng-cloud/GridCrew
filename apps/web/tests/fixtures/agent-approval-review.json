@@ -1,0 +1,112 @@
+{
+  "profile": "gridcrew.task.agent.approval-review.v1",
+  "approval_id": "d334b60c-9b6f-58cd-86e1-e3e9a1f93bd8",
+  "task_id": "d08614ea-a50e-471d-a64f-78785ff33a85",
+  "round": 1,
+  "subject_digest": "94883120b09480115bfda07d51be7a1b4a46be5d39cd596e985efcf8bdd3f8cc",
+  "document_checksum": "2055f69615db2eddb523ba2b4fce4f09728ed14793ff1e95460952917505eec8",
+  "prepared_at": "2026-10-17T15:51:30.959083Z",
+  "input_status": "current",
+  "current_task_risk_level": "low",
+  "subject": {
+    "profile": "gridcrew.task.agent.approval-subject.v1",
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "c2373b0d-68a6-4ddc-b96e-3088def3446e"
+    },
+    "task_id": "d08614ea-a50e-471d-a64f-78785ff33a85",
+    "release": {
+      "kind": "employee_release",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "object_id": "de40aad6-48ba-488d-bd7f-0a5a4ebd7618",
+      "version": 2,
+      "checksum": "deb3127165b36ebe843367b71c102da33d825ca9332a92721bad72b2b62782f0",
+      "schema_version": 1
+    },
+    "input_revision": 1,
+    "input_digest": "b7dc895dfb4efd63b01ccfb232633e372d0660619b0c5db5c41838a62563b4bd",
+    "input_revision_id": null,
+    "plan_checksum": "14885d5072b3199af30f5f7d6040afe8045b765978ae4cd512778440b0fdce1f",
+    "task_risk_level": "low",
+    "risk_level": "low",
+    "sources": [
+      {
+        "artifact_id": "59d72ab7-2d15-4e4b-8d18-2ee36dea4d48",
+        "artifact_version": 1,
+        "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+      },
+      {
+        "artifact_id": "8383d159-60fe-4a36-8cec-5d70c59a7aba",
+        "artifact_version": 1,
+        "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+      }
+    ],
+    "steps": [
+      {
+        "step_key": "verify",
+        "capability": {
+          "kind": "skill",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000c",
+          "version": 1,
+          "checksum": "4b2529f1829762ece6246a08f50623be2333fe57f826b1d4a3c8d8c3efc97b48",
+          "schema_version": 1
+        },
+        "binding_id": "gridcrew.m3.file.verify.skill.v1",
+        "implementation_checksum": "ef6de937f77d9e25324fab3503eafa74dafa43cc596b00e278420cac6f479b91",
+        "input_schema_checksum": "6e8d5d312771f8e4e39c99b81f79824ee322e93cb62c3a1863383faea9d57f42",
+        "output_schema_checksum": "3c9f47bbc142c50ad87bad856914701186f58ab729d682426d71d8828183fe7d",
+        "parameters_checksum": "fb7a00d6ace99f85c753143706db0341920243328fd495aaa42aa569f796a463",
+        "governance_checksum": "730cace090c81ace9007ab4ed1f3005c8cc1ec3e0bdefdb87d2f81f9e73ef9e0",
+        "effect": "read",
+        "risk_level": "low",
+        "tool_operations": 1,
+        "preview": null
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "step_key": "verify",
+      "parameters_json": "{\"artifact\":{\"artifact_id\":\"8383d159-60fe-4a36-8cec-5d70c59a7aba\",\"artifact_version\":1,\"checksum\":\"4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2\"},\"expected_media_type\":\"application/json\",\"expected_size_bytes\":257}"
+    }
+  ],
+  "sources": [
+    {
+      "reference": {
+        "artifact_id": "59d72ab7-2d15-4e4b-8d18-2ee36dea4d48",
+        "artifact_version": 1,
+        "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+      },
+      "title": "合成审批资料 0",
+      "size_bytes": 10,
+      "media_type": "text/plain"
+    },
+    {
+      "reference": {
+        "artifact_id": "8383d159-60fe-4a36-8cec-5d70c59a7aba",
+        "artifact_version": 1,
+        "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+      },
+      "title": "合成审批资料 1",
+      "size_bytes": 11,
+      "media_type": "text/plain"
+    }
+  ],
+  "capabilities": [
+    {
+      "step_key": "verify",
+      "name": "software handler",
+      "status": "active"
+    }
+  ]
+}

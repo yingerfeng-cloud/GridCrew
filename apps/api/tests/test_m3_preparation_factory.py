@@ -10,6 +10,7 @@ from gridcrew_observability import create_noop_observability
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.model_budget_enrollment import SqlModelBudgetEnrollmentStore
 from gridcrew_persistence.model_budget_models import ModelBudgetPool
+from gridcrew_persistence.task_approval_reviews import SqlTaskApprovalReviews
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from scripts.generate_openapi import generated_settings
@@ -38,6 +39,10 @@ async def test_actual_factory_preserves_iam_and_atomic_funding_adapter(
     # Constructor-only: do not initialize services, pollers or actual network connections.
     runtime = runtime_module.InfrastructureRuntime(generated_settings())
     try:
+        review = runtime.task_commands._approval_reviews
+        assert isinstance(review, SqlTaskApprovalReviews)
+        assert review.authorization is runtime.authorization
+        assert review.registry is runtime.registry
         # Replace only the actual adapter's query/transaction boundary. The default
         # factory chooses the genuine service, IAM evaluator and SQL enrollment code.
         store = cast(SqlModelBudgetEnrollmentStore, runtime.model_budget_enrollment._store)
