@@ -431,6 +431,7 @@ def temporal_cache() -> str:
         "capability",
         "budget",
         "approval",
+        "missing_input",
         "task_approval",
         "receipt",
         "unresolved",
@@ -454,6 +455,8 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
     mode: str,
 ) -> None:
     f = CognitiveInvocationFixture(monkeypatch)
+    if mode == "missing_input":
+        f.d.request_input("expected_size_bytes")
     if mode in {"multi", "budget"}:
         first, last = f.d.step("a-first"), f.d.step("z-last")
         arguments = json.loads(last["arguments_json"])
@@ -594,8 +597,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     ]
                     assert [row.snapshot for row in tool_facts] == [row.snapshot for row in facts]
             else:
-                with pytest.raises(WorkflowFailureError):
+                with pytest.raises(WorkflowFailureError) as failure:
                     await asyncio.wait_for(handle.result(), timeout=12)
+                if mode == "missing_input":
+                    # A referenced missing field is not yet an accepted human revision.
+                    assert isinstance(failure.value.cause, ApplicationError)
+                    assert failure.value.cause.type == "GridCrewAgentInterventionRequired"
+                    assert controls.events == ["prepare", "plan"]
                 assert "deliver" not in controls.events and "record" not in controls.events
                 assert controls.tool_calls == (1 if mode == "receipt" else 0)
                 if mode in {"cancel", "cancel_during_source"}:
@@ -694,6 +702,18 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 raise
             assert snapshot.event_count == len(history.events)
             assert snapshot.assessment == "not_scored"
+            if mode == "missing_input":
+                plans = [
+                    a.fact.result
+                    for a in snapshot.activities
+                    if a.fact is not None and a.fact.kind == "plan"
+                ]
+                assert len(plans) == 1 and plans[0] is not None
+                assert plans[0].input_requirements is not None
+                assert [(r.step_key, r.parameter) for r in plans[0].input_requirements] == [
+                    ("verify", "expected_size_bytes")
+                ]
+                assert "synthetic-private" not in snapshot.model_dump_json()
             # Missing native build stamps remain unknown; a configured build must
             # never be substituted for an absent historical observation.
             observed_builds = {

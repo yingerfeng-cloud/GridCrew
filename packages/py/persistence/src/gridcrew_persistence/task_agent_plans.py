@@ -7,12 +7,12 @@ This reader does not schedule capabilities, change Task state, or create new Evi
 from gridcrew_application import InvalidMutation, ResourceNotFound
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.model_execution import NativeTaskAgentPlanVerifier
+from gridcrew_application.task_agent_plans import task_agent_plan
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
     TaskAgentPlan,
-    TaskAgentStep,
 )
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -101,20 +101,7 @@ class SqlTaskAgentPlanReader:
         ).record(funded, candidate.call_id, candidate.receipt_id, expected=candidate)
         if checked.evidence != candidate or checked.checked is None:
             raise InvalidMutation("Task decision is no longer a checked candidate")
-        plan = TaskAgentPlan(
-            decision=candidate,
-            disposition=checked.checked.proposal.disposition,
-            requires_approval=checked.checked.requires_approval,
-            steps=tuple(
-                TaskAgentStep(
-                    step_key=s.proposal.step_key,
-                    capability=s.proposal.capability,
-                    depends_on=s.proposal.depends_on,
-                    tool_operations=s.contract.tool_operations,
-                )
-                for s in checked.checked.steps
-            ),
-        )
+        plan = task_agent_plan(candidate, checked.checked)
         async with self._sessions() as session, session.begin():
             await self._verify(session, request, funded)
         return plan, checked.checked

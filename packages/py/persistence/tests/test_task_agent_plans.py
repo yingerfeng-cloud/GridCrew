@@ -39,10 +39,14 @@ class NativePlanDouble:
 
 async def prepare(
     monkeypatch: pytest.MonkeyPatch,
+    *,
+    missing_input: bool = False,
 ) -> tuple[
     AgentEvidenceFixture, TaskAgentDecisionRequest, NativePlanDouble, SqlTaskAgentPlanReader
 ]:
     f = AgentEvidenceFixture(monkeypatch)
+    if missing_input:
+        f.d.request_input("expected_size_bytes")
     receipt = await f.capture_receipt()
     result = await f.producer.record(f.prepared.request, f.call.id, receipt)
     inputs = ModelCallInputs.model_validate(
@@ -75,6 +79,30 @@ async def test_plan_rebuilds_original_bytes_without_writes_or_mutating_shared_na
     )
 
 
+async def test_missing_fields_survive_exact_source_reread_without_input_or_result_writes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f, request, native, reader = await prepare(monkeypatch, missing_input=True)
+    before = (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count)
+    plan = await reader.read(request)
+    assert plan == await reader.read(request)
+    assert plan.disposition == "request_input" and not plan.requires_approval
+    assert plan.input_requirements is not None and len(plan.input_requirements) == 1
+    requirement = plan.input_requirements[0]
+    assert (requirement.step_key, requirement.parameter, requirement.capability) == (
+        "verify",
+        "expected_size_bytes",
+        f.d.skill,
+    )
+    assert (
+        requirement.input_schema_checksum
+        == f.d.records[f.d.skill.object_id].definition.binding.input_schema_checksum
+    )
+    assert "synthetic-private" not in plan.model_dump_json()
+    assert all(r == request for r in native.calls) and len(native.calls) >= 6
+    assert (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count) == before
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -97,11 +125,13 @@ async def test_plan_rebuilds_original_bytes_without_writes_or_mutating_shared_na
         "policy_drift",
     ],
 )
+@pytest.mark.parametrize("missing_input", [False, True], ids=["execute", "request_input"])
 async def test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned(
     monkeypatch: pytest.MonkeyPatch,
     change: str,
+    missing_input: bool,
 ) -> None:
-    f, request, native, reader = await prepare(monkeypatch)
+    f, request, native, reader = await prepare(monkeypatch, missing_input=missing_input)
     ref = request.cognition.decision
     assert ref is not None
     row = f.evidence[ref.evidence_id]

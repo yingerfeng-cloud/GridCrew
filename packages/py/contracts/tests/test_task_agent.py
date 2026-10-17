@@ -14,6 +14,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentBootstrap,
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
+    TaskAgentInputRequirement,
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStep,
@@ -224,3 +225,54 @@ def test_step_receives_only_the_declared_prior_receipts() -> None:
     assert valid.dependencies[0].step_key == "first"
     with pytest.raises(ValidationError):
         TaskAgentStepRequest(decision=f.decision, step=f.last, dependencies=(f.receipts[1],))
+
+
+def test_legacy_plan_wire_and_digest_preserve_absent_input_requirements() -> None:
+    f = Fixture()
+    for disposition in ("execute", "request_input"):
+        data = {**f.plan.model_dump(mode="json"), "disposition": disposition}
+        assert "input_requirements" not in data
+        decoded = TaskAgentPlan.model_validate(data)
+        assert decoded.input_requirements is None
+        assert decoded.model_dump(mode="json") == data
+    delivery = TaskAgentDeliveryRequest(decision=f.decision, plan=f.plan, receipts=f.receipts)
+    assert "input_requirements" not in delivery.model_dump_json()
+    assert TaskAgentDeliveryRequest.model_validate_json(delivery.model_dump_json()) == delivery
+
+
+@pytest.mark.parametrize(
+    "change", ["disposition", "step", "capability", "duplicate", "empty", "too_many", "schema"]
+)
+def test_task_input_requirements_cannot_target_another_plan_or_expand_bounds(change: str) -> None:
+    f = Fixture()
+    requirement = TaskAgentInputRequirement(
+        step_key="first",
+        capability=f.d.skill,
+        parameter="expected_size_bytes",
+        input_schema_checksum="a" * 64,
+        parameter_schema_checksum="b" * 64,
+    )
+    data = {
+        **f.plan.model_dump(),
+        "disposition": "request_input",
+        "input_requirements": [requirement.model_dump()],
+    }
+    if change == "disposition":
+        data["disposition"] = "execute"
+    elif change == "duplicate":
+        data["input_requirements"] *= 2
+    elif change == "empty":
+        data["input_requirements"] = []
+    elif change == "too_many":
+        data["input_requirements"] = [
+            {**requirement.model_dump(), "parameter": f"p{i}"} for i in range(9)
+        ]
+    else:
+        field, value = {
+            "step": ("step_key", "unknown"),
+            "capability": ("capability", f.d.tool.model_dump()),
+            "schema": ("parameter_schema_checksum", "bad"),
+        }[change]
+        data["input_requirements"][0][field] = value
+    with pytest.raises(ValidationError):
+        TaskAgentPlan.model_validate(data)

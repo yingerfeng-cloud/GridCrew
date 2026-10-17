@@ -110,12 +110,33 @@ class TaskAgentStep(FrozenContract):
         return self
 
 
+class TaskAgentInputRequirement(FrozenContract):
+    """Server-checked parameter identity, without model text or an execution permit."""
+
+    step_key: LogicalKey
+    capability: AssetVersionContract
+    parameter: LogicalKey
+    input_schema_checksum: Checksum
+    parameter_schema_checksum: Checksum
+
+    @model_validator(mode="after")
+    def typed_capability(self) -> Self:
+        if self.capability.kind not in {"skill", "tool"}:
+            raise ValueError("Missing Task input requires a typed capability")
+        return self
+
+
 class TaskAgentPlan(FrozenContract):
     schema_version: Literal[1] = 1
     decision: AgentDecisionEvidenceReference
     disposition: Literal["execute", "request_input", "request_approval", "handoff", "refuse"]
     requires_approval: Annotated[bool, Field(strict=True)]
     steps: tuple[TaskAgentStep, ...] = Field(default=(), max_length=8)
+    # Earlier M3 History has no missing-parameter projection. Absence means unknown,
+    # not an empty list or permission to execute; preserve its original wire bytes.
+    input_requirements: tuple[TaskAgentInputRequirement, ...] | None = Field(
+        default=None, min_length=1, max_length=8, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def bounded_dag(self) -> Self:
@@ -125,6 +146,18 @@ class TaskAgentPlan(FrozenContract):
             raise ValueError("Executable Task plan must contain capabilities")
         if self.disposition in {"refuse", "handoff"} and self.steps:
             raise ValueError("Refusal and handoff must not carry executable Task steps")
+        if self.input_requirements is not None:
+            steps = {s.step_key: s for s in self.steps}
+            keys = {(r.step_key, r.parameter) for r in self.input_requirements}
+            if (
+                self.disposition != "request_input"
+                or len(keys) != len(self.input_requirements)
+                or any(
+                    r.step_key not in steps or r.capability != steps[r.step_key].capability
+                    for r in self.input_requirements
+                )
+            ):
+                raise ValueError("Task input requirements must name unique exact planned fields")
         nodes = {s.step_key: set(s.depends_on) for s in self.steps}
         if len(nodes) != len(self.steps) or any(not d <= nodes.keys() for d in nodes.values()):
             raise ValueError("Task plan has duplicate steps or missing dependencies")

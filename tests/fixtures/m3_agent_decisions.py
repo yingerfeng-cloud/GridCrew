@@ -188,6 +188,26 @@ class DecisionFixture:
             ),
         }
 
+    def request_input(self, *parameters: str, step_key: str = "verify") -> None:
+        """Synthetic missing fields; the production checker still validates every one."""
+        step = next(s for s in self.decision["plan"] if s["step_key"] == step_key)
+        arguments = json.loads(step["arguments_json"])
+        for name in parameters:
+            arguments.pop(name)
+        step["arguments_json"] = json.dumps(arguments)
+        self.decision["disposition"] = "request_input"
+        self.decision.setdefault("missing_inputs", []).extend(
+            {
+                "step_key": step_key,
+                "parameter": name,
+                "input_schema_checksum": self.records[
+                    self.skill.object_id
+                ].definition.binding.input_schema_checksum,
+                "reason": "synthetic-private-missing-input-reason",
+            }
+            for name in parameters
+        )
+
     async def get_object(self, subject: object, kind: object, object_id: UUID) -> object:
         return SimpleNamespace(status=self.status)
 
