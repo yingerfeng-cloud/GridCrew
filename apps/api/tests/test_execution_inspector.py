@@ -50,14 +50,25 @@ def query_client(state: object) -> tuple[Client, Mock, AsyncMock]:
     return cast(Client, raw), raw, query
 
 
-async def test_query_pins_current_run_and_does_not_expose_issued_projection_sequence() -> None:
+@pytest.mark.parametrize(
+    "phase",
+    [
+        "waiting_approval",
+        "waiting_agent_approval",
+        "preparing_agent_escalation",
+        "blocked_escalation_unavailable",
+    ],
+)
+async def test_query_pins_current_run_and_does_not_expose_issued_projection_sequence(
+    phase: str,
+) -> None:
     record = execution()
     client, raw, query = query_client(
-        {"phase": "waiting_approval", "run_generation": 1, "projection_sequence": 999}
+        {"phase": phase, "run_generation": 1, "projection_sequence": 999}
     )
     observed = await execution_inspector.inspect_execution(record, client)
     assert observed.status == "available"
-    assert observed.phase == "waiting_approval"
+    assert observed.phase == phase
     assert observed.observed_at is not None and observed.observed_at.tzinfo is UTC
     assert not hasattr(observed, "projection_sequence")
     raw.get_workflow_handle.assert_called_once_with(

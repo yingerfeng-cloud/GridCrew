@@ -10,6 +10,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.task_agent_escalation_origin import TaskAgentEscalationOrigin
 
 
 class TaskAgentApprovalExecution(FrozenContract):
@@ -33,6 +34,9 @@ class TaskAgentApprovalExecution(FrozenContract):
     deadline: AwareDatetime
     max_output_bytes: Annotated[int, Field(strict=True, ge=1, le=10485760)] | None = None
     require_source_checksum: Checksum | None = None
+    escalation_origin: TaskAgentEscalationOrigin | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def exact_remaining_credit(self) -> Self:
@@ -53,6 +57,13 @@ class TaskAgentApprovalExecution(FrozenContract):
             raise ValueError(
                 "Approval continuation must preserve its exact remaining automatic credit"
             )
+        if self.escalation_origin is not None and (
+            self.round != 2
+            or self.original_deadline != self.escalation_origin.original_deadline
+            or self.paused_at != self.escalation_origin.paused_at
+            or self.resumed_at < self.escalation_origin.selected_at
+        ):
+            raise ValueError("Escalated execution must preserve its original approval wait")
         return self
 
 

@@ -87,7 +87,9 @@ class SqlTaskAgentApprovedPlans:
                 task.requester_principal_id,
                 task.owner_principal_id,
             )
-            await self.subjects._authorize(session, task, ref.approval_id)
+            await self.subjects._authorize(
+                session, task, ref.approval_id, escalated=ref.escalation_origin is not None
+            )
             chain = await session.get(WorkflowExecutionChain, (task.tenant_id, task.id))
             if chain is None or chain.current_generation != c.run_generation:
                 raise InvalidMutation("Approved Task has no current registered execution")
@@ -105,8 +107,14 @@ class SqlTaskAgentApprovedPlans:
                 session, task, ref.preparation_operation_id
             )
             frame = agent_approval_workflow_input(document, stored)
+            wait_started = (
+                document.escalation_origin.paused_at
+                if document.escalation_origin is not None
+                else document.prepared_at
+            )
             if (
                 request.decision != document.request.decision
+                or ref.escalation_origin != document.escalation_origin
                 or binding != frame.parent
                 or (
                     ref.approval_id,
@@ -128,7 +136,8 @@ class SqlTaskAgentApprovedPlans:
                     request.decision.inputs.deadline,
                     frame.deadline_at,
                 )
-                or not document.prepared_at
+                or document.prepared_at > ref.resumed_at
+                or not wait_started
                 <= ref.paused_at
                 <= ref.resumed_at
                 <= datetime.now(UTC)
@@ -252,7 +261,9 @@ class SqlTaskAgentApprovedPlans:
                 None,
                 source_proof=_ApprovedSourceProof(request, binding, verify),
             )
-            await self.subjects._authorize(session, task, ref.approval_id)
+            await self.subjects._authorize(
+                session, task, ref.approval_id, escalated=ref.escalation_origin is not None
+            )
             await self.subjects._execution(session, task, frame)
             await verify(binding)
             current_task = await session.scalar(

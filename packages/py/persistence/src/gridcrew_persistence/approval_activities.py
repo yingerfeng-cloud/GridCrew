@@ -6,7 +6,7 @@ import hashlib
 import json
 from datetime import UTC, datetime
 from typing import Literal, cast
-from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
+from uuid import UUID, uuid4, uuid5
 
 from gridcrew_application import (
     Action,
@@ -33,6 +33,7 @@ from gridcrew_domain import ActorType
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.approval_facts import APPROVAL_TIMEOUT_NAMESPACE
 from gridcrew_persistence.approval_facts import _outcome_from_decision as _outcome_from_decision
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.command_lock import lock_approval, lock_command
@@ -53,7 +54,7 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.task_agent_approval_rounds import SqlTaskAgentApprovalSubjects
 
-_TIMEOUT_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/approval-timeout/v1")
+_TIMEOUT_NAMESPACE = APPROVAL_TIMEOUT_NAMESPACE
 
 
 class SqlApprovalActivityStore:

@@ -62,6 +62,10 @@ from gridcrew_contracts.task_agent_checkpoint import (
     task_agent_restore_checksum,
 )
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
+from gridcrew_contracts.task_agent_escalation import (
+    TaskAgentEscalationRequest,
+    task_agent_escalation_checksum,
+)
 from gridcrew_contracts.task_agent_input_opening import (
     TaskAgentInputOpenAdmission,
     TaskAgentInputOpenRequest,
@@ -441,6 +445,9 @@ class DigitalEmployeeTaskWorkflow:
     def _set_agent_phase(self, phase: str) -> None:
         self._phase = phase
 
+    def _agent_approval_deadline(self) -> datetime:
+        return workflow.now() + timedelta(days=1)
+
     async def _wait_agent_approval(
         self,
         request: TaskWorkflowInput,
@@ -462,7 +469,7 @@ class DigitalEmployeeTaskWorkflow:
             round=1,
             approver_principal_id=assignment.approver_principal_id,
             escalation_principal_id=assignment.escalation_principal_id,
-            deadline_at=workflow.now() + timedelta(days=1),
+            deadline_at=self._agent_approval_deadline(),
             correlation_id=request.correlation_id,
             trace_id=request.trace_id,
         )
@@ -496,81 +503,179 @@ class DigitalEmployeeTaskWorkflow:
                 type="GridCrewAgentLimit",
                 non_retryable=True,
             )
-        self._phase, self._human_round = "waiting_agent_approval", child_request.round
-        state.approval_round = child_request
         try:
-            child = await workflow.start_child_workflow(
-                APPROVAL_WORKFLOW_NAME,
-                child_request,
-                id=child_request.child_workflow_id,
-                task_queue=TASK_WORKFLOW_TASK_QUEUE,
-                result_type=ApprovalWorkflowOutcome,
-                cancellation_type=workflow.ChildWorkflowCancellationType.WAIT_CANCELLATION_COMPLETED,
-            )
-            outcome = ApprovalWorkflowOutcome.model_validate((await child).model_dump())
-            if (outcome.approval_id, outcome.round, outcome.subject_digest) != (
-                child_request.approval_id,
-                child_request.round,
-                child_request.subject_digest,
-            ):
-                raise ApplicationError(
-                    "Approval outcome differs from its exact Task subject",
-                    type="GridCrewInvalidTaskFact",
-                    non_retryable=True,
+            while True:
+                self._phase, self._human_round = "waiting_agent_approval", child_request.round
+                state.approval_round = child_request
+                child = await workflow.start_child_workflow(
+                    APPROVAL_WORKFLOW_NAME,
+                    child_request,
+                    id=child_request.child_workflow_id,
+                    task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                    result_type=ApprovalWorkflowOutcome,
+                    cancellation_type=workflow.ChildWorkflowCancellationType.WAIT_CANCELLATION_COMPLETED,
                 )
-            if outcome.decision == "changes_requested" and workflow.patched(
-                task_agent.REVIEW_PATCH
-            ):
-                child_run_id = child.first_execution_run_id
-                if child_run_id is None:
+                outcome = ApprovalWorkflowOutcome.model_validate((await child).model_dump())
+                if (outcome.approval_id, outcome.round, outcome.subject_digest) != (
+                    child_request.approval_id,
+                    child_request.round,
+                    child_request.subject_digest,
+                ):
                     raise ApplicationError(
-                        "Review child has no actual execution identity",
+                        "Approval outcome differs from its exact Task subject",
                         type="GridCrewInvalidTaskFact",
                         non_retryable=True,
                     )
-                return await self._resume_agent_review(
-                    request, bootstrap, child_request, outcome, child_run_id, paused, credit
+                if outcome.decision == "timed_out" and workflow.patched(
+                    task_agent.ESCALATION_PATCH
+                ):
+                    if (
+                        child_request.round == 1
+                        and child_request.escalation_principal_id is not None
+                    ):
+                        first_run_id = child.first_execution_run_id
+                        if first_run_id is None:
+                            raise ApplicationError(
+                                "Timed out child has no physical identity",
+                                type="GridCrewInvalidTaskFact",
+                                non_retryable=True,
+                            )
+                        opening, child_request, reference = await self._escalate_agent_approval(
+                            opening, child_request, outcome, first_run_id, paused
+                        )
+                        continue
+                    self._phase = (
+                        "blocked_no_escalation"
+                        if child_request.round == 1
+                        else "blocked_escalation_expired"
+                    )
+                    await workflow.wait_condition(lambda: False)
+                if outcome.decision == "changes_requested" and workflow.patched(
+                    task_agent.REVIEW_PATCH
+                ):
+                    child_run_id = child.first_execution_run_id
+                    if child_run_id is None:
+                        raise ApplicationError(
+                            "Review child has no actual execution identity",
+                            type="GridCrewInvalidTaskFact",
+                            non_retryable=True,
+                        )
+                    return await self._resume_agent_review(
+                        request, bootstrap, child_request, outcome, child_run_id, paused, credit
+                    )
+                if outcome.decision not in {"approved", "conditionally_approved"}:
+                    raise ApplicationError(
+                        "Task approval did not authorize this plan",
+                        type="GridCrewAgentInterventionRequired",
+                        non_retryable=True,
+                    )
+                resumed = workflow.now()
+                conditions = outcome.conditions
+                child_run_id = child.first_execution_run_id
+                if child_run_id is None:
+                    raise ApplicationError(
+                        "Approval child has no actual execution identity",
+                        type="GridCrewInvalidTaskFact",
+                        non_retryable=True,
+                    )
+                result = TaskAgentApprovalExecution(
+                    approval_id=reference.approval_id,
+                    round=reference.round,
+                    subject_digest=reference.subject_checksum,
+                    preparation_operation_id=reference.operation_id,
+                    preparation_checksum=reference.document_checksum,
+                    plan_checksum=opening.plan_checksum,
+                    child_workflow_id=child_request.child_workflow_id,
+                    child_run_id=child_run_id,
+                    outcome_checksum=hashlib.sha256(
+                        assembly_bytes(outcome.model_dump(mode="json"))
+                    ).hexdigest(),
+                    original_deadline=inputs.deadline,
+                    approval_deadline=child_request.deadline_at,
+                    paused_at=paused,
+                    resumed_at=resumed,
+                    remaining_microseconds=credit,
+                    deadline=min(
+                        resumed + timedelta(microseconds=credit), child_request.deadline_at
+                    ),
+                    max_output_bytes=conditions.max_output_bytes if conditions else None,
+                    require_source_checksum=conditions.require_source_checksum
+                    if conditions
+                    else None,
+                    escalation_origin=reference.escalation_origin,
                 )
-            if outcome.decision not in {"approved", "conditionally_approved"}:
+                state.approval_execution = result
+                return result
+        finally:
+            state.approval_round = None
+
+    async def _escalate_agent_approval(
+        self,
+        opening: TaskAgentApprovalOpenRequest,
+        source: TaskAgentApprovalWorkflowInput,
+        outcome: ApprovalWorkflowOutcome,
+        child_run_id: str,
+        paused: datetime,
+    ) -> tuple[
+        TaskAgentApprovalOpenRequest, TaskAgentApprovalWorkflowInput, TaskAgentApprovalReference
+    ]:
+        frame = TaskAgentEscalationRequest(
+            source=source,
+            outcome=outcome,
+            child_run_id=child_run_id,
+            original_deadline=opening.decision.inputs.deadline,
+            paused_at=paused,
+            selected_at=workflow.now(),
+            deadline_at=self._agent_approval_deadline(),
+        )
+        state = self._agent_query
+        self._phase = "preparing_agent_escalation"
+        state.escalation_checksum = task_agent_escalation_checksum(frame)
+        state.escalation_activity_id = (
+            f"m3-approval-escalate-{opening.decision.inputs.context.input_revision}"
+        )
+        state.escalation_deadline, state.escalation_generation = (
+            frame.control_deadline,
+            source.parent.run_generation,
+        )
+        try:
+            result = await workflow.execute_activity(
+                task_agent.ESCALATE_APPROVAL,
+                frame,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=TaskAgentApprovalReference,
+                activity_id=state.escalation_activity_id,
+                **task_agent._options(frame.control_deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            reference = TaskAgentApprovalReference.model_validate(result.model_dump())
+            if reference.escalation_origin != frame.origin():
                 raise ApplicationError(
-                    "Task approval did not authorize this plan",
-                    type="GridCrewAgentInterventionRequired",
-                    non_retryable=True,
-                )
-            resumed = workflow.now()
-            conditions = outcome.conditions
-            child_run_id = child.first_execution_run_id
-            if child_run_id is None:
-                raise ApplicationError(
-                    "Approval child has no actual execution identity",
+                    "Escalation reference differs from its actual timeout",
                     type="GridCrewInvalidTaskFact",
                     non_retryable=True,
                 )
-            result = TaskAgentApprovalExecution(
-                approval_id=reference.approval_id,
-                round=reference.round,
-                subject_digest=reference.subject_checksum,
-                preparation_operation_id=reference.operation_id,
-                preparation_checksum=reference.document_checksum,
-                plan_checksum=opening.plan_checksum,
-                child_workflow_id=child_request.child_workflow_id,
-                child_run_id=child_run_id,
-                outcome_checksum=hashlib.sha256(
-                    assembly_bytes(outcome.model_dump(mode="json"))
-                ).hexdigest(),
-                original_deadline=inputs.deadline,
-                approval_deadline=child_request.deadline_at,
-                paused_at=paused,
-                resumed_at=resumed,
-                remaining_microseconds=credit,
-                deadline=min(resumed + timedelta(microseconds=credit), child_request.deadline_at),
-                max_output_bytes=conditions.max_output_bytes if conditions else None,
-                require_source_checksum=conditions.require_source_checksum if conditions else None,
+            opening = opening.model_copy(
+                update={
+                    "round": 2,
+                    "approver_principal_id": source.escalation_principal_id,
+                    "escalation_principal_id": None,
+                    "deadline_at": frame.deadline_at,
+                }
             )
-            state.approval_execution = result
-            return result
+            return opening, agent_approval_child_input(opening, reference), reference
+        except ActivityError as error:
+            cause = error.cause
+            if isinstance(cause, ApplicationError) and cause.type in {
+                "GridCrewAuthorizationDenied",
+                "GridCrewInvalidTaskFact",
+            }:
+                self._phase = "blocked_escalation_unavailable"
+                await workflow.wait_condition(lambda: False)
+            raise
         finally:
-            state.approval_round = None
+            state.escalation_checksum, state.escalation_activity_id = None, None
+            state.escalation_deadline, state.escalation_generation = None, None
 
     async def _resume_agent_review(
         self,
@@ -889,6 +994,10 @@ class DigitalEmployeeTaskWorkflow:
     @workflow.query(name=task_agent.APPROVAL_OPEN_ADMISSION_QUERY)
     def agent_approval_prepare_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("approval_open", "preparing_agent_approval")
+
+    @workflow.query(name=task_agent.ESCALATION_ADMISSION_QUERY)
+    def agent_escalation_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("escalation", "preparing_agent_escalation")
 
     @workflow.query(name=task_agent.REVIEW_ADMISSION_QUERY)
     def agent_review_admission(self) -> TaskAgentPlanAdmission:

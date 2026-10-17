@@ -79,10 +79,16 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
         *,
         prepare_subject: bool = True,
         automatic_seconds: int | None = None,
+        with_escalation: bool = True,
     ) -> "ApprovalRoundFixture":
         self = cast(
             ApprovalRoundFixture,
-            await super().create(monkeypatch, dependency_risk, automatic_seconds=automatic_seconds),
+            await super().create(
+                monkeypatch,
+                dependency_risk,
+                automatic_seconds=automatic_seconds,
+                with_escalation=with_escalation,
+            ),
         )
         self.approvals, self.rounds, self.commands = {}, {}, {}
         self.decisions, self.command_receipts = [], []

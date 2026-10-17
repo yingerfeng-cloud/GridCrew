@@ -71,6 +71,9 @@ APPROVAL_EXECUTION_QUERY = "task_agent_approval_execution_v1"
 REVIEW_INPUT = "gridcrew.task.agent.review_input.v1"
 REVIEW_ADMISSION_QUERY = "task_agent_review_admission_v1"
 REVIEW_PATCH = "m3-task-agent-human-review-replan-v1"
+ESCALATE_APPROVAL = "gridcrew.task.agent.escalate_approval.v1"
+ESCALATION_ADMISSION_QUERY = "task_agent_escalation_admission_v1"
+ESCALATION_PATCH = "m3-task-agent-fixed-approval-escalation-v1"
 
 
 @dataclass
@@ -116,6 +119,10 @@ class TaskAgentQueryState:
     review_activity_id: str | None = None
     review_deadline: datetime | None = None
     review_generation: int | None = None
+    escalation_checksum: str | None = None
+    escalation_activity_id: str | None = None
+    escalation_deadline: datetime | None = None
+    escalation_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:

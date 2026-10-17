@@ -14,6 +14,7 @@ from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import QueryRejectCondition
 
 from gridcrew_temporal_workflows.approval_cancellation import _history
+from gridcrew_temporal_workflows.approval_escalation_history import verify_escalation_history
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
     TASK_CONTROL_TASK_QUEUE,
@@ -196,10 +197,22 @@ class TemporalTaskAgentReviewVerifier:
                 ):
                     raise _reject()
                 pause_task = events[attr.workflow_task_completed_event_id]
-                paused = events[
-                    pause_task.workflow_task_completed_event_attributes.started_event_id
-                ]
-                if paused.event_time.ToDatetime(tzinfo=UTC) != request.paused_at:
+                if f.preparation.escalation_origin is not None:
+                    paused_at = await verify_escalation_history(
+                        self.client,
+                        binding,
+                        events,
+                        f.preparation.escalation_origin,
+                        current_child_initiated_id=init.event_id,
+                        current_preparation_checksum=f.preparation.document_checksum,
+                        deadline_at=f.deadline_at,
+                    )
+                else:
+                    paused = events[
+                        pause_task.workflow_task_completed_event_attributes.started_event_id
+                    ]
+                    paused_at = paused.event_time.ToDatetime(tzinfo=UTC)
+                if paused_at != request.paused_at:
                     raise _reject()
                 completed = [
                     e

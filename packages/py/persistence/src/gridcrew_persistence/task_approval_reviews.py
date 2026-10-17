@@ -46,6 +46,7 @@ from gridcrew_persistence.models import (
     Evidence,
     Task,
 )
+from gridcrew_persistence.task_agent_approval_assignments import approval_assignment
 from gridcrew_persistence.task_agent_approval_documents import load_approval_document
 
 
@@ -181,9 +182,7 @@ class SqlTaskApprovalReviews:
                 frame.approver_principal_id,
                 frame.escalation_principal_id,
             ) != (
-                manifest.execution_principal_id,
-                manifest.approver_principal_id,
-                manifest.escalation_principal_id,
+                *approval_assignment(manifest, escalated=reference.escalation_origin is not None),
             ):
                 raise InvalidMutation("Recorded approval assignment differs from its Task")
             release = await session.scalar(

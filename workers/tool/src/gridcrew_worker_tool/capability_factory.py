@@ -40,6 +40,7 @@ from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_approval_escalation import SqlTaskAgentApprovalEscalation
 from gridcrew_persistence.task_agent_approval_opening import SqlTaskAgentApprovalPreparer
 from gridcrew_persistence.task_agent_approval_rounds import SqlTaskAgentApprovalSubjects
 from gridcrew_persistence.task_agent_input_opening import SqlTaskAgentInputOpener
@@ -50,6 +51,7 @@ from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSourc
 from gridcrew_temporal_workflows.agent_approval_execution import (
     TemporalTaskAgentApprovalRoundVerifier,
 )
+from gridcrew_temporal_workflows.approval_escalation import TemporalApprovalEscalationVerifier
 from gridcrew_temporal_workflows.review_agent_execution import TemporalTaskAgentReviewVerifier
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentApprovalOpenVerifier,
@@ -80,6 +82,9 @@ from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+from gridcrew_worker_tool.task_agent_approval_escalation import (
+    TaskAgentApprovalEscalationActivities,
+)
 from gridcrew_worker_tool.task_agent_approval_opening import TaskAgentApprovalOpenActivities
 from gridcrew_worker_tool.task_agent_input_opening import TaskAgentInputOpenActivities
 from gridcrew_worker_tool.task_agent_review_inputs import TaskAgentReviewActivities
@@ -115,6 +120,7 @@ class CapabilityComposition:
     approval_opening: TaskAgentApprovalOpenActivities | None = None
     approval_subjects: SqlTaskAgentApprovalSubjects | None = None
     review_inputs: TaskAgentReviewActivities | None = None
+    approval_escalation: TaskAgentApprovalEscalationActivities | None = None
 
 
 def capability_activities(
@@ -245,6 +251,13 @@ def capability_activities(
                 sessions,
                 SqlTaskAgentApprovalSubjects(bindings.decisions, authorization, None),
                 TemporalTaskAgentReviewVerifier(client),
+            )
+        ),
+        TaskAgentApprovalEscalationActivities(
+            SqlTaskAgentApprovalEscalation(
+                sessions,
+                SqlTaskAgentApprovalSubjects(bindings.decisions, authorization, None),
+                TemporalApprovalEscalationVerifier(client),
             )
         ),
     )

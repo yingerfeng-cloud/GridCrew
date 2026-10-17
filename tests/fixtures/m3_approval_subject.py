@@ -94,6 +94,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
         dependency_risk: Risk | None = None,
         *,
         automatic_seconds: int | None = None,
+        with_escalation: bool = True,
     ) -> "ApprovalSubjectFixture":
         d = DecisionFixture()
         if dependency_risk is not None:
@@ -144,7 +145,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
             sources=d.m.references[1:],
             require_approval=True,
             approver_principal_id=approver,
-            escalation_principal_id=escalation,
+            escalation_principal_id=escalation if with_escalation else None,
         )
         inputs = ModelCallInputs.model_validate(
             {
@@ -208,7 +209,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
             plan_checksum="a" * 64,
             round=1,
             approver_principal_id=approver,
-            escalation_principal_id=escalation,
+            escalation_principal_id=escalation if with_escalation else None,
             deadline_at=datetime.now(UTC) + timedelta(hours=23),
             correlation_id="synthetic-approval",
             trace_id="a" * 32,

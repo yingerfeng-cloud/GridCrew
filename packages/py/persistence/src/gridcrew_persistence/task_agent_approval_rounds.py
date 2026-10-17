@@ -77,6 +77,7 @@ from gridcrew_persistence.models import (
     WorkflowExecutionChain,
     WorkflowExecutionRun,
 )
+from gridcrew_persistence.task_agent_approval_assignments import approval_assignment
 from gridcrew_persistence.task_agent_approval_documents import load_approval_document
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
@@ -127,16 +128,21 @@ class SqlTaskAgentApprovalSubjects:
         if phase != "timeout":
             if phase == "decide" and datetime.now(UTC) >= request.deadline_at:
                 raise InvalidMutation("Human approval deadline expired during source revalidation")
-            await self._authorize(session, task, request.approval_id)
+            await self._authorize(
+                session,
+                task,
+                request.approval_id,
+                escalated=request.preparation.escalation_origin is not None,
+            )
             manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
             if (
                 request.execution_principal_id,
                 request.approver_principal_id,
                 request.escalation_principal_id,
             ) != (
-                manifest.execution_principal_id,
-                manifest.approver_principal_id,
-                manifest.escalation_principal_id,
+                *approval_assignment(
+                    manifest, escalated=request.preparation.escalation_origin is not None
+                ),
             ):
                 raise InvalidMutation("Human subject assignment changed")
             revision = await _latest_revision(session, task)
@@ -150,7 +156,7 @@ class SqlTaskAgentApprovalSubjects:
         await self._verify_round(request, phase)
 
     async def _authorize(
-        self, session: AsyncSession, task: Task, approval_id: UUID
+        self, session: AsyncSession, task: Task, approval_id: UUID, *, escalated: bool = False
     ) -> AuthorizationSubject:
         manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
         if (
@@ -160,10 +166,11 @@ class SqlTaskAgentApprovalSubjects:
             or task.requester_principal_id == manifest.escalation_principal_id
         ):
             raise InvalidMutation("Human round requires fixed independent Task assignments")
+        _, assigned, _ = approval_assignment(manifest, escalated=escalated)
         executor = None
         for identity, action, human in (
             (manifest.execution_principal_id, Action.EXECUTION_OPERATE, False),
-            (manifest.approver_principal_id, Action.APPROVAL_DECIDE, True),
+            (assigned, Action.APPROVAL_DECIDE, True),
         ):
             row = await session.get(Principal, identity)
             if (
@@ -224,7 +231,13 @@ class SqlTaskAgentApprovalSubjects:
         phase: ApprovalRoundPhase,
     ) -> TaskAgentApprovalWorkflowInput:
         if phase != "timeout":
-            await self._authorize(session, task, record.approval_id)
+            manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+            await self._authorize(
+                session,
+                task,
+                record.approval_id,
+                escalated=record.approver_principal_id == manifest.escalation_principal_id,
+            )
         operation_id = uuid5(record.approval_id, f"round:{record.round}")
         document, reference = await self._load(session, task, operation_id)
         request = agent_approval_workflow_input(document, reference)
@@ -271,16 +284,21 @@ class SqlTaskAgentApprovalSubjects:
             raise InvalidMutation("Human subject belongs to another Task or child")
         # Authorization and actual parent/child proof precede protected source reads.
         if phase != "timeout":
-            await self._authorize(session, task, request.approval_id)
+            await self._authorize(
+                session,
+                task,
+                request.approval_id,
+                escalated=request.preparation.escalation_origin is not None,
+            )
             manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
             if (
                 request.execution_principal_id,
                 request.approver_principal_id,
                 request.escalation_principal_id,
             ) != (
-                manifest.execution_principal_id,
-                manifest.approver_principal_id,
-                manifest.escalation_principal_id,
+                *approval_assignment(
+                    manifest, escalated=request.preparation.escalation_origin is not None
+                ),
             ):
                 raise InvalidMutation("Human subject assignment changed")
         await self._execution(session, task, request)
@@ -301,7 +319,12 @@ class SqlTaskAgentApprovalSubjects:
             ):
                 raise InvalidMutation("Human round targets a stale accepted input")
             await self._sources(session, task, request, document, phase)
-            await self._authorize(session, task, request.approval_id)
+            await self._authorize(
+                session,
+                task,
+                request.approval_id,
+                escalated=request.preparation.escalation_origin is not None,
+            )
         # Timeout only records a negative Temporal fact; source revocation cannot erase it.
         await self._execution(session, task, request)
         await self._verify_round(request, phase)

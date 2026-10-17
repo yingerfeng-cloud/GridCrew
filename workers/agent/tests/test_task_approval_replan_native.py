@@ -20,6 +20,10 @@ from gridcrew_contracts import (
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.task_agent_approval_round import (
+    HumanApprovalInput,
+    TaskAgentApprovalWorkflowInput,
+)
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 from gridcrew_contracts.task_agent_review import TaskAgentReviewDocument, TaskAgentReviewRequest
 from gridcrew_persistence.models import InputRevision
@@ -31,6 +35,7 @@ from gridcrew_temporal_workflows import (
     task_agent,
 )
 from gridcrew_temporal_workflows.constants import (
+    APPROVAL_BEGIN_ACTIVITY_NAME,
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
     TASK_PREPARE_ACTIVITY_NAME,
@@ -64,6 +69,7 @@ class TaskReviewActions(TaskApprovalActions):
         self.monkeypatch = monkeypatch
         self.cognitions: list[ModelCallInputs] = []
         self.resumptions: list[TaskAgentResumeRequest] = []
+        self.opened_approvals: asyncio.Queue[TaskAgentApprovalWorkflowInput] = asyncio.Queue()
         self.allow_review = asyncio.Event()
         self.allow_review.set()
         f.review_inputs.native = TemporalTaskAgentReviewVerifier(client)
@@ -79,6 +85,13 @@ class TaskReviewActions(TaskApprovalActions):
             native_resume=TemporalTaskAgentResumeVerifier(client),
             revisions=f.revision_reader,
         )
+
+    @activity.defn(name=APPROVAL_BEGIN_ACTIVITY_NAME)
+    async def begin(self, request: HumanApprovalInput) -> HumanApprovalInput:
+        result = await super().begin(request)
+        assert isinstance(result, TaskAgentApprovalWorkflowInput)
+        self.opened_approvals.put_nowait(result)
+        return result
 
     @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
     async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
@@ -205,8 +218,8 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                 id="actual-review-" + f.task.id.hex,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
             )
-            await asyncio.wait_for(actions.begun.wait(), 15)
-            first_frame = f.frame
+            first_frame = await asyncio.wait_for(actions.opened_approvals.get(), 15)
+            assert first_frame == f.frame
             first_child = env.client.get_workflow_handle(first_frame.child_workflow_id)
             assert not actions.steps and not actions.deliveries
             if mode == "late_return":
@@ -246,15 +259,10 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                 )
                 return
 
-            async def next_approval() -> None:
-                for _ in range(200):
-                    if len(f.rounds) == 2:
-                        return
-                    await asyncio.sleep(0.03)
-                raise AssertionError("Task did not reach a new independent approval")
-
-            await asyncio.wait_for(next_approval(), 15)
-            second_frame = f.frame
+            # Await actual successful begin, within the existing outer bound. A
+            # six-second row poll could expire while a restarted Worker recovered.
+            second_frame = await asyncio.wait_for(actions.opened_approvals.get(), 15)
+            assert second_frame == f.frame and len(f.rounds) == 2
             second_child = env.client.get_workflow_handle(second_frame.child_workflow_id)
             assert second_frame.approval_id != first_frame.approval_id
             assert second_frame.subject_digest != first_frame.subject_digest

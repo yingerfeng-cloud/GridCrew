@@ -83,7 +83,9 @@ class SqlTaskAgentReviewInputs:
             )
             if task is None:
                 raise ResourceNotFound("Original review Task is unavailable")
-            actor = await self.subjects._authorize(session, task, f.approval_id)
+            actor = await self.subjects._authorize(
+                session, task, f.approval_id, escalated=f.preparation.escalation_origin is not None
+            )
             await self.subjects._execution(session, task, f)
             if (
                 actor.principal_id,
@@ -299,7 +301,9 @@ class SqlTaskAgentReviewInputs:
                     )
                 )
                 await session.flush()
-            await self.subjects._authorize(session, task, f.approval_id)
+            await self.subjects._authorize(
+                session, task, f.approval_id, escalated=f.preparation.escalation_origin is not None
+            )
             await self.subjects._execution(session, task, f)
             if await read_review_command(session, task, schema) != (reason, outcome):
                 raise ResourceConflict("Human review changed during input projection")

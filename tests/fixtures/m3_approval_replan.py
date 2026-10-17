@@ -71,6 +71,7 @@ class ReviewFixture(CancellationFixture):
         *,
         prepare_subject: bool = True,
         automatic_seconds: int | None = None,
+        with_escalation: bool = True,
     ) -> "ReviewFixture":
         self = cast(
             ReviewFixture,
@@ -79,6 +80,7 @@ class ReviewFixture(CancellationFixture):
                 dependency_risk,
                 prepare_subject=prepare_subject,
                 automatic_seconds=automatic_seconds,
+                with_escalation=with_escalation,
             ),
         )
         self.input_rows = {InputRequest: [], InputRevision: [], InputRevisionArtifact: []}

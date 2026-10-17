@@ -1,6 +1,7 @@
 """Protected approval preparation facts and small refs; none authorize execution."""
 
 import hashlib
+from datetime import timedelta
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -19,6 +20,7 @@ from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_execution import ModelExecutionBinding, NativeReference
 from gridcrew_contracts.task_agent import TaskAgentDecisionRequest
+from gridcrew_contracts.task_agent_escalation_origin import TaskAgentEscalationOrigin
 
 Risk = Literal["low", "medium", "high", "critical"]
 
@@ -178,6 +180,9 @@ class TaskAgentApprovalDocument(FrozenContract):
     parameters: tuple[TaskAgentApprovalParameters, ...] = Field(min_length=1, max_length=8)
     binding: ModelExecutionBinding
     prepared_at: AwareDatetime
+    escalation_origin: TaskAgentEscalationOrigin | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def exact_original_preparation(self) -> Self:
@@ -203,12 +208,24 @@ class TaskAgentApprovalDocument(FrozenContract):
             or self.binding.run_generation != c.run_generation
             or s.sources != request.decision.inputs.input_references
             or self.prepared_at >= request.deadline_at
-            or self.prepared_at >= request.decision.inputs.deadline
+            or (
+                self.escalation_origin is None
+                and self.prepared_at >= request.decision.inputs.deadline
+            )
             or len(assembly_bytes(self.model_dump(mode="json"))) > 262144
         ):
             raise ValueError(
                 "Approval preparation cannot replace its source, parameters or native generation"
             )
+        origin = self.escalation_origin
+        if origin is not None and (
+            request.round != 2
+            or request.escalation_principal_id is not None
+            or origin.original_deadline != request.decision.inputs.deadline
+            or not origin.selected_at <= self.prepared_at < request.deadline_at
+            or request.deadline_at > origin.selected_at + timedelta(days=1)
+        ):
+            raise ValueError("Escalated document must preserve its actual first timeout")
         return self
 
 
@@ -228,6 +245,9 @@ class TaskAgentApprovalReference(FrozenContract):
     parent: ModelExecutionBinding | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    escalation_origin: TaskAgentEscalationOrigin | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def exact_ids(self) -> Self:
@@ -244,17 +264,18 @@ def task_agent_approval_subject_checksum(
     """Bind human assignment/round/deadline as well as exact protected subject facts."""
     non_nil_uuid(approval_id, "approval_id")
     r = document.request
-    return hashlib.sha256(
-        assembly_bytes(
-            {
-                "subject": document.subject.model_dump(mode="json"),
-                "approval_id": str(approval_id),
-                "round": r.round,
-                "approver_principal_id": str(r.approver_principal_id),
-                "escalation_principal_id": str(r.escalation_principal_id)
-                if r.escalation_principal_id
-                else None,
-                "deadline_at": r.deadline_at.isoformat(),
-            }
-        )
-    ).hexdigest()
+    body = {
+        "subject": document.subject.model_dump(mode="json"),
+        "approval_id": str(approval_id),
+        "round": r.round,
+        "approver_principal_id": str(r.approver_principal_id),
+        "escalation_principal_id": str(r.escalation_principal_id)
+        if r.escalation_principal_id
+        else None,
+        "deadline_at": r.deadline_at.isoformat(),
+    }
+    if document.escalation_origin is not None:
+        body["escalation_origin_checksum"] = hashlib.sha256(
+            assembly_bytes(document.escalation_origin.model_dump(mode="json"))
+        ).hexdigest()
+    return hashlib.sha256(assembly_bytes(body)).hexdigest()
