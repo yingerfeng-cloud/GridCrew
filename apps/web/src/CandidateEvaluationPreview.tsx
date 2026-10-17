@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 
 import { request } from "./api";
+import { EvaluationApprovalAssignment } from "./EvaluationApprovalAssignment";
 
 type Schemas = components["schemas"];
 type Plan = Schemas["CandidateEvaluationPlanView"];
@@ -137,6 +138,12 @@ export function CandidateEvaluationPreview({
           轮真实评测；本次核对不会创建运行或授予发布资格。
         </Typography.Paragraph>
         <Typography.Text>候选专属隔离空间：{candidate.evaluation_workspace_id}</Typography.Text>
+        <EvaluationApprovalAssignment
+          key={`${principal.selected_tenant_id}:${principal.principal_id}:${candidate.release_id}:${candidate.checksum}`}
+          principal={principal}
+          candidate={candidate}
+          actions={actions}
+        />
         {suites.isError ? (
           <Alert type="error" title="评测套件读取失败" description={suites.error.message} />
         ) : null}

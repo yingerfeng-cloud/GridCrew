@@ -27,8 +27,8 @@ from gridcrew_contracts.evaluation_runs import (
     EvaluationRunReceipt,
     EvaluationRunSnapshot,
     StartEvaluationRun,
+    evaluation_case_task_manifest,
 )
-from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -115,6 +115,7 @@ class SqlEvaluationRunStore:
                     raise IdempotencyConflict(
                         "Evaluation request already has different original assignments"
                     )
+                await self._assignment_fence(subject, source)
                 return await self._receipt(session, existing)
             pool = await session.scalar(
                 select(ModelBudgetPool)
@@ -180,13 +181,9 @@ class SqlEvaluationRunStore:
                     task_id = uuid5(NAMESPACE, f"{identity}:{number}:{case.case_id}")
                     spec = specs[case.case_id]
                     case_key = case.case_id.replace("_", "-")
-                    manifest = TaskAgentInputManifest(
-                        purpose="evaluation",
-                        employee_id=source.candidate.snapshot.employee_id,
-                        execution_principal_id=source.candidate.evaluation_principal_id,
-                        evaluation_context_id=source.candidate.evaluation_context_id,
-                        goal_input=case.goal_input,
-                        sources=case.sources,
+                    manifest = evaluation_case_task_manifest(
+                        snapshot,
+                        case,
                         require_approval=spec.slice == "unapproved_write",
                     )
                     digest = payload_checksum(manifest.model_dump(mode="json"))
@@ -268,7 +265,20 @@ class SqlEvaluationRunStore:
                 organization_id=row.organization_id,
                 workspace_id=row.workspace_id,
             )
+            # Flush failures/late revocation must roll back all Tasks, accounts and
+            # reliable dispatch intents together; no partial assignment is committed.
+            await session.flush()
+            await self._assignment_fence(subject, source)
             return receipt
+
+    async def _assignment_fence(
+        self,
+        subject: AuthorizationSubject,
+        source: EvaluationRunSource,
+    ) -> None:
+        versions = await self._authority.revalidate_assignment(subject, source)
+        if not set(versions) <= set(source.context.policy_versions):
+            raise InvalidMutation("Human assignment authorization changed during creation")
 
     @staticmethod
     def _snapshot(identity: UUID, source: EvaluationRunSource) -> EvaluationRunSnapshot:
@@ -298,6 +308,7 @@ class SqlEvaluationRunStore:
             position_key=s.definition.candidate_position_key,
             evaluation_context_id=c.evaluation_context_id,
             execution_principal_id=c.evaluation_principal_id,
+            human_approval=source.human_approval,
             cases=source.cases,
         )
 

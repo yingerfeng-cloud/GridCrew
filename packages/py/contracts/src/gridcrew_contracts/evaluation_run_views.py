@@ -15,6 +15,7 @@ from gridcrew_contracts.evaluation import PositionKey
 from gridcrew_contracts.evaluation_runs import EvaluationCaseTaskReference
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
 from gridcrew_contracts.execution import ExecutionProjectionView
+from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 
 
 class EvaluationRunView(FrozenContract):
@@ -28,6 +29,9 @@ class EvaluationRunView(FrozenContract):
     rules: FrozenEvaluationRules
     configuration_checksum: Checksum
     position_key: PositionKey
+    human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     complete_rounds: Literal[3] = 3
     checksum: Checksum
     assigned_task_count: Literal[180] = 180

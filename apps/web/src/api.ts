@@ -180,8 +180,15 @@ export function requestTaskCancel(
   });
 }
 
+export function listUsersPage(cursor?: string): Promise<PrincipalList> {
+  return request<PrincipalList>(
+    `/api/v1/users?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    { cache: "no-store" },
+  );
+}
+
 export function listUsers(): Promise<PrincipalList> {
-  return request<PrincipalList>("/api/v1/users?limit=100");
+  return listUsersPage();
 }
 
 export function getEvidence(evidenceId: string): Promise<EvidenceView> {

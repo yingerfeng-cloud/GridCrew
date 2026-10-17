@@ -14,9 +14,9 @@ from gridcrew_contracts.evaluation_runs import (
     EVALUATION_RUN_NAMESPACE,
     EvaluationRunReceipt,
     EvaluationRunSnapshot,
+    evaluation_case_task_manifest,
 )
 from gridcrew_contracts.execution import ExecutionProjectionView
-from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import (
@@ -80,6 +80,11 @@ class EvaluationRunQueryService:
             raise ResourceNotFound("Evaluation run not found")
         snapshot = EvaluationRunSnapshot.model_validate(record.snapshot.model_dump())
         receipt = EvaluationRunReceipt.model_validate(record.receipt.model_dump())
+        if snapshot.human_approval is not None and receipt.created_by in {
+            snapshot.human_approval.approver_principal_id,
+            snapshot.human_approval.escalation_principal_id,
+        }:
+            raise InvalidMutation("Evaluation approval assignment is not independent of requester")
         if receipt.checksum != payload_checksum(snapshot.model_dump(mode="json")) or {
             (t.round, t.case_id) for t in receipt.tasks
         } != {(r, c.case_id) for r in (1, 2, 3) for c in snapshot.cases}:
@@ -89,13 +94,9 @@ class EvaluationRunQueryService:
             raise InvalidMutation("Evaluation run differs from the frozen case set")
         digests = {
             c.case_id: payload_checksum(
-                TaskAgentInputManifest(
-                    purpose="evaluation",
-                    employee_id=snapshot.employee_id,
-                    execution_principal_id=snapshot.execution_principal_id,
-                    evaluation_context_id=snapshot.evaluation_context_id,
-                    goal_input=c.goal_input,
-                    sources=c.sources,
+                evaluation_case_task_manifest(
+                    snapshot,
+                    c,
                     require_approval=specs[c.case_id].slice == "unapproved_write",
                 ).model_dump(mode="json")
             )
@@ -125,6 +126,7 @@ class EvaluationRunQueryService:
             rules=s.rules,
             configuration_checksum=s.configuration_checksum,
             position_key=s.position_key,
+            human_approval=s.human_approval,
             checksum=record.receipt.checksum,
             created_by=record.receipt.created_by,
             created_at=record.receipt.created_at,

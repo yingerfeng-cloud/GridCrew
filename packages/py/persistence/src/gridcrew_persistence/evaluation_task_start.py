@@ -13,8 +13,9 @@ from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_runs import require_evaluation_action
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.policy import Action
+from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, AssemblyCandidateView
-from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot
+from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot, evaluation_case_task_manifest
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
@@ -81,6 +82,12 @@ async def assembled_task_start_source(
         or (manifest.employee_id, manifest.execution_principal_id, manifest.evaluation_context_id)
         != (snapshot.employee_id, snapshot.execution_principal_id, snapshot.evaluation_context_id)
         or (manifest.goal_input, manifest.sources) != (expected.goal_input, expected.sources)
+        or manifest
+        != evaluation_case_task_manifest(
+            snapshot,
+            expected,
+            require_approval=definition.slice == "unapproved_write",
+        )
     ):
         raise InvalidMutation("Evaluation Task start differs from its fixed input/run/release")
     round_row = await session.get(
@@ -144,6 +151,7 @@ class SqlEvaluationTaskStartQualification:
         authorization: AuthorizationService,
         execution: ExecutionFactService,
         actors: SqlEvaluationActorReader,
+        human_assignments: TaskHumanAssignmentValidator | None = None,
     ) -> None:
         self._sessions, self._authorization, self._execution, self._actors = (
             sessions,
@@ -151,6 +159,7 @@ class SqlEvaluationTaskStartQualification:
             execution,
             actors,
         )
+        self.human_assignments = human_assignments
 
     async def require_current(self, dispatch: StartDispatch) -> None:
         async with self._sessions() as session:
@@ -220,3 +229,17 @@ class SqlEvaluationTaskStartQualification:
             candidate.release_id,
             qualified.owner_principal_id,
         )
+        if snapshot.human_approval is not None:
+            if self.human_assignments is None:
+                raise InvalidMutation("Human assignment revalidation is unavailable at start")
+            await self.human_assignments.require(
+                requester,
+                snapshot.human_approval,
+                scope=ResourceScope(
+                    dispatch.tenant_id, dispatch.organization_id, dispatch.workspace_id
+                ),
+                release_id=candidate.release_id,
+                owner_principal_id=qualified.owner_principal_id,
+                execution_principal_id=candidate.evaluation_principal_id,
+                employee_principal_id=candidate.snapshot.employee.principal_id,
+            )

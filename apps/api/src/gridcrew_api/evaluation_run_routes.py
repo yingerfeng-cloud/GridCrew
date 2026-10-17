@@ -7,7 +7,12 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
+from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer
 from gridcrew_contracts.evaluation_run_views import EvaluationCaseProgressPage, EvaluationRunView
+from gridcrew_contracts.task_agent_assignments import (
+    CheckedEvaluationHumanAssignment,
+    CheckEvaluationHumanAssignment,
+)
 
 from gridcrew_api.registry_routes import ERRORS
 
@@ -16,6 +21,26 @@ def register_evaluation_run_routes(
     app: FastAPI, subject_dependency: Callable[..., Awaitable[AuthorizationSubject]]
 ) -> None:
     marker = Depends(subject_dependency)
+
+    @app.post(
+        "/api/v1/employee-releases/{release_id}/approval-assignments/check",
+        response_model=CheckedEvaluationHumanAssignment,
+        responses=ERRORS,
+        tags=["evaluation-runs"],
+        operation_id="check_evaluation_human_assignment",
+    )
+    async def check_assignment(
+        release_id: UUID,
+        payload: CheckEvaluationHumanAssignment,
+        request: Request,
+        response: Response,
+        subject: AuthorizationSubject = marker,
+    ) -> CheckedEvaluationHumanAssignment:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Vary"] = "Cookie"
+        return await cast(
+            EvaluationRunAuthorizer, request.app.state.runtime.evaluation_run_authority
+        ).check_human_assignment(subject, release_id, payload)
 
     @app.get(
         "/api/v1/evaluation-runs/{run_id}",

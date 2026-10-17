@@ -2010,6 +2010,86 @@
         "title": "CapabilitySchemasContract",
         "type": "object"
       },
+      "CheckEvaluationHumanAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "human_approval": {
+            "$ref": "#/components/schemas/TaskAgentHumanAssignment"
+          }
+        },
+        "required": [
+          "candidate_checksum",
+          "human_approval"
+        ],
+        "title": "CheckEvaluationHumanAssignment",
+        "type": "object"
+      },
+      "CheckedEvaluationHumanAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "evaluation_context_id": {
+            "format": "uuid",
+            "title": "Evaluation Context Id",
+            "type": "string"
+          },
+          "execution_principal_id": {
+            "format": "uuid",
+            "title": "Execution Principal Id",
+            "type": "string"
+          },
+          "human_approval": {
+            "$ref": "#/components/schemas/TaskAgentHumanAssignment"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "eligible_at_check",
+            "default": "eligible_at_check",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "release_id",
+          "candidate_checksum",
+          "evaluation_context_id",
+          "execution_principal_id",
+          "workspace_id",
+          "human_approval",
+          "checked_at"
+        ],
+        "title": "CheckedEvaluationHumanAssignment",
+        "type": "object"
+      },
       "CommandReceiptView": {
         "additionalProperties": false,
         "properties": {
@@ -4991,6 +5071,16 @@
           },
           "dataset": {
             "$ref": "#/components/schemas/DatasetVersionReference"
+          },
+          "human_approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAgentHumanAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "position_key": {
             "enum": [
@@ -10682,6 +10772,33 @@
           "steps"
         ],
         "title": "TaskAgentApprovalSubject",
+        "type": "object"
+      },
+      "TaskAgentHumanAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "approver_principal_id": {
+            "format": "uuid",
+            "title": "Approver Principal Id",
+            "type": "string"
+          },
+          "escalation_principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Principal Id"
+          }
+        },
+        "required": [
+          "approver_principal_id"
+        ],
+        "title": "TaskAgentHumanAssignment",
         "type": "object"
       },
       "TaskAgentInputValue": {
@@ -19262,6 +19379,109 @@
         "summary": "Get Employee Release",
         "tags": [
           "employee-releases"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/approval-assignments/check": {
+      "post": {
+        "operationId": "check_evaluation_human_assignment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckEvaluationHumanAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckedEvaluationHumanAssignment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Check Assignment",
+        "tags": [
+          "evaluation-runs"
         ]
       }
     },

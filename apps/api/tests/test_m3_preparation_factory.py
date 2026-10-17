@@ -5,6 +5,7 @@ from typing import cast
 import pytest
 from gridcrew_api import runtime as runtime_module
 from gridcrew_application import AuthorizationDenied, AuthorizationSnapshot
+from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_observability import create_noop_observability
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
@@ -39,6 +40,10 @@ async def test_actual_factory_preserves_iam_and_atomic_funding_adapter(
     # Constructor-only: do not initialize services, pollers or actual network connections.
     runtime = runtime_module.InfrastructureRuntime(generated_settings())
     try:
+        assignment = runtime.evaluation_run_authority.human_assignments
+        assert isinstance(assignment, TaskHumanAssignmentValidator)
+        assert assignment.authorization is runtime.authorization
+        assert assignment.identity is runtime.identity
         review = runtime.task_commands._approval_reviews
         assert isinstance(review, SqlTaskApprovalReviews)
         assert review.authorization is runtime.authorization

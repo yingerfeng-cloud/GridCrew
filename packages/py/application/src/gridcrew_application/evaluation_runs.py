@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -11,6 +12,11 @@ from gridcrew_contracts.evaluation_candidate_plans import PreviewCandidateEvalua
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
 from gridcrew_contracts.evaluation_runs import EvaluationCaseInputs, StartEvaluationRun
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteVersionView
+from gridcrew_contracts.task_agent_assignments import (
+    CheckedEvaluationHumanAssignment,
+    CheckEvaluationHumanAssignment,
+    TaskAgentHumanAssignment,
+)
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
 
@@ -34,6 +40,7 @@ from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.model_input_exports import case_input_payload
 from gridcrew_application.policy import Action
+from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 
 
 class EvaluationCaseInputStore(Protocol):
@@ -237,6 +244,7 @@ class EvaluationRunSource:
     cases: tuple[EvaluationCaseInputs, ...]
     configuration_checksum: str
     owner_principal_id: UUID
+    human_approval: TaskAgentHumanAssignment | None = None
 
 
 class EvaluationRunAuthorizer:
@@ -252,6 +260,7 @@ class EvaluationRunAuthorizer:
         actors: EvaluationActorReader,
         inputs: EvaluationCaseInputStore,
         artifacts: ArtifactService,
+        human_assignments: TaskHumanAssignmentValidator | None = None,
     ) -> None:
         self._authorization, self._assembly, self._plans = authorization, assembly, plans
         self._suites, self._datasets, self._platform = suites, datasets, platform
@@ -260,6 +269,142 @@ class EvaluationRunAuthorizer:
             actors,
             inputs,
             artifacts,
+        )
+        self.human_assignments = human_assignments
+
+    async def require_assignment(
+        self,
+        subject: AuthorizationSubject,
+        candidate: AssemblyCandidateView,
+        scope: ResourceScope,
+        owner: UUID,
+        assignment: TaskAgentHumanAssignment | None,
+    ) -> tuple[str, ...]:
+        if assignment is None:
+            return ()
+        if self.human_assignments is None:
+            raise InvalidMutation("Current human assignment validation is unavailable")
+        return await self.human_assignments.require(
+            subject,
+            assignment,
+            scope=scope,
+            release_id=candidate.release_id,
+            owner_principal_id=owner,
+            execution_principal_id=candidate.evaluation_principal_id,
+            employee_principal_id=candidate.snapshot.employee.principal_id,
+        )
+
+    async def revalidate_assignment(
+        self,
+        subject: AuthorizationSubject,
+        source: EvaluationRunSource,
+    ) -> tuple[str, ...]:
+        if source.human_approval is None:
+            return ()
+        versions: set[str] = set()
+        scope = ResourceScope(
+            source.suite.snapshot.tenant_id,
+            source.suite.snapshot.organization_id,
+            source.suite.snapshot.workspace_id,
+        )
+        for action in (Action.EVALUATION_RUN, Action.TASK_CREATE):
+            context = await require_evaluation_action(
+                self._authorization,
+                subject,
+                action,
+                scope,
+                source.candidate.release_id,
+                source.owner_principal_id,
+            )
+            versions.update(context.policy_versions)
+        assignment_versions = await self.require_assignment(
+            subject,
+            source.candidate,
+            scope,
+            source.owner_principal_id,
+            source.human_approval,
+        )
+        return tuple(sorted(versions | set(assignment_versions)))
+
+    async def check_human_assignment(
+        self,
+        subject: AuthorizationSubject,
+        release_id: UUID,
+        request: CheckEvaluationHumanAssignment,
+    ) -> CheckedEvaluationHumanAssignment:
+        request = CheckEvaluationHumanAssignment.model_validate(request.model_dump())
+        history = await self._assembly.get_candidate_history(subject, release_id)
+        candidate = history.receipt
+        workspace = await self._platform.get_workspace(subject, candidate.evaluation_workspace_id)
+        scope = ResourceScope(workspace.tenant_id, workspace.organization_id, workspace.id)
+        actor = await self._actors.actor(subject, candidate)
+        qualified = await self._execution.resolve_employee_release(
+            actor,
+            candidate.release_id,
+            employee_id=candidate.snapshot.employee_id,
+            purpose=ReleasePurpose.EVALUATION,
+            organization_id=workspace.organization_id,
+            workspace_id=workspace.id,
+            evaluation_context_id=candidate.evaluation_context_id,
+        )
+        if (
+            candidate.release_id != release_id
+            or history.status != "executable"
+            or (qualified.checksum, candidate.checksum) != (request.candidate_checksum,) * 2
+            or (workspace.tenant_id, workspace.organization_id, workspace.id, workspace.status)
+            != (
+                subject.tenant_id,
+                candidate.snapshot.scope.organization_id,
+                candidate.evaluation_workspace_id,
+                "active",
+            )
+        ):
+            raise InvalidMutation("Human assignment requires its exact current isolated candidate")
+        for action in (Action.EVALUATION_RUN, Action.TASK_CREATE):
+            await require_evaluation_action(
+                self._authorization,
+                subject,
+                action,
+                scope,
+                release_id,
+                qualified.owner_principal_id,
+            )
+        await self.require_assignment(
+            subject,
+            candidate,
+            scope,
+            qualified.owner_principal_id,
+            request.human_approval,
+        )
+        again = await self._assembly.get_candidate_history(subject, release_id)
+        current_workspace = await self._platform.get_workspace(subject, workspace.id)
+        if again != history or current_workspace != workspace:
+            raise InvalidMutation("Candidate or isolated scope changed during assignment check")
+        for action in (Action.EVALUATION_RUN, Action.TASK_CREATE):
+            await require_evaluation_action(
+                self._authorization,
+                subject,
+                action,
+                scope,
+                release_id,
+                qualified.owner_principal_id,
+            )
+        await self.require_assignment(
+            subject,
+            candidate,
+            scope,
+            qualified.owner_principal_id,
+            request.human_approval,
+        )
+        return CheckedEvaluationHumanAssignment(
+            tenant_id=subject.tenant_id,
+            release_id=release_id,
+            candidate_checksum=candidate.checksum,
+            evaluation_context_id=candidate.evaluation_context_id,
+            execution_principal_id=candidate.evaluation_principal_id,
+            workspace_id=workspace.id,
+            human_approval=request.human_approval,
+            checked_at=datetime.now(UTC),
         )
 
     async def prepare(
@@ -289,6 +434,7 @@ class EvaluationRunAuthorizer:
         await require_evaluation_action(
             self._authorization, subject, Action.TASK_CREATE, scope, candidate.release_id, owner
         )
+        await self.require_assignment(subject, candidate, scope, owner, request.human_approval)
         plan = await self._plans.preview(
             subject,
             candidate.release_id,
@@ -383,12 +529,34 @@ class EvaluationRunAuthorizer:
         task_context = await require_evaluation_action(
             self._authorization, subject, Action.TASK_CREATE, scope, candidate.release_id, owner
         )
+        assignment_policies = await self.require_assignment(
+            subject,
+            candidate,
+            scope,
+            owner,
+            request.human_approval,
+        )
         context = replace(
             context,
             policy_versions=tuple(
-                sorted(set((*context.policy_versions, *task_context.policy_versions)))
+                sorted(
+                    set(
+                        (
+                            *context.policy_versions,
+                            *task_context.policy_versions,
+                            *assignment_policies,
+                        )
+                    )
+                )
             ),
         )
         return EvaluationRunSource(
-            context, candidate, suite, dataset, tuple(cases), plan.configuration_checksum, owner
+            context,
+            candidate,
+            suite,
+            dataset,
+            tuple(cases),
+            plan.configuration_checksum,
+            owner,
+            request.human_approval,
         )

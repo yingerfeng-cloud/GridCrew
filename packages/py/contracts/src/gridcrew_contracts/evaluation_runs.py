@@ -15,6 +15,8 @@ from gridcrew_contracts.assembly import (
 )
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
+from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 
 EVALUATION_RUN_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
 
@@ -25,6 +27,9 @@ class StartEvaluationRun(FrozenContract):
     suite_id: UUID
     suite_version: Annotated[int, Field(strict=True, ge=1)]
     suite_checksum: Checksum
+    human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def identities(self) -> Self:
@@ -80,6 +85,9 @@ class EvaluationRunSnapshot(FrozenContract):
     position_key: PositionKey
     evaluation_context_id: UUID
     execution_principal_id: UUID
+    human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     complete_rounds: Literal[3] = 3
     cases: tuple[EvaluationCaseInputs, ...] = Field(min_length=60, max_length=60)
 
@@ -101,11 +109,36 @@ class EvaluationRunSnapshot(FrozenContract):
             or self.candidate.scope.organization_id not in {None, self.scope.organization_id}
             or self.candidate.scope.workspace_id not in {None, self.scope.workspace_id}
             or len({v.case_id for v in self.cases}) != 60
+            or (
+                self.human_approval is not None
+                and self.execution_principal_id
+                in {
+                    self.human_approval.approver_principal_id,
+                    self.human_approval.escalation_principal_id,
+                }
+            )
         ):
             raise ValueError(
                 "evaluation run requires one fixed scoped candidate and all unique cases"
             )
         return self
+
+
+def evaluation_case_task_manifest(
+    snapshot: EvaluationRunSnapshot, case: EvaluationCaseInputs, *, require_approval: bool
+) -> TaskAgentInputManifest:
+    assignment = snapshot.human_approval
+    return TaskAgentInputManifest(
+        purpose="evaluation",
+        employee_id=snapshot.employee_id,
+        execution_principal_id=snapshot.execution_principal_id,
+        evaluation_context_id=snapshot.evaluation_context_id,
+        goal_input=case.goal_input,
+        sources=case.sources,
+        require_approval=require_approval,
+        approver_principal_id=assignment.approver_principal_id if assignment else None,
+        escalation_principal_id=assignment.escalation_principal_id if assignment else None,
+    )
 
 
 class EvaluationCaseTaskReference(FrozenContract):

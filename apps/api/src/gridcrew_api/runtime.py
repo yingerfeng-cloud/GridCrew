@@ -42,6 +42,7 @@ from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.source_intents import SourceIntentService
 from gridcrew_application.source_registrations import SourceRegistrationService
+from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
@@ -370,6 +371,7 @@ class InfrastructureRuntime:
             SqlEvaluationActorReader.from_engine(self.engine),
             case_inputs,
             self.artifacts,
+            TaskHumanAssignmentValidator(self.authorization, self.identity),
         )
         # Deliberately no public run creation route until native/model/worker readiness is
         # composed. This prepares the actual dependencies without issuing commands.
