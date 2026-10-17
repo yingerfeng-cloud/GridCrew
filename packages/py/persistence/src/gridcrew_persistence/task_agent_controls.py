@@ -11,6 +11,7 @@ from gridcrew_application import (
     MutationMetadata,
     ResourceConflict,
 )
+from gridcrew_application.approval_cancellation import NativeApprovalCancellationVerifier
 from gridcrew_application.task_delivery import (
     task_delivery_operation_id,
     task_delivery_request_hash,
@@ -35,6 +36,7 @@ from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.dispatch import _append_execution_event
 from gridcrew_persistence.input_activities import _latest_revision
 from gridcrew_persistence.models import ActivityOperation, CompensationReceipt, InputRequest, Task
+from gridcrew_persistence.task_agent_approval_cancellation import SqlTaskAgentApprovalCancellation
 from gridcrew_persistence.task_agent_control_facts import (
     TaskAgentControlContext,
     delivered_facts,
@@ -71,8 +73,11 @@ class SqlTaskAgentControlStore:
         sessions: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
         artifacts: ArtifactService,
+        *,
+        approval_cancellation: NativeApprovalCancellationVerifier | None = None,
     ) -> None:
         self._sessions, self._authorization, self._artifacts = sessions, authorization, artifacts
+        self._approval_cancellation = SqlTaskAgentApprovalCancellation(approval_cancellation)
 
     async def record_result(
         self, payload: RecordTaskResultInput, *, namespace: str, workflow_id: str, run_id: str
@@ -137,6 +142,9 @@ class SqlTaskAgentControlStore:
                 session, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
             )
             await self._close_inputs(session, context, request)
+            await self._approval_cancellation.close(
+                session, context, request, self._cleanup_context(context, request)
+            )
             operation = await task_delivery_operation(session, context)
             facts = await delivered_facts(session, context, operation)
             result = CompensateTaskResult(

@@ -16,6 +16,7 @@ from gridcrew_domain import ActorType
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
+from gridcrew_temporal_workflows.approval_cancellation import TemporalApprovalCancellationVerifier
 from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE, TASK_CONTROL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import (
     COMPENSATE,
@@ -190,6 +191,13 @@ def test_actual_factories_share_original_controls_and_gateways(
     assert controls._store._agent_preparer is not None
     assert controls._compensation._agent_controls is controls.agent._store
     assert controls.agent._store._artifacts is controls._store._agent_preparer._artifacts
+    assert controls.agent._store._approval_cancellation.native is None
+    client = Mock(spec=Client)
+    wired = task_control_activities(generated_settings(), cast(AsyncEngine, None), client)
+    assert wired.agent is not None
+    cancellation = wired.agent._store._approval_cancellation.native
+    assert isinstance(cancellation, TemporalApprovalCancellationVerifier)
+    assert cancellation.client is client
 
 
 @pytest.mark.parametrize("change", ["actor", "tenant", "environment", "catalog"])

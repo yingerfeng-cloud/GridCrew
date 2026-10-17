@@ -7,19 +7,23 @@ from typing import cast
 from uuid import uuid4
 
 import pytest
-from gridcrew_application import Action, AuthorizationService
+from gridcrew_application import Action, ArtifactService, AuthorizationService
 from gridcrew_contracts import (
     ApprovalCommandMessage,
+    AuthorizeTaskLifecycleCommandInput,
     CommandProcessingResult,
     CompensateTaskResult,
+    CompleteTaskRecoveryCommandInput,
     InspectTaskArtifactResult,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
+    TaskLifecycleCommandMessage,
     TaskWorkflowInput,
 )
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import (
     TaskAgentBootstrap,
     TaskAgentDecisionRequest,
@@ -30,6 +34,7 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_temporal_workflows import (
@@ -38,10 +43,13 @@ from gridcrew_temporal_workflows import (
     HumanApprovalWorkflow,
     task_agent,
 )
+from gridcrew_temporal_workflows.approval_cancellation import TemporalApprovalCancellationVerifier
 from gridcrew_temporal_workflows.constants import (
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
     TASK_PREPARE_ACTIVITY_NAME,
+    TASK_RECOVERY_ACCEPT_ACTIVITY_NAME,
+    TASK_RECOVERY_COMPLETE_ACTIVITY_NAME,
     TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -54,6 +62,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
+from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError, WorkflowHistory
@@ -61,6 +70,7 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 from test_agent_approval_round_native import BUILD, RoundActivities
 
+from tests.fixtures.m3_approval_cancellation import CancellationFixture
 from tests.fixtures.m3_approval_round import ApprovalRoundFixture, RoundAuthorization
 
 
@@ -72,6 +82,13 @@ class TaskApprovalActions(RoundActivities):
         self.compensations = 0
         self.allow_step = asyncio.Event()
         self.allow_step.set()
+        self.task_controls = SqlTaskAgentControlStore(
+            cast(async_sessionmaker[AsyncSession], f),
+            cast(AuthorizationService, RoundAuthorization(f)),
+            cast(ArtifactService, f.d.artifacts),
+            approval_cancellation=TemporalApprovalCancellationVerifier(client),
+        )
+        self.control_activities = TaskAgentControlActivities(self.task_controls)
 
     @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
     async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
@@ -169,20 +186,46 @@ class TaskApprovalActions(RoundActivities):
     @activity.defn(name=task_agent.COMPENSATE)
     async def compensate(self, request: TaskWorkflowInput) -> CompensateTaskResult:
         self.compensations += 1
-        return CompensateTaskResult(
-            task_id=request.task_id,
-            original_operation_id=uuid4(),
-            compensation_operation_id=uuid4(),
-            outcome="no_delivery",
-            output_artifact_id=None,
-            evidence_id=None,
+        return await self.control_activities.compensate_result(request)
+
+    @activity.defn(name=TASK_RECOVERY_ACCEPT_ACTIVITY_NAME)
+    async def accept_recovery(
+        self, request: AuthorizeTaskLifecycleCommandInput
+    ) -> CommandProcessingResult:
+        # Recovery persistence/IAM is an explicit boundary in this native test.
+        assert request.compensation_pending
+        return CommandProcessingResult(
+            command_id=request.message.command_id,
+            phase="accepted",
+            result_code="recovery_accepted",
+            result_summary={"synthetic_recovery_boundary": True},
+        )
+
+    @activity.defn(name=TASK_RECOVERY_COMPLETE_ACTIVITY_NAME)
+    async def finish_recovery(
+        self, request: CompleteTaskRecoveryCommandInput
+    ) -> CommandProcessingResult:
+        assert request.outcome == "compensated"
+        return CommandProcessingResult(
+            command_id=request.message.command_id,
+            phase="completed",
+            result_code="compensated",
+            result_summary={},
         )
 
 
 async def strict_replay(
     client: Client, f: ApprovalRoundFixture, histories: list[WorkflowHistory]
 ) -> None:
-    before = len(f.decisions), len(f.command_receipts), f.blobs.reads
+    before = (
+        len(f.decisions),
+        len(f.command_receipts),
+        f.blobs.reads,
+        f.blobs.writes,
+        len(f.subject_operations),
+        len(f.usage_events),
+        len(getattr(f, "cleanup_receipts", {})),
+    )
     replay = Replayer(
         workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
         data_converter=DATA_CONVERTER,
@@ -190,22 +233,51 @@ async def strict_replay(
     )
     for history in histories:
         await replay.replay_workflow(history)
-    assert before == (len(f.decisions), len(f.command_receipts), f.blobs.reads)
+    assert before == (
+        len(f.decisions),
+        len(f.command_receipts),
+        f.blobs.reads,
+        f.blobs.writes,
+        len(f.subject_operations),
+        len(f.usage_events),
+        len(getattr(f, "cleanup_receipts", {})),
+    )
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize(
-    "mode", ["approved", "late_approval", "conditions", "rejected", "revoked", "cancel", "restart"]
+    "mode",
+    [
+        "approved",
+        "late_approval",
+        "conditions",
+        "rejected",
+        "revoked",
+        "cancel",
+        "restart",
+        "cancel_pending",
+    ],
 )
 async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources(
     monkeypatch: pytest.MonkeyPatch,
     mode: str,
 ) -> None:
-    f = await ApprovalRoundFixture.create(
+    f = await CancellationFixture.create(
         monkeypatch,
         dependency_risk="high" if mode == "approved" else None,
         prepare_subject=False,
         automatic_seconds=6 if mode == "late_approval" else None,
+    )
+    from unittest.mock import AsyncMock
+
+    from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+
+    f.release.digital_employee_id = AssembledReleaseSnapshot.model_validate(
+        f.release.snapshot
+    ).employee_id
+    f.task.version = 1
+    monkeypatch.setattr(
+        "gridcrew_persistence.task_agent_controls._append_execution_event", AsyncMock()
     )
     from scripts.prepare_m3_temporal_cli import prepare
 
@@ -217,6 +289,20 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
         ui=False,
     ) as env:
         actions = TaskApprovalActions(env.client, f)
+        if mode == "cancel_pending":
+            prove = actions.task_controls._approval_cancellation.native
+            assert prove is not None
+            original_verify = prove.verify_task
+            calls = 0
+
+            async def unavailable_once(*args, **kwargs):  # type: ignore[no-untyped-def]
+                nonlocal calls
+                calls += 1
+                if calls == 1:
+                    raise ModelExecutionProofRejected("synthetic.first_cleanup_proof_unavailable")
+                await original_verify(*args, **kwargs)
+
+            monkeypatch.setattr(prove, "verify_task", unavailable_once)
         if mode == "revoked":
             actions.allow_step.clear()
         async with (
@@ -233,6 +319,9 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
                     actions.control.timeout_approval,
                     actions.record,
                     actions.compensate,
+                    actions.control_activities.mark_pending,
+                    actions.accept_recovery,
+                    actions.finish_recovery,
                 ],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
@@ -268,12 +357,47 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
             if mode == "restart":
                 await workflow_workers.aclose()
                 await workflow_workers.enter_async_context(workflow_worker())
-            if mode == "cancel":
+            if mode in {"cancel", "cancel_pending"}:
                 await handle.cancel()
+                if mode == "cancel_pending":
+
+                    async def pending() -> None:
+                        # Observe the remote Workflow with a bounded query budget.
+                        for _ in range(80):
+                            if (await handle.query("state"))["phase"] == "compensation_pending":
+                                return
+                            await asyncio.sleep(0.05)
+                        raise AssertionError("Actual Task did not enter compensation_pending")
+
+                    await asyncio.wait_for(pending(), timeout=8)
+                    assert f.rounds[f.frame.approval_id, 1].status_view == "pending"
+                    assert not getattr(f, "cleanup_receipts", {})
+                    assert not any(
+                        o.operation_type == "task_agent_approval_cancel"
+                        for o in f.subject_operations.values()
+                    )
+                    recovery = await handle.execute_update(
+                        "resume_compensation",
+                        TaskLifecycleCommandMessage(
+                            tenant_id=f.task.tenant_id,
+                            task_id=f.task.id,
+                            command_id=uuid4(),
+                            command_type="resume_compensation",
+                        ),
+                        result_type=CommandProcessingResult,
+                    )
+                    assert recovery.phase == "completed" and recovery.result_code == "compensated"
                 with pytest.raises(WorkflowFailureError):
                     await asyncio.wait_for(handle.result(), timeout=10)
                 assert not actions.steps and not actions.deliveries
-                assert not f.decisions and actions.compensations == 1
+                assert not f.decisions and actions.compensations == (
+                    2 if mode == "cancel_pending" else 1
+                )
+                assert f.rounds[f.frame.approval_id, 1].status_view == "cancelled"
+                assert any(
+                    o.operation_type == "task_agent_approval_cancel"
+                    for o in f.subject_operations.values()
+                )
                 await strict_replay(
                     env.client, f, [await handle.fetch_history(), await child.fetch_history()]
                 )

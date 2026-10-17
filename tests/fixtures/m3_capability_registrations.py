@@ -3,6 +3,7 @@
 import json
 from copy import deepcopy
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -18,6 +19,7 @@ from gridcrew_contracts.task_agent import (
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import (
+    ApprovalRound,
     EmployeeRelease,
     Principal,
     Task,
@@ -132,6 +134,12 @@ class RegistrationFixture:
 
     async def scalars(self, query: Any) -> Any:
         model = query.column_descriptions[0]["entity"]
+        if model is ApprovalRound:
+            # This capability-only fixture has no approval rows. The separate
+            # cancellation fixture exercises actual owned approval graphs.
+            assert not self.rows.get(ApprovalRound)
+            assert query._limit_clause.value == 65
+            return SimpleNamespace(all=lambda: [])
         values = query.compile().params
         limit = None
         if query._limit_clause is not None:

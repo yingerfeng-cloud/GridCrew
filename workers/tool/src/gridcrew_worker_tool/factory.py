@@ -23,6 +23,7 @@ from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_temporal_workflows.approval_cancellation import TemporalApprovalCancellationVerifier
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentCheckpointVerifier,
     TemporalTaskAgentRestoreVerifier,
@@ -77,7 +78,14 @@ def task_control_activities(
         native_restore=TemporalTaskAgentRestoreVerifier(client) if client is not None else None,
         revisions=SqlTaskInputRevisionReader(authorization, values, None),
     )
-    agent = SqlTaskAgentControlStore(sessions, authorization, artifacts)
+    agent = SqlTaskAgentControlStore(
+        sessions,
+        authorization,
+        artifacts,
+        approval_cancellation=TemporalApprovalCancellationVerifier(client)
+        if client is not None
+        else None,
+    )
     return TaskControlActivities(
         SqlTaskActivityStore(sessions, authorization, agent_preparer=preparer),
         SqlTaskCompensationStore.from_engine(engine, agent_controls=agent),

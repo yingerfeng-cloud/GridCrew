@@ -87,7 +87,12 @@ class SqlApprovalActivityStore:
         run_id: str,
     ) -> HumanApprovalInput:
         async with self._session_factory() as session, session.begin():
-            task = await _task(session, request.tenant_id, request.task_id)
+            task = await _task(
+                session,
+                request.tenant_id,
+                request.task_id,
+                lock=isinstance(request, TaskAgentApprovalWorkflowInput),
+            )
             if isinstance(request, TaskAgentApprovalWorkflowInput):
                 if self._agent_subjects is None:
                     raise ValueError("Agent approval subject consumer is unavailable")
@@ -522,8 +527,13 @@ class SqlApprovalActivityStore:
             return command
 
 
-async def _task(session: AsyncSession, tenant_id: UUID, task_id: UUID) -> Task:
-    task = await session.scalar(select(Task).where(Task.tenant_id == tenant_id, Task.id == task_id))
+async def _task(
+    session: AsyncSession, tenant_id: UUID, task_id: UUID, *, lock: bool = False
+) -> Task:
+    query = select(Task).where(Task.tenant_id == tenant_id, Task.id == task_id)
+    if lock:
+        query = query.with_for_update()
+    task = await session.scalar(query)
     if task is None:
         raise ValueError("approval Task is not present")
     return task
