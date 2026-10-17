@@ -468,6 +468,12 @@ class SqlModelTransportObservations:
         original = await self.read_observation(session, request, receipt)
         if not self._unaccepted_receipt(receipt, original):
             raise InvalidMutation("Failover requires a verified unaccepted original request")
+        await self.verify_consistent_receipts(session, request, receipt)
+
+    async def verify_consistent_receipts(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> None:
+        original = await self.read_observation(session, request, receipt)
         rows = tuple(
             await session.scalars(
                 select(ModelCallStoredReceipt)

@@ -16,6 +16,7 @@ with workflow.unsafe.imports_passed_through():
     from datetime import timedelta
 
     from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
+    from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
     from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
     from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
     from gridcrew_contracts.model_execution import ModelActivityAdmission, ModelExecutionBinding
@@ -30,6 +31,7 @@ with workflow.unsafe.imports_passed_through():
     from gridcrew_worker_agent.cognition import CognitiveActivities
 
     from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
+    from tests.fixtures.m3_model_repairs import RepairFixture
 
 QUEUE = "gridcrew.software.cognitive.workflow"
 BUILD = "gridcrew.software.cognitive-host-v1"
@@ -316,3 +318,83 @@ async def test_native_cancellation_retains_unknown_send_without_decision_or_seco
                 row.source_kind == "agent_decision_validation_v1" for row in f.evidence.values()
             )
     await f.http.aclose()
+
+
+class NativeRepairModels(NativeModels):
+    def __init__(self, client: Client, fixture: RepairFixture, fail_after_repair: bool) -> None:
+        super().__init__(client, fixture)
+        self.fail_after_repair = fail_after_repair
+        self.repair_attempts: list[int] = []
+
+    async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
+        self.fixture.execution._native = TemporalModelExecutionVerifier(self.client)
+        return await super().invoke(request)
+
+    async def repair(
+        self,
+        request: ModelCallRequest,
+        original: ModelInvocationReference,
+        source: AgentDecisionEvidenceReference,
+    ) -> ModelInvocationReference | None:
+        self.repair_attempts.append(activity.info().attempt)
+        result = await self.fixture.gateway.repair(request, original, source)
+        if self.fail_after_repair and activity.info().attempt == 1:
+            raise RuntimeError("software failure after committed repair response")
+        return result
+
+
+@pytest.mark.parametrize("fail_after_repair", [False, True])
+async def test_native_structured_repair_retry_and_replay_keep_original_lineage(
+    monkeypatch: pytest.MonkeyPatch,
+    temporal_test_server_cache: str,
+    fail_after_repair: bool,
+) -> None:
+    f = RepairFixture(monkeypatch)
+    try:
+        async with await WorkflowEnvironment.start_time_skipping(
+            data_converter=DATA_CONVERTER,
+            download_dest_dir=temporal_test_server_cache,
+        ) as env:
+            models = NativeRepairModels(env.client, f, fail_after_repair)
+            host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer, repairs=models))
+            async with (
+                Worker(
+                    env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
+                ),
+                Worker(
+                    env.client,
+                    task_queue=COGNITIVE_TASK_QUEUE,
+                    activities=[host.step],
+                ),
+            ):
+                handle = await env.client.start_workflow(
+                    CognitiveProbeWorkflow.run,
+                    f.prepared.request,
+                    id=f"software-structural-repair-{uuid4()}",
+                    task_queue=QUEUE,
+                )
+                result = await asyncio.wait_for(handle.result(), timeout=30)
+                assert result.decision is not None and result.decision.result == "checked_candidate"
+                assert result.invocation.repair_source is not None
+                assert result.invocation.repair_source.result == "invalid"
+                assert models.attempts == ([1, 2] if fail_after_repair else [1])
+                assert models.repair_attempts == [1] and f.posts == 2 and f.call.attempt_count == 2
+                assert f.native_checks == 0 and f.d.native_calls == 0
+                history = await handle.fetch_history()
+            raw = history.to_json()
+            assert "not_an_agent_decision" not in raw and "goal_summary" not in raw
+            destination = Path(".tools/m3-model-structural-repair-20261017")
+            await asyncio.to_thread(destination.mkdir, parents=True, exist_ok=True)
+            await asyncio.to_thread(
+                (destination / f"native-repair-{int(fail_after_repair)}.json").write_text, raw
+            )
+            forbidden = AsyncMock(side_effect=AssertionError("Replay must never request models"))
+            monkeypatch.setattr(f.gateway, "invoke", forbidden)
+            monkeypatch.setattr(f.gateway, "repair", forbidden)
+            await Replayer(
+                workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(history)
+            forbidden.assert_not_awaited()
+            assert f.posts == 2
+    finally:
+        await f.http.aclose()

@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from gridcrew_application import AuthorizationSubject, InvalidMutation, ResourceNotFound
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.model_messages import ModelMessageComposer, ModelMessageTokenCounter
+from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -24,6 +25,7 @@ from gridcrew_persistence.model_call_authority import InputExportProof
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
 from gridcrew_persistence.model_calls import (
     ModelCallAuthority,
+    ModelRepairProof,
     _grant_matches,
     _request,
     send_claim_matches,
@@ -46,6 +48,12 @@ class SqlModelSendPreparer:
         self._sessions, self._authority = sessions, authority
         self._artifacts, self._export, self._policies = artifacts, export, policies
         self._inventory, self._composer, self._counter = inventory, composer, counter
+        self._repairs: ModelRepairProof | None = None
+
+    def configure_repairs(self, repairs: ModelRepairProof) -> None:
+        if self._repairs is not None:
+            raise ValueError("Repair proof may only be configured once before serving")
+        self._repairs = repairs
 
     async def prepare(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
@@ -131,6 +139,10 @@ class SqlModelSendPreparer:
                 await self._export.verify_export(session, subject, request, reference, source)
                 sources.append(source)
             messages = self._composer.compose(request, snapshot, prompt, tuple(sources))
+            if self._repairs is not None:
+                repair = await self._repairs.read(session, request, grant, claim)
+                if repair is not None:
+                    messages = repair_messages(messages, repair)
         # Count locally. Missing exact model/framing assets never receive a guessed default.
         try:
             count = ModelInputTokenCount.model_validate(

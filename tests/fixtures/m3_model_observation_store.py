@@ -217,6 +217,17 @@ class ObservationStoreFixture:
         raise AssertionError(f"Unexpected software query {entity}")
 
     async def scalars(self, query: Any) -> object:
+        if query.column_descriptions[0].get("entity") is ModelCallStoredReceipt:
+            params = query.compile().params
+            return tuple(
+                row
+                for row in self.receipts
+                if all(
+                    getattr(row, key.rsplit("_", 1)[0]) == value
+                    for key, value in params.items()
+                    if key != "param_1"
+                )
+            )[:3]
         assert query.column_descriptions[0]["entity"] is ModelBudgetAccount
         return self.accounts
 

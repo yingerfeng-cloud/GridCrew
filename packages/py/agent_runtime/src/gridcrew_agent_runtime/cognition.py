@@ -11,6 +11,7 @@ from gridcrew_contracts.agent_decisions import AgentDecisionIdentity
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_repairs import STRUCTURAL_REASONS
 from langchain_core.globals import get_debug, get_verbose
 from langchain_core.tracers.context import run_collector_var, tracing_v2_callback_var
 from langgraph.graph import END, START, StateGraph
@@ -31,6 +32,15 @@ class CognitiveDecisionGateway(Protocol):
     ) -> AgentDecisionEvidenceReference: ...
 
 
+class CognitiveRepairGateway(Protocol):
+    async def repair(
+        self,
+        request: ModelCallRequest,
+        original: ModelInvocationReference,
+        source: AgentDecisionEvidenceReference,
+    ) -> ModelInvocationReference | None: ...
+
+
 class _State(TypedDict):
     request: ModelCallRequest
     invocation: NotRequired[ModelInvocationReference]
@@ -38,8 +48,15 @@ class _State(TypedDict):
 
 
 class BoundedCognitiveRuntime:
-    def __init__(self, models: CognitiveModelGateway, decisions: CognitiveDecisionGateway) -> None:
+    def __init__(
+        self,
+        models: CognitiveModelGateway,
+        decisions: CognitiveDecisionGateway,
+        *,
+        repairs: CognitiveRepairGateway | None = None,
+    ) -> None:
         self._models, self._decisions = models, decisions
+        self._repairs = repairs
         graph = StateGraph(_State)
         graph.add_node("model_gateway", self._invoke)
         graph.add_node("decision_gateway", self._validate)
@@ -81,6 +98,34 @@ class BoundedCognitiveRuntime:
             )
             if decision.identity != expected:
                 raise CognitiveRuntimeError("cognitive.decision_mismatch")
+            if (
+                invocation.repair_source is not None
+                and invocation.repair_source.identity != expected
+            ):
+                raise CognitiveRuntimeError("cognitive.repair_source_mismatch")
+            if (
+                self._repairs is not None
+                and invocation.repair_source is None
+                and decision.result == "invalid"
+                and decision.reason_code in STRUCTURAL_REASONS
+            ):
+                repaired = await self._repairs.repair(request, invocation, decision)
+                if repaired is not None:
+                    repaired = ModelInvocationReference.model_validate(repaired.model_dump())
+                    if (
+                        repaired.call_id != invocation.call_id
+                        or repaired.request_hash != request.request_hash
+                        or repaired.repair_source != decision
+                    ):
+                        raise CognitiveRuntimeError("cognitive.repair_source_mismatch")
+                    invocation = repaired
+                    decision = None
+                    if invocation.state == "candidate":
+                        decision = AgentDecisionEvidenceReference.model_validate(
+                            (await self._decisions.validate(request, invocation)).model_dump()
+                        )
+                        if decision.identity != expected:
+                            raise CognitiveRuntimeError("cognitive.decision_mismatch")
         return {"result": CognitiveStepResult(invocation=invocation, decision=decision)}
 
     async def run(self, request: ModelCallRequest) -> CognitiveStepResult:

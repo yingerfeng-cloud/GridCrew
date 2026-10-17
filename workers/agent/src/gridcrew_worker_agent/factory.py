@@ -64,6 +64,7 @@ from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.model_invocation import SqlModelInvocationStore
 from gridcrew_persistence.model_observations import SqlModelTransportObservations
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
+from gridcrew_persistence.model_repairs import SqlModelRepairs
 from gridcrew_persistence.model_send_preparation import SqlModelSendPreparer
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
@@ -211,11 +212,6 @@ def cognitive_activities(
         bindings.counter,
         environment=settings.env.value,
     )
-    journal = SqlModelCallJournal(sessions, authority, inputs=inputs)
-    gateway = JournaledModelGateway(
-        SqlModelInvocationStore(sessions, authority, journal, observations),
-        JournaledModelSender(send_preparation, journal, HttpModelTransport(), observations, inputs),
-    )
     decisions = SqlAgentDecisionEvidence(
         sessions,
         admission,
@@ -229,4 +225,17 @@ def cognitive_activities(
         blobs,
         environment=settings.env.value,
     )
-    return CognitiveActivities(BoundedCognitiveRuntime(gateway, decisions), preparation)
+    decisions.configure_repairs(
+        lambda source: SqlModelRepairs(source, inputs, authorization, bindings.collector)
+    )
+    repairs = decisions._repairs
+    assert repairs is not None
+    send_preparation.configure_repairs(repairs)
+    journal = SqlModelCallJournal(sessions, authority, inputs=inputs, repairs=repairs)
+    gateway = JournaledModelGateway(
+        SqlModelInvocationStore(sessions, authority, journal, observations, repairs),
+        JournaledModelSender(send_preparation, journal, HttpModelTransport(), observations, inputs),
+    )
+    return CognitiveActivities(
+        BoundedCognitiveRuntime(gateway, decisions, repairs=gateway), preparation
+    )

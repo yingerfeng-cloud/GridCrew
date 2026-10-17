@@ -12,8 +12,10 @@ from gridcrew_application.model_call_identity import (
     model_request_hash,
 )
 from gridcrew_application.platform import MutationMetadata
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_observations import ModelSendSnapshot
+from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelAttemptClaim as ModelAttemptClaim
 from gridcrew_contracts.model_sending import ModelInputBinding
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
@@ -59,6 +61,32 @@ class ModelInputProof(Protocol):
     ) -> None: ...
 
 
+class ModelRepairProof(Protocol):
+    async def bind(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        grant: BudgetGrant,
+        claim: ModelAttemptClaim,
+        source: AgentDecisionEvidenceReference,
+    ) -> None: ...
+    async def read(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        grant: BudgetGrant,
+        claim: ModelAttemptClaim,
+    ) -> ModelRepairDocument | None: ...
+    async def renew(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        grant: BudgetGrant,
+        old: ModelAttemptClaim,
+        new: ModelAttemptClaim,
+    ) -> None: ...
+
+
 def send_claim_matches(
     call: ModelCall, attempt: ModelCallAttempt, claim: ModelAttemptClaim, now: datetime
 ) -> bool:
@@ -83,9 +111,11 @@ class SqlModelCallJournal:
         authority: ModelCallAuthority,
         *,
         inputs: ModelInputProof | None = None,
+        repairs: ModelRepairProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._inputs = inputs
+        self._repairs = repairs
 
     async def register(self, request: ModelCallRequest) -> UUID:
         if request.call_key != model_call_key(
@@ -172,6 +202,7 @@ class SqlModelCallJournal:
         target_key: str,
         lease_seconds: int = 60,
         retry_receipt_id: UUID | None = None,
+        repair_source: AgentDecisionEvidenceReference | None = None,
     ) -> ModelAttemptClaim | None:
         if type(lease_seconds) is not int or not 1 <= lease_seconds <= 60:
             raise InvalidMutation("Claim lease must be between one and sixty seconds")
@@ -192,12 +223,25 @@ class SqlModelCallJournal:
             if call.state in {"sending", "unknown"}:
                 raise ModelCallOutcomeUnknown("Sent or unknown attempt requires reconciliation")
             if call.state == "received":
-                if retry_receipt_id is None:
+                if retry_receipt_id is None and repair_source is None:
                     return None
+                if repair_source is not None and (
+                    self._repairs is None
+                    or retry_receipt_id is not None
+                    or repair_source.call_id != call.id
+                    or grant.model_policy_definition is None
+                    or grant.model_policy_definition.max_repairs != 1
+                ):
+                    raise InvalidMutation("An exact permitted structural repair is required")
                 prior = await session.scalar(
                     select(ModelCallStoredReceipt).where(
                         ModelCallStoredReceipt.tenant_id == tenant,
-                        ModelCallStoredReceipt.id == retry_receipt_id,
+                        ModelCallStoredReceipt.id
+                        == (
+                            repair_source.receipt_id
+                            if repair_source is not None
+                            else retry_receipt_id
+                        ),
                         ModelCallStoredReceipt.call_id == call.id,
                         ModelCallStoredReceipt.attempt_number == call.attempt_count,
                     )
@@ -206,7 +250,18 @@ class SqlModelCallJournal:
                     raise InvalidMutation("Explicit retry receipt is unavailable")
                 receipt = ModelCallReceipt.model_validate(prior.body)
                 policy = grant.model_policy_definition
-                if (
+                if repair_source is not None:
+                    if (
+                        prior.checksum != payload_checksum(receipt.model_dump(mode="json"))
+                        or receipt.request_hash != request.request_hash
+                        or receipt.call_key != request.call_key
+                        or receipt.attempt != call.attempt_count
+                        or receipt.requested_target != target_key
+                    ):
+                        raise InvalidMutation(
+                            "Repair source differs from the exact current receipt"
+                        )
+                elif (
                     prior.checksum != payload_checksum(receipt.model_dump(mode="json"))
                     or receipt.call_key != request.call_key
                     or receipt.request_hash != request.request_hash
@@ -222,20 +277,29 @@ class SqlModelCallJournal:
                     raise ModelCallOutcomeUnknown(
                         "Failover needs the exact primary failure and fixed fallback target"
                     )
-                grant = await self._authority.authorize(session, request, "retry", receipt)
-                _grant_matches(request, grant)
+                if repair_source is None:
+                    grant = await self._authority.authorize(session, request, "retry", receipt)
+                    _grant_matches(request, grant)
                 if (
                     type(grant.task_model_call_limit) is not int
                     or not 1 <= grant.task_model_call_limit <= 6
                     or target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Retry needs its current fixed policy cap and target")
+            old_claim = None
             if call.state == "claimed":
                 old = await _attempt(session, call)
                 if now < old.lease_until:
                     return None
                 if old.sent_at is not None:
                     raise ModelCallOutcomeUnknown("Expired lease is not proof of an unsent call")
+                old_claim = ModelAttemptClaim(
+                    tenant, call.id, old.number, old.fence, old.claim_handle, old.lease_until
+                )
+                if repair_source is not None:
+                    raise InvalidMutation(
+                        "An existing unsent claim must be renewed from its own intent"
+                    )
                 old.state = "abandoned_unsent"
             # A shared Task lock caps attempts across logical calls, repair and fallback.
             await session.scalar(
@@ -288,6 +352,25 @@ class SqlModelCallJournal:
                     state="claimed",
                 )
             )
+            if repair_source is not None:
+                assert self._repairs is not None
+                await session.flush()
+                await self._repairs.bind(session, request, grant, claim, repair_source)
+            elif old_claim is not None and self._repairs is not None:
+                await session.flush()
+                await self._repairs.renew(session, request, grant, old_claim, claim)
+            if repair_source is not None or (old_claim is not None and self._repairs is not None):
+                current = await self._authority.authorize(session, request, "claim")
+                _grant_matches(request, current)
+                if (
+                    current.model_policy_definition != grant.model_policy_definition
+                    or target_key not in current.allowed_model_targets
+                    or datetime.now(UTC) >= claim.lease_until
+                    or _request(call) != request
+                    or call.state != "claimed"
+                    or (call.attempt_count, call.fence) != (claim.number, claim.fence)
+                ):
+                    raise InvalidMutation("Repair qualification or claim expired while binding")
             await _call_event(session, grant, call.id, request, "claimed", call.attempt_count)
             return claim
 
@@ -420,7 +503,25 @@ class SqlModelCallJournal:
     ) -> None:
         """An unsent fallback claim cannot outlive its original rejection proof."""
         policy = grant.model_policy_definition
-        if policy is None or attempt.target_key != policy.fallback_target:
+        if policy is None:
+            return
+        if self._repairs is not None:
+            doc = await self._repairs.read(
+                session,
+                request,
+                grant,
+                ModelAttemptClaim(
+                    call.tenant_id,
+                    call.id,
+                    attempt.number,
+                    attempt.fence,
+                    attempt.claim_handle,
+                    attempt.lease_until,
+                ),
+            )
+            if doc is not None:
+                return
+        if attempt.number == 1 and attempt.target_key == policy.primary_target:
             return
         primary = await session.scalar(
             select(ModelCallAttempt)
@@ -428,13 +529,20 @@ class SqlModelCallJournal:
                 ModelCallAttempt.tenant_id == call.tenant_id,
                 ModelCallAttempt.call_id == call.id,
                 ModelCallAttempt.number < attempt.number,
-                ModelCallAttempt.target_key == policy.primary_target,
                 ModelCallAttempt.sent_at.is_not(None),
             )
             .order_by(ModelCallAttempt.number.desc())
             .limit(1)
         )
-        if primary is None or primary.state != "received":
+        if attempt.target_key == policy.primary_target:
+            if primary is not None:
+                raise InvalidMutation("Further primary sending requires its bound repair intent")
+            return
+        if (
+            primary is None
+            or primary.state != "received"
+            or primary.target_key != policy.primary_target
+        ):
             raise InvalidMutation("Fallback send requires its original rejected primary attempt")
         row = await session.scalar(
             select(ModelCallStoredReceipt)

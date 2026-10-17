@@ -8,6 +8,7 @@ from uuid import UUID
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_invocation import PreparedModelInvocation
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_sending import ModelAttemptClaim
@@ -19,6 +20,7 @@ from gridcrew_persistence.model_call_models import ModelCallStoredReceipt
 from gridcrew_persistence.model_calls import (
     ModelCallAuthority,
     ModelCallOutcomeUnknown,
+    ModelRepairProof,
     SqlModelCallJournal,
     _attempt,
     _grant_matches,
@@ -41,9 +43,11 @@ class SqlModelInvocationStore:
         authority: ModelCallAuthority,
         journal: SqlModelCallJournal,
         observations: SqlModelTransportObservations,
+        repairs: ModelRepairProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journal, self._observations = journal, observations
+        self._repairs = repairs
 
     async def _inspect(
         self, request: ModelCallRequest, call_id: UUID, *, allow_fallback: bool = False
@@ -58,6 +62,24 @@ class SqlModelInvocationStore:
             )
             grant = await self._authority.authorize(session, request, stage)
             _grant_matches(request, grant)
+            repair_source = None
+            if self._repairs is not None and call.attempt_count > 0:
+                attempt = await _attempt(session, call)
+                doc = await self._repairs.read(
+                    session,
+                    request,
+                    grant,
+                    ModelAttemptClaim(
+                        tenant,
+                        call_id,
+                        attempt.number,
+                        attempt.fence,
+                        attempt.claim_handle,
+                        attempt.lease_until,
+                    ),
+                )
+                if doc is not None:
+                    repair_source = doc.source
 
             def fact(
                 state: str, reason: str, receipt: UUID | None = None
@@ -69,6 +91,7 @@ class SqlModelInvocationStore:
                         "state": state,
                         "receipt_id": receipt,
                         "reason_code": reason,
+                        "repair_source": repair_source,
                     }
                 )
 
@@ -135,6 +158,7 @@ class SqlModelInvocationStore:
                 policy = grant.model_policy_definition
                 if (
                     allow_fallback
+                    and repair_source is None
                     and policy is not None
                     and first.requested_target == policy.primary_target
                     and policy.fallback_target in grant.allowed_model_targets
@@ -194,6 +218,62 @@ class SqlModelInvocationStore:
                 state="busy",
                 reason_code="model.claim_changed",
             )
+        return PreparedModelInvocation(current, None)
+
+    async def prepare_repair(
+        self,
+        request: ModelCallRequest,
+        original: ModelInvocationReference,
+        source: AgentDecisionEvidenceReference,
+    ) -> PreparedModelInvocation | None:
+        if self._repairs is None:
+            return None
+        if (
+            original.state != "candidate"
+            or original.request_hash != request.request_hash
+            or original.repair_source is not None
+            or source.result != "invalid"
+            or (source.call_id, source.receipt_id) != (original.call_id, original.receipt_id)
+        ):
+            raise InvalidMutation("Repair needs its exact current invalid candidate")
+        current = await self._inspect(request, original.call_id)
+        if isinstance(current, _Ready):
+            raise InvalidMutation("An unsent ordinary call cannot be repaired")
+        if current.repair_source is not None:
+            if current.repair_source != source:
+                raise InvalidMutation("Existing repair belongs to another invalid source")
+            return PreparedModelInvocation(current, None)
+        if current != original:
+            raise InvalidMutation("Original candidate changed before repair")
+        async with self._sessions() as session, session.begin():
+            grant = await self._authority.authorize(session, request, "claim")
+            _grant_matches(request, grant)
+            if (
+                grant.model_policy_definition is None
+                or grant.model_policy_definition.max_repairs == 0
+            ):
+                return None
+            row = await session.scalar(
+                select(ModelCallStoredReceipt).where(
+                    ModelCallStoredReceipt.tenant_id == request.context.scope.tenant_id,
+                    ModelCallStoredReceipt.call_id == original.call_id,
+                    ModelCallStoredReceipt.id == source.receipt_id,
+                )
+            )
+            if row is None:
+                raise InvalidMutation("Original repair receipt is unavailable")
+            target = ModelCallReceipt.model_validate(row.body).requested_target
+        claim = await self._journal.claim(
+            request.context.scope.tenant_id,
+            original.call_id,
+            target_key=target,
+            repair_source=source,
+        )
+        if claim is not None:
+            return PreparedModelInvocation(None, claim)
+        current = await self._inspect(request, original.call_id)
+        if isinstance(current, _Ready) or current.repair_source != source:
+            raise InvalidMutation("Repair claim changed without its exact source")
         return PreparedModelInvocation(current, None)
 
     async def observe(

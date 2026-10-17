@@ -139,12 +139,13 @@ class FailoverFixture(CognitiveInvocationFixture):
         if entity is None:
             return self.call.attempt_count + self.extra_attempt_count
         if entity is ModelCallAttempt:
+            requested_target = query.compile().params.get("target_key_1")
             return next(
                 (
                     a
                     for a in reversed(tuple(self.attempts.values()))
                     if a.number < self.call.attempt_count
-                    and a.target_key == self.targets[0].target_key
+                    and (requested_target is None or a.target_key == requested_target)
                     and a.sent_at is not None
                 ),
                 None,

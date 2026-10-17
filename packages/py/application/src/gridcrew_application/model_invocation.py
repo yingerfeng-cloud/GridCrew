@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.model_sending import ModelAttemptClaim
@@ -26,6 +27,12 @@ class ModelInvocationStore(Protocol):
     async def observe(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
     ) -> ModelInvocationReference: ...
+    async def prepare_repair(
+        self,
+        request: ModelCallRequest,
+        original: ModelInvocationReference,
+        source: AgentDecisionEvidenceReference,
+    ) -> PreparedModelInvocation | None: ...
 
 
 class JournaledModelGateway:
@@ -36,7 +43,7 @@ class JournaledModelGateway:
 
     async def invoke(self, request: ModelCallRequest) -> ModelInvocationReference:
         result = await self._invoke_once(request)
-        if result.state == "failed":
+        if result.state == "failed" and result.repair_source is None:
             # SQL re-verifies the original rejection, current native execution,
             # target/egress and shared funds before granting one fixed fallback.
             # An unknown exchange is returned directly and never enters this path.
@@ -44,6 +51,29 @@ class JournaledModelGateway:
             if retried.call_id != result.call_id:
                 raise InvalidMutation("Fallback differs from its original logical call")
             return retried
+        return result
+
+    async def repair(
+        self,
+        request: ModelCallRequest,
+        original: ModelInvocationReference,
+        source: AgentDecisionEvidenceReference,
+    ) -> ModelInvocationReference | None:
+        prepared = await self._store.prepare_repair(request, original, source)
+        if prepared is None:
+            return None
+        if prepared.fact is not None:
+            result = prepared.fact
+        else:
+            assert prepared.claim is not None
+            await self._sender.send(request, prepared.claim)
+            result = await self._store.observe(request, prepared.claim)
+        if (
+            result.call_id != original.call_id
+            or result.request_hash != request.request_hash
+            or result.repair_source != source
+        ):
+            raise InvalidMutation("Repair differs from its original call or invalid source")
         return result
 
     async def _invoke_once(self, request: ModelCallRequest) -> ModelInvocationReference:

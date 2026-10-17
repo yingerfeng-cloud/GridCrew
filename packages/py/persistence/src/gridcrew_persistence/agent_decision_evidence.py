@@ -10,6 +10,7 @@ import asyncio
 import base64
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from importlib.resources import files
@@ -54,8 +55,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
-from gridcrew_persistence.model_call_models import ModelCallSendBinding, ModelCallStoredReceipt
-from gridcrew_persistence.model_calls import ModelInputProof, _attempt, _grant_matches
+from gridcrew_persistence.model_call_models import (
+    ModelCallAttempt,
+    ModelCallSendBinding,
+    ModelCallStoredReceipt,
+)
+from gridcrew_persistence.model_calls import (
+    ModelInputProof,
+    ModelRepairProof,
+    _attempt,
+    _grant_matches,
+)
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.model_input_evidence import _binding as input_binding
 from gridcrew_persistence.model_observations import (
@@ -126,17 +136,32 @@ class SqlAgentDecisionEvidence:
         self._authorization, self._collector, self._checker = authorization, collector, checker
         self._observations, self._inputs, self._decoder = observations, inputs, decoder
         self._blobs, self._environment = blobs, environment
+        self._repair_factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof] | None = None
+        self._repairs: ModelRepairProof | None = None
         sources = {
             f"{package}/{name}": hashlib.sha256(
                 files(package).joinpath(name).read_bytes()
             ).hexdigest()
             for package, names in (
-                ("gridcrew_application", ("agent_decisions.py", "gateways.py")),
+                ("gridcrew_application", ("agent_decisions.py", "gateways.py", "model_repairs.py")),
                 (
                     "gridcrew_contracts",
-                    ("agent_decisions.py", "agent_evidence.py", "json_values.py"),
+                    (
+                        "agent_decisions.py",
+                        "agent_evidence.py",
+                        "json_values.py",
+                        "model_repairs.py",
+                    ),
                 ),
-                ("gridcrew_persistence", ("agent_decision_evidence.py",)),
+                (
+                    "gridcrew_persistence",
+                    (
+                        "agent_decision_evidence.py",
+                        "model_repairs.py",
+                        "model_observations.py",
+                        "model_input_evidence.py",
+                    ),
+                ),
             )
             for name in names
         }
@@ -150,7 +175,7 @@ class SqlAgentDecisionEvidence:
 
     def with_native(self, native: NativeModelExecutionVerifier) -> SqlAgentDecisionEvidence:
         """Create an isolated rechecker for the caller's actual native Activity proof."""
-        return SqlAgentDecisionEvidence(
+        result = SqlAgentDecisionEvidence(
             self._sessions,
             self._admission,
             SqlTaskExecutionProof(native),
@@ -163,6 +188,17 @@ class SqlAgentDecisionEvidence:
             self._blobs,
             environment=self._environment,
         )
+        if self._repair_factory is not None:
+            result.configure_repairs(self._repair_factory)
+        return result
+
+    def configure_repairs(
+        self, factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof]
+    ) -> None:
+        if self._repair_factory is not None:
+            raise ValueError("Repair proof may only be configured once before serving")
+        self._repair_factory = factory
+        self._repairs = factory(self)
 
     async def _original_actor(
         self,
@@ -270,273 +306,312 @@ class SqlAgentDecisionEvidence:
             or expected.identity != decision_identity(request)
         ):
             raise InvalidMutation("Task requires its exact original checked decision")
-        tenant = request.context.scope.tenant_id
         async with self._sessions() as session, session.begin():
-            row = await session.scalar(
-                select(ModelCallStoredReceipt).where(
-                    ModelCallStoredReceipt.tenant_id == tenant,
-                    ModelCallStoredReceipt.call_id == call_id,
-                    ModelCallStoredReceipt.id == receipt_id,
-                )
+            return await self._record_in_session(
+                session, request, call_id, receipt_id, expected=expected
             )
-            if row is None:
-                raise ResourceNotFound("Exact stored model receipt is unavailable")
-            try:
-                receipt = ModelCallReceipt.model_validate(row.body)
-            except ValueError:
-                raise InvalidMutation("Stored model receipt is invalid") from None
-            if (row.tenant_id, row.call_id, row.id, row.attempt_number) != (
-                tenant,
-                call_id,
-                receipt_id,
-                receipt.attempt,
-            ) or payload_checksum(receipt.model_dump(mode="json")) != row.checksum:
-                raise InvalidMutation("Stored model receipt identity differs")
-            call, send = await bound_send(session, request, call_id, receipt.attempt)
-            operation = await session.scalar(
-                select(ActivityOperation).where(
-                    ActivityOperation.tenant_id == tenant,
-                    ActivityOperation.operation_id == call.operation_id,
-                )
+
+    async def verify_invalid(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        source: AgentDecisionEvidenceReference,
+    ) -> AgentDecisionEvidenceDocument:
+        if source.result != "invalid" or source.identity != decision_identity(request):
+            raise InvalidMutation("Repair requires its exact original invalid decision")
+        result = await self._record_in_session(
+            session,
+            request,
+            source.call_id,
+            source.receipt_id,
+            expected=source,
+            historical=True,
+        )
+        if result.evidence != source or result.checked is not None:
+            raise InvalidMutation("Repair source is not the original invalid decision")
+        row = await session.get(Evidence, source.evidence_id)
+        if row is None:
+            raise ResourceNotFound("Original invalid decision disappeared")
+        return AgentDecisionEvidenceDocument.model_validate(row.verification_details)
+
+    async def _record_in_session(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        call_id: UUID,
+        receipt_id: UUID,
+        *,
+        expected: AgentDecisionEvidenceReference | None = None,
+        historical: bool = False,
+    ) -> RecordedAgentDecision:
+        tenant = request.context.scope.tenant_id
+        row = await session.scalar(
+            select(ModelCallStoredReceipt).where(
+                ModelCallStoredReceipt.tenant_id == tenant,
+                ModelCallStoredReceipt.call_id == call_id,
+                ModelCallStoredReceipt.id == receipt_id,
             )
-            if operation is None or operation.request_hash != request.request_hash:
-                raise InvalidMutation("Decision has no exact model operation")
-            if len(receipt.evidence_ids) != 1:
-                raise InvalidMutation("Decision requires its original one transport observation")
-            grant, subject = await self._original_actor(
-                session, request, operation, receipt.evidence_ids[0]
+        )
+        if row is None:
+            raise ResourceNotFound("Exact stored model receipt is unavailable")
+        try:
+            receipt = ModelCallReceipt.model_validate(row.body)
+        except ValueError:
+            raise InvalidMutation("Stored model receipt is invalid") from None
+        if (row.tenant_id, row.call_id, row.id, row.attempt_number) != (
+            tenant,
+            call_id,
+            receipt_id,
+            receipt.attempt,
+        ) or payload_checksum(receipt.model_dump(mode="json")) != row.checksum:
+            raise InvalidMutation("Stored model receipt identity differs")
+        call, send = await bound_send(session, request, call_id, receipt.attempt)
+        operation = await session.scalar(
+            select(ActivityOperation).where(
+                ActivityOperation.tenant_id == tenant,
+                ActivityOperation.operation_id == call.operation_id,
             )
-            if expected is not None:
-                await self._original_actor(session, request, operation, expected.evidence_id)
-            observed = await self._observations.read_observation(session, request, receipt)
-            candidate = self._decoder.extract(observed.context, observed.body)
-            task = await session.scalar(
-                select(Task).where(Task.tenant_id == tenant, Task.id == request.context.owner_id)
+        )
+        if operation is None or operation.request_hash != request.request_hash:
+            raise InvalidMutation("Decision has no exact model operation")
+        if len(receipt.evidence_ids) != 1:
+            raise InvalidMutation("Decision requires its original one transport observation")
+        grant, subject = await self._original_actor(
+            session, request, operation, receipt.evidence_ids[0]
+        )
+        if expected is not None:
+            await self._original_actor(session, request, operation, expected.evidence_id)
+        observed = await self._observations.read_observation(session, request, receipt)
+        await self._observations.verify_consistent_receipts(session, request, receipt)
+        candidate = self._decoder.extract(observed.context, observed.body)
+        task = await session.scalar(
+            select(Task).where(Task.tenant_id == tenant, Task.id == request.context.owner_id)
+        )
+        release = await session.scalar(
+            select(EmployeeRelease).where(
+                EmployeeRelease.tenant_id == tenant,
+                EmployeeRelease.id == request.context.release.object_id,
             )
-            release = await session.scalar(
-                select(EmployeeRelease).where(
-                    EmployeeRelease.tenant_id == tenant,
-                    EmployeeRelease.id == request.context.release.object_id,
-                )
+        )
+        if task is None or release is None or release.source_kind != "assembly":
+            raise InvalidMutation("Decision requires its actual assembled Task/Release")
+        await self._execution.verify_current_execution(session, task, request, "claim")
+        chain = await session.get(WorkflowExecutionChain, (tenant, task.id))
+        if chain is None:
+            raise InvalidMutation("Decision has no exact Temporal chain")
+        binding = ModelExecutionBinding(
+            namespace=chain.namespace,
+            workflow_id=chain.workflow_id,
+            run_id=chain.current_run_id,
+            run_generation=chain.current_generation,
+            workflow_type=chain.workflow_type,
+            workflow_task_queue=chain.task_queue,
+            workflow_build_id=chain.worker_build_id,
+        )
+        body = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        if (release.id, release.checksum, release.release_version) != (
+            request.context.release.object_id,
+            request.context.release.checksum,
+            body.release_version,
+        ) or payload_checksum(body.model_dump(mode="json")) != release.checksum:
+            raise InvalidMutation("Decision release snapshot differs")
+        sent = await session.get(ModelCallSendBinding, (tenant, call_id, receipt.attempt))
+        if sent is None or sent.input_evidence_id is None:
+            raise InvalidMutation("Legacy send without captured input cannot certify a decision")
+        input_row = await session.get(Evidence, sent.input_evidence_id)
+        if input_row is None:
+            raise ResourceNotFound("Original model input Evidence is unavailable")
+        input_doc = ModelInputEnvelopeDocument.model_validate(input_row.verification_details)
+        original_input = input_binding(input_doc, input_row.id)
+        if (sent.input_evidence_checksum, sent.input_payload_checksum) != (
+            original_input.evidence_checksum,
+            original_input.payload_checksum,
+        ):
+            raise InvalidMutation("Decision differs from the original input binding")
+        attempt = (
+            await session.get(ModelCallAttempt, (tenant, call_id, receipt.attempt))
+            if historical
+            else await _attempt(session, call)
+        )
+        if attempt is None or attempt.number != receipt.attempt:
+            raise InvalidMutation("Decision belongs to another attempt")
+        claim = ModelAttemptClaim(
+            tenant,
+            call_id,
+            attempt.number,
+            attempt.fence,
+            attempt.claim_handle,
+            attempt.lease_until,
+        )
+        await self._inputs.verify_input(session, request, claim, send.target, original_input)
+        if not historical and self._repairs is not None:
+            await self._repairs.read(session, request, grant, claim)
+        checked = None
+        result = "invalid"
+        reason = "agent.invalid_decision"
+        try:
+            checked = await self._checker.check(
+                subject=subject,
+                binding=binding,
+                request=request,
+                release=body,
+                response=candidate,
             )
-            if task is None or release is None or release.source_kind != "assembly":
-                raise InvalidMutation("Decision requires its actual assembled Task/Release")
-            await self._execution.verify_current_execution(session, task, request, "claim")
-            chain = await session.get(WorkflowExecutionChain, (tenant, task.id))
-            if chain is None:
-                raise InvalidMutation("Decision has no exact Temporal chain")
-            binding = ModelExecutionBinding(
-                namespace=chain.namespace,
-                workflow_id=chain.workflow_id,
-                run_id=chain.current_run_id,
-                run_generation=chain.current_generation,
-                workflow_type=chain.workflow_type,
-                workflow_task_queue=chain.task_queue,
-                workflow_build_id=chain.worker_build_id,
+        except StructuredOutputError as error:
+            reason = f"agent.structure.{error.reason_code}"
+        except AgentDecisionError as error:
+            reason = error.reason_code
+        else:
+            result, reason = "checked_candidate", "agent.decision.checked_candidate"
+        parsed = checked.proposal.model_dump(mode="json") if checked else None
+        observation_row = await session.get(Evidence, receipt.evidence_ids[0])
+        if observation_row is None:
+            raise ResourceNotFound("Original response Evidence disappeared")
+        facts = {
+            "tenant_id": tenant,
+            "task_id": task.id,
+            "call_id": call_id,
+            "receipt_id": receipt_id,
+            "receipt_checksum": row.checksum,
+            "observation_evidence_id": observation_row.id,
+            "observation_evidence_checksum": observation_row.checksum,
+            "input_evidence_id": input_row.id,
+            "input_evidence_checksum": input_row.checksum,
+            "identity": decision_identity(request).model_dump(mode="json"),
+            "request_hash": request.request_hash,
+            "candidate_checksum": hashlib.sha256(candidate).hexdigest(),
+            "checker_checksum": self._checker_checksum,
+            "result": result,
+            "reason_code": reason,
+            "parsed_decision_checksum": payload_checksum(parsed) if parsed else None,
+            "requires_approval": checked.requires_approval if checked else None,
+        }
+        # UUIDs are JSON strings in immutable metadata/body. No raw text enters the metadata.
+        facts = {
+            key: str(value) if isinstance(value, UUID) else value for key, value in facts.items()
+        }
+        identity = uuid5(NAMESPACE, payload_checksum(facts))
+        raw = json.dumps(
+            {
+                "facts": facts,
+                "candidate_b64": base64.b64encode(candidate).decode("ascii"),
+                "parsed_decision": parsed,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+        if len(raw) > 262144:
+            raise InvalidMutation("Decision bundle exceeds its byte limit")
+        digest = hashlib.sha256(raw).hexdigest()
+        key = (
+            f"{self._environment}/tenants/{tenant}/agent-decisions/"
+            f"{call_id}/{receipt_id}/{digest}.bin"
+        )
+        existing = await session.get(Evidence, identity)
+        checked_at = datetime.now(UTC)
+        if existing is not None:
+            checked_at = AgentDecisionEvidenceDocument.model_validate(
+                existing.verification_details
+            ).checked_at
+        if not observed.context.observed_at <= checked_at <= datetime.now(UTC):
+            raise InvalidMutation("Decision validation time differs from its actual observation")
+        doc = AgentDecisionEvidenceDocument.model_validate(
+            {
+                **facts,
+                "checked_at": checked_at,
+                "body_checksum": digest,
+                "body_bytes": len(raw),
+                "object_key": key,
+            }
+        )
+        if expected is not None and (existing is None or _reference(identity, doc) != expected):
+            raise InvalidMutation("Task decision no longer matches its original validation")
+        details = doc.model_dump(mode="json")
+        collector_context, collector_task, versions = await model_collector_context(
+            session,
+            self._authorization,
+            self._collector,
+            request,
+        )
+        if existing is None:
+            await asyncio.to_thread(
+                self._blobs.put_bytes,
+                key,
+                raw,
+                media_type="application/octet-stream",
+                checksum=digest,
             )
-            body = AssembledReleaseSnapshot.model_validate(release.snapshot)
-            if (release.id, release.checksum, release.release_version) != (
-                request.context.release.object_id,
-                request.context.release.checksum,
-                body.release_version,
-            ) or payload_checksum(body.model_dump(mode="json")) != release.checksum:
-                raise InvalidMutation("Decision release snapshot differs")
-            sent = await session.get(ModelCallSendBinding, (tenant, call_id, receipt.attempt))
-            if sent is None or sent.input_evidence_id is None:
-                raise InvalidMutation(
-                    "Legacy send without captured input cannot certify a decision"
-                )
-            input_row = await session.get(Evidence, sent.input_evidence_id)
-            if input_row is None:
-                raise ResourceNotFound("Original model input Evidence is unavailable")
-            input_doc = ModelInputEnvelopeDocument.model_validate(input_row.verification_details)
-            original_input = input_binding(input_doc, input_row.id)
-            if (sent.input_evidence_checksum, sent.input_payload_checksum) != (
-                original_input.evidence_checksum,
-                original_input.payload_checksum,
+        if await self._bytes(doc) != raw:
+            raise InvalidMutation("Decision bytes differ from the actual checked result")
+        # Revoke/cancel races during object reads must not produce a current validation fact.
+        grant, _subject = await self._original_actor(
+            session, request, operation, observation_row.id
+        )
+        await self._execution.verify_current_execution(session, task, request, "claim")
+        collector_context, collector_task, versions = await model_collector_context(
+            session,
+            self._authorization,
+            self._collector,
+            request,
+        )
+        if existing is not None:
+            if (
+                (existing.tenant_id, existing.organization_id, existing.workspace_id)
+                != (tenant, task.organization_id, task.workspace_id)
+                or existing.source_kind != KIND
+                or existing.source != SOURCE
+                or existing.verification_status != "verified"
+                or existing.schema_version != 1
+                or existing.checksum != payload_checksum(details)
+                or existing.verification_details != details
+                or existing.request_id != str(identity)
+                or existing.data_time != checked_at
+                or existing.service_or_model_version != self._checker_checksum
             ):
-                raise InvalidMutation("Decision differs from the original input binding")
-            attempt = await _attempt(session, call)
-            if attempt.number != receipt.attempt:
-                raise InvalidMutation("Decision belongs to another attempt")
-            claim = ModelAttemptClaim(
-                tenant,
-                call_id,
-                attempt.number,
-                attempt.fence,
-                attempt.claim_handle,
-                attempt.lease_until,
-            )
-            await self._inputs.verify_input(session, request, claim, send.target, original_input)
-            checked = None
-            result = "invalid"
-            reason = "agent.invalid_decision"
-            try:
-                checked = await self._checker.check(
-                    subject=subject,
-                    binding=binding,
-                    request=request,
-                    release=body,
-                    response=candidate,
+                raise IdempotencyConflict("Decision identity has different previous facts")
+        else:
+            session.add(
+                Evidence(
+                    id=identity,
+                    tenant_id=tenant,
+                    organization_id=collector_task.organization_id,
+                    workspace_id=collector_task.workspace_id,
+                    source_kind=KIND,
+                    source=SOURCE,
+                    request_id=str(identity),
+                    service_or_model_version=self._checker_checksum,
+                    data_time=checked_at,
+                    checksum=payload_checksum(details),
+                    verification_status="verified",
+                    verification_details=details,
+                    schema_version=1,
+                    actor_id=collector_context.principal_id,
+                    correlation_id=collector_context.correlation_id,
+                    trace_id=collector_context.trace_id,
                 )
-            except StructuredOutputError as error:
-                reason = f"agent.structure.{error.reason_code}"
-            except AgentDecisionError as error:
-                reason = error.reason_code
-            else:
-                result, reason = "checked_candidate", "agent.decision.checked_candidate"
-            parsed = checked.proposal.model_dump(mode="json") if checked else None
-            observation_row = await session.get(Evidence, receipt.evidence_ids[0])
-            if observation_row is None:
-                raise ResourceNotFound("Original response Evidence disappeared")
-            facts = {
-                "tenant_id": tenant,
-                "task_id": task.id,
-                "call_id": call_id,
-                "receipt_id": receipt_id,
-                "receipt_checksum": row.checksum,
-                "observation_evidence_id": observation_row.id,
-                "observation_evidence_checksum": observation_row.checksum,
-                "input_evidence_id": input_row.id,
-                "input_evidence_checksum": input_row.checksum,
-                "identity": decision_identity(request).model_dump(mode="json"),
-                "request_hash": request.request_hash,
-                "candidate_checksum": hashlib.sha256(candidate).hexdigest(),
-                "checker_checksum": self._checker_checksum,
-                "result": result,
-                "reason_code": reason,
-                "parsed_decision_checksum": payload_checksum(parsed) if parsed else None,
-                "requires_approval": checked.requires_approval if checked else None,
-            }
-            # UUIDs are JSON strings in immutable metadata/body. No raw text enters the metadata.
-            facts = {
-                key: str(value) if isinstance(value, UUID) else value
-                for key, value in facts.items()
-            }
-            identity = uuid5(NAMESPACE, payload_checksum(facts))
-            raw = json.dumps(
-                {
-                    "facts": facts,
-                    "candidate_b64": base64.b64encode(candidate).decode("ascii"),
-                    "parsed_decision": parsed,
+            )
+            await append_change(
+                session,
+                context=collector_context,
+                metadata=MutationMetadata(
+                    action="agent_decision:validated",
+                    idempotency_key=f"agent-decision:{identity}",
+                    request_digest=payload_checksum(details),
+                    policy_versions=tuple(sorted(set((*grant.policy_versions, *versions)))),
+                ),
+                object_type="evidence",
+                object_id=identity,
+                object_version=1,
+                result={
+                    "id": str(identity),
+                    "call_id": str(call_id),
+                    "receipt_id": str(receipt_id),
+                    "validation_result": doc.result,
+                    "reason_code": doc.reason_code,
                 },
-                ensure_ascii=False,
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-            if len(raw) > 262144:
-                raise InvalidMutation("Decision bundle exceeds its byte limit")
-            digest = hashlib.sha256(raw).hexdigest()
-            key = (
-                f"{self._environment}/tenants/{tenant}/agent-decisions/"
-                f"{call_id}/{receipt_id}/{digest}.bin"
+                before=None,
+                organization_id=task.organization_id,
+                workspace_id=task.workspace_id,
             )
-            existing = await session.get(Evidence, identity)
-            checked_at = datetime.now(UTC)
-            if existing is not None:
-                checked_at = AgentDecisionEvidenceDocument.model_validate(
-                    existing.verification_details
-                ).checked_at
-            if not observed.context.observed_at <= checked_at <= datetime.now(UTC):
-                raise InvalidMutation(
-                    "Decision validation time differs from its actual observation"
-                )
-            doc = AgentDecisionEvidenceDocument.model_validate(
-                {
-                    **facts,
-                    "checked_at": checked_at,
-                    "body_checksum": digest,
-                    "body_bytes": len(raw),
-                    "object_key": key,
-                }
-            )
-            if expected is not None and (existing is None or _reference(identity, doc) != expected):
-                raise InvalidMutation("Task decision no longer matches its original validation")
-            details = doc.model_dump(mode="json")
-            collector_context, collector_task, versions = await model_collector_context(
-                session,
-                self._authorization,
-                self._collector,
-                request,
-            )
-            if existing is None:
-                await asyncio.to_thread(
-                    self._blobs.put_bytes,
-                    key,
-                    raw,
-                    media_type="application/octet-stream",
-                    checksum=digest,
-                )
-            if await self._bytes(doc) != raw:
-                raise InvalidMutation("Decision bytes differ from the actual checked result")
-            # Revoke/cancel races during object reads must not produce a current validation fact.
-            grant, _subject = await self._original_actor(
-                session, request, operation, observation_row.id
-            )
-            await self._execution.verify_current_execution(session, task, request, "claim")
-            collector_context, collector_task, versions = await model_collector_context(
-                session,
-                self._authorization,
-                self._collector,
-                request,
-            )
-            if existing is not None:
-                if (
-                    (existing.tenant_id, existing.organization_id, existing.workspace_id)
-                    != (tenant, task.organization_id, task.workspace_id)
-                    or existing.source_kind != KIND
-                    or existing.source != SOURCE
-                    or existing.verification_status != "verified"
-                    or existing.schema_version != 1
-                    or existing.checksum != payload_checksum(details)
-                    or existing.verification_details != details
-                    or existing.request_id != str(identity)
-                    or existing.data_time != checked_at
-                    or existing.service_or_model_version != self._checker_checksum
-                ):
-                    raise IdempotencyConflict("Decision identity has different previous facts")
-            else:
-                session.add(
-                    Evidence(
-                        id=identity,
-                        tenant_id=tenant,
-                        organization_id=collector_task.organization_id,
-                        workspace_id=collector_task.workspace_id,
-                        source_kind=KIND,
-                        source=SOURCE,
-                        request_id=str(identity),
-                        service_or_model_version=self._checker_checksum,
-                        data_time=checked_at,
-                        checksum=payload_checksum(details),
-                        verification_status="verified",
-                        verification_details=details,
-                        schema_version=1,
-                        actor_id=collector_context.principal_id,
-                        correlation_id=collector_context.correlation_id,
-                        trace_id=collector_context.trace_id,
-                    )
-                )
-                await append_change(
-                    session,
-                    context=collector_context,
-                    metadata=MutationMetadata(
-                        action="agent_decision:validated",
-                        idempotency_key=f"agent-decision:{identity}",
-                        request_digest=payload_checksum(details),
-                        policy_versions=tuple(sorted(set((*grant.policy_versions, *versions)))),
-                    ),
-                    object_type="evidence",
-                    object_id=identity,
-                    object_version=1,
-                    result={
-                        "id": str(identity),
-                        "call_id": str(call_id),
-                        "receipt_id": str(receipt_id),
-                        "validation_result": doc.result,
-                        "reason_code": doc.reason_code,
-                    },
-                    before=None,
-                    organization_id=task.organization_id,
-                    workspace_id=task.workspace_id,
-                )
-            return RecordedAgentDecision(_reference(identity, doc), checked)
+        return RecordedAgentDecision(_reference(identity, doc), checked)

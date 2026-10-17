@@ -593,6 +593,7 @@ class ArtifactService:
             "task_agent_delivery_v1",
             "model_account_charge_v1",
             "model_usage_estimate_v1",
+            "model_structured_repair_v1",
         }:
             raise InvalidMutation(
                 "Private model/Agent Evidence requires its controlled runtime producer"

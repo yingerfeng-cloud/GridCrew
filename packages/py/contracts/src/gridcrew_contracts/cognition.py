@@ -3,10 +3,11 @@
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
+from gridcrew_contracts.model_repairs import STRUCTURAL_REASONS
 
 
 class ModelInvocationReference(FrozenContract):
@@ -15,6 +16,9 @@ class ModelInvocationReference(FrozenContract):
     state: Literal["candidate", "failed", "unknown", "busy"]
     receipt_id: UUID | None = None
     reason_code: LogicalKey
+    repair_source: AgentDecisionEvidenceReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def concrete_references(self) -> Self:
@@ -25,6 +29,13 @@ class ModelInvocationReference(FrozenContract):
             raise ValueError("known response needs its actual stored receipt")
         if self.state == "busy" and self.receipt_id is not None:
             raise ValueError("an unsent claim cannot describe a receipt")
+        if self.repair_source is not None and (
+            self.repair_source.result != "invalid"
+            or self.repair_source.reason_code not in STRUCTURAL_REASONS
+            or self.repair_source.call_id != self.call_id
+            or self.repair_source.receipt_id == self.receipt_id
+        ):
+            raise ValueError("repair outcome must retain its earlier invalid source")
         return self
 
 

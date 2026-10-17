@@ -293,7 +293,15 @@ async def test_settlement_failure_rolls_back_balances_fact_and_outbox(
 
 
 @pytest.mark.parametrize(
-    "kind", [CHARGE_KIND, " " + CHARGE_KIND + " ", USAGE_KIND, " " + USAGE_KIND + " "]
+    "kind",
+    [
+        CHARGE_KIND,
+        " " + CHARGE_KIND + " ",
+        USAGE_KIND,
+        " " + USAGE_KIND + " ",
+        "model_structured_repair_v1",
+        " model_structured_repair_v1 ",
+    ],
 )
 async def test_public_evidence_cannot_issue_private_account_confirmation(
     monkeypatch: pytest.MonkeyPatch,

@@ -315,3 +315,17 @@ class SqlModelInputEnvelopes:
         binding: ModelInputBinding,
     ) -> None:
         await self._load(session, request, claim, target, binding)
+
+    async def read_messages(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        binding: ModelInputBinding,
+    ) -> bytes:
+        doc = await self._load(session, request, claim, target, binding)
+        raw = await self._bytes(doc.object_key, doc.body_bytes, doc.body_checksum)
+        bundle = decode_json(raw, max_bytes=262144)
+        assert isinstance(bundle, dict) and isinstance(bundle["messages_b64"], str)
+        return base64.b64decode(bundle["messages_b64"], validate=True)

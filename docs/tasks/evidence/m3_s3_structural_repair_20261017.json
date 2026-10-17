@@ -1,0 +1,754 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "recorded_at_utc": "2026-10-17T06:49:07.408460+00:00",
+  "input_head": "395c513eaf00301ba1c804d6016db7f4b382e896",
+  "scope": "one_structural_repair_in_original_call_with_immutable_failure_and_original_funds",
+  "status": "software_and_native_SDK_verified_actual_model_accounts_billing_and_infrastructure_pending",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "bytes": 2426,
+      "sha256": "0350121760d870265f530f9387260ec40c1925359998f45d007aa608dbbea110"
+    },
+    {
+      "path": "docs/architecture/M3_有界结构化修复增量_20261017.md",
+      "bytes": 5090,
+      "sha256": "cae4014622922a66062f08db3ece4eed916ed769827dea7b0e6ea2f24404337c"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 6527,
+      "sha256": "bc65fc830a36205857d55f6621aec8dda0e7232c7e31adb61cc7cea415be2719"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_有界结构化修复执行记录.md",
+      "bytes": 4764,
+      "sha256": "633ee8fdb11542ce67f5daf39da3d3c302f60e914581e7f3888d2296fc76ff87"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 29465,
+      "sha256": "0367314ee89824cc1ed28a977701053701f38be9f7736f7bc7ab26b85bc47b66"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 31350,
+      "sha256": "bfdc333b0246d2bb393b43e27a12f92aad918173e8e8b171ee8582b2908e68ba"
+    },
+    {
+      "path": "packages/py/agent_runtime/src/gridcrew_agent_runtime/cognition.py",
+      "bytes": 7199,
+      "sha256": "69f4322f0b2378c2db2e7fceb4f1bea5801ffed7236311c86f5947beb4e7d575"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "bytes": 41441,
+      "sha256": "934c055eee42e2e383b7ee3e0fbe7368cefbbb328b632e843422fd58872840ff"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+      "bytes": 4037,
+      "sha256": "9f4879ced19dfc095dc9ffac1bf5282205dca3616ecaa3554558aa31fc3fdada"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_repairs.py",
+      "bytes": 1325,
+      "sha256": "aa6cbc939251d3aaef9541fa7c9640eba445103e86741f6d1804bca86e35aa07"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/cognition.py",
+      "bytes": 2453,
+      "sha256": "01f8d5e13ca3be0f07a4ce38dfa7a5a196708520eabf36266b20baa7826c14a5"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_repairs.py",
+      "bytes": 2214,
+      "sha256": "8e4616134c1753ced5a4266316c2bcd59e067414b5c193e8c3b085674262005c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "bytes": 26268,
+      "sha256": "b183a21c300e54df970a8dd523e4da42fe15b06c28abe823846bd6d1ed5aaf2b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "bytes": 31436,
+      "sha256": "ae6da63c91b565d8cf29f0fc8deec82c8e6a3cf0909852ddf8bb0880b2949931"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py",
+      "bytes": 14597,
+      "sha256": "8684a089cd121342706d84665d39d43fd72f396134b454b4b488d3478476d94c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+      "bytes": 13543,
+      "sha256": "e374dd83b16cd1263af087789a47a1414fce76e01d6496813ac5273504f3074e"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "bytes": 24976,
+      "sha256": "24caecbcee2719987e7e2a0264cb28e72151eaaeee228c62b4b85faaa3457ae2"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_repairs.py",
+      "bytes": 13271,
+      "sha256": "b6b04b8df0f2890a38529dee0f9ee362256a4f48b2b11b8b6cd9961c1f26e281"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py",
+      "bytes": 7838,
+      "sha256": "205864ca806ffae1b526b47db761858d4aadd6c92158a2302b97099beb54ebcf"
+    },
+    {
+      "path": "tests/fixtures/m3_model_failover.py",
+      "bytes": 7968,
+      "sha256": "be9236e3e581675e8e8aae5056212fa799da2c56e1f0d11214064ee18eba6540"
+    },
+    {
+      "path": "tests/fixtures/m3_model_observation_store.py",
+      "bytes": 9698,
+      "sha256": "5d03f878165fa8c166d0ee36b834b00ee17db1a634817627031d9a07033de3a9"
+    },
+    {
+      "path": "tests/fixtures/m3_model_repairs.py",
+      "bytes": 6510,
+      "sha256": "8c560fb7b3bd942df9f9a0b3be21f2cd831b494d23c4e35acd4a915b892b9aad"
+    },
+    {
+      "path": "tests/test_m3_model_charges.py",
+      "bytes": 13597,
+      "sha256": "eae773e7a6186760e089e808098845dd956c53845192b97736620883a81c6eb4"
+    },
+    {
+      "path": "tests/test_m3_model_repairs.py",
+      "bytes": 22326,
+      "sha256": "2d8cda5883aa11ff385503ad8e9365688832aba8825bd13f35712228716d890d"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "bytes": 9925,
+      "sha256": "cf02267f09930161979bb7b094eea08e89baa81e8ff1fb1078931b32348a53e3"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_native.py",
+      "bytes": 17591,
+      "sha256": "c62102843f44942f62da411fd9afad9ccebe141e29202629f506f0f1837a0199"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/baseline-initial.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-agent-runtime.log",
+      "bytes": 291,
+      "sha256": "4498e879911900776d86ad1662f1a45e37b740fa331aadd1bc588f06e7cd9dcc"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-api.log",
+      "bytes": 271,
+      "sha256": "a729e3d05cb5e3e7c9601fd4e01c6b6fec24298d0174b4ae33080964e7c73cae"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-application.log",
+      "bytes": 287,
+      "sha256": "a591252540ec49c141acc8af4daf6d91d05df772b50f1146bd81fbc02067c99c"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-contracts-final.log",
+      "bytes": 283,
+      "sha256": "3dd070eb5cca5d8d17350fb15d05973bbceeee68ca478c47d692388ae04430f5"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-contracts.log",
+      "bytes": 283,
+      "sha256": "3dd070eb5cca5d8d17350fb15d05973bbceeee68ca478c47d692388ae04430f5"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-persistence.log",
+      "bytes": 287,
+      "sha256": "e6842ef07e560a6dcd771abad3e4f737535908b8b78634ef4272c986938e378a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/build-worker-agent.log",
+      "bytes": 289,
+      "sha256": "cddfb9e32b6c7fff88675f3e059df0a209554714bee30dd972201b591cc5832b"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/diff-check-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/docs-final-check.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/docs-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/focused-candidate.log",
+      "bytes": 341,
+      "sha256": "e6f0ce49b39d340d808e719c9e6063a6bee3f3845160f91526cfc2b87fa27a98"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/focused-final.log",
+      "bytes": 341,
+      "sha256": "1af4e88205eff7a739188c5c2754b297662e7128360e7b1515b537f21626aa55"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/focused-initial.log",
+      "bytes": 180,
+      "sha256": "dc65f6ae263bd7adf52c0f66497f630efb5f24606f5db6861724682c14039c13"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/focused.log",
+      "bytes": 261,
+      "sha256": "5c41df4d6564fbdce64f4c2b1448062f5ac791fba8b39acf9332b8a32af81467"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-candidate.log",
+      "bytes": 28,
+      "sha256": "21b3cee94e45476b5009155b65a6af4dc862d39ebb6f9df182749020a2d7a671"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-complete.log",
+      "bytes": 28,
+      "sha256": "761d4ab6cea0a849d6f353b37df5eeba335b3c81934d896dfc5809e680861dab"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-final-candidate.log",
+      "bytes": 28,
+      "sha256": "761d4ab6cea0a849d6f353b37df5eeba335b3c81934d896dfc5809e680861dab"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-final.log",
+      "bytes": 28,
+      "sha256": "761d4ab6cea0a849d6f353b37df5eeba335b3c81934d896dfc5809e680861dab"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-latest.log",
+      "bytes": 28,
+      "sha256": "21b3cee94e45476b5009155b65a6af4dc862d39ebb6f9df182749020a2d7a671"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/format-second.log",
+      "bytes": 28,
+      "sha256": "21b3cee94e45476b5009155b65a6af4dc862d39ebb6f9df182749020a2d7a671"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/freeze-complete.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/generated-final.log",
+      "bytes": 506,
+      "sha256": "d8c6b3c1a65dcd9d6372fcd4e5a40155781addb71564d87f1ef875d5521951ea"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/generated.log",
+      "bytes": 506,
+      "sha256": "6f62b781e1a9ce3d5a4fef30ed1010382e4a92de43410cb6178b37ac83c7e84c"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/lock.log",
+      "bytes": 30,
+      "sha256": "0168e4bd36dbcbfae5b3c5e41a34f581221949eeac949bae038936ee7b0f0614"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-candidate.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-complete.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-final-candidate.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-final.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-initial.log",
+      "bytes": 45,
+      "sha256": "bfebdbb069a601d5a190b5a16f107fd115ef3b06611f9a09e225bfbbb8694ab6"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-latest.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-second.log",
+      "bytes": 382,
+      "sha256": "7dcc2ed69b49bc2188a81fda7e3c4f777b662bca214730f84133b8c2a732bdaf"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/mypy-third.log",
+      "bytes": 45,
+      "sha256": "1794a44d1073acfcee3acb266a250f3bb2b5090e3867eff8768ae3022e96e5e2"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-final.log",
+      "bytes": 112,
+      "sha256": "47591963a0ead95e1a647b916afb3ec230286b1a30a3d2649b9809d8d411e36a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-second.log",
+      "bytes": 112,
+      "sha256": "ac8d111cf6c6e822300414a930c500e8d2693b81cc44855f04812a840dee36bd"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair.log",
+      "bytes": 2634,
+      "sha256": "27bcef1f15fbc38b9b5ddbb4284c655db6f21c4bed2d44e6b8ccdc644fdfa582"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/regression-initial.log",
+      "bytes": 52148,
+      "sha256": "8ae9bbf82354d2f7df0a8e9d073adb67b110d098374653a0e3fb25fa91b9dbfc"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/repair-final.log",
+      "bytes": 99,
+      "sha256": "32547fd2d83aeb4ea822f9768d8cfb0aff1507fe82c9b70928c6ebea576dbbcb"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/repair-second.log",
+      "bytes": 15983,
+      "sha256": "1d0535d97879f3d4603ce984d81cb9de8ad8d2db04e68f557273212a01811ca8"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/repair-third.log",
+      "bytes": 2148,
+      "sha256": "3b52c658de2e54f51edf58d0e21c4adc6a2cdd2e1b3fcc8763954c71ab3989e9"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-candidate.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-complete.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-final-candidate.log",
+      "bytes": 652,
+      "sha256": "f57134c92932695576e444fc50a656a08be5dff946681032a0cb2f0d49661264"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-initial.log",
+      "bytes": 20122,
+      "sha256": "4e17b0f7033eb70507b6c24bf25845d1b0b4ed51ca1d7fd54f1ac33b73fdae0a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-latest.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-native-initial.log",
+      "bytes": 1881,
+      "sha256": "41b2f99e4b7318799ddf8f34c320e88d872ffe5ddb40fc174abf892190dc2d9c"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-second.log",
+      "bytes": 1022,
+      "sha256": "e90565314a21828756370bc3e7c561cf13bc9ef91491a0072434f3a3050e675d"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-tests-fourth.log",
+      "bytes": 1659,
+      "sha256": "cfa14e637214fb5aeb9da037c7d42b4bdbab5c093a311e8e699589ebef030954"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-tests-initial.log",
+      "bytes": 9170,
+      "sha256": "77b2fd2e772c4d73cdb5cebfde8783be90388152bf271841a2a509623fa7e147"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-tests-second.log",
+      "bytes": 6853,
+      "sha256": "83468ed707990c9cad8171a5c0ef78897623a5ff8b2200a9b4939da190422f5e"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-tests-third.log",
+      "bytes": 3338,
+      "sha256": "96fc2a655750156f066dd827cbbf54296d70b2d14b383884f1b4f2dca7cac9ed"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/ruff-third.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/security-final.log",
+      "bytes": 41,
+      "sha256": "15c83d1cfb3fef260dafbd3ba4c4d60f46edfbba197a8a29b424b71b45dc1d7d"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/security-initial.log",
+      "bytes": 41,
+      "sha256": "15c83d1cfb3fef260dafbd3ba4c4d60f46edfbba197a8a29b424b71b45dc1d7d"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/software-candidate-final.log",
+      "bytes": 3936,
+      "sha256": "32583113117eb1fa62ed434b408980b60fa95fa68ef88b0439c11f5818502893"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/software-final.log",
+      "bytes": 3936,
+      "sha256": "04af24347125f683f4c5ddf33d5ba698bca75e0da9ba02826cad4b4a6c6de091"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/software.log",
+      "bytes": 3936,
+      "sha256": "2292c17ca93e8efda1c05235e30e5e587da0fe8c0b5f75f3d761a38d19c82c33"
+    }
+  ],
+  "verification": {
+    "software": {
+      "passed": 3004,
+      "deselected": 369,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 279.19,
+      "exit_code": 0
+    },
+    "focused": {
+      "passed": 220,
+      "seconds": 36.08
+    },
+    "repair_final": {
+      "passed": 52,
+      "seconds": 3.97
+    },
+    "native_SDK_repair_retry_Replay": {
+      "passed": 2,
+      "deselected": 4,
+      "seconds": 1.82
+    },
+    "new_cases": 56,
+    "mypy_sources": 755,
+    "ruff": "passed",
+    "formatted_files": 957,
+    "generated_OpenAPI_TS": "reproducible",
+    "S0_frozen_sources": 20,
+    "offline_lock_reproduction": "passed",
+    "strict_baseline_docx_prototype_archive": "passed",
+    "security_source_files": 1308,
+    "builds": {
+      "wheel_modules_byte_matched": 15,
+      "modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/model_repairs.py",
+          "bytes": 2214,
+          "sha256": "8e4616134c1753ced5a4266316c2bcd59e067414b5c193e8c3b085674262005c",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/cognition.py",
+          "bytes": 2453,
+          "sha256": "01f8d5e13ca3be0f07a4ce38dfa7a5a196708520eabf36266b20baa7826c14a5",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/model_repairs.py",
+          "bytes": 1325,
+          "sha256": "aa6cbc939251d3aaef9541fa7c9640eba445103e86741f6d1804bca86e35aa07",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+          "bytes": 4037,
+          "sha256": "9f4879ced19dfc095dc9ffac1bf5282205dca3616ecaa3554558aa31fc3fdada",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+          "bytes": 41441,
+          "sha256": "934c055eee42e2e383b7ee3e0fbe7368cefbbb328b632e843422fd58872840ff",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/agent_runtime/src/gridcrew_agent_runtime/cognition.py",
+          "bytes": 7199,
+          "sha256": "69f4322f0b2378c2db2e7fceb4f1bea5801ffed7236311c86f5947beb4e7d575",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_agent_runtime-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_repairs.py",
+          "bytes": 13271,
+          "sha256": "b6b04b8df0f2890a38529dee0f9ee362256a4f48b2b11b8b6cd9961c1f26e281",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+          "bytes": 26268,
+          "sha256": "b183a21c300e54df970a8dd523e4da42fe15b06c28abe823846bd6d1ed5aaf2b",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+          "bytes": 31436,
+          "sha256": "ae6da63c91b565d8cf29f0fc8deec82c8e6a3cf0909852ddf8bb0880b2949931",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+          "bytes": 13543,
+          "sha256": "e374dd83b16cd1263af087789a47a1414fce76e01d6496813ac5273504f3074e",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+          "bytes": 24976,
+          "sha256": "24caecbcee2719987e7e2a0264cb28e72151eaaeee228c62b4b85faaa3457ae2",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py",
+          "bytes": 14597,
+          "sha256": "8684a089cd121342706d84665d39d43fd72f396134b454b4b488d3478476d94c",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py",
+          "bytes": 7838,
+          "sha256": "205864ca806ffae1b526b47db761858d4aadd6c92158a2302b97099beb54ebcf",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+          "bytes": 9925,
+          "sha256": "cf02267f09930161979bb7b094eea08e89baa81e8ff1fb1078931b32348a53e3",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/private_evidence.py",
+          "bytes": 2426,
+          "sha256": "0350121760d870265f530f9387260ec40c1925359998f45d007aa608dbbea110",
+          "wheel": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_api-0.0.0-py3-none-any.whl"
+        }
+      ],
+      "wheels": 6,
+      "locks": [
+        {
+          "path": "uv.lock",
+          "sha256": "a3766b2b56a8589bd65ec8be670a17262df359481c271f42af7a05d7c6496ba6",
+          "unchanged": true
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+          "unchanged": true
+        }
+      ],
+      "third_party_packages": 91
+    }
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_agent_runtime-0.0.0-py3-none-any.whl",
+      "bytes": 3405,
+      "sha256": "e8dc07871b4178b85e83004cb954f6388b92ebedb7146f86edadc18c612e19a4"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "bytes": 56071,
+      "sha256": "79a1b7df6c59db3cea51d25e12d92b0a928a2872066c4b9a7550a2bad433220e"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 162589,
+      "sha256": "56c5c7e9d745f0622ee75ed7da31d148b1387522fa5d3ba1a5be9201990b8e49"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "bytes": 75502,
+      "sha256": "37b80faeed1e9bca0c8a6d8ae3eb82a5a965ed5b57b9f0fe3c930a32b5bb8c0a"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "bytes": 313031,
+      "sha256": "c8a73d6905fec4311971e1286f382edad92627907d3cb39f94be6599c40bc1f4"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl",
+      "bytes": 8027,
+      "sha256": "61b86d1cb99a05badce38ea07be532ccb2d29cb43a14aa02e1b351720bad5704"
+    }
+  ],
+  "native_histories": [
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-0.json",
+      "bytes": 15306,
+      "sha256": "7e5064167c40a30366fffc968c239f3cd1171c10ba3bd344732a0b5c1dd28cff"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-1.json",
+      "bytes": 15306,
+      "sha256": "05016ddd1d6ae3f507d839409780b49d26aa73a81b1daff01eef44d5dd3887f4"
+    }
+  ],
+  "covered_invariants": [
+    "only_recomputed_original_structural_failure_qualifies",
+    "same_call_request_scope_release_target_reservation_deadline_and_global_attempt_budget",
+    "no_semantic_risk_or_authorization_failure_repair",
+    "immutable_intent_attempt_audit_outbox_one_transaction",
+    "current_identity_egress_target_native_lease_and_fence_rechecked_after_async_source_reads",
+    "complete_feedback_input_recounted_and_capped",
+    "original_model_text_is_not_repair_instructions",
+    "original_failure_evidence_and_cost_unknown_preserved",
+    "expired_unsent_claim_renews_same_repair_source_with_new_fence",
+    "one_sent_repair_even_if_intent_removed",
+    "late_contradictory_receipts_block_decision_use_claim_and_send",
+    "failed_unknown_or_rate_rejected_repair_stops_without_fallback_or_another_repair",
+    "consumer_native_rechecker_rebinds_repair_proof",
+    "actual_SDK_current_Activity_query_and_pending_Attempt_validation",
+    "actual_native_retry_after_committed_repair_response_does_not_resend",
+    "strict_Replay_performs_no_gateway_IO_and_History_excludes_raw_model_text",
+    "private_Evidence_create_guard_and_safe_details_fail_closed",
+    "nonrepair_legacy_serialization_shape_preserved"
+  ],
+  "failure_history": [
+    {
+      "run": "regression-initial",
+      "failed": 15,
+      "passed": 95,
+      "reason": "unnecessary prior-send lookup for a first primary attempt conflicted with old fixture; skip by first-attempt invariant"
+    },
+    {
+      "run": "repair-second",
+      "failed": 1,
+      "passed": 34,
+      "reason": "source hash tampering returns existing IdempotencyConflict; corrected test exception expectation"
+    },
+    {
+      "run": "repair-third",
+      "failed": 1,
+      "passed": 88,
+      "reason": "expiry test mutated database deadline rather than wall clock; added clock/request/permission cases and final request/state/fence check"
+    },
+    {
+      "run": "native-repair",
+      "failed": 2,
+      "deselected": 4,
+      "reason": "incorrect test-only SDK startup keyword; failed before server start, corrected to existing download_dest_dir and fixed build"
+    },
+    {
+      "run": "static",
+      "reason": "test type annotations, long lines and async History-file I/O corrected"
+    },
+    {
+      "run": "software",
+      "passed": 2998,
+      "deselected": 369,
+      "seconds": 279.72,
+      "reason": "first complete set before adding two native cases"
+    },
+    {
+      "run": "software-final",
+      "passed": 3000,
+      "deselected": 369,
+      "seconds": 289.91,
+      "reason": "complete set before four final legacy-serialization cases"
+    }
+  ],
+  "runtime_boundary": {
+    "actual_components": [
+      "SqlModelRepairs",
+      "SqlAgentDecisionEvidence_and_original_bytes_revalidation",
+      "SqlModelCallJournal",
+      "SqlModelInvocationStore",
+      "SqlModelSendPreparer",
+      "SqlModelInputEnvelopes",
+      "JournaledModelGateway_and_sender",
+      "BoundedCognitiveRuntime",
+      "formal_Agent_factory",
+      "private_Evidence_guard_and_projection"
+    ],
+    "native_SDK": "real_local_service_workers_query_pending_Activity_retry_DataConverter_and_Replayer",
+    "native_proof_doubles_called_in_new_native_cases": 0,
+    "explicit_doubles": [
+      "SQL_and_transaction_rollback",
+      "IAM_and_account_price_sources",
+      "complete_chat_token_assets",
+      "Blob_storage",
+      "HTTP_MockTransport"
+    ],
+    "actual_model_calls": 0,
+    "actual_model_fees_CNY": "0",
+    "private_env_file_read_print_copy_or_hash": false,
+    "Docker_PostgreSQL": "paused_not_run",
+    "frontend_preview": "deferred_not_started",
+    "new_tables_or_migrations": 0,
+    "locks_changed": false,
+    "remote_CI": "not_run",
+    "original_receipt_cost": "unknown",
+    "funds": "original_pending_hold_not_released"
+  },
+  "baseline": {
+    "M2_accepted_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "M2_product_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "M2_worktree_or_history_mutated": false
+  },
+  "remaining": [
+    "actual_account_access_price_and_statement_producers",
+    "complete_exact_chat_token_assets",
+    "default_runtime_deployment_and_real_model_validation",
+    "complete_Task_controls_and_three_round_evaluation_release_comparison_rollback",
+    "native_database_browser_recovery_and_24_final_criteria",
+    "S8_separate_authorization"
+  ],
+  "goal_status": "active_not_complete",
+  "evidence_self_hash": "excluded; final local Git commit identifies record"
+}

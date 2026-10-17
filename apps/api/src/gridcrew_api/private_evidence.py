@@ -5,6 +5,7 @@ from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.model_charges import ModelChargeDocument
 from gridcrew_contracts.model_observations import ModelObservationDocument
+from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
 
@@ -14,6 +15,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
     "model_usage_estimate_v1": ModelUsageEstimateDocument,
     "model_account_charge_v1": ModelChargeDocument,
+    "model_structured_repair_v1": ModelRepairDocument,
 }
 _PUBLIC_FIELDS = frozenset(
     {
@@ -49,6 +51,8 @@ _PUBLIC_FIELDS = frozenset(
         "amount_cny",
         "kind",
         "confirmed_at",
+        "bound_at",
+        "source_attempt",
     }
 )
 
