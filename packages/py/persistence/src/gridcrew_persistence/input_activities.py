@@ -32,6 +32,9 @@ from gridcrew_contracts import (
     OpenInputRequestInput,
 )
 from gridcrew_contracts.assembly import AssetScopeContract, PayloadReference
+from gridcrew_contracts.task_agent_handoff_values import (
+    TaskAgentHandoffInputValues,
+)
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
@@ -57,6 +60,11 @@ from gridcrew_persistence.models import (
     TaskCommand,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
+)
+from gridcrew_persistence.task_agent_handoffs import (
+    add_handoff_resolution,
+    handoff_command_checksum,
+    read_handoff_preparation,
 )
 
 _INPUT_REQUEST_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/input-request/v1")
@@ -254,7 +262,51 @@ class SqlInputActivityStore:
                 return await _reject(session, command, "authorization_revoked", run_id)
             values = command.payload.get("values")
             artifact_references: tuple[PayloadReference, ...] = ()
-            if request.schema == REVIEW_CONTEXT_SCHEMA:
+            handoff = request.schema.get("profile") == "gridcrew.task.agent.handoff-input.v1"
+            if handoff:
+                try:
+                    if command.expires_at <= datetime.now(UTC):
+                        return await _reject(session, command, "input_command_expired", run_id)
+                    await read_handoff_preparation(session, task, request)
+                    handoff_values = TaskAgentHandoffInputValues.model_validate(values)
+                    if command.payload_hash != handoff_command_checksum(command):
+                        return await _reject(session, command, "input_command_changed", run_id)
+                    if command.payload.get("input_request_checksum") != payload_checksum(
+                        request.schema
+                    ):
+                        return await _reject(session, command, "input_schema_changed", run_id)
+                    normalized_values: dict[str, object] = handoff_values.model_dump(mode="json")
+                except (InvalidMutation, ResourceNotFound, ValueError):
+                    return await _reject(session, command, "input_values_invalid", run_id)
+                snapshot, auth = await self._authorization.authorize_with_snapshot(
+                    principal_id=actor_id,
+                    actor_type=ActorType.HUMAN,
+                    authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+                    tenant_id=message.tenant_id,
+                    request=AuthorizationRequest(
+                        Action.TASK_PROVIDE_INPUT.value,
+                        "task",
+                        task.id,
+                        ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
+                    ),
+                    resource=ResourceAttributes(),
+                    source_fingerprint="internal:input-activity",
+                    correlation_id=correlation_id,
+                    trace_id=trace_id,
+                )
+                if snapshot is None or not auth.allowed:
+                    return await _reject(session, command, "authorization_revoked", run_id)
+                await session.refresh(task)
+                await session.refresh(principal)
+                await _require_parent_chain(session, task, workflow_id, run_id)
+                await read_handoff_preparation(session, task, request)
+                if (
+                    principal.status != "active"
+                    or principal.actor_type != "human"
+                    or request.deadline_at <= datetime.now(UTC)
+                ):
+                    return await _reject(session, command, "input_target_changed", run_id)
+            elif request.schema == REVIEW_CONTEXT_SCHEMA:
                 if not isinstance(values, dict) or set(values) != {"review_context"}:
                     return await _reject(session, command, "input_values_invalid", run_id)
                 context = values.get("review_context")
@@ -265,7 +317,7 @@ class SqlInputActivityStore:
                     or "\x00" in context
                 ):
                     return await _reject(session, command, "input_values_invalid", run_id)
-                normalized_values: dict[str, object] = {"review_context": context.strip()}
+                normalized_values = {"review_context": context.strip()}
             else:
                 if self._input_values is None:
                     return await _reject(session, command, "input_schema_unsupported", run_id)
@@ -356,26 +408,25 @@ class SqlInputActivityStore:
                 "values": normalized_values,
             }
             if request.schema != REVIEW_CONTEXT_SCHEMA:
-                digest_body["schema_version"] = 2
+                digest_body["schema_version"] = 4 if handoff else 2
                 digest_body["input_request_checksum"] = payload_checksum(request.schema)
             input_digest = (
                 _digest(digest_body)
                 if request.schema == REVIEW_CONTEXT_SCHEMA
                 else payload_checksum(digest_body)
             )
-            session.add(
-                InputRevision(
-                    id=revision_id,
-                    tenant_id=message.tenant_id,
-                    task_id=task.id,
-                    request_id=request.id,
-                    round=message.round,
-                    revision=revision_number,
-                    submitted_by=command.actor_id,
-                    values=normalized_values,
-                    input_digest=input_digest,
-                )
+            revision_row = InputRevision(
+                id=revision_id,
+                tenant_id=message.tenant_id,
+                task_id=task.id,
+                request_id=request.id,
+                round=message.round,
+                revision=revision_number,
+                submitted_by=command.actor_id,
+                values=normalized_values,
+                input_digest=input_digest,
             )
+            session.add(revision_row)
             session.add_all(
                 InputRevisionArtifact(
                     tenant_id=task.tenant_id,
@@ -387,6 +438,8 @@ class SqlInputActivityStore:
             )
             request.close_reason = "provided"
             request.closed_at = datetime.now(UTC)
+            if handoff:
+                revision_row.created_at = request.closed_at
             await _append_receipt(session, command, "accepted", None, run_id)
             await _append_receipt(session, command, "completed", "input_revision_added", run_id)
             await _audit_revision(
@@ -407,6 +460,9 @@ class SqlInputActivityStore:
                 input_digest=input_digest,
                 submitted_by=command.actor_id,
             )
+            if handoff:
+                await add_handoff_resolution(session, task, request, command, outcome, run_id)
+                await session.flush()
             return CommandProcessingResult(
                 command_id=message.command_id,
                 phase="completed",

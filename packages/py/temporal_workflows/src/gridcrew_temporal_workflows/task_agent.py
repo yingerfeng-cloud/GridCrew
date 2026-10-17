@@ -57,6 +57,7 @@ DELIVERY_QUEUE_PATCH = "m3-task-delivery-artifact-queue-proof-v1"
 OPEN_INPUT = "gridcrew.task.agent.open_input.v1"
 INPUT_OPEN_ADMISSION_QUERY = "task_agent_input_open_admission_v1"
 INPUT_WAIT_PATCH = "m3-task-agent-human-input-v1"
+HANDOFF_WAIT_PATCH = "m3-task-agent-human-handoff-replan-v1"
 RESUME_INPUT = "gridcrew.task.agent.resume_input.v1"
 RESUME_ADMISSION_QUERY = "task_agent_resume_admission_v1"
 CHECKPOINT = "gridcrew.task.agent.checkpoint.v1"
@@ -246,6 +247,13 @@ async def run_task_agent(
                 plan.disposition == "request_input"
                 and input_wait is not None
                 and workflow.patched(INPUT_WAIT_PATCH)
+            ):
+                bootstrap = await input_wait(bootstrap, decision, plan)
+                continue
+            if (
+                plan.disposition == "handoff"
+                and input_wait is not None
+                and workflow.patched(HANDOFF_WAIT_PATCH)
             ):
                 bootstrap = await input_wait(bootstrap, decision, plan)
                 continue

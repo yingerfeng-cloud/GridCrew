@@ -29,7 +29,6 @@ from gridcrew_application.model_execution import (
 from gridcrew_application.policy import Action
 from gridcrew_application.task_agent_approvals import prepare_task_agent_approval_subject
 from gridcrew_application.task_agent_plans import task_agent_plan
-from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
@@ -79,8 +78,7 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.task_agent_approval_assignments import approval_assignment
 from gridcrew_persistence.task_agent_approval_documents import load_approval_document
-from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
-from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_persistence.task_agent_revision_sources import verify_current_revision_sources
 
 
 class _RoundSourceProof:
@@ -437,22 +435,9 @@ class SqlTaskAgentApprovalSubjects:
         _, subject = await producer._original_actor(
             session, original, operation, candidate.evidence_id
         )
-        if original.context.input_revision > 1:
-            # Captured messages prove what the model saw. They cannot substitute for
-            # current human command/input facts when a plan is approved or executed.
-            checker = producer._checker
-            revisions = SqlTaskInputRevisionReader(
-                self.authorization,
-                CheckedTaskAgentInputValues(
-                    checker._registry,
-                    checker._artifacts,
-                    tuple(checker._contracts.values()),
-                    checker._deployment,
-                    source=SqlTaskInputValueSource(producer._sessions),
-                ),
-                None,
-            )
-            await revisions.read_for_preparation(session, subject, decision.inputs)
+        await verify_current_revision_sources(
+            session, producer, self.authorization, subject, decision.inputs
+        )
         observed = await producer._observations.read_observation(session, original, receipt)
         await producer._observations.verify_consistent_receipts(session, original, receipt)
         old = AgentDecisionEvidenceDocument.model_validate(evidence.verification_details)

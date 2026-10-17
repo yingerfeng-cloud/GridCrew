@@ -790,7 +790,9 @@ class DigitalEmployeeTaskWorkflow:
         # Publish the expected round before scheduling the writer. An authorized Update
         # may complete after its commit and before the opening Activity response arrives.
         self._input_request, self._human_round = opened, opened.round
-        self._phase = "opening_agent_input"
+        self._phase = (
+            "opening_agent_handoff" if plan.disposition == "handoff" else "opening_agent_input"
+        )
         state.input_open_checksum = task_agent_input_open_checksum(opening)
         state.input_open_activity_id = f"m3-input-open-{opened.round}-{inputs.context.logical_step}"
         state.input_open_deadline, state.input_open_generation = (
@@ -820,7 +822,7 @@ class DigitalEmployeeTaskWorkflow:
                 type="GridCrewAgentLimit",
                 non_retryable=True,
             )
-        self._phase = "waiting_input"
+        self._phase = "waiting_agent_handoff" if plan.disposition == "handoff" else "waiting_input"
         try:
             await workflow.wait_condition(
                 lambda: self._input_outcome is not None,
@@ -1147,7 +1149,7 @@ class DigitalEmployeeTaskWorkflow:
     def agent_input_open_admission(self) -> TaskAgentInputOpenAdmission:
         state = self._agent_query
         if (
-            self._phase != "opening_agent_input"
+            self._phase not in {"opening_agent_input", "opening_agent_handoff"}
             or state.input_open_checksum is None
             or state.input_open_activity_id is None
             or state.input_open_deadline is None

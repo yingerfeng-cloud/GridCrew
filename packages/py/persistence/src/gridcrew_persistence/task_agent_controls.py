@@ -26,6 +26,7 @@ from gridcrew_contracts import (
     RecordTaskResultInput,
     TaskWorkflowInput,
 )
+from gridcrew_contracts.task_agent_handoff_values import TaskAgentHandoffInputSchema
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
 )
@@ -47,6 +48,7 @@ from gridcrew_persistence.task_agent_control_facts import (
     task_delivery_operation,
 )
 from gridcrew_persistence.task_agent_delivery_publication import lock_delivery_operation
+from gridcrew_persistence.task_agent_handoffs import read_handoff_preparation
 
 _ACTION = "abandon_agent_delivery"
 
@@ -328,8 +330,13 @@ class SqlTaskAgentControlStore:
         if len(rows) > 6:
             raise ResourceConflict("Agent input cleanup exceeds its original request bound")
         for row in rows:
+            descriptor: TaskAgentInputRequestSchema | TaskAgentHandoffInputSchema
             try:
-                descriptor = TaskAgentInputRequestSchema.model_validate(row.schema)
+                if row.schema.get("profile") == "gridcrew.task.agent.handoff-input.v1":
+                    descriptor = TaskAgentHandoffInputSchema.model_validate(row.schema)
+                    await read_handoff_preparation(session, context.task, row)
+                else:
+                    descriptor = TaskAgentInputRequestSchema.model_validate(row.schema)
             except ValueError:
                 raise ResourceConflict("Owned pending input descriptor is invalid") from None
             if (

@@ -32,7 +32,12 @@ from gridcrew_application.task_input_values import (
 )
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.task_agent_handoff_values import (
+    TaskAgentHandoffInputSchema,
+    TaskAgentHandoffInputValues,
+)
 from gridcrew_contracts.task_agent_input_values import (
+    TaskAgentInputRequestSchema,
     TaskAgentInputValues,
 )
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
@@ -52,6 +57,7 @@ from gridcrew_persistence.models import (
     Principal,
     Task,
 )
+from gridcrew_persistence.task_agent_handoffs import read_handoff_resolution
 from gridcrew_persistence.task_agent_review_facts import read_review_document
 from gridcrew_persistence.task_agent_review_sources import read_review_command
 
@@ -194,7 +200,14 @@ class SqlTaskInputRevisionReader:
                 subject.trace_id,
             )
             review_text = None
-            if isinstance(schema, TaskAgentReviewInputSchema):
+            if isinstance(schema, TaskAgentHandoffInputSchema):
+                if not isinstance(values, TaskAgentHandoffInputValues):
+                    raise InvalidMutation("Handoff value profile differs")
+                await self._authorize(human_subject, task, Action.TASK_PROVIDE_INPUT)
+                await self._authorize(subject, task, Action.EXECUTION_OPERATE)
+                await read_handoff_resolution(session, task, opening, revision)
+                artifacts: tuple[PayloadReference, ...] = ()
+            elif isinstance(schema, TaskAgentReviewInputSchema):
                 if not isinstance(values, TaskAgentReviewInputValues):
                     raise InvalidMutation("Review input value profile differs")
                 await self._authorize(
@@ -228,9 +241,11 @@ class SqlTaskInputRevisionReader:
                     raise InvalidMutation(
                         "Review input rows differ from their actual completed human decision"
                     )
-                artifacts: tuple[PayloadReference, ...] = ()
+                artifacts = ()
             else:
-                if not isinstance(values, TaskAgentInputValues):
+                if not isinstance(values, TaskAgentInputValues) or not isinstance(
+                    schema, TaskAgentInputRequestSchema
+                ):
                     raise InvalidMutation("Parameter input value profile differs")
                 await self._authorize(human_subject, task, Action.TASK_PROVIDE_INPUT)
                 target = TaskInputValueTarget(
@@ -325,6 +340,9 @@ class SqlTaskInputRevisionReader:
                     f.review_text for f in facts if f.revision_id == revision.id
                 ):
                     raise InvalidMutation("Human review changed during current source reads")
+                await self._authorize(subject, task, Action.EXECUTION_OPERATE)
+            elif isinstance(schema, TaskAgentHandoffInputSchema):
+                await read_handoff_resolution(session, task, opening, revision)
                 await self._authorize(subject, task, Action.EXECUTION_OPERATE)
         await self._authorize(subject, task, Action.TASK_READ)
         _, _, _, current = await self._snapshot(session, request)

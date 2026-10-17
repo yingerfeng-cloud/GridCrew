@@ -57,6 +57,8 @@ def query_client(state: object) -> tuple[Client, Mock, AsyncMock]:
         "waiting_agent_approval",
         "preparing_agent_escalation",
         "blocked_escalation_unavailable",
+        "opening_agent_handoff",
+        "waiting_agent_handoff",
     ],
 )
 async def test_query_pins_current_run_and_does_not_expose_issued_projection_sequence(

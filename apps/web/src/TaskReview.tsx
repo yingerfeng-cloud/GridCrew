@@ -150,6 +150,7 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
   const pendingInput = inputs.data?.items.find(
     (item) => item.close_reason === null && item.assignee_principal_id === principal.principal_id,
   );
+  const pendingHandoff = pendingInput?.schema.profile === "gridcrew.task.agent.handoff-input.v1";
   const visibleApprovals = approvals.isError ? [] : (approvals.data?.items ?? []);
   const pendingApprovals = visibleApprovals.flatMap((approval) =>
     approval.rounds
@@ -206,8 +207,15 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
                 <Text>
                   第 {pendingInput.round} 轮 · 截止 {pendingInput.deadline_at}
                 </Text>
+                {pendingHandoff ? (
+                  <Alert
+                    type="info"
+                    title="数字员工请求人工接管"
+                    description="补充上下文后将重新规划；新计划需要审批时，须重新获得批准。"
+                  />
+                ) : null}
                 <Input.TextArea
-                  aria-label="补充说明"
+                  aria-label={pendingHandoff ? "接管意见" : "补充说明"}
                   value={reviewContext}
                   maxLength={512}
                   onChange={(event) => setReviewContext(event.target.value)}
@@ -231,7 +239,7 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
                     })
                   }
                 >
-                  提交补参命令
+                  {pendingHandoff ? "提交接管意见" : "提交补参命令"}
                 </Button>
                 {provide.isError && provide.variables ? (
                   <Button onClick={() => provide.mutate(provide.variables)}>

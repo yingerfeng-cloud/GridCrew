@@ -1,7 +1,7 @@
 """Native-bound production of original Task input requests; no waiting or execution here."""
 
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 from gridcrew_application import (
     AuthenticationMethod,
@@ -20,6 +20,8 @@ from gridcrew_application.task_agent_plans import task_agent_input_schema
 from gridcrew_contracts import OpenInputRequestInput
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import TaskAgentDecisionRequest
+from gridcrew_contracts.task_agent_handoff import handoff_input_schema
+from gridcrew_contracts.task_agent_handoff_values import TaskAgentHandoffInputSchema
 from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain import ActorType
@@ -34,6 +36,10 @@ from gridcrew_persistence.input_activities import (
 )
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import AuditEvent, InputRequest, OutboxEvent, Principal, Task
+from gridcrew_persistence.task_agent_handoffs import (
+    add_handoff_preparation,
+    read_handoff_preparation,
+)
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 
 
@@ -74,7 +80,12 @@ class SqlTaskAgentInputOpener:
         plan = await reader.read(request.decision)
         if payload_checksum(plan.model_dump(mode="json")) != request.plan_checksum:
             raise InvalidMutation("Input opening differs from the exact checked plan")
-        schema = task_agent_input_schema(request.decision, plan)
+        schema = (
+            handoff_input_schema(request, plan)
+            if plan.disposition == "handoff"
+            else task_agent_input_schema(request.decision, plan)
+        )
+        handoff = isinstance(schema, TaskAgentHandoffInputSchema)
         opened = request.opened_input()
         async with self._sessions() as session, session.begin():
             await session.execute(
@@ -184,6 +195,8 @@ class SqlTaskAgentInputOpener:
                     or row.deadline_at != opened.deadline_at
                 ):
                     raise ResourceConflict("Original input request differs; it cannot be replaced")
+                if handoff:
+                    await read_handoff_preparation(session, task, row)
                 await self._native.verify(binding, request)
                 return opened
             latest = await _latest_revision(session, task)
@@ -206,6 +219,10 @@ class SqlTaskAgentInputOpener:
                 )
             # Final current native attempt/cancel check occurs after all source and IAM reads.
             await self._native.verify(binding, request)
+            if handoff:
+                add_handoff_preparation(
+                    session, task, _request_id(opened), request, plan, binding, now
+                )
             session.add(
                 InputRequest(
                     id=_request_id(opened),
@@ -235,18 +252,22 @@ class SqlTaskAgentInputOpener:
             }
             session.add(
                 AuditEvent(
-                    id=uuid4(),
+                    id=uuid5(schema.preparation_operation_id, "audit")
+                    if isinstance(schema, TaskAgentHandoffInputSchema)
+                    else uuid4(),
                     tenant_id=task.tenant_id,
                     organization_id=task.organization_id,
                     workspace_id=task.workspace_id,
                     actor_id=actor.id,
                     actor_type=actor.actor_type,
-                    action="task:request_input",
+                    action="task:request_handoff" if handoff else "task:request_input",
                     object_type="input_request",
                     object_id=_request_id(opened),
                     before_summary=None,
                     after_summary=summary,
-                    reason="Checked Task missing inputs",
+                    reason="Checked Task requires human replanning context"
+                    if handoff
+                    else "Checked Task missing inputs",
                     result="success",
                     policy_versions=list(policy_versions),
                     schema_version=1,
@@ -257,8 +278,12 @@ class SqlTaskAgentInputOpener:
             )
             session.add(
                 OutboxEvent(
-                    event_id=uuid4(),
-                    event_type="gridcrew.task.input_request.v1",
+                    event_id=uuid5(schema.preparation_operation_id, "event")
+                    if isinstance(schema, TaskAgentHandoffInputSchema)
+                    else uuid4(),
+                    event_type="gridcrew.task.handoff_request.v1"
+                    if handoff
+                    else "gridcrew.task.input_request.v1",
                     schema_version=1,
                     tenant_id=task.tenant_id,
                     organization_id=task.organization_id,

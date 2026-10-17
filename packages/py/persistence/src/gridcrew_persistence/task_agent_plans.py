@@ -24,7 +24,8 @@ from gridcrew_persistence.agent_decision_evidence import (
 from gridcrew_persistence.model_call_models import ModelCall
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_execution import _binding
-from gridcrew_persistence.models import Task
+from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.task_agent_revision_sources import verify_current_revision_sources
 
 
 def _inputs(request: ModelCallRequest) -> ModelCallInputs:
@@ -123,3 +124,25 @@ class SqlTaskAgentPlanReader:
             raise ResourceNotFound("Task is unavailable")
         binding = await _binding(session, task, funded, "reuse")
         await self._native.verify(binding, request)
+        if request.inputs.context.input_revision > 1:
+            candidate = request.cognition.decision
+            assert candidate is not None
+            call = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == task.tenant_id, ModelCall.id == candidate.call_id
+                )
+            )
+            operation = (
+                await session.get(ActivityOperation, (task.tenant_id, call.operation_id))
+                if call is not None
+                else None
+            )
+            if operation is None or operation.request_hash != funded.request_hash:
+                raise InvalidMutation("Revised plan has no original funded operation")
+            _, subject = await self._decisions._original_actor(
+                session, funded, operation, candidate.evidence_id
+            )
+            await verify_current_revision_sources(
+                session, self._decisions, self._decisions._authorization, subject, request.inputs
+            )
+            await self._native.verify(binding, request)

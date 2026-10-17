@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.approval_timeout_facts import read_approval_timeout
 from gridcrew_persistence.models import ActivityOperation, Task
-from gridcrew_persistence.task_agent_approval_opening import (
+from gridcrew_persistence.task_agent_approval_identity import (
     OPERATION,
     task_agent_approval_id,
     task_agent_approval_operation_id,

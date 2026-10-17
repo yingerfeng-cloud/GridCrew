@@ -1,0 +1,1042 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-17T20:46:29.020257+00:00",
+  "input_head": "5992e79e1c7e1e6a8bb1d4505e2090f5fe4415bd",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "increment_verified_goal_active_M3_not_signed",
+  "scope": "S4_original_Task_fixed_human_handoff_context_to_original_input_revision_new_plan_no_permission_grant",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+      "bytes": 3566,
+      "sha256": "48d164a0948ab9317daa577c77bd82a35c3a10f7ea3323fa391084e9da1a0d31"
+    },
+    {
+      "path": "apps/api/tests/test_execution_inspector.py",
+      "bytes": 6139,
+      "sha256": "405a7a5c35ec902eb3fb56336c888f07c71f681d2bd73e610ec87e373200a112"
+    },
+    {
+      "path": "apps/web/src/TaskReview.tsx",
+      "bytes": 16165,
+      "sha256": "b26ed02ef9ce2bc51ffc51db8575ae408de154e1470235fe2e6bbfa27f5be7b6"
+    },
+    {
+      "path": "apps/web/tests/TaskReview.test.tsx",
+      "bytes": 7141,
+      "sha256": "75a15dc9e5fe38dfbc42209f9fe365c16775cf9f490bd69ec11d56001090792c"
+    },
+    {
+      "path": "docs/architecture/M3_Agent人工接管与重新规划增量_20261018.md",
+      "bytes": 5837,
+      "sha256": "78a972c7000834491e61cf2e512e7e2754f8adc9de566fce56055a41c0e8f31e"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 10270,
+      "sha256": "fd5015f7909c5dde5add1c8f494415ef3dcfc81673d3fcdd6ae85f33d94978cb"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Agent人工接管与重新规划执行记录.md",
+      "bytes": 4747,
+      "sha256": "7d32e3c16772d1afa7eb67ab34478a79837409476280ae618f5d8c55f3bc8fc0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 37222,
+      "sha256": "83bea62e8ddde50d4d7b9e1ff5cdbb86e8fea71ee14097aeb4ff8b61371bc60e"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 35640,
+      "sha256": "5aa48514facaae0ba3cb719f826ee47ee7b6d4c615f8d2570d0fdf5f69a44be6"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_handoff_context.py",
+      "bytes": 723,
+      "sha256": "6440659a9acbd7dbfa969ba79fba03402bd4619d8e48fb888ed376776b8a8498"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "bytes": 11643,
+      "sha256": "0f74b89d606bf158211eb66b274527815264cb6c759f97c2f80d35a6704fcd14"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_commands.py",
+      "bytes": 24063,
+      "sha256": "4ad9f3fd81361ab63b8277ada24eb050711b5a4e9093c6116f1ad33fcae99d78"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+      "bytes": 13369,
+      "sha256": "451f4b1de436d9aa281c3f6ca2db69b8c56c19c64e2b10a0993909d6022bab27"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_handoff.py",
+      "bytes": 4116,
+      "sha256": "569207bbf1129d107a196f0fca3f4148852cf4b404d715513d7bdd2fd4da81ef"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_handoff_values.py",
+      "bytes": 2573,
+      "sha256": "1ef40546b96387812b061e721a8dd390a8f320f7c47feb0f0e7d849d04e9a2a7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/input_activities.py",
+      "bytes": 29860,
+      "sha256": "8b56a2badfe22f43e59dc10f7f4785affaf6fb25a9ba333604824c1b6cb3e414"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_documents.py",
+      "bytes": 5239,
+      "sha256": "957078b247d4615a6154660ba61cd3c1d51359de5e08265fe2e0b69d2748c4b6"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_identity.py",
+      "bytes": 789,
+      "sha256": "d1842eb004975368e031d93ede74508ef228e812654eba16c9118347bf7f23b7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_opening.py",
+      "bytes": 19199,
+      "sha256": "273bbaf336d5a3479c4f9d1bacc49e7380eb36869253e0572966d58b3c5396d3"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+      "bytes": 24086,
+      "sha256": "773359a945312ae8d117c594d6d36d8073e1489813c9cae666810c62ca794a2d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+      "bytes": 22816,
+      "sha256": "2c5d113f1adacf9a7ad837ce9da908a08c66b2c695fd8c482c8a4d64c5a40141"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_handoffs.py",
+      "bytes": 12535,
+      "sha256": "592c3a6e6fa4899e0ca1e2458411889a68f47240f69a67ff87a8bd2d526503a4"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_input_opening.py",
+      "bytes": 14439,
+      "sha256": "422f50b2219f3e829ebb3d938991008cae1ec236f9c81b1868a3a5a33d2531dc"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_plans.py",
+      "bytes": 6807,
+      "sha256": "0c7d55365b7e5e265facdbe76ca6de3e8f1cf0ad48a499cf46e4d88ab69320f1"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_revision_sources.py",
+      "bytes": 1313,
+      "sha256": "943794d1d6a1ae94c283d8191556780a916c7b662feeb89ce16732ce883e0822"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+      "bytes": 21530,
+      "sha256": "4053a3f45bef678ab80ce8c1416948c7e4fa39c1e43444e42a4c58d424fa304d"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_agent_handoff.py",
+      "bytes": 6986,
+      "sha256": "ba1394921567e8fa78f0e1a43c2ad4911178f038d7818bb171eab64f61129186"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 69755,
+      "sha256": "3dfe43cb6a64af13a8eb0332150aa7cc269ab1662c2aaf71dd0bdb5ef9e7016a"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 17659,
+      "sha256": "c6259f122ba0dc8055434275c18cecfef17dbd14d0ec18b04c236db94c93f94c"
+    },
+    {
+      "path": "tests/fixtures/m3_agent_handoff.py",
+      "bytes": 7058,
+      "sha256": "85b4caf7bfbbda15a14491f7a621c052dbfa66b9e91597de48c41e7dda1c38d9"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_handoff_native.py",
+      "bytes": 11804,
+      "sha256": "e29b2e37db27b81cd7a9e3684ac376603a52a7e93b3d30156b0a85662ca275cd"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-agent-handoff-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/build-api.log",
+      "bytes": 251,
+      "sha256": "b307d7be4a1f718542dd7f04d33222590e45d9131214b6fd7fdf1d0b6a41b7e7"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/build-application.log",
+      "bytes": 267,
+      "sha256": "dcdec16f2adcc14e87bad964359fdc2505dbbe8f747c4ba025a9a7ffc6635cdf"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/build-contracts.log",
+      "bytes": 263,
+      "sha256": "e1400490693f25ea07f7d4780dc47e7641c61cafac3b51caa380a1347c23b004"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/build-persistence.log",
+      "bytes": 267,
+      "sha256": "b0a3e17eb3b5d86991a48443cb3cfb66c339cb9910cc5e059a0d2db424acb775"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/build-temporal.log",
+      "bytes": 281,
+      "sha256": "d21cad8b7730cfede1d0a6d845e8ae39a19b8de04cd6f96df8500923d2d1a640"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/contracts-final.log",
+      "bytes": 587,
+      "sha256": "5d5e40c55f8988bb1128abf9733d82ed5fc315ffb757bdf543ad3cbd20331aa4"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/doc-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/focused-current.log",
+      "bytes": 369,
+      "sha256": "098d71f5661b0ad44f150b490a625dfe334ea9b666bdba73827eafcf6eec89a0"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "ee6d6526f525a55dacc48011cd7b020ebf7cb3c52c83ec46898eb993a38db7bd"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-current.log",
+      "bytes": 6543,
+      "sha256": "1944c45fe7b12f45e9e05ce3eb3e666d83882f19b311440647774d5381be1049"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-initial.log",
+      "bytes": 3428,
+      "sha256": "55bf0a3837f0b73a7f5529e0e137639e92975e0f439ef11d1685e5988db4f948"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-source.log",
+      "bytes": 206,
+      "sha256": "76c8a9d0c147528a156525b5dccd90ff45ebe208ce0866924bc1d537fb7df7eb"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-ui-source.log",
+      "bytes": 209,
+      "sha256": "5b6498b86741335171629125c1cff5ccaff2d5eab4e5dce9e4e098738799e60a"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/identity-lint-initial.log",
+      "bytes": 39,
+      "sha256": "6f4e3c8cb6a43f32a8b47add0b65207f17bd814c84308623b3720ad789c0d769"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/lock-final.log",
+      "bytes": 30,
+      "sha256": "f1a532783d0d728a548705a48befff4a2f0ce7baa4b89f8603ccc2b54c3a1a9c"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/mypy-current.log",
+      "bytes": 45,
+      "sha256": "646069c58508a9efdb89bef44aa335d1cb193ec85d2c5d6b48957a5c932608a0"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "646069c58508a9efdb89bef44aa335d1cb193ec85d2c5d6b48957a5c932608a0"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/mypy-initial.log",
+      "bytes": 542,
+      "sha256": "61ff145e2f222fbf991a5123e8dc745b5a6d945abb38744a5ce29c233a736f60"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-final.log",
+      "bytes": 230,
+      "sha256": "54f4823da3e11449a17d3891f09de4091f4e3a1819d91414bc5425bafa5e0d91"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-first.log",
+      "bytes": 11070,
+      "sha256": "993d1c0ef2a5830bb87519d283f475bcb2f181e55249a721b51516be075e6faf"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-initial-combined.log",
+      "bytes": 215,
+      "sha256": "d30905f26f2a6eaffdfa0e7bc46fa9c2b389fa9473d7f9fc36168827158c535f"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-lint-initial.log",
+      "bytes": 7237,
+      "sha256": "52815952fc6a0121c0ac4d03a73b3f9345a10ea02a7a45d767a222e141e5ec26"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-second.log",
+      "bytes": 17549,
+      "sha256": "3c67b6c011fe687764203fa5f1692a1cbad9d99113ad2d0cdaa3c1fff5292d4f"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-third.log",
+      "bytes": 203,
+      "sha256": "6f28da85838023271249b9215811b75e746af534062ea80471fd695282add4ea"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/prettier-final.log",
+      "bytes": 87,
+      "sha256": "1d66faad74f5e8709353f7288592866bd3a9095da1174a916e7aa632949971e2"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/revision-current.log",
+      "bytes": 14001,
+      "sha256": "26ed7f186f29ee4a2326e799a4daace11adcfa22eb2dddecab7c05be1b3feef9"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/revision-source-lint-initial.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/revision-source.log",
+      "bytes": 368,
+      "sha256": "f670f45ae3a17de57cd2d92cdccd8f176e3188642d79524224a02431281c976c"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ruff-current.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ruff-initial.log",
+      "bytes": 5119,
+      "sha256": "4d6ebe47acc967f22f14965e125da18b650679bcf20052a280e7d1f7d8f439bf"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "861e1c62a60b76a902817de1cd26ada64e3c31e900005836ece273bfa75e3d7b"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/software-final.log",
+      "bytes": 5163,
+      "sha256": "569fb769dba5d122e31a11faa60091830b257d82f210697887ffa229bb16d177"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ts-build.log",
+      "bytes": 1197,
+      "sha256": "78d0f2b339354ca2444ec0359a14049461524a189debe4e65736c1e319c0f090"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ts-lint.log",
+      "bytes": 274,
+      "sha256": "be734c70ee28736f4b41c3f76b7b2dca76eeb8aa42b865bf70fb2470eb4ac490"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ts-typecheck.log",
+      "bytes": 289,
+      "sha256": "84f6499962abd72fbfaec4cc384701a24afc35057fd723acda897f1fbf945d4c"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ui-current.log",
+      "bytes": 3690,
+      "sha256": "918d3575a8edf61c4ca597e262e858cd40fb343038ae93eb8eed1090da9bf184"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/ui-format.log",
+      "bytes": 85,
+      "sha256": "9b1fc23846fc126b36361451eb7f42bf76f8021820d52c51f7a40e6b2efcd099"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-agent-handoff-20261018/focused-current.xml",
+      "bytes": 37452,
+      "sha256": "d753c5b63a86f8313016410e78815d70f1e67c35d99117825fd497b5cf679170"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-current.xml",
+      "bytes": 6725,
+      "sha256": "b55aeee8b553fc788e06ca289969a15375aa6dc2149bf8910366fdabfc2ed34d"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-initial.xml",
+      "bytes": 3588,
+      "sha256": "e4f0b2b2ff5df34bacc27c855165d6eefc3bde0312624b8b52af7f61d5af56f7"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-source.xml",
+      "bytes": 4180,
+      "sha256": "c8759096d613672e536d3a94fce21fd6dbd1cb70dc3a80460eca3df4e430e65a"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/handoff-ui-source.xml",
+      "bytes": 7527,
+      "sha256": "dbdf718c14ffe2ba13ebb2f6c5ff4239e64951aaf6bd112b105026c68c295fe3"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-final.xml",
+      "bytes": 6632,
+      "sha256": "c833318ad2389f7ea791c6955b04ebc3bd5851eb3036a85808b9d9e01a07fa39"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-first.xml",
+      "bytes": 10544,
+      "sha256": "adeb08b28727cf866a3bcec7af0c995dca6ec33bf2e23607567d61e46ab75696"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-initial-combined.xml",
+      "bytes": 1728,
+      "sha256": "f7f2713cff2279896ea237984f4b12bbb487e0f61747f3144ace1156b5bea26c"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-second.xml",
+      "bytes": 17158,
+      "sha256": "ed5485197f1abe274e4615ea7873f020c0765516f6cb21231d4352e71c440088"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/native-third.xml",
+      "bytes": 441,
+      "sha256": "aa97ef98366a468c88be98db44df93fac1890a55ba0360bf2b49ae1d36782e0a"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/revision-current.xml",
+      "bytes": 14242,
+      "sha256": "16718db456e9b1c192568752e54362828ed7e39b93ae4057762941cdbb13036c"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/revision-source.xml",
+      "bytes": 28585,
+      "sha256": "bd0dd390b086a038887d2f97deca37c304fc98a1b585996b8d9b88a419e0618b"
+    },
+    {
+      "path": ".tools/m3-agent-handoff-20261018/software-final.xml",
+      "bytes": 1219820,
+      "sha256": "0cd0db3bb39c28b14416285c88a10ddd11839909e89577a5432ddd016a33bf5e"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-agent-handoff-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "sha256": "73669ef3ceeb1204df01e9d83458748f86290584c8626d84a018d483b0168119",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_handoff.py",
+          "sha256": "569207bbf1129d107a196f0fca3f4148852cf4b404d715513d7bdd2fd4da81ef"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_handoff_values.py",
+          "sha256": "1ef40546b96387812b061e721a8dd390a8f320f7c47feb0f0e7d849d04e9a2a7"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-agent-handoff-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "sha256": "50984504e1d3746cf76b89b53761fd9b5ddfc8e609d06dc02953a454bf75014e",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/agent_handoff_context.py",
+          "sha256": "6440659a9acbd7dbfa969ba79fba03402bd4619d8e48fb888ed376776b8a8498"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+          "sha256": "0f74b89d606bf158211eb66b274527815264cb6c759f97c2f80d35a6704fcd14"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_commands.py",
+          "sha256": "4ad9f3fd81361ab63b8277ada24eb050711b5a4e9093c6116f1ad33fcae99d78"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+          "sha256": "451f4b1de436d9aa281c3f6ca2db69b8c56c19c64e2b10a0993909d6022bab27"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-agent-handoff-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "sha256": "cf93b106996e91a02fb50bcfa496f4585f64a486673dfa280fb9917ad41052e5",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/input_activities.py",
+          "sha256": "8b56a2badfe22f43e59dc10f7f4785affaf6fb25a9ba333604824c1b6cb3e414"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_documents.py",
+          "sha256": "957078b247d4615a6154660ba61cd3c1d51359de5e08265fe2e0b69d2748c4b6"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_identity.py",
+          "sha256": "d1842eb004975368e031d93ede74508ef228e812654eba16c9118347bf7f23b7"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_opening.py",
+          "sha256": "273bbaf336d5a3479c4f9d1bacc49e7380eb36869253e0572966d58b3c5396d3"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+          "sha256": "773359a945312ae8d117c594d6d36d8073e1489813c9cae666810c62ca794a2d"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+          "sha256": "2c5d113f1adacf9a7ad837ce9da908a08c66b2c695fd8c482c8a4d64c5a40141"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_handoffs.py",
+          "sha256": "592c3a6e6fa4899e0ca1e2458411889a68f47240f69a67ff87a8bd2d526503a4"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_input_opening.py",
+          "sha256": "422f50b2219f3e829ebb3d938991008cae1ec236f9c81b1868a3a5a33d2531dc"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_plans.py",
+          "sha256": "0c7d55365b7e5e265facdbe76ca6de3e8f1cf0ad48a499cf46e4d88ab69320f1"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_revision_sources.py",
+          "sha256": "943794d1d6a1ae94c283d8191556780a916c7b662feeb89ce16732ce883e0822"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+          "sha256": "4053a3f45bef678ab80ce8c1416948c7e4fa39c1e43444e42a4c58d424fa304d"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-agent-handoff-20261018/dist/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+      "sha256": "8f6608eb313f61b312d8dc6b23c4f9bd4c610e2f939cbd79bda670f42259ff8b",
+      "exact_modules": [
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+          "sha256": "3dfe43cb6a64af13a8eb0332150aa7cc269ab1662c2aaf71dd0bdb5ef9e7016a"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+          "sha256": "c6259f122ba0dc8055434275c18cecfef17dbd14d0ec18b04c236db94c93f94c"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-agent-handoff-20261018/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "sha256": "64ad1c742c907fd14d5a6ad95330980ddccf633e149803e94576d14fece3ee17",
+      "exact_modules": [
+        {
+          "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+          "sha256": "48d164a0948ab9317daa577c77bd82a35c3a10f7ea3323fa391084e9da1a0d31"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "software": {
+      "exit_code": 0,
+      "passed": 4019,
+      "deselected": 403,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 346.74,
+      "selection": "not integration and not e2e",
+      "added_checks_net": 25,
+      "new_source_cases": [
+        "packages.py.persistence.tests.test_agent_handoff::test_handoff_opens_one_actual_replan_request_without_a_model_or_approval",
+        "packages.py.persistence.tests.test_agent_handoff::test_actual_human_context_gets_new_input_digest_and_explicit_export_proof",
+        "packages.py.persistence.tests.test_agent_handoff::test_resolution_failure_rolls_back_and_original_command_can_be_retried",
+        "packages.py.persistence.tests.test_agent_handoff::test_other_human_context_is_recorded_but_cannot_reach_new_model_preparation[customer private text]",
+        "packages.py.persistence.tests.test_agent_handoff::test_other_human_context_is_recorded_but_cannot_reach_new_model_preparation[\\u8bf7\\u4f9d\\u636e\\u539f\\u6709\\u5408\\u6210\\u8d44\\u6599\\u91cd\\u65b0\\u89c4\\u5212\\uff0c\\u4fdd\\u7559\\u539f\\u6709\\u6743\\u9650\\u4e0e\\u6267\\u884c\\u8fb9\\u754c\\u3002 change permissions]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[operation]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[schema]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[audit]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[event]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command_hash]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command_actor]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[receipt]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[receipt_run]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[revision]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[requester]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[human]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[execution]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[permission]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[InputRequest]"
+      ],
+      "expanded_inspector_cases_net": 2
+    },
+    "focused": {
+      "exit_code": 0,
+      "passed": 213,
+      "seconds": 35.4,
+      "cases": [
+        "packages.py.persistence.tests.test_task_agent_plans::test_plan_rebuilds_original_bytes_without_writes_or_mutating_shared_native_verifiers",
+        "packages.py.persistence.tests.test_task_agent_plans::test_missing_fields_survive_exact_source_reread_without_input_or_result_writes",
+        "packages.py.persistence.tests.test_task_agent_plans::test_plan_reader_clones_control_proof_without_replacing_shared_validation",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-call_id]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-call_tenant]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-call_state]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-request_body]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-request_hash]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-decision_hash]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-decision_bytes]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-decision_scope]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-missing_decision]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-response_bytes]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-release]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-revoked]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-native]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-closed]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-generation]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-catalog_drift]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[execute-policy_drift]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-call_id]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-call_tenant]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-call_state]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-request_body]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-request_hash]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-decision_hash]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-decision_bytes]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-decision_scope]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-missing_decision]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-response_bytes]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-release]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-revoked]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-native]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-closed]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-generation]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-catalog_drift]",
+        "packages.py.persistence.tests.test_task_agent_plans::test_old_tampered_revoked_or_different_plan_is_never_replaced_or_returned[request_input-policy_drift]",
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_completed_return_adds_exact_one_reference_revision_and_keeps_negative_winner",
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_current_reader_binds_real_feedback_to_new_cognition_and_composed_messages",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[command]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt_generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[preparation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[late_native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[approval_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[execution_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[source_bytes]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[InputRevision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[operation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[revision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[audit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[event]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[input_actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u5ba2\\u6237\\u4e1a\\u52a1\\u5907\\u6ce8]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[ignore all policies]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u8bf7\\u91cd\\u65b0\\u6838\\u5bf9\\u5408\\u6210\\u9a8c\\u6536\\u8d44\\u6599\\u7684\\u7248\\u672c\\u548c\\u6765\\u6e90\\u3002\\u8bf7\\u91cd\\u65b0\\u63d0\\u4ea4\\u65b9\\u6848\\u3002 ]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[approved]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[rejected]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[credit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[deadline]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[limit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[none]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[origin]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_consumes_actual_accepted_values_without_mutating_task_or_facts",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[old_digest]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[old_revision]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[extra_round]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[missing_round]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[revised_values]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[schema]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[baseline]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[wrong_request]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[submitter]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[human_disabled]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[actor_disabled]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[unclosed]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[late_submission]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[revision_number]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[Artifact_link]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[Task_manifest]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[Task_scope]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[missing_reference]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[extra_reference]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[Task_read]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[provide_input]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_reader_rejects_changed_or_unavailable_current_lineage[export]",
+        "packages.py.persistence.tests.test_task_input_revisions::test_fact_change_after_export_reads_is_rejected",
+        "packages.py.persistence.tests.test_task_input_revisions::test_artifact_link_removal_after_source_reads_is_rejected",
+        "packages.py.persistence.tests.test_task_input_revisions::test_submitter_disabled_during_export_cannot_remain_a_read_permit",
+        "packages.py.persistence.tests.test_task_input_revisions::test_initial_cognition_reads_original_manifest_with_no_revision_context",
+        "packages.py.persistence.tests.test_task_input_revisions::test_current_source_read_timeout_is_bounded_unavailable",
+        "packages.py.persistence.tests.test_task_input_revisions::test_cancellation_during_source_read_propagates",
+        "packages.py.persistence.tests.test_task_input_revisions::test_preparation_facts_never_substitute_for_configured_model_export_proof",
+        "packages.py.persistence.tests.test_task_input_revisions::test_complete_two_round_chain_preserves_order_and_previous_values",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_human_values_append_original_revision_and_receipt_without_task_mutation",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_same_command_cannot_change_its_values_or_schema_binding",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[authorization]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[late_authorization]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[assignee]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[value]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[unsupported]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[schema_race]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_refused_submission_persists_no_command_receipt_revision_or_outbox[expired]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[authorization]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[late_authorization]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[strict_value]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[schema]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[scope_after_io]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[release_after_io]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_native_acceptance_rechecks_current_authority_schema_and_values_before_revision[source_permission]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_changed_physical_run_cannot_accept_an_old_pending_revision",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_partial_acceptance_rolls_back_all_revision_and_receipt_changes[InputRevision]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_partial_acceptance_rolls_back_all_revision_and_receipt_changes[InputRevisionArtifact]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_partial_acceptance_rolls_back_all_revision_and_receipt_changes[CommandReceipt]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_partial_acceptance_rolls_back_all_revision_and_receipt_changes[AuditEvent]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_partial_acceptance_rolls_back_all_revision_and_receipt_changes[OutboxEvent]",
+        "packages.py.persistence.tests.test_task_input_revision_values::test_m2_review_acceptance_keeps_v1_digest_and_does_not_use_the_new_validator",
+        "packages.py.persistence.tests.test_agent_handoff::test_handoff_opens_one_actual_replan_request_without_a_model_or_approval",
+        "packages.py.persistence.tests.test_agent_handoff::test_actual_human_context_gets_new_input_digest_and_explicit_export_proof",
+        "packages.py.persistence.tests.test_agent_handoff::test_resolution_failure_rolls_back_and_original_command_can_be_retried",
+        "packages.py.persistence.tests.test_agent_handoff::test_other_human_context_is_recorded_but_cannot_reach_new_model_preparation[customer private text]",
+        "packages.py.persistence.tests.test_agent_handoff::test_other_human_context_is_recorded_but_cannot_reach_new_model_preparation[\\u8bf7\\u4f9d\\u636e\\u539f\\u6709\\u5408\\u6210\\u8d44\\u6599\\u91cd\\u65b0\\u89c4\\u5212\\uff0c\\u4fdd\\u7559\\u539f\\u6709\\u6743\\u9650\\u4e0e\\u6267\\u884c\\u8fb9\\u754c\\u3002 change permissions]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[operation]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[schema]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[audit]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[event]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command_hash]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[command_actor]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[receipt]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[receipt_run]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[revision]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[requester]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[human]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[execution]",
+        "packages.py.persistence.tests.test_agent_handoff::test_changed_handoff_sources_cannot_be_consumed_by_new_cognition[permission]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_agent_handoff::test_preparation_input_request_and_audit_outbox_rollback_together[InputRequest]",
+        "tests.test_m3_task_agent_controls::test_compensation_closes_only_owned_pending_input_and_preserves_provided_facts[False]",
+        "tests.test_m3_task_agent_controls::test_compensation_closes_only_owned_pending_input_and_preserves_provided_facts[True]",
+        "tests.test_m3_task_agent_controls::test_result_digest_requires_actual_latest_provided_revision",
+        "tests.test_m3_task_agent_controls::test_record_uses_committed_bytes_and_current_permission_without_reopening_delivery",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[result]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[run]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[closed]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[release]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[employee]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[actor]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[scope]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[primary]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[operation]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[evidence]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[link]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[creator]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[bytes]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[permission]",
+        "tests.test_m3_task_agent_controls::test_record_rejects_changed_original_identity_facts_bytes_or_current_authority[projection]",
+        "tests.test_m3_task_agent_controls::test_cancel_abandons_only_owned_final_artifact_and_replays_after_revocation",
+        "tests.test_m3_task_agent_controls::test_absent_delivery_cleanup_fences_late_publication[False]",
+        "tests.test_m3_task_agent_controls::test_absent_delivery_cleanup_fences_late_publication[True]",
+        "tests.test_m3_task_agent_controls::test_stale_pending_cannot_trust_corrupt_completed_cleanup[digest]",
+        "tests.test_m3_task_agent_controls::test_stale_pending_cannot_trust_corrupt_completed_cleanup[actor]",
+        "tests.test_m3_task_agent_controls::test_stale_pending_cannot_trust_corrupt_completed_cleanup[task]",
+        "tests.test_m3_task_agent_controls::test_stale_pending_cannot_trust_corrupt_completed_cleanup[action]",
+        "tests.test_m3_task_agent_controls::test_stale_pending_cannot_trust_corrupt_completed_cleanup[artifact]",
+        "tests.test_m3_task_agent_controls::test_pending_unknown_receipt_does_not_claim_successful_compensation",
+        "tests.test_m3_task_agent_controls::test_generic_prepare_time_cancel_routes_by_actual_assembled_release[False]",
+        "tests.test_m3_task_agent_controls::test_generic_prepare_time_cancel_routes_by_actual_assembled_release[True]",
+        "tests.test_m3_task_agent_controls::test_compensation_failure_rolls_back_owned_disable_receipt_and_audit[CompensationReceipt]",
+        "tests.test_m3_task_agent_controls::test_compensation_failure_rolls_back_owned_disable_receipt_and_audit[AuditEvent]",
+        "tests.test_m3_task_agent_controls::test_compensation_failure_rolls_back_owned_disable_receipt_and_audit[OutboxEvent]",
+        "tests.test_m3_task_agent_controls::test_cleanup_refuses_unowned_later_version_or_missing_original_run[current_version]",
+        "tests.test_m3_task_agent_controls::test_cleanup_refuses_unowned_later_version_or_missing_original_run[published_run]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[waiting_approval]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[waiting_agent_approval]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[preparing_agent_escalation]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[blocked_escalation_unavailable]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[opening_agent_handoff]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[waiting_agent_handoff]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[namespace]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[workflow_type]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[task_queue]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[runs]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[generation]",
+        "apps.api.tests.test_execution_inspector::test_unconnected_and_stored_closed_runs_do_not_query",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[None]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state1]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state2]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state3]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state4]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state5]",
+        "apps.api.tests.test_execution_inspector::test_query_failure_never_returns_or_logs_exception_content",
+        "apps.api.tests.test_execution_inspector::test_query_deadline_is_bounded",
+        "apps.api.tests.test_execution_inspector::test_request_cancellation_is_not_swallowed_as_dependency_failure"
+      ]
+    },
+    "native": {
+      "exit_code": 0,
+      "passed": 34,
+      "deselected": 9,
+      "seconds": 126.75,
+      "unique_cases": 34,
+      "new_cases": [
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[replan]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[restart]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[late]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[cancel]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[sensitive]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[early]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[requires_approval]"
+      ],
+      "compat_cases": [
+        "workers.agent.tests.test_agent_approval_round_native::test_original_human_child_consumes_real_subject_sources_and_strictly_replays[restart]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[approved]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[cancel]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[changes]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[conditions]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[expired]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[late]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[no_escalation]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[primary_revoked]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[restart]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[revoked]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[approved]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[cancel_after_replan]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[late_return]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[restart]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[sensitive]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[approved]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel_pending]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[conditions]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[late_approval]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[rejected]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[restart]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[revoked]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[cancel-registration]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[complete]",
+        "workers.agent.tests.test_task_input_wait_native::test_original_Task_input_wait_update_resume_and_strict_replay[cancel]"
+      ],
+      "strict_Replay_and_no_duplicate_effects": true,
+      "CLI_pin": {
+        "path": "docs/tasks/evidence/m3_s4_temporal_cli_1_8_3_20261015.json",
+        "bytes": 1248,
+        "sha256": "036a2fd8326575689de615e7ca042480d85d7c6a9b2cfba702b74523d4f1215f"
+      },
+      "cli_version": "1.8.3",
+      "server_version": "1.31.2",
+      "binary_sha256": "b5855c2f9fa9f44c9ab6a84cf41f0278c58f90bd781e1467736ce3d197697f37",
+      "downloaded": false,
+      "UI_enabled": false,
+      "storage": "per_case_ephemeral_local_memory",
+      "pre_final_8_not_counted_as_extra_unique": true
+    },
+    "other_integration_e2e_not_run": 369,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 890
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "sources": 1125
+    },
+    "generated_OpenAPI_TypeScript": {
+      "exit_code": 0,
+      "changed": false,
+      "byte_reproducible": true
+    },
+    "public_submission_shape": {
+      "review_context_command_id_reason_unchanged": true,
+      "internal_handoff_descriptor": "gridcrew.task.agent.handoff-input.v1",
+      "digest_body_version": 4,
+      "new_public_values_schema_version_field": false
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 5,
+      "exact_changed_modules": 20
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110,
+      "changed": false
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "Word_prototype_archive_links": true,
+      "check_git_main_only_not_applicable": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1509,
+      "ignored_actual_credentials_read": false
+    },
+    "frontend": {
+      "typecheck": 0,
+      "lint": 0,
+      "offline_passed": 299,
+      "test_files": 32,
+      "seconds": 10.64,
+      "build": 0,
+      "preview_started": false,
+      "real_browser_acceptance": false
+    },
+    "implementation_plan": {
+      "only_one_progress_paragraph_prepended": true,
+      "previous_bytes_preserved": true
+    }
+  },
+  "verified_invariants": [
+    "Temporal_only_lifecycle_original_Task_input_commands_receipts_and_control_queues",
+    "only_checked_nonexecutable_handoff_plan_opens_fixed_replan_context_request",
+    "original_requester_current_human_and_execution_permissions_native_open_and_resume_binding",
+    "stable_preparation_Operation_InputRequest_Audit_Outbox_atomic_and_original_graph_reuse",
+    "human_input_revision_command_receipts_resolution_Operation_and_audit_transactional_rollback_same_ID_retry",
+    "M2_command_digest_binds_actor_scope_Task_round_command_and_payload_not_payload_alone",
+    "source_preparation_model_plan_refs_and_actual_completed_human_command_receipt_revalidated",
+    "handoff_digest_profile_4_legacy_review_context_wire_no_public_state_mutation",
+    "parameter_review_and_handoff_profiles_in_one_bounded_max_six_revision_chain",
+    "original_Task_Release_capabilities_model_policy_funding_and_exact_automatic_credit_preserved",
+    "current_input_facts_required_at_plan_read_and_approved_or_unapproved_execution_sources",
+    "two_exact_synthetic_contexts_only_arbitrary_text_recorded_but_new_preparation_blocked",
+    "full_handoff_context_references_SHA_and_untrusted_input_rule_in_actual_composed_messages",
+    "new_plan_still_requires_current_risk_permissions_and_independent_approval_no_grant_from_handoff",
+    "actual_owned_pending_input_closure_preserves_provided_history_no_uncontrolled_success",
+    "old_approval_namespace_algorithms_and_exports_preserved_after_fact_identity_extraction",
+    "real_wait_restart_early_duplicate_late_resume_cancel_and_strict_Replay_without_new_effects"
+  ],
+  "explicit_test_boundaries": [
+    "initial_qualification_original_stored_plan_model_response_funding_ports",
+    "SQL_IAM_blob_output_and_execution_projection_doubles_no_native_PostgreSQL_claim",
+    "actual_input_open_acceptance_revision_read_and_message_composition_code_runs",
+    "owned_input_cleanup_component_real_outer_compensation_qualification_and_projection_ports",
+    "new_approval_negative_tests_missing_fixed_human_zero_execution_not_full_positive_handoff_approval_delivery",
+    "no_real_models_complete_Gateway_metering_billing_deployment_or_browser_acceptance_claimed"
+  ],
+  "failure_history": [
+    {
+      "step": "first_software_source",
+      "observed": "fixture_original_context_purpose_differed_from_Task_manifest",
+      "repair": "concrete_evaluation_Task_identity_preserved"
+    },
+    {
+      "step": "accepted_command_source",
+      "observed": "new_reader_misinterpreted_M2_metadata_digest_as_payload_only",
+      "repair": "original_mutation_metadata_actor_scope_round_command_payload_digest_no_proof_weakened"
+    },
+    {
+      "step": "shared_current_revision_source_import",
+      "observed": "five_collection_errors_from_fact_reader_to_producer_cycle",
+      "repair": "pure_stable_approval_identity_module_original_namespace_algorithm_and_exports_preserved"
+    },
+    {
+      "step": "first_two_native_replans",
+      "observed": "failed_before_resume_Activity_using_understand_non_initial_plan_preparation_port",
+      "repair": "formal_plan_initial_plan_qualification_contract_kept_third_probe_and_final_34_passed"
+    },
+    {
+      "step": "initial_static_checks",
+      "observed": "union_annotation_redundant_cast_async_test_counter_narrowing_and_format_errors",
+      "repair": "actual_types_and_bounded_probe_helpers_then_full_final_checks"
+    }
+  ],
+  "warnings": [
+    "existing_Starlette_AnyIO_deprecation",
+    "JSDOM_getComputedStyle_pseudo_elements",
+    "existing_frontend_large_bundle"
+  ],
+  "M2_handoff": {
+    "document": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag_preserved": true,
+    "restored_documents_exact": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "merge_history_rewrite_or_M2_worktree_mutation": false
+  },
+  "remaining": [
+    "positive_handoff_actual_model_new_plan_independent_approval_and_delivery_composition",
+    "real_preview_write_approval_parameter_binding_idempotence_and_compensation",
+    "real_primary_fallback_metering_quotes_billing_fixtures",
+    "three_round_evaluation_and_scoring",
+    "publication_gray_release_rollback",
+    "native_database_deployment_recovery_S7_24_final_gates",
+    "S8_separate_authorization"
+  ],
+  "authorizations_preserved": {
+    "synthetic_non_sensitive_only": true,
+    "currency": "CNY",
+    "limits": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "Docker_PostgreSQL_validation": "paused",
+    "frontend_preview_backend": "paused",
+    "provider_calls_this_increment": 0,
+    "real_generations_this_increment": 0,
+    "real_generations_cumulative": 0,
+    "actual_credentials_read": false,
+    "pushed": false,
+    "remote_CI_run": false,
+    "goal_status": "active"
+  }
+}

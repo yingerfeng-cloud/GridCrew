@@ -6,7 +6,7 @@ is created. The original approval kernel consumes the resulting reference later.
 
 from datetime import UTC, datetime, timedelta
 from typing import cast
-from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
+from uuid import uuid4
 
 from gridcrew_application import (
     AuthenticationMethod,
@@ -54,23 +54,19 @@ from gridcrew_persistence.models import (
     Principal,
     Task,
 )
+from gridcrew_persistence.task_agent_approval_identity import (
+    NAMESPACE as NAMESPACE,
+)
+from gridcrew_persistence.task_agent_approval_identity import (
+    OPERATION as OPERATION,
+)
+from gridcrew_persistence.task_agent_approval_identity import (
+    task_agent_approval_id as task_agent_approval_id,
+)
+from gridcrew_persistence.task_agent_approval_identity import (
+    task_agent_approval_operation_id as task_agent_approval_operation_id,
+)
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
-
-NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/task-agent/approval-preparation/v1")
-OPERATION = "task_agent_approval_prepare"
-
-
-def task_agent_approval_id(request: TaskAgentApprovalOpenRequest) -> UUID:
-    candidate = request.decision.cognition.decision
-    assert candidate is not None
-    return uuid5(
-        NAMESPACE,
-        f"{request.decision.tenant_id}:{request.decision.task_id}:{candidate.evidence_id}",
-    )
-
-
-def task_agent_approval_operation_id(request: TaskAgentApprovalOpenRequest) -> UUID:
-    return uuid5(task_agent_approval_id(request), f"round:{request.round}")
 
 
 class _ApprovalPlanProof:

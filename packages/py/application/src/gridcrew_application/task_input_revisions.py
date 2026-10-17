@@ -8,6 +8,10 @@ from uuid import UUID
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.task_agent_handoff_values import (
+    TaskAgentHandoffInputSchema,
+    TaskAgentHandoffInputValues,
+)
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
@@ -19,24 +23,39 @@ from gridcrew_contracts.task_agent_review_values import (
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.agent_handoff_context import (
+    approved_handoff_context,
+    handoff_context_checksum,
+)
 from gridcrew_application.agent_review_feedback import approved_review_feedback
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.model_call_identity import model_request_hash
+
+TaskInputSchema = (
+    TaskAgentInputRequestSchema | TaskAgentReviewInputSchema | TaskAgentHandoffInputSchema
+)
+TaskInputValues = TaskAgentInputValues | TaskAgentReviewInputValues | TaskAgentHandoffInputValues
 
 
 def task_agent_revision_digest(
     task_id: UUID,
     input_round: int,
-    schema: TaskAgentInputRequestSchema | TaskAgentReviewInputSchema,
-    values: TaskAgentInputValues | TaskAgentReviewInputValues,
+    schema: TaskInputSchema,
+    values: TaskInputValues,
 ) -> str:
+    if isinstance(schema, TaskAgentHandoffInputSchema) != isinstance(
+        values, TaskAgentHandoffInputValues
+    ):
+        raise InvalidMutation("Handoff input schema and accepted values differ")
     if isinstance(schema, TaskAgentReviewInputSchema) != isinstance(
         values, TaskAgentReviewInputValues
     ):
         raise InvalidMutation("Input schema and accepted value profiles differ")
     return payload_checksum(
         {
-            "schema_version": values.schema_version,
+            "schema_version": 4
+            if isinstance(values, TaskAgentHandoffInputValues)
+            else values.schema_version,
             "task_id": str(task_id),
             "round": input_round,
             "revision": 1,
@@ -53,8 +72,8 @@ class TaskModelInputRevision:
     request_id: UUID
     input_round: int
     input_digest: str
-    schema: TaskAgentInputRequestSchema | TaskAgentReviewInputSchema
-    values: TaskAgentInputValues | TaskAgentReviewInputValues = field(repr=False)
+    schema: TaskInputSchema
+    values: TaskInputValues = field(repr=False)
     review_text: str | None = field(default=None, repr=False)
 
 
@@ -100,6 +119,31 @@ class TaskModelInputRevisions:
                 raise InvalidMutation("Input revision chain or checked field set differs")
             identities.update((revision.revision_id, revision.request_id))
             previous = revision.input_digest
+            if isinstance(schema, TaskAgentHandoffInputSchema):
+                if (
+                    not isinstance(values, TaskAgentHandoffInputValues)
+                    or revision.review_text is not None
+                ):
+                    raise InvalidMutation("Handoff values cannot replace approval feedback")
+                context = approved_handoff_context(values.review_context)
+                items.append(
+                    {
+                        "revision_id": str(revision.revision_id),
+                        "request_id": str(revision.request_id),
+                        "round": number,
+                        "input_digest": revision.input_digest,
+                        "request_checksum": payload_checksum(schema.model_dump(mode="json")),
+                        "handoff_context": {
+                            "action": "replan",
+                            "source_preparation_operation_id": str(schema.preparation_operation_id),
+                            "source_decision_evidence_id": str(schema.source_decision.evidence_id),
+                            "source_decision_checksum": schema.source_decision.evidence_checksum,
+                            "context_checksum": handoff_context_checksum(context),
+                            "text": context,
+                        },
+                    }
+                )
+                continue
             if isinstance(schema, TaskAgentReviewInputSchema):
                 if (
                     not isinstance(values, TaskAgentReviewInputValues)
@@ -177,7 +221,15 @@ def parse_agent_input_revision(
 ) -> (
     tuple[TaskAgentInputRequestSchema, TaskAgentInputValues]
     | tuple[TaskAgentReviewInputSchema, TaskAgentReviewInputValues]
+    | tuple[TaskAgentHandoffInputSchema, TaskAgentHandoffInputValues]
 ):
+    if (
+        isinstance(schema_body, dict)
+        and schema_body.get("profile") == "gridcrew.task.agent.handoff-input.v1"
+    ):
+        return TaskAgentHandoffInputSchema.model_validate(
+            schema_body
+        ), TaskAgentHandoffInputValues.model_validate(values_body)
     if (
         isinstance(schema_body, dict)
         and schema_body.get("profile") == "gridcrew.task.agent.review-input.v1"

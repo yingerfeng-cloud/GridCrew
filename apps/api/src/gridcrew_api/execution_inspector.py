@@ -25,6 +25,8 @@ KNOWN_PHASES = frozenset(
         "committing_approved_result",
         "blocked_no_escalation",
         "waiting_input",
+        "opening_agent_handoff",
+        "waiting_agent_handoff",
         "blocked_escalation_expired",
         "blocked_escalation_unavailable",
         "continuing_as_new",

@@ -9,6 +9,10 @@ from uuid import UUID
 
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
+from gridcrew_contracts.task_agent_handoff_values import (
+    TaskAgentHandoffInputSchema,
+    TaskAgentHandoffInputValues,
+)
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
@@ -266,12 +270,38 @@ class TaskCommandService:
             raise ResourceNotFound("input request not found")
         if request.assignee_principal_id != subject.principal_id:
             raise AuthorizationDenied("input is assigned to another principal")
-        if request.schema == REVIEW_CONTEXT_SCHEMA:
+        handoff = request.schema.get("profile") == "gridcrew.task.agent.handoff-input.v1"
+        if handoff:
+            if review_context is None or agent_values is not None:
+                raise InvalidMutation("Handoff accepts only new human replanning context")
+            try:
+                descriptor = TaskAgentHandoffInputSchema.model_validate(request.schema)
+                normalized_context = TaskAgentHandoffInputValues(review_context=review_context)
+            except ValueError:
+                raise InvalidMutation("Handoff input descriptor or context is invalid") from None
+            if (
+                descriptor.task_id,
+                descriptor.release.object_id,
+                descriptor.baseline_input_digest,
+                descriptor.input_revision,
+                descriptor.scope.tenant_id,
+                descriptor.scope.organization_id,
+                descriptor.scope.workspace_id,
+            ) != (
+                task.id,
+                task.employee_release_id,
+                request.baseline_input_digest,
+                round,
+                task.tenant_id,
+                task.organization_id,
+                task.workspace_id,
+            ):
+                raise InvalidMutation("Handoff input differs from its original Task")
+            values: dict[str, object] = normalized_context.model_dump(mode="json")
+        elif request.schema == REVIEW_CONTEXT_SCHEMA:
             if review_context is None or agent_values is not None:
                 raise InvalidMutation("Input values do not match the review-context request")
-            values: dict[str, object] = {
-                "review_context": _bounded(review_context, "review_context", 512)
-            }
+            values = {"review_context": _bounded(review_context, "review_context", 512)}
         else:
             if agent_values is None or review_context is not None or self._input_values is None:
                 raise InvalidMutation("input request schema is not supported")
@@ -303,7 +333,7 @@ class TaskCommandService:
             "values": values,
             "reason": normalized_reason,
         }
-        if agent_values is not None:
+        if agent_values is not None or handoff:
             payload["input_request_checksum"] = payload_checksum(request.schema)
         metadata = mutation_metadata(
             context,

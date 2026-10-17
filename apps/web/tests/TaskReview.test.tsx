@@ -44,6 +44,70 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("submits handoff context through the existing input command and retains its ID on retry", async () => {
+  const submissions: Record<string, unknown>[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/revisions")) {
+        submissions.push(JSON.parse(init?.body as string) as Record<string, unknown>);
+        return submissions.length === 1
+          ? Promise.reject(new Error("Synthetic handoff response lost"))
+          : Promise.resolve(
+              json(
+                {
+                  task_id: review.task_id,
+                  command_id: submissions[0]?.command_id,
+                  phase: "persisted",
+                },
+                202,
+              ),
+            );
+      }
+      return Promise.resolve(
+        json(
+          url.includes("/commands/")
+            ? { phase: "completed", result_code: "input_revision_added" }
+            : url.endsWith("/input-requests")
+              ? {
+                  items: [
+                    {
+                      id: "synthetic-input",
+                      task_id: review.task_id,
+                      round: 1,
+                      assignee_principal_id: principal.principal_id,
+                      close_reason: null,
+                      deadline_at: "2026-10-19T00:00:00Z",
+                      schema: { profile: "gridcrew.task.agent.handoff-input.v1", action: "replan" },
+                      revisions: [],
+                    },
+                  ],
+                }
+              : url.includes("/tasks")
+                ? {
+                    items: [
+                      { id: review.task_id, business_key: "handoff-task", goal: "合成接管任务" },
+                    ],
+                  }
+                : { items: [] },
+        ),
+      );
+    }),
+  );
+  mount();
+  fireEvent.mouseDown(await screen.findByRole("combobox", { name: "选择任务" }));
+  fireEvent.click(await screen.findByText("handoff-task · 合成接管任务"));
+  expect(await screen.findByText("数字员工请求人工接管")).toBeVisible();
+  expect(screen.getByText(/补充上下文后将重新规划/)).toBeVisible();
+  fireEvent.change(screen.getByLabelText("接管意见"), { target: { value: "合成上下文" } });
+  fireEvent.change(screen.getByLabelText("补充原因"), { target: { value: "合成接管原因" } });
+  fireEvent.click(screen.getByRole("button", { name: "提交接管意见" }));
+  fireEvent.click(await screen.findByRole("button", { name: "用原命令 ID 重试补参" }));
+  await waitFor(() => expect(submissions).toHaveLength(2));
+  expect(submissions[0]).toEqual(submissions[1]);
+  expect(submissions[0]?.values).toEqual({ review_context: "合成上下文" });
+});
+
 it("requires a current plan review and retries the original command and digest after a lost response", async () => {
   const submissions: Record<string, unknown>[] = [];
   vi.stubGlobal(
