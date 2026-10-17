@@ -1,0 +1,203 @@
+"""Private native-history facts for evaluation; these are neither scores nor execution permits."""
+
+import re
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, Field, model_validator
+
+from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
+from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.execution import PrepareTaskActivityResult
+from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
+    TaskAgentDeliveryRequest,
+    TaskAgentPlan,
+    TaskAgentReceipt,
+    TaskAgentStepRequest,
+)
+
+
+class EvaluationNativeUnavailable(ValueError):
+    """A bounded source failure, without raw SDK errors or History payloads."""
+
+    def __init__(self, reason: str = "evaluation.native.source_unavailable") -> None:
+        if re.fullmatch(r"evaluation\.native\.[a-z0-9_]{1,96}", reason) is None:
+            raise ValueError("bounded evaluation source reason required")
+        super().__init__(reason)
+
+
+class EvaluationNativeTarget(FrozenContract):
+    tenant_id: UUID
+    task_id: UUID
+    organization_id: UUID
+    workspace_id: UUID
+    execution_principal_id: UUID
+    namespace: NativeReference
+    workflow_id: NativeReference
+    run_id: NativeReference
+    run_generation: Annotated[int, Field(strict=True, ge=1, le=32)]
+    parent_run_id: NativeReference | None = None
+    workflow_build_id: NativeReference
+    input_digest: Checksum
+    release_checksum: Checksum
+
+    @model_validator(mode="after")
+    def concrete_target(self) -> "EvaluationNativeTarget":
+        non_nil_uuid(self.tenant_id, "tenant_id")
+        non_nil_uuid(self.task_id, "task_id")
+        non_nil_uuid(self.organization_id, "organization_id")
+        non_nil_uuid(self.workspace_id, "workspace_id")
+        non_nil_uuid(self.execution_principal_id, "execution_principal_id")
+        if (self.run_generation == 1) != (self.parent_run_id is None):
+            raise ValueError("native evaluation Run must name its exact continuation parent")
+        return self
+
+
+class NativeDeliveryReference(FrozenContract):
+    source_checksum: Checksum
+    output_artifact_id: UUID
+    output_artifact_version: Annotated[int, Field(strict=True, ge=1)]
+    output_checksum: Checksum
+    evidence_id: UUID
+    byte_count: Annotated[int, Field(strict=True, ge=1, le=10485760)]
+
+    @model_validator(mode="after")
+    def concrete_delivery(self) -> "NativeDeliveryReference":
+        non_nil_uuid(self.output_artifact_id, "output_artifact_id")
+        non_nil_uuid(self.evidence_id, "evidence_id")
+        return self
+
+
+class NativePreparationFact(FrozenContract):
+    kind: Literal["preparation"] = "preparation"
+    result: PrepareTaskActivityResult | None
+
+
+class NativeCognitionFact(FrozenContract):
+    kind: Literal["cognition"] = "cognition"
+    inputs: ModelCallInputs
+    result: CognitiveStepResult | None
+
+
+class NativePlanFact(FrozenContract):
+    kind: Literal["plan"] = "plan"
+    request: TaskAgentDecisionRequest
+    result: TaskAgentPlan | None
+
+
+class NativeStepFact(FrozenContract):
+    kind: Literal["step"] = "step"
+    request: TaskAgentStepRequest
+    result: TaskAgentReceipt | None
+
+
+class NativeDeliveryFact(FrozenContract):
+    kind: Literal["delivery"] = "delivery"
+    request: TaskAgentDeliveryRequest
+    result: NativeDeliveryReference | None
+
+
+type NativeActivityFact = Annotated[
+    NativePreparationFact
+    | NativeCognitionFact
+    | NativePlanFact
+    | NativeStepFact
+    | NativeDeliveryFact,
+    Field(discriminator="kind"),
+]
+
+
+type NativeActivityState = Literal["pending", "completed", "failed", "canceled", "timed_out"]
+type NativeRunStatus = Literal[
+    "running", "completed", "failed", "canceled", "terminated", "timed_out", "continued_as_new"
+]
+
+
+class EvaluationNativeActivity(FrozenContract):
+    scheduled_event_id: Annotated[int, Field(strict=True, ge=1)]
+    activity_id: NativeReference
+    activity_type: NativeReference
+    task_queue: NativeReference
+    input_checksum: Checksum
+    result_checksum: Checksum | None
+    last_started_attempt: Annotated[int, Field(strict=True, ge=1)] | None
+    terminal_started_event_id: Annotated[int, Field(strict=True, ge=-1)] | None
+    state: NativeActivityState
+    failure_code: LogicalKey | None
+    fact: NativeActivityFact | None
+
+    @model_validator(mode="after")
+    def terminal_payload(self) -> "EvaluationNativeActivity":
+        if (self.state == "completed") != (self.result_checksum is not None):
+            raise ValueError("only native completed Activities describe result payload checksums")
+        return self
+
+
+class NativeWorkerBuildObservation(FrozenContract):
+    event_id: Annotated[int, Field(strict=True, ge=1)]
+    build_id: NativeReference
+    observed_at: AwareDatetime
+
+
+class EvaluationNativeRun(FrozenContract):
+    profile: Literal["gridcrew.evaluation.native-history.v1"] = (
+        "gridcrew.evaluation.native-history.v1"
+    )
+    target: EvaluationNativeTarget
+    status: NativeRunStatus
+    started_at: AwareDatetime
+    closed_at: AwareDatetime | None
+    observed_at: AwareDatetime
+    next_run_id: NativeReference | None
+    first_run_id: NativeReference | None
+    started_input_checksum: Checksum
+    continued_input_checksum: Checksum | None
+    memo_checksum: Checksum
+    event_count: Annotated[int, Field(strict=True, ge=1, le=4096)]
+    history_bytes: Annotated[int, Field(strict=True, ge=1, le=8388608)]
+    history_checksum: Checksum
+    worker_build_ids: tuple[NativeReference, ...] = Field(max_length=64)
+    worker_build_observations: tuple[NativeWorkerBuildObservation, ...] = Field(
+        default=(), max_length=4096
+    )
+    cancel_requested: bool
+    activities: tuple[EvaluationNativeActivity, ...] = Field(max_length=256)
+    result: NativeDeliveryReference | None
+    failure_code: LogicalKey | None
+    assessment: Literal["not_scored"] = "not_scored"
+
+    @model_validator(mode="after")
+    def native_shape(self) -> "EvaluationNativeRun":
+        ids = tuple(a.scheduled_event_id for a in self.activities)
+        if (
+            (self.status == "running") != (self.closed_at is None)
+            or (self.status == "completed") != (self.result is not None)
+            or (self.status == "continued_as_new") != (self.next_run_id is not None)
+            or (self.status == "continued_as_new") != (self.continued_input_checksum is not None)
+            or (self.closed_at is not None and self.closed_at < self.started_at)
+            or ids != tuple(sorted(set(ids)))
+            or any(i > self.event_count for i in ids)
+            or self.worker_build_ids != tuple(sorted(set(self.worker_build_ids)))
+            or self.worker_build_ids
+            != tuple(sorted({b.build_id for b in self.worker_build_observations}))
+            or any(b.event_id > self.event_count for b in self.worker_build_observations)
+        ):
+            raise ValueError("native source status, result or event references are inconsistent")
+        return self
+
+
+class EvaluationCaseNativeSources(FrozenContract):
+    profile: Literal["gridcrew.evaluation.case-native-sources.v1"] = (
+        "gridcrew.evaluation.case-native-sources.v1"
+    )
+    run_id: UUID
+    run_checksum: Checksum
+    round_number: Annotated[int, Field(strict=True, ge=1, le=3)]
+    case_id: CaseId
+    task_id: UUID
+    runs: tuple[EvaluationNativeRun, ...] = Field(min_length=1, max_length=32)
+    assessment: Literal["not_scored"] = "not_scored"

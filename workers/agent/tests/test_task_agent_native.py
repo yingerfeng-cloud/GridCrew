@@ -34,6 +34,7 @@ from gridcrew_contracts import (
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
+from gridcrew_contracts.evaluation_native import EvaluationNativeTarget, EvaluationNativeUnavailable
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import (
@@ -68,6 +69,7 @@ from gridcrew_temporal_workflows import (
     task_agent,
 )
 from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
+from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
@@ -648,6 +650,71 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             raw = history.to_json()
             assert "先核对原件" not in raw and "arguments_json" not in raw
         before = (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence))
+        native = await handle.describe()
+        assert c.scope.organization_id is not None and c.scope.workspace_id is not None
+        native_target = EvaluationNativeTarget(
+            tenant_id=c.scope.tenant_id,
+            task_id=c.owner_id,
+            organization_id=c.scope.organization_id,
+            workspace_id=c.scope.workspace_id,
+            execution_principal_id=c.actor_principal_id,
+            namespace=env.client.namespace,
+            workflow_id=handle.id,
+            run_id=native.run_id,
+            run_generation=1,
+            workflow_build_id=BUILD,
+            input_digest=c.input_digest,
+            release_checksum=c.release.checksum,
+        )
+        reader = TemporalEvaluationHistoryReader(env.client)
+        if mode == "prepared_scope":
+            with pytest.raises(EvaluationNativeUnavailable):
+                await reader.read_run(native_target)
+        else:
+            try:
+                snapshot = await reader.read_run(native_target)
+            except EvaluationNativeUnavailable:
+                links = []
+                for event in history.events:
+                    field = event.WhichOneof("attributes")
+                    if field is not None and field.startswith("activity_task_"):
+                        attr = getattr(event, field)
+                        links.append(
+                            {
+                                "event": event.event_id,
+                                "kind": field,
+                                "scheduled": getattr(attr, "scheduled_event_id", None),
+                                "started": getattr(attr, "started_event_id", None),
+                                "attempt": getattr(attr, "attempt", None),
+                            }
+                        )
+                path = Path(f".tools/m3-evaluation-native-20261017/native-links-{mode}.json")
+                await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
+                await asyncio.to_thread(path.write_text, json.dumps(links, indent=2))
+                raise
+            assert snapshot.event_count == len(history.events)
+            assert snapshot.assessment == "not_scored"
+            # Missing native build stamps remain unknown; a configured build must
+            # never be substituted for an absent historical observation.
+            observed_builds = {
+                e.workflow_task_completed_event_attributes.worker_version.build_id
+                for e in history.events
+                if e.HasField("workflow_task_completed_event_attributes")
+            }
+            assert snapshot.worker_build_ids == tuple(sorted(observed_builds - {""}))
+            assert snapshot.status == (
+                "completed"
+                if mode in {"success", "multi", "attempt_once", "attempt_retry"}
+                else "canceled"
+                if mode in {"cancel", "cancel_during_source"}
+                else "failed"
+            )
+            assert (snapshot.result is not None) == (snapshot.status == "completed")
+            assert "先核对原件" not in snapshot.model_dump_json()
+            assert "content_summary" not in snapshot.model_dump_json()
+            if mode == "attempt_retry":
+                assert any((a.last_started_attempt or 0) >= 2 for a in snapshot.activities)
+        assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
         attempt_counts = (
             None
             if controls.registration_store is None

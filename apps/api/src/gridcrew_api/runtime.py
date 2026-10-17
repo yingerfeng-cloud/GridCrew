@@ -26,6 +26,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
     EvaluationCaseInputRegistrar,
@@ -107,6 +108,7 @@ from gridcrew_temporal_workflows import (
     TOOL_TASK_QUEUE,
     GridCrewPlatformSmokeWorkflow,
 )
+from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
@@ -362,6 +364,7 @@ class InfrastructureRuntime:
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None
+        self.evaluation_case_sources: EvaluationCaseNativeSourceService | None = None
 
     async def initialize(self) -> None:
         if self.settings.env is not Environment.PRODUCTION:
@@ -381,7 +384,7 @@ class InfrastructureRuntime:
             else None
         )
         try:
-            self.temporal_client = await asyncio.wait_for(
+            client = await asyncio.wait_for(
                 Client.connect(
                     self.settings.temporal_address,
                     runtime=safe_temporal_runtime(),
@@ -393,8 +396,15 @@ class InfrastructureRuntime:
                 ),
                 timeout=3,
             )
+            self.temporal_client = client
+            self.evaluation_case_sources = EvaluationCaseNativeSourceService(
+                self.evaluation_run_queries,
+                self.tasks,
+                TemporalEvaluationHistoryReader(client),
+            )
         except Exception:
             self.temporal_client = None
+            self.evaluation_case_sources = None
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView:
         if self.temporal_client is None:

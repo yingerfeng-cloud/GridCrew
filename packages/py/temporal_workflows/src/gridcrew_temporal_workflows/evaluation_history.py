@@ -1,0 +1,478 @@
+"""Bounded read-only History collection. No Query, command, model/tool call or scoring."""
+
+import asyncio
+import hashlib
+import re
+from datetime import UTC, datetime, timedelta
+from typing import TypeVar, cast
+
+from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.evaluation_native import (
+    EvaluationNativeActivity,
+    EvaluationNativeRun,
+    EvaluationNativeTarget,
+    EvaluationNativeUnavailable,
+    NativeActivityFact,
+    NativeActivityState,
+    NativeCognitionFact,
+    NativeDeliveryFact,
+    NativeDeliveryReference,
+    NativePlanFact,
+    NativePreparationFact,
+    NativeRunStatus,
+    NativeStepFact,
+    NativeWorkerBuildObservation,
+)
+from gridcrew_contracts.execution import (
+    InspectTaskArtifactResult,
+    PrepareTaskActivityResult,
+    TaskWorkflowInput,
+    TaskWorkflowResult,
+)
+from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
+    TaskAgentDeliveryRequest,
+    TaskAgentPlan,
+    TaskAgentReceipt,
+    TaskAgentStepRequest,
+)
+from temporalio.api.common.v1 import Payloads
+from temporalio.api.enums.v1 import EventType
+from temporalio.api.failure.v1 import Failure
+from temporalio.api.history.v1 import HistoryEvent
+from temporalio.client import (
+    Client,
+    WorkflowExecutionDescription,
+    WorkflowExecutionStatus,
+    WorkflowHistory,
+)
+from temporalio.service import RPCError
+
+from gridcrew_temporal_workflows.constants import (
+    TASK_PREPARE_ACTIVITY_NAME,
+    TASK_WORKFLOW_NAME,
+    TASK_WORKFLOW_TASK_QUEUE,
+)
+from gridcrew_temporal_workflows.history import verify_worker_build_history
+from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
+from gridcrew_temporal_workflows.task_agent import DELIVER, EXECUTE_STEP, LOAD_PLAN
+
+T = TypeVar("T")
+_CLOSE: dict[WorkflowExecutionStatus, tuple[NativeRunStatus, str | None]] = {
+    WorkflowExecutionStatus.COMPLETED: (
+        "completed",
+        "workflow_execution_completed_event_attributes",
+    ),
+    WorkflowExecutionStatus.FAILED: ("failed", "workflow_execution_failed_event_attributes"),
+    WorkflowExecutionStatus.CANCELED: ("canceled", "workflow_execution_canceled_event_attributes"),
+    WorkflowExecutionStatus.TERMINATED: (
+        "terminated",
+        "workflow_execution_terminated_event_attributes",
+    ),
+    WorkflowExecutionStatus.TIMED_OUT: (
+        "timed_out",
+        "workflow_execution_timed_out_event_attributes",
+    ),
+    WorkflowExecutionStatus.CONTINUED_AS_NEW: (
+        "continued_as_new",
+        "workflow_execution_continued_as_new_event_attributes",
+    ),
+}
+
+
+def _hash(payloads: Payloads) -> str:
+    return hashlib.sha256(payloads.SerializeToString(deterministic=True)).hexdigest()
+
+
+def _failure(failure: Failure) -> str:
+    # Never expose failure messages, stack traces, details, causes or unknown type text.
+    for _ in range(8):
+        name = failure.application_failure_info.type
+        if re.fullmatch(r"GridCrew[A-Za-z0-9]{1,96}", name):
+            return "native." + name.lower()
+        if not failure.HasField("cause"):
+            break
+        failure = failure.cause
+    return "native.failure"
+
+
+def _delivery(result: InspectTaskArtifactResult | TaskWorkflowResult) -> NativeDeliveryReference:
+    return NativeDeliveryReference(
+        source_checksum=result.source_checksum,
+        output_artifact_id=result.output_artifact_id,
+        output_artifact_version=result.output_artifact_version,
+        output_checksum=result.output_checksum,
+        evidence_id=result.evidence_id,
+        byte_count=result.byte_count,
+    )
+
+
+def _description(
+    value: WorkflowExecutionDescription, target: EvaluationNativeTarget
+) -> tuple[object, ...]:
+    if (value.namespace, value.id, value.run_id, value.workflow_type, value.task_queue) != (
+        target.namespace,
+        target.workflow_id,
+        target.run_id,
+        TASK_WORKFLOW_NAME,
+        TASK_WORKFLOW_TASK_QUEUE,
+    ) or not 1 <= value.history_length <= 4096:
+        raise EvaluationNativeUnavailable("evaluation.native.execution_mismatch")
+    return (
+        value.status,
+        value.history_length,
+        value.start_time,
+        value.close_time,
+        value.raw_description.workflow_execution_info.most_recent_worker_version_stamp.build_id,
+    )
+
+
+class TemporalEvaluationHistoryReader:
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    async def _decode(self, payloads: Payloads, cls: type[T]) -> T:
+        if len(payloads.payloads) != 1:
+            raise EvaluationNativeUnavailable("evaluation.native.payload_count")
+        payload = payloads.payloads[0]
+        if payload.metadata.get("encoding") != b"json/plain":
+            raise EvaluationNativeUnavailable("evaluation.native.payload_encoding")
+        decode_json(payload.data, max_bytes=262144, max_depth=24, max_nodes=32768)
+        values = await self._client.data_converter.decode(payloads.payloads, [cls])
+        return cast(T, values[0])
+
+    async def read_run(self, target: EvaluationNativeTarget) -> EvaluationNativeRun:
+        target = EvaluationNativeTarget.model_validate(target.model_dump())
+        if self._client.namespace != target.namespace:
+            raise EvaluationNativeUnavailable("evaluation.native.namespace_mismatch")
+        try:
+            async with asyncio.timeout(10):
+                handle = self._client.get_workflow_handle(target.workflow_id, run_id=target.run_id)
+                before = await handle.describe(rpc_timeout=timedelta(seconds=2))
+                signature = _description(before, target)
+                events: list[HistoryEvent] = []
+                digest, size = hashlib.sha256(b"gridcrew.native.events.v1\0"), 0
+                async for event in handle.fetch_history_events(
+                    page_size=128, wait_new_event=False, rpc_timeout=timedelta(seconds=2)
+                ):
+                    raw = event.SerializeToString(deterministic=True)
+                    size += len(raw)
+                    if len(events) >= 4096 or size > 8388608 or event.event_id != len(events) + 1:
+                        raise EvaluationNativeUnavailable("evaluation.native.history_bound_or_gap")
+                    expected_field = (
+                        EventType.Name(event.event_type).removeprefix("EVENT_TYPE_").lower()
+                        + "_event_attributes"
+                    )
+                    if event.WhichOneof("attributes") != expected_field:
+                        raise EvaluationNativeUnavailable("evaluation.native.event_type_mismatch")
+                    digest.update(len(raw).to_bytes(4, "big") + raw)
+                    events.append(event)
+                after = await handle.describe(rpc_timeout=timedelta(seconds=2))
+                if signature != _description(after, target) or len(events) != after.history_length:
+                    raise EvaluationNativeUnavailable(
+                        "evaluation.native.history_changed_or_incomplete"
+                    )
+                return await self._extract(target, after, events, size, digest.hexdigest())
+        except EvaluationNativeUnavailable:
+            raise
+        except (ValueError, TypeError, RPCError, TimeoutError):
+            raise EvaluationNativeUnavailable() from None
+
+    def _inputs(self, target: EvaluationNativeTarget, inputs: ModelCallInputs) -> None:
+        c = inputs.context
+        if (
+            c.scope.tenant_id,
+            c.scope.organization_id,
+            c.scope.workspace_id,
+            c.actor_principal_id,
+            c.owner_id,
+            c.owner_type,
+            c.run_generation,
+            c.input_digest,
+            c.release.checksum,
+        ) != (
+            target.tenant_id,
+            target.organization_id,
+            target.workspace_id,
+            target.execution_principal_id,
+            target.task_id,
+            "task",
+            target.run_generation,
+            target.input_digest,
+            target.release_checksum,
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.model_input_mismatch")
+
+    async def _fact(
+        self, name: str, inputs: Payloads, result: Payloads | None, target: EvaluationNativeTarget
+    ) -> NativeActivityFact | None:
+        if name == TASK_PREPARE_ACTIVITY_NAME:
+            value = (
+                await self._decode(result, PrepareTaskActivityResult)
+                if result is not None
+                else None
+            )
+            if value is not None:
+                if (value.task_id, value.input_digest, value.employee_release_checksum) != (
+                    target.task_id,
+                    target.input_digest,
+                    target.release_checksum,
+                ):
+                    raise EvaluationNativeUnavailable("evaluation.native.preparation_mismatch")
+                if value.agent is not None:
+                    self._inputs(target, value.agent.inputs)
+            return NativePreparationFact(result=value)
+        if name == COGNITIVE_ACTIVITY_NAME:
+            model = await self._decode(inputs, ModelCallInputs)
+            self._inputs(target, model)
+            return NativeCognitionFact(
+                inputs=model,
+                result=await self._decode(result, CognitiveStepResult)
+                if result is not None
+                else None,
+            )
+        if name in {LOAD_PLAN, EXECUTE_STEP, DELIVER}:
+            request: TaskAgentDecisionRequest | TaskAgentStepRequest | TaskAgentDeliveryRequest
+            if name == LOAD_PLAN:
+                request = await self._decode(inputs, TaskAgentDecisionRequest)
+            elif name == EXECUTE_STEP:
+                request = await self._decode(inputs, TaskAgentStepRequest)
+            else:
+                request = await self._decode(inputs, TaskAgentDeliveryRequest)
+            original = (
+                request if isinstance(request, TaskAgentDecisionRequest) else request.decision
+            )
+            self._inputs(target, original.inputs)
+            if (original.tenant_id, original.task_id) != (target.tenant_id, target.task_id):
+                raise EvaluationNativeUnavailable("evaluation.native.decision_mismatch")
+            if isinstance(request, TaskAgentDecisionRequest):
+                return NativePlanFact(
+                    request=request,
+                    result=await self._decode(result, TaskAgentPlan)
+                    if result is not None
+                    else None,
+                )
+            if isinstance(request, TaskAgentStepRequest):
+                return NativeStepFact(
+                    request=request,
+                    result=await self._decode(result, TaskAgentReceipt)
+                    if result is not None
+                    else None,
+                )
+            delivered = (
+                await self._decode(result, InspectTaskArtifactResult)
+                if result is not None
+                else None
+            )
+            if delivered is not None and delivered.task_id != target.task_id:
+                raise EvaluationNativeUnavailable("evaluation.native.delivery_mismatch")
+            return NativeDeliveryFact(
+                request=request, result=_delivery(delivered) if delivered is not None else None
+            )
+        return None
+
+    async def _extract(
+        self,
+        target: EvaluationNativeTarget,
+        description: WorkflowExecutionDescription,
+        events: list[HistoryEvent],
+        size: int,
+        checksum: str,
+    ) -> EvaluationNativeRun:
+        if not events or not events[0].HasField("workflow_execution_started_event_attributes"):
+            raise EvaluationNativeUnavailable("evaluation.native.start_missing")
+        start = events[0].workflow_execution_started_event_attributes
+        request = await self._decode(start.input, TaskWorkflowInput)
+        continuation = request.continuation
+        if (
+            (
+                request.tenant_id,
+                request.task_id,
+                start.workflow_type.name,
+                start.task_queue.name,
+                start.continued_execution_run_id or None,
+            )
+            != (
+                target.tenant_id,
+                target.task_id,
+                TASK_WORKFLOW_NAME,
+                TASK_WORKFLOW_TASK_QUEUE,
+                target.parent_run_id,
+            )
+            or (continuation is None) != (target.run_generation == 1)
+            or (
+                continuation is not None
+                and (
+                    continuation.run_generation,
+                    continuation.parent_run_id,
+                    continuation.input_digest,
+                )
+                != (target.run_generation, target.parent_run_id, target.input_digest)
+            )
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.original_input_mismatch")
+        if description.status is None:
+            raise EvaluationNativeUnavailable("evaluation.native.status_unknown")
+        status, close_field = _CLOSE.get(description.status, ("running", None))
+        if description.status != WorkflowExecutionStatus.RUNNING and close_field is None:
+            raise EvaluationNativeUnavailable("evaluation.native.status_unknown")
+        if close_field is not None and events[-1].WhichOneof("attributes") != close_field:
+            raise EvaluationNativeUnavailable("evaluation.native.close_missing")
+        closes = {field for _, field in _CLOSE.values()}
+        if (
+            any(event.WhichOneof("attributes") in closes for event in events[:-1])
+            or (close_field is None and events[-1].WhichOneof("attributes") in closes)
+            or any(
+                event.HasField("workflow_execution_started_event_attributes")
+                for event in events[1:]
+            )
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.history_execution_boundary")
+        if events[0].event_time.ToDatetime(tzinfo=UTC) != description.start_time or (
+            close_field is not None
+            and events[-1].event_time.ToDatetime(tzinfo=UTC) != description.close_time
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.time_mismatch")
+        scheduled: dict[int, HistoryEvent] = {}
+        finished: dict[int, tuple[NativeActivityState, Payloads | None, str | None]] = {}
+        attempts: dict[int, int] = {}
+        starts: dict[int, int] = {}
+        terminal_starts: dict[int, int] = {}
+        build_observations = await verify_worker_build_history(
+            WorkflowHistory(target.workflow_id, events),
+            workflow_id=target.workflow_id,
+            run_id=target.run_id,
+            tenant_id=target.tenant_id,
+            task_id=target.task_id,
+        )
+        cancel_requested = False
+        for event in events:
+            if event.HasField("workflow_execution_cancel_requested_event_attributes"):
+                cancel_requested = True
+            if event.HasField("activity_task_scheduled_event_attributes"):
+                if len(scheduled) >= 256:
+                    raise EvaluationNativeUnavailable("evaluation.native.activity_limit")
+                scheduled[event.event_id] = event
+            if event.HasField("activity_task_started_event_attributes"):
+                started = event.activity_task_started_event_attributes
+                if (
+                    started.scheduled_event_id not in scheduled
+                    or started.scheduled_event_id in attempts
+                    or started.attempt < 1
+                ):
+                    raise EvaluationNativeUnavailable("evaluation.native.start_link_mismatch")
+                attempts[started.scheduled_event_id] = started.attempt
+                starts[started.scheduled_event_id] = event.event_id
+            terminals: tuple[tuple[str, NativeActivityState], ...] = (
+                ("activity_task_completed_event_attributes", "completed"),
+                ("activity_task_failed_event_attributes", "failed"),
+                ("activity_task_canceled_event_attributes", "canceled"),
+                ("activity_task_timed_out_event_attributes", "timed_out"),
+            )
+            for field, state in terminals:
+                if event.WhichOneof("attributes") == field:
+                    attr = getattr(event, field)
+                    key = attr.scheduled_event_id
+                    if (
+                        key not in scheduled
+                        or key in finished
+                        or (
+                            attr.started_event_id != starts.get(key, 0)
+                            and not (
+                                state in {"canceled", "timed_out"}
+                                and attr.started_event_id in {0, -1}
+                            )
+                        )
+                        or (state == "completed" and key not in starts)
+                    ):
+                        raise EvaluationNativeUnavailable(
+                            "evaluation.native.terminal_link_mismatch"
+                        )
+                    finished[key] = (
+                        state,
+                        attr.result if state == "completed" else None,
+                        _failure(attr.failure) if state in {"failed", "timed_out"} else None,
+                    )
+                    terminal_starts[key] = attr.started_event_id
+        activities = []
+        for key, event in scheduled.items():
+            attr = event.activity_task_scheduled_event_attributes
+            state, result, failure_code = finished.get(key, ("pending", None, None))
+            activities.append(
+                EvaluationNativeActivity(
+                    scheduled_event_id=key,
+                    activity_id=attr.activity_id,
+                    activity_type=attr.activity_type.name,
+                    task_queue=attr.task_queue.name,
+                    input_checksum=_hash(attr.input),
+                    result_checksum=_hash(result) if result is not None else None,
+                    last_started_attempt=attempts.get(key),
+                    terminal_started_event_id=terminal_starts.get(key),
+                    state=state,
+                    failure_code=failure_code,
+                    fact=await self._fact(attr.activity_type.name, attr.input, result, target),
+                )
+            )
+        completed = (
+            events[-1].workflow_execution_completed_event_attributes
+            if status == "completed"
+            else None
+        )
+        result_ref = None
+        if completed is not None:
+            workflow_result = await self._decode(completed.result, TaskWorkflowResult)
+            if (
+                workflow_result.tenant_id,
+                workflow_result.task_id,
+                workflow_result.workflow_id,
+                workflow_result.run_id,
+            ) != (
+                target.tenant_id,
+                target.task_id,
+                target.workflow_id,
+                target.run_id,
+            ):
+                raise EvaluationNativeUnavailable("evaluation.native.result_mismatch")
+            result_ref = _delivery(workflow_result)
+        return EvaluationNativeRun(
+            target=target,
+            status=status,
+            started_at=description.start_time,
+            closed_at=description.close_time,
+            observed_at=datetime.now(UTC),
+            next_run_id=events[
+                -1
+            ].workflow_execution_continued_as_new_event_attributes.new_execution_run_id
+            if status == "continued_as_new"
+            else None,
+            first_run_id=start.first_execution_run_id or None,
+            started_input_checksum=_hash(start.input),
+            continued_input_checksum=_hash(
+                events[-1].workflow_execution_continued_as_new_event_attributes.input
+            )
+            if status == "continued_as_new"
+            else None,
+            memo_checksum=hashlib.sha256(
+                start.memo.SerializeToString(deterministic=True)
+            ).hexdigest(),
+            event_count=len(events),
+            history_bytes=size,
+            history_checksum=checksum,
+            worker_build_ids=tuple(sorted({b.build_id for b in build_observations})),
+            worker_build_observations=tuple(
+                NativeWorkerBuildObservation(
+                    event_id=b.event_id,
+                    build_id=b.build_id,
+                    observed_at=b.observed_at,
+                )
+                for b in build_observations
+            ),
+            cancel_requested=cancel_requested,
+            activities=tuple(activities),
+            result=result_ref,
+            failure_code=_failure(events[-1].workflow_execution_failed_event_attributes.failure)
+            if status == "failed"
+            else None,
+        )
