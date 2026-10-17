@@ -15,7 +15,11 @@ from gridcrew_application import (
     InvalidMutation,
 )
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
-from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
+from gridcrew_application.model_call_identity import (
+    model_call_key,
+    model_operation_id,
+    model_request_hash,
+)
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
@@ -27,10 +31,12 @@ from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
 from gridcrew_persistence.model_send_preparation import SqlModelSendPreparer
 from gridcrew_persistence.models import EmployeeRelease
+from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_messages import MessageFixture
+from tests.fixtures.m3_task_input_revisions import InputRevisionFixture
 
 
 class Harness:
@@ -253,6 +259,80 @@ async def test_fallback_is_composed_and_counted_for_its_exact_model_and_credenti
     assert prepared.credential is f.inventory._settings.ark_api_key
     assert prepared.token_count.includes_chat_framing
     assert prepared.request.budget_reservation_id == f.request.budget_reservation_id
+    assert f.call.state == "claimed" and f.attempt.sent_at is None
+
+
+async def test_missing_revised_input_proof_precedes_secret_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Harness()
+    f.request = f.request.model_copy(
+        update={
+            "context": f.request.context.model_copy(
+                update={"input_revision": 2, "logical_step": "input-plan-2"}
+            )
+        }
+    )
+    f.request = f.request.model_copy(
+        update={
+            "call_key": model_call_key(f.request),
+            "request_hash": model_request_hash(f.request),
+        }
+    )
+    f.call.request_body = f.request.model_dump(mode="json")
+    f.call.call_key, f.call.request_hash = f.request.call_key, f.request.request_hash
+    f.call.operation_id = model_operation_id(f.request)
+
+    def forbidden(*_: object) -> SecretStr:
+        raise AssertionError("unproved revised inputs must not resolve credentials")
+
+    monkeypatch.setattr(ModelTargetInventory, "resolve_credential", forbidden)
+    with pytest.raises(InvalidMutation, match="revision proof"):
+        await f.preparer.prepare(f.request, f.claim)
+    assert "local_count" not in f.events
+    assert f.call.state == "claimed" and f.attempt.sent_at is None
+
+
+async def test_accepted_revision_values_reach_private_send_and_exact_message_counter() -> None:
+    from unittest.mock import AsyncMock
+
+    source = await InputRevisionFixture().initialize()
+    facts = await source.reader.read(
+        cast(AsyncSession, source), source.execution_subject, source.inputs
+    )
+    assert facts is not None
+    f = Harness()
+    f.messages = source.d.m
+    f.request = ModelCallRequest(
+        **source.inputs.model_dump(),
+        call_key=model_call_key(source.inputs),
+        request_hash=model_request_hash(source.inputs),
+        budget_reservation_id=f.request.budget_reservation_id,
+    )
+    f.call.call_key, f.call.request_hash = f.request.call_key, f.request.request_hash
+    f.call.operation_id = model_operation_id(f.request)
+    f.call.deadline, f.call.request_body = f.request.deadline, f.request.model_dump(mode="json")
+    f.release = source.rows[EmployeeRelease][0]
+    f.grant = replace(
+        f.grant,
+        context=replace(f.grant.context, principal_id=source.execution_subject.principal_id),
+        organization_id=f.request.context.scope.organization_id,
+        workspace_id=f.request.context.scope.workspace_id,
+    )
+    # Read/authority ports are explicit doubles here; facts came from the actual reader
+    # above. This checks their passage through real send composition and local counting.
+    reader = AsyncMock(return_value=facts)
+    f.preparer._revisions = cast(ModelInputRevisionReader, SimpleNamespace(read=reader))
+    f.preparer._composer = f.messages.composer
+    prepared = await f.preparer.prepare(f.request, f.claim)
+    assert prepared.request.context.input_revision == 2
+    assert (
+        prepared.token_count.messages_checksum == hashlib.sha256(prepared.messages_json).hexdigest()
+    )
+    assert str(source.revision.id).encode() in prepared.messages_json
+    assert prepared.messages_json != f.messages.compose()
+    reader.assert_awaited_once()
+    assert f.events.count("local_count") == 1
     assert f.call.state == "claimed" and f.attempt.sent_at is None
 
 

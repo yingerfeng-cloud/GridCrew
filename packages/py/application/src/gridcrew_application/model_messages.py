@@ -31,6 +31,10 @@ from gridcrew_application.position_blueprints import (
     platform_position_templates,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
+from gridcrew_application.task_input_revisions import (
+    TaskModelInputRevisions,
+    require_revision_context,
+)
 
 ACCEPTANCE_PROMPT_V1 = (
     "你是 GridCrew 合成验收数字员工。严格遵循固定岗位职责与禁区。"
@@ -96,7 +100,10 @@ class ModelMessageComposer:
         release: AssembledReleaseSnapshot,
         prompt: RuntimePolicyVersionRecord,
         sources: tuple[ArtifactDownload, ...],
+        *,
+        revisions: TaskModelInputRevisions | None = None,
     ) -> bytes:
+        revised_inputs = require_revision_context(request, revisions)
         c, pin = request.context, request.context.release
         if (
             payload_checksum(release.model_dump(mode="json")) != pin.checksum
@@ -218,6 +225,9 @@ class ModelMessageComposer:
                 ],
                 capabilities=capabilities,
             )
+        user_content: dict[str, object] = {"sources": user_sources}
+        if revised_inputs is not None:
+            user_content["input_revisions"] = revised_inputs
         messages = [
             {
                 "role": "system",
@@ -225,9 +235,7 @@ class ModelMessageComposer:
             },
             {
                 "role": "user",
-                "content": json.dumps(
-                    {"sources": user_sources}, ensure_ascii=False, separators=(",", ":")
-                ),
+                "content": json.dumps(user_content, ensure_ascii=False, separators=(",", ":")),
             },
         ]
         raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()

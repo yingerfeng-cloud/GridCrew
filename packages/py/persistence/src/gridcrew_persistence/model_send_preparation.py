@@ -31,6 +31,7 @@ from gridcrew_persistence.model_calls import (
     send_claim_matches,
 )
 from gridcrew_persistence.models import EmployeeRelease
+from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader, read_input_revisions
 
 
 class SqlModelSendPreparer:
@@ -44,11 +45,14 @@ class SqlModelSendPreparer:
         inventory: ModelTargetInventory,
         composer: ModelMessageComposer,
         counter: ModelMessageTokenCounter,
+        *,
+        revisions: ModelInputRevisionReader | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._artifacts, self._export, self._policies = artifacts, export, policies
         self._inventory, self._composer, self._counter = inventory, composer, counter
         self._repairs: ModelRepairProof | None = None
+        self._revisions = revisions
 
     def configure_repairs(self, repairs: ModelRepairProof) -> None:
         if self._repairs is not None:
@@ -138,7 +142,10 @@ class SqlModelSendPreparer:
                 )
                 await self._export.verify_export(session, subject, request, reference, source)
                 sources.append(source)
-            messages = self._composer.compose(request, snapshot, prompt, tuple(sources))
+            revisions = await read_input_revisions(self._revisions, session, subject, request)
+            messages = self._composer.compose(
+                request, snapshot, prompt, tuple(sources), revisions=revisions
+            )
             if self._repairs is not None:
                 repair = await self._repairs.read(session, request, grant, claim)
                 if repair is not None:

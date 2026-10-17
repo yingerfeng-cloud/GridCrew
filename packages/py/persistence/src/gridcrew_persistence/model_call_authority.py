@@ -26,6 +26,7 @@ from gridcrew_persistence.models import (
     Task,
     WorkflowExecutionChain,
 )
+from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader, read_input_revisions
 
 
 class TaskExecutionProof(Protocol):
@@ -71,10 +72,13 @@ class SqlModelCallAuthority:
         targets: ModelTargetProof,
         observations: ReceiptObservationProof,
         output_contracts: tuple[OutputContractReference, ...],
+        *,
+        revisions: ModelInputRevisionReader | None = None,
     ) -> None:
         self._budget, self._artifacts, self._execution = budget, artifacts, execution
         self._export, self._targets, self._observations = export, targets, observations
         self._output_contracts = output_contracts
+        self._revisions = revisions
 
     async def authorize(
         self,
@@ -166,6 +170,7 @@ class SqlModelCallAuthority:
             if source.checksum != reference.checksum:
                 raise InvalidMutation("Model input does not match its real artifact version")
             await self._export.verify_export(session, subject, request, reference, source)
+        await read_input_revisions(self._revisions, session, subject, request)
         if stage == "reuse":
             # Current permission to read an existing outcome never grants another send.
             call = await session.scalar(

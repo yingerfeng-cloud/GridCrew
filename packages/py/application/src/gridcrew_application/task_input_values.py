@@ -96,6 +96,28 @@ class CheckedTaskAgentInputValues:
         schema: TaskAgentInputRequestSchema,
         values: TaskAgentInputValues,
     ) -> NormalizedTaskAgentInput:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("Task inputs require a human in the current Task tenant")
+        return await self._bounded_validate(subject, target, schema, values)
+
+    async def validate_for_cognition(
+        self,
+        subject: AuthorizationSubject,
+        target: TaskInputValueTarget,
+        schema: TaskAgentInputRequestSchema,
+        values: TaskAgentInputValues,
+    ) -> NormalizedTaskAgentInput:
+        if subject.actor_type not in {ActorType.DIGITAL_EMPLOYEE, ActorType.SERVICE}:
+            raise AuthorizationDenied("Cognition requires its current execution identity")
+        return await self._bounded_validate(subject, target, schema, values)
+
+    async def _bounded_validate(
+        self,
+        subject: AuthorizationSubject,
+        target: TaskInputValueTarget,
+        schema: TaskAgentInputRequestSchema,
+        values: TaskAgentInputValues,
+    ) -> NormalizedTaskAgentInput:
         try:
             async with asyncio.timeout(TASK_INPUT_VALIDATION_SECONDS):
                 return await self._validate(subject, target, schema, values)
@@ -116,8 +138,8 @@ class CheckedTaskAgentInputValues:
             values = TaskAgentInputValues.model_validate(values.model_dump())
         except ValueError:
             raise InvalidMutation("Task input descriptor or values are invalid") from None
-        if subject.actor_type is not ActorType.HUMAN or subject.tenant_id != target.scope.tenant_id:
-            raise AuthorizationDenied("Task inputs require a human in the current Task tenant")
+        if subject.tenant_id != target.scope.tenant_id:
+            raise AuthorizationDenied("Task inputs require an identity in the current Task tenant")
         if (
             schema.scope != target.scope
             or schema.task_id != target.task_id

@@ -29,6 +29,7 @@ from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_execution import SqlTaskInputExecutionProof
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
+from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader, read_input_revisions
 
 
 class SqlModelCallPreparer:
@@ -44,11 +45,14 @@ class SqlModelCallPreparer:
         policies: RuntimePolicyService,
         composer: ModelMessageComposer,
         counter: ModelMessageTokenCounter,
+        *,
+        revisions: ModelInputRevisionReader | None = None,
     ) -> None:
         self._sessions, self._execution, self._admission = sessions, execution, admission
         self._ledger, self._targets = ledger, targets
         self._artifacts, self._export, self._policies = artifacts, export, policies
         self._composer, self._counter = composer, counter
+        self._revisions = revisions
 
     async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
         # Do not accept a caller-supplied reservation or a forged model_copy value.
@@ -290,4 +294,5 @@ class SqlModelCallPreparer:
             )
             await self._export.verify_export(session, subject, inputs, reference, source)
             sources.append(source)
-        return self._composer.compose(inputs, snapshot, prompt, tuple(sources))
+        revisions = await read_input_revisions(self._revisions, session, subject, inputs)
+        return self._composer.compose(inputs, snapshot, prompt, tuple(sources), revisions=revisions)

@@ -256,6 +256,60 @@ async def test_frozen_source_requires_explicit_export_and_current_verified_linea
     assert f.events[0] == Action.MODEL_INPUT_EXPORT.value and f.events[-1] == "lineage"
 
 
+async def test_input_revision_requires_same_current_frozen_export_policies() -> None:
+    f = Fixture()
+    request = f.request.model_copy(
+        update={"context": f.request.context.model_copy(update={"input_revision": 2})}
+    )
+    await f.proof.verify_revision_export(cast(AsyncSession, f), f.subject, request, uuid4())
+    assert f.events[0] == Action.MODEL_INPUT_EXPORT.value
+    assert "lineage" not in f.events
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["initial", "zero", "actor", "tenant", "release", "policy", "workspace", "selected", "revoked"],
+)
+async def test_revision_export_cannot_bypass_scope_or_selected_policies(change: str) -> None:
+    f = Fixture()
+    request = f.request.model_copy(
+        update={"context": f.request.context.model_copy(update={"input_revision": 2})}
+    )
+    identity = uuid4()
+    if change == "initial":
+        request = f.request
+    elif change == "zero":
+        identity = UUID(int=0)
+    elif change == "actor":
+        request = request.model_copy(
+            update={"context": request.context.model_copy(update={"actor_principal_id": uuid4()})}
+        )
+    elif change == "tenant":
+        request = request.model_copy(
+            update={
+                "context": request.context.model_copy(
+                    update={
+                        "scope": request.context.scope.model_copy(update={"tenant_id": uuid4()})
+                    }
+                )
+            }
+        )
+    elif change == "release":
+        f.release.checksum = "e" * 64
+    elif change == "policy":
+        f.policy_status = "disabled"
+    elif change == "workspace":
+        f.workspace = WorkspaceRecord(
+            uuid4(), f.tenant, f.organization, "other", "Other", "active", 1
+        )
+    elif change == "selected":
+        f.permission_row.actions = [Action.ARTIFACT_READ.value]
+    else:
+        f.denied = Action.MODEL_INPUT_EXPORT.value
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await f.proof.verify_revision_export(cast(AsyncSession, f), f.subject, request, identity)
+
+
 async def test_frozen_case_input_checks_task_goal_without_claiming_connector_origin() -> None:
     f = Fixture(case_input=True)
     await f.verify()

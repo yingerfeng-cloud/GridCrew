@@ -324,6 +324,21 @@ async def test_transaction_owns_operation_and_funding_together(mode: str) -> Non
     assert f.events[-1] == "rollback" and f.operation is None and f.reservation is None
 
 
+async def test_revised_input_without_lineage_proof_cannot_reserve_funds() -> None:
+    f = Harness()
+    f.semantic = f.semantic.model_copy(
+        update={
+            "context": f.semantic.context.model_copy(
+                update={"input_revision": 2, "logical_step": "input-plan-2"}
+            )
+        }
+    )
+    with pytest.raises(InvalidMutation, match="revision proof"):
+        await f.preparer.prepare(f.semantic)
+    assert f.operation is None and f.reservation is None
+    assert "reserve" not in f.events and "count" not in f.events
+
+
 async def test_deadline_expiry_during_funding_rolls_back_preparation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

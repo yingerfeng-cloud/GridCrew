@@ -29,6 +29,7 @@ from gridcrew_application.model_messages import (
 from gridcrew_application.model_sending import JournaledModelSender
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Settings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_domain import ActorType
@@ -70,6 +71,8 @@ from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
+from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
@@ -145,6 +148,17 @@ def cognitive_activities(
             SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
         ),
     )
+    revisions = SqlTaskInputRevisionReader(
+        authorization,
+        CheckedTaskAgentInputValues(
+            registry,
+            artifacts,
+            platform_agent_contracts(),
+            deployment,
+            source=SqlTaskInputValueSource.from_engine(engine),
+        ),
+        export,
+    )
     observations = SqlModelTransportObservations(
         sessions,
         authorization,
@@ -177,7 +191,14 @@ def cognitive_activities(
     )
     targets = SqlModelTargetProof(bindings.inventory)
     authority = SqlModelCallAuthority(
-        admission, artifacts, execution_proof, export, targets, observations, (output.contract,)
+        admission,
+        artifacts,
+        execution_proof,
+        export,
+        targets,
+        observations,
+        (output.contract,),
+        revisions=revisions,
     )
     preparation = SqlModelCallPreparer(
         sessions,
@@ -190,6 +211,7 @@ def cognitive_activities(
         policies,
         composer,
         bindings.counter,
+        revisions=revisions,
     )
     send_preparation = SqlModelSendPreparer(
         sessions,
@@ -200,6 +222,7 @@ def cognitive_activities(
         bindings.inventory,
         composer,
         bindings.counter,
+        revisions=revisions,
     )
     inputs = SqlModelInputEnvelopes(
         sessions,

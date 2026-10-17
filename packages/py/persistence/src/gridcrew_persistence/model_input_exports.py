@@ -1,5 +1,7 @@
 """Current export permission, frozen data policy and exact source lineage before model egress."""
 
+from uuid import UUID
+
 from gridcrew_application import (
     ActorContext,
     ArtifactService,
@@ -105,8 +107,89 @@ class SqlModelInputExportProof:
             or source.checksum != reference.checksum
         ):
             raise InvalidMutation("Model export input differs from its concrete request or actor")
+        task = await self._policy(session, subject, request, reference.artifact_id)
+        approved = classify_model_input(source)
+        artifact = await self._artifacts.get_artifact(subject, reference.artifact_id)
+        if artifact.status != "active" or (
+            artifact.tenant_id,
+            artifact.organization_id,
+            artifact.workspace_id,
+        ) != (task.tenant_id, task.organization_id, task.workspace_id):
+            raise InvalidMutation("Model input Artifact is not active in the exact Task scope")
+        if approved.case_goal is not None:
+            if approved.case_goal != task.goal:
+                raise InvalidMutation("Synthetic case input is bound to a different Task goal")
+            return
+        assert approved.fixture is not None
+        identity = await session.scalar(
+            select(ConnectorSourceRegistration.id)
+            .join(
+                ArtifactEvidenceLink,
+                (ArtifactEvidenceLink.tenant_id == ConnectorSourceRegistration.tenant_id)
+                & (ArtifactEvidenceLink.id == ConnectorSourceRegistration.link_id),
+            )
+            .join(
+                Evidence,
+                (Evidence.tenant_id == ConnectorSourceRegistration.tenant_id)
+                & (Evidence.id == ConnectorSourceRegistration.evidence_id),
+            )
+            .where(
+                ConnectorSourceRegistration.tenant_id == task.tenant_id,
+                ConnectorSourceRegistration.artifact_id == reference.artifact_id,
+                ConnectorSourceRegistration.artifact_version == reference.artifact_version,
+                ConnectorSourceRegistration.checksum == reference.checksum,
+                ArtifactEvidenceLink.status == "active",
+                Evidence.verification_status == "verified",
+            )
+            .order_by(ConnectorSourceRegistration.created_at, ConnectorSourceRegistration.id)
+            .limit(1)
+        )
+        if identity is None:
+            raise InvalidMutation("Model source has no active verified connector lineage")
+        workspace = await self._platform.get_workspace(subject, task.workspace_id)
+        actual = await self._sources.resolve(
+            subject,
+            workspace,
+            EvaluationFixtureBinding(
+                fixture_key=approved.fixture.fixture_key,
+                source_version=approved.fixture.version,
+                source_registration_id=identity,
+            ),
+            approved.fixture,
+            verify_bytes=False,
+        )
+        if actual.artifact != reference:
+            raise InvalidMutation("Model source lineage points to another Artifact version")
+
+    async def verify_revision_export(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallInputs | ModelCallRequest,
+        revision_id: UUID,
+    ) -> None:
+        if request.context.input_revision <= 1 or not revision_id.int:
+            raise InvalidMutation("Revised model input requires its concrete revision identity")
+        await self._policy(session, subject, request, revision_id)
+
+    async def _policy(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallInputs | ModelCallRequest,
+        resource_id: UUID,
+    ) -> Task:
+        c = request.context
+        if (
+            c.owner_type != "task"
+            or subject.tenant_id != c.scope.tenant_id
+            or subject.principal_id != c.actor_principal_id
+        ):
+            raise InvalidMutation("Model export context differs from its current actor")
         task = await session.scalar(
-            select(Task).where(Task.tenant_id == subject.tenant_id, Task.id == c.owner_id)
+            select(Task)
+            .where(Task.tenant_id == subject.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
         )
         if task is None or (task.organization_id, task.workspace_id, task.employee_release_id) != (
             c.scope.organization_id,
@@ -118,11 +201,10 @@ class SqlModelInputExportProof:
         target = AuthorizationRequest(
             Action.MODEL_INPUT_EXPORT.value,
             "model_input",
-            reference.artifact_id,
+            resource_id,
             ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
         )
         context = await self._authorize(subject, target, attributes)
-        approved = classify_model_input(source)
         release = await session.scalar(
             select(EmployeeRelease).where(
                 EmployeeRelease.tenant_id == task.tenant_id,
@@ -191,53 +273,4 @@ class SqlModelInputExportProof:
             "active",
         ):
             raise InvalidMutation("Model export target workspace is unavailable or changed")
-        artifact = await self._artifacts.get_artifact(subject, reference.artifact_id)
-        if artifact.status != "active" or (
-            artifact.tenant_id,
-            artifact.organization_id,
-            artifact.workspace_id,
-        ) != (task.tenant_id, task.organization_id, task.workspace_id):
-            raise InvalidMutation("Model input Artifact is not active in the exact Task scope")
-        if approved.case_goal is not None:
-            if approved.case_goal != task.goal:
-                raise InvalidMutation("Synthetic case input is bound to a different Task goal")
-            return
-        assert approved.fixture is not None
-        identity = await session.scalar(
-            select(ConnectorSourceRegistration.id)
-            .join(
-                ArtifactEvidenceLink,
-                (ArtifactEvidenceLink.tenant_id == ConnectorSourceRegistration.tenant_id)
-                & (ArtifactEvidenceLink.id == ConnectorSourceRegistration.link_id),
-            )
-            .join(
-                Evidence,
-                (Evidence.tenant_id == ConnectorSourceRegistration.tenant_id)
-                & (Evidence.id == ConnectorSourceRegistration.evidence_id),
-            )
-            .where(
-                ConnectorSourceRegistration.tenant_id == task.tenant_id,
-                ConnectorSourceRegistration.artifact_id == reference.artifact_id,
-                ConnectorSourceRegistration.artifact_version == reference.artifact_version,
-                ConnectorSourceRegistration.checksum == reference.checksum,
-                ArtifactEvidenceLink.status == "active",
-                Evidence.verification_status == "verified",
-            )
-            .order_by(ConnectorSourceRegistration.created_at, ConnectorSourceRegistration.id)
-            .limit(1)
-        )
-        if identity is None:
-            raise InvalidMutation("Model source has no active verified connector lineage")
-        actual = await self._sources.resolve(
-            subject,
-            workspace,
-            EvaluationFixtureBinding(
-                fixture_key=approved.fixture.fixture_key,
-                source_version=approved.fixture.version,
-                source_registration_id=identity,
-            ),
-            approved.fixture,
-            verify_bytes=False,
-        )
-        if actual.artifact != reference:
-            raise InvalidMutation("Model source lineage points to another Artifact version")
+        return task

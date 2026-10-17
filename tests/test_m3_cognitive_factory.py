@@ -16,6 +16,8 @@ from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
+from gridcrew_persistence.model_preparation import SqlModelCallPreparer
+from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_worker_agent import factory, main
 from gridcrew_worker_agent.cognition import CognitiveActivities
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -64,6 +66,12 @@ async def test_concrete_factory_can_build_with_closed_inventory_without_external
             generated_settings(), cast(AsyncEngine, None), cast(Client, None), closed_bindings(f)
         )
         assert isinstance(result, CognitiveActivities)
+        assert isinstance(result._preparer, SqlModelCallPreparer)
+        reader = result._preparer._revisions
+        assert isinstance(reader, SqlTaskInputRevisionReader)
+        gateway = cast(Any, result._runtime._models)
+        assert gateway._store._authority._revisions is reader
+        assert gateway._sender._preparer._revisions is reader
         assert (
             cast(Any, result._runtime._models)._store._observations._rejection_classifier
             is is_unaccepted_model_request

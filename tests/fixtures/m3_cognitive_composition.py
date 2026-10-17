@@ -49,6 +49,11 @@ def closed_composition(
         "SqlModelInputExportProof",
         lambda *a, **k: SimpleNamespace(verify_export=AsyncMock()),
     )
+    monkeypatch.setattr(
+        factory,
+        "SqlTaskInputRevisionReader",
+        lambda *a, **k: SimpleNamespace(read=AsyncMock(return_value=None)),
+    )
     if native_double:
         monkeypatch.setattr(
             factory,

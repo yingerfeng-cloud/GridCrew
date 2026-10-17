@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
-from typing import cast
+from typing import Literal, cast
 from uuid import uuid4
 
 import pytest
@@ -132,6 +132,30 @@ async def test_all_proofs_are_required_in_order_before_sending() -> None:
     f = Fixture()
     assert await f.authority.authorize(cast(AsyncSession, f), f.request, "send") == f.grant
     assert f.events == ["budget", "execution", "artifact", "export", "target", "calendar"]
+
+
+@pytest.mark.parametrize("stage", ["register", "claim", "send", "retry", "reuse"])
+async def test_revised_input_requires_current_proof_before_target_and_send(
+    stage: Literal["register", "claim", "send", "retry", "reuse"],
+) -> None:
+    f = Fixture()
+    f.request = f.request.model_copy(
+        update={
+            "context": f.request.context.model_copy(
+                update={"input_revision": 2, "logical_step": "input-plan-2"}
+            )
+        }
+    )
+    f.request = f.request.model_copy(
+        update={
+            "call_key": model_call_key(f.request),
+            "request_hash": model_request_hash(f.request),
+        }
+    )
+    f.operation.request_hash = f.request.request_hash
+    with pytest.raises(InvalidMutation, match="revision proof"):
+        await f.authority.authorize(cast(AsyncSession, f), f.request, stage)
+    assert f.events == ["budget", "execution", "artifact", "export"]
 
 
 @pytest.mark.parametrize(
