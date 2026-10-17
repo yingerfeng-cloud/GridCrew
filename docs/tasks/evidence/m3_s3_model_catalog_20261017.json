@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "recorded_at_utc": "2026-10-17T07:15:25.201469+00:00",
+  "input_head": "6eb191f869820e7cf50aaaa44f7876da834361b4",
+  "scope": "read_only_local_model_catalog_inspection_via_model_gateway",
+  "status": "actual_primary_catalog_observed_generation_accounts_runtime_and_billing_pending",
+  "sources": [
+    {
+      "path": "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+      "bytes": 7773,
+      "sha256": "10c91c7e6064473a8c0229031468edb7f988ac7177a62ca59c1dce8984e627a0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_模型目录核验执行记录.md",
+      "bytes": 4618,
+      "sha256": "6eca4f86ed412f0a16f51a3520fc537dd6e927ba57fbb2572759607b95ac9872"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 29902,
+      "sha256": "cbd9b0ae9a3c28d98c2a9de29fb9801c3f91b8f527ea8276163224e4032a4198"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 31620,
+      "sha256": "5395be13872960af6b7843d11897e0f267dce133dce4e15f2aef769509e155d6"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/catalog.py",
+      "bytes": 10658,
+      "sha256": "b6c1503320b6a6cc8c54cc1b83b72f92ca66380f2c93ee83ff86dcb20cb4f1e5"
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_catalog.py",
+      "bytes": 13949,
+      "sha256": "66efe3c4b896e020824cc5f1203766d9f88d2078fee74510e7a505a991285d19"
+    },
+    {
+      "path": "scripts/inspect_m3_model_catalog.py",
+      "bytes": 4139,
+      "sha256": "baf8f05e61c3586eb012ff6fbaa3fdb20a6e0392ef7eabec816bdbf4810b5c02"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-model-catalog-20261017/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/build-final.log",
+      "bytes": 283,
+      "sha256": "a4ddb479225a8e5418fde662eb7a93e4e787952eaf069cd8dff9f52c052ffaa3"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/build.log",
+      "bytes": 271,
+      "sha256": "14034a1062b6253fd898f1cedba01ec69723cbebf8f91a65c92517ec76724753"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/focused-final.log",
+      "bytes": 179,
+      "sha256": "0cdad6bc55ae305211811daf33cc94ee74ea5cab3f76bc0e29a553e531037e67"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/focused-initial.log",
+      "bytes": 3062,
+      "sha256": "0de15185061e81269814461d1f467ac93efc1b757a2f53ab0c2b802580ff29fc"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/focused.log",
+      "bytes": 179,
+      "sha256": "bd19df0b5a46a9f1e92fb82d1c3e71777a07f54269f7630f64be1a21d9dc5012"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/format-final.log",
+      "bytes": 28,
+      "sha256": "92043e4999cc50b1f86140fc7d8c7b66ce31a68dc994144f19d046de48665bd3"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/format.log",
+      "bytes": 28,
+      "sha256": "a5be3b99337d7e8390d77a0bc3c518254e7d6935a4d3e76969f7e9a19b745de1"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/generated.log",
+      "bytes": 506,
+      "sha256": "cb6f55571534dc59a8bb8178040305a7bfa64c7311349a66f6d656fe284e4030"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/lock.log",
+      "bytes": 29,
+      "sha256": "8f5c6d78cce37d9132f81b99d19cb33b892afc87fe7f3fe895527fa83dc6f184"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/mypy-final.log",
+      "bytes": 45,
+      "sha256": "de900e35dc03def8a5719f80c0b0d5dc08d0fb88cd1c61f11b49fe1a2b739024"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/mypy-initial-fixed.log",
+      "bytes": 45,
+      "sha256": "f0ebe4f311d4f875863383c03bf75e22489664c6bea2e0baecafe82860c4e43f"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/mypy-initial.log",
+      "bytes": 735,
+      "sha256": "ce450b7175f944aa9f81c1f06644e3b66c3e24765d50ce44fc7a5c5359c292ad"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/mypy.log",
+      "bytes": 45,
+      "sha256": "de900e35dc03def8a5719f80c0b0d5dc08d0fb88cd1c61f11b49fe1a2b739024"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/prettier-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/prettier.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/ruff-first-tests.log",
+      "bytes": 1365,
+      "sha256": "726cc85527afc6a21751259c5b859bbe73c5f9a5c1195e9e8d8d2d5a21037413"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/ruff-initial.log",
+      "bytes": 12559,
+      "sha256": "e8bba6aeef2aa24b3895cc5543f71c1e4bf65c5bcbe234e8bc747fd6ea44aa0f"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/security-final.log",
+      "bytes": 41,
+      "sha256": "8dd7234947319a03d84218a1c98cee806a2f5617e1e2f275c8c4362f3549bf64"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/security.log",
+      "bytes": 41,
+      "sha256": "8dd7234947319a03d84218a1c98cee806a2f5617e1e2f275c8c4362f3549bf64"
+    },
+    {
+      "path": ".tools/m3-model-catalog-20261017/software.log",
+      "bytes": 4016,
+      "sha256": "6f1ebda81240439fa24a645ed58ea6ccc6bd0c3c179ed8b69e93832c0435c154"
+    }
+  ],
+  "catalog": {
+    "actual_metadata_get_attempts": 1,
+    "actual_metadata_http_responses": 1,
+    "first_safe_summary": {
+      "schema_version": 1,
+      "profile": "gridcrew.model.local-catalog-observation.v1",
+      "purpose": "local_configuration_inspection",
+      "provider_profile": "bailian_cn_catalog_v1",
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/models",
+      "model": "qwen3.7-flash-2026-07-15",
+      "observed_at": "2026-10-17T07:09:10.665199+00:00",
+      "http_status": 200,
+      "reason_code": "catalog.observed",
+      "request_id_checksum": "569ff49ecf06945fd316c79b8ffb349b4066a5cd1dc5d295b0a14dbbf0d2926d",
+      "body_checksum": "0f29850b71ab9ae88575e945e18be8f40292aeda350e02bebd7667d11273e182",
+      "body_bytes": 3248,
+      "details": {
+        "model_found": true,
+        "max_input_tokens": 991808,
+        "max_output_tokens": 131072,
+        "structured_outputs_listed": true,
+        "features": [
+          "cache",
+          "function-calling",
+          "structured-outputs",
+          "web-search"
+        ],
+        "prices": []
+      },
+      "metadata_request_attempts": 1,
+      "metadata_http_responses": 1,
+      "generation_requests": 0,
+      "generation_calls_enabled": false,
+      "generation_access_verified": false,
+      "billing_verified": false,
+      "metadata_query_cost_status": "unknown_not_an_inference_bill",
+      "account_access_or_price_Evidence_created": false
+    },
+    "first_safe_summary_file": {
+      "path": ".tools/m3-model-catalog-20261017/live-catalog/summary.json",
+      "bytes": 1191,
+      "sha256": "da3a282e6903b2eb366b7cd31445e3ba82753da2e076dbd00bb634c8e9a55744"
+    },
+    "private_raw_response_file": {
+      "path": ".tools/m3-model-catalog-20261017/live-catalog/response.bin",
+      "bytes": 3248,
+      "sha256": "0f29850b71ab9ae88575e945e18be8f40292aeda350e02bebd7667d11273e182"
+    },
+    "offline_redecode": {
+      "additional_network_requests": 0,
+      "source_response_sha256": "0f29850b71ab9ae88575e945e18be8f40292aeda350e02bebd7667d11273e182",
+      "decoder_source_sha256": "b6c1503320b6a6cc8c54cc1b83b72f92ca66380f2c93ee83ff86dcb20cb4f1e5",
+      "details": {
+        "model_found": true,
+        "max_input_tokens": 991808,
+        "max_output_tokens": 131072,
+        "structured_outputs_listed": true,
+        "features": [
+          "cache",
+          "function-calling",
+          "structured-outputs",
+          "web-search"
+        ],
+        "prices": [
+          {
+            "billing_item": "input_token",
+            "amount": "0.2",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "4834ee5839f1c614fa584660352465f474ebf08ebca67f23f285f193685e78d5",
+            "currency": null
+          },
+          {
+            "billing_item": "output_token",
+            "amount": "0.8",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "4834ee5839f1c614fa584660352465f474ebf08ebca67f23f285f193685e78d5",
+            "currency": null
+          },
+          {
+            "billing_item": "input_token",
+            "amount": "0.6",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "22540f6bce427a5c9b221bb5ee7cd147a9ff5fa9b0d7636fba5bbf797e809120",
+            "currency": null
+          },
+          {
+            "billing_item": "output_token",
+            "amount": "2.4",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "22540f6bce427a5c9b221bb5ee7cd147a9ff5fa9b0d7636fba5bbf797e809120",
+            "currency": null
+          },
+          {
+            "billing_item": "input_token",
+            "amount": "1.2",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "1d03174b19b0b008da3719569abaf8dfe6b40a00f9774bbe202970b644a47a25",
+            "currency": null
+          },
+          {
+            "billing_item": "output_token",
+            "amount": "4.8",
+            "unit": "per_1000000_tokens",
+            "tier_checksum": "1d03174b19b0b008da3719569abaf8dfe6b40a00f9774bbe202970b644a47a25",
+            "currency": null
+          }
+        ]
+      }
+    },
+    "generation_requests": 0,
+    "generation_calls_enabled": false,
+    "generation_access_verified": false,
+    "account_quote_verified": false,
+    "actual_billing_verified": false,
+    "metadata_query_cost_status": "unknown_not_an_inference_bill",
+    "public_or_private_account_price_evidence_created": false,
+    "fallback_provider_requested": false
+  },
+  "verification": {
+    "focused": {
+      "passed": 88,
+      "skipped": 0,
+      "seconds": 0.15
+    },
+    "new_catalog_checks": 51,
+    "software": {
+      "passed": 3052,
+      "deselected": 369,
+      "skipped": 0,
+      "seconds": 279.35,
+      "catalog_checks_in_collection": 48,
+      "three_subsequent_chinese_unit_checks_passed_in_focused_run": true,
+      "limitation": "Chinese-unit alias added after this suite started; final focused and build cover it"
+    },
+    "mypy_sources": 758,
+    "baseline_strict_docx_prototype_archive": true,
+    "security_scan_sources": 1313,
+    "ruff_and_format": true,
+    "generated_contracts_reproducible": true,
+    "design_freeze_sources_unchanged": 20,
+    "model_gateway_wheel": {
+      "path": ".tools/m3-model-catalog-20261017/dist-final/gridcrew_model_gateway-0.0.0-py3-none-any.whl",
+      "bytes": 12673,
+      "sha256": "b62e7fae51b554bb594e7699b7bb61434571c9cd57d0e79f64e6b19570403b69"
+    },
+    "wheel_contains_exact_catalog_module": true,
+    "dependency_locks_and_migrations_changed": false,
+    "m2_accepted_tag_unchanged": true
+  },
+  "protocol_sources": [
+    "https://help.aliyun.com/en/model-studio/list-models",
+    "https://github.com/dashscope/dashscope-sdk-python/blob/main/dashscope/models.py",
+    "https://github.com/dashscope/dashscope-sdk-python/blob/main/dashscope/__init__.py"
+  ],
+  "sensitive_input_handling": {
+    "loader": "gridcrew_config.load_model_gateway_settings",
+    "actual_env_file_access_bypassing_controlled_loader": false,
+    "actual_env_file_printed_copied_or_hashed": false,
+    "controlled_loader_used": true,
+    "personal_or_other_project_credentials_accessed": false,
+    "catalog_output_directory_mode": "0700",
+    "catalog_output_files_mode": "0600",
+    "provider_response_or_error_body_printed": false,
+    "raw_response_committed": false
+  },
+  "pending": [
+    "account_quote_currency_and_exact_target_mapping",
+    "complete_chat_input_metering_assets",
+    "actual_primary_and_fallback_generation_receipts",
+    "actual_billing_collection_and_settlement",
+    "postgresql_and_deployment_runtime_revalidation_user_paused",
+    "three_real_evaluation_rounds_and_full_24_acceptance_items",
+    "browser_preview_user_deferred",
+    "S8_requires_separate_authorization"
+  ],
+  "docker_postgresql_frontend_started": false,
+  "remote_ci_run": false,
+  "goal_complete": false
+}
