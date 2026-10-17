@@ -1,7 +1,7 @@
 """Immutable evaluation configuration and per-case Task references, never a run verdict."""
 
 from typing import Annotated, Literal, Self
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import AwareDatetime, Field, model_validator
 
@@ -15,6 +15,8 @@ from gridcrew_contracts.assembly import (
 )
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
+
+EVALUATION_RUN_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
 
 
 class StartEvaluationRun(FrozenContract):

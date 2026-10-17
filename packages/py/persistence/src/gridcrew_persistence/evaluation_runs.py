@@ -7,7 +7,7 @@ actual native outcomes and governed receipts, never infer success from these row
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID, uuid5
 
 from gridcrew_application import (
     AuthorizationSubject,
@@ -22,6 +22,7 @@ from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, Evalua
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.evaluation_runs import (
+    EVALUATION_RUN_NAMESPACE,
     EvaluationCaseTaskReference,
     EvaluationRunReceipt,
     EvaluationRunSnapshot,
@@ -59,7 +60,7 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.tasks import _digest
 
-NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
+NAMESPACE = EVALUATION_RUN_NAMESPACE
 
 
 class SqlEvaluationRunStore:
@@ -395,7 +396,8 @@ class SqlEvaluationRunStore:
             available_at=now,
         )
 
-    async def _receipt(self, session: AsyncSession, row: EvaluationRun) -> EvaluationRunReceipt:
+    @staticmethod
+    async def _receipt(session: AsyncSession, row: EvaluationRun) -> EvaluationRunReceipt:
         tasks = (
             await session.scalars(
                 select(EvaluationCaseTask)
@@ -404,6 +406,7 @@ class SqlEvaluationRunStore:
                     EvaluationCaseTask.run_id == row.id,
                 )
                 .order_by(EvaluationCaseTask.round_number, EvaluationCaseTask.case_id)
+                .limit(181)
             )
         ).all()
         return EvaluationRunReceipt(

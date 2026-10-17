@@ -992,6 +992,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/evaluation-runs/{run_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get */
+    get: operations["get_evaluation_run_assignments"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-runs/{run_id}/cases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cases */
+    get: operations["list_evaluation_case_progress"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-suites": {
     parameters: {
       query?: never;
@@ -4674,6 +4708,59 @@ export interface components {
        */
       sources: components["schemas"]["PayloadReference"][];
     };
+    /** EvaluationCaseProgress */
+    EvaluationCaseProgress: {
+      assignment: components["schemas"]["EvaluationCaseTaskReference"];
+      /** Current Input Digest */
+      current_input_digest: string;
+      /** Dispatch Status */
+      dispatch_status: string;
+      execution_projection: components["schemas"]["ExecutionProjectionView"] | null;
+      /** Input Matches Assignment */
+      input_matches_assignment: boolean;
+      /** Task Version */
+      task_version: number;
+    };
+    /** EvaluationCaseProgressPage */
+    EvaluationCaseProgressPage: {
+      /**
+       * Assessment
+       * @default not_scored
+       * @constant
+       */
+      assessment: "not_scored";
+      /** Items */
+      items: components["schemas"]["EvaluationCaseProgress"][];
+      /** Next Offset */
+      next_offset: number | null;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Source
+       * @default task_query_projections
+       * @constant
+       */
+      source: "task_query_projections";
+    };
+    /** EvaluationCaseTaskReference */
+    EvaluationCaseTaskReference: {
+      /** Case Id */
+      case_id: string;
+      /** Input Digest */
+      input_digest: string;
+      /** Round */
+      round: number;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
     /** EvaluationDatasetList */
     EvaluationDatasetList: {
       /** Has More */
@@ -4831,6 +4918,64 @@ export interface components {
       size_bytes: number;
       /** Source Version */
       source_version: number;
+    };
+    /** EvaluationRunView */
+    EvaluationRunView: {
+      /**
+       * Assessment
+       * @default not_scored
+       * @constant
+       */
+      assessment: "not_scored";
+      /**
+       * Assigned Task Count
+       * @default 180
+       * @constant
+       */
+      assigned_task_count: 180;
+      candidate: components["schemas"]["AssetVersionContract"];
+      /** Checksum */
+      checksum: string;
+      /**
+       * Complete Rounds
+       * @default 3
+       * @constant
+       */
+      complete_rounds: 3;
+      /** Configuration Checksum */
+      configuration_checksum: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      dataset: components["schemas"]["DatasetVersionReference"];
+      /**
+       * Position Key
+       * @enum {string}
+       */
+      position_key: "source_cite" | "file_verify" | "delivery_review";
+      rules: components["schemas"]["FrozenEvaluationRules"];
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /** Suite Version */
+      suite_version: number;
     };
     /** EvaluationSuiteDefinition */
     EvaluationSuiteDefinition: {
@@ -13339,6 +13484,162 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationCaseInputRegistration"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_evaluation_run_assignments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationRunView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_evaluation_case_progress: {
+    parameters: {
+      query?: {
+        round_number?: number | null;
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationCaseProgressPage"];
         };
       };
       /** @description Unauthorized */

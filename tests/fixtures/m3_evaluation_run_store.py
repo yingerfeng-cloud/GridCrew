@@ -214,6 +214,16 @@ class EvaluationRunSqlFixture(EvaluationRunFixture):
 
     async def scalar(self, query: Any) -> Any:
         cls = query.column_descriptions[0]["entity"]
+        if cls is EvaluationRun:
+            params = query.compile().params
+            return next(
+                (
+                    r
+                    for r in self.rows.get(cls, [])
+                    if r.id == params["id_1"] and r.tenant_id == params["tenant_id_1"]
+                ),
+                None,
+            )
         if cls is ModelBudgetPool:
             return next(iter(self.rows.get(cls, [])), None)
         if cls is EvaluationCaseTask:

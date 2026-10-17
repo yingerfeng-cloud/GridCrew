@@ -4442,6 +4442,144 @@
         "title": "EvaluationCaseInputs",
         "type": "object"
       },
+      "EvaluationCaseProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "assignment": {
+            "$ref": "#/components/schemas/EvaluationCaseTaskReference"
+          },
+          "current_input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Current Input Digest",
+            "type": "string"
+          },
+          "dispatch_status": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Dispatch Status",
+            "type": "string"
+          },
+          "execution_projection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionProjectionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_matches_assignment": {
+            "title": "Input Matches Assignment",
+            "type": "boolean"
+          },
+          "task_version": {
+            "minimum": 1.0,
+            "title": "Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assignment",
+          "current_input_digest",
+          "input_matches_assignment",
+          "task_version",
+          "dispatch_status",
+          "execution_projection"
+        ],
+        "title": "EvaluationCaseProgress",
+        "type": "object"
+      },
+      "EvaluationCaseProgressPage": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "const": "not_scored",
+            "default": "not_scored",
+            "title": "Assessment",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseProgress"
+            },
+            "maxItems": 60,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "maximum": 179.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "source": {
+            "const": "task_query_projections",
+            "default": "task_query_projections",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_checksum",
+          "observed_at",
+          "items",
+          "next_offset"
+        ],
+        "title": "EvaluationCaseProgressPage",
+        "type": "object"
+      },
+      "EvaluationCaseTaskReference": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "case_id",
+          "task_id",
+          "input_digest"
+        ],
+        "title": "EvaluationCaseTaskReference",
+        "type": "object"
+      },
       "EvaluationDatasetList": {
         "additionalProperties": false,
         "properties": {
@@ -4741,6 +4879,107 @@
           "media_type"
         ],
         "title": "EvaluationFixtureRequirement",
+        "type": "object"
+      },
+      "EvaluationRunView": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "const": "not_scored",
+            "default": "not_scored",
+            "title": "Assessment",
+            "type": "string"
+          },
+          "assigned_task_count": {
+            "const": 180,
+            "default": 180,
+            "title": "Assigned Task Count",
+            "type": "integer"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          },
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "complete_rounds": {
+            "const": 3,
+            "default": 3,
+            "title": "Complete Rounds",
+            "type": "integer"
+          },
+          "configuration_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Configuration Checksum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetVersionReference"
+          },
+          "position_key": {
+            "enum": [
+              "source_cite",
+              "file_verify",
+              "delivery_review"
+            ],
+            "title": "Position Key",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/FrozenEvaluationRules"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "suite_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Checksum",
+            "type": "string"
+          },
+          "suite_id": {
+            "format": "uuid",
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "suite_version": {
+            "minimum": 1.0,
+            "title": "Suite Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "scope",
+          "candidate",
+          "suite_id",
+          "suite_version",
+          "suite_checksum",
+          "dataset",
+          "rules",
+          "configuration_checksum",
+          "position_key",
+          "checksum",
+          "created_by",
+          "created_at"
+        ],
+        "title": "EvaluationRunView",
         "type": "object"
       },
       "EvaluationSuiteDefinition": {
@@ -19315,6 +19554,234 @@
         "summary": "Register Inputs",
         "tags": [
           "evaluation-datasets"
+        ]
+      }
+    },
+    "/api/v1/evaluation-runs/{run_id}": {
+      "get": {
+        "operationId": "get_evaluation_run_assignments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationRunView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get",
+        "tags": [
+          "evaluation-runs"
+        ]
+      }
+    },
+    "/api/v1/evaluation-runs/{run_id}/cases": {
+      "get": {
+        "operationId": "list_evaluation_case_progress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "round_number",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round Number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 179,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationCaseProgressPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Cases",
+        "tags": [
+          "evaluation-runs"
         ]
       }
     },

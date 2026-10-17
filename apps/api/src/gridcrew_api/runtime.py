@@ -26,6 +26,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
     EvaluationCaseInputRegistrar,
     EvaluationRunAuthorizer,
@@ -83,6 +84,7 @@ from gridcrew_persistence.evaluation_case_inputs import (
     SqlEvaluationCaseInputs,
 )
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
+from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
@@ -158,6 +160,7 @@ class ApiRuntime(Protocol):
     evaluation_suites: EvaluationSuiteService
     evaluation_candidate_plans: CandidateEvaluationPlanService
     evaluation_case_inputs: EvaluationCaseInputRegistrar
+    evaluation_run_queries: EvaluationRunQueryService
     model_budget_enrollment: ModelBudgetEnrollmentService
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
@@ -349,10 +352,13 @@ class InfrastructureRuntime:
             case_inputs,
             self.artifacts,
         )
-        # Deliberately no public run route until native/model/worker readiness is
+        # Deliberately no public run creation route until native/model/worker readiness is
         # composed. This prepares the actual dependencies without issuing commands.
         self.evaluation_runs = SqlEvaluationRunStore.from_engine(
             self.engine, self.evaluation_run_authority
+        )
+        self.evaluation_run_queries = EvaluationRunQueryService(
+            self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)
         )
         self.object_store_probe = ObjectStoreProbe(self.object_store)
         self.temporal_client: Client | None = None

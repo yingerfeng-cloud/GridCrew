@@ -33,6 +33,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import EvaluationCaseInputRegistrar
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
@@ -267,6 +268,7 @@ class ApiRuntimeStub:
         self.source_intents = cast(SourceIntentService, object())
         self.evaluation_datasets = cast(EvaluationDatasetService, object())
         self.evaluation_case_inputs = cast(EvaluationCaseInputRegistrar, object())
+        self.evaluation_run_queries = cast(EvaluationRunQueryService, object())
         self.model_budget_enrollment = cast(ModelBudgetEnrollmentService, object())
         self.evaluation_suites = cast(EvaluationSuiteService, object())
         self.evaluation_candidate_plans = cast(CandidateEvaluationPlanService, object())
