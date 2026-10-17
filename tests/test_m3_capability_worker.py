@@ -111,6 +111,9 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert executor._citation_skill._skills._checks is checks
     assert checks._registrations._source._decisions is decision
     assert graph.plans._reader._decisions is decision
+    assert graph.approval_opening is not None
+    assert graph.approval_opening._preparer.plans is graph.plans._reader
+    assert graph.approval_opening._preparer.registry is checks._registry
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(
@@ -194,6 +197,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         capabilities=SimpleNamespace(execute_step=Mock(), reject_legacy_step=Mock()),
         input_values=Mock(),
         input_opening=SimpleNamespace(open_input=Mock()),
+        approval_opening=SimpleNamespace(prepare_approval=Mock()),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
@@ -222,6 +226,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         assert tool["max_concurrent_activities"] <= 4
         assert graph.plans.load_plan in control["activities"]
         assert graph.input_opening.open_input in control["activities"]
+        assert graph.approval_opening.prepare_approval in control["activities"]
         assert graph.capabilities.execute_step not in control["activities"]
     else:
         create.assert_not_called()

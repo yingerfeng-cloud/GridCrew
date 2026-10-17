@@ -632,6 +632,10 @@ class DigitalEmployeeTaskWorkflow:
     def agent_checkpoint_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("checkpoint", "checkpointing_agent")
 
+    @workflow.query(name=task_agent.APPROVAL_OPEN_ADMISSION_QUERY)
+    def agent_approval_prepare_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("approval_open", "preparing_agent_approval")
+
     @workflow.query(name=task_agent.RESTORE_ADMISSION_QUERY)
     def agent_restore_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("restore", "restoring_agent")

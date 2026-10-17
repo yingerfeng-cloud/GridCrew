@@ -115,6 +115,8 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
                 ]
             )
         if capability is not None:
+            if capability.approval_opening is not None:
+                agent_controls.append(capability.approval_opening.prepare_approval)
             agent_controls.extend(
                 [
                     capability.plans.load_plan,

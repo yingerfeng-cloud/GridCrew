@@ -40,11 +40,13 @@ from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_approval_opening import SqlTaskAgentApprovalPreparer
 from gridcrew_persistence.task_agent_input_opening import SqlTaskAgentInputOpener
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentApprovalOpenVerifier,
     TemporalTaskAgentInputOpenVerifier,
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
@@ -72,6 +74,7 @@ from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+from gridcrew_worker_tool.task_agent_approval_opening import TaskAgentApprovalOpenActivities
 from gridcrew_worker_tool.task_agent_input_opening import TaskAgentInputOpenActivities
 
 
@@ -102,6 +105,7 @@ class CapabilityComposition:
     capabilities: TaskCapabilityActivities
     input_values: CheckedTaskAgentInputValues
     input_opening: TaskAgentInputOpenActivities
+    approval_opening: TaskAgentApprovalOpenActivities | None = None
 
 
 def capability_activities(
@@ -213,6 +217,15 @@ def capability_activities(
         TaskAgentInputOpenActivities(
             SqlTaskAgentInputOpener(
                 sessions, plan_reader, TemporalTaskAgentInputOpenVerifier(client), authorization
+            )
+        ),
+        TaskAgentApprovalOpenActivities(
+            SqlTaskAgentApprovalPreparer(
+                sessions,
+                plan_reader,
+                TemporalTaskAgentApprovalOpenVerifier(client),
+                authorization,
+                registry,
             )
         ),
     )

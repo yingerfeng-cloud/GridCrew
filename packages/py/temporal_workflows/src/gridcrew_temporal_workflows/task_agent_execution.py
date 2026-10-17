@@ -17,6 +17,10 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_approval import (
+    TaskAgentApprovalOpenRequest,
+    task_agent_approval_open_checksum,
+)
 from gridcrew_contracts.task_agent_checkpoint import (
     TaskAgentCheckpointRequest,
     task_agent_checkpoint_checksum,
@@ -47,6 +51,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    APPROVAL_OPEN_ADMISSION_QUERY,
     CHECKPOINT,
     CHECKPOINT_ADMISSION_QUERY,
     DELIVER,
@@ -56,6 +61,7 @@ from gridcrew_temporal_workflows.task_agent import (
     LOAD_PLAN,
     OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
+    PREPARE_APPROVAL,
     RESTORE,
     RESTORE_ADMISSION_QUERY,
     RESUME_ADMISSION_QUERY,
@@ -74,9 +80,12 @@ def _activity(
     resuming: bool = False,
     checkpointing: bool = False,
     restoring: bool = False,
+    approval_opening: bool = False,
 ) -> activity.Info:
     prefix = (
-        "task.checkpoint"
+        "task.approval_prepare"
+        if approval_opening
+        else "task.checkpoint"
         if checkpointing
         else "task.restore"
         if restoring
@@ -115,7 +124,9 @@ def _activity(
         or (info.retry_policy is not None and info.retry_policy.maximum_attempts not in attempts)
         or info.activity_type
         != (
-            CHECKPOINT
+            PREPARE_APPROVAL
+            if approval_opening
+            else CHECKPOINT
             if checkpointing
             else RESTORE
             if restoring
@@ -171,12 +182,14 @@ class _TemporalTaskAgentVerifier:
         resuming: bool = False,
         checkpointing: bool = False,
         restoring: bool = False,
+        approval_opening: bool = False,
     ) -> None:
-        if sum((step, delivery, opening, resuming, checkpointing, restoring)) > 1:
+        if sum((step, delivery, opening, resuming, checkpointing, restoring, approval_opening)) > 1:
             raise ValueError("Native proof must name exactly one Activity category")
         self._client, self._step, self._delivery = client, step, delivery
         self._opening, self._resuming = opening, resuming
         self._checkpointing, self._restoring = checkpointing, restoring
+        self._approval_opening = approval_opening
 
     async def verify(
         self,
@@ -187,6 +200,7 @@ class _TemporalTaskAgentVerifier:
         | TaskAgentInputOpenRequest
         | TaskAgentResumeRequest
         | TaskAgentCheckpointRequest
+        | TaskAgentApprovalOpenRequest
         | TaskWorkflowInput,
     ) -> None:
         await self._verified(binding, request)
@@ -200,14 +214,18 @@ class _TemporalTaskAgentVerifier:
         | TaskAgentInputOpenRequest
         | TaskAgentResumeRequest
         | TaskAgentCheckpointRequest
+        | TaskAgentApprovalOpenRequest
         | TaskWorkflowInput,
     ) -> activity.Info:
         step = self._step
         delivery = self._delivery
         opening, resuming = self._opening, self._resuming
         checkpointing, restoring = self._checkpointing, self._restoring
+        approval_opening = self._approval_opening
         prefix = (
-            "task.checkpoint"
+            "task.approval_prepare"
+            if approval_opening
+            else "task.checkpoint"
             if checkpointing
             else "task.restore"
             if restoring
@@ -230,10 +248,18 @@ class _TemporalTaskAgentVerifier:
             resuming=resuming,
             checkpointing=checkpointing,
             restoring=restoring,
+            approval_opening=approval_opening,
         )
         try:
             opening_deadline = None
-            if checkpointing:
+            if approval_opening:
+                if not isinstance(request, TaskAgentApprovalOpenRequest):
+                    raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
+                request = TaskAgentApprovalOpenRequest.model_validate(request.model_dump())
+                generation = request.decision.inputs.context.run_generation
+                checksum = task_agent_approval_open_checksum(request)
+                opening_deadline = request.decision.inputs.deadline
+            elif checkpointing:
                 if not isinstance(request, TaskAgentCheckpointRequest):
                     raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
                 request = TaskAgentCheckpointRequest.model_validate(request.model_dump())
@@ -289,7 +315,9 @@ class _TemporalTaskAgentVerifier:
             handle = self._client.get_workflow_handle(binding.workflow_id, run_id=binding.run_id)
             async with asyncio.timeout(5):
                 state = await handle.query(
-                    CHECKPOINT_ADMISSION_QUERY
+                    APPROVAL_OPEN_ADMISSION_QUERY
+                    if approval_opening
+                    else CHECKPOINT_ADMISSION_QUERY
                     if checkpointing
                     else RESTORE_ADMISSION_QUERY
                     if restoring
@@ -303,7 +331,7 @@ class _TemporalTaskAgentVerifier:
                     if step
                     else PLAN_ADMISSION_QUERY,
                     result_type=TaskAgentPlanAdmission
-                    if checkpointing or restoring
+                    if checkpointing or restoring or approval_opening
                     else TaskAgentResumeAdmission
                     if resuming
                     else TaskAgentInputOpenAdmission
@@ -318,7 +346,7 @@ class _TemporalTaskAgentVerifier:
                 )
                 state = (
                     TaskAgentPlanAdmission
-                    if checkpointing or restoring
+                    if checkpointing or restoring or approval_opening
                     else TaskAgentResumeAdmission
                     if resuming
                     else TaskAgentInputOpenAdmission
@@ -373,7 +401,9 @@ class _TemporalTaskAgentVerifier:
             len(pending) != 1
             or pending[0].activity_type.name
             != (
-                CHECKPOINT
+                PREPARE_APPROVAL
+                if approval_opening
+                else CHECKPOINT
                 if checkpointing
                 else RESTORE
                 if restoring
@@ -403,6 +433,7 @@ class _TemporalTaskAgentVerifier:
             resuming=resuming,
             checkpointing=checkpointing,
             restoring=restoring,
+            approval_opening=approval_opening,
         )
         if datetime.now(UTC) >= state.deadline:
             raise ModelExecutionProofRejected(prefix + ".deadline_expired")
@@ -415,6 +446,7 @@ class _TemporalTaskAgentVerifier:
             resuming=resuming,
             checkpointing=checkpointing,
             restoring=restoring,
+            approval_opening=approval_opening,
         )
 
 
@@ -462,3 +494,8 @@ class TemporalTaskAgentCheckpointVerifier(_TemporalTaskAgentVerifier):
 class TemporalTaskAgentRestoreVerifier(_TemporalTaskAgentVerifier):
     def __init__(self, client: Client) -> None:
         super().__init__(client, step=False, restoring=True)
+
+
+class TemporalTaskAgentApprovalOpenVerifier(_TemporalTaskAgentVerifier):
+    def __init__(self, client: Client) -> None:
+        super().__init__(client, step=False, approval_opening=True)

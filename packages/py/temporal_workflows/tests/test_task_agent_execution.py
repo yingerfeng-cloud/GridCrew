@@ -22,6 +22,7 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_approval import task_agent_approval_open_checksum
 from gridcrew_contracts.task_agent_checkpoint import (
     task_agent_checkpoint_checksum,
     task_agent_restore_checksum,
@@ -43,6 +44,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    APPROVAL_OPEN_ADMISSION_QUERY,
     CHECKPOINT,
     CHECKPOINT_ADMISSION_QUERY,
     DELIVER,
@@ -52,6 +54,7 @@ from gridcrew_temporal_workflows.task_agent import (
     LOAD_PLAN,
     OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
+    PREPARE_APPROVAL,
     RESTORE,
     RESTORE_ADMISSION_QUERY,
     RESUME_ADMISSION_QUERY,
@@ -59,6 +62,7 @@ from gridcrew_temporal_workflows.task_agent import (
     STEP_ADMISSION_QUERY,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentApprovalOpenVerifier,
     TemporalTaskAgentCheckpointVerifier,
     TemporalTaskAgentDeliveryVerifier,
     TemporalTaskAgentInputOpenVerifier,
@@ -72,10 +76,78 @@ from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import QueryRejectCondition
 
+from tests.fixtures.m3_approval_subject import ApprovalSubjectFixture
 from tests.fixtures.m3_model_call_inputs import inputs
 from tests.fixtures.m3_task_continuation import ContinuationPreparationFixture
 from tests.fixtures.m3_task_plan import plan_request
 from tests.fixtures.m3_task_resume import ResumePreparationFixture
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "checksum",
+        "deadline",
+        "generation",
+        "build",
+        "cancel",
+        "post_cancel",
+        "queue",
+        "attempt",
+        "type",
+        "pause",
+        "retry_cap",
+        "local",
+    ],
+)
+async def test_approval_preparation_requires_exact_current_native_frame(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    source = await ApprovalSubjectFixture.create(monkeypatch)
+    request = source.request
+    f = Fixture(monkeypatch)
+    f.query_name = APPROVAL_OPEN_ADMISSION_QUERY
+    f.info.activity_type = f.pending.activity_type.name = PREPARE_APPROVAL
+    f.state = TaskAgentPlanAdmission(
+        request_checksum=task_agent_approval_open_checksum(request),
+        activity_id=f.info.activity_id,
+        workflow_build_id=f.binding.workflow_build_id,
+        run_generation=f.binding.run_generation,
+        deadline=request.decision.inputs.deadline,
+        cancel_requested=False,
+    )
+    if change == "checksum":
+        f.state = f.state.model_copy(update={"request_checksum": "e" * 64})
+    elif change == "deadline":
+        f.state = f.state.model_copy(update={"deadline": f.state.deadline + timedelta(seconds=1)})
+    elif change == "generation":
+        f.state = f.state.model_copy(update={"run_generation": 2})
+    elif change == "build":
+        f.state = f.state.model_copy(update={"workflow_build_id": "old"})
+    elif change == "cancel":
+        f.state = f.state.model_copy(update={"cancel_requested": True})
+    elif change == "post_cancel":
+        f.cancel_on_describe = True
+    elif change == "queue":
+        f.info.task_queue = TASK_TOOL_TASK_QUEUE
+    elif change == "attempt":
+        f.pending.attempt = 2
+    elif change == "type":
+        f.pending.activity_type.name = LOAD_PLAN
+    elif change == "pause":
+        f.pending.paused = True
+    elif change == "retry_cap":
+        f.info.retry_policy.maximum_attempts = 4
+    elif change == "local":
+        f.info.is_local = True
+    verifier = TemporalTaskAgentApprovalOpenVerifier(cast(Client, f))
+    if change == "none":
+        await verifier.verify(f.binding, request)
+        assert f.events == ["query", "describe"]
+    else:
+        with pytest.raises(ModelExecutionProofRejected):
+            await verifier.verify(f.binding, request)
 
 
 @pytest.mark.parametrize("restoring", [False, True], ids=["checkpoint", "restore"])

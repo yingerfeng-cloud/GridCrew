@@ -60,6 +60,8 @@ RESTORE = "gridcrew.task.agent.restore.v1"
 CHECKPOINT_ADMISSION_QUERY = "task_agent_checkpoint_admission_v1"
 RESTORE_ADMISSION_QUERY = "task_agent_restore_admission_v1"
 CONTINUE_PATCH = "m3-task-agent-continue-as-new-v1"
+PREPARE_APPROVAL = "gridcrew.task.agent.prepare_approval.v1"
+APPROVAL_OPEN_ADMISSION_QUERY = "task_agent_approval_prepare_admission_v1"
 
 
 @dataclass
@@ -95,6 +97,10 @@ class TaskAgentQueryState:
     restore_activity_id: str | None = None
     restore_deadline: datetime | None = None
     restore_generation: int | None = None
+    approval_open_checksum: str | None = None
+    approval_open_activity_id: str | None = None
+    approval_open_deadline: datetime | None = None
+    approval_open_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:

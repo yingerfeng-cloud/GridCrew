@@ -20,11 +20,26 @@ class TaskAgentInputManifest(FrozenContract):
     goal_input: PayloadReference
     sources: tuple[PayloadReference, ...] = Field(default=(), max_length=31)
     require_approval: Annotated[bool, Field(strict=True)] = False
+    approver_principal_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    escalation_principal_id: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_references(self) -> Self:
         non_nil_uuid(self.employee_id, "employee_id")
         non_nil_uuid(self.execution_principal_id, "execution_principal_id")
+        for name in ("approver_principal_id", "escalation_principal_id"):
+            value = getattr(self, name)
+            if value is not None:
+                non_nil_uuid(value, name)
+                if value == self.execution_principal_id:
+                    raise ValueError("Approval assignment requires an independent human identity")
+        if self.escalation_principal_id is not None and (
+            self.approver_principal_id is None
+            or self.escalation_principal_id == self.approver_principal_id
+        ):
+            raise ValueError("Escalation requires a distinct primary approval assignment")
         if self.evaluation_context_id is not None:
             non_nil_uuid(self.evaluation_context_id, "evaluation_context_id")
         if (self.purpose == "formal") != (self.evaluation_context_id is None):
