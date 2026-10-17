@@ -12,4 +12,9 @@ tests/fixtures/m2_legacy_history/success-0.json
 tests/fixtures/m2_legacy_history/approval-0.json
 tests/fixtures/m2_legacy_history/approval-1.json
 tests/fixtures/m2_legacy_history/cancel-0.json
+# Real synthetic M3 parent/child Histories retain SHA-pinned native bytes.
+tests/fixtures/m3_history/task_agent_before_step_admission_cancel.json
+tests/fixtures/m3_history/task_agent_before_step_admission_success.json
+tests/fixtures/m3_history/input_continuation_20261017/*_parent.json
+tests/fixtures/m3_history/input_continuation_20261017/*_child.json
 uv.lock

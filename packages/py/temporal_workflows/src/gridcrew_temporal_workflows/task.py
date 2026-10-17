@@ -40,6 +40,12 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
 )
+from gridcrew_contracts.task_agent_checkpoint import (
+    TaskAgentCheckpointRequest,
+    task_agent_checkpoint_checksum,
+    task_agent_restore_checksum,
+)
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_input_opening import (
     TaskAgentInputOpenAdmission,
     TaskAgentInputOpenRequest,
@@ -110,6 +116,7 @@ class DigitalEmployeeTaskWorkflow:
         self._continue_enabled = False
         self._run_commands = 0
         self._run_input_rounds = 0
+        self._continued_registered = False
         self._agent_mode = False
         self._agent_query = task_agent.TaskAgentQueryState()
 
@@ -122,23 +129,18 @@ class DigitalEmployeeTaskWorkflow:
         self._sequenced_projection = workflow.patched("m2-s5-task-projection-order-v1")
         self._continue_enabled = workflow.patched("m2-s6-task-continue-as-new-v1")
         try:
-            if request.continuation is not None:
+            if request.parent_run_id is not None:
                 if (
                     not self._continue_enabled
-                    or workflow.info().continued_run_id != request.continuation.parent_run_id
+                    or workflow.info().continued_run_id != request.parent_run_id
                 ):
                     raise ApplicationError(
                         "Continuation is not the native child of its parent Run",
                         type="GridCrewInvalidTaskFact",
                         non_retryable=True,
                     )
-                await workflow.execute_activity(
-                    TASK_REGISTER_RUN_ACTIVITY_NAME,
-                    request,
-                    task_queue=TASK_CONTROL_TASK_QUEUE,
-                    **activity_options("projection", hardened=True, legacy_heartbeat=True),
-                    cancellation_type=self._cancellation_type(),
-                )
+                self._agent_mode = request.agent_continuation is not None
+                await self._register_continued_run(request)
             return await self._run_and_drain(request)
         except (
             asyncio.CancelledError,
@@ -155,6 +157,10 @@ class DigitalEmployeeTaskWorkflow:
                 and workflow.cancellation_reason() is not None
             )
             if self._cleanup_enabled and (cancelled or native_cancel_race):
+                if request.agent_continuation is not None and not self._continued_registered:
+                    # Cancellation may overtake the registration response. Reconcile the
+                    # same native parent/child fact before current-generation cleanup.
+                    await asyncio.shield(self._register_continued_run(request))
                 await asyncio.shield(self._compensate_cancelled_task(request))
             elif (
                 self._agent_mode
@@ -168,6 +174,16 @@ class DigitalEmployeeTaskWorkflow:
                 # and compensation authoritative, rather than closing as a failed Task.
                 raise CancelledError("Task cancelled during Agent execution") from None
             raise
+
+    async def _register_continued_run(self, request: TaskWorkflowInput) -> None:
+        await workflow.execute_activity(
+            TASK_REGISTER_RUN_ACTIVITY_NAME,
+            request,
+            task_queue=TASK_CONTROL_TASK_QUEUE,
+            **activity_options("projection", hardened=True, legacy_heartbeat=True),
+            cancellation_type=self._cancellation_type(),
+        )
+        self._continued_registered = True
 
     async def _run_and_drain(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
         try:
@@ -254,6 +270,13 @@ class DigitalEmployeeTaskWorkflow:
         )
 
     async def _run_task(self, request: TaskWorkflowInput) -> TaskWorkflowResult:
+        if request.agent_continuation is not None:
+            prepared = await self._restore_agent(request)
+        else:
+            prepared = await self._prepare_task(request)
+        return await self._run_prepared_task(request, prepared)
+
+    async def _prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
         prepared: PrepareTaskActivityResult = await workflow.execute_activity(
             TASK_PREPARE_ACTIVITY_NAME,
             self._projection_request(request),
@@ -264,6 +287,48 @@ class DigitalEmployeeTaskWorkflow:
             ),
             cancellation_type=self._cancellation_type(),
         )
+        return prepared
+
+    async def _restore_agent(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
+        ref = request.agent_continuation
+        assert ref is not None
+        # Completed commands from earlier Runs still return their durable receipt.
+        # With no pending request, those receipts never replace current input.
+        self._human_round = ref.input_revision - 1
+        frame = self._projection_request(request)
+        s = self._agent_query
+        self._phase = "restoring_agent"
+        s.restore_checksum = task_agent_restore_checksum(frame)
+        s.restore_activity_id = f"m3-agent-restore-{ref.run_generation}"
+        s.restore_deadline, s.restore_generation = ref.deadline, ref.run_generation
+        try:
+            result: PrepareTaskActivityResult = await workflow.execute_activity(
+                task_agent.RESTORE,
+                frame,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=PrepareTaskActivityResult,
+                activity_id=s.restore_activity_id,
+                **task_agent._options(ref.deadline, "verification"),
+                cancellation_type=self._cancellation_type(),
+            )
+            if result.agent is None or (
+                result.agent.inputs.context.input_revision,
+                result.input_digest,
+                result.agent.inputs.deadline,
+            ) != (ref.input_revision, ref.input_digest, ref.deadline):
+                raise ApplicationError(
+                    "Restored Agent differs from its native continuation",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            return result
+        finally:
+            s.restore_checksum, s.restore_activity_id = None, None
+            s.restore_deadline, s.restore_generation = None, None
+
+    async def _run_prepared_task(
+        self, request: TaskWorkflowInput, prepared: PrepareTaskActivityResult
+    ) -> TaskWorkflowResult:
         if prepared.agent is not None:
             if not workflow.patched("m3-task-agent-branch-v1"):
                 raise ApplicationError(
@@ -272,7 +337,7 @@ class DigitalEmployeeTaskWorkflow:
                     non_retryable=True,
                 )
             inputs = prepared.agent.inputs
-            generation = request.continuation.run_generation if request.continuation else 1
+            generation = request.run_generation
             if (
                 prepared.task_id,
                 inputs.context.scope.tenant_id,
@@ -464,10 +529,112 @@ class DigitalEmployeeTaskWorkflow:
             )
             result = TaskAgentBootstrap.model_validate(result.model_dump())
             frame.validate_bootstrap(result)
+            await self._continue_agent_checkpoint(request, result)
             return result
         finally:
             state.resume_checksum, state.resume_activity_id = None, None
             state.resume_deadline, state.resume_generation = None, None
+
+    async def _continue_agent_checkpoint(
+        self, request: TaskWorkflowInput, bootstrap: TaskAgentBootstrap
+    ) -> None:
+        if not workflow.patched(task_agent.CONTINUE_PATCH):
+            return
+        info = workflow.info()
+        if not should_continue(
+            history_events=info.get_current_history_length(),
+            history_bytes=info.get_current_history_size(),
+            input_rounds=self._run_input_rounds,
+            commands=self._run_commands,
+            suggested=info.is_continue_as_new_suggested(),
+        ):
+            return
+        frame = TaskAgentCheckpointRequest(request=request, bootstrap=bootstrap)
+        s = self._agent_query
+        self._phase = "checkpointing_agent"
+        s.checkpoint_checksum = task_agent_checkpoint_checksum(frame)
+        s.checkpoint_activity_id = f"m3-agent-checkpoint-{bootstrap.inputs.context.input_revision}"
+        s.checkpoint_deadline, s.checkpoint_generation = (
+            bootstrap.inputs.deadline,
+            request.run_generation,
+        )
+        try:
+            ref: TaskAgentContinuation = await workflow.execute_activity(
+                task_agent.CHECKPOINT,
+                frame,
+                result_type=TaskAgentContinuation,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activity_id=s.checkpoint_activity_id,
+                **task_agent._options(bootstrap.inputs.deadline, "verification"),
+                cancellation_type=self._cancellation_type(),
+            )
+            c = bootstrap.inputs.context
+            if (
+                ref.run_generation,
+                ref.parent_run_id,
+                ref.input_revision,
+                ref.input_digest,
+                ref.deadline,
+            ) != (
+                c.run_generation + 1,
+                info.run_id,
+                c.input_revision,
+                c.input_digest,
+                bootstrap.inputs.deadline,
+            ):
+                raise ApplicationError(
+                    "Agent checkpoint differs from the prepared current input",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+        finally:
+            s.checkpoint_checksum, s.checkpoint_activity_id = None, None
+            s.checkpoint_deadline, s.checkpoint_generation = None, None
+        self._closing, self._phase = True, "continuing_as_new"
+        await workflow.wait_condition(workflow.all_handlers_finished)
+        if workflow.cancellation_reason() is not None:
+            raise CancelledError("Task cancelled before native Agent continuation")
+        carried = request.model_copy(
+            update={"projection_sequence": None, "continuation": None, "agent_continuation": ref}
+        )
+        if len(carried.model_dump_json().encode()) > MAX_CONTINUATION_BYTES:
+            raise ApplicationError(
+                "Agent continuation exceeds its reference payload budget",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        workflow.continue_as_new(carried)
+
+    def _agent_control_admission(self, category: str, phase: str) -> TaskAgentPlanAdmission:
+        s = self._agent_query
+        checksum, activity_id, deadline, generation = (
+            getattr(s, f"{category}_{k}")
+            for k in ("checksum", "activity_id", "deadline", "generation")
+        )
+        if self._phase != phase or any(
+            v is None for v in (checksum, activity_id, deadline, generation)
+        ):
+            raise ApplicationError(
+                "Task has no current Agent continuation Activity",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentPlanAdmission(
+            request_checksum=checksum,
+            activity_id=activity_id,
+            deadline=deadline,
+            run_generation=generation,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            cancel_requested=self._closing or workflow.cancellation_reason() is not None,
+        )
+
+    @workflow.query(name=task_agent.CHECKPOINT_ADMISSION_QUERY)
+    def agent_checkpoint_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("checkpoint", "checkpointing_agent")
+
+    @workflow.query(name=task_agent.RESTORE_ADMISSION_QUERY)
+    def agent_restore_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("restore", "restoring_agent")
 
     @workflow.query(name=task_agent.RESUME_ADMISSION_QUERY)
     def agent_resume_admission(self) -> TaskAgentResumeAdmission:
@@ -839,9 +1006,7 @@ class DigitalEmployeeTaskWorkflow:
             "projection_sequence": self._projection_sequence,
             "human_round": self._human_round,
             "input_round": self._input_request.round if self._input_request else None,
-            "run_generation": self._request.continuation.run_generation
-            if self._request and self._request.continuation
-            else 1,
+            "run_generation": self._request.run_generation if self._request else 1,
         }
 
     def _resolved_input(self) -> InputRevisionOutcome:

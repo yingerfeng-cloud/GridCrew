@@ -99,7 +99,7 @@ async def task_control_context(
             WorkflowExecutionRun.run_id == run_id,
         )
     )
-    generation = request.continuation.run_generation if request.continuation is not None else 1
+    generation = request.run_generation
     if (
         task is None
         or chain is None

@@ -22,6 +22,10 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_checkpoint import (
+    task_agent_checkpoint_checksum,
+    task_agent_restore_checksum,
+)
 from gridcrew_contracts.task_agent_input_opening import (
     TaskAgentInputOpenAdmission,
     TaskAgentInputOpenRequest,
@@ -39,6 +43,8 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    CHECKPOINT,
+    CHECKPOINT_ADMISSION_QUERY,
     DELIVER,
     DELIVERY_ADMISSION_QUERY,
     EXECUTE_STEP,
@@ -46,14 +52,18 @@ from gridcrew_temporal_workflows.task_agent import (
     LOAD_PLAN,
     OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
+    RESTORE,
+    RESTORE_ADMISSION_QUERY,
     RESUME_ADMISSION_QUERY,
     RESUME_INPUT,
     STEP_ADMISSION_QUERY,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentCheckpointVerifier,
     TemporalTaskAgentDeliveryVerifier,
     TemporalTaskAgentInputOpenVerifier,
     TemporalTaskAgentPlanVerifier,
+    TemporalTaskAgentRestoreVerifier,
     TemporalTaskAgentResumeVerifier,
     TemporalTaskAgentStepVerifier,
 )
@@ -63,8 +73,82 @@ from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import QueryRejectCondition
 
 from tests.fixtures.m3_model_call_inputs import inputs
+from tests.fixtures.m3_task_continuation import ContinuationPreparationFixture
 from tests.fixtures.m3_task_plan import plan_request
 from tests.fixtures.m3_task_resume import ResumePreparationFixture
+
+
+@pytest.mark.parametrize("restoring", [False, True], ids=["checkpoint", "restore"])
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "checksum",
+        "generation",
+        "deadline",
+        "cancel",
+        "attempt",
+        "pause",
+        "queue",
+        "type",
+        "retry_cap",
+        "post_cancel",
+    ],
+)
+async def test_native_continuation_controls_require_the_exact_live_pending_activity(
+    monkeypatch: pytest.MonkeyPatch, restoring: bool, change: str
+) -> None:
+    source = await ContinuationPreparationFixture.continued(monkeypatch)
+    ref = await source.checkpoints.read(source.checkpoint)
+    source.start_child(ref)
+    f = Fixture(monkeypatch)
+    kind = RESTORE if restoring else CHECKPOINT
+    f.query_name = RESTORE_ADMISSION_QUERY if restoring else CHECKPOINT_ADMISSION_QUERY
+    f.info.activity_type = f.pending.activity_type.name = kind
+    f.binding = f.binding.model_copy(update={"run_generation": 2 if restoring else 1})
+    request = source.request if restoring else source.checkpoint
+    checksum = (
+        task_agent_restore_checksum(source.request)
+        if restoring
+        else task_agent_checkpoint_checksum(source.checkpoint)
+    )
+    f.state = TaskAgentPlanAdmission(
+        request_checksum=checksum,
+        activity_id=f.info.activity_id,
+        workflow_build_id=f.binding.workflow_build_id,
+        run_generation=f.binding.run_generation,
+        deadline=ref.deadline,
+        cancel_requested=False,
+    )
+    if change == "checksum":
+        f.state = f.state.model_copy(update={"request_checksum": "e" * 64})
+    elif change == "generation":
+        f.state = f.state.model_copy(update={"run_generation": 3})
+    elif change == "deadline":
+        f.state = f.state.model_copy(update={"deadline": ref.deadline + timedelta(seconds=1)})
+    elif change == "cancel":
+        f.state = f.state.model_copy(update={"cancel_requested": True})
+    elif change == "attempt":
+        f.pending.attempt = 2
+    elif change == "pause":
+        f.pending.paused = True
+    elif change == "queue":
+        f.info.task_queue = TASK_TOOL_TASK_QUEUE
+    elif change == "type":
+        f.pending.activity_type.name = LOAD_PLAN
+    elif change == "retry_cap":
+        f.info.retry_policy.maximum_attempts = 5
+    elif change == "post_cancel":
+        f.cancel_on_describe = True
+    verifier = (
+        TemporalTaskAgentRestoreVerifier if restoring else TemporalTaskAgentCheckpointVerifier
+    )(cast(Client, f))
+    if change == "none":
+        await verifier.verify(f.binding, request)
+        assert f.events == ["query", "describe"]
+    else:
+        with pytest.raises(ModelExecutionProofRejected):
+            await verifier.verify(f.binding, request)
 
 
 @pytest.mark.parametrize(

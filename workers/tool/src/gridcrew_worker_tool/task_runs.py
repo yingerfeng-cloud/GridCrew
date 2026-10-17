@@ -28,7 +28,7 @@ class TaskRunActivities:
     @activity.defn(name=TASK_REGISTER_RUN_ACTIVITY_NAME)
     async def register_continued_run(self, request: TaskWorkflowInput) -> None:
         namespace, workflow_id, run_id = _execution_identity()
-        continuation = request.continuation
+        continuation = request.continuation or request.agent_continuation
         if continuation is None or namespace != self._client.namespace:
             raise ApplicationError(
                 "Run registration has no native continuation",

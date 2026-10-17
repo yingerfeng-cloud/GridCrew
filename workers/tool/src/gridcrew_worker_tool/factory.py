@@ -18,11 +18,16 @@ from gridcrew_persistence import (
 )
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_checkpoints import SqlTaskAgentCheckpointReader
 from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
-from gridcrew_temporal_workflows.task_agent_execution import TemporalTaskAgentResumeVerifier
+from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentCheckpointVerifier,
+    TemporalTaskAgentRestoreVerifier,
+    TemporalTaskAgentResumeVerifier,
+)
 from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
@@ -69,6 +74,7 @@ def task_control_activities(
         policies,
         artifacts,
         native_resume=TemporalTaskAgentResumeVerifier(client) if client is not None else None,
+        native_restore=TemporalTaskAgentRestoreVerifier(client) if client is not None else None,
         revisions=SqlTaskInputRevisionReader(authorization, values, None),
     )
     agent = SqlTaskAgentControlStore(sessions, authorization, artifacts)
@@ -77,4 +83,9 @@ def task_control_activities(
         SqlTaskCompensationStore.from_engine(engine, agent_controls=agent),
         agent=TaskAgentControlActivities(agent),
         agent_preparer=preparer,
+        agent_checkpoints=SqlTaskAgentCheckpointReader(
+            sessions, TemporalTaskAgentCheckpointVerifier(client)
+        )
+        if client is not None
+        else None,
     )

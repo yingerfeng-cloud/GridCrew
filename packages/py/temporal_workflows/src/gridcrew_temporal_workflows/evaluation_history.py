@@ -285,7 +285,7 @@ class TemporalEvaluationHistoryReader:
             raise EvaluationNativeUnavailable("evaluation.native.start_missing")
         start = events[0].workflow_execution_started_event_attributes
         request = await self._decode(start.input, TaskWorkflowInput)
-        continuation = request.continuation
+        continuation = request.continuation or request.agent_continuation
         if (
             (
                 request.tenant_id,

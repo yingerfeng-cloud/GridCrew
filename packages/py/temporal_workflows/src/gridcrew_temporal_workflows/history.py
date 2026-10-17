@@ -7,11 +7,14 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from gridcrew_contracts import TaskWorkflowInput
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from temporalio.api.enums.v1 import EventType
 from temporalio.client import WorkflowHistory
 
 from gridcrew_temporal_workflows.constants import TASK_WORKFLOW_NAME, TASK_WORKFLOW_TASK_QUEUE
 from gridcrew_temporal_workflows.converter import DATA_CONVERTER
+from gridcrew_temporal_workflows.task_agent import CHECKPOINT
 
 
 class ContinuationObservationPending(RuntimeError):
@@ -109,10 +112,13 @@ async def verify_continuation_histories(
     closed = parent.events[-1].workflow_execution_continued_as_new_event_attributes
     started = current.events[0].workflow_execution_started_event_attributes
     if (
-        closed.new_execution_run_id != run_id
+        parent.run_id != parent_run_id
+        or current.run_id != run_id
+        or (previous_start.workflow_id and previous_start.workflow_id != workflow_id)
+        or (started.workflow_id and started.workflow_id != workflow_id)
+        or closed.new_execution_run_id != run_id
         or started.continued_execution_run_id != parent_run_id
         or started.first_execution_run_id != previous_start.first_execution_run_id
-        or started.workflow_id != workflow_id
         or closed.workflow_type.name != TASK_WORKFLOW_NAME
         or started.workflow_type.name != TASK_WORKFLOW_NAME
         or previous_start.workflow_type.name != TASK_WORKFLOW_NAME
@@ -131,8 +137,8 @@ async def verify_continuation_histories(
     request = current_args[0]
     if not isinstance(previous, TaskWorkflowInput) or not isinstance(request, TaskWorkflowInput):
         raise ValueError("Continuation has invalid Task input")
-    continuation = request.continuation
-    generation = previous.continuation.run_generation if previous.continuation else 1
+    continuation = request.continuation or request.agent_continuation
+    generation = previous.run_generation
     if (
         continuation is None
         or continuation.parent_run_id != parent_run_id
@@ -146,6 +152,12 @@ async def verify_continuation_histories(
         or request.projection_sequence is not None
     ):
         raise ValueError("Continuation does not preserve its original Task and generation")
+    if request.agent_continuation is not None:
+        if previous.continuation is not None:
+            raise ValueError("Agent continuation cannot replace an M2 artifact checkpoint")
+        await _verify_agent_checkpoint(parent, previous, request.agent_continuation)
+    elif previous.agent_continuation is not None:
+        raise ValueError("Agent continuation cannot become an M2 artifact checkpoint")
     builds = [
         event.workflow_task_completed_event_attributes.worker_version.build_id
         for event in current.events
@@ -167,3 +179,55 @@ async def verify_continuation_histories(
         worker_build_id=build,
         request=request,
     )
+
+
+async def _verify_agent_checkpoint(
+    parent: WorkflowHistory,
+    previous: TaskWorkflowInput,
+    reference: TaskAgentContinuation,
+) -> None:
+    scheduled = [
+        e
+        for e in parent.events
+        if e.HasField("activity_task_scheduled_event_attributes")
+        and e.activity_task_scheduled_event_attributes.activity_type.name == CHECKPOINT
+    ]
+    if len(scheduled) != 1:
+        raise ValueError("Agent continuation requires one native preparation checkpoint")
+    event = scheduled[0]
+    completed = [
+        e
+        for e in parent.events
+        if e.HasField("activity_task_completed_event_attributes")
+        and e.activity_task_completed_event_attributes.scheduled_event_id == event.event_id
+    ]
+    if len(completed) != 1 or completed[0].event_id <= event.event_id:
+        raise ValueError("Agent checkpoint has no exact native completed result")
+    if (
+        len(event.activity_task_scheduled_event_attributes.input.payloads) != 1
+        or len(completed[0].activity_task_completed_event_attributes.result.payloads) != 1
+    ):
+        raise ValueError("Agent checkpoint has an invalid native payload count")
+    args = await DATA_CONVERTER.decode(
+        event.activity_task_scheduled_event_attributes.input.payloads, [TaskAgentCheckpointRequest]
+    )
+    results = await DATA_CONVERTER.decode(
+        completed[0].activity_task_completed_event_attributes.result.payloads,
+        [TaskAgentContinuation],
+    )
+    if len(args) != 1 or len(results) != 1 or results[0] != reference:
+        raise ValueError("Carried Agent checkpoint differs from the native Activity result")
+    frame = TaskAgentCheckpointRequest.model_validate(args[0])
+    c = frame.bootstrap.inputs.context
+    if frame.request != previous or (
+        c.run_generation + 1,
+        c.input_revision,
+        c.input_digest,
+        frame.bootstrap.inputs.deadline,
+    ) != (
+        reference.run_generation,
+        reference.input_revision,
+        reference.input_digest,
+        reference.deadline,
+    ):
+        raise ValueError("Native Agent checkpoint differs from its original prepared Task")

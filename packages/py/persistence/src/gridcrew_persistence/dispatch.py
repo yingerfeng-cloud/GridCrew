@@ -39,7 +39,55 @@ from gridcrew_persistence.models import (
     WorkflowExecutionRun,
     WorkflowWorkerBuildObservation,
 )
+from gridcrew_persistence.task_agent_preparation_facts import read_preparation
 from gridcrew_persistence.tasks import _resolve_creation_source
+
+
+async def _verify_agent_continuation(
+    session: AsyncSession,
+    execution: OpenWorkflowExecution,
+    parent: WorkflowExecutionRun,
+    receipt: WorkflowCloseReceipt,
+    request: TaskWorkflowInput,
+) -> None:
+    ref = request.agent_continuation
+    assert ref is not None
+    task = await session.scalar(
+        select(Task).where(Task.tenant_id == execution.tenant_id, Task.id == execution.task_id)
+    )
+    if task is None or (
+        request.tenant_id,
+        request.task_id,
+        ref.parent_run_id,
+        ref.run_generation,
+    ) != (execution.tenant_id, execution.task_id, parent.run_id, receipt.continued_generation):
+        raise ResourceConflict("Agent continuation has another Task or native generation")
+    original, document = await read_preparation(session, task, ref.preparation_operation_id)
+    c = document.bootstrap.inputs.context
+    revision = await session.scalar(
+        select(InputRevision)
+        .where(InputRevision.tenant_id == task.tenant_id, InputRevision.task_id == task.id)
+        .order_by(InputRevision.round.desc(), InputRevision.revision.desc())
+        .limit(1)
+    )
+    if (
+        original.result_digest != ref.preparation_checksum
+        or (original.first_run_id, original.completed_run_id) != (parent.run_id, parent.run_id)
+        or (
+            c.run_generation + 1,
+            c.input_revision,
+            c.input_digest,
+            document.bootstrap.inputs.deadline,
+        )
+        != (ref.run_generation, ref.input_revision, ref.input_digest, ref.deadline)
+        or c.logical_step != f"input-plan-{c.input_revision}"
+        or document.bootstrap.inputs.operation != "plan"
+        or revision is None
+        or (revision.round + 1, revision.input_digest) != (ref.input_revision, ref.input_digest)
+    ):
+        raise ResourceConflict(
+            "Agent continuation differs from its actual parent preparation and input"
+        )
 
 
 class SqlTemporalDispatchStore:
@@ -533,6 +581,8 @@ class SqlTemporalDispatchStore:
     ) -> None:
         """Mirror cross-verified native History only; never choose a next Run."""
         successor = receipt.continued_run
+        if request is not None:
+            request = TaskWorkflowInput.model_validate(request.model_dump())
         if (
             receipt.close_status != "continued_as_new"
             or successor is None
@@ -576,6 +626,8 @@ class SqlTemporalDispatchStore:
                 or parent.closed_at != receipt.closed_at
             ):
                 raise ResourceConflict("native continued parent close changed")
+            if request is not None and request.agent_continuation is not None:
+                await _verify_agent_continuation(session, execution, parent, receipt, request)
             current = await session.scalar(
                 select(WorkflowExecutionRun).where(
                     WorkflowExecutionRun.tenant_id == execution.tenant_id,
@@ -605,7 +657,7 @@ class SqlTemporalDispatchStore:
             )
             if task is None:
                 raise ResourceConflict("continued Task is missing")
-            if request is not None:
+            if request is not None and request.agent_continuation is None:
                 continuation = request.continuation
                 revision = await session.scalar(
                     select(InputRevision)

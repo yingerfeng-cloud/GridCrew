@@ -6,11 +6,15 @@ this is not real PostgreSQL, provider or full product acceptance.
 """
 
 import asyncio
+import os
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import cast
 from uuid import uuid4
 
 import pytest
+from gridcrew_application import OpenWorkflowExecution, WorkflowCloseReceipt
 from gridcrew_contracts import (
     CommandProcessingResult,
     CompensateTaskResult,
@@ -32,26 +36,34 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
+from gridcrew_persistence import SqlTemporalDispatchStore
 from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkflow, task_agent
 from gridcrew_temporal_workflows.constants import (
     TASK_ACCEPT_INPUT_ACTIVITY_NAME,
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
     TASK_PREPARE_ACTIVITY_NAME,
+    TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
     TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.history import verify_continuation_histories
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
+    TemporalTaskAgentCheckpointVerifier,
     TemporalTaskAgentInputOpenVerifier,
+    TemporalTaskAgentRestoreVerifier,
     TemporalTaskAgentResumeVerifier,
 )
+from gridcrew_worker_tool.task_runs import TaskRunActivities
 from temporalio import activity, workflow
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
@@ -155,7 +167,7 @@ class WaitPorts:
         result = await self.f.opener.open(request)
         self.opened.set()
         if self.early:
-            await asyncio.wait_for(self.release_response.wait(), timeout=4)
+            await asyncio.wait_for(self.release_response.wait(), timeout=8)
         return result
 
     @activity.defn(name=TASK_ACCEPT_INPUT_ACTIVITY_NAME)
@@ -263,6 +275,297 @@ class WaitPorts:
             output_artifact_id=None,
             evidence_id=None,
         )
+
+
+class ContinuePorts(WaitPorts):
+    """Preparation and SQL mirrors remain explicit ports; native proof uses the real SDK."""
+
+    def __init__(
+        self, client: Client, source: InputOpeningFixture, cancel_registration: bool
+    ) -> None:
+        super().__init__(client, source, True)
+        self.checkpoints: list[TaskAgentCheckpointRequest] = []
+        self.references: list[TaskAgentContinuation] = []
+        self.registrations: list[tuple[OpenWorkflowExecution, WorkflowCloseReceipt]] = []
+        self.restores: list[TaskWorkflowInput] = []
+        self.restore_started, self.release_restore = asyncio.Event(), asyncio.Event()
+        self.register_started = asyncio.Event()
+        self.register_calls = 0
+        self.cancel_registration = cancel_registration
+        self.registration = TaskRunActivities(cast(SqlTemporalDispatchStore, self), client)
+
+    @activity.defn(name=task_agent.CHECKPOINT)
+    async def checkpoint(self, request: TaskAgentCheckpointRequest) -> TaskAgentContinuation:
+        activity.heartbeat()
+        await TemporalTaskAgentCheckpointVerifier(self.client).verify(self.f.binding, request)
+        self.checkpoints.append(request)
+        b = request.bootstrap
+        # Explicit preparation-port receipt, not a claimed database preparation SHA.
+        reference = TaskAgentContinuation(
+            run_generation=request.request.run_generation + 1,
+            parent_run_id=activity.info().workflow_run_id or "",
+            preparation_operation_id=uuid4(),
+            preparation_checksum="a" * 64,
+            input_revision=b.inputs.context.input_revision,
+            input_digest=b.inputs.context.input_digest,
+            deadline=b.inputs.deadline,
+        )
+        self.references.append(reference)
+        return reference
+
+    @activity.defn(name=TASK_REGISTER_RUN_ACTIVITY_NAME)
+    async def register(self, request: TaskWorkflowInput) -> None:
+        activity.heartbeat()
+        self.register_calls += 1
+        self.register_started.set()
+        if self.cancel_registration and self.register_calls == 1:
+            while True:
+                activity.heartbeat()
+                await asyncio.sleep(0.02)
+        await self.registration.register_continued_run(request)
+
+    async def record_continuation(
+        self,
+        execution: OpenWorkflowExecution,
+        receipt: WorkflowCloseReceipt,
+        *,
+        request: TaskWorkflowInput,
+    ) -> None:
+        assert request.agent_continuation == self.references[-1]
+        self.registrations.append((execution, receipt))
+        successor = receipt.continued_run
+        assert successor is not None
+        chain = self.f.rows[WorkflowExecutionChain][0]
+        chain.current_generation, chain.current_run_id = (
+            receipt.continued_generation,
+            successor.run_id,
+        )
+        self.f.binding = self.f.binding.model_copy(
+            update={"run_id": successor.run_id, "run_generation": receipt.continued_generation}
+        )
+
+    @activity.defn(name=task_agent.RESTORE)
+    async def restore(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
+        activity.heartbeat()
+        await TemporalTaskAgentRestoreVerifier(self.client).verify(self.f.binding, request)
+        self.restores.append(request)
+        self.restore_started.set()
+        await asyncio.wait_for(self.release_restore.wait(), timeout=8)
+        b = self.checkpoints[-1].bootstrap
+        bootstrap = b.model_copy(
+            update={
+                "preparation_operation_id": uuid4(),
+                "inputs": b.inputs.model_copy(
+                    update={
+                        "context": b.inputs.context.model_copy(
+                            update={"run_generation": request.run_generation}
+                        )
+                    }
+                ),
+            }
+        )
+        return PrepareTaskActivityResult(
+            task_id=request.task_id,
+            input_digest=bootstrap.inputs.context.input_digest,
+            employee_release_checksum=bootstrap.inputs.context.release.checksum,
+            input_count=2,
+            requester_principal_id=self.f.subject.principal_id,
+            agent=bootstrap,
+        )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "cancel_registration", [False, True], ids=["complete", "cancel-registration"]
+)
+async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs(
+    cancel_registration: bool,
+) -> None:
+    f = await InputOpeningFixture().initialize("expected_size_bytes")
+    inputs = f.decision.inputs.model_copy(
+        update={
+            "operation": "plan",
+            "context": f.decision.inputs.context.model_copy(
+                update={"purpose": "evaluation", "logical_step": "initial-plan"}
+            ),
+        }
+    )
+    f.decision = plan_request(inputs)
+    assert f.decision.cognition.decision is not None
+    f.plan = f.plan.model_copy(update={"decision": f.decision.cognition.decision})
+    # The SDK's older time-skipping server omits Worker build stamps. The cached
+    # CLI server supplies real native stamps; no database service or Docker is used.
+    from scripts.prepare_m3_temporal_cli import prepare
+
+    cli = await asyncio.to_thread(prepare, download=False)
+    async with await WorkflowEnvironment.start_local(
+        data_converter=DATA_CONVERTER,
+        dev_server_existing_path=str(cli),
+        ui=False,
+    ) as env:
+        p = ContinuePorts(env.client, f, cancel_registration)
+        async with (
+            Worker(
+                env.client,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activities=[
+                    p.prepare,
+                    p.plan,
+                    p.open,
+                    p.accept,
+                    p.timeout,
+                    p.resume,
+                    p.checkpoint,
+                    p.register,
+                    p.restore,
+                    p.record,
+                    p.cleanup,
+                ],
+                max_heartbeat_throttle_interval=timedelta(milliseconds=20),
+            ),
+            Worker(env.client, task_queue=COGNITIVE_TASK_QUEUE, activities=[p.model]),
+            Worker(env.client, task_queue=TASK_TOOL_TASK_QUEUE, activities=[p.step]),
+            Worker(env.client, task_queue=TASK_ARTIFACT_TASK_QUEUE, activities=[p.deliver]),
+            Worker(
+                env.client,
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+                workflows=[DigitalEmployeeTaskWorkflow],
+                build_id=BUILD,
+            ),
+        ):
+            handle = await env.client.start_workflow(
+                DigitalEmployeeTaskWorkflow.run,
+                TaskWorkflowInput(
+                    tenant_id=f.task.tenant_id,
+                    task_id=f.task.id,
+                    correlation_id=f.subject.correlation_id,
+                    trace_id=f.subject.trace_id,
+                ),
+                id="input-continue-" + f.task.id.hex,
+                task_queue=TASK_WORKFLOW_TASK_QUEUE,
+            )
+            await asyncio.wait_for(p.opened.wait(), timeout=8)
+            command = uuid4()
+            await f.service.submit_input_revision(
+                f.subject,
+                task_id=f.task.id,
+                round=1,
+                command_id=command,
+                agent_values=f.values(expected_size_bytes=f.d.m.sources[1].size_bytes),
+                reason="Synthetic native continuation input",
+            )
+            # Reach the real 32-command threshold using distinct native Updates of
+            # the same idempotent command while the opening response is held.
+            await asyncio.gather(
+                *(
+                    handle.execute_update(
+                        "provide_input",
+                        InputCommandMessage(
+                            tenant_id=f.task.tenant_id,
+                            task_id=f.task.id,
+                            command_id=command,
+                            round=1,
+                        ),
+                        result_type=CommandProcessingResult,
+                    )
+                    for _ in range(32)
+                )
+            )
+            p.release_response.set()
+            if cancel_registration:
+                await asyncio.wait_for(p.register_started.wait(), timeout=8)
+                child_id = (await env.client.get_workflow_handle(handle.id).describe()).run_id
+                await env.client.get_workflow_handle(handle.id, run_id=child_id).cancel()
+                with pytest.raises(WorkflowFailureError):
+                    await asyncio.wait_for(handle.result(), timeout=20)
+                assert p.register_calls == 2 and len(p.registrations) == p.cleanups == 1
+                assert not p.restores and len(p.inputs) == 1 and p.steps == p.deliveries == 0
+            else:
+                await asyncio.wait_for(p.restore_started.wait(), timeout=8)
+                duplicate = await handle.execute_update(
+                    "provide_input",
+                    InputCommandMessage(
+                        tenant_id=f.task.tenant_id, task_id=f.task.id, command_id=command, round=1
+                    ),
+                    result_type=CommandProcessingResult,
+                )
+                assert duplicate.phase == "completed" and duplicate.input_revision is not None
+                assert duplicate.input_revision.input_digest == p.references[-1].input_digest
+                assert not p.steps and len(p.inputs) == 1
+                p.release_restore.set()
+                result = await asyncio.wait_for(handle.result(), timeout=15)
+                assert result.task_id == f.task.id
+                assert len(p.registrations) == len(p.restores) == 1
+                assert [i.context.run_generation for i in p.inputs] == [1, 2]
+                assert [i.context.input_revision for i in p.inputs] == [1, 2]
+                assert (
+                    p.inputs[-1].deadline
+                    == p.resume_frames[-1].deadline
+                    == p.references[-1].deadline
+                )
+                assert p.steps == p.deliveries == p.records == 1
+            parent_id = p.references[-1].parent_run_id
+            child_id = p.registrations[-1][1].continued_run.run_id  # type: ignore[union-attr]
+            parent = await env.client.get_workflow_handle(
+                handle.id, run_id=parent_id
+            ).fetch_history()
+            child = await env.client.get_workflow_handle(handle.id, run_id=child_id).fetch_history()
+            assert (
+                await env.client.get_workflow_handle(handle.id, run_id=parent_id).describe()
+            ).status == WorkflowExecutionStatus.CONTINUED_AS_NEW
+            verified = await verify_continuation_histories(
+                parent,
+                child,
+                workflow_id=handle.id,
+                parent_run_id=parent_id,
+                run_id=child_id,
+                tenant_id=f.task.tenant_id,
+                task_id=f.task.id,
+            )
+            assert (
+                verified.run_generation == 2
+                and verified.request.agent_continuation == p.references[-1]
+            )
+            # The carried reference must equal the actual completed checkpoint Activity.
+            altered = deepcopy(parent)
+            for e in altered.events:
+                if e.HasField("activity_task_completed_event_attributes"):
+                    e.activity_task_completed_event_attributes.result.Clear()
+            with pytest.raises((ValueError, TypeError)):
+                await verify_continuation_histories(
+                    altered,
+                    child,
+                    workflow_id=handle.id,
+                    parent_run_id=parent_id,
+                    run_id=child_id,
+                    tenant_id=f.task.tenant_id,
+                    task_id=f.task.id,
+                )
+        before = len(p.inputs), p.steps, p.deliveries, p.records, p.cleanups, len(p.restores)
+        for history in (parent, child):
+            await Replayer(
+                workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(history)
+            assert "value_json" not in history.to_json()
+        assert before == (
+            len(p.inputs),
+            p.steps,
+            p.deliveries,
+            p.records,
+            p.cleanups,
+            len(p.restores),
+        )
+        destination = os.environ.get("GRIDCREW_M3_CAN_HISTORY_DIR")
+        if destination:
+
+            def save() -> None:
+                directory = Path(destination)
+                directory.mkdir(parents=True, exist_ok=True)
+                case = "cancel_registration" if cancel_registration else "complete"
+                for label, history in (("parent", parent), ("child", child)):
+                    (directory / f"{case}_{label}.json").write_text(history.to_json())
+
+            await asyncio.to_thread(save)
 
 
 @pytest.mark.parametrize("mode", ["early", "restart", "cancel", "timeout", "tampered_resume"])

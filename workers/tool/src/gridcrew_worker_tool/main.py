@@ -128,6 +128,8 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             activities=[
                 task_activities.prepare_task,
                 task_activities.resume_agent_input,
+                task_activities.checkpoint_agent,
+                task_activities.restore_agent,
                 task_activities.record_result,
                 task_activities.compensate_result,
                 task_activities.mark_compensation_pending,

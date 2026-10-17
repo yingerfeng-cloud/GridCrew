@@ -3,6 +3,7 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 
+from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
@@ -15,6 +16,11 @@ from gridcrew_contracts.task_agent import (
     task_delivery_request_checksum,
     task_plan_request_checksum,
     task_step_request_checksum,
+)
+from gridcrew_contracts.task_agent_checkpoint import (
+    TaskAgentCheckpointRequest,
+    task_agent_checkpoint_checksum,
+    task_agent_restore_checksum,
 )
 from gridcrew_contracts.task_agent_input_opening import (
     TaskAgentInputOpenAdmission,
@@ -41,6 +47,8 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.task_agent import (
+    CHECKPOINT,
+    CHECKPOINT_ADMISSION_QUERY,
     DELIVER,
     DELIVERY_ADMISSION_QUERY,
     EXECUTE_STEP,
@@ -48,6 +56,8 @@ from gridcrew_temporal_workflows.task_agent import (
     LOAD_PLAN,
     OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
+    RESTORE,
+    RESTORE_ADMISSION_QUERY,
     RESUME_ADMISSION_QUERY,
     RESUME_INPUT,
     STEP_ADMISSION_QUERY,
@@ -62,9 +72,15 @@ def _activity(
     delivery: bool = False,
     opening: bool = False,
     resuming: bool = False,
+    checkpointing: bool = False,
+    restoring: bool = False,
 ) -> activity.Info:
     prefix = (
-        "task.resume"
+        "task.checkpoint"
+        if checkpointing
+        else "task.restore"
+        if restoring
+        else "task.resume"
         if resuming
         else "task.input_open"
         if opening
@@ -99,7 +115,11 @@ def _activity(
         or (info.retry_policy is not None and info.retry_policy.maximum_attempts not in attempts)
         or info.activity_type
         != (
-            RESUME_INPUT
+            CHECKPOINT
+            if checkpointing
+            else RESTORE
+            if restoring
+            else RESUME_INPUT
             if resuming
             else OPEN_INPUT
             if opening
@@ -149,11 +169,14 @@ class _TemporalTaskAgentVerifier:
         delivery: bool = False,
         opening: bool = False,
         resuming: bool = False,
+        checkpointing: bool = False,
+        restoring: bool = False,
     ) -> None:
-        if sum((step, delivery, opening, resuming)) > 1:
+        if sum((step, delivery, opening, resuming, checkpointing, restoring)) > 1:
             raise ValueError("Native proof must name exactly one Activity category")
         self._client, self._step, self._delivery = client, step, delivery
         self._opening, self._resuming = opening, resuming
+        self._checkpointing, self._restoring = checkpointing, restoring
 
     async def verify(
         self,
@@ -162,7 +185,9 @@ class _TemporalTaskAgentVerifier:
         | TaskAgentStepRequest
         | TaskAgentDeliveryRequest
         | TaskAgentInputOpenRequest
-        | TaskAgentResumeRequest,
+        | TaskAgentResumeRequest
+        | TaskAgentCheckpointRequest
+        | TaskWorkflowInput,
     ) -> None:
         await self._verified(binding, request)
 
@@ -173,13 +198,20 @@ class _TemporalTaskAgentVerifier:
         | TaskAgentStepRequest
         | TaskAgentDeliveryRequest
         | TaskAgentInputOpenRequest
-        | TaskAgentResumeRequest,
+        | TaskAgentResumeRequest
+        | TaskAgentCheckpointRequest
+        | TaskWorkflowInput,
     ) -> activity.Info:
         step = self._step
         delivery = self._delivery
         opening, resuming = self._opening, self._resuming
+        checkpointing, restoring = self._checkpointing, self._restoring
         prefix = (
-            "task.resume"
+            "task.checkpoint"
+            if checkpointing
+            else "task.restore"
+            if restoring
+            else "task.resume"
             if resuming
             else "task.input_open"
             if opening
@@ -190,11 +222,33 @@ class _TemporalTaskAgentVerifier:
             else "task.plan"
         )
         info = _activity(
-            binding, self._client, step=step, delivery=delivery, opening=opening, resuming=resuming
+            binding,
+            self._client,
+            step=step,
+            delivery=delivery,
+            opening=opening,
+            resuming=resuming,
+            checkpointing=checkpointing,
+            restoring=restoring,
         )
         try:
             opening_deadline = None
-            if resuming:
+            if checkpointing:
+                if not isinstance(request, TaskAgentCheckpointRequest):
+                    raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
+                request = TaskAgentCheckpointRequest.model_validate(request.model_dump())
+                generation = request.bootstrap.inputs.context.run_generation
+                checksum = task_agent_checkpoint_checksum(request)
+                opening_deadline = request.bootstrap.inputs.deadline
+            elif restoring:
+                if not isinstance(request, TaskWorkflowInput) or request.agent_continuation is None:
+                    raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
+                request = TaskWorkflowInput.model_validate(request.model_dump())
+                assert request.agent_continuation is not None
+                generation = request.run_generation
+                checksum = task_agent_restore_checksum(request)
+                opening_deadline = request.agent_continuation.deadline
+            elif resuming:
                 if not isinstance(request, TaskAgentResumeRequest):
                     raise ModelExecutionProofRejected(prefix + ".request_type_mismatch")
                 request = TaskAgentResumeRequest.model_validate(request.model_dump())
@@ -235,7 +289,11 @@ class _TemporalTaskAgentVerifier:
             handle = self._client.get_workflow_handle(binding.workflow_id, run_id=binding.run_id)
             async with asyncio.timeout(5):
                 state = await handle.query(
-                    RESUME_ADMISSION_QUERY
+                    CHECKPOINT_ADMISSION_QUERY
+                    if checkpointing
+                    else RESTORE_ADMISSION_QUERY
+                    if restoring
+                    else RESUME_ADMISSION_QUERY
                     if resuming
                     else INPUT_OPEN_ADMISSION_QUERY
                     if opening
@@ -244,7 +302,9 @@ class _TemporalTaskAgentVerifier:
                     else STEP_ADMISSION_QUERY
                     if step
                     else PLAN_ADMISSION_QUERY,
-                    result_type=TaskAgentResumeAdmission
+                    result_type=TaskAgentPlanAdmission
+                    if checkpointing or restoring
+                    else TaskAgentResumeAdmission
                     if resuming
                     else TaskAgentInputOpenAdmission
                     if opening
@@ -257,7 +317,9 @@ class _TemporalTaskAgentVerifier:
                     rpc_timeout=timedelta(seconds=2),
                 )
                 state = (
-                    TaskAgentResumeAdmission
+                    TaskAgentPlanAdmission
+                    if checkpointing or restoring
+                    else TaskAgentResumeAdmission
                     if resuming
                     else TaskAgentInputOpenAdmission
                     if opening
@@ -311,7 +373,11 @@ class _TemporalTaskAgentVerifier:
             len(pending) != 1
             or pending[0].activity_type.name
             != (
-                RESUME_INPUT
+                CHECKPOINT
+                if checkpointing
+                else RESTORE
+                if restoring
+                else RESUME_INPUT
                 if resuming
                 else OPEN_INPUT
                 if opening
@@ -329,12 +395,26 @@ class _TemporalTaskAgentVerifier:
         ):
             raise ModelExecutionProofRejected(prefix + ".attempt_not_pending")
         _activity(
-            binding, self._client, step=step, delivery=delivery, opening=opening, resuming=resuming
+            binding,
+            self._client,
+            step=step,
+            delivery=delivery,
+            opening=opening,
+            resuming=resuming,
+            checkpointing=checkpointing,
+            restoring=restoring,
         )
         if datetime.now(UTC) >= state.deadline:
             raise ModelExecutionProofRejected(prefix + ".deadline_expired")
         return _activity(
-            binding, self._client, step=step, delivery=delivery, opening=opening, resuming=resuming
+            binding,
+            self._client,
+            step=step,
+            delivery=delivery,
+            opening=opening,
+            resuming=resuming,
+            checkpointing=checkpointing,
+            restoring=restoring,
         )
 
 
@@ -372,3 +452,13 @@ class TemporalTaskAgentStepVerifier(_TemporalTaskAgentVerifier):
 class TemporalTaskAgentResumeVerifier(_TemporalTaskAgentVerifier):
     def __init__(self, client: Client) -> None:
         super().__init__(client, step=False, resuming=True)
+
+
+class TemporalTaskAgentCheckpointVerifier(_TemporalTaskAgentVerifier):
+    def __init__(self, client: Client) -> None:
+        super().__init__(client, step=False, checkpointing=True)
+
+
+class TemporalTaskAgentRestoreVerifier(_TemporalTaskAgentVerifier):
+    def __init__(self, client: Client) -> None:
+        super().__init__(client, step=False, restoring=True)

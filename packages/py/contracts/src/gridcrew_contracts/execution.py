@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_commands import ApprovalWorkflowOutcome
 
 
@@ -223,6 +224,25 @@ class TaskWorkflowInput(ContractModel):
     continuation: TaskRunContinuation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    agent_continuation: TaskAgentContinuation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def one_continuation(self) -> Self:
+        if self.continuation is not None and self.agent_continuation is not None:
+            raise ValueError("A Task may carry only one native continuation")
+        return self
+
+    @property
+    def run_generation(self) -> int:
+        carried = self.continuation or self.agent_continuation
+        return carried.run_generation if carried is not None else 1
+
+    @property
+    def parent_run_id(self) -> str | None:
+        carried = self.continuation or self.agent_continuation
+        return carried.parent_run_id if carried is not None else None
 
 
 class PrepareTaskActivityResult(ContractModel):

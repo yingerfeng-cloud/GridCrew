@@ -12,8 +12,11 @@ from gridcrew_contracts import (
     TaskWorkflowInput,
 )
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 from gridcrew_persistence import SqlTaskActivityStore, SqlTaskCompensationStore
+from gridcrew_persistence.task_agent_checkpoints import SqlTaskAgentCheckpointReader
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from gridcrew_temporal_workflows import (
     TASK_COMPENSATE_ACTIVITY_NAME,
@@ -21,7 +24,7 @@ from gridcrew_temporal_workflows import (
     TASK_PREPARE_ACTIVITY_NAME,
     TASK_RECORD_RESULT_ACTIVITY_NAME,
 )
-from gridcrew_temporal_workflows.task_agent import RESUME_INPUT
+from gridcrew_temporal_workflows.task_agent import CHECKPOINT, RESTORE, RESUME_INPUT
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
@@ -37,11 +40,49 @@ class TaskControlActivities:
         *,
         agent: TaskAgentControlActivities | None = None,
         agent_preparer: SqlTaskAgentPreparer | None = None,
+        agent_checkpoints: SqlTaskAgentCheckpointReader | None = None,
     ) -> None:
         self._store = store
         self._compensation = compensation
         self.agent = agent
         self._agent_preparer = agent_preparer
+        self._agent_checkpoints = agent_checkpoints
+
+    @activity.defn(name=CHECKPOINT)
+    async def checkpoint_agent(self, request: TaskAgentCheckpointRequest) -> TaskAgentContinuation:
+        _execution_identity()
+        activity.heartbeat({"phase": "checkpoint-agent"})
+        try:
+            if self._agent_checkpoints is None:
+                raise ApplicationError(
+                    "Native checkpoint reader is not configured",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            return await self._agent_checkpoints.read(request)
+        except ApplicationError:
+            raise
+        except Exception as error:
+            raise _activity_error(error) from None
+
+    @activity.defn(name=RESTORE)
+    async def restore_agent(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat({"phase": "restore-agent"})
+        try:
+            if self._agent_preparer is None:
+                raise ApplicationError(
+                    "Native restoration is not configured",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            return await self._agent_preparer.prepare_continued(
+                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
+        except ApplicationError:
+            raise
+        except Exception as error:
+            raise _activity_error(error) from None
 
     @activity.defn(name=RESUME_INPUT)
     async def resume_agent_input(self, request: TaskAgentResumeRequest) -> TaskAgentBootstrap:

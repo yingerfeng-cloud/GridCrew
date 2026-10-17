@@ -27,6 +27,7 @@ class TaskAgentResumeRequest(FrozenContract):
         c = self.previous.inputs.context
         if (
             (self.request.tenant_id, self.request.task_id) != (c.scope.tenant_id, c.owner_id)
+            or self.request.run_generation != c.run_generation
             or self.request.continuation is not None
             or self.previous.inputs.operation != "plan"
             or c.logical_step

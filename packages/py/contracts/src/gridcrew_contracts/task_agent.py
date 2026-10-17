@@ -29,10 +29,15 @@ class TaskAgentBootstrap(FrozenContract):
     max_tool_operations: Annotated[int, Field(strict=True, ge=1, le=4)] = 4
     max_automatic_seconds: Annotated[int, Field(strict=True, ge=1, le=300)] = 300
     require_approval: Annotated[bool, Field(strict=True)] = False
+    preparation_operation_id: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def fixed_capabilities(self) -> Self:
         ids = [(r.kind, r.object_id) for r in self.capabilities]
+        if self.preparation_operation_id is not None:
+            non_nil_uuid(self.preparation_operation_id, "preparation_operation_id")
         c = self.inputs.context
         if (
             c.owner_type != "task"

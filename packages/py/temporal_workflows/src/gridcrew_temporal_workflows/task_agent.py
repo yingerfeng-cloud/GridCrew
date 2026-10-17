@@ -55,6 +55,11 @@ INPUT_OPEN_ADMISSION_QUERY = "task_agent_input_open_admission_v1"
 INPUT_WAIT_PATCH = "m3-task-agent-human-input-v1"
 RESUME_INPUT = "gridcrew.task.agent.resume_input.v1"
 RESUME_ADMISSION_QUERY = "task_agent_resume_admission_v1"
+CHECKPOINT = "gridcrew.task.agent.checkpoint.v1"
+RESTORE = "gridcrew.task.agent.restore.v1"
+CHECKPOINT_ADMISSION_QUERY = "task_agent_checkpoint_admission_v1"
+RESTORE_ADMISSION_QUERY = "task_agent_restore_admission_v1"
+CONTINUE_PATCH = "m3-task-agent-continue-as-new-v1"
 
 
 @dataclass
@@ -82,6 +87,14 @@ class TaskAgentQueryState:
     resume_activity_id: str | None = None
     resume_deadline: datetime | None = None
     resume_generation: int | None = None
+    checkpoint_checksum: str | None = None
+    checkpoint_activity_id: str | None = None
+    checkpoint_deadline: datetime | None = None
+    checkpoint_generation: int | None = None
+    restore_checksum: str | None = None
+    restore_activity_id: str | None = None
+    restore_deadline: datetime | None = None
+    restore_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:

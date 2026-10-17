@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import cast
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID, uuid5
 
 from gridcrew_application import (
     AuthenticationMethod,
@@ -25,7 +25,10 @@ from gridcrew_application import (
 from gridcrew_application.agent_decisions import agent_decision_validator
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW, ExecutionFactService
-from gridcrew_application.model_execution import NativeTaskAgentResumeVerifier
+from gridcrew_application.model_execution import (
+    NativeTaskAgentRestoreVerifier,
+    NativeTaskAgentResumeVerifier,
+)
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -37,6 +40,10 @@ from gridcrew_contracts.gateways import GatewayExecutionContext, ModelCallInputs
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_checkpoint import (
+    TaskAgentRestoreDocument,
+    task_agent_restore_checksum,
+)
 from gridcrew_contracts.task_agent_inputs import (
     TaskAgentInputManifest,
     TaskAgentPreparationDocument,
@@ -72,22 +79,25 @@ from gridcrew_persistence.models import (
     WorkflowExecutionChain,
     WorkflowExecutionRun,
 )
+from gridcrew_persistence.task_agent_preparation_facts import (
+    NAMESPACE as NAMESPACE,
+)
+from gridcrew_persistence.task_agent_preparation_facts import (
+    OPERATION as OPERATION,
+)
+from gridcrew_persistence.task_agent_preparation_facts import (
+    bootstrap_preparation_id,
+    preparation_started_at,
+    read_preparation,
+    restore_preparation_operation_id,
+)
+from gridcrew_persistence.task_agent_preparation_facts import (
+    preparation_operation_id as preparation_operation_id,
+)
+from gridcrew_persistence.task_agent_preparation_facts import (
+    resume_preparation_operation_id as resume_preparation_operation_id,
+)
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
-
-NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/task-agent/preparation/v1")
-OPERATION = "task_agent_prepare"
-
-
-def preparation_operation_id(task: Task) -> UUID:
-    return uuid5(NAMESPACE, f"{task.tenant_id}:{task.id}:{task.input_digest}:initial-plan")
-
-
-def resume_preparation_operation_id(inputs: ModelCallInputs) -> UUID:
-    c = inputs.context
-    return uuid5(
-        NAMESPACE,
-        f"{c.scope.tenant_id}:{c.owner_id}:{c.input_digest}:input-plan-{c.input_revision}",
-    )
 
 
 class SqlTaskAgentPreparer:
@@ -100,11 +110,23 @@ class SqlTaskAgentPreparer:
         artifacts: ArtifactService,
         *,
         native_resume: NativeTaskAgentResumeVerifier | None = None,
+        native_restore: NativeTaskAgentRestoreVerifier | None = None,
         revisions: SqlTaskInputRevisionReader | None = None,
     ) -> None:
         self._sessions, self._authorization, self._execution = sessions, authorization, execution
         self._policies, self._artifacts = policies, artifacts
         self._native_resume, self._revisions = native_resume, revisions
+        self._native_restore = native_restore
+
+    async def prepare_continued(
+        self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
+    ) -> PrepareTaskActivityResult:
+        request = TaskWorkflowInput.model_validate(request.model_dump())
+        if request.agent_continuation is None:
+            raise InvalidMutation("Agent restoration requires its native continuation reference")
+        return await self._prepare(
+            request, namespace=namespace, workflow_id=workflow_id, run_id=run_id, restore=True
+        )
 
     async def prepare_task(
         self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
@@ -159,57 +181,14 @@ class SqlTaskAgentPreparer:
         if not resume.resumed_at <= now < resume.deadline:
             raise InvalidMutation("Revision automatic time credit expired or has not started")
         old = resume.previous
-        original_id = (
-            preparation_operation_id(task)
-            if old.inputs.context.input_revision == 1
-            else resume_preparation_operation_id(old.inputs)
-        )
-        original = await session.get(ActivityOperation, (task.tenant_id, original_id))
-        expected_type = OPERATION if old.inputs.context.input_revision == 1 else "task_agent_resume"
-        if (
-            original is None
-            or original.external_receipt is None
-            or (
-                original.task_id,
-                original.operation_type,
-                original.target_type,
-                original.target_id,
-                original.state,
-                original.first_run_id,
-                original.completed_run_id,
-            )
-            != (
-                task.id,
-                expected_type,
-                "employee_release",
-                release.id,
-                "applied",
-                run.run_id,
-                run.run_id,
-            )
-        ):
-            raise IdempotencyConflict("Original cognition preparation is unavailable or differs")
-        old_doc = (
-            TaskAgentPreparationDocument.model_validate(original.external_receipt)
-            if expected_type == OPERATION
-            else TaskAgentResumeDocument.model_validate(original.external_receipt)
+        original, old_doc = await read_preparation(
+            session, task, bootstrap_preparation_id(task, old)
         )
         old_sha = payload_checksum(old_doc.model_dump(mode="json"))
-        started = (
-            old_doc.prepared_at
-            if isinstance(old_doc, TaskAgentPreparationDocument)
-            else old_doc.request.resumed_at
-        )
         if (
-            original.result_digest != old_sha
+            (original.first_run_id, original.completed_run_id) != (run.run_id, run.run_id)
             or old_doc.bootstrap != old
-            or resume.paused_at < started
-            or original.request_hash
-            != (
-                task.input_digest
-                if isinstance(old_doc, TaskAgentPreparationDocument)
-                else task_agent_resume_checksum(old_doc.request)
-            )
+            or resume.paused_at < preparation_started_at(old_doc)
         ):
             raise IdempotencyConflict("Resume cannot replace prior cognition inputs or time credit")
         # Read version metadata to construct refs. These rows grant no permission;
@@ -270,18 +249,23 @@ class SqlTaskAgentPreparer:
         facts = await self._revisions.read_for_preparation(session, subject, inputs)
         if facts.revisions[-1].revision_id != resume.revision.revision_id:
             raise InvalidMutation("Resume sources differ from the accepted Workflow input")
+        identity = resume_preparation_operation_id(inputs)
+        operation = await session.get(ActivityOperation, (task.tenant_id, identity))
+        metadata_id: UUID | None = identity
+        if operation is not None:
+            _, prior = await read_preparation(session, task, identity)
+            metadata_id = prior.bootstrap.preparation_operation_id
         bootstrap = TaskAgentBootstrap.model_validate(
             {
                 **old.model_dump(),
                 "inputs": inputs,
+                "preparation_operation_id": metadata_id,
                 "max_automatic_seconds": (resume.remaining_microseconds + 999_999) // 1_000_000,
             }
         )
         document = TaskAgentResumeDocument(
             request=resume, previous_preparation_checksum=old_sha, bootstrap=bootstrap
         )
-        identity = resume_preparation_operation_id(inputs)
-        operation = await session.get(ActivityOperation, (task.tenant_id, identity))
         digest, request_sha = (
             payload_checksum(document.model_dump(mode="json")),
             task_agent_resume_checksum(resume),
@@ -359,6 +343,116 @@ class SqlTaskAgentPreparer:
             agent=bootstrap,
         )
 
+    async def _restore(
+        self,
+        session: AsyncSession,
+        request: TaskWorkflowInput,
+        task: Task,
+        release: EmployeeRelease,
+        subject: AuthorizationSubject,
+        chain: WorkflowExecutionChain,
+        run: WorkflowExecutionRun,
+        now: datetime,
+    ) -> PrepareTaskActivityResult:
+        ref = request.agent_continuation
+        assert ref is not None and self._native_restore is not None and self._revisions is not None
+        original, document = await read_preparation(session, task, ref.preparation_operation_id)
+        old = document.bootstrap
+        c = old.inputs.context
+        if (
+            original.result_digest != ref.preparation_checksum
+            or (c.release.checksum, c.release.version)
+            != (release.checksum, release.release_version)
+            or (original.first_run_id, original.completed_run_id)
+            != (ref.parent_run_id, ref.parent_run_id)
+            or (c.run_generation + 1, c.input_revision, c.input_digest, old.inputs.deadline)
+            != (ref.run_generation, ref.input_revision, ref.input_digest, ref.deadline)
+            or c.logical_step != f"input-plan-{c.input_revision}"
+            or old.inputs.operation != "plan"
+            or not preparation_started_at(document) <= now < ref.deadline
+        ):
+            raise IdempotencyConflict("Restoration differs from its immutable parent preparation")
+        inputs = old.inputs.model_copy(
+            update={"context": c.model_copy(update={"run_generation": ref.run_generation})}
+        )
+        await self._revisions.read_for_preparation(session, subject, inputs)
+        identity = restore_preparation_operation_id(inputs)
+        bootstrap = TaskAgentBootstrap.model_validate(
+            {**old.model_dump(), "inputs": inputs, "preparation_operation_id": identity}
+        )
+        operation = await session.get(ActivityOperation, (task.tenant_id, identity))
+        started = now
+        if operation is not None:
+            _, previous = await read_preparation(session, task, identity)
+            if not isinstance(previous, TaskAgentRestoreDocument):
+                raise IdempotencyConflict("Restoration identity names a different preparation")
+            started = previous.restored_at
+        restored = TaskAgentRestoreDocument(
+            request=request, bootstrap=bootstrap, restored_at=started
+        )
+        digest, request_sha = (
+            payload_checksum(restored.model_dump(mode="json")),
+            task_agent_restore_checksum(request),
+        )
+        if operation is not None and (
+            operation.first_run_id,
+            operation.completed_run_id,
+            operation.request_hash,
+            operation.result_digest,
+            operation.external_receipt,
+        ) != (run.run_id, run.run_id, request_sha, digest, restored.model_dump(mode="json")):
+            raise IdempotencyConflict(
+                "Restoration cannot replace its original inputs or extend time credit"
+            )
+        await self._native_restore.verify(self._resume_binding(chain, run), request)
+        if operation is None:
+            session.add(
+                ActivityOperation(
+                    tenant_id=task.tenant_id,
+                    operation_id=identity,
+                    task_id=task.id,
+                    operation_type="task_agent_restore",
+                    target_type="employee_release",
+                    target_id=release.id,
+                    request_hash=request_sha,
+                    state="applied",
+                    external_receipt=restored.model_dump(mode="json"),
+                    result_digest=digest,
+                    first_run_id=run.run_id,
+                    completed_run_id=run.run_id,
+                    attempt_count=1,
+                    outcome_verified_at=now,
+                )
+            )
+        await _append_execution_event(
+            session,
+            tenant_id=task.tenant_id,
+            task_id=task.id,
+            namespace=chain.namespace,
+            workflow_id=chain.workflow_id,
+            run_id=run.run_id,
+            state="validated",
+            progress=20,
+            source="workflow_activity",
+            source_event_id=f"task-agent:restore:{identity}",
+            observed_at=now,
+            actor_id=task.requester_principal_id,
+            correlation_id=request.correlation_id,
+            trace_id=request.trace_id,
+            detail_code=None,
+            run_sequence=request.projection_sequence,
+        )
+        return PrepareTaskActivityResult(
+            task_id=task.id,
+            input_digest=c.input_digest,
+            employee_release_checksum=release.checksum,
+            input_count=len(inputs.input_references),
+            requester_principal_id=task.requester_principal_id,
+            approval_required=bootstrap.require_approval,
+            risk_level=cast(TaskRiskLevel, task.risk_level),
+            agent=bootstrap,
+        )
+
     async def _prepare(
         self,
         request: TaskWorkflowInput,
@@ -367,6 +461,7 @@ class SqlTaskAgentPreparer:
         workflow_id: str,
         run_id: str,
         resume: TaskAgentResumeRequest | None = None,
+        restore: bool = False,
     ) -> PrepareTaskActivityResult:
         async with self._sessions() as session, session.begin():
             # A stable preparation identity retains its original deadline across Activity
@@ -384,7 +479,7 @@ class SqlTaskAgentPreparer:
             if payload_checksum(manifest.model_dump(mode="json")) != task.input_digest:
                 raise InvalidMutation("Task Agent input manifest checksum differs")
             chain = await session.get(WorkflowExecutionChain, (task.tenant_id, task.id))
-            generation = request.continuation.run_generation if request.continuation else 1
+            generation = request.run_generation
             run = await session.get(WorkflowExecutionRun, (task.tenant_id, task.id, generation))
             if (
                 chain is None
@@ -410,8 +505,29 @@ class SqlTaskAgentPreparer:
                 .order_by(InputRevision.round.desc(), InputRevision.revision.desc())
                 .limit(1)
             )
-            if resume is None and revision is not None:
+            if not restore and resume is None and revision is not None:
                 raise InvalidMutation("Revised Task input requires its own controlled continuation")
+            if restore:
+                ref = request.agent_continuation
+                if ref is None or self._native_restore is None or self._revisions is None:
+                    raise InvalidMutation("Native Agent restoration is not configured")
+                parent = await session.get(
+                    WorkflowExecutionRun, (task.tenant_id, task.id, generation - 1)
+                )
+                if (
+                    revision is None
+                    or (revision.round + 1, revision.input_digest)
+                    != (ref.input_revision, ref.input_digest)
+                    or parent is None
+                    or parent.run_id != ref.parent_run_id
+                    or parent.close_status != "continued_as_new"
+                    or parent.closed_at is None
+                    or run.parent_run_id != parent.run_id
+                ):
+                    raise InvalidMutation(
+                        "Agent restoration does not extend the current input and native parent"
+                    )
+                await self._native_restore.verify(self._resume_binding(chain, run), request)
             if resume is not None:
                 if self._native_resume is None or self._revisions is None:
                     raise InvalidMutation("Native revision preparation is not configured")
@@ -566,6 +682,10 @@ class SqlTaskAgentPreparer:
             now = await session.scalar(text("SELECT clock_timestamp()"))
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise InvalidMutation("Task preparation requires aware database time")
+            if restore:
+                return await self._restore(
+                    session, request, task, release, subject, chain, run, now
+                )
             if resume is not None:
                 return await self._resume(
                     session,
@@ -642,6 +762,9 @@ class SqlTaskAgentPreparer:
             )
             bootstrap = TaskAgentBootstrap(
                 inputs=inputs,
+                preparation_operation_id=previous.bootstrap.preparation_operation_id
+                if previous is not None
+                else operation_id,
                 capabilities=tuple(
                     n.descriptor.reference
                     for n in snapshot.dependency_manifest.nodes

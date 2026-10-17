@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
@@ -10,6 +11,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
 from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 
@@ -56,6 +58,16 @@ class NativeTaskAgentResumeVerifier(Protocol):
     async def verify(
         self, binding: ModelExecutionBinding, request: TaskAgentResumeRequest
     ) -> None: ...
+
+
+class NativeTaskAgentCheckpointVerifier(Protocol):
+    async def verify(
+        self, binding: ModelExecutionBinding, request: TaskAgentCheckpointRequest
+    ) -> None: ...
+
+
+class NativeTaskAgentRestoreVerifier(Protocol):
+    async def verify(self, binding: ModelExecutionBinding, request: TaskWorkflowInput) -> None: ...
 
 
 class NativeTaskAgentAttemptVerifier(Protocol):
