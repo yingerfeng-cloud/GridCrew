@@ -1066,6 +1066,86 @@ def test_s3_command_contract_rejects_client_authority_and_unbounded_conditions()
     assert approval_response.status_code == 422
 
 
+async def test_typed_task_input_http_persists_command_then_reads_real_appended_revision() -> None:
+    from gridcrew_api.app import _platform_subject
+    from gridcrew_contracts import InputCommandMessage
+
+    from tests.fixtures.m3_task_input_values import InputValueFixture
+
+    f = await InputValueFixture().initialize("expected_size_bytes")
+    runtime = FakeRuntime()
+    runtime.task_commands = f.service
+    app = create_app(settings(), runtime_override=runtime)
+    app.dependency_overrides[_platform_subject] = lambda: f.subject
+    identity = uuid4()
+    path = f"/api/v1/tasks/{f.task.id}/input-requests"
+    with TestClient(app) as client:
+        result = client.post(
+            path + "/1/revisions",
+            json={
+                "command_id": str(identity),
+                "values": f.values(expected_size_bytes=7).model_dump(mode="json"),
+                "reason": "Synthetic typed input",
+            },
+        )
+        assert result.status_code == 202 and result.json()["phase"] == "persisted"
+        assert result.headers["cache-control"] == "no-store"
+        assert client.get(path).json()["items"][0]["revisions"] == []
+        outcome = await f.acceptance.accept(
+            InputCommandMessage(
+                tenant_id=f.task.tenant_id, task_id=f.task.id, command_id=identity, round=1
+            ),
+            workflow_id="same-task-workflow",
+            run_id="physical-run-1",
+        )
+        assert outcome.phase == "completed" and outcome.input_revision is not None
+        detail = client.get(path)
+        assert detail.status_code == 200
+        assert detail.headers["cache-control"] == "no-store"
+        revision = detail.json()["items"][0]["revisions"][0]
+        assert revision["values"] == f.values(expected_size_bytes=7).model_dump(mode="json")
+        assert revision["input_digest"] == outcome.input_revision.input_digest
+
+
+@pytest.mark.parametrize(
+    "change", ["authority", "invalid_json", "wrong_field", "strict_value", "denied", "other_task"]
+)
+async def test_typed_task_input_http_refusals_do_not_persist_commands(change: str) -> None:
+    from gridcrew_api.app import _platform_subject
+    from gridcrew_persistence.models import TaskCommand
+
+    from tests.fixtures.m3_task_input_values import InputValueFixture
+
+    f = await InputValueFixture().initialize("expected_size_bytes")
+    runtime = FakeRuntime()
+    runtime.task_commands = f.service
+    app = create_app(settings(), runtime_override=runtime)
+    app.dependency_overrides[_platform_subject] = lambda: f.subject
+    payload: dict[str, Any] = {
+        "command_id": str(uuid4()),
+        "values": f.values(expected_size_bytes=7).model_dump(mode="json"),
+        "reason": "Synthetic typed input",
+    }
+    if change == "authority":
+        payload["values"]["approved"] = True
+    elif change == "invalid_json":
+        payload["values"]["fields"][0]["value_json"] = "synthetic-private-invalid-json"
+    elif change == "wrong_field":
+        payload["values"]["fields"][0]["parameter"] = "unrequested"
+    elif change == "strict_value":
+        payload["values"]["fields"][0]["value_json"] = '"7"'
+    elif change == "denied":
+        f.denied = True
+    identity = uuid4() if change == "other_task" else f.task.id
+    with TestClient(app) as client:
+        result = client.post(f"/api/v1/tasks/{identity}/input-requests/1/revisions", json=payload)
+    assert result.status_code == (
+        403 if change == "denied" else 404 if change == "other_task" else 422
+    )
+    assert "synthetic-private-invalid-json" not in result.text
+    assert not f.rows.get(TaskCommand)
+
+
 def test_openapi_contains_m0_m1_and_m2_s2_endpoints() -> None:
     with TestClient(
         create_app(settings(), runtime_override=FakeRuntime()), headers=AUTH_HEADERS

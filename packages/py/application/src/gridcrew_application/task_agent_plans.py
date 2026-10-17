@@ -2,10 +2,12 @@
 
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.task_agent import (
+    TaskAgentDecisionRequest,
     TaskAgentInputRequirement,
     TaskAgentPlan,
     TaskAgentStep,
 )
+from gridcrew_contracts.task_agent_input_values import TaskAgentInputRequestSchema
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import TypeAdapter
 
@@ -71,4 +73,27 @@ def task_agent_plan(
             for s in checked.steps
         ),
         input_requirements=tuple(requirements) if requirements else None,
+    )
+
+
+def task_agent_input_schema(
+    request: TaskAgentDecisionRequest, plan: TaskAgentPlan
+) -> TaskAgentInputRequestSchema:
+    """Describe fields after original source/native checks; this does not open a wait."""
+    request = TaskAgentDecisionRequest.model_validate(request.model_dump())
+    plan = TaskAgentPlan.model_validate(plan.model_dump())
+    if (
+        plan.decision != request.cognition.decision
+        or plan.disposition != "request_input"
+        or plan.input_requirements is None
+    ):
+        raise AgentDecisionError("agent.input_requirements_mismatch")
+    c = request.inputs.context
+    return TaskAgentInputRequestSchema(
+        scope=c.scope,
+        task_id=request.task_id,
+        release=c.release,
+        baseline_input_digest=c.input_digest,
+        input_revision=c.input_revision,
+        requirements=plan.input_requirements,
     )

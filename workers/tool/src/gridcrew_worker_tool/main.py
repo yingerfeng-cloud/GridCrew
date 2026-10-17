@@ -74,7 +74,11 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
         approval_activities = ApprovalControlActivities(
             SqlApprovalActivityStore.from_engine(engine)
         )
-        input_activities = InputControlActivities(SqlInputActivityStore.from_engine(engine))
+        input_activities = InputControlActivities(
+            SqlInputActivityStore.from_engine(
+                engine, input_values=capability.input_values if capability else None
+            )
+        )
         lifecycle = TaskLifecycleActivities(SqlTaskLifecycleStore.from_engine(engine), client)
         task_runs = TaskRunActivities(SqlTemporalDispatchStore.from_engine(engine), client)
         task_store = SqlTaskStore.from_engine(engine)

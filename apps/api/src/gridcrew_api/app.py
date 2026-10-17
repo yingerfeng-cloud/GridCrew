@@ -177,9 +177,11 @@ from gridcrew_contracts import (
     WorkspaceList,
     WorkspaceView,
 )
+from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
 from gridcrew_observability.tracing import current_trace_parent, trace_parent_context
+from pydantic import TypeAdapter
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -2316,9 +2318,11 @@ def _register_routes(app: FastAPI) -> None:
     async def list_task_input_requests(
         task_id: UUID,
         request: Request,
+        response: Response,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
     ) -> InputRequestList:
         records = await _runtime(request).task_commands.list_input_requests(subject, task_id)
+        response.headers["Cache-Control"] = "no-store"
         return InputRequestList(items=[_input_request_view(item) for item in records])
 
     @app.get(
@@ -2366,17 +2370,29 @@ def _register_routes(app: FastAPI) -> None:
         task_id: UUID,
         round: int,
         request: Request,
+        response: Response,
         payload: SubmitInputRevisionRequest,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
     ) -> CommandReceiptView:
-        record = await _runtime(request).task_commands.submit_input_revision(
-            subject,
-            task_id=task_id,
-            round=round,
-            command_id=payload.command_id,
-            review_context=payload.values.review_context,
-            reason=payload.reason,
-        )
+        if isinstance(payload.values, ReviewContextValues):
+            record = await _runtime(request).task_commands.submit_input_revision(
+                subject,
+                task_id=task_id,
+                round=round,
+                command_id=payload.command_id,
+                review_context=payload.values.review_context,
+                reason=payload.reason,
+            )
+        else:
+            record = await _runtime(request).task_commands.submit_input_revision(
+                subject,
+                task_id=task_id,
+                round=round,
+                command_id=payload.command_id,
+                agent_values=payload.values,
+                reason=payload.reason,
+            )
+        response.headers["Cache-Control"] = "no-store"
         return _command_receipt_view(record)
 
     @app.post(
@@ -3435,7 +3451,9 @@ def _input_request_view(record: InputRequestDetailRecord) -> InputRequestView:
                     round=item.round,
                     revision=item.revision,
                     submitted_by=item.submitted_by,
-                    values=ReviewContextValues.model_validate(item.values),
+                    values=TypeAdapter(ReviewContextValues | TaskAgentInputValues).validate_python(
+                        item.values
+                    ),
                     input_digest=item.input_digest,
                     created_at=item.created_at,
                 )

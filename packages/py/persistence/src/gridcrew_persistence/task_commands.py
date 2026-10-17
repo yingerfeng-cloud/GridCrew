@@ -24,6 +24,7 @@ from gridcrew_application import (
     UpdateDeliveryResult,
     UpdateDispatch,
 )
+from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -215,6 +216,7 @@ class SqlTaskCommandStore:
                         round=target_input_round,
                         now=now,
                         workflow_id=chain.workflow_id,
+                        expected_schema_checksum=payload.get("input_request_checksum"),
                     )
                     dispatch_payload: dict[str, object] = {
                         "schema_version": 1,
@@ -815,6 +817,7 @@ async def _input_target(
     round: int | None,
     now: datetime,
     workflow_id: str,
+    expected_schema_checksum: object = None,
 ) -> tuple[UUID, str, datetime]:
     if round is None:
         raise ResourceConflict("input command has no target round")
@@ -835,6 +838,10 @@ async def _input_target(
         or request.assignee_principal_id != context.principal_id
     ):
         raise ResourceConflict("input request is no longer claimable")
+    if expected_schema_checksum is not None and expected_schema_checksum != payload_checksum(
+        request.schema
+    ):
+        raise ResourceConflict("input request schema changed before command persistence")
     return task.id, workflow_id, request.deadline_at
 
 

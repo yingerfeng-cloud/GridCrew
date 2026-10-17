@@ -5426,7 +5426,10 @@ export interface components {
        * Format: uuid
        */
       submitted_by: string;
-      values: components["schemas"]["ReviewContextValues"];
+      /** Values */
+      values:
+        | components["schemas"]["ReviewContextValues"]
+        | components["schemas"]["TaskAgentInputValues"];
     };
     /** IntervalScheduleTiming */
     IntervalScheduleTiming: {
@@ -7231,7 +7234,10 @@ export interface components {
       command_id: string;
       /** Reason */
       reason: string;
-      values: components["schemas"]["ReviewContextValues"];
+      /** Values */
+      values:
+        | components["schemas"]["ReviewContextValues"]
+        | components["schemas"]["TaskAgentInputValues"];
     };
     /** SystemInfo */
     SystemInfo: {
@@ -7248,6 +7254,26 @@ export interface components {
       service: string;
       /** Smoke Endpoint Enabled */
       smoke_endpoint_enabled: boolean;
+    };
+    /** TaskAgentInputValue */
+    TaskAgentInputValue: {
+      /** Parameter */
+      parameter: string;
+      /** Step Key */
+      step_key: string;
+      /** Value Json */
+      value_json: string;
+    };
+    /** TaskAgentInputValues */
+    TaskAgentInputValues: {
+      /** Fields */
+      fields: components["schemas"]["TaskAgentInputValue"][];
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
     };
     /** TaskDeliverableView */
     TaskDeliverableView: {

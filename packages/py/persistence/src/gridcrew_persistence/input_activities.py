@@ -11,19 +11,33 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from gridcrew_application import (
     Action,
     AuthenticationMethod,
+    AuthorizationDenied,
     AuthorizationRequest,
     AuthorizationService,
+    AuthorizationSubject,
+    InvalidMutation,
     ResourceAttributes,
+    ResourceNotFound,
     ResourceScope,
 )
 from gridcrew_application.task_commands import REVIEW_CONTEXT_SCHEMA
+from gridcrew_application.task_input_values import (
+    TaskAgentInputValueValidator,
+    TaskInputValueTarget,
+)
 from gridcrew_contracts import (
     CommandProcessingResult,
     InputCommandMessage,
     InputRevisionOutcome,
     OpenInputRequestInput,
 )
+from gridcrew_contracts.assembly import AssetScopeContract, PayloadReference
+from gridcrew_contracts.task_agent_input_values import (
+    TaskAgentInputRequestSchema,
+    TaskAgentInputValues,
+)
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -36,6 +50,7 @@ from gridcrew_persistence.models import (
     CommandReceipt,
     InputRequest,
     InputRevision,
+    InputRevisionArtifact,
     OutboxEvent,
     Principal,
     Task,
@@ -53,18 +68,24 @@ class SqlInputActivityStore:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
+        *,
+        input_values: TaskAgentInputValueValidator | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._authorization = authorization
+        self._input_values = input_values
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> SqlInputActivityStore:
+    def from_engine(
+        cls, engine: AsyncEngine, *, input_values: TaskAgentInputValueValidator | None = None
+    ) -> SqlInputActivityStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
             AuthorizationService(
                 SqlAuthorizationReader.from_engine(engine),
                 SqlSecurityAuditWriter.from_engine(engine),
             ),
+            input_values=input_values,
         )
 
     async def open(
@@ -225,7 +246,6 @@ class SqlInputActivityStore:
                 or command.workspace_id != task.workspace_id
                 or request.close_reason is not None
                 or request.deadline_at <= datetime.now(UTC)
-                or request.schema != REVIEW_CONTEXT_SCHEMA
                 or principal is None
                 or principal.actor_type != "human"
             ):
@@ -233,16 +253,91 @@ class SqlInputActivityStore:
             if snapshot is None or not auth.allowed:
                 return await _reject(session, command, "authorization_revoked", run_id)
             values = command.payload.get("values")
-            if not isinstance(values, dict) or set(values) != {"review_context"}:
-                return await _reject(session, command, "input_values_invalid", run_id)
-            context = values.get("review_context")
-            if (
-                not isinstance(context, str)
-                or not context.strip()
-                or len(context) > 512
-                or "\x00" in context
-            ):
-                return await _reject(session, command, "input_values_invalid", run_id)
+            artifact_references: tuple[PayloadReference, ...] = ()
+            if request.schema == REVIEW_CONTEXT_SCHEMA:
+                if not isinstance(values, dict) or set(values) != {"review_context"}:
+                    return await _reject(session, command, "input_values_invalid", run_id)
+                context = values.get("review_context")
+                if (
+                    not isinstance(context, str)
+                    or not context.strip()
+                    or len(context) > 512
+                    or "\x00" in context
+                ):
+                    return await _reject(session, command, "input_values_invalid", run_id)
+                normalized_values: dict[str, object] = {"review_context": context.strip()}
+            else:
+                if self._input_values is None:
+                    return await _reject(session, command, "input_schema_unsupported", run_id)
+                try:
+                    descriptor = TaskAgentInputRequestSchema.model_validate(request.schema)
+                    if command.payload.get("input_request_checksum") != payload_checksum(
+                        request.schema
+                    ):
+                        return await _reject(session, command, "input_schema_changed", run_id)
+                    normalized = await self._input_values.validate(
+                        AuthorizationSubject(
+                            command.actor_id,
+                            ActorType.HUMAN,
+                            AuthenticationMethod.TRUSTED_SYSTEM,
+                            message.tenant_id,
+                            "internal:input-activity",
+                            correlation_id,
+                            trace_id,
+                        ),
+                        TaskInputValueTarget(
+                            AssetScopeContract(
+                                tenant_id=task.tenant_id,
+                                organization_id=task.organization_id,
+                                workspace_id=task.workspace_id,
+                            ),
+                            task.id,
+                            task.employee_release_id,
+                            request.baseline_input_digest,
+                            request.id,
+                        ),
+                        descriptor,
+                        TaskAgentInputValues.model_validate(values),
+                    )
+                except AuthorizationDenied:
+                    return await _reject(
+                        session, command, "input_source_authorization_revoked", run_id
+                    )
+                except (InvalidMutation, ResourceNotFound, ValueError):
+                    return await _reject(session, command, "input_values_invalid", run_id)
+                snapshot, auth = await self._authorization.authorize_with_snapshot(
+                    principal_id=actor_id,
+                    actor_type=ActorType.HUMAN,
+                    authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+                    tenant_id=message.tenant_id,
+                    request=AuthorizationRequest(
+                        action=Action.TASK_PROVIDE_INPUT.value,
+                        resource_type="task",
+                        resource_id=message.task_id,
+                        scope=ResourceScope(
+                            message.tenant_id,
+                            organization_id=organization_id,
+                            workspace_id=workspace_id,
+                        ),
+                    ),
+                    resource=ResourceAttributes(),
+                    source_fingerprint="internal:input-activity",
+                    correlation_id=correlation_id,
+                    trace_id=trace_id,
+                )
+                if snapshot is None or not auth.allowed:
+                    return await _reject(session, command, "authorization_revoked", run_id)
+                await session.refresh(task)
+                await _require_parent_chain(session, task, workflow_id, run_id)
+                if (
+                    (task.organization_id, task.workspace_id)
+                    != (command.organization_id, command.workspace_id)
+                    or request.deadline_at <= datetime.now(UTC)
+                    or task.employee_release_id != descriptor.release.object_id
+                ):
+                    return await _reject(session, command, "input_target_changed", run_id)
+                normalized_values = normalized.values.model_dump(mode="json")
+                artifact_references = normalized.artifacts
             latest = await _latest_revision(session, task)
             expected_baseline = latest.input_digest if latest else task.input_digest
             if request.baseline_input_digest != expected_baseline:
@@ -252,15 +347,21 @@ class SqlInputActivityStore:
                 _INPUT_REVISION_NAMESPACE,
                 f"{message.tenant_id}:{request.id}:{message.command_id}",
             )
-            input_digest = _digest(
-                {
-                    "schema_version": 1,
-                    "task_id": str(task.id),
-                    "round": message.round,
-                    "revision": revision_number,
-                    "baseline_input_digest": request.baseline_input_digest,
-                    "values": {"review_context": context.strip()},
-                }
+            digest_body: dict[str, object] = {
+                "schema_version": 1,
+                "task_id": str(task.id),
+                "round": message.round,
+                "revision": revision_number,
+                "baseline_input_digest": request.baseline_input_digest,
+                "values": normalized_values,
+            }
+            if request.schema != REVIEW_CONTEXT_SCHEMA:
+                digest_body["schema_version"] = 2
+                digest_body["input_request_checksum"] = payload_checksum(request.schema)
+            input_digest = (
+                _digest(digest_body)
+                if request.schema == REVIEW_CONTEXT_SCHEMA
+                else payload_checksum(digest_body)
             )
             session.add(
                 InputRevision(
@@ -271,9 +372,18 @@ class SqlInputActivityStore:
                     round=message.round,
                     revision=revision_number,
                     submitted_by=command.actor_id,
-                    values={"review_context": context.strip()},
+                    values=normalized_values,
                     input_digest=input_digest,
                 )
+            )
+            session.add_all(
+                InputRevisionArtifact(
+                    tenant_id=task.tenant_id,
+                    input_revision_id=revision_id,
+                    artifact_id=ref.artifact_id,
+                    artifact_version=ref.artifact_version,
+                )
+                for ref in artifact_references
             )
             request.close_reason = "provided"
             request.closed_at = datetime.now(UTC)
@@ -346,10 +456,12 @@ async def _require_parent_chain(
     session: AsyncSession, task: Task, workflow_id: str, run_id: str
 ) -> None:
     chain = await session.scalar(
-        select(WorkflowExecutionChain).where(
+        select(WorkflowExecutionChain)
+        .where(
             WorkflowExecutionChain.tenant_id == task.tenant_id,
             WorkflowExecutionChain.task_id == task.id,
         )
+        .execution_options(populate_existing=True)
     )
     if chain is None or chain.workflow_id != workflow_id or chain.current_run_id != run_id:
         raise ValueError("input Activity is not in the acknowledged parent Task Run")

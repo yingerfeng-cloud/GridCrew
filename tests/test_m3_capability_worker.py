@@ -192,6 +192,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
     graph = SimpleNamespace(
         plans=SimpleNamespace(load_plan=Mock()),
         capabilities=SimpleNamespace(execute_step=Mock(), reject_legacy_step=Mock()),
+        input_values=Mock(),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
@@ -224,3 +225,13 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         create.assert_not_called()
     engine.dispose.assert_awaited_once()
     telemetry.shutdown.assert_called_once()
+
+
+def test_input_source_validation_leaves_time_for_original_activity_transaction() -> None:
+    from gridcrew_application.task_input_values import TASK_INPUT_VALIDATION_SECONDS
+    from gridcrew_temporal_workflows.activity_policy import activity_options
+
+    options = activity_options("projection", hardened=True)
+    assert (
+        0 < TASK_INPUT_VALIDATION_SECONDS <= options["start_to_close_timeout"].total_seconds() - 5
+    )

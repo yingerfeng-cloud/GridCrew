@@ -5966,7 +5966,15 @@
             "type": "string"
           },
           "values": {
-            "$ref": "#/components/schemas/ReviewContextValues"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewContextValues"
+              },
+              {
+                "$ref": "#/components/schemas/TaskAgentInputValues"
+              }
+            ],
+            "title": "Values"
           }
         },
         "required": [
@@ -10158,7 +10166,15 @@
             "type": "string"
           },
           "values": {
-            "$ref": "#/components/schemas/ReviewContextValues"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewContextValues"
+              },
+              {
+                "$ref": "#/components/schemas/TaskAgentInputValues"
+              }
+            ],
+            "title": "Values"
           }
         },
         "required": [
@@ -10201,6 +10217,59 @@
           "smoke_endpoint_enabled"
         ],
         "title": "SystemInfo",
+        "type": "object"
+      },
+      "TaskAgentInputValue": {
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Parameter",
+            "type": "string"
+          },
+          "step_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Step Key",
+            "type": "string"
+          },
+          "value_json": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Value Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_key",
+          "parameter",
+          "value_json"
+        ],
+        "title": "TaskAgentInputValue",
+        "type": "object"
+      },
+      "TaskAgentInputValues": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TaskAgentInputValue"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "TaskAgentInputValues",
         "type": "object"
       },
       "TaskDeliverableView": {

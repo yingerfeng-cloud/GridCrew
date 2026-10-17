@@ -7,7 +7,13 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.task_agent_input_values import (
+    TaskAgentInputRequestSchema,
+    TaskAgentInputValues,
+)
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application.authorization import (
     ActorContext,
@@ -27,6 +33,10 @@ from gridcrew_application.policy import (
     Action,
     AuthorizationService,
     ResourceAttributes,
+)
+from gridcrew_application.task_input_values import (
+    TaskAgentInputValueValidator,
+    TaskInputValueTarget,
 )
 from gridcrew_application.tasks import TaskRecord, TaskStore
 
@@ -156,10 +166,13 @@ class TaskCommandService:
         authorization: AuthorizationService,
         tasks: TaskStore,
         commands: TaskCommandStore,
+        *,
+        input_values: TaskAgentInputValueValidator | None = None,
     ) -> None:
         self._authorization = authorization
         self._tasks = tasks
         self._commands = commands
+        self._input_values = input_values
 
     async def list_input_requests(
         self, subject: AuthorizationSubject, task_id: UUID
@@ -205,7 +218,8 @@ class TaskCommandService:
         task_id: UUID,
         round: int,
         command_id: UUID,
-        review_context: str,
+        review_context: str | None = None,
+        agent_values: TaskAgentInputValues | None = None,
         reason: str,
     ) -> CommandReceiptRecord:
         if subject.actor_type is not ActorType.HUMAN:
@@ -218,15 +232,45 @@ class TaskCommandService:
             raise ResourceNotFound("input request not found")
         if request.assignee_principal_id != subject.principal_id:
             raise AuthorizationDenied("input is assigned to another principal")
-        if request.schema != REVIEW_CONTEXT_SCHEMA:
-            raise InvalidMutation("input request schema is not supported")
-        values = {"review_context": _bounded(review_context, "review_context", 512)}
+        if request.schema == REVIEW_CONTEXT_SCHEMA:
+            if review_context is None or agent_values is not None:
+                raise InvalidMutation("Input values do not match the review-context request")
+            values: dict[str, object] = {
+                "review_context": _bounded(review_context, "review_context", 512)
+            }
+        else:
+            if agent_values is None or review_context is not None or self._input_values is None:
+                raise InvalidMutation("input request schema is not supported")
+            try:
+                schema = TaskAgentInputRequestSchema.model_validate(request.schema)
+            except ValueError:
+                raise InvalidMutation("input request schema is not supported") from None
+            await self._require(subject, task, Action.TASK_PROVIDE_INPUT)
+            normalized = await self._input_values.validate(
+                subject,
+                TaskInputValueTarget(
+                    AssetScopeContract(
+                        tenant_id=task.tenant_id,
+                        organization_id=task.organization_id,
+                        workspace_id=task.workspace_id,
+                    ),
+                    task.id,
+                    task.employee_release_id,
+                    request.baseline_input_digest,
+                    request.id,
+                ),
+                schema,
+                agent_values,
+            )
+            values = normalized.values.model_dump(mode="json")
         normalized_reason = _bounded(reason, "reason", 512)
         context, decision = await self._require(subject, task, Action.TASK_PROVIDE_INPUT)
         payload: dict[str, object] = {
             "values": values,
             "reason": normalized_reason,
         }
+        if agent_values is not None:
+            payload["input_request_checksum"] = payload_checksum(request.schema)
         metadata = mutation_metadata(
             context,
             decision,

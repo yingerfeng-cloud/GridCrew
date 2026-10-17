@@ -15,6 +15,7 @@ from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_application.nested_tools import NestedToolResolver
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Settings
 from gridcrew_domain import ActorType
 from gridcrew_object_store import S3ObjectStore
@@ -41,6 +42,7 @@ from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
+from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
@@ -95,6 +97,7 @@ class CapabilityBindings:
 class CapabilityComposition:
     plans: TaskAgentPlanActivities
     capabilities: TaskCapabilityActivities
+    input_values: CheckedTaskAgentInputValues
 
 
 def capability_activities(
@@ -201,4 +204,7 @@ def capability_activities(
             )
         ),
         TaskCapabilityActivities(executor),
+        CheckedTaskAgentInputValues(
+            registry, artifacts, contracts, deployment, source=SqlTaskInputValueSource(sessions)
+        ),
     )

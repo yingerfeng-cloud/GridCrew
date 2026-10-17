@@ -42,6 +42,7 @@ from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.source_intents import SourceIntentService
 from gridcrew_application.source_registrations import SourceRegistrationService
+from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts import (
     DependencyName,
@@ -98,6 +99,7 @@ from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.source_intents import SqlSourceIntentStore
 from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
+from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -111,6 +113,7 @@ from gridcrew_temporal_workflows import (
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
+from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
@@ -277,11 +280,6 @@ class InfrastructureRuntime:
             SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
         )
-        self.task_commands = TaskCommandService(
-            self.authorization,
-            SqlTaskStore.from_engine(self.engine),
-            SqlTaskCommandStore.from_engine(self.engine),
-        )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)
         self.artifacts = ArtifactService(
@@ -290,6 +288,18 @@ class InfrastructureRuntime:
             self.object_store,
             environment=settings.env.value,
             max_upload_bytes=settings.artifact_max_upload_bytes,
+        )
+        self.task_commands = TaskCommandService(
+            self.authorization,
+            SqlTaskStore.from_engine(self.engine),
+            SqlTaskCommandStore.from_engine(self.engine),
+            input_values=CheckedTaskAgentInputValues(
+                self.registry,
+                self.artifacts,
+                platform_agent_contracts(),
+                server_deployment_catalog(),
+                source=SqlTaskInputValueSource.from_engine(self.engine),
+            ),
         )
         self.source_registrations = SourceRegistrationService(
             self.authorization,
