@@ -65,6 +65,7 @@ from gridcrew_persistence.model_observations import SqlModelTransportObservation
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
 from gridcrew_persistence.model_send_preparation import SqlModelSendPreparer
 from gridcrew_persistence.model_targets import SqlModelTargetProof
+from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
@@ -149,6 +150,7 @@ def cognitive_activities(
         blobs,
         normalize_transport_receipt,
         environment=settings.env.value,
+        usage_factory=SqlModelUsageEstimates,
     )
     admission = SqlTaskModelBudgetAdmission(
         authorization,

@@ -34,7 +34,7 @@ from gridcrew_persistence.model_call_models import (
 from gridcrew_persistence.model_observations import (
     SqlModelTransportObservations,
 )
-from gridcrew_persistence.models import Evidence, Task
+from gridcrew_persistence.models import AuditEvent, Evidence, OutboxEvent, Task
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_observations import wire_fixture
@@ -162,6 +162,7 @@ class ObservationStoreFixture:
         self.evidence: dict[UUID, Evidence] = {}
         self.receipts: list[ModelCallStoredReceipt] = []
         self.audit: list[dict[str, object]] = []
+        self.usage_events: list[AuditEvent | OutboxEvent] = []
         self.blobs = Blobs()
         auth = AuthorizationService(
             cast(AuthorizationReader, self), cast(SecurityAuditWriter, self)
@@ -233,7 +234,9 @@ class ObservationStoreFixture:
         raise AssertionError(cls)
 
     def add(self, row: Any) -> None:
-        if isinstance(row, Evidence):
+        if isinstance(row, (AuditEvent, OutboxEvent)):
+            self.usage_events.append(row)
+        elif isinstance(row, Evidence):
             self.evidence[row.id] = row
         elif isinstance(row, ModelCallSendBinding):
             self.binding = row
@@ -245,6 +248,9 @@ class ObservationStoreFixture:
 
     def send_times(self) -> tuple[datetime | None, datetime | None]:
         return self.attempt.sent_at, self.reservation.sent_at
+
+    async def flush(self) -> None:
+        pass
 
     async def record(self) -> ModelCallReceipt:
         return await self.proof.record(self.context, self.body)

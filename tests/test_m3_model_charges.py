@@ -10,6 +10,7 @@ import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_contracts.model_charges import CHARGE_KIND, ModelChargeStatement
+from gridcrew_contracts.model_usage import USAGE_KIND
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.model_budget_models import (
@@ -291,7 +292,9 @@ async def test_settlement_failure_rolls_back_balances_fact_and_outbox(
     )
 
 
-@pytest.mark.parametrize("kind", [CHARGE_KIND, " " + CHARGE_KIND + " "])
+@pytest.mark.parametrize(
+    "kind", [CHARGE_KIND, " " + CHARGE_KIND + " ", USAGE_KIND, " " + USAGE_KIND + " "]
+)
 async def test_public_evidence_cannot_issue_private_account_confirmation(
     monkeypatch: pytest.MonkeyPatch,
     kind: str,

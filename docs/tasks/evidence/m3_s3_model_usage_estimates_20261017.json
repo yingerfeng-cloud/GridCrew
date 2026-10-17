@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "recorded_at_utc": "2026-10-17T05:32:22.286084+00:00",
+  "input_head": "5b944372ec3ba84ef8bbbc11165c3ea8f87fa6dc",
+  "scope": "observed_usage_and_pinned_quote_estimates_separate_from_actual_billing",
+  "status": "software_verified_actual_account_billing_metering_and_runtime_pending",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "bytes": 2260,
+      "sha256": "f35c2afffc48c6c966a6ea79346018be6cf6d2f5647a97e9c914ccbe0f1c8b24"
+    },
+    {
+      "path": "docs/architecture/M3_响应实测用量与报价估算增量_20261017.md",
+      "bytes": 5353,
+      "sha256": "235e9694f29ba71841223acade1ce50465a6540786e09444f44d0c23fbd6b236"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 6094,
+      "sha256": "e00cd3195cca004b48d0f51a8c271231a351cdc15b3858bea50cdd575aaabd80"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_响应实测用量与报价估算执行记录.md",
+      "bytes": 4056,
+      "sha256": "0a3d5e9d44cf88c42eaf588cc6fc4ef977c4b11bfce66b35a216861afcc9f6fc"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 28711,
+      "sha256": "14032c7161705e7d6deec8bc86e7e5b3c7d0c5e007e97851dcc24d2c89861057"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 30835,
+      "sha256": "cb3f752a3c1d013b6f452bf6e092fd1bce5a6aa2cdd1402a8158926a75131617"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "bytes": 41399,
+      "sha256": "22aa54ff86891563d6f14c10b4814a788e15e607238870dda7cb4552a68b7030"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_usage.py",
+      "bytes": 3777,
+      "sha256": "4225bafd3fde0b83b82b59cd86107abaa49a77d8a8150bf56f63fa6900fb0429"
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/model_prices.py",
+      "bytes": 2029,
+      "sha256": "030945c07b4f59d37a8b3672d653f6b6816a819a25a94ffebd4cd7e6b6187bf5"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+      "bytes": 9020,
+      "sha256": "4b0c9c0b5181830e711d03a516b92f08a964104a63cb2da2c6774566715b486c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "bytes": 21645,
+      "sha256": "4fda8c1cd547c61ac904acb85a7fa5404a1758e37586cf66161d411688300610"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_usage.py",
+      "bytes": 12930,
+      "sha256": "26a5d03dbb7613eea9c9ce63440c0ea9a923b3c135d6c406b43914ff24ce764f"
+    },
+    {
+      "path": "tests/fixtures/m3_model_observation_store.py",
+      "bytes": 9268,
+      "sha256": "b8dba03f520d9978bb16638e618c396892d754a8a5f8814d73b3a730a8ba2dcd"
+    },
+    {
+      "path": "tests/fixtures/m3_model_usage.py",
+      "bytes": 6871,
+      "sha256": "f4e3c6060792f2341b5a3ebecfb8bcdedb38ea54f66538e46904bf10639c0549"
+    },
+    {
+      "path": "tests/test_m3_model_charges.py",
+      "bytes": 13475,
+      "sha256": "dc0a4fc4581fcc5896c6425490112f8e64cc7c03c93f004032d89bdbea804f8b"
+    },
+    {
+      "path": "tests/test_m3_model_usage.py",
+      "bytes": 12127,
+      "sha256": "55330e8d1c01105c42c4799dd60b91285e1f6375ae147d1b6d8af0f55cba21fe"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "bytes": 9433,
+      "sha256": "6b48fd42ed489a0dbf4102f575bcb79c06ea7aa94a46906590ac4565d4b00601"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-api.log",
+      "bytes": 267,
+      "sha256": "6539217a9622b20b4dbfd090241ddfda95550b07c3dd766518cd28098b59b800"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-application.log",
+      "bytes": 283,
+      "sha256": "929f914c68991b6b5d8a22bf2e65de16c3ddf120f764e5b3419e980ee15cbf65"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-contracts.log",
+      "bytes": 279,
+      "sha256": "3b22e2881a2fbf98049316fae4564584ec0de9e6d0fed3e55959586726c1c647"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-domain.log",
+      "bytes": 273,
+      "sha256": "d31ae9476b0cf6393e2464226f8776518f654be1a028ade0cf55b4975ab77eec"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-persistence.log",
+      "bytes": 283,
+      "sha256": "c0f3e08e918bc1caf7cbf426132cb1900faf279d1de3a243f1f36231ddf4a381"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/build-worker-agent.log",
+      "bytes": 285,
+      "sha256": "4014b154bc1fdc0d97bd7cb683c70dca01919f10337bc962ca271fc9d5392ad0"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/contracts.log",
+      "bytes": 506,
+      "sha256": "4c6009628eacd89630d0682474dc265fe785c1c8aacacee05baf8350541b421f"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/docs-check.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/docs-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/factory-initial.log",
+      "bytes": 100,
+      "sha256": "9c6f04a38edeab0828d790027ce2ed5b637dabd3acf909ebc1d6f807650a3a04"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/focused.log",
+      "bytes": 180,
+      "sha256": "1e9a01dbb97524a48c38f7b2254e29572a1d42af13ed35fe5d95a69038686f1d"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/format.log",
+      "bytes": 28,
+      "sha256": "f31a80ae7b11403cb5e5ece9eb339b4feed2592efacff0206f623ee86389049d"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/lock.log",
+      "bytes": 30,
+      "sha256": "fb6514c0e1c78cd81fa6b93a9cd5cfc941b4bc33814aa11e009bfafe2ef5627c"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/mypy-final.log",
+      "bytes": 45,
+      "sha256": "47cf3d0c331ceadd09319bae89a55e84ca40dbb8837a14b225b22b5813f062bf"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/mypy-initial.log",
+      "bytes": 45,
+      "sha256": "f244c2738661d4c689e7b773fadf2fc107735f0c876ec38a0d8fa371866f9f9c"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/mypy-work.log",
+      "bytes": 325,
+      "sha256": "a11278cd0aff82208b2e531eb687ffc4804cb0bd0892adcdb78e07f80d14157e"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/ruff-fixture.log",
+      "bytes": 3366,
+      "sha256": "0422c9a4043a1e17a017a026221cc0a9003a85cb47d75bf8674433c96573d4a0"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/ruff-initial.log",
+      "bytes": 12375,
+      "sha256": "36f2c33e1d976fbf02d02cbfdb99c7a68ba2e9bcc74cd888090b78078a8727f1"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/ruff-tests.log",
+      "bytes": 3517,
+      "sha256": "0ae0ec883134eb874b5fd68c50da5d1c6b3cbbf832d3017cb4aa3e4d0d70a06b"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/ruff-work.log",
+      "bytes": 482,
+      "sha256": "08340854288a3a3510d49f9322a12774b06d9222e69a44c90db3234ee19113d9"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/security.log",
+      "bytes": 41,
+      "sha256": "7ad8264f5382118b4125c533312720af446d06c3470bbb8a4ce105c0d71e0f47"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/software.log",
+      "bytes": 3856,
+      "sha256": "86916dbd8d506a5ea3902c258c10f35ab73aa082e2f69d24bbdb24891eb00b7d"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/usage-initial.log",
+      "bytes": 99,
+      "sha256": "ea8f4d930efc9d2d2f57ed4a39cb066a9d8a0b9afc02a64e09b49e528bc7a09f"
+    }
+  ],
+  "verification": {
+    "software": {
+      "passed": 2893,
+      "deselected": 369,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 250.3
+    },
+    "focused": {
+      "passed": 97,
+      "seconds": 29.07
+    },
+    "new_software_cases": 35,
+    "mypy_sources": 746,
+    "ruff": "passed",
+    "formatted_files": 942,
+    "generated_OpenAPI_TS": "reproducible",
+    "S0_frozen_sources": 20,
+    "offline_lock_reproduction": "passed",
+    "strict_baseline_docx_prototype_archive": "passed",
+    "security_source_files": 1293,
+    "builds": {
+      "wheel_modules_byte_matched": 8,
+      "modules": [
+        {
+          "path": "packages/py/domain/src/gridcrew_domain/model_prices.py",
+          "bytes": 2029,
+          "sha256": "030945c07b4f59d37a8b3672d653f6b6816a819a25a94ffebd4cd7e6b6187bf5",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_domain-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/model_usage.py",
+          "bytes": 3777,
+          "sha256": "4225bafd3fde0b83b82b59cd86107abaa49a77d8a8150bf56f63fa6900fb0429",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+          "bytes": 41399,
+          "sha256": "22aa54ff86891563d6f14c10b4814a788e15e607238870dda7cb4552a68b7030",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_usage.py",
+          "bytes": 12930,
+          "sha256": "26a5d03dbb7613eea9c9ce63440c0ea9a923b3c135d6c406b43914ff24ce764f",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+          "bytes": 21645,
+          "sha256": "4fda8c1cd547c61ac904acb85a7fa5404a1758e37586cf66161d411688300610",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+          "bytes": 9020,
+          "sha256": "4b0c9c0b5181830e711d03a516b92f08a964104a63cb2da2c6774566715b486c",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+          "bytes": 9433,
+          "sha256": "6b48fd42ed489a0dbf4102f575bcb79c06ea7aa94a46906590ac4565d4b00601",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/private_evidence.py",
+          "bytes": 2260,
+          "sha256": "f35c2afffc48c6c966a6ea79346018be6cf6d2f5647a97e9c914ccbe0f1c8b24",
+          "wheel": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_api-0.0.0-py3-none-any.whl"
+        }
+      ],
+      "locks": [
+        {
+          "path": "uv.lock",
+          "sha256": "a3766b2b56a8589bd65ec8be670a17262df359481c271f42af7a05d7c6496ba6",
+          "unchanged": true
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+          "unchanged": true
+        }
+      ],
+      "third_party_packages": 91
+    }
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "bytes": 56032,
+      "sha256": "3c6cf6225b9fc48feb9c7bdecea67f500e4bdf320401d04535e7e6af75e27230"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 161336,
+      "sha256": "5eca932591641ed1126835693d0c4ef407f1e98ad208f718fe946e12fe97c123"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "bytes": 74252,
+      "sha256": "908bddd282496826b68fbfdbafdd025371c88efa6a8cb3ecee49c00b26679d18"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_domain-0.0.0-py3-none-any.whl",
+      "bytes": 13844,
+      "sha256": "ba2987759529dd1d49b0e47ec0a62af2aa27c47c49a1e1e957e18f0cff764ef2"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "bytes": 306775,
+      "sha256": "136103a4693f8fdd8f18535c17166f8be0cbbf8972b90c02a282c12e7e22d695"
+    },
+    {
+      "path": ".tools/m3-model-usage-estimates-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl",
+      "bytes": 7908,
+      "sha256": "76cadc282558e2051237a4465d91b7da8117c5bd228dec69c38e04f861bbe31a"
+    }
+  ],
+  "covered_invariants": [
+    "actual_stored_response_bytes_and_original_send_reverified",
+    "original_preparation_hash_and_pinned_target_quote_scope_version_time_checks",
+    "send_time_validity_not_current_quote_substitution",
+    "actual_reported_totals_and_subsets_kept_without_inventing_zero",
+    "exact_Decimal_upward_estimate_without_discount_assumptions",
+    "estimate_is_not_actual_charge_and_does_not_settle_or_release_hold",
+    "response_usage_Evidence_Audit_Outbox_same_transaction",
+    "stable_original_observation_key_no_duplicate_events_or_repair",
+    "current_independent_collector_and_original_four_accounts",
+    "late_collection_with_closed_inventory_without_new_POST",
+    "over_limit_provider_report_refuses_decision_and_reuse_never_resends",
+    "private_Evidence_create_guard_and_safe_public_details",
+    "ModelCallReceipt_cost_and_original_single_Evidence_identity_unchanged"
+  ],
+  "failure_history": [
+    {
+      "scope": "initial_usage_tests",
+      "result": "33 passed"
+    },
+    {
+      "scope": "initial_types",
+      "result": "2 errors",
+      "reason": "test datetime subclass return annotation and non-exported module type reference; corrected to Self and explicit type import"
+    },
+    {
+      "scope": "format",
+      "reason": "import order and long lines repaired before final checks"
+    }
+  ],
+  "runtime_boundary": {
+    "actual_components": [
+      "SqlModelUsageEstimates",
+      "original_transport_producer_and_response_verifier",
+      "estimate_arithmetic",
+      "SqlModelInvocationStore_usage_limit_gate",
+      "private_Evidence_details_projection"
+    ],
+    "explicit_doubles": [
+      "SQL_and_transactions",
+      "account_access_price_sources",
+      "object_storage",
+      "HTTP_MockTransport"
+    ],
+    "default_Agent_factory_recorder": "wired",
+    "actual_account_charge": "unknown_not_estimate",
+    "actual_model_calls": 0,
+    "actual_model_fees_CNY": "0",
+    "private_env_read_print_copy_or_hash": false,
+    "Docker_PostgreSQL": "paused_not_run",
+    "frontend_preview": "deferred_not_started",
+    "new_tables_or_migrations": 0,
+    "locks_changed": false,
+    "remote_CI": "not_run"
+  },
+  "source_granularity_finding": {
+    "inference": "public billing documentation does not prove per-request bill matching is available to this project; aggregated bills must not be fabricated into per-request actual charges",
+    "sources": [
+      "https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management",
+      "https://docs.volcengine.com/docs/BillingCenter/APIOverview-10?lang=en",
+      "https://docs.volcengine.com/docs/BillingCenter/ListBill-PageQueryBill?lang=zh"
+    ]
+  },
+  "remaining": [
+    "actual_account_statement_capture_and_correct_granularity_reconciliation",
+    "exact_model_complete_chat_counter_assets",
+    "account_and_price_producers_and_default_runtime_configuration",
+    "runtime_known_cost_receipts_primary_fallback_and_repair",
+    "three_rounds_employee_publication_rollback_and_real_infrastructure_browser_recovery",
+    "24_final_criteria_and_S8_separate_authorization"
+  ],
+  "goal_status": "active_not_complete",
+  "evidence_self_hash": "excluded; final local Git commit identifies record"
+}

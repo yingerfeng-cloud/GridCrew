@@ -3,13 +3,17 @@
 from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.model_charges import ModelChargeDocument
 from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
+from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
 
 _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_transport_observation_v1": ModelObservationDocument,
     "model_input_envelope_v1": ModelInputEnvelopeDocument,
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
+    "model_usage_estimate_v1": ModelUsageEstimateDocument,
+    "model_account_charge_v1": ModelChargeDocument,
 }
 _PUBLIC_FIELDS = frozenset(
     {
@@ -34,6 +38,17 @@ _PUBLIC_FIELDS = frozenset(
         "transport_error",
         "received_at",
         "payload_checksum",
+        "status",
+        "estimated_amount_cny",
+        "actual_cost_status",
+        "actual_amount_cny",
+        "currency",
+        "usage",
+        "basis",
+        "actual_model",
+        "amount_cny",
+        "kind",
+        "confirmed_at",
     }
 )
 

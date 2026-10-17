@@ -121,6 +121,14 @@ class SqlModelInvocationStore:
                 assert first is not None and first_id is not None
                 if first.outcome == "unknown":
                     return fact("unknown", "model.reconciliation_required", first_id)
+                if (
+                    first.usage.input_tokens is not None
+                    and first.usage.input_tokens > request.max_input_tokens
+                ) or (
+                    first.usage.output_tokens is not None
+                    and first.usage.output_tokens > request.max_output_tokens
+                ):
+                    return fact("failed", "model.usage_limit_exceeded", first_id)
                 if first.error is None:
                     raise InvalidMutation("Invocation reader requires original transport facts")
                 state = (

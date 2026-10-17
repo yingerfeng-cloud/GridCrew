@@ -62,6 +62,15 @@ class ObservationBlobs(Protocol):
     def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes: ...
 
 
+class ModelUsageRecorder(Protocol):
+    async def record(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        receipt: ModelCallReceipt,
+    ) -> UUID: ...
+
+
 @dataclass(frozen=True, slots=True)
 class VerifiedModelObservation:
     """Private verified read result; no semantic, execution or billing approval."""
@@ -193,11 +202,13 @@ class SqlModelTransportObservations:
         normalizer: Normalizer,
         *,
         environment: str,
+        usage_factory: Callable[[SqlModelTransportObservations], ModelUsageRecorder] | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit_observation_storage_environment_required")
         self._sessions, self._authorization, self._collector = sessions, authorization, collector
         self._blobs, self._normalize, self._environment = blobs, normalizer, environment
+        self._usage = usage_factory(self) if usage_factory is not None else None
 
     def _key(self, send: ModelSendSnapshot, checksum: str) -> str:
         return (
@@ -411,6 +422,13 @@ class SqlModelTransportObservations:
                     before=None,
                     organization_id=grant.organization_id,
                     workspace_id=grant.workspace_id,
+                )
+            if self._usage is not None:
+                await session.flush()
+                await self._usage.record(
+                    session,
+                    context.request,
+                    receipt.model_copy(update={"evidence_ids": (identity,)}),
                 )
         return receipt.model_copy(update={"evidence_ids": (identity,)})
 
