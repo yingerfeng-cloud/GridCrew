@@ -425,6 +425,8 @@ async def read_delivery_for_result(
     artifacts: ArtifactService,
     authorization: AuthorizationService,
     request: TaskWorkflowInput,
+    *,
+    expected_input_digest: str,
 ) -> None:
     task, doc = context.task, facts.proof
     if (
@@ -439,12 +441,7 @@ async def read_delivery_for_result(
             context.manifest.purpose == "formal"
             and context.actor.id != context.employee.principal_id
         )
-        or doc.decision.identity.input_digest
-        != (
-            request.continuation.input_digest
-            if request.continuation is not None
-            else task.input_digest
-        )
+        or doc.decision.identity.input_digest != expected_input_digest
     ):
         raise ResourceConflict("Only the current executable Task can record an active delivery")
     subject = AuthorizationSubject(

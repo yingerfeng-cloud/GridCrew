@@ -11,6 +11,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
+from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 
 
 class NativeModelExecutionVerifier(Protocol):
@@ -48,6 +49,12 @@ class NativeTaskAgentDeliveryVerifier(Protocol):
 class NativeTaskAgentInputOpenVerifier(Protocol):
     async def verify(
         self, binding: ModelExecutionBinding, request: TaskAgentInputOpenRequest
+    ) -> None: ...
+
+
+class NativeTaskAgentResumeVerifier(Protocol):
+    async def verify(
+        self, binding: ModelExecutionBinding, request: TaskAgentResumeRequest
     ) -> None: ...
 
 

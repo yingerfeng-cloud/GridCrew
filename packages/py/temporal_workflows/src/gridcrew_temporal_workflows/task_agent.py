@@ -1,6 +1,6 @@
 """Deterministic M3 branch of the existing Task kernel. All I/O is in Activities."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -52,6 +52,9 @@ DELIVERY_ADMISSION_QUERY = "task_agent_delivery_admission_v1"
 DELIVERY_QUEUE_PATCH = "m3-task-delivery-artifact-queue-proof-v1"
 OPEN_INPUT = "gridcrew.task.agent.open_input.v1"
 INPUT_OPEN_ADMISSION_QUERY = "task_agent_input_open_admission_v1"
+INPUT_WAIT_PATCH = "m3-task-agent-human-input-v1"
+RESUME_INPUT = "gridcrew.task.agent.resume_input.v1"
+RESUME_ADMISSION_QUERY = "task_agent_resume_admission_v1"
 
 
 @dataclass
@@ -75,6 +78,10 @@ class TaskAgentQueryState:
     input_open_activity_id: str | None = None
     input_open_deadline: datetime | None = None
     input_open_generation: int | None = None
+    resume_checksum: str | None = None
+    resume_activity_id: str | None = None
+    resume_deadline: datetime | None = None
+    resume_generation: int | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
@@ -116,72 +123,87 @@ async def run_task_agent(
     task_id: UUID,
     state: TaskAgentQueryState,
     phase: Callable[[str], None],
+    input_wait: Callable[
+        [TaskAgentBootstrap, TaskAgentDecisionRequest, TaskAgentPlan], Awaitable[TaskAgentBootstrap]
+    ]
+    | None = None,
 ) -> InspectTaskArtifactResult:
     try:
-        bootstrap = TaskAgentBootstrap.model_validate(bootstrap.model_dump())
-        inputs = bootstrap.inputs
-        deadline = inputs.deadline
-        if deadline <= workflow.now() or deadline > workflow.now() + timedelta(
-            seconds=bootstrap.max_automatic_seconds
-        ):
-            raise _reject("Task model deadline is outside its automatic execution budget")
-        phase("model_step")
-        state.inputs = inputs
-        state.activity_id = (
-            f"m3-cognition-{inputs.context.input_revision}-{inputs.context.logical_step}"
-        )
-        try:
-            cognition = await workflow.execute_activity(
-                COGNITIVE_ACTIVITY_NAME,
-                inputs,
-                result_type=CognitiveStepResult,
-                activity_id=state.activity_id,
-                task_queue=COGNITIVE_TASK_QUEUE,
-                start_to_close_timeout=min(timedelta(seconds=90), deadline - workflow.now()),
-                schedule_to_close_timeout=min(timedelta(seconds=180), deadline - workflow.now()),
-                heartbeat_timeout=timedelta(seconds=10),
-                retry_policy=RetryPolicy(maximum_attempts=2),
-                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        while True:
+            bootstrap = TaskAgentBootstrap.model_validate(bootstrap.model_dump())
+            inputs = bootstrap.inputs
+            deadline = inputs.deadline
+            if deadline <= workflow.now() or deadline > workflow.now() + timedelta(
+                seconds=bootstrap.max_automatic_seconds
+            ):
+                raise _reject("Task model deadline is outside its automatic execution budget")
+            phase("model_step")
+            state.inputs = inputs
+            state.activity_id = (
+                f"m3-cognition-{inputs.context.input_revision}-{inputs.context.logical_step}"
             )
-        finally:
-            state.inputs, state.activity_id = None, None
-        cognition = CognitiveStepResult.model_validate(cognition.model_dump())
-        if cognition.invocation.state != "candidate" or cognition.decision is None:
-            raise _reject(
-                "Model call has no dispatchable decision", "GridCrewAgentOutcomeUnresolved"
+            try:
+                cognition = await workflow.execute_activity(
+                    COGNITIVE_ACTIVITY_NAME,
+                    inputs,
+                    result_type=CognitiveStepResult,
+                    activity_id=state.activity_id,
+                    task_queue=COGNITIVE_TASK_QUEUE,
+                    start_to_close_timeout=min(timedelta(seconds=90), deadline - workflow.now()),
+                    schedule_to_close_timeout=min(
+                        timedelta(seconds=180), deadline - workflow.now()
+                    ),
+                    heartbeat_timeout=timedelta(seconds=10),
+                    retry_policy=RetryPolicy(maximum_attempts=2),
+                    cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                )
+            finally:
+                state.inputs, state.activity_id = None, None
+            cognition = CognitiveStepResult.model_validate(cognition.model_dump())
+            if cognition.invocation.state != "candidate" or cognition.decision is None:
+                raise _reject(
+                    "Model call has no dispatchable decision", "GridCrewAgentOutcomeUnresolved"
+                )
+            if cognition.decision.result != "checked_candidate":
+                raise _reject(
+                    "Model decision failed its server validation", "GridCrewAgentDecisionRejected"
+                )
+            decision = TaskAgentDecisionRequest(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                inputs=inputs,
+                cognition=cognition,
             )
-        if cognition.decision.result != "checked_candidate":
-            raise _reject(
-                "Model decision failed its server validation", "GridCrewAgentDecisionRejected"
+            phase("loading_agent_plan")
+            state.plan_request_checksum = task_plan_request_checksum(decision)
+            state.plan_activity_id = (
+                f"m3-plan-{inputs.context.input_revision}-{inputs.context.logical_step}"
             )
-        decision = TaskAgentDecisionRequest(
-            tenant_id=tenant_id,
-            task_id=task_id,
-            inputs=inputs,
-            cognition=cognition,
-        )
-        phase("loading_agent_plan")
-        state.plan_request_checksum = task_plan_request_checksum(decision)
-        state.plan_activity_id = (
-            f"m3-plan-{inputs.context.input_revision}-{inputs.context.logical_step}"
-        )
-        state.plan_deadline, state.plan_generation = deadline, inputs.context.run_generation
-        try:
-            plan = await workflow.execute_activity(
-                LOAD_PLAN,
-                decision,
-                result_type=TaskAgentPlan,
-                task_queue=TASK_CONTROL_TASK_QUEUE,
-                activity_id=state.plan_activity_id,
-                **_options(deadline, "verification"),
-                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
-            )
-        finally:
-            state.plan_request_checksum, state.plan_activity_id = None, None
-            state.plan_deadline, state.plan_generation = None, None
-        plan = TaskAgentPlan.model_validate(plan.model_dump())
-        if plan.decision != cognition.decision:
-            raise _reject("Task plan belongs to another decision")
+            state.plan_deadline, state.plan_generation = deadline, inputs.context.run_generation
+            try:
+                plan = await workflow.execute_activity(
+                    LOAD_PLAN,
+                    decision,
+                    result_type=TaskAgentPlan,
+                    task_queue=TASK_CONTROL_TASK_QUEUE,
+                    activity_id=state.plan_activity_id,
+                    **_options(deadline, "verification"),
+                    cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                )
+            finally:
+                state.plan_request_checksum, state.plan_activity_id = None, None
+                state.plan_deadline, state.plan_generation = None, None
+            plan = TaskAgentPlan.model_validate(plan.model_dump())
+            if plan.decision != cognition.decision:
+                raise _reject("Task plan belongs to another decision")
+            if (
+                plan.disposition == "request_input"
+                and input_wait is not None
+                and workflow.patched(INPUT_WAIT_PATCH)
+            ):
+                bootstrap = await input_wait(bootstrap, decision, plan)
+                continue
+            break
         if plan.disposition != "execute" or plan.requires_approval or bootstrap.require_approval:
             # The candidate is not an approval. Native input/approval integration must
             # supply the corresponding Task continuation before these paths can execute.

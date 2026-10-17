@@ -1,5 +1,6 @@
 """Original Task record/compensation over actual software publication; no native database claim."""
 
+from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import uuid4
 
@@ -11,7 +12,13 @@ from gridcrew_application import (
     ResourceConflict,
 )
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
+from gridcrew_application.task_input_revisions import task_agent_revision_digest
 from gridcrew_contracts import RecordTaskResultInput
+from gridcrew_contracts.task_agent import TaskAgentInputRequirement
+from gridcrew_contracts.task_agent_input_values import (
+    TaskAgentInputRequestSchema,
+    TaskAgentInputValues,
+)
 from gridcrew_persistence.models import (
     ActivityOperation,
     Artifact,
@@ -20,12 +27,104 @@ from gridcrew_persistence.models import (
     CompensationReceipt,
     DigitalEmployee,
     Evidence,
+    InputRequest,
+    InputRevision,
     OutboxEvent,
     TaskDeliverable,
     WorkflowExecutionRun,
 )
+from gridcrew_persistence.task_agent_control_facts import task_control_context
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.fixtures.m3_task_agent_controls import control_fixture
+from tests.fixtures.m3_task_agent_controls import ControlFixture, control_fixture
+
+
+def pending_input(f: ControlFixture) -> InputRequest:
+    c = f.delivery.request.decision.inputs.context
+    cap = f.delivery.request.plan.steps[0].capability
+    schema = TaskAgentInputRequestSchema(
+        scope=c.scope,
+        task_id=c.owner_id,
+        release=c.release,
+        baseline_input_digest=c.input_digest,
+        input_revision=1,
+        requirements=(
+            TaskAgentInputRequirement(
+                step_key="verify",
+                capability=cap,
+                parameter="expected_size_bytes",
+                input_schema_checksum="a" * 64,
+                parameter_schema_checksum="b" * 64,
+            ),
+        ),
+    )
+    return InputRequest(
+        id=uuid4(),
+        tenant_id=c.scope.tenant_id,
+        task_id=c.owner_id,
+        round=1,
+        schema=schema.model_dump(mode="json"),
+        baseline_input_digest=c.input_digest,
+        assignee_principal_id=uuid4(),
+        deadline_at=datetime.now(UTC) + timedelta(days=1),
+        close_reason=None,
+        closed_at=None,
+    )
+
+
+@pytest.mark.parametrize("provided", [False, True])
+async def test_compensation_closes_only_owned_pending_input_and_preserves_provided_facts(
+    monkeypatch: pytest.MonkeyPatch, provided: bool
+) -> None:
+    f = await control_fixture(monkeypatch, publish=False)
+    sql = f.delivery.f.f.f
+    row = pending_input(f)
+    if provided:
+        row.close_reason, row.closed_at = "provided", datetime.now(UTC)
+    sql.rows[InputRequest] = [row]
+    await f.store.compensate_result(f.request, **f.identity)
+    assert row.close_reason == ("provided" if provided else "cancelled")
+    audits = [a for a in sql.rows[AuditEvent] if a.action == "task:input_cancelled"]
+    assert len(audits) == (0 if provided else 1)
+    await f.store.compensate_result(f.request, **f.identity)
+    assert len([a for a in sql.rows[AuditEvent] if a.action == "task:input_cancelled"]) == len(
+        audits
+    )
+
+
+async def test_result_digest_requires_actual_latest_provided_revision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await control_fixture(monkeypatch, publish=False)
+    sql = f.delivery.f.f.f
+    row = pending_input(f)
+    row.close_reason, row.closed_at = "provided", datetime.now(UTC)
+    schema = TaskAgentInputRequestSchema.model_validate(row.schema)
+    values = TaskAgentInputValues.model_validate(
+        {"fields": [{"step_key": "verify", "parameter": "expected_size_bytes", "value_json": "1"}]}
+    )
+    revision = InputRevision(
+        id=uuid4(),
+        tenant_id=row.tenant_id,
+        task_id=row.task_id,
+        request_id=row.id,
+        round=1,
+        revision=1,
+        submitted_by=row.assignee_principal_id,
+        values=values.model_dump(mode="json"),
+        input_digest=task_agent_revision_digest(row.task_id, 1, schema, values),
+    )
+    sql.rows[InputRequest], sql.rows[InputRevision] = [row], [revision]
+    context = await task_control_context(cast(AsyncSession, sql), f.request, **f.identity)
+    assert (
+        await f.store._current_input_digest(cast(AsyncSession, sql), context, 2)
+        == revision.input_digest
+    )
+    with pytest.raises(ResourceConflict):
+        await f.store._current_input_digest(cast(AsyncSession, sql), context, 1)
+    revision.values = {**revision.values, "fields": []}
+    with pytest.raises(ResourceConflict):
+        await f.store._current_input_digest(cast(AsyncSession, sql), context, 2)
 
 
 async def test_record_uses_committed_bytes_and_current_permission_without_reopening_delivery(

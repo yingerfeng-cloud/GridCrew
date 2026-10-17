@@ -69,7 +69,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)
         )
-        task_activities = task_control_activities(settings, engine)
+        task_activities = task_control_activities(settings, engine, client)
         capability = capability_activities(settings, engine, client, bindings) if bindings else None
         approval_activities = ApprovalControlActivities(
             SqlApprovalActivityStore.from_engine(engine)
@@ -127,6 +127,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             task_queue=TASK_CONTROL_TASK_QUEUE,
             activities=[
                 task_activities.prepare_task,
+                task_activities.resume_agent_input,
                 task_activities.record_result,
                 task_activities.compensate_result,
                 task_activities.mark_compensation_pending,

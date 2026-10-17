@@ -3,7 +3,9 @@
 from importlib.resources import files
 
 from gridcrew_application import ArtifactService, AuthorizationService, ExecutionFactService
+from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Settings
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import (
@@ -14,17 +16,25 @@ from gridcrew_persistence import (
     SqlTaskActivityStore,
     SqlTaskCompensationStore,
 )
+from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
+from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
+from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_temporal_workflows.task_agent_execution import TemporalTaskAgentResumeVerifier
+from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+from temporalio.client import Client
 
 from gridcrew_worker_tool.task_activities import TaskControlActivities
 from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
 
 
-def task_control_activities(settings: Settings, engine: AsyncEngine) -> TaskControlActivities:
+def task_control_activities(
+    settings: Settings, engine: AsyncEngine, client: Client | None = None
+) -> TaskControlActivities:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
@@ -43,10 +53,28 @@ def task_control_activities(settings: Settings, engine: AsyncEngine) -> TaskCont
         environment=settings.env.value,
         max_upload_bytes=settings.artifact_max_upload_bytes,
     )
-    preparer = SqlTaskAgentPreparer(sessions, authorization, execution, policies, artifacts)
+    deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    registry = RegistryService(authorization, SqlRegistryStore.from_engine(engine), deployment)
+    values = CheckedTaskAgentInputValues(
+        registry,
+        artifacts,
+        platform_agent_contracts(),
+        deployment,
+        source=SqlTaskInputValueSource.from_engine(engine),
+    )
+    preparer = SqlTaskAgentPreparer(
+        sessions,
+        authorization,
+        execution,
+        policies,
+        artifacts,
+        native_resume=TemporalTaskAgentResumeVerifier(client) if client is not None else None,
+        revisions=SqlTaskInputRevisionReader(authorization, values, None),
+    )
     agent = SqlTaskAgentControlStore(sessions, authorization, artifacts)
     return TaskControlActivities(
         SqlTaskActivityStore(sessions, authorization, agent_preparer=preparer),
         SqlTaskCompensationStore.from_engine(engine, agent_controls=agent),
         agent=TaskAgentControlActivities(agent),
+        agent_preparer=preparer,
     )

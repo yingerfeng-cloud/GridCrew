@@ -87,7 +87,7 @@ class SqlTaskInputRevisionReader:
         self,
         authorization: AuthorizationService,
         values: CheckedTaskAgentInputValues,
-        export: RevisionExportProof,
+        export: RevisionExportProof | None,
     ) -> None:
         self._authorization, self._values, self._export = authorization, values, export
 
@@ -110,6 +110,8 @@ class SqlTaskInputRevisionReader:
         session: AsyncSession,
         subject: AuthorizationSubject,
         request: ModelCallInputs | ModelCallRequest,
+        *,
+        egress: bool = True,
     ) -> TaskModelInputRevisions | None:
         c = request.context
         if (
@@ -212,7 +214,10 @@ class SqlTaskInputRevisionReader:
                 for ref in consumed.artifacts
             }:
                 raise InvalidMutation("Accepted revision Artifact lineage differs")
-            await self._export.verify_revision_export(session, subject, request, revision.id)
+            if egress:
+                if self._export is None:
+                    raise InvalidMutation("Current revision export proof is not configured")
+                await self._export.verify_revision_export(session, subject, request, revision.id)
             facts.append(
                 TaskModelInputRevision(
                     revision.id, opening.id, number, revision.input_digest, schema, values
@@ -257,6 +262,25 @@ class SqlTaskInputRevisionReader:
         if current != fingerprint:
             raise InvalidMutation("Input revision facts changed during current source reads")
         return result
+
+    async def read_for_preparation(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallInputs,
+    ) -> TaskModelInputRevisions:
+        # Preparation is an input fact. The Model Gateway still independently calls
+        # read() with its actual export proof before funding and every possible send.
+        try:
+            async with asyncio.timeout(TASK_INPUT_VALIDATION_SECONDS):
+                result = await self._read(session, subject, request, egress=False)
+                if result is None:
+                    raise InvalidMutation("Revised preparation requires accepted input facts")
+                return result
+        except TimeoutError:
+            raise TaskInputValidationUnavailable(
+                "Input preparation sources are unavailable"
+            ) from None
 
     async def _authorize(self, subject: AuthorizationSubject, task: Task, action: Action) -> None:
         actor, decision = await self._authorization.authorize(

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from datetime import timedelta
 from typing import Literal
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_contracts import (
     ApprovalWorkflowInput,
@@ -29,13 +30,26 @@ from gridcrew_contracts import (
     TaskWorkflowResult,
     approval_subject_digest,
 )
+from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.model_execution import ModelActivityAdmission
 from gridcrew_contracts.task_agent import (
+    TaskAgentBootstrap,
+    TaskAgentDecisionRequest,
     TaskAgentDeliveryAdmission,
+    TaskAgentPlan,
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
 )
-from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenAdmission
+from gridcrew_contracts.task_agent_input_opening import (
+    TaskAgentInputOpenAdmission,
+    TaskAgentInputOpenRequest,
+    task_agent_input_open_checksum,
+)
+from gridcrew_contracts.task_agent_resume import (
+    TaskAgentResumeAdmission,
+    TaskAgentResumeRequest,
+    task_agent_resume_checksum,
+)
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -126,7 +140,13 @@ class DigitalEmployeeTaskWorkflow:
                     cancellation_type=self._cancellation_type(),
                 )
             return await self._run_and_drain(request)
-        except (asyncio.CancelledError, ActivityError, CancelledError, ChildWorkflowError) as error:
+        except (
+            asyncio.CancelledError,
+            ActivityError,
+            ApplicationError,
+            CancelledError,
+            ChildWorkflowError,
+        ) as error:
             cancelled = is_cancelled_exception(error)
             native_cancel_race = (
                 not cancelled
@@ -135,6 +155,12 @@ class DigitalEmployeeTaskWorkflow:
                 and workflow.cancellation_reason() is not None
             )
             if self._cleanup_enabled and (cancelled or native_cancel_race):
+                await asyncio.shield(self._compensate_cancelled_task(request))
+            elif (
+                self._agent_mode
+                and self._input_request is not None
+                and workflow.patched("m3-task-input-failure-cleanup-v1")
+            ):
                 await asyncio.shield(self._compensate_cancelled_task(request))
             if native_cancel_race:
                 # A pending native cancel can make execution proof fail before the
@@ -268,12 +294,29 @@ class DigitalEmployeeTaskWorkflow:
                     non_retryable=True,
                 )
             self._agent_mode = True
+
+            async def input_wait(
+                bootstrap: TaskAgentBootstrap,
+                decision: TaskAgentDecisionRequest,
+                plan: TaskAgentPlan,
+            ) -> TaskAgentBootstrap:
+                if prepared.requester_principal_id is None:
+                    raise ApplicationError(
+                        "Task has no controlled input assignee",
+                        type="GridCrewInvalidTaskFact",
+                        non_retryable=True,
+                    )
+                return await self._wait_agent_input(
+                    request, prepared.requester_principal_id, bootstrap, decision, plan
+                )
+
             result = await task_agent.run_task_agent(
                 prepared.agent,
                 tenant_id=request.tenant_id,
                 task_id=request.task_id,
                 state=self._agent_query,
                 phase=self._set_agent_phase,
+                input_wait=input_wait,
             )
         elif prepared.approval_required:
             result = await self._approved_result(request, prepared)
@@ -313,6 +356,146 @@ class DigitalEmployeeTaskWorkflow:
 
     def _set_agent_phase(self, phase: str) -> None:
         self._phase = phase
+
+    async def _wait_agent_input(
+        self,
+        request: TaskWorkflowInput,
+        assignee: UUID,
+        bootstrap: TaskAgentBootstrap,
+        decision: TaskAgentDecisionRequest,
+        plan: TaskAgentPlan,
+    ) -> TaskAgentBootstrap:
+        inputs, state = bootstrap.inputs, self._agent_query
+        opening = TaskAgentInputOpenRequest(
+            decision=decision,
+            plan_checksum=hashlib.sha256(assembly_bytes(plan.model_dump(mode="json"))).hexdigest(),
+            input_round=inputs.context.input_revision,
+            assignee_principal_id=assignee,
+            deadline_at=workflow.now() + timedelta(days=1),
+            correlation_id=request.correlation_id,
+            trace_id=request.trace_id,
+        )
+        opened = opening.opened_input()
+        self._input_outcome = None
+        # Publish the expected round before scheduling the writer. An authorized Update
+        # may complete after its commit and before the opening Activity response arrives.
+        self._input_request, self._human_round = opened, opened.round
+        self._phase = "opening_agent_input"
+        state.input_open_checksum = task_agent_input_open_checksum(opening)
+        state.input_open_activity_id = f"m3-input-open-{opened.round}-{inputs.context.logical_step}"
+        state.input_open_deadline, state.input_open_generation = (
+            inputs.deadline,
+            inputs.context.run_generation,
+        )
+        try:
+            actual: OpenInputRequestInput = await workflow.execute_activity(
+                task_agent.OPEN_INPUT,
+                opening,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                result_type=OpenInputRequestInput,
+                activity_id=state.input_open_activity_id,
+                **task_agent._options(inputs.deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            if OpenInputRequestInput.model_validate(actual.model_dump()) != opened:
+                raise ValueError("Input opening differs from its original Task frame")
+        finally:
+            state.input_open_checksum, state.input_open_activity_id = None, None
+            state.input_open_deadline, state.input_open_generation = None, None
+        paused = workflow.now()
+        credit = (inputs.deadline - paused) // timedelta(microseconds=1)
+        if credit <= 0:
+            raise ApplicationError(
+                "Task automatic time credit exhausted before human wait",
+                type="GridCrewAgentLimit",
+                non_retryable=True,
+            )
+        self._phase = "waiting_input"
+        try:
+            await workflow.wait_condition(
+                lambda: self._input_outcome is not None,
+                timeout=max(opened.deadline_at - workflow.now(), timedelta(0)),
+            )
+        except TimeoutError:
+            async with self._input_lock:
+                if self._input_outcome is None:
+                    await workflow.execute_activity(
+                        TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
+                        opened,
+                        task_queue=TASK_CONTROL_TASK_QUEUE,
+                        result_type=OpenInputRequestInput,
+                        **activity_options("projection", hardened=self._bounded_activities),
+                    )
+                    raise ApplicationError(
+                        "Task input request timed out without an accepted revision",
+                        type="GridCrewInputTimedOut",
+                        non_retryable=True,
+                    ) from None
+        async with self._input_lock:
+            revision = self._resolved_input()
+            self._input_request = None
+        self._run_input_rounds += 1
+        resumed = workflow.now()
+        frame = TaskAgentResumeRequest(
+            request=self._projection_request(request),
+            previous=bootstrap,
+            revision=revision,
+            paused_at=paused,
+            resumed_at=resumed,
+            remaining_microseconds=credit,
+            deadline=resumed + timedelta(microseconds=credit),
+        )
+        self._phase = "preparing_agent_revision"
+        state.resume_checksum = task_agent_resume_checksum(frame)
+        state.resume_activity_id = f"m3-input-resume-{revision.round}"
+        state.resume_deadline, state.resume_generation = (
+            frame.deadline,
+            inputs.context.run_generation,
+        )
+        try:
+            result: TaskAgentBootstrap = await workflow.execute_activity(
+                task_agent.RESUME_INPUT,
+                frame,
+                result_type=TaskAgentBootstrap,
+                task_queue=TASK_CONTROL_TASK_QUEUE,
+                activity_id=state.resume_activity_id,
+                **task_agent._options(frame.deadline, "verification"),
+                cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+            )
+            result = TaskAgentBootstrap.model_validate(result.model_dump())
+            frame.validate_bootstrap(result)
+            return result
+        finally:
+            state.resume_checksum, state.resume_activity_id = None, None
+            state.resume_deadline, state.resume_generation = None, None
+
+    @workflow.query(name=task_agent.RESUME_ADMISSION_QUERY)
+    def agent_resume_admission(self) -> TaskAgentResumeAdmission:
+        s = self._agent_query
+        if self._phase != "preparing_agent_revision" or any(
+            v is None
+            for v in (
+                s.resume_checksum,
+                s.resume_activity_id,
+                s.resume_deadline,
+                s.resume_generation,
+            )
+        ):
+            raise ApplicationError(
+                "Task has no current input resume Activity",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        assert s.resume_checksum is not None and s.resume_activity_id is not None
+        assert s.resume_deadline is not None and s.resume_generation is not None
+        return TaskAgentResumeAdmission(
+            request_checksum=s.resume_checksum,
+            activity_id=s.resume_activity_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=s.resume_generation,
+            deadline=s.resume_deadline,
+            cancel_requested=self._closing or workflow.cancellation_reason() is not None,
+        )
 
     @workflow.query(name=MODEL_ADMISSION_QUERY)
     def model_admission(self) -> ModelActivityAdmission:

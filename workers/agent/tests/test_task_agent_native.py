@@ -177,7 +177,9 @@ class TaskControlDouble:
             input_digest=r.context.input_digest,
             employee_release_checksum=r.context.release.checksum,
             input_count=len(r.input_references),
-            requester_principal_id=r.context.actor_principal_id,
+            requester_principal_id=None
+            if mode == "missing_input"
+            else r.context.actor_principal_id,
             agent=self.bootstrap,
         )
         self.tools = FileInspectionGateway(self, cast(ArtifactService, facts.d.artifacts))
@@ -600,9 +602,10 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 with pytest.raises(WorkflowFailureError) as failure:
                     await asyncio.wait_for(handle.result(), timeout=12)
                 if mode == "missing_input":
-                    # A referenced missing field is not yet an accepted human revision.
+                    # This older infrastructure double has no controlled human assignee.
+                    # It remains a refusal case; the complete wait/resume probe is separate.
                     assert isinstance(failure.value.cause, ApplicationError)
-                    assert failure.value.cause.type == "GridCrewAgentInterventionRequired"
+                    assert failure.value.cause.type == "GridCrewInvalidTaskFact"
                     assert controls.events == ["prepare", "plan"]
                 assert "deliver" not in controls.events and "record" not in controls.events
                 assert controls.tool_calls == (1 if mode == "receipt" else 0)

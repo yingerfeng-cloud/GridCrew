@@ -11,13 +11,17 @@ from gridcrew_contracts import (
     RecordTaskResultInput,
     TaskWorkflowInput,
 )
+from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 from gridcrew_persistence import SqlTaskActivityStore, SqlTaskCompensationStore
+from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from gridcrew_temporal_workflows import (
     TASK_COMPENSATE_ACTIVITY_NAME,
     TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
     TASK_PREPARE_ACTIVITY_NAME,
     TASK_RECORD_RESULT_ACTIVITY_NAME,
 )
+from gridcrew_temporal_workflows.task_agent import RESUME_INPUT
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
@@ -32,10 +36,31 @@ class TaskControlActivities:
         compensation: SqlTaskCompensationStore,
         *,
         agent: TaskAgentControlActivities | None = None,
+        agent_preparer: SqlTaskAgentPreparer | None = None,
     ) -> None:
         self._store = store
         self._compensation = compensation
         self.agent = agent
+        self._agent_preparer = agent_preparer
+
+    @activity.defn(name=RESUME_INPUT)
+    async def resume_agent_input(self, request: TaskAgentResumeRequest) -> TaskAgentBootstrap:
+        namespace, workflow_id, run_id = _execution_identity()
+        activity.heartbeat({"phase": "resume-agent-input", "task_id": str(request.request.task_id)})
+        try:
+            if self._agent_preparer is None:
+                raise ApplicationError(
+                    "Revision preparation is not configured",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            return await self._agent_preparer.prepare_revision(
+                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            )
+        except ApplicationError:
+            raise
+        except Exception as error:
+            raise _activity_error(error) from None
 
     @activity.defn(name=TASK_PREPARE_ACTIVITY_NAME)
     async def prepare_task(self, request: TaskWorkflowInput) -> PrepareTaskActivityResult:
@@ -114,6 +139,7 @@ def _activity_error(error: Exception) -> ApplicationError:
         "IdempotencyConflict",
         "AuthorizationDenied",
         "ValidationError",
+        "ModelExecutionProofRejected",
     }
     return ApplicationError(
         "Task control Activity failed",

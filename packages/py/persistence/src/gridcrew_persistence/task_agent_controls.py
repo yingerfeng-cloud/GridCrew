@@ -15,11 +15,16 @@ from gridcrew_application.task_delivery import (
     task_delivery_operation_id,
     task_delivery_request_hash,
 )
+from gridcrew_application.task_input_revisions import task_agent_revision_digest
 from gridcrew_contracts import (
     CompensateTaskResult,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
     TaskWorkflowInput,
+)
+from gridcrew_contracts.task_agent_input_values import (
+    TaskAgentInputRequestSchema,
+    TaskAgentInputValues,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -28,7 +33,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.dispatch import _append_execution_event
-from gridcrew_persistence.models import ActivityOperation, CompensationReceipt
+from gridcrew_persistence.input_activities import _latest_revision
+from gridcrew_persistence.models import ActivityOperation, CompensationReceipt, InputRequest, Task
 from gridcrew_persistence.task_agent_control_facts import (
     TaskAgentControlContext,
     delivered_facts,
@@ -92,7 +98,14 @@ class SqlTaskAgentControlStore:
                     "Task result does not match its actual applied Agent delivery"
                 )
             await read_delivery_for_result(
-                context, facts, self._artifacts, self._authorization, request
+                context,
+                facts,
+                self._artifacts,
+                self._authorization,
+                request,
+                expected_input_digest=await self._current_input_digest(
+                    session, context, facts.proof.decision.identity.input_revision
+                ),
             )
             await self._event(
                 session,
@@ -105,11 +118,7 @@ class SqlTaskAgentControlStore:
             manifest = context.manifest
             return PrepareTaskActivityResult(
                 task_id=context.task.id,
-                input_digest=(
-                    request.continuation.input_digest
-                    if request.continuation is not None
-                    else context.task.input_digest
-                ),
+                input_digest=facts.proof.decision.identity.input_digest,
                 employee_release_checksum=context.release.checksum,
                 input_count=1 + len(manifest.sources),
             )
@@ -127,6 +136,7 @@ class SqlTaskAgentControlStore:
             context = await task_control_context(
                 session, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
             )
+            await self._close_inputs(session, context, request)
             operation = await task_delivery_operation(session, context)
             facts = await delivered_facts(session, context, operation)
             result = CompensateTaskResult(
@@ -236,6 +246,121 @@ class SqlTaskAgentControlStore:
             )
             await session.flush()
             return result
+
+    @staticmethod
+    async def _current_input_digest(
+        session: AsyncSession,
+        context: TaskAgentControlContext,
+        input_revision: int,
+    ) -> str:
+        task = context.task
+        latest = await _latest_revision(session, task)
+        if latest is None:
+            if input_revision != 1:
+                raise ResourceConflict("Agent delivery input revision is unavailable")
+            return task.input_digest
+        opening = await session.scalar(
+            select(InputRequest).where(
+                InputRequest.tenant_id == task.tenant_id, InputRequest.id == latest.request_id
+            )
+        )
+        if opening is None or (
+            latest.round + 1,
+            latest.revision,
+            opening.task_id,
+            opening.round,
+            opening.close_reason,
+        ) != (input_revision, 1, task.id, latest.round, "provided"):
+            raise ResourceConflict("Agent delivery does not bind the current provided input")
+        try:
+            schema = TaskAgentInputRequestSchema.model_validate(opening.schema)
+            values = TaskAgentInputValues.model_validate(latest.values)
+        except ValueError:
+            raise ResourceConflict("Agent delivery input facts are invalid") from None
+        if (
+            (schema.scope.tenant_id, schema.scope.organization_id, schema.scope.workspace_id)
+            != (task.tenant_id, task.organization_id, task.workspace_id)
+            or schema.task_id != task.id
+            or schema.release.object_id != context.release.id
+            or schema.release.checksum != context.release.checksum
+            or schema.input_revision != latest.round
+            or schema.baseline_input_digest != opening.baseline_input_digest
+            or latest.submitted_by != opening.assignee_principal_id
+            or opening.closed_at is None
+            or opening.closed_at > opening.deadline_at
+            or latest.input_digest
+            != task_agent_revision_digest(task.id, latest.round, schema, values)
+        ):
+            raise ResourceConflict("Agent delivery input revision checksum differs")
+        return latest.input_digest
+
+    async def _close_inputs(
+        self, session: AsyncSession, context: TaskAgentControlContext, request: TaskWorkflowInput
+    ) -> None:
+        # Share the Task row lock with the opening writer and input acceptance.
+        # Cancellation revokes owned pending requests; provided/timed-out facts remain.
+        await session.scalar(
+            select(Task)
+            .where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
+            .with_for_update()
+        )
+        rows = (
+            await session.scalars(
+                select(InputRequest)
+                .where(
+                    InputRequest.tenant_id == request.tenant_id,
+                    InputRequest.task_id == request.task_id,
+                    InputRequest.close_reason.is_(None),
+                )
+                .with_for_update()
+                .limit(7)
+            )
+        ).all()
+        if len(rows) > 6:
+            raise ResourceConflict("Agent input cleanup exceeds its original request bound")
+        for row in rows:
+            try:
+                descriptor = TaskAgentInputRequestSchema.model_validate(row.schema)
+            except ValueError:
+                raise ResourceConflict("Owned pending input descriptor is invalid") from None
+            if (
+                descriptor.task_id != context.task.id
+                or (
+                    descriptor.scope.tenant_id,
+                    descriptor.scope.organization_id,
+                    descriptor.scope.workspace_id,
+                )
+                != (context.task.tenant_id, context.task.organization_id, context.task.workspace_id)
+                or descriptor.release.object_id != context.release.id
+                or descriptor.release.checksum != context.release.checksum
+            ):
+                raise ResourceConflict("Agent cleanup input does not belong to its fixed Task")
+            row.close_reason, row.closed_at = "cancelled", datetime.now(UTC)
+            summary = {
+                "input_request_id": str(row.id),
+                "round": row.round,
+                "close_reason": "cancelled",
+                "baseline_input_digest": row.baseline_input_digest,
+            }
+            digest = payload_checksum(summary)
+            await append_change(
+                session,
+                context=self._cleanup_context(context, request),
+                metadata=MutationMetadata(
+                    action="task:input_cancelled",
+                    idempotency_key=f"task-agent-input-cancel:{row.id}",
+                    request_digest=digest,
+                    policy_versions=("m3:owned-input-compensation-v1",),
+                    reason="Temporal-directed closure of owned pending input",
+                ),
+                object_type="input_request",
+                object_id=row.id,
+                object_version=row.round,
+                result=summary,
+                before=None,
+                organization_id=context.task.organization_id,
+                workspace_id=context.task.workspace_id,
+            )
 
     async def mark_pending(
         self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str

@@ -101,9 +101,17 @@ class RegistrationFixture:
         values = query.compile().params
         if query._limit_clause is not None:
             # Explicit result lookup boundary: honor its bounded deterministic order.
-            assert model.__tablename__ in {"tool_call_results", "skill_run_results"}
+            assert model.__tablename__ in {
+                "tool_call_results",
+                "skill_run_results",
+                "input_revisions",
+            }
             assert values.pop("param_1") == query._limit_clause.value == 1
-            records = sorted(records, key=lambda r: (r.created_at, r.id))
+            records = (
+                sorted(records, key=lambda r: (r.round, r.revision), reverse=True)
+                if model.__tablename__ == "input_revisions"
+                else sorted(records, key=lambda r: (r.created_at, r.id))
+            )
         return next(
             (
                 r
@@ -125,6 +133,11 @@ class RegistrationFixture:
     async def scalars(self, query: Any) -> Any:
         model = query.column_descriptions[0]["entity"]
         values = query.compile().params
+        limit = None
+        if query._limit_clause is not None:
+            assert model.__tablename__ == "input_requests"
+            limit = values.pop("param_1")
+            assert limit == 7
         rows = [
             r
             for r in self.rows.get(model, [])
@@ -133,6 +146,10 @@ class RegistrationFixture:
 
         class Result:
             def all(self) -> list[Any]:
+                if model.__tablename__ == "input_requests":
+                    return sorted(
+                        (r for r in rows if r.close_reason is None), key=lambda r: r.round
+                    )[:limit]
                 return sorted(rows, key=lambda r: r.number)
 
         return Result()

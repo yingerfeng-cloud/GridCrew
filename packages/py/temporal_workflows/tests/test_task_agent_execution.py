@@ -27,6 +27,10 @@ from gridcrew_contracts.task_agent_input_opening import (
     TaskAgentInputOpenRequest,
     task_agent_input_open_checksum,
 )
+from gridcrew_contracts.task_agent_resume import (
+    TaskAgentResumeAdmission,
+    task_agent_resume_checksum,
+)
 from gridcrew_temporal_workflows.constants import (
     TASK_ARTIFACT_TASK_QUEUE,
     TASK_CONTROL_TASK_QUEUE,
@@ -42,12 +46,15 @@ from gridcrew_temporal_workflows.task_agent import (
     LOAD_PLAN,
     OPEN_INPUT,
     PLAN_ADMISSION_QUERY,
+    RESUME_ADMISSION_QUERY,
+    RESUME_INPUT,
     STEP_ADMISSION_QUERY,
 )
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentDeliveryVerifier,
     TemporalTaskAgentInputOpenVerifier,
     TemporalTaskAgentPlanVerifier,
+    TemporalTaskAgentResumeVerifier,
     TemporalTaskAgentStepVerifier,
 )
 from temporalio import activity
@@ -57,6 +64,72 @@ from temporalio.common import QueryRejectCondition
 
 from tests.fixtures.m3_model_call_inputs import inputs
 from tests.fixtures.m3_task_plan import plan_request
+from tests.fixtures.m3_task_resume import ResumePreparationFixture
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "queue",
+        "checksum",
+        "deadline",
+        "cancel",
+        "run",
+        "attempt",
+        "type",
+        "pause",
+        "generation",
+        "post_cancel",
+        "retry_cap",
+    ],
+)
+async def test_resume_native_admission_is_bound_to_exact_current_pending_frame(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    source = await ResumePreparationFixture.create(monkeypatch)
+    request = source.resume
+    f = Fixture(monkeypatch)
+    f.query_name = RESUME_ADMISSION_QUERY
+    f.info.activity_type = f.pending.activity_type.name = RESUME_INPUT
+    f.state = TaskAgentResumeAdmission(
+        request_checksum=task_agent_resume_checksum(request),
+        activity_id=f.info.activity_id,
+        workflow_build_id=f.binding.workflow_build_id,
+        run_generation=1,
+        deadline=request.deadline,
+        cancel_requested=False,
+    )
+    if change == "queue":
+        f.info.task_queue = TASK_TOOL_TASK_QUEUE
+    elif change == "checksum":
+        f.state = f.state.model_copy(update={"request_checksum": "e" * 64})
+    elif change == "deadline":
+        f.state = f.state.model_copy(update={"deadline": request.deadline - timedelta(seconds=1)})
+    elif change == "cancel":
+        f.state = f.state.model_copy(update={"cancel_requested": True})
+    elif change == "run":
+        f.description.run_id = "old"
+    elif change == "attempt":
+        f.pending.attempt = 2
+    elif change == "type":
+        f.pending.activity_type.name = LOAD_PLAN
+    elif change == "pause":
+        f.pending.paused = True
+    elif change == "generation":
+        f.state = f.state.model_copy(update={"run_generation": 2})
+    elif change == "post_cancel":
+        f.cancel_on_describe = True
+    elif change == "retry_cap":
+        f.info.retry_policy.maximum_attempts = 5
+    verifier = TemporalTaskAgentResumeVerifier(cast(Client, f))
+    if change == "none":
+        await verifier.verify(f.binding, request)
+        assert f.events == ["query", "describe"]
+    else:
+        with pytest.raises(ModelExecutionProofRejected):
+            await verifier.verify(f.binding, request)
 
 
 @pytest.mark.parametrize("queue", [TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE])

@@ -25,19 +25,26 @@ from gridcrew_application import (
 from gridcrew_application.agent_decisions import agent_decision_validator
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW, ExecutionFactService
+from gridcrew_application.model_execution import NativeTaskAgentResumeVerifier
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts import PrepareTaskActivityResult, TaskWorkflowInput
-from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.execution import TaskRiskLevel
 from gridcrew_contracts.gateways import GatewayExecutionContext, ModelCallInputs
+from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
 from gridcrew_contracts.task_agent_inputs import (
     TaskAgentInputManifest,
     TaskAgentPreparationDocument,
+)
+from gridcrew_contracts.task_agent_resume import (
+    TaskAgentResumeDocument,
+    TaskAgentResumeRequest,
+    task_agent_resume_checksum,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
@@ -54,15 +61,18 @@ from gridcrew_persistence.model_budget_models import (
 )
 from gridcrew_persistence.models import (
     ActivityOperation,
+    ArtifactVersion,
     DigitalEmployee,
     EmployeeRelease,
     InputRevision,
+    InputRevisionArtifact,
     Principal,
     Task,
     TaskInputArtifact,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
 )
+from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 
 NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/task-agent/preparation/v1")
 OPERATION = "task_agent_prepare"
@@ -70,6 +80,14 @@ OPERATION = "task_agent_prepare"
 
 def preparation_operation_id(task: Task) -> UUID:
     return uuid5(NAMESPACE, f"{task.tenant_id}:{task.id}:{task.input_digest}:initial-plan")
+
+
+def resume_preparation_operation_id(inputs: ModelCallInputs) -> UUID:
+    c = inputs.context
+    return uuid5(
+        NAMESPACE,
+        f"{c.scope.tenant_id}:{c.owner_id}:{c.input_digest}:input-plan-{c.input_revision}",
+    )
 
 
 class SqlTaskAgentPreparer:
@@ -80,17 +98,275 @@ class SqlTaskAgentPreparer:
         execution: ExecutionFactService,
         policies: RuntimePolicyService,
         artifacts: ArtifactService,
+        *,
+        native_resume: NativeTaskAgentResumeVerifier | None = None,
+        revisions: SqlTaskInputRevisionReader | None = None,
     ) -> None:
         self._sessions, self._authorization, self._execution = sessions, authorization, execution
         self._policies, self._artifacts = policies, artifacts
+        self._native_resume, self._revisions = native_resume, revisions
 
     async def prepare_task(
+        self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
+    ) -> PrepareTaskActivityResult:
+        return await self._prepare(
+            request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+        )
+
+    async def prepare_revision(
+        self, request: TaskAgentResumeRequest, *, namespace: str, workflow_id: str, run_id: str
+    ) -> TaskAgentBootstrap:
+        request = TaskAgentResumeRequest.model_validate(request.model_dump())
+        result = await self._prepare(
+            request.request,
+            namespace=namespace,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            resume=request,
+        )
+        if result.agent is None:
+            raise InvalidMutation("Revision preparation did not produce its exact cognition inputs")
+        return result.agent
+
+    @staticmethod
+    def _resume_binding(
+        chain: WorkflowExecutionChain, run: WorkflowExecutionRun
+    ) -> ModelExecutionBinding:
+        return ModelExecutionBinding(
+            namespace=chain.namespace,
+            workflow_id=chain.workflow_id,
+            run_id=run.run_id,
+            run_generation=chain.current_generation,
+            workflow_type=chain.workflow_type,
+            workflow_task_queue=chain.task_queue,
+            workflow_build_id=run.worker_build_id,
+        )
+
+    async def _resume(
+        self,
+        session: AsyncSession,
+        request: TaskWorkflowInput,
+        resume: TaskAgentResumeRequest,
+        task: Task,
+        release: EmployeeRelease,
+        subject: AuthorizationSubject,
+        chain: WorkflowExecutionChain,
+        run: WorkflowExecutionRun,
+        now: datetime,
+        *,
+        original_references: tuple[PayloadReference, ...],
+    ) -> PrepareTaskActivityResult:
+        if not resume.resumed_at <= now < resume.deadline:
+            raise InvalidMutation("Revision automatic time credit expired or has not started")
+        old = resume.previous
+        original_id = (
+            preparation_operation_id(task)
+            if old.inputs.context.input_revision == 1
+            else resume_preparation_operation_id(old.inputs)
+        )
+        original = await session.get(ActivityOperation, (task.tenant_id, original_id))
+        expected_type = OPERATION if old.inputs.context.input_revision == 1 else "task_agent_resume"
+        if (
+            original is None
+            or original.external_receipt is None
+            or (
+                original.task_id,
+                original.operation_type,
+                original.target_type,
+                original.target_id,
+                original.state,
+                original.first_run_id,
+                original.completed_run_id,
+            )
+            != (
+                task.id,
+                expected_type,
+                "employee_release",
+                release.id,
+                "applied",
+                run.run_id,
+                run.run_id,
+            )
+        ):
+            raise IdempotencyConflict("Original cognition preparation is unavailable or differs")
+        old_doc = (
+            TaskAgentPreparationDocument.model_validate(original.external_receipt)
+            if expected_type == OPERATION
+            else TaskAgentResumeDocument.model_validate(original.external_receipt)
+        )
+        old_sha = payload_checksum(old_doc.model_dump(mode="json"))
+        started = (
+            old_doc.prepared_at
+            if isinstance(old_doc, TaskAgentPreparationDocument)
+            else old_doc.request.resumed_at
+        )
+        if (
+            original.result_digest != old_sha
+            or old_doc.bootstrap != old
+            or resume.paused_at < started
+            or original.request_hash
+            != (
+                task.input_digest
+                if isinstance(old_doc, TaskAgentPreparationDocument)
+                else task_agent_resume_checksum(old_doc.request)
+            )
+        ):
+            raise IdempotencyConflict("Resume cannot replace prior cognition inputs or time credit")
+        # Read version metadata to construct refs. These rows grant no permission;
+        # the shared actual validator rechecks every association and bytes below.
+        links = (
+            await session.scalars(
+                select(InputRevisionArtifact)
+                .join(
+                    InputRevision,
+                    (InputRevision.tenant_id == InputRevisionArtifact.tenant_id)
+                    & (InputRevision.id == InputRevisionArtifact.input_revision_id),
+                )
+                .where(InputRevision.tenant_id == task.tenant_id, InputRevision.task_id == task.id)
+                .limit(193)
+            )
+        ).all()
+        if len(links) > 192:
+            raise InvalidMutation("Input revision source reference limit exceeded")
+        added: set[PayloadReference] = set()
+        for link in links:
+            version = await session.get(
+                ArtifactVersion, (task.tenant_id, link.artifact_id, link.artifact_version)
+            )
+            if version is None or (version.storage_status, version.scan_status) != (
+                "available",
+                "clean",
+            ):
+                raise InvalidMutation("Input revision source version is unavailable")
+            added.add(
+                PayloadReference(
+                    artifact_id=version.artifact_id,
+                    artifact_version=version.version,
+                    checksum=version.checksum,
+                )
+            )
+        refs = (
+            *original_references,
+            *sorted(
+                added - set(original_references),
+                key=lambda r: (str(r.artifact_id), r.artifact_version, r.checksum),
+            ),
+        )
+        c = old.inputs.context
+        inputs = ModelCallInputs.model_validate(
+            {
+                **old.inputs.model_dump(),
+                "context": {
+                    **c.model_dump(),
+                    "input_revision": c.input_revision + 1,
+                    "input_digest": resume.revision.input_digest,
+                    "logical_step": f"input-plan-{c.input_revision + 1}",
+                },
+                "input_references": refs,
+                "deadline": resume.deadline,
+            }
+        )
+        assert self._revisions is not None and self._native_resume is not None
+        facts = await self._revisions.read_for_preparation(session, subject, inputs)
+        if facts.revisions[-1].revision_id != resume.revision.revision_id:
+            raise InvalidMutation("Resume sources differ from the accepted Workflow input")
+        bootstrap = TaskAgentBootstrap.model_validate(
+            {
+                **old.model_dump(),
+                "inputs": inputs,
+                "max_automatic_seconds": (resume.remaining_microseconds + 999_999) // 1_000_000,
+            }
+        )
+        document = TaskAgentResumeDocument(
+            request=resume, previous_preparation_checksum=old_sha, bootstrap=bootstrap
+        )
+        identity = resume_preparation_operation_id(inputs)
+        operation = await session.get(ActivityOperation, (task.tenant_id, identity))
+        digest, request_sha = (
+            payload_checksum(document.model_dump(mode="json")),
+            task_agent_resume_checksum(resume),
+        )
+        if operation is not None and (
+            operation.task_id,
+            operation.operation_type,
+            operation.target_type,
+            operation.target_id,
+            operation.state,
+            operation.first_run_id,
+            operation.completed_run_id,
+            operation.request_hash,
+            operation.result_digest,
+            operation.external_receipt,
+        ) != (
+            task.id,
+            "task_agent_resume",
+            "employee_release",
+            release.id,
+            "applied",
+            run.run_id,
+            run.run_id,
+            request_sha,
+            digest,
+            document.model_dump(mode="json"),
+        ):
+            raise IdempotencyConflict("Original resume preparation cannot be replaced or extended")
+        await self._native_resume.verify(self._resume_binding(chain, run), resume)
+        if operation is None:
+            session.add(
+                ActivityOperation(
+                    tenant_id=task.tenant_id,
+                    operation_id=identity,
+                    task_id=task.id,
+                    operation_type="task_agent_resume",
+                    target_type="employee_release",
+                    target_id=release.id,
+                    request_hash=request_sha,
+                    state="applied",
+                    external_receipt=document.model_dump(mode="json"),
+                    result_digest=digest,
+                    first_run_id=run.run_id,
+                    completed_run_id=run.run_id,
+                    attempt_count=1,
+                    outcome_verified_at=now,
+                )
+            )
+        await _append_execution_event(
+            session,
+            tenant_id=task.tenant_id,
+            task_id=task.id,
+            namespace=chain.namespace,
+            workflow_id=chain.workflow_id,
+            run_id=run.run_id,
+            state="validated",
+            progress=15,
+            source="workflow_activity",
+            source_event_id=f"activity:resume-agent:{run.run_id}:{identity}",
+            observed_at=now,
+            actor_id=task.requester_principal_id,
+            correlation_id=request.correlation_id,
+            trace_id=request.trace_id,
+            detail_code=None,
+            run_sequence=request.projection_sequence,
+        )
+        return PrepareTaskActivityResult(
+            task_id=task.id,
+            input_digest=inputs.context.input_digest,
+            employee_release_checksum=release.checksum,
+            input_count=len(refs),
+            requester_principal_id=task.requester_principal_id,
+            approval_required=bootstrap.require_approval,
+            risk_level=cast(TaskRiskLevel, task.risk_level),
+            agent=bootstrap,
+        )
+
+    async def _prepare(
         self,
         request: TaskWorkflowInput,
         *,
         namespace: str,
         workflow_id: str,
         run_id: str,
+        resume: TaskAgentResumeRequest | None = None,
     ) -> PrepareTaskActivityResult:
         async with self._sessions() as session, session.begin():
             # A stable preparation identity retains its original deadline across Activity
@@ -131,10 +407,37 @@ class SqlTaskAgentPreparer:
             revision = await session.scalar(
                 select(InputRevision)
                 .where(InputRevision.tenant_id == task.tenant_id, InputRevision.task_id == task.id)
+                .order_by(InputRevision.round.desc(), InputRevision.revision.desc())
                 .limit(1)
             )
-            if revision is not None:
+            if resume is None and revision is not None:
                 raise InvalidMutation("Revised Task input requires its own controlled continuation")
+            if resume is not None:
+                if self._native_resume is None or self._revisions is None:
+                    raise InvalidMutation("Native revision preparation is not configured")
+                if (
+                    resume.request != request
+                    or resume.previous.inputs.context.run_generation != generation
+                    or revision is None
+                    or (
+                        revision.id,
+                        revision.request_id,
+                        revision.round,
+                        revision.revision,
+                        revision.input_digest,
+                        revision.submitted_by,
+                    )
+                    != (
+                        resume.revision.revision_id,
+                        resume.revision.request_id,
+                        resume.revision.round,
+                        resume.revision.revision,
+                        resume.revision.input_digest,
+                        resume.revision.submitted_by,
+                    )
+                ):
+                    raise InvalidMutation("Resume is not the current accepted input revision")
+                await self._native_resume.verify(self._resume_binding(chain, run), resume)
             release = await session.scalar(
                 select(EmployeeRelease).where(
                     EmployeeRelease.tenant_id == task.tenant_id,
@@ -263,6 +566,19 @@ class SqlTaskAgentPreparer:
             now = await session.scalar(text("SELECT clock_timestamp()"))
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise InvalidMutation("Task preparation requires aware database time")
+            if resume is not None:
+                return await self._resume(
+                    session,
+                    request,
+                    resume,
+                    task,
+                    release,
+                    subject,
+                    chain,
+                    run,
+                    now,
+                    original_references=(manifest.goal_input, *manifest.sources),
+                )
             operation_id = preparation_operation_id(task)
             operation = await session.get(ActivityOperation, (task.tenant_id, operation_id))
             previous = None

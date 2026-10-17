@@ -211,6 +211,18 @@ async def test_cancellation_during_source_read_propagates(monkeypatch: pytest.Mo
         await read(f)
 
 
+async def test_preparation_facts_never_substitute_for_configured_model_export_proof() -> None:
+    f = await InputRevisionFixture().initialize()
+    f.reader._export = None
+    prepared = await f.reader.read_for_preparation(
+        cast(AsyncSession, f), f.execution_subject, f.inputs
+    )
+    assert prepared.revisions[-1].revision_id == f.revision.id
+    with pytest.raises(InvalidMutation, match="export proof"):
+        await read(f)
+    assert not f.exports
+
+
 async def test_complete_two_round_chain_preserves_order_and_previous_values() -> None:
     f = await InputRevisionFixture().initialize("expected_size_bytes")
     first = f.revision
