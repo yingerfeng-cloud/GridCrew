@@ -79,6 +79,23 @@ async def test_actual_completed_return_adds_exact_one_reference_revision_and_kee
     )
 
 
+@pytest.mark.parametrize("conditions", [None, {}, {"max_output_bytes": 100}, [], "", False])
+async def test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only(
+    monkeypatch: pytest.MonkeyPatch, conditions: object
+) -> None:
+    f = await ReviewFixture.create(monkeypatch)
+    request = await f.returned()
+    f.commands[request.outcome.command_id].payload["conditions"] = conditions
+    if conditions is None or conditions == {}:
+        outcome = await f.review_inputs.open(request)
+        assert outcome.round == 1 and len(f.input_rows[InputRevision]) == 1
+        assert f.decisions[0].decision == "changes_requested"
+    else:
+        with pytest.raises(InvalidMutation):
+            await f.review_inputs.open(request)
+        assert not f.input_rows[InputRevision]
+
+
 async def test_actual_current_reader_binds_real_feedback_to_new_cognition_and_composed_messages(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

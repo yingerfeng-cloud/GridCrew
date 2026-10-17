@@ -157,7 +157,7 @@ async def read_review_command(
         or command.payload.get("approval_id") != str(frame.approval_id)
         or command.payload.get("subject_digest") != frame.subject_digest
         or command.payload.get("decision") != "changes_requested"
-        or command.payload.get("conditions") is not None
+        or command.payload.get("conditions") not in (None, {})
         or (receipt.run_id, receipt.result_code, receipt.run_generation)
         != (ref.child_run_id, "changes_requested", ref.parent.run_generation)
     ):
