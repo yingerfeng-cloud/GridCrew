@@ -43,7 +43,9 @@ PREPARATION = ROOT / "tests/fixtures/m3_parallel/synthetic_dataset.json"
 
 
 @contextmanager
-def source_process(root: Path) -> Iterator[tuple[str, subprocess.Popen[str]]]:
+def source_process(
+    root: Path, *, publications: bool = False, port: int = 0
+) -> Iterator[tuple[str, subprocess.Popen[str]]]:
     command = [
         sys.executable,
         "-m",
@@ -51,7 +53,8 @@ def source_process(root: Path) -> Iterator[tuple[str, subprocess.Popen[str]]]:
         "--store",
         str(root),
         "--port",
-        "0",
+        str(port),
+        *(["--enable-publications"] if publications else []),
     ]
     process = subprocess.Popen(  # noqa: S603 -- fixed owned child, no shell/provider env
         command,

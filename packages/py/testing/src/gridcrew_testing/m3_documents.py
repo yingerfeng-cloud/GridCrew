@@ -23,6 +23,14 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from gridcrew_testing.m3_publications import (
+    LOOKUP_ROUTE,
+    PREVIEW_ROUTE,
+    WRITE_ROUTE,
+    PublicationStore,
+)
+from gridcrew_testing.m3_publications import PROFILE as PUBLICATION_PROFILE
+
 VERSION = "gridcrew.synthetic-document-service.v1"
 KEY = re.compile(r"[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*")
 REQUEST_KEY = re.compile(r"[a-zA-Z0-9_.:-]{1,256}")
@@ -234,7 +242,13 @@ class DocumentStore:
             ]
 
 
-def make_server(store: DocumentStore, credential: str, *, port: int = 0) -> ThreadingHTTPServer:
+def make_server(
+    store: DocumentStore,
+    credential: str,
+    *,
+    port: int = 0,
+    publications: PublicationStore | None = None,
+) -> ThreadingHTTPServer:
     if (
         not credential
         or len(credential) > 8192
@@ -259,6 +273,27 @@ def make_server(store: DocumentStore, credential: str, *, port: int = 0) -> Thre
                 store.rejected(401)
                 self.reply(401, {"error": "source_authentication_required"})
                 return
+            if publications is not None:
+                preview = PREVIEW_ROUTE.fullmatch(self.path)
+                lookup = LOOKUP_ROUTE.fullmatch(self.path)
+                if preview is not None or lookup is not None:
+                    try:
+                        if preview is not None:
+                            values = self.headers.get_all("X-GridCrew-Publication-Intent", [])
+                            status, body = publications.preview(
+                                preview[1], values[0] if len(values) == 1 else ""
+                            )
+                        else:
+                            assert lookup is not None
+                            values = self.headers.get_all("X-GridCrew-Intent-Checksum", [])
+                            status, body = publications.lookup(
+                                lookup[1], values[0] if len(values) == 1 else ""
+                            )
+                    except (sqlite3.Error, ValueError):
+                        self.reply(500, {"error": "publication_storage_unavailable"})
+                        return
+                    self.reply(status, body)
+                    return
             match = ROUTE.fullmatch(self.path)
             request_key = self.headers.get("X-GridCrew-Request-Key", "")
             if (
@@ -280,13 +315,53 @@ def make_server(store: DocumentStore, credential: str, *, port: int = 0) -> Thre
             store.rejected(405)
             self.reply(405, {"error": "source_read_only"})
 
+        def do_PUT(self) -> None:
+            if publications is None:
+                store.rejected(405)
+                self.reply(405, {"error": "source_read_only"})
+                return
+            if not hmac.compare_digest(
+                self.headers.get("Authorization", "").encode(), ("Bearer " + credential).encode()
+            ):
+                store.rejected(401)
+                self.reply(401, {"error": "source_authentication_required"})
+                return
+            route = WRITE_ROUTE.fullmatch(self.path)
+            lengths = self.headers.get_all("Content-Length", [])
+            if (
+                route is None
+                or len(lengths) != 1
+                or not lengths[0].isascii()
+                or not lengths[0].isdigit()
+                or not 1 <= int(lengths[0]) <= 131072
+                or self.headers.get("Transfer-Encoding") is not None
+                or self.headers.get("Content-Encoding", "identity") != "identity"
+                or self.headers.get("Content-Type") != "application/json"
+            ):
+                store.rejected(400)
+                self.reply(400, {"error": "publication_request_invalid"})
+                return
+            try:
+                raw = self.rfile.read(int(lengths[0]))
+                status, body = publications.write(route[1], raw)
+            except (sqlite3.Error, ValueError, TimeoutError):
+                self.reply(500, {"error": "publication_storage_unavailable"})
+                return
+            self.reply(status, body)
+
         def reply(self, status: int, body: dict[str, Any]) -> None:
-            raw = json.dumps(body, ensure_ascii=False).encode()
+            if body.get("profile") == PUBLICATION_PROFILE:
+                raw = json.dumps(
+                    body, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode()
+            else:
+                # Preserve existing read wire bytes, including previously stored receipts.
+                raw = json.dumps(body, ensure_ascii=False).encode()
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Encoding", "identity")
             self.send_header("Content-Length", str(len(raw)))
-            if status == 200:
+            if status == 200 and "checksum" in body:
                 self.send_header("ETag", '"' + str(body["checksum"]) + '"')
             self.end_headers()
             self.wfile.write(raw)
@@ -297,8 +372,10 @@ def make_server(store: DocumentStore, credential: str, *, port: int = 0) -> Thre
 
 
 @contextmanager
-def running_server(store: DocumentStore, credential: str) -> Iterator[ThreadingHTTPServer]:
-    server = make_server(store, credential)
+def running_server(
+    store: DocumentStore, credential: str, *, publications: PublicationStore | None = None
+) -> Iterator[ThreadingHTTPServer]:
+    server = make_server(store, credential, publications=publications)
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
     thread.start()
     try:
@@ -316,12 +393,18 @@ def main() -> None:
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--create-from", type=Path)
     parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--enable-publications", action="store_true")
     args = parser.parse_args()
     store = DocumentStore(args.store, create=args.create_from is not None)
     if args.create_from is not None:
         store.import_preparation(args.create_from)
     credential = os.environ.get("GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN", "")
-    server = make_server(store, credential, port=args.port)
+    server = make_server(
+        store,
+        credential,
+        port=args.port,
+        publications=PublicationStore(store) if args.enable_publications else None,
+    )
     print(
         json.dumps(
             {
