@@ -568,7 +568,16 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
             await asyncio.to_thread(save)
 
 
-@pytest.mark.parametrize("mode", ["early", "restart", "cancel", "timeout", "tampered_resume"])
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "early",
+        "restart",
+        pytest.param("cancel", marks=pytest.mark.integration),
+        "timeout",
+        "tampered_resume",
+    ],
+)
 async def test_original_Task_input_wait_update_resume_and_strict_replay(
     mode: str, wait_temporal_cache: str
 ) -> None:
@@ -585,9 +594,20 @@ async def test_original_Task_input_wait_update_resume_and_strict_replay(
     f.decision = plan_request(inputs)
     assert f.decision.cognition.decision is not None
     f.plan = f.plan.model_copy(update={"decision": f.decision.cognition.decision})
-    async with await WorkflowEnvironment.start_time_skipping(
-        data_converter=DATA_CONVERTER, download_dest_dir=wait_temporal_cache
-    ) as env:
+    if mode == "cancel":
+        # Keep the early Activity-completion/cancel race, using the actual server.
+        # The older SDK test server emitted ACTIVITY_UNKNOWN in the full regression.
+        from scripts.prepare_m3_temporal_cli import prepare
+
+        cli = await asyncio.to_thread(prepare, download=False)
+        environment = await WorkflowEnvironment.start_local(
+            data_converter=DATA_CONVERTER, dev_server_existing_path=str(cli), ui=False
+        )
+    else:
+        environment = await WorkflowEnvironment.start_time_skipping(
+            data_converter=DATA_CONVERTER, download_dest_dir=wait_temporal_cache
+        )
+    async with environment as env:
         p = WaitPorts(env.client, f, mode == "early")
         p.tamper = mode == "tampered_resume"
         async with (

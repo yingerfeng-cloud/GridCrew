@@ -1,5 +1,7 @@
 # GridCrew 任务书索引
 
+- [M3 S4 Agent 人工审批轮次](GridCrew_M3_S4_Agent人工审批轮次执行记录.md) - 原子轮次/决定/回执、当前来源和原生核验；正式 Task 调度及批准后恢复尚未启用。
+
 - [M3 S4 Agent 审批主题登记](GridCrew_M3_S4_Agent审批主题登记执行记录.md) - 原模型/计划来源、受保护主题、当前指派权限和事务准备；正式 Task 尚未调度人工审批。
 
 - [M3 S4 Agent 跨 Run 续办](GridCrew_M3_S4_Agent跨Run续办执行记录.md) - 补参后 Continue-As-New、原生登记/取消及父子 Replay；数据库和模型运行门禁仍待验证。

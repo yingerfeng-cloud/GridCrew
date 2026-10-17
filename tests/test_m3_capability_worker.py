@@ -114,6 +114,9 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert graph.approval_opening is not None
     assert graph.approval_opening._preparer.plans is graph.plans._reader
     assert graph.approval_opening._preparer.registry is checks._registry
+    assert graph.approval_subjects is not None
+    assert graph.approval_subjects.decisions is decision
+    assert graph.approval_subjects.authorization is graph.approval_opening._preparer.authorization
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(
@@ -198,6 +201,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         input_values=Mock(),
         input_opening=SimpleNamespace(open_input=Mock()),
         approval_opening=SimpleNamespace(prepare_approval=Mock()),
+        approval_subjects=None,
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)

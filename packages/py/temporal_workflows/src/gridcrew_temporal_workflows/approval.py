@@ -7,14 +7,17 @@ from datetime import timedelta
 
 from gridcrew_contracts import (
     ApprovalCommandMessage,
-    ApprovalWorkflowInput,
     ApprovalWorkflowOutcome,
     CommandProcessingResult,
+)
+from gridcrew_contracts.task_agent_approval_round import (
+    HumanApprovalInput,
+    TaskAgentApprovalWorkflowInput,
 )
 from temporalio import workflow
 from temporalio.exceptions import ActivityError, CancelledError, is_cancelled_exception
 
-from gridcrew_temporal_workflows.activity_policy import activity_options
+from gridcrew_temporal_workflows.activity_policy import ActivityOptions, activity_options
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_BEGIN_ACTIVITY_NAME,
     APPROVAL_DECIDE_ACTIVITY_NAME,
@@ -29,7 +32,7 @@ class HumanApprovalWorkflow:
     """One immutable approval round; no browser connection or long Activity is held."""
 
     def __init__(self) -> None:
-        self._request: ApprovalWorkflowInput | None = None
+        self._request: HumanApprovalInput | None = None
         self._outcome: ApprovalWorkflowOutcome | None = None
         self._decision_lock = asyncio.Lock()
         self._notice_count = 0
@@ -43,7 +46,7 @@ class HumanApprovalWorkflow:
             self._notice_count += 1
 
     @workflow.run
-    async def run(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowOutcome:
+    async def run(self, request: HumanApprovalInput) -> ApprovalWorkflowOutcome:
         drain_on_cancel = workflow.patched("m2-s5-approval-handler-drain-v1")
         self._bounded_activities = workflow.patched("m2-s5-approval-activity-budgets-v1")
         try:
@@ -54,14 +57,19 @@ class HumanApprovalWorkflow:
                 await asyncio.shield(workflow.wait_condition(workflow.all_handlers_finished))
             raise
 
-    async def _run_round(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowOutcome:
+    def _options(self) -> ActivityOptions:
+        if isinstance(self._request, TaskAgentApprovalWorkflowInput):
+            return activity_options("projection", hardened=True, legacy_heartbeat=True)
+        return activity_options("projection", hardened=self._bounded_activities)
+
+    async def _run_round(self, request: HumanApprovalInput) -> ApprovalWorkflowOutcome:
         self._request = request
         await workflow.execute_activity(
             APPROVAL_BEGIN_ACTIVITY_NAME,
             request,
             task_queue=TASK_CONTROL_TASK_QUEUE,
-            result_type=ApprovalWorkflowInput,
-            **activity_options("projection", hardened=self._bounded_activities),
+            result_type=type(request),
+            **self._options(),
         )
         remaining = max(request.deadline_at - workflow.now(), timedelta(0))
         try:
@@ -74,7 +82,7 @@ class HumanApprovalWorkflow:
                         request,
                         task_queue=TASK_CONTROL_TASK_QUEUE,
                         result_type=ApprovalWorkflowOutcome,
-                        **activity_options("projection", hardened=self._bounded_activities),
+                        **self._options(),
                     )
         await workflow.wait_condition(workflow.all_handlers_finished)
         if self._outcome is None:
@@ -96,7 +104,7 @@ class HumanApprovalWorkflow:
                 message,
                 task_queue=TASK_CONTROL_TASK_QUEUE,
                 result_type=CommandProcessingResult,
-                **activity_options("projection", hardened=self._bounded_activities),
+                **self._options(),
             )
             if result.phase == "completed":
                 if result.approval_outcome is None:

@@ -362,6 +362,9 @@ class SqlTaskAgentApprovalPreparer:
                 subject_checksum=task_agent_approval_subject_checksum(document, approval_id),
                 round=request.round,
                 deadline_at=request.deadline_at,
+                risk_level=proposal.risk_level,
+                input_revision_id=proposal.input_revision_id,
+                parent=binding,
             )
             if operation is not None:
                 return reference

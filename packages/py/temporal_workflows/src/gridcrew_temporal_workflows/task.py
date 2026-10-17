@@ -40,6 +40,10 @@ from gridcrew_contracts.task_agent import (
     TaskAgentPlanAdmission,
     TaskAgentStepAdmission,
 )
+from gridcrew_contracts.task_agent_approval_round import (
+    TaskAgentApprovalRoundAdmission,
+    agent_approval_round_checksum,
+)
 from gridcrew_contracts.task_agent_checkpoint import (
     TaskAgentCheckpointRequest,
     task_agent_checkpoint_checksum,
@@ -68,6 +72,7 @@ from temporalio.exceptions import (
 
 from gridcrew_temporal_workflows import task_agent
 from gridcrew_temporal_workflows.activity_policy import activity_options
+from gridcrew_temporal_workflows.agent_approval_execution import AGENT_APPROVAL_ROUND_QUERY
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
     TASK_ACCEPT_INPUT_ACTIVITY_NAME,
@@ -635,6 +640,24 @@ class DigitalEmployeeTaskWorkflow:
     @workflow.query(name=task_agent.APPROVAL_OPEN_ADMISSION_QUERY)
     def agent_approval_prepare_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("approval_open", "preparing_agent_approval")
+
+    @workflow.query(name=AGENT_APPROVAL_ROUND_QUERY)
+    def agent_approval_round_admission(self) -> TaskAgentApprovalRoundAdmission:
+        request = self._agent_query.approval_round
+        if request is None or self._phase != "waiting_agent_approval":
+            raise ApplicationError(
+                "Task has no current Agent human approval round",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return TaskAgentApprovalRoundAdmission(
+            request_checksum=agent_approval_round_checksum(request),
+            child_workflow_id=request.child_workflow_id,
+            workflow_build_id=workflow.info().get_current_build_id(),
+            run_generation=request.parent.run_generation,
+            deadline_at=request.deadline_at,
+            cancel_requested=self._closing or workflow.cancellation_reason() is not None,
+        )
 
     @workflow.query(name=task_agent.RESTORE_ADMISSION_QUERY)
     def agent_restore_admission(self) -> TaskAgentPlanAdmission:

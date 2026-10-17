@@ -222,11 +222,19 @@ class TaskAgentApprovalReference(FrozenContract):
     subject_checksum: Checksum
     round: Annotated[int, Field(strict=True, ge=1, le=6)]
     deadline_at: AwareDatetime
+    # Earlier preparation references omit this summary; omission remains unknown.
+    risk_level: Risk | None = Field(default=None, exclude_if=lambda value: value is None)
+    input_revision_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    parent: ModelExecutionBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_ids(self) -> Self:
         non_nil_uuid(self.operation_id, "operation_id")
         non_nil_uuid(self.approval_id, "approval_id")
+        if self.input_revision_id is not None:
+            non_nil_uuid(self.input_revision_id, "input_revision_id")
         return self
 
 

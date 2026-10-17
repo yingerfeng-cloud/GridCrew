@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts import (
     ApprovalCommandMessage,
-    ApprovalWorkflowInput,
     ApprovalWorkflowOutcome,
     CommandProcessingResult,
 )
+from gridcrew_contracts.task_agent_approval_round import HumanApprovalInput
 from gridcrew_persistence import SqlApprovalActivityStore
 from gridcrew_temporal_workflows import (
     APPROVAL_BEGIN_ACTIVITY_NAME,
@@ -23,13 +24,13 @@ class ApprovalControlActivities:
         self._store = store
 
     @activity.defn(name=APPROVAL_BEGIN_ACTIVITY_NAME)
-    async def begin_approval(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowInput:
+    async def begin_approval(self, request: HumanApprovalInput) -> HumanApprovalInput:
         workflow_id, run_id = _child_identity()
         activity.heartbeat({"phase": "approval-begin", "approval_id": str(request.approval_id)})
         try:
             return await self._store.begin(request, workflow_id=workflow_id, run_id=run_id)
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
     @activity.defn(name=APPROVAL_DECIDE_ACTIVITY_NAME)
     async def decide_approval(self, message: ApprovalCommandMessage) -> CommandProcessingResult:
@@ -38,16 +39,16 @@ class ApprovalControlActivities:
         try:
             return await self._store.decide(message, workflow_id=workflow_id, run_id=run_id)
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
     @activity.defn(name=APPROVAL_TIMEOUT_ACTIVITY_NAME)
-    async def timeout_approval(self, request: ApprovalWorkflowInput) -> ApprovalWorkflowOutcome:
+    async def timeout_approval(self, request: HumanApprovalInput) -> ApprovalWorkflowOutcome:
         workflow_id, run_id = _child_identity()
         activity.heartbeat({"phase": "approval-timeout", "approval_id": str(request.approval_id)})
         try:
             return await self._store.timeout(request, workflow_id=workflow_id, run_id=run_id)
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
 
 def _child_identity() -> tuple[str, str]:
@@ -62,7 +63,7 @@ def _child_identity() -> tuple[str, str]:
 
 
 def _activity_error(error: Exception) -> ApplicationError:
-    non_retryable = isinstance(error, ValueError)
+    non_retryable = isinstance(error, (ValueError, PlatformApplicationError))
     return ApplicationError(
         "Approval Activity failed",
         type="GridCrewInvalidTaskFact" if non_retryable else "GridCrewApprovalStoreUnavailable",

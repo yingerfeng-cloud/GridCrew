@@ -16,6 +16,7 @@ from gridcrew_application import (
     ResourceAttributes,
     ResourceScope,
 )
+from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts import (
     ApprovalCommandMessage,
     ApprovalWorkflowInput,
@@ -23,6 +24,10 @@ from gridcrew_contracts import (
     CommandProcessingResult,
     SubmitApprovalDecisionRequest,
     approval_subject_digest,
+)
+from gridcrew_contracts.task_agent_approval_round import (
+    HumanApprovalInput,
+    TaskAgentApprovalWorkflowInput,
 )
 from gridcrew_domain import ActorType
 from sqlalchemy import select
@@ -45,6 +50,7 @@ from gridcrew_persistence.models import (
     TaskCommand,
     WorkflowExecutionChain,
 )
+from gridcrew_persistence.task_agent_approval_rounds import SqlTaskAgentApprovalSubjects
 
 _TIMEOUT_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m2/approval-timeout/v1")
 
@@ -54,31 +60,43 @@ class SqlApprovalActivityStore:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
+        agent_subjects: SqlTaskAgentApprovalSubjects | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._authorization = authorization
+        self._agent_subjects = agent_subjects
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> SqlApprovalActivityStore:
+    def from_engine(
+        cls, engine: AsyncEngine, agent_subjects: SqlTaskAgentApprovalSubjects | None = None
+    ) -> SqlApprovalActivityStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
             AuthorizationService(
                 SqlAuthorizationReader.from_engine(engine),
                 SqlSecurityAuditWriter.from_engine(engine),
             ),
+            agent_subjects,
         )
 
     async def begin(
         self,
-        request: ApprovalWorkflowInput,
+        request: HumanApprovalInput,
         *,
         workflow_id: str,
         run_id: str,
-    ) -> ApprovalWorkflowInput:
+    ) -> HumanApprovalInput:
         async with self._session_factory() as session, session.begin():
             task = await _task(session, request.tenant_id, request.task_id)
-            _validate_request(task, request)
-            await _validate_subject(session, task, request)
+            if isinstance(request, TaskAgentApprovalWorkflowInput):
+                if self._agent_subjects is None:
+                    raise ValueError("Agent approval subject consumer is unavailable")
+                await self._agent_subjects.read(
+                    session, task, request, workflow_id=workflow_id, run_id=run_id, phase="begin"
+                )
+            else:
+                _validate_request(task, request)
+                await _validate_subject(session, task, request)
             await _require_parent_chain(session, task, workflow_id)
             await lock_approval(session, request.tenant_id, request.approval_id)
             _, assignment = await self._authorization.authorize_with_snapshot(
@@ -108,16 +126,21 @@ class SqlApprovalActivityStore:
                     Approval.tenant_id == request.tenant_id, Approval.id == request.approval_id
                 )
             )
+            approval_type = (
+                "agent_plan"
+                if isinstance(request, TaskAgentApprovalWorkflowInput)
+                else "deliver_result"
+            )
             if approval is None:
                 approval = Approval(
                     id=request.approval_id,
                     tenant_id=request.tenant_id,
                     task_id=request.task_id,
-                    approval_type="deliver_result",
+                    approval_type=approval_type,
                 )
                 session.add(approval)
                 await session.flush()
-            elif approval.task_id != request.task_id or approval.approval_type != "deliver_result":
+            elif approval.task_id != request.task_id or approval.approval_type != approval_type:
                 raise ValueError("approval identity was reused for another task")
             round_record = await session.scalar(
                 select(ApprovalRound)
@@ -128,6 +151,7 @@ class SqlApprovalActivityStore:
                 )
                 .with_for_update()
             )
+            created_round = round_record is None
             if round_record is None:
                 session.add(
                     ApprovalRound(
@@ -157,8 +181,16 @@ class SqlApprovalActivityStore:
                 or round_record.child_run_id != run_id
                 or round_record.deadline_at != request.deadline_at
                 or round_record.input_revision_id != request.input_revision_id
+                or round_record.risk_level != request.risk_level
             ):
                 raise ValueError("approval round does not match its Temporal child")
+            if isinstance(request, TaskAgentApprovalWorkflowInput):
+                assert self._agent_subjects is not None
+                if created_round:
+                    await _audit_agent_round(
+                        session, task, request, workflow_id, run_id, assignment.policy_versions
+                    )
+                await self._agent_subjects.revalidate(session, task, request, "begin")
             await session.flush()
         return request
 
@@ -224,6 +256,8 @@ class SqlApprovalActivityStore:
                 return await _reject(session, command, "approval_target_changed", run_id)
             if round_record.status_view != "pending":
                 return await _reject(session, command, "approval_round_closed", run_id)
+            if approval.approval_type not in {"deliver_result", "agent_plan"}:
+                return await _reject(session, command, "approval_subject_unavailable", run_id)
             if round_record.deadline_at <= datetime.now(UTC):
                 return await _reject(session, command, "approval_round_expired", run_id)
             if snapshot is None or not decision.allowed:
@@ -255,6 +289,21 @@ class SqlApprovalActivityStore:
             )
             if winner is not None:
                 return await _reject(session, command, "approval_round_closed", run_id)
+            agent_request = None
+            if approval.approval_type == "agent_plan":
+                if self._agent_subjects is None:
+                    return await _reject(session, command, "approval_subject_unavailable", run_id)
+                try:
+                    agent_request = await self._agent_subjects.for_round(
+                        session,
+                        task,
+                        round_record,
+                        workflow_id=workflow_id,
+                        run_id=run_id,
+                        phase="decide",
+                    )
+                except (ValueError, PlatformApplicationError):
+                    return await _reject(session, command, "approval_subject_changed", run_id)
             now = datetime.now(UTC)
             outcome = ApprovalWorkflowOutcome(
                 approval_id=approval.id,
@@ -314,6 +363,9 @@ class SqlApprovalActivityStore:
                 actor_type="human",
                 reason=payload.reason,
             )
+            if agent_request is not None:
+                assert self._agent_subjects is not None
+                await self._agent_subjects.revalidate(session, task, agent_request, "decide")
             await session.flush()
             return CommandProcessingResult(
                 command_id=message.command_id,
@@ -325,13 +377,13 @@ class SqlApprovalActivityStore:
 
     async def timeout(
         self,
-        request: ApprovalWorkflowInput,
+        request: HumanApprovalInput,
         *,
         workflow_id: str,
         run_id: str,
     ) -> ApprovalWorkflowOutcome:
         async with self._session_factory() as session, session.begin():
-            task, _, round_record = await _round(
+            task, approval, round_record = await _round(
                 session, request.tenant_id, request.approval_id, request.round
             )
             if (
@@ -339,8 +391,20 @@ class SqlApprovalActivityStore:
                 or round_record.child_workflow_id != workflow_id
                 or round_record.child_run_id != run_id
                 or round_record.subject_digest != request.subject_digest
+                or approval.approval_type
+                != (
+                    "agent_plan"
+                    if isinstance(request, TaskAgentApprovalWorkflowInput)
+                    else "deliver_result"
+                )
             ):
                 raise ValueError("approval timer targets another Temporal child")
+            if isinstance(request, TaskAgentApprovalWorkflowInput):
+                if self._agent_subjects is None:
+                    raise ValueError("Agent approval subject consumer is unavailable")
+                await self._agent_subjects.read(
+                    session, task, request, workflow_id=workflow_id, run_id=run_id, phase="timeout"
+                )
             winner = await session.scalar(
                 select(ApprovalDecision).where(
                     ApprovalDecision.tenant_id == request.tenant_id,
@@ -439,6 +503,9 @@ class SqlApprovalActivityStore:
                 actor_type="digital_employee",
                 reason="Temporal approval deadline elapsed",
             )
+            if isinstance(request, TaskAgentApprovalWorkflowInput):
+                assert self._agent_subjects is not None
+                await self._agent_subjects.revalidate(session, task, request, "timeout")
             await session.flush()
             return outcome
 
@@ -746,6 +813,85 @@ async def _audit_decision(
                 status="pending",
                 attempt_count=0,
                 available_at=outcome.decided_at,
+            ),
+        ]
+    )
+
+
+async def _audit_agent_round(
+    session: AsyncSession,
+    task: Task,
+    request: TaskAgentApprovalWorkflowInput,
+    workflow_id: str,
+    run_id: str,
+    policy_versions: tuple[str, ...],
+) -> None:
+    principal = await session.get(Principal, request.execution_principal_id)
+    if (
+        principal is None
+        or principal.status != "active"
+        or principal.actor_type not in {"service", "digital_employee"}
+    ):
+        raise ValueError("Agent approval round initiator is unavailable")
+    now = datetime.now(UTC)
+    summary = {
+        "task_id": str(task.id),
+        "approval_id": str(request.approval_id),
+        "round": request.round,
+        "subject_digest": request.subject_digest,
+        "preparation_operation_id": str(request.preparation.operation_id),
+        "document_checksum": request.preparation.document_checksum,
+        "input_digest": request.input_digest,
+        "risk_level": request.risk_level,
+        "child_workflow_id": workflow_id,
+        "child_run_id": run_id,
+        "parent_run_id": request.parent.run_id,
+        "run_generation": request.parent.run_generation,
+    }
+    session.add_all(
+        [
+            AuditEvent(
+                id=uuid4(),
+                tenant_id=task.tenant_id,
+                organization_id=task.organization_id,
+                workspace_id=task.workspace_id,
+                actor_id=principal.id,
+                actor_type=principal.actor_type,
+                action="approval:round_opened",
+                object_type="approval",
+                object_id=request.approval_id,
+                before_summary=None,
+                after_summary=summary,
+                reason="Prepared Agent subject admitted by its native child",
+                result="success",
+                policy_versions=list(policy_versions),
+                schema_version=1,
+                correlation_id=request.correlation_id,
+                trace_id=request.trace_id,
+                occurred_at=now,
+            ),
+            OutboxEvent(
+                event_id=uuid4(),
+                event_type="gridcrew.approval.round_opened.v1",
+                schema_version=1,
+                tenant_id=task.tenant_id,
+                organization_id=task.organization_id,
+                workspace_id=task.workspace_id,
+                actor_id=principal.id,
+                actor_type=principal.actor_type,
+                occurred_at=now,
+                producer="gridcrew-worker-tool",
+                correlation_id=request.correlation_id,
+                causation_id=None,
+                trace_id=request.trace_id,
+                idempotency_key=f"agent-approval-round:{request.approval_id}:{request.round}",
+                aggregate_type="approval",
+                aggregate_id=request.approval_id,
+                aggregate_version=request.round,
+                payload={"aggregate_id": str(request.approval_id), "result": summary},
+                status="pending",
+                attempt_count=0,
+                available_at=now,
             ),
         ]
     )

@@ -1,0 +1,593 @@
+"""Consume a protected Agent subject in the original human approval kernel.
+
+Source rechecking is read-only and bound to the actual child/parent round. It
+never changes a model deadline, creates a model request or grants Tool execution.
+"""
+
+import base64
+import hashlib
+import json
+from datetime import UTC, datetime
+from uuid import UUID, uuid5
+
+from gridcrew_application import (
+    AuthenticationMethod,
+    AuthorizationDenied,
+    AuthorizationRequest,
+    AuthorizationService,
+    AuthorizationSubject,
+    InvalidMutation,
+    ResourceAttributes,
+    ResourceNotFound,
+    ResourceScope,
+)
+from gridcrew_application.model_execution import NativeTaskAgentApprovalRoundVerifier
+from gridcrew_application.policy import Action
+from gridcrew_application.task_agent_approvals import prepare_task_agent_approval_subject
+from gridcrew_application.task_agent_plans import task_agent_plan
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
+from gridcrew_contracts.task_agent_approval import (
+    TaskAgentApprovalDocument,
+    TaskAgentApprovalReference,
+    task_agent_approval_open_checksum,
+    task_agent_approval_subject_checksum,
+)
+from gridcrew_contracts.task_agent_approval_round import (
+    ApprovalRoundPhase,
+    TaskAgentApprovalWorkflowInput,
+    agent_approval_workflow_input,
+)
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
+from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from gridcrew_persistence.agent_decision_evidence import (
+    KIND,
+    SOURCE,
+    SqlAgentDecisionEvidence,
+    _reference,
+)
+from gridcrew_persistence.input_activities import _latest_revision
+from gridcrew_persistence.model_call_models import (
+    ModelCall,
+    ModelCallAttempt,
+    ModelCallSendBinding,
+    ModelCallStoredReceipt,
+)
+from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_input_evidence import _binding as input_binding
+from gridcrew_persistence.model_observations import bound_send
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    ApprovalRound,
+    EmployeeRelease,
+    Evidence,
+    Principal,
+    Task,
+    WorkflowExecutionChain,
+    WorkflowExecutionRun,
+)
+from gridcrew_persistence.task_agent_approval_opening import (
+    OPERATION,
+    task_agent_approval_id,
+    task_agent_approval_operation_id,
+)
+
+
+class _RoundSourceProof:
+    def __init__(
+        self,
+        native: NativeTaskAgentApprovalRoundVerifier,
+        frame: TaskAgentApprovalWorkflowInput,
+        original: ModelCallRequest,
+        phase: ApprovalRoundPhase,
+    ) -> None:
+        self.native, self.frame, self.original, self.phase = native, frame, original, phase
+
+    async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
+        if binding != self.frame.parent or request != self.original:
+            raise InvalidMutation("Human round source differs from its original model reference")
+        await self.native.verify(self.frame, self.phase)
+
+
+class SqlTaskAgentApprovalSubjects:
+    def __init__(
+        self,
+        decisions: SqlAgentDecisionEvidence,
+        authorization: AuthorizationService,
+        native: NativeTaskAgentApprovalRoundVerifier,
+    ) -> None:
+        self.decisions, self.authorization, self.native = decisions, authorization, native
+
+    async def revalidate(
+        self,
+        session: AsyncSession,
+        task: Task,
+        request: TaskAgentApprovalWorkflowInput,
+        phase: ApprovalRoundPhase,
+    ) -> None:
+        """Final reference-only fence after any approval fact/audit I/O."""
+        if phase != "timeout":
+            if phase == "decide" and datetime.now(UTC) >= request.deadline_at:
+                raise InvalidMutation("Human approval deadline expired during source revalidation")
+            await self._authorize(session, task, request.approval_id)
+            manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+            if (
+                request.execution_principal_id,
+                request.approver_principal_id,
+                request.escalation_principal_id,
+            ) != (
+                manifest.execution_principal_id,
+                manifest.approver_principal_id,
+                manifest.escalation_principal_id,
+            ):
+                raise InvalidMutation("Human subject assignment changed")
+            revision = await _latest_revision(session, task)
+            if (request.input_digest, request.input_revision_id) != (
+                (revision.input_digest, revision.id)
+                if revision is not None
+                else (task.input_digest, None)
+            ):
+                raise InvalidMutation("Human round targets a stale accepted input")
+        await self._execution(session, task, request)
+        await self.native.verify(request, phase)
+
+    async def _authorize(
+        self, session: AsyncSession, task: Task, approval_id: UUID
+    ) -> AuthorizationSubject:
+        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        if (
+            payload_checksum(manifest.model_dump(mode="json")) != task.input_digest
+            or manifest.approver_principal_id is None
+            or task.requester_principal_id == manifest.approver_principal_id
+            or task.requester_principal_id == manifest.escalation_principal_id
+        ):
+            raise InvalidMutation("Human round requires fixed independent Task assignments")
+        executor = None
+        for identity, action, human in (
+            (manifest.execution_principal_id, Action.EXECUTION_OPERATE, False),
+            (manifest.approver_principal_id, Action.APPROVAL_DECIDE, True),
+        ):
+            row = await session.get(Principal, identity)
+            if (
+                row is None
+                or row.status != "active"
+                or (
+                    row.actor_type != "human"
+                    if human
+                    else row.actor_type not in {"service", "digital_employee"}
+                )
+            ):
+                raise AuthorizationDenied("Human round identity is unavailable")
+            actor_type = ActorType(row.actor_type)
+            context, decision = await self.authorization.authorize(
+                principal_id=identity,
+                actor_type=actor_type,
+                authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+                tenant_id=task.tenant_id,
+                request=AuthorizationRequest(
+                    action.value,
+                    "approval" if human else "workflow_execution",
+                    approval_id if human else task.id,
+                    ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
+                ),
+                resource=ResourceAttributes(task.owner_principal_id),
+                source_fingerprint="internal:agent-approval-round",
+                correlation_id=str(approval_id),
+                trace_id=task.id.hex,
+            )
+            if (
+                context is None
+                or not decision.allowed
+                or (context.tenant_id, context.principal_id, context.actor_type)
+                != (task.tenant_id, identity, actor_type)
+            ):
+                raise AuthorizationDenied("Current human-round permission is required")
+            if not human:
+                executor = AuthorizationSubject(
+                    identity,
+                    actor_type,
+                    AuthenticationMethod.TRUSTED_SYSTEM,
+                    task.tenant_id,
+                    "internal:agent-approval-round",
+                    str(approval_id),
+                    task.id.hex,
+                )
+        assert executor is not None
+        return executor
+
+    async def for_round(
+        self,
+        session: AsyncSession,
+        task: Task,
+        record: ApprovalRound,
+        *,
+        workflow_id: str,
+        run_id: str,
+        phase: ApprovalRoundPhase,
+    ) -> TaskAgentApprovalWorkflowInput:
+        if phase != "timeout":
+            await self._authorize(session, task, record.approval_id)
+        operation_id = uuid5(record.approval_id, f"round:{record.round}")
+        document, reference = await self._load(session, task, operation_id)
+        request = agent_approval_workflow_input(document, reference)
+        if (
+            record.child_workflow_id != workflow_id
+            or record.child_run_id != run_id
+            or (
+                record.subject_digest,
+                record.target_action,
+                record.input_revision_id,
+                record.risk_level,
+                record.approver_principal_id,
+                record.escalation_principal_id,
+                record.deadline_at,
+            )
+            != (
+                request.subject_digest,
+                request.target_action,
+                request.input_revision_id,
+                request.risk_level,
+                request.approver_principal_id,
+                request.escalation_principal_id,
+                request.deadline_at,
+            )
+        ):
+            raise InvalidMutation("Human round differs from its original protected subject")
+        await self.read(session, task, request, workflow_id=workflow_id, run_id=run_id, phase=phase)
+        return request
+
+    async def read(
+        self,
+        session: AsyncSession,
+        task: Task,
+        request: TaskAgentApprovalWorkflowInput,
+        *,
+        workflow_id: str,
+        run_id: str,
+        phase: ApprovalRoundPhase,
+    ) -> TaskAgentApprovalDocument:
+        request = TaskAgentApprovalWorkflowInput.model_validate(request.model_dump())
+        if (task.tenant_id, task.id) != (request.tenant_id, request.task_id) or (
+            workflow_id != request.child_workflow_id or not run_id
+        ):
+            raise InvalidMutation("Human subject belongs to another Task or child")
+        # Authorization and actual parent/child proof precede protected source reads.
+        if phase != "timeout":
+            await self._authorize(session, task, request.approval_id)
+            manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+            if (
+                request.execution_principal_id,
+                request.approver_principal_id,
+                request.escalation_principal_id,
+            ) != (
+                manifest.execution_principal_id,
+                manifest.approver_principal_id,
+                manifest.escalation_principal_id,
+            ):
+                raise InvalidMutation("Human subject assignment changed")
+        await self._execution(session, task, request)
+        await self.native.verify(request, phase)
+        document, reference = await self._load(session, task, request.preparation.operation_id)
+        if request != agent_approval_workflow_input(document, reference):
+            raise InvalidMutation("Human round frame differs from its original preparation")
+        if phase != "timeout":
+            revision = await _latest_revision(session, task)
+            if (
+                request.input_digest,
+                request.input_revision_id,
+                document.subject.input_revision,
+            ) != (
+                (revision.input_digest, revision.id, revision.round + 1)
+                if revision is not None
+                else (task.input_digest, None, 1)
+            ):
+                raise InvalidMutation("Human round targets a stale accepted input")
+            await self._sources(session, task, request, document, phase)
+            await self._authorize(session, task, request.approval_id)
+        # Timeout only records a negative Temporal fact; source revocation cannot erase it.
+        await self._execution(session, task, request)
+        await self.native.verify(request, phase)
+        return document
+
+    async def _execution(
+        self, session: AsyncSession, task: Task, request: TaskAgentApprovalWorkflowInput
+    ) -> None:
+        parent = request.parent
+        chain = await session.get(WorkflowExecutionChain, (task.tenant_id, task.id))
+        run = await session.get(
+            WorkflowExecutionRun, (task.tenant_id, task.id, parent.run_generation)
+        )
+        if (
+            chain is None
+            or run is None
+            or (
+                chain.namespace,
+                chain.workflow_id,
+                chain.current_run_id,
+                chain.current_generation,
+                chain.workflow_type,
+                chain.task_queue,
+                chain.worker_build_id,
+                run.run_id,
+                run.worker_build_id,
+                run.closed_at,
+                run.close_status,
+            )
+            != (
+                parent.namespace,
+                parent.workflow_id,
+                parent.run_id,
+                parent.run_generation,
+                parent.workflow_type,
+                parent.workflow_task_queue,
+                parent.workflow_build_id,
+                parent.run_id,
+                parent.workflow_build_id,
+                None,
+                None,
+            )
+        ):
+            raise InvalidMutation("Human round requires its current registered parent Run")
+
+    async def _load(
+        self, session: AsyncSession, task: Task, operation_id: UUID
+    ) -> tuple[TaskAgentApprovalDocument, TaskAgentApprovalReference]:
+        operation = await session.get(ActivityOperation, (task.tenant_id, operation_id))
+        if operation is None:
+            raise ResourceNotFound("Human subject preparation is unavailable")
+        document = TaskAgentApprovalDocument.model_validate(operation.external_receipt)
+        request = document.request
+        s, c = document.subject, request.decision.inputs.context
+        checksum = payload_checksum(document.model_dump(mode="json"))
+        identity = task_agent_approval_id(request)
+        if (
+            operation_id != task_agent_approval_operation_id(request)
+            or (
+                task.tenant_id,
+                task.id,
+                task.organization_id,
+                task.workspace_id,
+                task.employee_release_id,
+            )
+            != (
+                s.scope.tenant_id,
+                s.task_id,
+                s.scope.organization_id,
+                s.scope.workspace_id,
+                s.release.object_id,
+            )
+            or (c.scope, c.owner_id) != (s.scope, task.id)
+            or (
+                operation.tenant_id,
+                operation.operation_id,
+                operation.task_id,
+                operation.operation_type,
+                operation.target_type,
+                operation.target_id,
+                operation.request_hash,
+                operation.result_digest,
+                operation.state,
+                operation.first_run_id,
+                operation.completed_run_id,
+            )
+            != (
+                task.tenant_id,
+                task_agent_approval_operation_id(request),
+                task.id,
+                OPERATION,
+                "employee_release",
+                task.employee_release_id,
+                task_agent_approval_open_checksum(request),
+                checksum,
+                "applied",
+                document.binding.run_id,
+                document.binding.run_id,
+            )
+        ):
+            raise InvalidMutation("Human subject differs from its immutable preparation fact")
+        return document, TaskAgentApprovalReference(
+            operation_id=operation_id,
+            approval_id=identity,
+            document_checksum=checksum,
+            subject_checksum=task_agent_approval_subject_checksum(document, identity),
+            round=request.round,
+            deadline_at=request.deadline_at,
+            risk_level=s.risk_level,
+            input_revision_id=s.input_revision_id,
+            parent=document.binding,
+        )
+
+    async def _sources(
+        self,
+        session: AsyncSession,
+        task: Task,
+        frame: TaskAgentApprovalWorkflowInput,
+        document: TaskAgentApprovalDocument,
+        phase: ApprovalRoundPhase,
+    ) -> None:
+        """Recheck actual captured bytes without reissuing or extending a model request."""
+        decision = document.request.decision
+        candidate = decision.cognition.decision
+        assert candidate is not None
+        call = await session.scalar(
+            select(ModelCall).where(
+                ModelCall.tenant_id == task.tenant_id, ModelCall.id == candidate.call_id
+            )
+        )
+        row = await session.scalar(
+            select(ModelCallStoredReceipt).where(
+                ModelCallStoredReceipt.tenant_id == task.tenant_id,
+                ModelCallStoredReceipt.call_id == candidate.call_id,
+                ModelCallStoredReceipt.id == candidate.receipt_id,
+            )
+        )
+        evidence = await session.get(Evidence, candidate.evidence_id)
+        release = await session.scalar(
+            select(EmployeeRelease).where(
+                EmployeeRelease.tenant_id == task.tenant_id,
+                EmployeeRelease.id == task.employee_release_id,
+            )
+        )
+        if call is None or row is None or evidence is None or release is None:
+            raise ResourceNotFound("Original approval sources are unavailable")
+        original = _request(call)
+        if (
+            ModelCallInputs.model_validate(
+                original.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+            )
+            != decision.inputs
+            or call.state != "received"
+            or call.request_hash != decision.cognition.invocation.request_hash
+            or original.request_hash != call.request_hash
+        ):
+            raise InvalidMutation("Human subject model source changed")
+        receipt = ModelCallReceipt.model_validate(row.body)
+        if (row.tenant_id, row.call_id, row.id, row.attempt_number) != (
+            task.tenant_id,
+            call.id,
+            candidate.receipt_id,
+            receipt.attempt,
+        ) or payload_checksum(receipt.model_dump(mode="json")) != row.checksum:
+            raise InvalidMutation("Human subject receipt changed")
+        _, send = await bound_send(session, original, call.id, receipt.attempt)
+        operation = await session.get(ActivityOperation, (task.tenant_id, call.operation_id))
+        if operation is None or operation.request_hash != original.request_hash:
+            raise InvalidMutation("Human subject has no original funded operation")
+        producer = self.decisions
+        _, subject = await producer._original_actor(
+            session, original, operation, candidate.evidence_id
+        )
+        observed = await producer._observations.read_observation(session, original, receipt)
+        await producer._observations.verify_consistent_receipts(session, original, receipt)
+        old = AgentDecisionEvidenceDocument.model_validate(evidence.verification_details)
+        observation_row = (
+            await session.get(Evidence, receipt.evidence_ids[0])
+            if len(receipt.evidence_ids) == 1
+            else None
+        )
+        if (
+            observation_row is None
+            or old.observation_evidence_id != observation_row.id
+            or old.observation_evidence_checksum != observation_row.checksum
+            or _reference(evidence.id, old) != candidate
+            or (
+                evidence.tenant_id,
+                evidence.organization_id,
+                evidence.workspace_id,
+                evidence.source_kind,
+                evidence.source,
+                evidence.verification_status,
+                evidence.checksum,
+                evidence.request_id,
+                evidence.service_or_model_version,
+                evidence.schema_version,
+                evidence.data_time,
+            )
+            != (
+                task.tenant_id,
+                task.organization_id,
+                task.workspace_id,
+                KIND,
+                SOURCE,
+                "verified",
+                candidate.evidence_checksum,
+                str(candidate.evidence_id),
+                producer._checker_checksum,
+                1,
+                old.checked_at,
+            )
+            or old.request_hash != original.request_hash
+            or old.receipt_checksum != row.checksum
+            or old.checker_checksum != producer._checker_checksum
+        ):
+            raise InvalidMutation("Human subject decision provenance changed")
+        wire_candidate = producer._decoder.extract(observed.context, observed.body)
+        saved = json.loads(await producer._bytes(old))
+        if (
+            not isinstance(saved, dict)
+            or base64.b64decode(saved["candidate_b64"], validate=True) != wire_candidate
+            or hashlib.sha256(wire_candidate).hexdigest() != old.candidate_checksum
+            or payload_checksum(saved["parsed_decision"]) != old.parsed_decision_checksum
+        ):
+            raise InvalidMutation("Human subject differs from its original decision bytes")
+        sent = await session.get(ModelCallSendBinding, (task.tenant_id, call.id, receipt.attempt))
+        attempt = await session.get(ModelCallAttempt, (task.tenant_id, call.id, receipt.attempt))
+        input_row = await session.get(Evidence, old.input_evidence_id)
+        if sent is None or attempt is None or input_row is None:
+            raise ResourceNotFound("Human subject original input capture disappeared")
+        input_doc = ModelInputEnvelopeDocument.model_validate(input_row.verification_details)
+        input_ref = input_binding(input_doc, input_row.id)
+        if (
+            sent.input_evidence_id,
+            sent.input_evidence_checksum,
+            sent.input_payload_checksum,
+            old.input_evidence_checksum,
+        ) != (
+            input_ref.evidence_id,
+            input_ref.evidence_checksum,
+            input_ref.payload_checksum,
+            input_ref.evidence_checksum,
+        ):
+            raise InvalidMutation("Human subject original input binding changed")
+        await producer._inputs.verify_input(
+            session,
+            original,
+            ModelAttemptClaim(
+                task.tenant_id,
+                call.id,
+                attempt.number,
+                attempt.fence,
+                attempt.claim_handle,
+                attempt.lease_until,
+            ),
+            send.target,
+            input_ref,
+        )
+        body = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        if (
+            (release.source_kind, release.status, release.checksum, release.release_version)
+            != (
+                "assembly",
+                "executable",
+                document.subject.release.checksum,
+                document.subject.release.version,
+            )
+            or payload_checksum(body.model_dump(mode="json")) != release.checksum
+            or (body.workflow.type, body.workflow.build_id)
+            != (frame.parent.workflow_type, frame.parent.workflow_build_id)
+        ):
+            raise InvalidMutation("Human subject assembled release changed")
+        checked = await producer._checker.with_native(
+            _RoundSourceProof(self.native, frame, original, phase)
+        ).check(
+            subject=subject,
+            binding=frame.parent,
+            request=original,
+            release=body,
+            response=wire_candidate,
+        )
+        plan = task_agent_plan(candidate, checked)
+        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        proposal, parameters = await prepare_task_agent_approval_subject(
+            document.request,
+            plan,
+            checked,
+            body,
+            producer._checker._registry,
+            subject,
+            task_risk_level=document.subject.task_risk_level,
+            require_approval=manifest.require_approval,
+            input_revision_id=frame.input_revision_id,
+        )
+        if task.risk_level != document.subject.task_risk_level or (proposal, parameters) != (
+            document.subject,
+            document.parameters,
+        ):
+            raise InvalidMutation("Current human subject parameters or governance changed")

@@ -41,10 +41,14 @@ from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_agent_approval_opening import SqlTaskAgentApprovalPreparer
+from gridcrew_persistence.task_agent_approval_rounds import SqlTaskAgentApprovalSubjects
 from gridcrew_persistence.task_agent_input_opening import SqlTaskAgentInputOpener
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_temporal_workflows.agent_approval_execution import (
+    TemporalTaskAgentApprovalRoundVerifier,
+)
 from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentApprovalOpenVerifier,
     TemporalTaskAgentInputOpenVerifier,
@@ -106,6 +110,7 @@ class CapabilityComposition:
     input_values: CheckedTaskAgentInputValues
     input_opening: TaskAgentInputOpenActivities
     approval_opening: TaskAgentApprovalOpenActivities | None = None
+    approval_subjects: SqlTaskAgentApprovalSubjects | None = None
 
 
 def capability_activities(
@@ -227,5 +232,8 @@ def capability_activities(
                 authorization,
                 registry,
             )
+        ),
+        SqlTaskAgentApprovalSubjects(
+            bindings.decisions, authorization, TemporalTaskAgentApprovalRoundVerifier(client)
         ),
     )

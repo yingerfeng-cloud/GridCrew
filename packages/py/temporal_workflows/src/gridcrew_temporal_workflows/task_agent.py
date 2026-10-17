@@ -20,6 +20,7 @@ from gridcrew_contracts.task_agent import (
     task_plan_request_checksum,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_approval_round import TaskAgentApprovalWorkflowInput
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import ApplicationError
@@ -101,6 +102,7 @@ class TaskAgentQueryState:
     approval_open_activity_id: str | None = None
     approval_open_deadline: datetime | None = None
     approval_open_generation: int | None = None
+    approval_round: TaskAgentApprovalWorkflowInput | None = None
 
 
 def _reject(message: str, kind: str = "GridCrewInvalidTaskFact") -> ApplicationError:
