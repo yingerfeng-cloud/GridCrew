@@ -12,10 +12,6 @@ from gridcrew_application.connector_environments import (
     ConnectorEnvironmentRecord,
     ConnectorEnvironmentService,
 )
-from gridcrew_application.connector_targets import (
-    DOCUMENT_CONNECTOR_BINDING,
-    DOCUMENT_PROTOCOL_PROFILE,
-)
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.connector_environments import (
     ConnectorEnvironmentList,
@@ -105,8 +101,8 @@ def register_connector_environment_routes(
                         "target_key": entry.target_key,
                         "scope": entry.scope.to_payload(),
                         "target_checksum": entry.checksum,
-                        "protocol_profile": DOCUMENT_PROTOCOL_PROFILE,
-                        "binding_id": DOCUMENT_CONNECTOR_BINDING,
+                        "protocol_profile": entry.payload()["protocol_profile"],
+                        "binding_id": entry.payload()["binding_id"],
                         "credential_reference_configured": entry.credential_ref is not None,
                     }
                 )

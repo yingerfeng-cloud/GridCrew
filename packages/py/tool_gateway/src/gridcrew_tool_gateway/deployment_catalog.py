@@ -20,6 +20,7 @@ from gridcrew_domain.registry import DeploymentBinding
 
 from gridcrew_tool_gateway.document_connector import document_connector_binding
 from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
+from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
 
 def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
@@ -62,6 +63,7 @@ def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
                 workflow_contract_version=BUILTIN_TASK_CONTRACT_VERSION,
             ),
             document_connector_binding(),
+            publication_bindings()[1],
             *platform_bindings(),
         ),
         required_dependencies=platform_dependency_requirements(),

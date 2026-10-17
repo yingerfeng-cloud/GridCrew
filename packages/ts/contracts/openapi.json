@@ -2349,7 +2349,10 @@
             "type": "string"
           },
           "protocol_profile": {
-            "const": "gridcrew.synthetic.documents.http.v1",
+            "enum": [
+              "gridcrew.synthetic.documents.http.v1",
+              "gridcrew.synthetic.document-publication.http.v1"
+            ],
             "title": "Protocol Profile",
             "type": "string"
           },
@@ -2428,7 +2431,10 @@
             "type": "string"
           },
           "binding_id": {
-            "const": "gridcrew.m3.synthetic.documents.connector.v1",
+            "enum": [
+              "gridcrew.m3.synthetic.documents.connector.v1",
+              "gridcrew.m3.synthetic.document-publish.connector.v1"
+            ],
             "title": "Binding Id",
             "type": "string"
           },
@@ -2437,7 +2443,10 @@
             "type": "boolean"
           },
           "protocol_profile": {
-            "const": "gridcrew.synthetic.documents.http.v1",
+            "enum": [
+              "gridcrew.synthetic.documents.http.v1",
+              "gridcrew.synthetic.document-publication.http.v1"
+            ],
             "title": "Protocol Profile",
             "type": "string"
           },

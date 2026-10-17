@@ -7,16 +7,11 @@ from gridcrew_contracts.document_publications import (
     PUBLICATION_CONNECTOR_BINDING,
     PUBLICATION_TOOL_BINDING,
     DocumentPublicationInput,
-    DocumentPublicationIntent,
-    DocumentPublicationLookup,
-    DocumentPublicationMissing,
-    DocumentPublicationPreview,
     DocumentPublicationReceipt,
-    DocumentPublicationWrite,
+    publication_protocol_schemas,
 )
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
-from pydantic import TypeAdapter
 
 
 def publication_bindings() -> tuple[DeploymentBinding, DeploymentBinding]:
@@ -34,16 +29,7 @@ def publication_bindings() -> tuple[DeploymentBinding, DeploymentBinding]:
         }
         for package, name in resources
     ]
-    connector_input: TypeAdapter[
-        DocumentPublicationIntent | DocumentPublicationWrite | DocumentPublicationLookup
-    ] = TypeAdapter(
-        DocumentPublicationIntent | DocumentPublicationWrite | DocumentPublicationLookup
-    )
-    connector_output: TypeAdapter[
-        DocumentPublicationPreview | DocumentPublicationReceipt | DocumentPublicationMissing
-    ] = TypeAdapter(
-        DocumentPublicationPreview | DocumentPublicationReceipt | DocumentPublicationMissing
-    )
+    connector_input, connector_output = publication_protocol_schemas()
     return (
         DeploymentBinding(
             AssetKind.TOOL,
@@ -56,7 +42,7 @@ def publication_bindings() -> tuple[DeploymentBinding, DeploymentBinding]:
             AssetKind.CONNECTOR,
             PUBLICATION_CONNECTOR_BINDING,
             payload_checksum({"binding_id": PUBLICATION_CONNECTOR_BINDING, "sources": sources}),
-            payload_checksum(connector_input.json_schema()),
-            payload_checksum(connector_output.json_schema()),
+            payload_checksum(connector_input),
+            payload_checksum(connector_output),
         ),
     )

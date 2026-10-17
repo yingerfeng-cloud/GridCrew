@@ -28,6 +28,8 @@ class PublicationTarget(ConnectorTarget):
         if (
             self.request_timeout_seconds > 30
             or self.credential_ref != "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
+            or self.scope.organization_id is None
+            or self.scope.workspace_id is None
         ):
             raise ValueError(
                 "Publication target requires its admitted credential and at most 30 seconds"

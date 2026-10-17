@@ -68,3 +68,51 @@ export const payload: EnvironmentCreate = {
   connector: connector.dependency,
   target_key: target.target_key,
 };
+
+export const publicationScope = {
+  ...scope,
+  organization_id: "software-org",
+  workspace_id: "software-space",
+};
+export const publicationConnector: ConnectorChoice = {
+  label: "隔离发布连接器 · 版本 1",
+  dependency: {
+    ...connector.dependency,
+    reference: {
+      ...connector.dependency.reference,
+      object_id: "software-publication-connector",
+      scope: publicationScope,
+    },
+    binding_id: "gridcrew.m3.synthetic.document-publish.connector.v1",
+  },
+};
+export const publicationTarget: TargetChoice = {
+  ...target,
+  scope: publicationScope,
+  target_key: "software.publication.v1",
+  protocol_profile: "gridcrew.synthetic.document-publication.http.v1",
+  binding_id: "gridcrew.m3.synthetic.document-publish.connector.v1",
+};
+export const publicationEnvironment: Environment = {
+  ...environment,
+  ...publicationScope,
+  id: "software-publication-environment",
+  name: "隔离发布环境",
+  reference: {
+    ...environment.reference,
+    object_id: "software-publication-environment",
+    scope: publicationScope,
+  },
+  connector: publicationConnector.dependency,
+  target_key: publicationTarget.target_key,
+  protocol_profile: publicationTarget.protocol_profile,
+};
+export const publicationPayload: EnvironmentCreate = {
+  metadata: {
+    ...payload.metadata,
+    organization_id: publicationScope.organization_id,
+    workspace_id: publicationScope.workspace_id,
+  },
+  connector: publicationConnector.dependency,
+  target_key: publicationTarget.target_key,
+};

@@ -15,6 +15,10 @@ from gridcrew_application.registry import RegistryNotReady
 from gridcrew_application.registry_resolution import DependencyResolutionError, DeploymentCatalog
 from gridcrew_contracts.assembly import CapabilitySchemasContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_publications import (
+    PUBLICATION_CONNECTOR_BINDING,
+    publication_protocol_schemas,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
     DocumentCitationOutput,
@@ -57,6 +61,11 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             "读取受控资料服务中的固定资料版本。",
             DocumentReadInput.model_json_schema(),
             DocumentReadOutput.model_json_schema(),
+        ),
+        PUBLICATION_CONNECTOR_BINDING: (
+            "隔离文档发布连接器",
+            "检查隔离目标并查询发布回执。实际写入仍须通过任务审批。",
+            *publication_protocol_schemas(),
         ),
         FILE_TOOL_BINDING: (
             "成果文件读取工具",

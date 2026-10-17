@@ -33,6 +33,8 @@ import {
 
 const connectorKey = (value: Environment["connector"]) =>
   `${value.reference.object_id}:${value.reference.version}:${value.reference.checksum}`;
+const profileName = (profile: TargetChoice["protocol_profile"]) =>
+  profile === "gridcrew.synthetic.document-publication.http.v1" ? "隔离文档发布" : "只读资料";
 function useEnvironmentSelection(
   scope: EnvironmentScope,
   principal: CurrentPrincipal,
@@ -70,7 +72,7 @@ function useEnvironmentSelection(
       <Space orientation="vertical" className="form-stack">
         <Alert
           type="info"
-          title="只选择服务端已登记的合成资料目标"
+          title="只选择服务端已登记的合成资料或隔离发布目标"
           description="不输入端点、密钥或凭据引用。保存配置不会验证连通性或发起资料读取；连接器部署和权限仍由服务端在保存时检查。"
         />
         {targets.isError ? (
@@ -102,7 +104,7 @@ function useEnvironmentSelection(
           loading={targets.isLoading}
           options={(targets.isError ? [] : (targets.data ?? [])).map((item) => ({
             value: item.target_key,
-            label: item.target_key,
+            label: `${item.target_key} · ${profileName(item.protocol_profile)}`,
           }))}
           onChange={setTargetKey}
         />
@@ -121,6 +123,9 @@ function useEnvironmentSelection(
         />
         {target ? (
           <Descriptions column={1} size="small">
+            <Descriptions.Item label="环境用途">
+              {profileName(target.protocol_profile)}
+            </Descriptions.Item>
             <Descriptions.Item label="目标配置摘要">{target.target_checksum}</Descriptions.Item>
             <Descriptions.Item label="凭据引用状态">
               {target.credential_reference_configured
@@ -129,6 +134,13 @@ function useEnvironmentSelection(
             </Descriptions.Item>
             <Descriptions.Item label="目标连通性">未验证</Descriptions.Item>
           </Descriptions>
+        ) : null}
+        {target?.protocol_profile === "gridcrew.synthetic.document-publication.http.v1" ? (
+          <Alert
+            type="info"
+            title="登记环境不会执行发布"
+            description="正式任务仍需完成预览与独立审批；当前保存只登记受控目标和固定连接器版本。"
+          />
         ) : null}
       </Space>
     );
@@ -307,6 +319,9 @@ function EnvironmentSummary({ value }: { value: Environment }) {
           {value.connector.reference.checksum}
         </Descriptions.Item>
         <Descriptions.Item label="受控目标标识">{value.target_key}</Descriptions.Item>
+        <Descriptions.Item label="环境用途">
+          {profileName(value.protocol_profile)}
+        </Descriptions.Item>
         <Descriptions.Item label="目标配置摘要">{value.target_checksum}</Descriptions.Item>
         <Descriptions.Item label="凭据引用">
           {value.credential_reference_configured

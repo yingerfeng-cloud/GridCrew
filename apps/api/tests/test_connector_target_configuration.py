@@ -8,6 +8,11 @@ from gridcrew_api.connector_target_configuration import (
     ConnectorTargetConfigurationError,
     load_connector_targets,
 )
+from gridcrew_application.document_publications import PublicationTarget
+from gridcrew_contracts.document_publications import (
+    PUBLICATION_CONNECTOR_BINDING,
+    PUBLICATION_PROFILE,
+)
 from gridcrew_domain.assembly import AssetScope
 
 
@@ -39,6 +44,47 @@ def test_private_target_file_loads_and_default_has_no_targets(tmp_path: Path) ->
     target = load_connector_targets(path).get(scope, "target.v1")
     assert target is not None and target.origin == "http://127.0.0.1:18080"
     assert load_connector_targets(None).get(scope, "target.v1") is None
+
+
+def test_private_publication_manifest_preserves_its_real_profile_scope_and_checksum(
+    tmp_path: Path,
+) -> None:
+    scope = AssetScope(uuid4(), uuid4(), uuid4())
+    target = PublicationTarget(
+        "publish.v1", scope, "http://127.0.0.1:18090", "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
+    )
+    path = tmp_path / "publish.json"
+    path.write_text(json.dumps({"targets": [target.payload()]}))
+    path.chmod(0o600)
+    loaded = load_connector_targets(path).get(scope, target.target_key)
+    assert isinstance(loaded, PublicationTarget)
+    assert loaded.payload() == target.payload() and loaded.checksum == target.checksum
+    assert loaded.payload()["binding_id"] == PUBLICATION_CONNECTOR_BINDING
+    assert loaded.payload()["protocol_profile"] == PUBLICATION_PROFILE
+
+
+@pytest.mark.parametrize(
+    "change", ["profile", "credential", "deadline", "organization", "workspace"]
+)
+def test_publication_manifest_cannot_be_downgraded_or_widened(tmp_path: Path, change: str) -> None:
+    scope = AssetScope(uuid4(), uuid4(), uuid4())
+    target = PublicationTarget(
+        "publish.v1", scope, "http://127.0.0.1:18090", "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
+    )
+    body = target.payload()
+    if change == "profile":
+        body["protocol_profile"] = "gridcrew.synthetic.documents.http.v1"
+    elif change == "credential":
+        body["credential_ref"] = None
+    elif change == "deadline":
+        body["request_timeout_seconds"] = 31
+    else:
+        body["scope"] = {**scope.to_payload(), change + "_id": None}
+    path = tmp_path / "publish.json"
+    path.write_text(json.dumps({"targets": [body]}))
+    path.chmod(0o600)
+    with pytest.raises(ConnectorTargetConfigurationError):
+        load_connector_targets(path)
 
 
 @pytest.mark.parametrize(

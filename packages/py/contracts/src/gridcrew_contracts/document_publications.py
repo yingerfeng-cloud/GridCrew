@@ -2,10 +2,10 @@
 
 import hashlib
 from datetime import timedelta
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, Field, TypeAdapter, model_validator
 
 from gridcrew_contracts.assembly import (
     AssetScopeContract,
@@ -176,3 +176,18 @@ class DocumentPublicationMissing(DocumentPublicationLookup):
 
 def publication_checksum(value: FrozenContract) -> str:
     return hashlib.sha256(assembly_bytes(value.model_dump(mode="json"))).hexdigest()
+
+
+def publication_protocol_schemas() -> tuple[dict[str, Any], dict[str, Any]]:
+    """All wire variants are JSON objects; preserve union validation at the root."""
+    inputs: TypeAdapter[
+        DocumentPublicationIntent | DocumentPublicationWrite | DocumentPublicationLookup
+    ] = TypeAdapter(
+        DocumentPublicationIntent | DocumentPublicationWrite | DocumentPublicationLookup
+    )
+    outputs: TypeAdapter[
+        DocumentPublicationPreview | DocumentPublicationReceipt | DocumentPublicationMissing
+    ] = TypeAdapter(
+        DocumentPublicationPreview | DocumentPublicationReceipt | DocumentPublicationMissing
+    )
+    return ({"type": "object", **inputs.json_schema()}, {"type": "object", **outputs.json_schema()})

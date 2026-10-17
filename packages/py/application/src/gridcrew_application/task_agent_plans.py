@@ -5,6 +5,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
     TaskAgentInputRequirement,
     TaskAgentPlan,
+    TaskAgentPreviewRequirement,
     TaskAgentStep,
 )
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputRequestSchema
@@ -73,6 +74,17 @@ def task_agent_plan(
             for s in checked.steps
         ),
         input_requirements=tuple(requirements) if requirements else None,
+        preview_requirements=tuple(
+            TaskAgentPreviewRequirement(
+                step_key=s.proposal.step_key,
+                capability=s.proposal.capability,
+                binding_id=s.contract.binding.binding_id,
+                input_schema_checksum=s.contract.binding.input_schema_checksum,
+            )
+            for s in checked.steps
+            if s.contract.effect == "write"
+        )
+        or None,
     )
 
 

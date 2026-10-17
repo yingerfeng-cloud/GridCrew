@@ -3,6 +3,10 @@
 from gridcrew_application.agent_decisions import AgentCapabilityContract
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_publications import (
+    DocumentPublicationInput,
+    DocumentPublicationReceipt,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
     DocumentCitationOutput,
@@ -18,6 +22,7 @@ from gridcrew_tool_gateway.platform_tools import (
     FILE_TOOL_BINDING,
     platform_bindings,
 )
+from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
 
 def platform_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
@@ -30,4 +35,17 @@ def platform_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
     return tuple(
         AgentCapabilityContract(binding, *types[binding.binding_id], "read", 1)
         for binding in platform_bindings()
+    )
+
+
+def publication_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
+    """Typed preparation only; kept outside the default executable Agent catalog."""
+    return (
+        AgentCapabilityContract(
+            publication_bindings()[0],
+            DocumentPublicationInput,
+            DocumentPublicationReceipt,
+            "write",
+            3,
+        ),
     )

@@ -7,11 +7,108 @@ import {
   listConnectorEnvironments,
   reviseConnectorEnvironment,
 } from "../src/connectorEnvironmentApi";
-import { connector, environment, payload, scope, target } from "./fixtures/connector-environments";
+import {
+  connector,
+  environment,
+  payload,
+  scope,
+  target,
+  publicationScope,
+  publicationConnector,
+  publicationTarget,
+  publicationEnvironment,
+  publicationPayload,
+} from "./fixtures/connector-environments";
 
 const json = (value: unknown) =>
   new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json" } });
 afterEach(() => vi.unstubAllGlobals());
+
+it("reads exact isolated publication metadata without treating configuration as execution", async () => {
+  const fetch = vi
+    .fn<(url: string, init?: RequestInit) => Promise<Response>>()
+    .mockResolvedValueOnce(json({ scope: publicationScope, items: [publicationTarget], total: 1 }))
+    .mockResolvedValueOnce(json(publicationEnvironment));
+  vi.stubGlobal("fetch", fetch);
+  expect(await connectorTargetChoices(publicationScope)).toEqual([publicationTarget]);
+  expect(
+    await getConnectorEnvironment(publicationScope.tenant_id, publicationEnvironment.id),
+  ).toEqual(publicationEnvironment);
+  expect(fetch.mock.calls.every((call) => !call[1]?.method || call[1].method === "GET")).toBe(true);
+});
+
+it.each(["binding", "profile", "credential", "workspace"])(
+  "rejects incompatible publication target %s",
+  async (change) => {
+    const changed = {
+      ...publicationTarget,
+      binding_id: change === "binding" ? target.binding_id : publicationTarget.binding_id,
+      protocol_profile:
+        change === "profile" ? target.protocol_profile : publicationTarget.protocol_profile,
+      credential_reference_configured: change === "credential" ? false : true,
+      scope: change === "workspace" ? scope : publicationScope,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(json({ scope: publicationScope, items: [changed], total: 1 })),
+    );
+    await expect(connectorTargetChoices(publicationScope)).rejects.toThrow("不一致");
+  },
+);
+
+it("creates publication environment metadata with the reviewed profile and pinned connector", async () => {
+  const created = {
+    ...publicationEnvironment,
+    business_key: publicationPayload.metadata.business_key,
+    current_version: 1,
+    reference: { ...publicationEnvironment.reference, version: 1 },
+  };
+  const fetch = vi
+    .fn<(url: string, init?: RequestInit) => Promise<Response>>()
+    .mockResolvedValue(json(created));
+  vi.stubGlobal("fetch", fetch);
+  expect(
+    await createConnectorEnvironment(
+      publicationScope.tenant_id,
+      publicationPayload,
+      publicationTarget,
+      "software-csrf",
+      "publication-create",
+    ),
+  ).toEqual(created);
+  expect(fetch.mock.calls[0]?.[1]?.body).toBe(JSON.stringify(publicationPayload));
+  expect(JSON.stringify(publicationPayload)).not.toMatch(/endpoint|credential|approved/);
+});
+
+it("rejects a publication response relabeled as read-only", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(
+        json({ ...publicationEnvironment, protocol_profile: target.protocol_profile }),
+      ),
+  );
+  await expect(
+    getConnectorEnvironment(publicationScope.tenant_id, publicationEnvironment.id),
+  ).rejects.toThrow("不一致");
+});
+
+it("refuses a mismatched reviewed publication profile before submitting a revision", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  await expect(
+    reviseConnectorEnvironment(
+      publicationEnvironment,
+      publicationConnector.dependency,
+      { ...publicationTarget, protocol_profile: target.protocol_profile },
+      "配置",
+      "software-csrf",
+      "wrong-profile",
+    ),
+  ).rejects.toThrow("不一致");
+  expect(fetch).not.toHaveBeenCalled();
+});
 it("uses authenticated safe target discovery at the explicit scope", async () => {
   const scoped = { ...scope, organization_id: "org", workspace_id: "space" };
   const fetch = vi.fn().mockResolvedValue(json({ scope: scoped, items: [target], total: 1 }));

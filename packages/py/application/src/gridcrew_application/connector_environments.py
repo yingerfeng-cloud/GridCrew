@@ -9,10 +9,11 @@ from uuid import UUID, uuid4
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract, DependencyContract
 from gridcrew_contracts.connector_environments import (
     CreateConnectorEnvironmentRequest,
-    ProtectedConnectorTarget,
+    ProtectedPublicationTarget,
     ReviseConnectorEnvironmentRequest,
     StoredConnectorEnvironmentDefinition,
     StoredConnectorEnvironmentSnapshot,
+    protected_target,
 )
 from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor, payload_checksum
 
@@ -34,6 +35,7 @@ from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.authoring import VersionedObjectRecord
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
+from gridcrew_application.document_publications import PublicationTarget
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes, evaluate
 from gridcrew_application.registry import RegistryService, _page, _trimmed, _valid_list_grants
 from gridcrew_application.registry_resolution import scope_allows
@@ -305,7 +307,8 @@ class ConnectorEnvironmentService:
         target = self._targets.get(scope, target_key)
         if target is None:
             raise ConnectorEnvironmentNotReady("Requested target is not admitted for this scope")
-        if connector.binding_id != "gridcrew.m3.synthetic.documents.connector.v1":
+        frozen_target = protected_target(target.payload())
+        if connector.binding_id != frozen_target.binding_id:
             raise InvalidMutation("Connector does not implement the admitted target profile")
         if not scope_allows(scope, asset_reference_from_contract(connector.reference).scope):
             raise InvalidMutation("Connector is outside the environment scope")
@@ -313,7 +316,7 @@ class ConnectorEnvironmentService:
             name=name,
             connector=connector,
             dependencies=(connector,),
-            target=ProtectedConnectorTarget.model_validate(target.payload()),
+            target=frozen_target,
             target_checksum=target.checksum,
             endpoint_allowlist_checksum=payload_checksum([target.origin]),
         )
@@ -461,7 +464,10 @@ class ConnectorEnvironmentService:
 
 def target_from_environment(record: ConnectorEnvironmentRecord) -> ConnectorTarget:
     value = record.snapshot.definition.target
-    return ConnectorTarget(
+    target_type = (
+        PublicationTarget if isinstance(value, ProtectedPublicationTarget) else ConnectorTarget
+    )
+    return target_type(
         value.target_key,
         AssetScope(value.scope.tenant_id, value.scope.organization_id, value.scope.workspace_id),
         value.endpoint_allowlist[0],

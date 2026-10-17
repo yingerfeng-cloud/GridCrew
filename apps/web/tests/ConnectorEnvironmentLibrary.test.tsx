@@ -23,6 +23,9 @@ import {
   payload,
   principal,
   target,
+  publicationConnector,
+  publicationTarget,
+  publicationEnvironment,
 } from "./fixtures/connector-environments";
 
 vi.mock("../src/connectorEnvironmentApi", async (importOriginal) => ({
@@ -88,7 +91,9 @@ afterEach(() => {
 async function choose() {
   fireEvent.mouseDown(screen.getByRole("combobox", { name: "环境受控目标" }));
   fireEvent.click(
-    await screen.findByText(target.target_key, { selector: ".ant-select-item-option-content" }),
+    await screen.findByText(`${target.target_key} · 只读资料`, {
+      selector: ".ant-select-item-option-content",
+    }),
   );
   fireEvent.mouseDown(screen.getByRole("combobox", { name: "环境连接器固定版本" }));
   fireEvent.click(await screen.findByText(connector.label));
@@ -109,6 +114,40 @@ async function openDetail() {
   fireEvent.click(await screen.findByRole("button", { name: "查看环境 合成资料环境" }));
   await screen.findByText("合成资料环境 · 固定环境版本 2");
 }
+
+it("shows the isolated publication purpose and saves only environment metadata", async () => {
+  vi.mocked(connectorTargetChoices).mockResolvedValue([publicationTarget]);
+  vi.mocked(environmentConnectorChoices).mockResolvedValue([publicationConnector]);
+  vi.mocked(reviseConnectorEnvironment).mockResolvedValue({
+    ...publicationEnvironment,
+    current_version: 3,
+    reference: { ...publicationEnvironment.reference, version: 3 },
+  });
+  render(
+    <QueryClientProvider client={client()}>
+      <ReviseEnvironmentForm
+        object={publicationEnvironment}
+        principal={principal}
+        onSaved={vi.fn().mockResolvedValue(undefined)}
+      />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("登记环境不会执行发布");
+  expect(screen.getByText("隔离文档发布")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("环境修订说明"), { target: { value: "登记隔离目标" } });
+  fireEvent.click(screen.getByRole("button", { name: "保存环境新版本" }));
+  await waitFor(() =>
+    expect(reviseConnectorEnvironment).toHaveBeenCalledWith(
+      publicationEnvironment,
+      publicationConnector.dependency,
+      publicationTarget,
+      "登记隔离目标",
+      principal.csrf_token,
+      expect.any(String),
+    ),
+  );
+  expect(screen.queryByRole("button", { name: "执行发布" })).toBeNull();
+});
 
 it("creates reviewed references and independently reads the saved environment", async () => {
   library();
@@ -166,11 +205,13 @@ it("clears an opened target popup after target authorization fails", async () =>
     </QueryClientProvider>,
   );
   fireEvent.mouseDown(screen.getByRole("combobox", { name: "环境受控目标" }));
-  await screen.findByText(target.target_key, { selector: ".ant-select-item-option-content" });
+  await screen.findByText(`${target.target_key} · 只读资料`, {
+    selector: ".ant-select-item-option-content",
+  });
   vi.mocked(connectorTargetChoices).mockRejectedValue(new Error("目标权限已撤销"));
   fireEvent.click(screen.getByRole("button", { name: "刷新环境配置选项" }));
   await screen.findByText("受控目标读取失败");
-  expect(screen.queryByText(target.target_key)).toBeNull();
+  expect(screen.queryByText(`${target.target_key} · 只读资料`)).toBeNull();
   expect(createConnectorEnvironment).not.toHaveBeenCalled();
 });
 it("refuses creation when no target is enrolled instead of inventing a default", async () => {

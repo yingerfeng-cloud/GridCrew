@@ -20,6 +20,7 @@ from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+from tests.fixtures.m3_publication_plan import publication_plan_fixture
 from tests.fixtures.m3_task_plan import plan_request
 
 
@@ -115,6 +116,28 @@ async def test_plan_reader_clones_control_proof_without_replacing_shared_validat
     assert await isolated.read(request) == await reader.read(request)
     assert replacement.calls and original.calls
     assert (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count) == before
+
+
+async def test_actual_stored_write_decision_rebuilds_required_preview_without_new_effects(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch, publication_plan_fixture())
+    receipt = await f.capture_receipt()
+    result = await f.producer.record(f.prepared.request, f.call.id, receipt)
+    inputs = ModelCallInputs.model_validate(
+        f.prepared.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+    request = plan_request(inputs, result.evidence, f.call.request_hash)
+    native = NativePlanDouble()
+    reader = SqlTaskAgentPlanReader(cast(async_sessionmaker[AsyncSession], f), f.producer, native)
+    before = len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count
+    plan = await reader.read(request)
+    assert (
+        plan.preview_requirements is not None and plan.preview_requirements[0].step_key == "publish"
+    )
+    assert plan.requires_approval and plan == await reader.read(request)
+    assert (len(f.evidence), len(f.audit), dict(f.blobs.data), f.call.attempt_count) == before
+    assert native.calls and all(r == request for r in native.calls)
 
 
 @pytest.mark.parametrize(

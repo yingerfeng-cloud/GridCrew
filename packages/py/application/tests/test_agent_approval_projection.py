@@ -10,6 +10,7 @@ from gridcrew_application.task_agent_approvals import prepare_task_agent_approva
 from gridcrew_contracts.agent_decisions import AgentInputReference, AgentStepInput
 
 from tests.fixtures.m3_approval_subject import ApprovalSubjectFixture
+from tests.fixtures.m3_publication_plan import publication_plan_fixture
 
 
 async def test_read_plan_cannot_prepare_approval_without_an_actual_request(
@@ -38,13 +39,18 @@ async def test_approval_cannot_replace_real_preview_or_materialized_values(
     from gridcrew_application.task_agent_plans import task_agent_plan
     from gridcrew_domain.assembly import payload_checksum
 
+    if change == "write":
+        monkeypatch.setattr(
+            "tests.fixtures.m3_approval_subject.DecisionFixture", publication_plan_fixture
+        )
     f = await ApprovalSubjectFixture.create(monkeypatch)
     _plan, checked = await f.plan_reader.read_checked(f.decision_request)
     step = checked.steps[0]
     steps: tuple[CheckedAgentStep, ...]
     if change == "write":
-        step = replace(step, contract=replace(step.contract, effect="write"))
-        steps = (step,)
+        assert checked.steps[1].proposal.capability.kind == "tool"
+        assert checked.steps[1].contract.effect == "write"
+        steps = checked.steps
     else:
         producer = replace(step, proposal=step.proposal.model_copy(update={"step_key": "prior"}))
         values = json.loads(step.arguments_json)

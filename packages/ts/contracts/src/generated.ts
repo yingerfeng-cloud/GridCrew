@@ -3951,9 +3951,11 @@ export interface components {
       owner_principal_id: string;
       /**
        * Protocol Profile
-       * @constant
+       * @enum {string}
        */
-      protocol_profile: "gridcrew.synthetic.documents.http.v1";
+      protocol_profile:
+        | "gridcrew.synthetic.documents.http.v1"
+        | "gridcrew.synthetic.document-publication.http.v1";
       reference: components["schemas"]["AssetVersionContract"];
       /** Revision */
       revision: number;
@@ -3984,16 +3986,20 @@ export interface components {
       availability: "configured_health_unverified";
       /**
        * Binding Id
-       * @constant
+       * @enum {string}
        */
-      binding_id: "gridcrew.m3.synthetic.documents.connector.v1";
+      binding_id:
+        | "gridcrew.m3.synthetic.documents.connector.v1"
+        | "gridcrew.m3.synthetic.document-publish.connector.v1";
       /** Credential Reference Configured */
       credential_reference_configured: boolean;
       /**
        * Protocol Profile
-       * @constant
+       * @enum {string}
        */
-      protocol_profile: "gridcrew.synthetic.documents.http.v1";
+      protocol_profile:
+        | "gridcrew.synthetic.documents.http.v1"
+        | "gridcrew.synthetic.document-publication.http.v1";
       scope: components["schemas"]["AssetScopeContract"];
       /** Target Checksum */
       target_checksum: string;

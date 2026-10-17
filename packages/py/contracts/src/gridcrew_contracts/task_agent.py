@@ -137,6 +137,21 @@ class TaskAgentInputRequirement(FrozenContract):
         return self
 
 
+class TaskAgentPreviewRequirement(FrozenContract):
+    """Checked write-step identity only; no preview outcome or write permission."""
+
+    step_key: LogicalKey
+    capability: AssetVersionContract
+    binding_id: LogicalKey
+    input_schema_checksum: Checksum
+
+    @model_validator(mode="after")
+    def concrete_tool(self) -> Self:
+        if self.capability.kind != "tool":
+            raise ValueError("A preview requirement must name its actual external Tool")
+        return self
+
+
 class TaskAgentPlan(FrozenContract):
     schema_version: Literal[1] = 1
     decision: AgentDecisionEvidenceReference
@@ -147,6 +162,9 @@ class TaskAgentPlan(FrozenContract):
     # not an empty list or permission to execute; preserve its original wire bytes.
     input_requirements: tuple[TaskAgentInputRequirement, ...] | None = Field(
         default=None, min_length=1, max_length=8, exclude_if=lambda value: value is None
+    )
+    preview_requirements: tuple[TaskAgentPreviewRequirement, ...] | None = Field(
+        default=None, min_length=1, max_length=4, exclude_if=lambda value: value is None
     )
 
     @model_validator(mode="after")
@@ -169,6 +187,19 @@ class TaskAgentPlan(FrozenContract):
                 )
             ):
                 raise ValueError("Task input requirements must name unique exact planned fields")
+        if self.preview_requirements is not None:
+            steps = {s.step_key: s for s in self.steps}
+            if (
+                not self.requires_approval
+                or self.disposition not in {"execute", "request_approval", "request_input"}
+                or len({r.step_key for r in self.preview_requirements})
+                != len(self.preview_requirements)
+                or any(
+                    r.step_key not in steps or r.capability != steps[r.step_key].capability
+                    for r in self.preview_requirements
+                )
+            ):
+                raise ValueError("Preview requirements must name exact planned Tool identities")
         nodes = {s.step_key: set(s.depends_on) for s in self.steps}
         if len(nodes) != len(self.steps) or any(not d <= nodes.keys() for d in nodes.values()):
             raise ValueError("Task plan has duplicate steps or missing dependencies")

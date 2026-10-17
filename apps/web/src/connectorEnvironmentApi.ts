@@ -10,6 +10,14 @@ export type EnvironmentScope = Schemas["AssetScopeContract"];
 export type ConnectorChoice = { label: string; dependency: Schemas["DependencyContract"] };
 export type EnvironmentCreate = Schemas["CreateConnectorEnvironmentRequest"];
 const base = "/api/v1/connector-environment-bindings";
+function matchesProtocol(profile: string, binding?: string | null) {
+  return (
+    (profile === "gridcrew.synthetic.documents.http.v1" &&
+      binding === "gridcrew.m3.synthetic.documents.connector.v1") ||
+    (profile === "gridcrew.synthetic.document-publication.http.v1" &&
+      binding === "gridcrew.m3.synthetic.document-publish.connector.v1")
+  );
+}
 export const scopeOfEnvironment = (value: Environment): EnvironmentScope => ({
   tenant_id: value.tenant_id,
   organization_id: value.organization_id,
@@ -57,7 +65,7 @@ function checkEnvironment(value: Environment, tenant: string, id?: string, versi
     value.current_version < value.reference.version ||
     !environmentScopeAllows(value.reference.scope, value.connector.reference.scope) ||
     value.reference.version !== (version ?? value.current_version) ||
-    value.protocol_profile !== "gridcrew.synthetic.documents.http.v1"
+    !matchesProtocol(value.protocol_profile, value.connector.binding_id)
   )
     throw new Error("连接环境与当前租户、范围或固定版本不一致，请重新查询");
 }
@@ -90,7 +98,11 @@ export async function connectorTargetChoices(scope: EnvironmentScope) {
       (item) =>
         !environmentScopeAllows(scope, item.scope) ||
         item.availability !== "configured_health_unverified" ||
-        item.protocol_profile !== "gridcrew.synthetic.documents.http.v1",
+        !matchesProtocol(item.protocol_profile, item.binding_id) ||
+        (item.protocol_profile === "gridcrew.synthetic.document-publication.http.v1" &&
+          (!item.scope.organization_id ||
+            !item.scope.workspace_id ||
+            !item.credential_reference_configured)),
     ) ||
     new Set(value.items.map((item) => item.target_key)).size !== value.items.length
   )
@@ -146,6 +158,7 @@ function checkSaved(value: Environment, connector: Environment["connector"], tar
     !sameConnector(value.connector, connector) ||
     value.target_key !== target.target_key ||
     value.target_checksum !== target.target_checksum ||
+    value.protocol_profile !== target.protocol_profile ||
     value.credential_reference_configured !== target.credential_reference_configured
   )
     throw new Error("环境保存回执与所选固定连接器或目标配置不一致，请核对后重试同一操作");
@@ -159,6 +172,7 @@ export async function createConnectorEnvironment(
 ) {
   if (
     payload.target_key !== target.target_key ||
+    !matchesProtocol(target.protocol_profile, target.binding_id) ||
     payload.connector.binding_id !== target.binding_id ||
     !environmentScopeAllows(
       {
@@ -198,6 +212,7 @@ export async function reviseConnectorEnvironment(
 ) {
   if (
     connector.binding_id !== target.binding_id ||
+    !matchesProtocol(target.protocol_profile, target.binding_id) ||
     !environmentScopeAllows(object.reference.scope, target.scope)
   )
     throw new Error("环境目标与所选范围或连接器实现不一致");

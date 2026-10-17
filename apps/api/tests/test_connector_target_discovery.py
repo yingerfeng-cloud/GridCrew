@@ -25,8 +25,13 @@ from gridcrew_application.connector_environments import (
 )
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
+from gridcrew_application.document_publications import PublicationTarget
 from gridcrew_application.policy import AuthorizationReader, SecurityAuditWriter
 from gridcrew_application.registry import RegistryService
+from gridcrew_contracts.document_publications import (
+    PUBLICATION_CONNECTOR_BINDING,
+    PUBLICATION_PROFILE,
+)
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetScope
 
@@ -163,6 +168,31 @@ def test_actual_scope_authorization_returns_only_safe_metadata(scope_type: Scope
         assert item["availability"] == "configured_health_unverified"
     assert "127.0.0.1" not in response.text and "endpoint_allowlist" not in response.text
     assert "env:GRIDCREW" not in response.text
+
+
+def test_discovery_preserves_publication_profile_without_private_configuration() -> None:
+    f = Fixture(ScopeType.WORKSPACE)
+    target = PublicationTarget(
+        "publication.v1",
+        AssetScope(f.tenant, f.org, f.workspace),
+        "http://127.0.0.1:18091",
+        "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN",
+    )
+    f.service._targets = DiscoverableConnectorTargets((*f.entries, target))
+    with f.client() as client:
+        response = client.get(
+            "/api/v1/connector-environment-bindings/targets",
+            params={"organization_id": str(f.org), "workspace_id": str(f.workspace)},
+        )
+    assert response.status_code == 200
+    published = next(v for v in response.json()["items"] if v["target_key"] == target.target_key)
+    assert published["protocol_profile"] == PUBLICATION_PROFILE
+    assert (
+        published["binding_id"] == PUBLICATION_CONNECTOR_BINDING
+        and published["credential_reference_configured"]
+    )
+    assert published["availability"] == "configured_health_unverified"
+    assert "18091" not in response.text and "env:GRIDCREW" not in response.text
 
 
 def test_current_revocation_and_cross_scope_refuse_metadata() -> None:
