@@ -30,9 +30,13 @@ from gridcrew_contracts.task_agent_handoff_values import TaskAgentHandoffInputSc
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
 )
+from gridcrew_contracts.task_publication_dispatches import (
+    PUBLICATION_SEND_OPERATION,
+    TaskPublicationSendDocument,
+)
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
@@ -69,6 +73,58 @@ def _compensation_hash(request: TaskWorkflowInput) -> str:
             "action": _ACTION,
         }
     )
+
+
+async def require_no_unhandled_publication(
+    session: AsyncSession, request: TaskWorkflowInput
+) -> None:
+    """Serialize with physical sends; no-delivery cannot erase an authorized external PUT."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
+        {"key": f"capability-attempt-task:{request.tenant_id}:{request.task_id}"},
+    )
+    rows = await session.scalars(
+        select(ActivityOperation).where(
+            ActivityOperation.tenant_id == request.tenant_id,
+            ActivityOperation.task_id == request.task_id,
+            ActivityOperation.operation_type == PUBLICATION_SEND_OPERATION,
+        )
+    )
+    for row in rows.all():
+        try:
+            sent = TaskPublicationSendDocument.model_validate(
+                (row.external_receipt or {}).get("dispatch")
+            )
+        except ValueError:
+            raise ResourceConflict(
+                "Publication physical effect requires controlled reconciliation"
+            ) from None
+        if (
+            row.tenant_id,
+            row.task_id,
+            row.operation_id,
+            row.target_type,
+            row.target_id,
+            row.request_hash,
+            row.attempt_count,
+            row.first_run_id,
+        ) != (
+            request.tenant_id,
+            request.task_id,
+            sent.operation_id,
+            "publication",
+            sent.publication_operation_id,
+            payload_checksum(sent.model_dump(mode="json")),
+            1,
+            sent.native.binding.run_id,
+        ):
+            raise ResourceConflict("Publication physical effect has inconsistent metadata")
+        if sent.phase == "write":
+            # Until an independently verified external reconciliation/manual handling
+            # fact exists, Temporal must retain compensation_pending, not no_delivery.
+            raise ResourceConflict(
+                "Publication write requires controlled reconciliation or manual handling"
+            )
 
 
 class SqlTaskAgentControlStore:
@@ -145,6 +201,7 @@ class SqlTaskAgentControlStore:
             context = await task_control_context(
                 session, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
             )
+            await require_no_unhandled_publication(session, request)
             await self._close_inputs(session, context, request)
             await self._approval_cancellation.close(
                 session, context, request, self._cleanup_context(context, request)

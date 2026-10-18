@@ -186,6 +186,10 @@ def test_actual_factories_share_original_controls_and_gateways(
         cast(SqlTaskCapabilityOutputs, publisher._assembler._outputs)._delivery is publisher._reader
     )
     assert publisher._reader._decisions is f.producer
+    outputs = cast(SqlTaskCapabilityOutputs, publisher._assembler._outputs)
+    assert outputs._publications is not None
+    assert outputs._publications.previews is publisher._reader._previews
+    assert outputs._registrations._source._previews is publisher._reader._previews
     controls = task_control_activities(generated_settings(), cast(AsyncEngine, None))
     assert controls.agent is not None
     assert controls._store._agent_preparer is not None
@@ -198,6 +202,36 @@ def test_actual_factories_share_original_controls_and_gateways(
     cancellation = wired.agent._store._approval_cancellation.native
     assert isinstance(cancellation, TemporalApprovalCancellationVerifier)
     assert cancellation.client is client
+
+
+@pytest.mark.parametrize("separate", [False, True])
+def test_delivery_uses_original_capability_collector_for_protected_preview(
+    monkeypatch: pytest.MonkeyPatch, separate: bool
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    actual = replace(f.collector, principal_id=uuid4()) if separate else None
+    graph = delivery_activities(
+        generated_settings(),
+        cast(AsyncEngine, None),
+        Mock(),
+        DeliveryBindings(f.collector, f.producer, ConnectorTargetCatalog(()), actual),
+    )
+    outputs = cast(SqlTaskCapabilityOutputs, graph._publisher._assembler._outputs)
+    assert outputs._publications is not None
+    assert outputs._publications.previews.collector is (actual or f.producer._collector)
+
+
+def test_delivery_rejects_foreign_capability_collector_before_composition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    with pytest.raises(ValueError, match="capability collector"):
+        DeliveryBindings(
+            f.collector,
+            f.producer,
+            ConnectorTargetCatalog(()),
+            replace(f.collector, tenant_id=uuid4()),
+        )
 
 
 @pytest.mark.parametrize("change", ["actor", "tenant", "environment", "catalog"])

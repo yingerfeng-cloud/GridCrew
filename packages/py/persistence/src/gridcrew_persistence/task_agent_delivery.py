@@ -4,6 +4,10 @@ from gridcrew_application import InvalidMutation
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.model_execution import NativeTaskAgentDeliveryVerifier
 from gridcrew_application.task_agent_approvals import TaskAgentApprovalPreviewReader
+from gridcrew_contracts.document_publications import (
+    PUBLICATION_TOOL_BINDING,
+    DocumentPublicationInput,
+)
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
@@ -95,6 +99,15 @@ class SqlTaskAgentDeliveryReader:
         ):
             raise InvalidMutation("Delivery result does not belong to its exact complete plan")
         original = next(s for s in checked.steps if s.proposal.step_key == planned.step_key)
-        if original.contract.effect != "read" or original.missing_parameters:
+        if original.missing_parameters or (
+            original.contract.effect != "read"
+            and not (
+                original.contract.effect == "write"
+                and request.approval is not None
+                and self._previews is not None
+                and original.contract.binding.binding_id == PUBLICATION_TOOL_BINDING
+                and original.contract.input_type is DocumentPublicationInput
+            )
+        ):
             raise InvalidMutation("Delivery contains an incomplete or unsupported capability")
         return CheckedTaskAgentStep(step, checked, original)

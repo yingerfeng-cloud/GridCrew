@@ -11,6 +11,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadOutput
+from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
@@ -23,6 +24,7 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_contracts.task_delivery import (
     DeliveredDocumentCitation,
+    DeliveredDocumentPublication,
     DeliveredDocumentRead,
     DeliveredFacts,
     DeliveredFileInspection,
@@ -76,6 +78,7 @@ def _facts(output: FrozenContract) -> DeliveredFacts:
         FileVerificationOutput,
         DocumentReadOutput,
         DocumentCitationOutput,
+        DocumentPublicationReceipt,
     ):
         raise InvalidMutation("Delivery output has an unsupported capability contract")
     output = type(output).model_validate_json(output.model_dump_json(), strict=True)
@@ -85,6 +88,8 @@ def _facts(output: FrozenContract) -> DeliveredFacts:
         return DeliveredFileVerification(facts=output)
     if isinstance(output, DocumentCitationOutput):
         return DeliveredDocumentCitation(facts=output)
+    if isinstance(output, DocumentPublicationReceipt):
+        return DeliveredDocumentPublication(facts=output)
     assert isinstance(output, DocumentReadOutput)
     return DeliveredDocumentRead(
         facts=DocumentReadFacts.model_validate(

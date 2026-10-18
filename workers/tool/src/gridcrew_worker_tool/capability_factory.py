@@ -43,6 +43,8 @@ from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
+from gridcrew_persistence.publication_result_reader import SqlPublicationResultReader
+from gridcrew_persistence.publication_results import SqlPublicationResults
 from gridcrew_persistence.publication_write_checks import SqlPublicationWriteChecks
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
@@ -96,6 +98,7 @@ from gridcrew_worker_tool.capability_activities import TaskCapabilityActivities
 from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
+from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 from gridcrew_worker_tool.publication_preview_activities import (
     PublicationPreviewCredentials,
     TaskPublicationPreviewActivities,
@@ -143,6 +146,7 @@ class CapabilityComposition:
     approval_escalation: TaskAgentApprovalEscalationActivities | None = None
     publication_previews: TaskPublicationPreviewActivities | None = None
     publication_dispatches: SqlTaskPublicationDispatches | None = None
+    publication_results: SqlPublicationResults | None = None
 
 
 def capability_activities(
@@ -202,9 +206,23 @@ def capability_activities(
     source = SqlTaskAgentStepReader(sessions, bindings.decisions, native, preview_evidence)
     registrations = SqlCapabilityRegistrations(sessions, source, authorization)
     contracts = platform_agent_contracts()
+    publication_reader = SqlPublicationResultReader(
+        sessions,
+        authorization,
+        preview_store.checks,
+        preview_evidence,
+        PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+    )
     nested = SqlNestedToolCalls(sessions, registrations, native, NestedToolResolver(contracts))
     outputs = SqlTaskCapabilityOutputs(
-        sessions, registrations, registry, policies, artifacts, contracts, environments=environments
+        sessions,
+        registrations,
+        registry,
+        policies,
+        artifacts,
+        contracts,
+        environments=environments,
+        publications=publication_reader,
     )
     checks = SqlCapabilityCallChecks(
         sessions,
@@ -261,6 +279,24 @@ def capability_activities(
         outputs,
         deployed[CITATION_SKILL_BINDING],
     )
+    publication_store = SqlTaskPublicationDispatches(
+        SqlPublicationWriteChecks(
+            bindings.decisions,
+            TemporalTaskPublicationWriteVerifier(client),
+            preview_store.checks,
+            preview_evidence,
+            outputs,
+            PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+        )
+    )
+    publication_results = SqlPublicationResults(
+        sessions,
+        publication_store,
+        authorization,
+        bindings.collector,
+        artifacts,
+        publication_reader,
+    )
     executor = TaskCapabilityExecutor(
         checks,
         file_gateway,
@@ -269,6 +305,13 @@ def capability_activities(
         doc_results,
         TaskFileSkillExecutor(file_skills, file_gateway, file_results),
         TaskCitationSkillExecutor(citations, doc_gateway, doc_results),
+        TaskPublicationExecutor(
+            publication_store,
+            publication_results,
+            outputs,
+            artifacts,
+            PublicationPreviewCredentials(bindings.credentials),
+        ),
     )
     return CapabilityComposition(
         TaskAgentPlanActivities(plan_reader),
@@ -320,14 +363,6 @@ def capability_activities(
                 preview_store, preview_evidence, PublicationPreviewCredentials(bindings.credentials)
             )
         ),
-        SqlTaskPublicationDispatches(
-            SqlPublicationWriteChecks(
-                bindings.decisions,
-                TemporalTaskPublicationWriteVerifier(client),
-                preview_store.checks,
-                preview_evidence,
-                outputs,
-                PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
-            )
-        ),
+        publication_store,
+        publication_results,
     )

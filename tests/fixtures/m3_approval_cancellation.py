@@ -73,6 +73,17 @@ class CancellationFixture(ApprovalRoundFixture):
         return await super().scalar(query)
 
     async def scalars(self, query: Any) -> Any:
+        if query.column_descriptions[0]["entity"] is ActivityOperation:
+            p = query.compile().params
+            return SimpleNamespace(
+                all=lambda: [
+                    row
+                    for row in self.subject_operations.values()
+                    if row.tenant_id == p["tenant_id_1"]
+                    and row.task_id == p["task_id_1"]
+                    and row.operation_type == p["operation_type_1"]
+                ]
+            )
         if query.column_descriptions[0]["entity"] is InputRequest:
             # No input wait is opened in this approval-only fixture.
             assert query._limit_clause.value == 7

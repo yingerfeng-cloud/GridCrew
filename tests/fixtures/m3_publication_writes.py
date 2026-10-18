@@ -39,7 +39,7 @@ from gridcrew_persistence.task_publication_dispatches import SqlTaskPublicationD
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_approval_round import ApprovalRoundFixture, RoundNative
-from tests.fixtures.m3_publication_previews import PreviewFixture
+from tests.fixtures.m3_publication_previews import PreviewFixture, PreviewRows
 
 
 class PublicationStepNativeDouble:
@@ -96,10 +96,16 @@ class PublicationWriteFixture:
 
     @classmethod
     async def create(
-        cls, monkeypatch: pytest.MonkeyPatch, origin: str = "http://127.0.0.1:18391"
+        cls,
+        monkeypatch: pytest.MonkeyPatch,
+        origin: str = "http://127.0.0.1:18391",
+        *,
+        row_type: type[PreviewRows] = PreviewRows,
     ) -> "PublicationWriteFixture":
         self = cls()
-        self.p = await PreviewFixture.create(monkeypatch, origin, with_rounds=True)
+        self.p = await PreviewFixture.create(
+            monkeypatch, origin, with_rounds=True, row_type=row_type
+        )
         self.base = cast(ApprovalRoundFixture, self.p.base)
         self.base.producer._authorization = self.p.authorization
         sessions = cast(async_sessionmaker[AsyncSession], self.p.database)

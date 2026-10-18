@@ -325,6 +325,7 @@ class PreviewFixture:
         origin: str = "http://127.0.0.1:18391",
         *,
         with_rounds: bool = False,
+        row_type: type[PreviewRows] = PreviewRows,
     ) -> "PreviewFixture":
         self = cls()
         d = publication_plan_fixture()
@@ -408,7 +409,7 @@ class PreviewFixture:
             )
         else:
             self.base = await ApprovalSubjectFixture.create(monkeypatch, automatic_seconds=300)
-        self.database = PreviewRows(self.base, permission)
+        self.database = row_type(self.base, permission)
         wrapper = SimpleNamespace(
             f=SimpleNamespace(
                 request=SimpleNamespace(decision=self.base.decision_request),

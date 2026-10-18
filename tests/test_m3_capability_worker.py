@@ -136,6 +136,14 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert graph.approval_subjects.previews is preview.evidence
     assert graph.review_inputs.inputs.subjects.previews is preview.evidence
     assert graph.approval_escalation.escalation.subjects.previews is preview.evidence
+    assert executor._publication is not None
+    assert executor._publication.store is graph.publication_dispatches
+    assert executor._publication.results is graph.publication_results
+    assert executor._publication.outputs is checks._outputs
+    assert graph.publication_results is not None
+    assert graph.publication_results.reader is checks._outputs._publications
+    assert graph.publication_results.reader.previews is preview.evidence
+    assert graph.publication_results._collector is bindings.collector
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(

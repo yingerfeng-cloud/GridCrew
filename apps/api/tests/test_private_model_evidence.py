@@ -28,6 +28,7 @@ from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
         "agent_decision_validation_v1",
         "capability_execution_result_v1",
         "task_publication_preview_v1",
+        "task_publication_result_v1",
     ],
 )
 async def test_manual_evidence_creation_rejects_reserved_runtime_sources_before_storage(

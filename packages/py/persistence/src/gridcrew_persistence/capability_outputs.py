@@ -41,6 +41,7 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.document_tool_dispatches import (
     DOCUMENT_TOOL_BINDING,
     DocumentToolDispatchDocument,
@@ -82,6 +83,11 @@ from gridcrew_persistence.models import (
     EmployeeRelease,
     Task,
 )
+from gridcrew_persistence.publication_result_reader import (
+    PublicationSource,
+    ReadPublicationResult,
+    SqlPublicationResultReader,
+)
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permissions,
@@ -116,9 +122,11 @@ class _Read:
     definition: DataScopePolicyDefinition
     targets: list[tuple[AuthorizationRequest, ResourceAttributes]]
     active: set[UUID]
+    source_read: PublicationSource
     proofs: list[tuple[UUID, UUID, CapabilityResultDocument]] = field(default_factory=list)
     documents: list[DocumentToolDispatchDocument] = field(default_factory=list)
     count: int = 0
+    publications: list[tuple[TaskAgentReceipt, ReadPublicationResult]] = field(default_factory=list)
 
 
 class SqlTaskCapabilityOutputs:
@@ -133,6 +141,7 @@ class SqlTaskCapabilityOutputs:
         *,
         environments: ConnectorEnvironmentService | None = None,
         delivery: SqlTaskAgentDeliveryReader | None = None,
+        publications: SqlPublicationResultReader | None = None,
     ) -> None:
         self._sessions, self._registrations, self._registry, self._policies, self._artifacts = (
             sessions,
@@ -144,6 +153,7 @@ class SqlTaskCapabilityOutputs:
         self._contracts = {(c.binding.kind, c.binding.binding_id): c for c in contracts}
         self._environments = environments
         self._delivery = delivery
+        self._publications = publications
         if len(self._contracts) != len(contracts):
             raise ValueError("Capability result output catalog must be unambiguous")
 
@@ -618,6 +628,7 @@ class SqlTaskCapabilityOutputs:
                 definition,
                 [],
                 set(),
+                source_read,
             )
             task = await session.scalar(
                 select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
@@ -694,6 +705,13 @@ class SqlTaskCapabilityOutputs:
             await self._output_metadata(state, doc)
         for sent in state.documents:
             await self._document_environment(session, state, sent)
+        for receipt, original in state.publications:
+            if (
+                self._publications is None
+                or await self._publications.read(state.request, receipt, state.source_read)
+                != original
+            ):
+                raise InvalidMutation("Publication result changed during complete graph reads")
         # Immutable policy bodies are verified; use one last actor for all reads.
         for group in state.groups:
             for ref in group:
@@ -754,6 +772,31 @@ class SqlTaskCapabilityOutputs:
         parent: tuple[UUID, TaskAgentStepRequest] | None,
     ) -> tuple[FrozenContract, FrozenContract]:
         c = state.request.decision.inputs.context
+        publication = next(
+            (
+                s
+                for s in state.source.decision.steps
+                if receipt is not None
+                and s.proposal.step_key == receipt.step_key
+                and s.contract.binding.binding_id == PUBLICATION_TOOL_BINDING
+            ),
+            None,
+        )
+        if publication is not None and model is ToolCallResult and parent is None:
+            if self._publications is None or receipt is None:
+                raise InvalidMutation(
+                    "Publication output requires its actual protected result reader"
+                )
+            result = await self._publications.read(state.request, receipt, state.source_read)
+            for dependency in result.original.dependencies:
+                previous_model = (
+                    SkillRunResult if dependency.capability.kind == "skill" else ToolCallResult
+                )
+                await self._one(
+                    session, state, previous_model, dependency.execution_id, receipt=dependency
+                )
+            state.publications.append((receipt, result))
+            return result.document.intent.parameters, result.output
         row = cast(
             SkillRunResult | ToolCallResult | None,
             await session.scalar(

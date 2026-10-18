@@ -17,6 +17,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.document_connector import DocumentVersion
+from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
@@ -107,11 +108,17 @@ class DeliveredDocumentCitation(FrozenContract):
     facts: DocumentCitationOutput
 
 
+class DeliveredDocumentPublication(FrozenContract):
+    kind: Literal["document_publication"] = "document_publication"
+    facts: DocumentPublicationReceipt
+
+
 type DeliveredFacts = Annotated[
     DeliveredFileInspection
     | DeliveredFileVerification
     | DeliveredDocumentRead
-    | DeliveredDocumentCitation,
+    | DeliveredDocumentCitation
+    | DeliveredDocumentPublication,
     Field(discriminator="kind"),
 ]
 
@@ -123,7 +130,11 @@ class TaskDeliveredStep(FrozenContract):
 
     @model_validator(mode="after")
     def typed_result(self) -> Self:
-        expected = "tool" if self.result.kind in {"file_inspection", "document_read"} else "skill"
+        expected = (
+            "tool"
+            if self.result.kind in {"file_inspection", "document_read", "document_publication"}
+            else "skill"
+        )
         if self.receipt.capability.kind != expected or tuple(sorted(set(self.depends_on))) != (
             self.depends_on
         ):

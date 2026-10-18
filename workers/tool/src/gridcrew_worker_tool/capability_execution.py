@@ -1,6 +1,7 @@
 """Dispatch only four deployed read-only bindings through their governed executors."""
 
 from gridcrew_application import InvalidMutation
+from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_domain.assembly import AssetKind
 from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
@@ -17,6 +18,7 @@ from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
 
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
+from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 
 
 class TaskCapabilityExecutor:
@@ -29,14 +31,24 @@ class TaskCapabilityExecutor:
         document_results: SqlDocumentToolResults,
         file_skill: TaskFileSkillExecutor,
         citation_skill: TaskCitationSkillExecutor,
+        publication: TaskPublicationExecutor | None = None,
     ) -> None:
         self._checks = checks
         self._file_gateway, self._file_results = file_gateway, file_results
         self._document_gateway, self._document_results = document_gateway, document_results
         self._file_skill, self._citation_skill = file_skill, citation_skill
+        self._publication = publication
 
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
+        if (
+            self._publication is not None
+            and request.approval is not None
+            and request.step.capability.kind == "tool"
+        ):
+            source = await self._checks._registrations._source.read(request)
+            if source.step.contract.binding.binding_id == PUBLICATION_TOOL_BINDING:
+                return await self._publication.execute(request)
         checked = await self._checks.check(request)
         version = await self._checks._registry.get_version(
             checked.subject,

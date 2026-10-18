@@ -13,6 +13,7 @@ from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
 from gridcrew_tool_gateway.document_connector import ConnectorReadError
+from gridcrew_tool_gateway.document_publications import PublicationOutcomeUnknown
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
@@ -76,7 +77,12 @@ class TaskCapabilityActivities:
             return await self._executor.execute(request)
         except asyncio.CancelledError:
             raise
-        except (FileToolDispatchPending, DocumentToolDispatchPending, ConnectorReadError):
+        except (
+            FileToolDispatchPending,
+            DocumentToolDispatchPending,
+            ConnectorReadError,
+            PublicationOutcomeUnknown,
+        ):
             raise ApplicationError(
                 "Tool outcome requires its persisted facts to be resolved",
                 type="GridCrewToolOutcomeUnresolved",

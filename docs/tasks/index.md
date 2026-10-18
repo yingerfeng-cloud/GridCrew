@@ -1,5 +1,7 @@
 # GridCrew 任务书索引
 
+- [M3 S4 Task 发布结果与正式交付](GridCrew_M3_S4_Task发布结果与正式交付执行记录.md) - 原文件 Skill、发布回执/M1/独立证据、完整交付与原生 Replay；写入后取消保持待处理，对账人工闭环继续实施。
+
 - [M3 S4 Task 发布批准与持久发送](GridCrew_M3_S4_Task发布批准与持久发送执行记录.md) - 当前批准/预览、原生 Tool 围栏及逐请求持久预算；真实 Task/人工子流程/HTTP 验证，成果与补偿继续接通。
 
 - [M3 S4 Task 发布预览与审批证据](GridCrew_M3_S4_Task发布预览与审批证据执行记录.md) - 真实 Task/HTTP/M1/受保护主题及严格 Replay；默认写入仍关闭，生产权限与回执/补偿继续接通。

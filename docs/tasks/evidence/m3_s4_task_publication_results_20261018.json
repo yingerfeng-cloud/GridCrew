@@ -1,0 +1,2252 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-18T01:59:48.097361+00:00",
+  "input_head": "8478763545ee0d30acbdc5df06e4b2c3ca20d45b",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "actual_File_Skill_publication_result_M1_Evidence_delivery_and_native_pending_verified_manual_reconciliation_pending_goal_active",
+  "previous_goal_turn": "progress_committed_original_approval_and_physical_send_authority",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "bytes": 2732,
+      "sha256": "77dad6d07114c925c87d673a5110872c7a160c4300dda934a5df3ae83e8121c8"
+    },
+    {
+      "path": "apps/api/tests/test_private_model_evidence.py",
+      "bytes": 4125,
+      "sha256": "da5c597f3a228209e6917c680c918ca063b64f8025fe776fab3b730872ea5314"
+    },
+    {
+      "path": "docs/architecture/M3_Task发布结果与交付增量_20261018.md",
+      "bytes": 5350,
+      "sha256": "aba1ee0a39962f7387abcb6e8358a8e2bbaf67c74db6a1a087cb9552dd2ec2ad"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 11696,
+      "sha256": "b35f2deb7e36a37b81b5a07b58fd377581f820c0616e3d3633c112eac8df5a07"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Task发布结果与正式交付执行记录.md",
+      "bytes": 5341,
+      "sha256": "6acd7dd65e60c0defb75e90546f1fa5a2660b6fa3b862aa1f08fc770861e67d4"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 40303,
+      "sha256": "1c94d31b6f0bbccbde4c07df7793cc611cf8092868ddb9a201f90cfce2b87616"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 37160,
+      "sha256": "77213afb521e7f2492f31797fcb7661b61300c5a8a207d5d57cbc9ea04496122"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "bytes": 41526,
+      "sha256": "74f0456abc654ec3270233374f25ea0320a77fc483b40469df0700a89a011719"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_delivery.py",
+      "bytes": 5739,
+      "sha256": "7dc4c136b975451be645ffd3b0b6e90019c839606f2529620be053149806bdb9"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_delivery.py",
+      "bytes": 7693,
+      "sha256": "8bde52d1c0233fbd4d07c97ba6e8a3ca099957269e4e0d2ef753887e5e0c79c0"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_publication_results.py",
+      "bytes": 5401,
+      "sha256": "23ee1e7e06e0ab76700617090161a21d7ae5c5faf1fcb52f22b42f5cb556b7aa"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+      "bytes": 54886,
+      "sha256": "abe8245085e23fc2e0e1b04737cedcce8e62cc1e41362de96cb007bf4d03c51e"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/publication_facts.py",
+      "bytes": 15735,
+      "sha256": "1050e3c4820e96acd6ecd5b1c8fb4700b5ca05f19567a112bfaa7a23d25b27d4"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/publication_result_reader.py",
+      "bytes": 17729,
+      "sha256": "226a276bf65c16eef684d0d22c883f2f6200991c0bd7ce69f9cc6e813c80a5b9"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/publication_results.py",
+      "bytes": 14776,
+      "sha256": "e0e31cd12bd7abd1f29afa35ececbddb08918957b43d7ec5f278ba8ac140ccd9"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+      "bytes": 25028,
+      "sha256": "645fb997ed7ae089c14b81ab0f329c523af6c12eb2296f5ed92bee9888b4cd28"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_delivery.py",
+      "bytes": 5267,
+      "sha256": "deb4eaf2eebb02a6845b5da06ee10708dcf91bcfe7b34a6c1a76e019e2ce417d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_publication_dispatches.py",
+      "bytes": 20459,
+      "sha256": "aedb0d9b5372eb9966bffb269de2c1952c5a8a133ed84762131029360c40638a"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_publication_compensation_guard.py",
+      "bytes": 2774,
+      "sha256": "1c36cf866da90c63f94a87075e7d979cb3b1c45fe518358dedd58a0be322e52b"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_publication_dispatches.py",
+      "bytes": 13245,
+      "sha256": "e5be20d9c2472ec212b40edee855ec28506f9ad7524d54465d2f23d0e962a9c1"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_publication_results.py",
+      "bytes": 11453,
+      "sha256": "a06ba0170431cecd0705ce2daabe51ff921dc2cd0a6b2039f62baccdfde4d820"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_cancellation.py",
+      "bytes": 8234,
+      "sha256": "c31c1e830f9a195198ef9362a5d8afac68f147f5f512caa50b1675acd8b2f90f"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_execution.py",
+      "bytes": 17905,
+      "sha256": "d3a5b46024b7cf9ddda2c9e5ec3e00ac0cf9eb07e01f717f0d9f64cc945531b1"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_previews.py",
+      "bytes": 19313,
+      "sha256": "40e951b27e07b14f47586910d0031e887627188bbe9cb23e1441f588014030a2"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_transport.py",
+      "bytes": 1954,
+      "sha256": "a2633d5332279f49cb0f39c579bb6ca62957e71fb5049aac1fc17097a73583fe"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_writes.py",
+      "bytes": 9990,
+      "sha256": "cb5335c5c9c77b462c5ad8240b681c8f4205cfd47b07b756a3c634b5f84645d6"
+    },
+    {
+      "path": "tests/integration/test_task_publication_result_http.py",
+      "bytes": 2143,
+      "sha256": "33630362bab243f819d2c54078172a3bed3c23e91df622580228d38d83a54e5c"
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "bytes": 12901,
+      "sha256": "4ad75ea3cc4f05e587fbb700c1ea93631c980b5559439741e01cc5a96f68836b"
+    },
+    {
+      "path": "tests/test_m3_delivery_worker.py",
+      "bytes": 12410,
+      "sha256": "b387754eed3a62cc0e329f061c6da2f83729018ab23247370c8a6d8cb7773b9e"
+    },
+    {
+      "path": "workers/agent/tests/test_task_publication_result_native.py",
+      "bytes": 15288,
+      "sha256": "74bb16d0954504a02d3fe5e7cb5a16bcf1d7dd5453cfc9f597dacb6838736220"
+    },
+    {
+      "path": "workers/artifact/src/gridcrew_worker_artifact/delivery_factory.py",
+      "bytes": 7349,
+      "sha256": "1c203b0c316404c9d1d38f767270cf61d0325241dedafbc23cddd0c69c3ced9d"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_activities.py",
+      "bytes": 5079,
+      "sha256": "3a979b18c7717fdbbcaab0cf36101776e35b0b5410853921aaa3e7688d887849"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_execution.py",
+      "bytes": 3424,
+      "sha256": "ea6b57ab63a5e6a3e7385fd5f605f015a21f814a1385b472b8ec6f11d15d09be"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "bytes": 15453,
+      "sha256": "85435990a08c7295277cbb6a96c7746e1ef6d35914379e560525366806869b70"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/publication_execution.py",
+      "bytes": 3746,
+      "sha256": "30f1a87afc2c05894b374c0b52d36317400f48b98d4812ddd4fea1b2e200caaf"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-publication-results-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/baseline-second.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-api.log",
+      "bytes": 117,
+      "sha256": "9a26d66741cf9f67decb6f6f7bb8267abf245788b255992f78f2a6923839d003"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-application.log",
+      "bytes": 125,
+      "sha256": "57448106eab2f6989c1c4b8490ec930c6fd760eb968e1e582d77fecb310359e4"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-contracts.log",
+      "bytes": 123,
+      "sha256": "47dabcbfcf50fe22ec5d1d2e16684cc7596815c725844af66a506302835e3e4a"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-persistence.log",
+      "bytes": 125,
+      "sha256": "f45e79bee4a8aa837f07892a8f2c105e7fc34169a51e29d9f98a3e970c224b6a"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-worker-artifact.log",
+      "bytes": 129,
+      "sha256": "3dbbf6baefca966938b4c77643dc9252e95d1e4d4e2834b7bc82fea35687c7d3"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/build-worker-tool.log",
+      "bytes": 125,
+      "sha256": "67c1d91a5ee44351f11994faaae33eb1b572d44ef6b7f4c2d27c5b1cd8011493"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/compensation-first.log",
+      "bytes": 100,
+      "sha256": "546e0943bf92891b58d1e50dc9e574c03222dc0f81e62be98531d5eb45d7d132"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/contracts-final.log",
+      "bytes": 506,
+      "sha256": "68228fc44bdec5ddf3d16b373031d800ba36ef0327fb0a7ceef874d5e7e441c4"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/docs-format-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/docs-format-first.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/docs-format-second.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/docs-format-third.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/docs-format-write.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/facts-first.log",
+      "bytes": 737,
+      "sha256": "9c9bedd1f434090fe6f6d28155a6e0afd71ea00c636ac53e102b487521eb86ec"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "d93931d6ff6c758214d71ac386379dae01cf5f2f9cf72d7247e83574e00dbba4"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/guard-first.log",
+      "bytes": 2949,
+      "sha256": "28bba9268bf6caf7f9751f6f3a0b6e6730782139e674c5eb540d2219e0e1511c"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/guard-lint.log",
+      "bytes": 535,
+      "sha256": "1fbef195a519f71b0b3fdba3de8c17c9ac27d3994320f98b48dbdf1a8bf16dec"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/http-final.log",
+      "bytes": 736,
+      "sha256": "383926652cf359af8025296e805d92451ab7d7408dcfbbc0558b4f6264f2e21e"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/lock-final.log",
+      "bytes": 30,
+      "sha256": "27bef9b8a5fe40986108630842fbc7646b01f98619c43dd4ef46dc277be84f4f"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-fifth.log",
+      "bytes": 2008,
+      "sha256": "1c1079bc9c37b334d14d39fcd804f0bbda18a921424f518c2c2b6c408dbb54ab"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "1ba78af810f38465b48b8029fc0c53562e4dcd9b14a8557faa05e9ecf67fd649"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-first.log",
+      "bytes": 286,
+      "sha256": "1114bac675e6b5c082cf71be484f175ee2b0e799a2fc5b461e27dce46c6aedcb"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-fourth.log",
+      "bytes": 1805,
+      "sha256": "f989330d98d4af6971cea50b156eaabfd5a7d8a909939cfeb14c70fa054013ed"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-second.log",
+      "bytes": 45,
+      "sha256": "02248b368076dc5562dacf1045789f11fad0c07e1692eb7cc5bcdce870c70226"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-seventh.log",
+      "bytes": 45,
+      "sha256": "574ec93dca8ce2c869a3fbc0d77e499bab2882d81eaf58a4ebdd288c1e698ace"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-sixth.log",
+      "bytes": 1073,
+      "sha256": "7a292720b4c4006b570f96f96b691354eabeb3a001e21182990b50fa6ad96a41"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/mypy-third.log",
+      "bytes": 819,
+      "sha256": "e22157b7acb86abbca2eb58ccf7208453ec3b65f3a201b30b7ef0cec35746d60"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/native-final.log",
+      "bytes": 763,
+      "sha256": "39b7386d985c01bd73104547d35502a786e6f4cdb24aa7e428907d511af2839f"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/native-first.log",
+      "bytes": 7301,
+      "sha256": "cfc2a8a847ef5528899db49d5034294a4a105c068f1172dc24f264a262385d50"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/native-lint-first.log",
+      "bytes": 18791,
+      "sha256": "7882581b978aef571e476d1d4cd63fca2449f85f9a99225366362598e00abea3"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/native-second.log",
+      "bytes": 626,
+      "sha256": "a1c49a252242cc620309e7410e31830b8d2b2ed749245d53091f1c7e68a8cb95"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/result-first.log",
+      "bytes": 1307,
+      "sha256": "d956fe6834cee2ea868bf2b5389a8f209dd3e37bb413dc94d96a7b815386b6f6"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/result-fourth.log",
+      "bytes": 9712,
+      "sha256": "c61ea5f3d8c9dc83229db217f9565b90a9c8c33b9579f867170cc71cf5aaa3c3"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/result-second.log",
+      "bytes": 1750,
+      "sha256": "8dc671323ec34f94a4c4ab97084ee4be9110b2a5f1652294784c6a47616fbafc"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/result-third.log",
+      "bytes": 3968,
+      "sha256": "8191f4b183c01278a867ccb713faa0b30888a5b6c39f155c185d22e0191e791d"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-current.log",
+      "bytes": 229,
+      "sha256": "2112fd14eeb055c146a81cb1b1198146fc6c9ed835b4f1732f9bf8bc12584f85"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-fixture.log",
+      "bytes": 11553,
+      "sha256": "e66d0e8ffc2785aadedab60b81809ed668ba88cc00b7ab27d1c42c413976639c"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-initial.log",
+      "bytes": 2370,
+      "sha256": "7e19c5a19eb9766efbd713d911dc0e8646fb52def57c8c50e65f2e2ee30b822e"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-owned-first.log",
+      "bytes": 49155,
+      "sha256": "21f8939fa971d6558e173183d40108ccd76ac29a76f9e8a2e23926492c21b1b8"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-owned-second.log",
+      "bytes": 3820,
+      "sha256": "e143ce5421669008865554bb755ea645a2cf6ce339514dcddc84d9b052a5f733"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/ruff-owned.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/secrets-before-record.log",
+      "bytes": 41,
+      "sha256": "90eee865c6d9f7971cd482bcf634ea4eff4d4523b03f3605becdb29b447ab3ba"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "db9724647a16cd51e71da9cfc2cd8522961ea8b69e7b5669e1dd58e7b7176f6f"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/software-final.log",
+      "bytes": 5409,
+      "sha256": "eddcabbcf19d3912798b622ec0c3b140caaa83a8756b0b93aa17882481a6a568"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/source-final.log",
+      "bytes": 103,
+      "sha256": "829054c2680143be16cb1b489efd77b9585f395ba9c42d54650d6fb57d0820c5"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/source-first.log",
+      "bytes": 103,
+      "sha256": "829054c2680143be16cb1b489efd77b9585f395ba9c42d54650d6fb57d0820c5"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/wiring-first.log",
+      "bytes": 180,
+      "sha256": "e0268a7bba0cf68a055181cd6e2c473ce7cb34c3c0c3defe36f6cae9161e622e"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/wiring-lint.log",
+      "bytes": 1878,
+      "sha256": "01cf9a746de4fd90615c5469fa409c110af72801cd6e4ab1783038a2be0d7a30"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-publication-results-20261018/facts-first.xml",
+      "bytes": 6854,
+      "sha256": "d03a349e8175a3c027d67c65321a6edd19e62b84896e3004450aac1bf0bf5550"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/http-final.xml",
+      "bytes": 6219,
+      "sha256": "12eaf84905b286ef0b7de475aad076275f27481bd3bb9657b210c80bba681273"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/native-final.xml",
+      "bytes": 8771,
+      "sha256": "0a35fcd1a9a7aa0e4e6f61664deb6d9282f19ffce7762d0229c29ea9ad1731ab"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/software-final.xml",
+      "bytes": 1259984,
+      "sha256": "a9d85b4601fa55ff0c82d9e292cc5a04a582fb00b2ef72b12debd41d2a8012ad"
+    }
+  ],
+  "verification": [
+    {
+      "path": ".tools/m3-publication-results-20261018/source-verification.json",
+      "bytes": 1011,
+      "sha256": "7b54f6d0ac66b6d7957bac1dde9662845337312907340d6ba3dcfbe6b776fd06"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/wheel-verification.json",
+      "bytes": 5052,
+      "sha256": "f37d5a5f5ea0479e474100435d5760e0b3ba78355e92153e9c9217f9c37811d6"
+    }
+  ],
+  "verification_scripts": [
+    {
+      "path": ".tools/m3-publication-results-20261018/make_record.py",
+      "bytes": 13675,
+      "sha256": "b77ff2459b595d80151f19c22ebbda9816edae1f605ae4ce9471e9e4cc54c9c0"
+    },
+    {
+      "path": ".tools/m3-publication-results-20261018/verify_sources.py",
+      "bytes": 3676,
+      "sha256": "66840b1fc92d81939a2685154b8f46df216db5fda3547dc6b7ae2d6804a38b38"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "bytes": 58006,
+      "sha256": "b4d9859e00d1911a398d18589dae029420ed84bf60f996ec40861d02214d47b6",
+      "exact_modules": [
+        {
+          "path": "apps/api/src/gridcrew_api/private_evidence.py",
+          "bytes": 2732,
+          "sha256": "77dad6d07114c925c87d673a5110872c7a160c4300dda934a5df3ae83e8121c8"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 186716,
+      "sha256": "4e7bef9876fd15a9c23671453a9c10c9061d9ddc29856a8ef5f1e678dd44048f",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+          "bytes": 41526,
+          "sha256": "74f0456abc654ec3270233374f25ea0320a77fc483b40469df0700a89a011719"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_delivery.py",
+          "bytes": 5739,
+          "sha256": "7dc4c136b975451be645ffd3b0b6e90019c839606f2529620be053149806bdb9"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "bytes": 110280,
+      "sha256": "cf3e93ffdf7090266c7623e764d425875e296c03d74afe2480d07c48889cc90b",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_delivery.py",
+          "bytes": 7693,
+          "sha256": "8bde52d1c0233fbd4d07c97ba6e8a3ca099957269e4e0d2ef753887e5e0c79c0"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_publication_results.py",
+          "bytes": 5401,
+          "sha256": "23ee1e7e06e0ab76700617090161a21d7ae5c5faf1fcb52f22b42f5cb556b7aa"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "bytes": 406280,
+      "sha256": "fafd3ed5d40686e03b139bb5a75f586032b3dc9cf6b3db0e78c165d7652411e0",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+          "bytes": 54886,
+          "sha256": "abe8245085e23fc2e0e1b04737cedcce8e62cc1e41362de96cb007bf4d03c51e"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/publication_facts.py",
+          "bytes": 15735,
+          "sha256": "1050e3c4820e96acd6ecd5b1c8fb4700b5ca05f19567a112bfaa7a23d25b27d4"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/publication_result_reader.py",
+          "bytes": 17729,
+          "sha256": "226a276bf65c16eef684d0d22c883f2f6200991c0bd7ce69f9cc6e813c80a5b9"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/publication_results.py",
+          "bytes": 14776,
+          "sha256": "e0e31cd12bd7abd1f29afa35ececbddb08918957b43d7ec5f278ba8ac140ccd9"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+          "bytes": 25028,
+          "sha256": "645fb997ed7ae089c14b81ab0f329c523af6c12eb2296f5ed92bee9888b4cd28"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_delivery.py",
+          "bytes": 5267,
+          "sha256": "deb4eaf2eebb02a6845b5da06ee10708dcf91bcfe7b34a6c1a76e019e2ce417d"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_publication_dispatches.py",
+          "bytes": 20459,
+          "sha256": "aedb0d9b5372eb9966bffb269de2c1952c5a8a133ed84762131029360c40638a"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_worker_artifact-0.0.0-py3-none-any.whl",
+      "bytes": 10046,
+      "sha256": "246043b41a029f91cb9d9e8357081c8c89307a16c4b1342d10b7cc583cba6e3b",
+      "exact_modules": [
+        {
+          "path": "workers/artifact/src/gridcrew_worker_artifact/delivery_factory.py",
+          "bytes": 7349,
+          "sha256": "1c203b0c316404c9d1d38f767270cf61d0325241dedafbc23cddd0c69c3ced9d"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-results-20261018/dist/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+      "bytes": 32578,
+      "sha256": "d3a109128e7a1ac772f5e6a6f791b15ad304050e560314ed984d6476ed69134d",
+      "exact_modules": [
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/capability_activities.py",
+          "bytes": 5079,
+          "sha256": "3a979b18c7717fdbbcaab0cf36101776e35b0b5410853921aaa3e7688d887849"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/capability_execution.py",
+          "bytes": 3424,
+          "sha256": "ea6b57ab63a5e6a3e7385fd5f605f015a21f814a1385b472b8ec6f11d15d09be"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+          "bytes": 15453,
+          "sha256": "85435990a08c7295277cbb6a96c7746e1ef6d35914379e560525366806869b70"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/publication_execution.py",
+          "bytes": 3746,
+          "sha256": "30f1a87afc2c05894b374c0b52d36317400f48b98d4812ddd4fea1b2e200caaf"
+        }
+      ]
+    }
+  ],
+  "native_witnesses": [
+    {
+      "index": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/bfc9c097cd2340ca815df58078807c3d.witness.json",
+        "bytes": 14062,
+        "sha256": "bbcf0344d296a1b3987ea8095d1c240482c7dc61e26f504324b2b40015a95188"
+      },
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-task-publication-result.v1",
+        "task_id": "bfc9c097-cd23-40ca-815d-f58078807c3d",
+        "workflow_id": "actual-publication-result-bfc9c097cd2340ca815df58078807c3d",
+        "run_id": "01a14cad-04d8-755b-a9d5-62189ea9dea6",
+        "actual_receipts": {
+          "verify": {
+            "schema_version": 1,
+            "execution_id": "524db8bd-aa01-5da2-aed4-75b840b6ee13",
+            "step_key": "verify",
+            "capability": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "4b2529f1829762ece6246a08f50623be2333fe57f826b1d4a3c8d8c3efc97b48",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "3e165887-c2be-54eb-90c4-2b2f97bacdb4",
+              "artifact_version": 1,
+              "checksum": "2c3ea91041e0a29493ed98ead7a915c28191ce026fb32dc20ac4f16150dab806"
+            },
+            "evidence_id": "57d56fd3-224a-5578-8e58-10efacef1f20",
+            "evidence_checksum": "bbeb7f910bec9c71f4976daed287ec4a961f727584fde6472d441f933dfa1ab4",
+            "tool_operations": 1
+          },
+          "publish": {
+            "schema_version": 1,
+            "execution_id": "73ce3e0e-ac65-56f7-8a46-02164787bede",
+            "step_key": "publish",
+            "capability": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "fb3bca15-9032-57f7-b6bf-e0bda8a9d61b",
+              "artifact_version": 1,
+              "checksum": "f8585403a7852e5d62d54aa67a7e96ae8b3b3f547fbc6fd2b99151023f4dfa03"
+            },
+            "evidence_id": "a4b7159b-4471-59d8-ad77-aad970c548a5",
+            "evidence_checksum": "d1f0b007629dfd91540e17ac2d6ef2e7ae3120bc8ee6ec8de4595bbe1092b512",
+            "tool_operations": 3
+          }
+        },
+        "publication_result": {
+          "profile": "gridcrew.tool-gateway.publication-result.v1",
+          "registration_operation_id": "9e3a4fbd-9227-5f86-9056-f1698ea377c2",
+          "registration_id": "73ce3e0e-ac65-56f7-8a46-02164787bede",
+          "request_checksum": "e0ea035858126507870e3d3dc488ba287602b0ba30a59315eddf4aed0111cb78",
+          "intent": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": "9db151ae-b93f-4534-9111-f8243058c334"
+            },
+            "task_id": "bfc9c097-cd23-40ca-815d-f58078807c3d",
+            "release": {
+              "kind": "employee_release",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "4c1ae1ec-e29b-4b69-8be5-499f150cbe09",
+              "version": 2,
+              "checksum": "8eb518e947fa40419a52d5373797017938fbd638fdf07901213090b552e823ab",
+              "schema_version": 1
+            },
+            "input_revision": 1,
+            "input_digest": "853b697ba3c483e1102e77e541cdac99d6e4875c52acd66181ddaf333cb683f5",
+            "step_key": "publish",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "7e1f75ec-527a-43a7-84e3-6f41c79baf1e",
+              "version": 1,
+              "checksum": "492468d430047cd621672c82510f8e1fb109d490e398adada488841e3b2ecf79",
+              "schema_version": 1
+            },
+            "target_key": "synthetic.publication.target",
+            "target_checksum": "b450034335778cdff79f0d8e32d257829e3621785a76c97beb409ea769899974",
+            "parameters": {
+              "source": {
+                "artifact_id": "0c05c233-6121-4358-8912-d5d40b87d903",
+                "artifact_version": 1,
+                "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+              },
+              "publication_key": "synthetic.publication.private",
+              "expected_version": 0
+            },
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "expires_at": "2026-10-19T01:42:49.996333Z"
+          },
+          "lookup": {
+            "registration_operation_id": "9e3a4fbd-9227-5f86-9056-f1698ea377c2",
+            "publication_operation_id": "05462450-c100-5d2b-9180-d5bd674674b9",
+            "sequence": 1,
+            "phase": "lookup",
+            "request_checksum": "e0ea035858126507870e3d3dc488ba287602b0ba30a59315eddf4aed0111cb78",
+            "intent_checksum": "5a85672a97249f95d19758452f3e98d069ff6034170e0f7ced998cd9359b5e86",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-bfc9c097cd2340ca815df58078807c3d",
+                "run_id": "01a14cad-04d8-755b-a9d5-62189ea9dea6",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "e0ea035858126507870e3d3dc488ba287602b0ba30a59315eddf4aed0111cb78"
+            },
+            "actor_principal_id": "963342fd-39e7-4001-b499-2b51038a9348",
+            "approval_id": "99f3df62-f4f6-5951-bba8-353ac199f30c",
+            "approval_subject_digest": "5ba41f3eb674bdbf1048c65cf44acb39c27408456349342da896d6f871ea285d",
+            "preparation_checksum": "f3a0cb52f70fd3ea356e1cc510d04e79aed29ceb51244dfc86cae5ced7478521",
+            "authorized_at": "2026-10-18T01:42:58.766777Z"
+          },
+          "write": {
+            "registration_operation_id": "9e3a4fbd-9227-5f86-9056-f1698ea377c2",
+            "publication_operation_id": "05462450-c100-5d2b-9180-d5bd674674b9",
+            "sequence": 2,
+            "phase": "write",
+            "request_checksum": "e0ea035858126507870e3d3dc488ba287602b0ba30a59315eddf4aed0111cb78",
+            "intent_checksum": "5a85672a97249f95d19758452f3e98d069ff6034170e0f7ced998cd9359b5e86",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-bfc9c097cd2340ca815df58078807c3d",
+                "run_id": "01a14cad-04d8-755b-a9d5-62189ea9dea6",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "e0ea035858126507870e3d3dc488ba287602b0ba30a59315eddf4aed0111cb78"
+            },
+            "actor_principal_id": "963342fd-39e7-4001-b499-2b51038a9348",
+            "approval_id": "99f3df62-f4f6-5951-bba8-353ac199f30c",
+            "approval_subject_digest": "5ba41f3eb674bdbf1048c65cf44acb39c27408456349342da896d6f871ea285d",
+            "preparation_checksum": "f3a0cb52f70fd3ea356e1cc510d04e79aed29ceb51244dfc86cae5ced7478521",
+            "authorized_at": "2026-10-18T01:42:59.838608Z"
+          },
+          "preview": {
+            "operation_id": "05462450-c100-5d2b-9180-d5bd674674b9",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "7e1f75ec-527a-43a7-84e3-6f41c79baf1e",
+              "version": 1,
+              "checksum": "492468d430047cd621672c82510f8e1fb109d490e398adada488841e3b2ecf79",
+              "schema_version": 1
+            },
+            "target": {
+              "artifact_id": "3290b969-d87a-5160-870e-bc1b7be123c2",
+              "artifact_version": 1,
+              "checksum": "0e4fe9964abfd687e1e4bc272b2688f7ddb9f904106d96fb9eedf931880e3884"
+            },
+            "parameters": {
+              "artifact_id": "b15156ab-c8b6-5cd2-b773-c8d1738c1922",
+              "artifact_version": 1,
+              "checksum": "188021421f8dee3f5678098c8f3a9b3611a986fc7bccc44b62fdda1804e14464"
+            },
+            "parameters_checksum": "188021421f8dee3f5678098c8f3a9b3611a986fc7bccc44b62fdda1804e14464",
+            "evidence_id": "75c0abaa-892f-54fa-9cf9-3991a298a895",
+            "evidence_checksum": "9328d1a96e7e88105b54ab0b8c82dd74e1dfce5035e510f03dd36e633f8b536e",
+            "observed_at": "2026-10-18T01:42:50.244421Z",
+            "expires_at": "2026-10-19T01:42:49.996333Z"
+          },
+          "receipt": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "service_version": "gridcrew.synthetic-document-service.v1",
+            "operation_id": "05462450-c100-5d2b-9180-d5bd674674b9",
+            "intent_checksum": "5a85672a97249f95d19758452f3e98d069ff6034170e0f7ced998cd9359b5e86",
+            "write_checksum": "5daaab1ae3d8947a2358de9b861926ca8f171a0ff7a0e82e8a03dcc3714cd70c",
+            "preview_receipt_id": "f80e6ed8-6bcd-466f-9ccf-f3636f6501d8",
+            "preview_checksum": "9328d1a96e7e88105b54ab0b8c82dd74e1dfce5035e510f03dd36e633f8b536e",
+            "approval_id": "99f3df62-f4f6-5951-bba8-353ac199f30c",
+            "approval_subject_digest": "5ba41f3eb674bdbf1048c65cf44acb39c27408456349342da896d6f871ea285d",
+            "receipt_id": "b7bd8d30-efb9-4ffb-aaea-1cd97cd89649",
+            "effect": "write",
+            "publication_key": "synthetic.publication.private",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "committed_at": "2026-10-18T01:42:59.849226Z"
+          },
+          "raw": {
+            "artifact_id": "01011373-8d5f-5144-bc5f-5935966af510",
+            "artifact_version": 1,
+            "checksum": "f8585403a7852e5d62d54aa67a7e96ae8b3b3f547fbc6fd2b99151023f4dfa03"
+          },
+          "output": {
+            "artifact_id": "fb3bca15-9032-57f7-b6bf-e0bda8a9d61b",
+            "artifact_version": 1,
+            "checksum": "f8585403a7852e5d62d54aa67a7e96ae8b3b3f547fbc6fd2b99151023f4dfa03"
+          },
+          "body_bytes": 938,
+          "collector_principal_id": "a103e9ae-f821-4cd8-8568-c5e36eb73f50",
+          "received_at": "2026-10-18T01:42:59.850217Z"
+        },
+        "control_events": [
+          {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "task_id": "bfc9c097-cd23-40ca-815d-f58078807c3d",
+            "namespace": "default",
+            "workflow_id": "actual-publication-result-bfc9c097cd2340ca815df58078807c3d",
+            "run_id": "01a14cad-04d8-755b-a9d5-62189ea9dea6",
+            "state": "compensation_pending",
+            "progress": 90,
+            "source": "workflow_activity",
+            "source_event_id": "activity:agent-pending:faa20450-2e27-5114-b4a4-a3619f5364ef:01a14cad-04d8-755b-a9d5-62189ea9dea6:4",
+            "observed_at": "2026-10-18 01:43:00.673866+00:00",
+            "actor_id": "963342fd-39e7-4001-b499-2b51038a9348",
+            "correlation_id": "actual-publication-result",
+            "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "detail_code": "compensation_activity_failed",
+            "run_sequence": 4
+          }
+        ],
+        "pending_state": {
+          "phase": "compensation_pending",
+          "projection_sequence": 4,
+          "human_round": 1,
+          "input_round": null,
+          "run_generation": 1
+        },
+        "histories": [
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/bfc9c097cd2340ca815df58078807c3d.Task.history.json",
+            "bytes": 104783,
+            "sha256": "f36606cf8b8ea9f8aebdb02d557b8d4ac18c686d53219beb0dcfc33f335905db"
+          },
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/bfc9c097cd2340ca815df58078807c3d.approval.history.json",
+            "bytes": 26316,
+            "sha256": "d38b4be8fb92a760f03dff1fddeea6bfc248539b1e6a1f07e98ab72bdbabe66b"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": ["preview", "lookup", "write"],
+        "explicit_ports": [
+          "synthetic_model_and_funding",
+          "SQL_IAM_identity_Blob",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "default_publication_Tool_enabled",
+          "external_write_rollback_or_manual_reconciliation_completed",
+          "PostgreSQL_or_real_model_acceptance"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/c40800c165ee4dfe9222499f6be29545.witness.json",
+        "bytes": 14062,
+        "sha256": "9893992389bcca13da17c4d68c6c414002771baebada7c32addfcb7bfd9f7678"
+      },
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-task-publication-result.v1",
+        "task_id": "c40800c1-65ee-4dfe-9222-499f6be29545",
+        "workflow_id": "actual-publication-result-c40800c165ee4dfe9222499f6be29545",
+        "run_id": "01a14cb3-78ee-7f1f-ba2d-6745e361397a",
+        "actual_receipts": {
+          "verify": {
+            "schema_version": 1,
+            "execution_id": "88289d0f-52ef-5857-a45f-19d530ecf6fb",
+            "step_key": "verify",
+            "capability": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "4b2529f1829762ece6246a08f50623be2333fe57f826b1d4a3c8d8c3efc97b48",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "621b73d9-ad6d-5dbf-ae15-77e7fdd21f29",
+              "artifact_version": 1,
+              "checksum": "d711b2833b2eac71c7fc718e6619911fe4285951fd4f416a1c44217fd8871a42"
+            },
+            "evidence_id": "4de18965-e6f3-5ded-a5b5-614db2f0c4c7",
+            "evidence_checksum": "b08e422308b1043e422ee3a456cf731667f5d4290699b11c8d4b293fbe316fb6",
+            "tool_operations": 1
+          },
+          "publish": {
+            "schema_version": 1,
+            "execution_id": "b187208b-88bd-5d7c-974e-bf814d7cbe24",
+            "step_key": "publish",
+            "capability": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "7bb289b8-22a8-50a2-ad97-c3fc65808fac",
+              "artifact_version": 1,
+              "checksum": "e39eeb3780a17276c95f9b3abbc1176500d6afb9b9c2027f17fabcbbf7abae26"
+            },
+            "evidence_id": "fe969732-d165-5f17-8d82-c1520ea62f72",
+            "evidence_checksum": "90c922a9f1c90773d6c0b02bbfbb0a94df7699857602fc1eec94db0d8c0010b4",
+            "tool_operations": 3
+          }
+        },
+        "publication_result": {
+          "profile": "gridcrew.tool-gateway.publication-result.v1",
+          "registration_operation_id": "6809e749-74a6-5c09-83a3-25f5d0579da4",
+          "registration_id": "b187208b-88bd-5d7c-974e-bf814d7cbe24",
+          "request_checksum": "36a08459419efc3a650bff3f67cd173a97e4afdb2f7337fe2de8d601d9c35bb5",
+          "intent": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": "a61cf613-e5e5-459b-88f3-853330554dd6"
+            },
+            "task_id": "c40800c1-65ee-4dfe-9222-499f6be29545",
+            "release": {
+              "kind": "employee_release",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "1d84e084-dcfb-4ae4-b4a0-b720a97e197d",
+              "version": 2,
+              "checksum": "a23e5f2ffb2d92caad56bcc1ea205d0c8aced775f638c5c21136bbbbd0c79bfb",
+              "schema_version": 1
+            },
+            "input_revision": 1,
+            "input_digest": "63559e619528a9648f4782cfb4572916387240efe90f38ebb9ac2b859948edd1",
+            "step_key": "publish",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "c0b890a4-da57-4b7a-8d5f-70b6091a12c0",
+              "version": 1,
+              "checksum": "220e81e01923095af96638fc650d8b0d3bd8f17807da4f80073bb5e0e9f8b133",
+              "schema_version": 1
+            },
+            "target_key": "synthetic.publication.target",
+            "target_checksum": "cb4627752025060323e9b5e896b7b6fc6e115196229c30fc5fb19af9fe30a951",
+            "parameters": {
+              "source": {
+                "artifact_id": "9f190244-9768-4782-b213-7ae79eadae85",
+                "artifact_version": 1,
+                "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+              },
+              "publication_key": "synthetic.publication.private",
+              "expected_version": 0
+            },
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "expires_at": "2026-10-19T01:49:52.959671Z"
+          },
+          "lookup": {
+            "registration_operation_id": "6809e749-74a6-5c09-83a3-25f5d0579da4",
+            "publication_operation_id": "279c868e-544f-5bec-a9ba-635937cbffa7",
+            "sequence": 1,
+            "phase": "lookup",
+            "request_checksum": "36a08459419efc3a650bff3f67cd173a97e4afdb2f7337fe2de8d601d9c35bb5",
+            "intent_checksum": "076d8f781f3bfddd779fd806017895c69c9e915b8d3fac4db4b1892a91cbf584",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-c40800c165ee4dfe9222499f6be29545",
+                "run_id": "01a14cb3-78ee-7f1f-ba2d-6745e361397a",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "36a08459419efc3a650bff3f67cd173a97e4afdb2f7337fe2de8d601d9c35bb5"
+            },
+            "actor_principal_id": "5e03751f-133e-448c-b875-a2609fd7101f",
+            "approval_id": "c51752d5-8fef-5369-bf33-c34120f651bc",
+            "approval_subject_digest": "02a9cbeb0b9ea68dba3090b74729f6bc4cd9a060beece4a1c5354b9b07bb7cb9",
+            "preparation_checksum": "1d903fcbc35307ceb5ef1ab9c10bdacb8de23e765f2ed72090b962fd8b780557",
+            "authorized_at": "2026-10-18T01:50:04.134292Z"
+          },
+          "write": {
+            "registration_operation_id": "6809e749-74a6-5c09-83a3-25f5d0579da4",
+            "publication_operation_id": "279c868e-544f-5bec-a9ba-635937cbffa7",
+            "sequence": 2,
+            "phase": "write",
+            "request_checksum": "36a08459419efc3a650bff3f67cd173a97e4afdb2f7337fe2de8d601d9c35bb5",
+            "intent_checksum": "076d8f781f3bfddd779fd806017895c69c9e915b8d3fac4db4b1892a91cbf584",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-c40800c165ee4dfe9222499f6be29545",
+                "run_id": "01a14cb3-78ee-7f1f-ba2d-6745e361397a",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "36a08459419efc3a650bff3f67cd173a97e4afdb2f7337fe2de8d601d9c35bb5"
+            },
+            "actor_principal_id": "5e03751f-133e-448c-b875-a2609fd7101f",
+            "approval_id": "c51752d5-8fef-5369-bf33-c34120f651bc",
+            "approval_subject_digest": "02a9cbeb0b9ea68dba3090b74729f6bc4cd9a060beece4a1c5354b9b07bb7cb9",
+            "preparation_checksum": "1d903fcbc35307ceb5ef1ab9c10bdacb8de23e765f2ed72090b962fd8b780557",
+            "authorized_at": "2026-10-18T01:50:05.669283Z"
+          },
+          "preview": {
+            "operation_id": "279c868e-544f-5bec-a9ba-635937cbffa7",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "c0b890a4-da57-4b7a-8d5f-70b6091a12c0",
+              "version": 1,
+              "checksum": "220e81e01923095af96638fc650d8b0d3bd8f17807da4f80073bb5e0e9f8b133",
+              "schema_version": 1
+            },
+            "target": {
+              "artifact_id": "8f143b58-65ba-5993-926d-0cd0f02b92e5",
+              "artifact_version": 1,
+              "checksum": "10cb9281725fb506345ded5d71cee0a460c62fd4dedf98e6656d1e6311d1ee80"
+            },
+            "parameters": {
+              "artifact_id": "1fd9e2c9-ce97-5d38-a0a9-30d4451338c0",
+              "artifact_version": 1,
+              "checksum": "4f8e4ee884218480cee98d47237afff47ba58718e05c5182925b618db70660ff"
+            },
+            "parameters_checksum": "4f8e4ee884218480cee98d47237afff47ba58718e05c5182925b618db70660ff",
+            "evidence_id": "dc735331-7684-5ea8-ae81-ae7bf5401a87",
+            "evidence_checksum": "3d15d54ea8b94d43a3d164343c4ce30985611c6b2ac5c8a2a1c6b96c3b6e1907",
+            "observed_at": "2026-10-18T01:49:53.290498Z",
+            "expires_at": "2026-10-19T01:49:52.959671Z"
+          },
+          "receipt": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "service_version": "gridcrew.synthetic-document-service.v1",
+            "operation_id": "279c868e-544f-5bec-a9ba-635937cbffa7",
+            "intent_checksum": "076d8f781f3bfddd779fd806017895c69c9e915b8d3fac4db4b1892a91cbf584",
+            "write_checksum": "e77701ab4f951244fb72c00b463492f4975e43d417b4d10a6955b9b5c3c8e13a",
+            "preview_receipt_id": "c6d0df11-61af-42c8-b4d7-d0b244271ecd",
+            "preview_checksum": "3d15d54ea8b94d43a3d164343c4ce30985611c6b2ac5c8a2a1c6b96c3b6e1907",
+            "approval_id": "c51752d5-8fef-5369-bf33-c34120f651bc",
+            "approval_subject_digest": "02a9cbeb0b9ea68dba3090b74729f6bc4cd9a060beece4a1c5354b9b07bb7cb9",
+            "receipt_id": "f4bd5652-2683-4eb5-8733-cba6f1c08520",
+            "effect": "write",
+            "publication_key": "synthetic.publication.private",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "committed_at": "2026-10-18T01:50:05.684065Z"
+          },
+          "raw": {
+            "artifact_id": "339e74f4-7e77-501c-9ff5-fea8c76a2f11",
+            "artifact_version": 1,
+            "checksum": "e39eeb3780a17276c95f9b3abbc1176500d6afb9b9c2027f17fabcbbf7abae26"
+          },
+          "output": {
+            "artifact_id": "7bb289b8-22a8-50a2-ad97-c3fc65808fac",
+            "artifact_version": 1,
+            "checksum": "e39eeb3780a17276c95f9b3abbc1176500d6afb9b9c2027f17fabcbbf7abae26"
+          },
+          "body_bytes": 938,
+          "collector_principal_id": "e83fb9d6-32f4-4479-9a8d-c6bfce4dcedd",
+          "received_at": "2026-10-18T01:50:05.685678Z"
+        },
+        "control_events": [
+          {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "task_id": "c40800c1-65ee-4dfe-9222-499f6be29545",
+            "namespace": "default",
+            "workflow_id": "actual-publication-result-c40800c165ee4dfe9222499f6be29545",
+            "run_id": "01a14cb3-78ee-7f1f-ba2d-6745e361397a",
+            "state": "compensation_pending",
+            "progress": 90,
+            "source": "workflow_activity",
+            "source_event_id": "activity:agent-pending:8a29e0ab-09c0-52ec-9273-e5b201541a24:01a14cb3-78ee-7f1f-ba2d-6745e361397a:4",
+            "observed_at": "2026-10-18 01:50:06.979749+00:00",
+            "actor_id": "5e03751f-133e-448c-b875-a2609fd7101f",
+            "correlation_id": "actual-publication-result",
+            "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "detail_code": "compensation_activity_failed",
+            "run_sequence": 4
+          }
+        ],
+        "pending_state": {
+          "phase": "compensation_pending",
+          "projection_sequence": 4,
+          "human_round": 1,
+          "input_round": null,
+          "run_generation": 1
+        },
+        "histories": [
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/c40800c165ee4dfe9222499f6be29545.Task.history.json",
+            "bytes": 104783,
+            "sha256": "d2cfb64af2371daf41e381f5aefa3040ee0f21c24abaef178879c44de599c5b4"
+          },
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/c40800c165ee4dfe9222499f6be29545.approval.history.json",
+            "bytes": 26319,
+            "sha256": "451c5a9c67714aa8354094292612090971e234cf75f4276013386d0ff3494be7"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": ["preview", "lookup", "write"],
+        "explicit_ports": [
+          "synthetic_model_and_funding",
+          "SQL_IAM_identity_Blob",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "default_publication_Tool_enabled",
+          "external_write_rollback_or_manual_reconciliation_completed",
+          "PostgreSQL_or_real_model_acceptance"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/ca50502c436f4a96a252b62045838a89.witness.json",
+        "bytes": 13852,
+        "sha256": "7bbd7822e3be058f821b4c804700ea373671d9e3a371bdc33a268f7c95fa8d34"
+      },
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-task-publication-result.v1",
+        "task_id": "ca50502c-436f-4a96-a252-b62045838a89",
+        "workflow_id": "actual-publication-result-ca50502c436f4a96a252b62045838a89",
+        "run_id": "01a14cb3-3791-7294-8ce5-ef54ad8c1d9c",
+        "actual_receipts": {
+          "verify": {
+            "schema_version": 1,
+            "execution_id": "9f3c6830-3258-5c4e-b603-20e577412a77",
+            "step_key": "verify",
+            "capability": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "4b2529f1829762ece6246a08f50623be2333fe57f826b1d4a3c8d8c3efc97b48",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "ec4e0cc7-d5da-5c37-98c7-318d3fce5515",
+              "artifact_version": 1,
+              "checksum": "0d7f9b9b84daaafe09c9bfccfa98ccfcc7654475e494aba7ea722165c4ecaae8"
+            },
+            "evidence_id": "aa61992f-4c18-5205-b186-89b2ed02212a",
+            "evidence_checksum": "2c3565d4fb739eaaef5eae3c4327d4d4760370c2b03fa3885fae9758f40b3b83",
+            "tool_operations": 1
+          },
+          "publish": {
+            "schema_version": 1,
+            "execution_id": "eddf6aa2-267d-5a00-99a2-ed4ddc742ee4",
+            "step_key": "publish",
+            "capability": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "e7d8c50b-3598-5b2a-9886-8e23105d9157",
+              "artifact_version": 1,
+              "checksum": "ea6daf2ce15f271a491b08bc59486b96618a35981c410d2c859cdc0f79c01276"
+            },
+            "evidence_id": "8e2e6d3f-a150-5f22-97cd-66885a7c6c90",
+            "evidence_checksum": "efb5515e5ea7200e45dba3521ee2d2c66eda9f4c0b70057bd561426f72b156fa",
+            "tool_operations": 3
+          }
+        },
+        "publication_result": {
+          "profile": "gridcrew.tool-gateway.publication-result.v1",
+          "registration_operation_id": "1500bafd-0a97-5028-9d16-7e663ff13686",
+          "registration_id": "eddf6aa2-267d-5a00-99a2-ed4ddc742ee4",
+          "request_checksum": "de472d0466afbb7c7a7627b4de9509dc070291b266d3fc54ada2041ba837ea87",
+          "intent": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": "dabe0bd7-89f3-4bcd-89bc-062f9d3e7884"
+            },
+            "task_id": "ca50502c-436f-4a96-a252-b62045838a89",
+            "release": {
+              "kind": "employee_release",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "eb438481-782c-47c6-8e83-95ff5edfa9b0",
+              "version": 2,
+              "checksum": "a2a9d4fb4364a5cf12548ceb695824fb1e3fcdd25ae1503a4676182a6a7df8fe",
+              "schema_version": 1
+            },
+            "input_revision": 1,
+            "input_digest": "492d1d5625558e1b7ffdfe5bed1fa81e769cd4a1790b1d70ccd941e6d9aa89ab",
+            "step_key": "publish",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "c375a037-6b7e-4cc3-896c-221b2eaff95a",
+              "version": 1,
+              "checksum": "e802bfc1c8aa783398c57c5199fc57dbe91e362e78b7d422ca3ebaadc03c853c",
+              "schema_version": 1
+            },
+            "target_key": "synthetic.publication.target",
+            "target_checksum": "f7969b51ccc6ff9086f24864b37fc024f5aa336093e3a3b3e6e390265f86dfca",
+            "parameters": {
+              "source": {
+                "artifact_id": "1c93c01c-f7bf-43df-b926-56c533b3f30d",
+                "artifact_version": 1,
+                "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+              },
+              "publication_key": "synthetic.publication.private",
+              "expected_version": 0
+            },
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "expires_at": "2026-10-19T01:49:36.203035Z"
+          },
+          "lookup": {
+            "registration_operation_id": "1500bafd-0a97-5028-9d16-7e663ff13686",
+            "publication_operation_id": "70cefa3c-c4aa-52f4-a4c2-4ae51cd59318",
+            "sequence": 1,
+            "phase": "lookup",
+            "request_checksum": "de472d0466afbb7c7a7627b4de9509dc070291b266d3fc54ada2041ba837ea87",
+            "intent_checksum": "2e672403ed768fc410a2dcf33eb5ac7dcabf594536c96640f7ac7003b096bbf4",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-ca50502c436f4a96a252b62045838a89",
+                "run_id": "01a14cb3-3791-7294-8ce5-ef54ad8c1d9c",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "de472d0466afbb7c7a7627b4de9509dc070291b266d3fc54ada2041ba837ea87"
+            },
+            "actor_principal_id": "1355338a-d2ff-4e86-b3e3-950f4ba3769f",
+            "approval_id": "6b0cdfe2-cb44-5270-a941-b3d5763986e6",
+            "approval_subject_digest": "4980bc2ec8e213882c74dc9d5e9b147126dba003054c8bf00d2e291a97a110e0",
+            "preparation_checksum": "06bcda40758a6bd34456d062edf50a18d356f402644c68b941e89fe60c8de1b8",
+            "authorized_at": "2026-10-18T01:49:46.010783Z"
+          },
+          "write": {
+            "registration_operation_id": "1500bafd-0a97-5028-9d16-7e663ff13686",
+            "publication_operation_id": "70cefa3c-c4aa-52f4-a4c2-4ae51cd59318",
+            "sequence": 2,
+            "phase": "write",
+            "request_checksum": "de472d0466afbb7c7a7627b4de9509dc070291b266d3fc54ada2041ba837ea87",
+            "intent_checksum": "2e672403ed768fc410a2dcf33eb5ac7dcabf594536c96640f7ac7003b096bbf4",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-ca50502c436f4a96a252b62045838a89",
+                "run_id": "01a14cb3-3791-7294-8ce5-ef54ad8c1d9c",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "de472d0466afbb7c7a7627b4de9509dc070291b266d3fc54ada2041ba837ea87"
+            },
+            "actor_principal_id": "1355338a-d2ff-4e86-b3e3-950f4ba3769f",
+            "approval_id": "6b0cdfe2-cb44-5270-a941-b3d5763986e6",
+            "approval_subject_digest": "4980bc2ec8e213882c74dc9d5e9b147126dba003054c8bf00d2e291a97a110e0",
+            "preparation_checksum": "06bcda40758a6bd34456d062edf50a18d356f402644c68b941e89fe60c8de1b8",
+            "authorized_at": "2026-10-18T01:49:47.229912Z"
+          },
+          "preview": {
+            "operation_id": "70cefa3c-c4aa-52f4-a4c2-4ae51cd59318",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "c375a037-6b7e-4cc3-896c-221b2eaff95a",
+              "version": 1,
+              "checksum": "e802bfc1c8aa783398c57c5199fc57dbe91e362e78b7d422ca3ebaadc03c853c",
+              "schema_version": 1
+            },
+            "target": {
+              "artifact_id": "b09afa3d-d0ce-570a-a617-efb631833c12",
+              "artifact_version": 1,
+              "checksum": "d62bb7e8a49f91b34e1c6ff31ae0dc8f495d486b078bfb2d8153e574cffd532b"
+            },
+            "parameters": {
+              "artifact_id": "d3a9b49f-45ab-51fa-ad0c-06699a8444ea",
+              "artifact_version": 1,
+              "checksum": "753dde35cd8636d82f2e68f142e151c296e78f5b7dc5ffdbc2a560df9b6b9b8a"
+            },
+            "parameters_checksum": "753dde35cd8636d82f2e68f142e151c296e78f5b7dc5ffdbc2a560df9b6b9b8a",
+            "evidence_id": "3c55b3f2-27cc-58d7-bdbb-e722e463ba28",
+            "evidence_checksum": "533b53a3f67c1b2f5d692c28d70d4b32e667440b4ebe3633d4be582e3d504ac8",
+            "observed_at": "2026-10-18T01:49:36.471500Z",
+            "expires_at": "2026-10-19T01:49:36.203035Z"
+          },
+          "receipt": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "service_version": "gridcrew.synthetic-document-service.v1",
+            "operation_id": "70cefa3c-c4aa-52f4-a4c2-4ae51cd59318",
+            "intent_checksum": "2e672403ed768fc410a2dcf33eb5ac7dcabf594536c96640f7ac7003b096bbf4",
+            "write_checksum": "6a4190927e8047e51d4eaeb60db1a3abe6c6b31bc74b202dd8b57b50943088d6",
+            "preview_receipt_id": "7e0fcb38-676a-4198-a9a6-a2e365b64f23",
+            "preview_checksum": "533b53a3f67c1b2f5d692c28d70d4b32e667440b4ebe3633d4be582e3d504ac8",
+            "approval_id": "6b0cdfe2-cb44-5270-a941-b3d5763986e6",
+            "approval_subject_digest": "4980bc2ec8e213882c74dc9d5e9b147126dba003054c8bf00d2e291a97a110e0",
+            "receipt_id": "f2771a5f-ddbc-40c5-abbc-aca66758313a",
+            "effect": "write",
+            "publication_key": "synthetic.publication.private",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "committed_at": "2026-10-18T01:49:47.241324Z"
+          },
+          "raw": {
+            "artifact_id": "f6d9f4dd-0f03-5115-bc2b-3b4916161a54",
+            "artifact_version": 1,
+            "checksum": "ea6daf2ce15f271a491b08bc59486b96618a35981c410d2c859cdc0f79c01276"
+          },
+          "output": {
+            "artifact_id": "e7d8c50b-3598-5b2a-9886-8e23105d9157",
+            "artifact_version": 1,
+            "checksum": "ea6daf2ce15f271a491b08bc59486b96618a35981c410d2c859cdc0f79c01276"
+          },
+          "body_bytes": 938,
+          "collector_principal_id": "e2f5f35e-1fc8-405b-bc05-5c304e4a4bfb",
+          "received_at": "2026-10-18T01:49:47.242343Z"
+        },
+        "control_events": [
+          {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "task_id": "ca50502c-436f-4a96-a252-b62045838a89",
+            "namespace": "default",
+            "workflow_id": "actual-publication-result-ca50502c436f4a96a252b62045838a89",
+            "run_id": "01a14cb3-3791-7294-8ce5-ef54ad8c1d9c",
+            "state": "result_recorded",
+            "progress": 95,
+            "source": "workflow_activity",
+            "source_event_id": "activity:agent-record:c6110f1d-a407-59a1-9422-816532491865",
+            "observed_at": "2026-10-18 01:49:51.116042+00:00",
+            "actor_id": "1355338a-d2ff-4e86-b3e3-950f4ba3769f",
+            "correlation_id": "actual-publication-result",
+            "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "detail_code": null,
+            "run_sequence": 3
+          }
+        ],
+        "pending_state": null,
+        "histories": [
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/ca50502c436f4a96a252b62045838a89.Task.history.json",
+            "bytes": 118192,
+            "sha256": "97605f84fa106421f0ce5753191771230bd5a79bc7746ab770bc55958c8a9088"
+          },
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/ca50502c436f4a96a252b62045838a89.approval.history.json",
+            "bytes": 26319,
+            "sha256": "a9c831588212c2c0ae92faa5ccacd67ac251455658ecbb96d10a780322c139fe"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": ["preview", "lookup", "write"],
+        "explicit_ports": [
+          "synthetic_model_and_funding",
+          "SQL_IAM_identity_Blob",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "default_publication_Tool_enabled",
+          "external_write_rollback_or_manual_reconciliation_completed",
+          "PostgreSQL_or_real_model_acceptance"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/ecb72119e4654512b077542657acd7d1.witness.json",
+        "bytes": 13852,
+        "sha256": "0874cba19cf14943fe7ffc570a158da8b5607831c1d42fd163f60bf6a14837d0"
+      },
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-task-publication-result.v1",
+        "task_id": "ecb72119-e465-4512-b077-542657acd7d1",
+        "workflow_id": "actual-publication-result-ecb72119e4654512b077542657acd7d1",
+        "run_id": "01a14cac-c773-7d52-b789-a9a61fe7c8d1",
+        "actual_receipts": {
+          "verify": {
+            "schema_version": 1,
+            "execution_id": "b2658171-e4dc-5ffb-b5f3-16fea03d1783",
+            "step_key": "verify",
+            "capability": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "4b2529f1829762ece6246a08f50623be2333fe57f826b1d4a3c8d8c3efc97b48",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "d0bd959f-6e46-500f-97df-4d09b39964a8",
+              "artifact_version": 1,
+              "checksum": "ff1c48ca386a3d25abf59a6521ea8f60553faa98758ba63b44cf87fc9cb640c4"
+            },
+            "evidence_id": "b7a1cb46-aca4-5fe3-a17b-3c01c2ed034d",
+            "evidence_checksum": "ab23b580219a37cf06f7b749c3919412e3753828b1b2783b92f1762b0860e2ce",
+            "tool_operations": 1
+          },
+          "publish": {
+            "schema_version": 1,
+            "execution_id": "84c96598-33bd-50ae-a797-22a6f256b326",
+            "step_key": "publish",
+            "capability": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "output": {
+              "artifact_id": "f01fc7cb-85b4-5828-b75c-ed0a311d3c7a",
+              "artifact_version": 1,
+              "checksum": "cb75433d34989a645d3d24d6b04c34a95db02c285cc15e9324bcf308e03eb782"
+            },
+            "evidence_id": "59dd9984-64b7-5e2a-a9f9-3621ecd09c84",
+            "evidence_checksum": "250f8c57516b27bf9a720b4250606ea9694b0b636d2a3e96087068da1b910cf8",
+            "tool_operations": 3
+          }
+        },
+        "publication_result": {
+          "profile": "gridcrew.tool-gateway.publication-result.v1",
+          "registration_operation_id": "b789dbf2-3fd6-58e3-bdc3-93d1494f434a",
+          "registration_id": "84c96598-33bd-50ae-a797-22a6f256b326",
+          "request_checksum": "8bd8dcf49f4aecd673c4425bc7b3781e4ef7d212799893ba33ba5a9e1dea71c0",
+          "intent": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": "a9f2bad7-5b62-4c33-bf18-bafa0c89e0c8"
+            },
+            "task_id": "ecb72119-e465-4512-b077-542657acd7d1",
+            "release": {
+              "kind": "employee_release",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "b267a38e-795e-4466-a32d-361091d4ca77",
+              "version": 2,
+              "checksum": "b21dcc7916c94cd1329eace5dd3905dbcc1d91804ed67a2ee79ac5d481363cf2",
+              "schema_version": 1
+            },
+            "input_revision": 1,
+            "input_digest": "9cc8f08e722ec608640fb45bd5089233476c05718702f0887fbf94bd23c14548",
+            "step_key": "publish",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "0ad5ae15-0da2-4e0e-a8ca-32b57331d3a8",
+              "version": 1,
+              "checksum": "18d9fe938a1665a010a1f3809e0fa920cd77d683c37c5cf0e21b37bf6ded8967",
+              "schema_version": 1
+            },
+            "target_key": "synthetic.publication.target",
+            "target_checksum": "d1319864b1efb1d349b334a1d2af804c85e6f1fed06ae8182714bf22e39d76fe",
+            "parameters": {
+              "source": {
+                "artifact_id": "3f679d4d-8b31-4701-875c-89a4656b5aa8",
+                "artifact_version": 1,
+                "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+              },
+              "publication_key": "synthetic.publication.private",
+              "expected_version": 0
+            },
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "expires_at": "2026-10-19T01:42:34.283314Z"
+          },
+          "lookup": {
+            "registration_operation_id": "b789dbf2-3fd6-58e3-bdc3-93d1494f434a",
+            "publication_operation_id": "4092578d-34b5-58d5-9110-87832f9c7b4a",
+            "sequence": 1,
+            "phase": "lookup",
+            "request_checksum": "8bd8dcf49f4aecd673c4425bc7b3781e4ef7d212799893ba33ba5a9e1dea71c0",
+            "intent_checksum": "f4c11e5c82cc25462cafe833f132b8a0ae21d42df1583c15785c76f692ab1dd7",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-ecb72119e4654512b077542657acd7d1",
+                "run_id": "01a14cac-c773-7d52-b789-a9a61fe7c8d1",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "8bd8dcf49f4aecd673c4425bc7b3781e4ef7d212799893ba33ba5a9e1dea71c0"
+            },
+            "actor_principal_id": "2a132968-f79b-43fc-8e2b-30529adcf15f",
+            "approval_id": "5696ec43-a57c-5925-ab43-c54ffb3b6fc7",
+            "approval_subject_digest": "60c1c420d624ccf11221ca29d55f97a313ef7adecef54966275c16dd9b867082",
+            "preparation_checksum": "7a523a3b0e131d38dd2fbb480c061b6b2bb5fa37286050c95a97f8c9e4bc19ce",
+            "authorized_at": "2026-10-18T01:42:43.666740Z"
+          },
+          "write": {
+            "registration_operation_id": "b789dbf2-3fd6-58e3-bdc3-93d1494f434a",
+            "publication_operation_id": "4092578d-34b5-58d5-9110-87832f9c7b4a",
+            "sequence": 2,
+            "phase": "write",
+            "request_checksum": "8bd8dcf49f4aecd673c4425bc7b3781e4ef7d212799893ba33ba5a9e1dea71c0",
+            "intent_checksum": "f4c11e5c82cc25462cafe833f132b8a0ae21d42df1583c15785c76f692ab1dd7",
+            "native": {
+              "binding": {
+                "namespace": "default",
+                "workflow_id": "actual-publication-result-ecb72119e4654512b077542657acd7d1",
+                "run_id": "01a14cac-c773-7d52-b789-a9a61fe7c8d1",
+                "run_generation": 1,
+                "workflow_type": "DigitalEmployeeTaskWorkflow",
+                "workflow_task_queue": "gridcrew.execution.workflow.v1",
+                "workflow_build_id": "software-approval-subject"
+              },
+              "activity_id": "m3-capability-1-publish",
+              "attempt": 1,
+              "request_checksum": "8bd8dcf49f4aecd673c4425bc7b3781e4ef7d212799893ba33ba5a9e1dea71c0"
+            },
+            "actor_principal_id": "2a132968-f79b-43fc-8e2b-30529adcf15f",
+            "approval_id": "5696ec43-a57c-5925-ab43-c54ffb3b6fc7",
+            "approval_subject_digest": "60c1c420d624ccf11221ca29d55f97a313ef7adecef54966275c16dd9b867082",
+            "preparation_checksum": "7a523a3b0e131d38dd2fbb480c061b6b2bb5fa37286050c95a97f8c9e4bc19ce",
+            "authorized_at": "2026-10-18T01:42:44.795175Z"
+          },
+          "preview": {
+            "operation_id": "4092578d-34b5-58d5-9110-87832f9c7b4a",
+            "tool": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa2",
+              "version": 1,
+              "checksum": "01bb8505fd00395dbc83e6896a10e5daa0c55af6c4c40a5ecb3f457c00890146",
+              "schema_version": 1
+            },
+            "connector": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-000000000fa1",
+              "version": 1,
+              "checksum": "d3a4a750730bfc1e091c48a77749d1bbfe57f112114d181dac5afb216a856b78",
+              "schema_version": 1
+            },
+            "environment": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "0ad5ae15-0da2-4e0e-a8ca-32b57331d3a8",
+              "version": 1,
+              "checksum": "18d9fe938a1665a010a1f3809e0fa920cd77d683c37c5cf0e21b37bf6ded8967",
+              "schema_version": 1
+            },
+            "target": {
+              "artifact_id": "ebfa32ca-fa77-52f2-9651-cea17b2ef426",
+              "artifact_version": 1,
+              "checksum": "ee851bf57269450b6c9f2133a6036d133fac0efbf84a442d5d947ce0b5b894c3"
+            },
+            "parameters": {
+              "artifact_id": "35377136-4dfe-506a-a38e-3275ca7c5a4c",
+              "artifact_version": 1,
+              "checksum": "a937a57e73812a4b073b392cfa1639408465f33042f037d77f1b5029f00fcd5b"
+            },
+            "parameters_checksum": "a937a57e73812a4b073b392cfa1639408465f33042f037d77f1b5029f00fcd5b",
+            "evidence_id": "087041ae-3e45-511c-923b-b5ec94f83b61",
+            "evidence_checksum": "6611166638e88bd64cfec8f6291869fb4311401d898150c17997ae92febf521e",
+            "observed_at": "2026-10-18T01:42:34.562887Z",
+            "expires_at": "2026-10-19T01:42:34.283314Z"
+          },
+          "receipt": {
+            "profile": "gridcrew.synthetic.document-publication.http.v1",
+            "service_version": "gridcrew.synthetic-document-service.v1",
+            "operation_id": "4092578d-34b5-58d5-9110-87832f9c7b4a",
+            "intent_checksum": "f4c11e5c82cc25462cafe833f132b8a0ae21d42df1583c15785c76f692ab1dd7",
+            "write_checksum": "467802cf81a8969eb2043bdd88a0fd36ea752727a4c049d1d29ce7ac4f06bdd5",
+            "preview_receipt_id": "65fb80f1-5c3c-47bd-ac45-cf930406ffff",
+            "preview_checksum": "6611166638e88bd64cfec8f6291869fb4311401d898150c17997ae92febf521e",
+            "approval_id": "5696ec43-a57c-5925-ab43-c54ffb3b6fc7",
+            "approval_subject_digest": "60c1c420d624ccf11221ca29d55f97a313ef7adecef54966275c16dd9b867082",
+            "receipt_id": "c47db7fa-1ac2-4737-bc5d-3ecf47463589",
+            "effect": "write",
+            "publication_key": "synthetic.publication.private",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+            "media_type": "application/json",
+            "size_bytes": 257,
+            "committed_at": "2026-10-18T01:42:44.805934Z"
+          },
+          "raw": {
+            "artifact_id": "f5411720-73ae-51b6-8d93-ed8a3d106413",
+            "artifact_version": 1,
+            "checksum": "cb75433d34989a645d3d24d6b04c34a95db02c285cc15e9324bcf308e03eb782"
+          },
+          "output": {
+            "artifact_id": "f01fc7cb-85b4-5828-b75c-ed0a311d3c7a",
+            "artifact_version": 1,
+            "checksum": "cb75433d34989a645d3d24d6b04c34a95db02c285cc15e9324bcf308e03eb782"
+          },
+          "body_bytes": 938,
+          "collector_principal_id": "410afc5c-e17a-41d2-8c82-28390f594c2d",
+          "received_at": "2026-10-18T01:42:44.806920Z"
+        },
+        "control_events": [
+          {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "task_id": "ecb72119-e465-4512-b077-542657acd7d1",
+            "namespace": "default",
+            "workflow_id": "actual-publication-result-ecb72119e4654512b077542657acd7d1",
+            "run_id": "01a14cac-c773-7d52-b789-a9a61fe7c8d1",
+            "state": "result_recorded",
+            "progress": 95,
+            "source": "workflow_activity",
+            "source_event_id": "activity:agent-record:01928267-cd81-56a0-94d1-62deda39efce",
+            "observed_at": "2026-10-18 01:42:48.427644+00:00",
+            "actor_id": "2a132968-f79b-43fc-8e2b-30529adcf15f",
+            "correlation_id": "actual-publication-result",
+            "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "detail_code": null,
+            "run_sequence": 3
+          }
+        ],
+        "pending_state": null,
+        "histories": [
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/ecb72119e4654512b077542657acd7d1.Task.history.json",
+            "bytes": 118192,
+            "sha256": "ab0d8c93d1fa2cf271b3b042ff206dfa21c19ab2388e3cb913b6507a9d9b3856"
+          },
+          {
+            "path": ".tools/m3-publication-results-20261018/native-captures/ecb72119e4654512b077542657acd7d1.approval.history.json",
+            "bytes": 26319,
+            "sha256": "c6dc0fad5dffe11121e1dd2a8ff613e5b3cf2340167a839343b54e78afd69411"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": ["preview", "lookup", "write"],
+        "explicit_ports": [
+          "synthetic_model_and_funding",
+          "SQL_IAM_identity_Blob",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "default_publication_Tool_enabled",
+          "external_write_rollback_or_manual_reconciliation_completed",
+          "PostgreSQL_or_real_model_acceptance"
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "software": {
+      "exit_code": 0,
+      "passed": 4240,
+      "deselected": 449,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 762.95,
+      "new_net": 43,
+      "added_case_ids": [
+        "apps.api.tests.test_private_model_evidence::test_manual_evidence_creation_rejects_reserved_runtime_sources_before_storage[task_publication_result_v1]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_authorized_write_or_damaged_send_cannot_be_erased_as_no_delivery[actual_write]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_authorized_write_or_damaged_send_cannot_be_erased_as_no_delivery[count]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_authorized_write_or_damaged_send_cannot_be_erased_as_no_delivery[dispatch]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_authorized_write_or_damaged_send_cannot_be_erased_as_no_delivery[lost_response]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_authorized_write_or_damaged_send_cannot_be_erased_as_no_delivery[metadata]",
+        "packages.py.persistence.tests.test_publication_compensation_guard::test_read_only_authorization_does_not_claim_an_external_write",
+        "packages.py.persistence.tests.test_task_publication_results::test_actual_preceding_skill_publication_result_and_final_delivery",
+        "packages.py.persistence.tests.test_task_publication_results::test_api_publication_evidence_projection_does_not_expose_private_graph",
+        "packages.py.persistence.tests.test_task_publication_results::test_cancellation_after_actual_write_keeps_facts_without_returning_task_success",
+        "packages.py.persistence.tests.test_task_publication_results::test_lost_write_response_stays_unknown_and_never_creates_a_success_result",
+        "packages.py.persistence.tests.test_task_publication_results::test_missing_collector_permission_stops_before_any_publication_http",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_graph_is_atomic_and_capture_retry_does_not_resend[ArtifactEvidenceLink]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_graph_is_atomic_and_capture_retry_does_not_resend[AuditEvent]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_graph_is_atomic_and_capture_retry_does_not_resend[Evidence]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_graph_is_atomic_and_capture_retry_does_not_resend[OutboxEvent]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[approval_receipt-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[approval_receipt-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[collector-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[collector-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[evidence-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[evidence-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[iam-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[iam-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[output_version-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[output_version-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[physical_response-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[physical_response-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[predecessor-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[predecessor-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[preview-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[preview-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[raw_bytes-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[raw_bytes-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[raw_link-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[raw_link-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[scope-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[scope-step]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[workspace-delivery]",
+        "packages.py.persistence.tests.test_task_publication_results::test_result_read_revalidates_actual_complete_graph_and_current_authority[workspace-step]",
+        "tests.test_m3_delivery_worker::test_delivery_rejects_foreign_capability_collector_before_composition",
+        "tests.test_m3_delivery_worker::test_delivery_uses_original_capability_collector_for_protected_preview[False]",
+        "tests.test_m3_delivery_worker::test_delivery_uses_original_capability_collector_for_protected_preview[True]"
+      ],
+      "removed_case_ids": [],
+      "previous_full_reference": {
+        "path": ".tools/m3-publication-authorization-20261018/software-final.xml",
+        "bytes": 1251919,
+        "sha256": "0345a1e67d89b0572f739402c290da59fdc9be9486f2911c2d384c57e5cde003"
+      },
+      "normalization_only_existing_four_UUID_parameter_literals_in_exact_functions": [
+        "packages.py.contracts.tests.test_document_transport::test_transport_rejects_unbounded_unlinked_or_unversioned_metadata[",
+        "packages.py.contracts.tests.test_m3_document_connector::test_read_input_cannot_select_endpoint_or_bypass_bounds[",
+        "packages.py.contracts.tests.test_m3_knowledge::test_source_rejects_invalid_or_client_asserted_facts["
+      ],
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e' --junitxml=.tools/m3-publication-results-20261018/software-final.xml",
+      "owned_loopback_permission": true
+    },
+    "native_Temporal": {
+      "exit_code": 0,
+      "passed": 45,
+      "deselected_in_modules": 9,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 219.19,
+      "selection": "ten original approval/handoff/escalation/replan/input/preview/write/result modules, -m integration",
+      "actual_Task_and_completed_human_child": true,
+      "actual_preceding_File_Skill_and_nested_Tool_results": true,
+      "actual_Tool_and_Artifact_native_Activity_proofs": true,
+      "normal_original_result_recorded_and_cancel_original_compensation_pending": true,
+      "strict_parent_child_Replay": true,
+      "new_cases": [
+        "workers.agent.tests.test_task_publication_result_native::test_original_Task_publication_result_delivery_or_pending_and_Replay[False]",
+        "workers.agent.tests.test_task_publication_result_native::test_original_Task_publication_result_delivery_or_pending_and_Replay[True]"
+      ]
+    },
+    "native_new_probe_repeat": {
+      "exit_code": 0,
+      "passed": 2,
+      "seconds": 29.02,
+      "same_case_repeated_not_additional_unique": true,
+      "successful_saved_runs": 4,
+      "histories_per_run": 2
+    },
+    "real_HTTP": {
+      "exit_code": 0,
+      "passed": 37,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 35.34,
+      "actual_owned_SQLite_service_protocol_and_approved_Task_algorithms": true,
+      "actual_preceding_File_Skill_result_to_final_M1_delivery": true,
+      "new_cases": [
+        "tests.integration.test_task_publication_result_http::test_actual_HTTP_publication_receipt_survives_complete_delivery_and_reuse"
+      ]
+    },
+    "other_integration_e2e_not_run": 367,
+    "focused_110_and_68_passes_and_repeat_not_additional_unique": true,
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 1185
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 938
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 6,
+      "exact_modules": 17
+    },
+    "public_contracts": {
+      "exit_code": 0,
+      "OpenAPI_and_TypeScript_bytes_preserved": true
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "locks": {
+      "exit_code": 0,
+      "packages": 110,
+      "uv_and_pnpm_bytes_preserved": true
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "Word_prototype_archive_and_links": true,
+      "main_only_Git_check_not_applicable": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 1575,
+      "ignored_credentials_read": false
+    },
+    "source_invariants": {
+      "input_head": "8478763545ee0d30acbdc5df06e4b2c3ca20d45b",
+      "candidate_files": 36,
+      "production_modules": 17,
+      "wheel_packages": 6,
+      "public_contract_and_lock_bytes_preserved": true,
+      "one_plan_paragraph_prior_bytes_preserved": true,
+      "M2_tag_docs_and_content_import_preserved": true,
+      "restored_M2_documents": [
+        {
+          "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+          "bytes": 20319,
+          "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+          "bytes": 12977,
+          "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+        },
+        {
+          "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+          "bytes": 9861,
+          "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+        }
+      ],
+      "default_catalog_implementations": 7,
+      "default_publication_Tool_absent": true,
+      "default_Agent_four_read_contracts": true
+    }
+  },
+  "verified_invariants": [
+    "actual_preceding_File_Skill_Tool_M1_results_and_independent_Evidence_not_seeded_receipts",
+    "publication_execution_ID_is_actual_ToolCall_PK_separate_from_legacy_read_result_row_ID",
+    "actual_captured_absence_write_response_approval_preview_and_current_scope_before_application",
+    "two_distinct_actual_M1_uploads_for_raw_response_and_canonical_output_read_back_exactly",
+    "independent_same_tenant_collector_Evidence_two_active_links_operation_result_Audit_Outbox_atomic",
+    "capture_transaction_failure_reuses_ordinary_uploads_without_new_HTTP",
+    "late_physical_fact_capture_survives_cancel_but_does_not_grant_native_application",
+    "complete_recursive_predecessor_result_graph_current_Registry_environment_DataScope_IAM_and_bytes",
+    "Artifact_delivery_uses_its_own_actual_native_proof_and_original_positive_human_command",
+    "normal_original_Task_result_recorded_from_actual_committed_delivery",
+    "authorized_PUT_unknown_response_or_damaged_metadata_cannot_return_no_delivery_or_false_compensation",
+    "original_Temporal_cancellation_enters_compensation_pending_preserving_external_and_M1_facts",
+    "shared_four_Tool_operation_limit_no_fabricated_legacy_attempt_or_reset",
+    "reserved_private_runtime_source_rejects_manual_creation_and_exposes_only_safe_projection",
+    "default_catalog_seven_Agent_four_read_contracts_publication_Tool_not_enabled",
+    "M2_accepted_history_tag_documents_content_import_old_wire_and_locks_preserved"
+  ],
+  "explicit_boundaries": [
+    "SQL_transactions_IAM_identity_role_records_Blob_model_qualification_funding_projection_persistence_are_ports",
+    "actual_original_Task_human_child_native_queries_pending_History_HTTP_gateways_M1_and_protected_result_algorithms_run",
+    "predecessor_verification_port_replaced_with_actual_File_Skill_nested_Tool_and_complete_result_proof",
+    "pending_probe_History_captured_and_Replayed_while_running_then_owned_test_terminated_for_cleanup",
+    "no_claim_of_external_write_rollback_manual_reconciliation_completed_default_write_enabled",
+    "no_PostgreSQL_S3_OIDC_real_model_complete_S4_or_24_final_criteria_acceptance"
+  ],
+  "failure_history": [
+    {
+      "kind": "test_wrong_Task_and_delivered_step_fields",
+      "first": "1_failed_4.24s",
+      "second": "1_failed_10.20s",
+      "repair": "use_actual_Task_business_fields_and_receipt_step_key_no_production_guard_change"
+    },
+    {
+      "kind": "cross_namespace_test_import",
+      "mypy": "duplicate_source_module",
+      "repair": "move_existing_HTTP_algorithm_double_into_explicit_reusable_fixture_no_old_test_removed"
+    },
+    {
+      "kind": "ineffective_receipt_attribute_and_wrong_budget_exception",
+      "result": "3_failed_29_passed_230.06s",
+      "repair": "mutate_mapped_result_code_and_expect_existing_budget_rejection_persisted_outcome_stays_unknown_no_HTTP_retry"
+    },
+    {
+      "kind": "stale_test_snapshot_after_atomic_patch_rejection",
+      "result": "9_failed_30_passed_320.01s",
+      "repair": "apply_rejected_fields_correctly_before_final_current_source_full_run_no_hidden_exclusion"
+    },
+    {
+      "kind": "native_test_wrapper_wrong_method",
+      "result": "1_failed_42.67s",
+      "repair": "call_actual_execute_step_then_both_original_native_paths_pass"
+    },
+    {
+      "kind": "guard_fixture_missing_required_request_fields",
+      "result": "2_failed_13.65s",
+      "repair": "supply_required_correlation_and_trace_before_actual_guard"
+    },
+    {
+      "kind": "mypy_and_style",
+      "repair": "explicit_actual_types_normal_imports_Activity_return_and_SDK_status_enum_no_rule_changes"
+    },
+    {
+      "kind": "baseline_link_before_evidence_document_created",
+      "exit_code": 1,
+      "repair": "create_truthful_running_record_then_replace_with_terminal_hashed_facts_and_revalidate"
+    }
+  ],
+  "M2_handoff": {
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "accepted_docs_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag": "refs/tags/codex/m2-s8-accepted-20261008",
+    "handoff": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "restored_documents": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "history_merged_or_rewritten": false
+  },
+  "runtime": {
+    "vendor_requests_this_increment": 0,
+    "model_generations_this_increment": 0,
+    "model_generations_cumulative": 0,
+    "vendor_credentials_read": false,
+    "currency": "CNY",
+    "total_daily_round_Task_caps": [500, 100, 30, 1],
+    "Docker_PostgreSQL_validation": "paused_by_user",
+    "frontend_preview_backend": "paused_by_user",
+    "live_browser_or_UI": false,
+    "push_or_remote_CI": false
+  },
+  "remaining": [
+    "controlled_unknown_reconciliation_manual_resolution_and_auditable_recovery_before_default_publication_Tool_enablement",
+    "real_main_fallback_price_metering_bill_and_persistent_budget_database_validation",
+    "complete_Fixture_Dataset_Suite_three_actual_evaluation_rounds_release_gray_rollback_browser",
+    "deployment_recovery_S7_all_24_final_criteria_then_separate_S8_authorization"
+  ],
+  "goal": {
+    "status": "active",
+    "complete_S4_or_M3_signed": false,
+    "S8_requires_separate_authorization": true
+  }
+}
