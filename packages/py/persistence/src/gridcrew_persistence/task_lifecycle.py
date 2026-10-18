@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from datetime import UTC, datetime
 from typing import Literal, Self, cast
 from uuid import NAMESPACE_URL, uuid4, uuid5
@@ -11,10 +9,14 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from gridcrew_application import (
     Action,
     AuthenticationMethod,
+    AuthorizationDenied,
     AuthorizationRequest,
     AuthorizationService,
+    IdempotencyConflict,
+    InvalidMutation,
     ResourceAttributes,
     ResourceConflict,
+    ResourceNotFound,
     ResourceScope,
 )
 from gridcrew_contracts import (
@@ -27,6 +29,7 @@ from gridcrew_domain import ActorType
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.agent_compensation_facts import read_agent_compensation
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
 from gridcrew_persistence.command_lock import lock_command
 from gridcrew_persistence.models import (
@@ -47,7 +50,10 @@ from gridcrew_persistence.task_activities import (
     inspection_operation_id,
     inspection_request_hash,
 )
+from gridcrew_persistence.task_agent_controls import require_no_unhandled_publication
 from gridcrew_persistence.task_compensation import _compensation_result
+from gridcrew_persistence.task_lifecycle_payloads import validate_lifecycle_payload
+from gridcrew_persistence.task_publication_recovery import SqlTaskPublicationRecovery
 
 
 class SqlTaskLifecycleStore:
@@ -56,6 +62,7 @@ class SqlTaskLifecycleStore:
     ) -> None:
         self._sessions = sessions
         self._authorization = authorization
+        self._publication_recovery = SqlTaskPublicationRecovery(sessions, authorization)
 
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> Self:
@@ -220,6 +227,30 @@ class SqlTaskLifecycleStore:
                     result_code="command_accepted",
                     result_summary={},
                 )
+            if "publication_resolution" in command.payload:
+                try:
+                    async with session.begin_nested():
+                        await self._publication_recovery.accept(
+                            session, command, task, namespace, workflow_id, run_id
+                        )
+                except (
+                    AuthorizationDenied,
+                    IdempotencyConflict,
+                    InvalidMutation,
+                    ResourceConflict,
+                    ResourceNotFound,
+                    ValueError,
+                ):
+                    return await _append(
+                        session,
+                        command,
+                        latest,
+                        "rejected",
+                        "publication_resolution_rejected",
+                        {},
+                        actor_type.value,
+                        authorization.policy_versions,
+                    )
             return await _append(
                 session,
                 command,
@@ -267,11 +298,14 @@ class SqlTaskLifecycleStore:
             namespace=namespace,
             workflow_id=workflow_id,
             run_id=run_id,
-            code="compensation_resumed"
+            code="publication_manually_handled"
+            if request.outcome == "manual_handled"
+            else "compensation_resumed"
             if request.outcome == "compensated"
             else "compensation_retry_failed",
             summary={"run_id": run_id, "outcome": request.outcome},
-            compensated=request.outcome == "compensated",
+            compensated=request.outcome in {"compensated", "manual_handled"},
+            manual_handled=request.outcome == "manual_handled",
         )
 
     async def _finish(
@@ -284,10 +318,11 @@ class SqlTaskLifecycleStore:
         code: str,
         summary: dict[str, object],
         compensated: bool = False,
+        manual_handled: bool = False,
     ) -> CommandProcessingResult:
         async with self._sessions() as session, session.begin():
             await lock_command(session, message.tenant_id, message.command_id)
-            command, _, latest = await _bound_command(
+            command, task, latest = await _bound_command(
                 session, message, namespace, workflow_id, run_id
             )
             if latest.phase in {"completed", "rejected"}:
@@ -295,53 +330,55 @@ class SqlTaskLifecycleStore:
             if latest.accepted_at is None:
                 raise ResourceConflict("native completion has no accepted command")
             if compensated:
-                task_request = TaskWorkflowInput(
-                    tenant_id=message.tenant_id,
-                    task_id=message.task_id,
-                    correlation_id=command.correlation_id,
-                    trace_id=command.trace_id,
-                )
-                operation_id = inspection_operation_id(task_request)
-                operation = await session.scalar(
-                    select(ActivityOperation).where(
-                        ActivityOperation.tenant_id == message.tenant_id,
-                        ActivityOperation.operation_id == operation_id,
-                        ActivityOperation.task_id == message.task_id,
+                if task.input_manifest.get("schema_version") == 2:
+                    completed = await read_agent_compensation(
+                        session,
+                        message.tenant_id,
+                        message.task_id,
+                        namespace=namespace,
+                        workflow_id=workflow_id,
+                        run_id=run_id,
                     )
-                )
-                receipt = await session.scalar(
-                    select(CompensationReceipt).where(
-                        CompensationReceipt.tenant_id == message.tenant_id,
-                        CompensationReceipt.task_id == message.task_id,
-                        CompensationReceipt.original_operation_id == operation_id,
-                        CompensationReceipt.action == "abandon_verification_delivery",
-                        CompensationReceipt.result == "completed",
+                    if (completed.outcome == "manual_handled") != manual_handled:
+                        raise ResourceConflict(
+                            "Recovery outcome differs from its actual Agent cleanup"
+                        )
+                    if manual_handled:
+                        resolved = await self._publication_recovery.resolved(
+                            session, task, run_id=run_id, reauthorize=False
+                        )
+                        if completed.publication_resolution != resolved:
+                            raise ResourceConflict(
+                                "Agent cleanup has a different original human disposition"
+                            )
+                        summary.update(
+                            {
+                                "resolution_operation_id": str(resolved.operation_id),
+                                "resolution_evidence_id": str(resolved.evidence_id),
+                                "resolution_checksum": resolved.checksum,
+                                "disposition": resolved.disposition,
+                                "external_effect_reversed": False,
+                            }
+                        )
+                    else:
+                        await require_no_unhandled_publication(
+                            session,
+                            TaskWorkflowInput(
+                                tenant_id=message.tenant_id,
+                                task_id=message.task_id,
+                                correlation_id=command.correlation_id,
+                                trace_id=command.trace_id,
+                            ),
+                        )
+                    summary["compensation_operation_id"] = str(completed.compensation_operation_id)
+                else:
+                    if manual_handled:
+                        raise ResourceConflict(
+                            "Legacy file cleanup has no external publication disposition"
+                        )
+                    await self._verify_legacy_compensation(
+                        session, message, command, workflow_id, summary
                     )
-                )
-                if operation is None or operation.state != "compensated" or receipt is None:
-                    raise ResourceConflict("recovery has no verified compensation receipt")
-                compensation_id = uuid5(
-                    NAMESPACE_URL,
-                    f"gridcrew/m2/{operation_id}/abandon_verification_delivery/v1",
-                )
-                result = _compensation_result(task_request, operation, compensation_id)
-                expected_hash = _digest(
-                    {
-                        "tenant_id": str(message.tenant_id),
-                        "task_id": str(message.task_id),
-                        "original_operation_id": str(operation_id),
-                        "action": "abandon_verification_delivery",
-                    }
-                )
-                if (
-                    operation.request_hash != inspection_request_hash(task_request, workflow_id)
-                    or receipt.compensation_operation_id != compensation_id
-                    or receipt.request_hash != expected_hash
-                    or receipt.result_digest
-                    != _digest(cast(dict[str, object], result.model_dump(mode="json")))
-                ):
-                    raise ResourceConflict("recovery compensation receipt cannot be verified")
-                summary["compensation_operation_id"] = str(receipt.compensation_operation_id)
             principal = await session.get(Principal, command.actor_id)
             if principal is None:
                 raise ResourceConflict("command principal missing")
@@ -349,6 +386,62 @@ class SqlTaskLifecycleStore:
             return await _append(
                 session, command, latest, "completed", code, summary, principal.actor_type, ()
             )
+
+    @staticmethod
+    async def _verify_legacy_compensation(
+        session: AsyncSession,
+        message: TaskLifecycleCommandMessage,
+        command: TaskCommand,
+        workflow_id: str,
+        summary: dict[str, object],
+    ) -> None:
+        task_request = TaskWorkflowInput(
+            tenant_id=message.tenant_id,
+            task_id=message.task_id,
+            correlation_id=command.correlation_id,
+            trace_id=command.trace_id,
+        )
+        operation_id = inspection_operation_id(task_request)
+        operation = await session.scalar(
+            select(ActivityOperation).where(
+                ActivityOperation.tenant_id == message.tenant_id,
+                ActivityOperation.operation_id == operation_id,
+                ActivityOperation.task_id == message.task_id,
+            )
+        )
+        receipt = await session.scalar(
+            select(CompensationReceipt).where(
+                CompensationReceipt.tenant_id == message.tenant_id,
+                CompensationReceipt.task_id == message.task_id,
+                CompensationReceipt.original_operation_id == operation_id,
+                CompensationReceipt.action == "abandon_verification_delivery",
+                CompensationReceipt.result == "completed",
+            )
+        )
+        if operation is None or operation.state != "compensated" or receipt is None:
+            raise ResourceConflict("recovery has no verified compensation receipt")
+        compensation_id = uuid5(
+            NAMESPACE_URL,
+            f"gridcrew/m2/{operation_id}/abandon_verification_delivery/v1",
+        )
+        result = _compensation_result(task_request, operation, compensation_id)
+        expected_hash = _digest(
+            {
+                "tenant_id": str(message.tenant_id),
+                "task_id": str(message.task_id),
+                "original_operation_id": str(operation_id),
+                "action": "abandon_verification_delivery",
+            }
+        )
+        if (
+            operation.request_hash != inspection_request_hash(task_request, workflow_id)
+            or receipt.compensation_operation_id != compensation_id
+            or receipt.request_hash != expected_hash
+            or receipt.result_digest
+            != _digest(cast(dict[str, object], result.model_dump(mode="json")))
+        ):
+            raise ResourceConflict("recovery compensation receipt cannot be verified")
+        summary["compensation_operation_id"] = str(receipt.compensation_operation_id)
 
 
 async def _bound_command(
@@ -410,28 +503,7 @@ async def _bound_command(
         or command.target_approval_round is not None
     ):
         raise ResourceConflict("lifecycle command is not bound to this Task Run")
-    digest = hashlib.sha256(
-        json.dumps(
-            {
-                "task_id": str(task.id),
-                "organization_id": str(task.organization_id),
-                "workspace_id": str(task.workspace_id),
-                "command_type": command.command_type,
-                "command_id": str(command.command_id),
-                "actor_id": str(command.actor_id),
-                "payload": command.payload,
-            },
-            default=str,
-            separators=(",", ":"),
-            sort_keys=True,
-        ).encode()
-    ).hexdigest()
-    if (
-        digest != command.payload_hash
-        or set(command.payload) != {"reason", "expected_projection_version"}
-        or type(command.payload["expected_projection_version"]) is not int
-    ):
-        raise ResourceConflict("lifecycle command digest or payload is invalid")
+    validate_lifecycle_payload(command, task)
     return command, task, latest
 
 

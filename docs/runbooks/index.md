@@ -1,5 +1,7 @@
 # GridCrew 运行手册索引
 
+- [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)
+
 - [M3 独立合成资料服务](M3_SYNTHETIC_DOCUMENT_SERVICE.md)
 
 - [M3 国内模型与凭据配置](M3_MODEL_CONFIGURATION.md)

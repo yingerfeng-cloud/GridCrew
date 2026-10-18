@@ -17,6 +17,10 @@ from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
 )
+from gridcrew_contracts.task_publication_recovery import (
+    TaskPublicationRecoveryView,
+    TaskPublicationResolutionSelection,
+)
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 
@@ -45,6 +49,7 @@ from gridcrew_application.task_input_values import (
     TaskAgentInputValueValidator,
     TaskInputValueTarget,
 )
+from gridcrew_application.task_publication_recovery import TaskPublicationRecoveryReader
 from gridcrew_application.tasks import TaskRecord, TaskStore
 
 REVIEW_CONTEXT_SCHEMA: dict[str, object] = {
@@ -176,12 +181,14 @@ class TaskCommandService:
         *,
         input_values: TaskAgentInputValueValidator | None = None,
         approval_reviews: TaskApprovalReviewReader | None = None,
+        publication_recovery: TaskPublicationRecoveryReader | None = None,
     ) -> None:
         self._authorization = authorization
         self._tasks = tasks
         self._commands = commands
         self._input_values = input_values
         self._approval_reviews = approval_reviews
+        self._publication_recovery = publication_recovery
 
     async def list_input_requests(
         self, subject: AuthorizationSubject, task_id: UUID
@@ -490,6 +497,7 @@ class TaskCommandService:
         command_id: UUID,
         expected_projection_version: int,
         reason: str,
+        publication_resolution: TaskPublicationResolutionSelection | None = None,
     ) -> CommandReceiptRecord:
         if subject.actor_type is not ActorType.HUMAN:
             raise AuthorizationDenied("compensation recovery requires a human operator")
@@ -501,7 +509,24 @@ class TaskCommandService:
             action=Action.TASK_RECOVER,
             expected_projection_version=expected_projection_version,
             reason=reason,
+            publication_resolution=publication_resolution,
         )
+
+    async def get_publication_recovery(
+        self, subject: AuthorizationSubject, task_id: UUID
+    ) -> TaskPublicationRecoveryView:
+        if subject.actor_type is not ActorType.HUMAN:
+            raise AuthorizationDenied("Publication recovery review requires a human operator")
+        task = await self._task(subject, task_id)
+        for action in (Action.TASK_READ, Action.TASK_RECOVER, Action.TASK_RESOLVE_PUBLICATION):
+            await self._require(subject, task, action)
+        if self._publication_recovery is None:
+            raise InvalidMutation("Publication recovery review is unavailable")
+        view = await self._publication_recovery.read(subject, task_id)
+        if view.task_id != task.id:
+            raise InvalidMutation("Publication recovery review differs from its original Task")
+        await self._require(subject, task, Action.TASK_RESOLVE_PUBLICATION)
+        return view
 
     async def _persist_lifecycle_command(
         self,
@@ -513,6 +538,7 @@ class TaskCommandService:
         action: Action,
         expected_projection_version: int,
         reason: str,
+        publication_resolution: TaskPublicationResolutionSelection | None = None,
     ) -> CommandReceiptRecord:
         if type(expected_projection_version) is not int or expected_projection_version < 1:
             raise InvalidMutation("expected projection version must be positive")
@@ -523,6 +549,24 @@ class TaskCommandService:
             "expected_projection_version": expected_projection_version,
             "reason": normalized_reason,
         }
+        if publication_resolution is not None:
+            if command_type != "resume_compensation":
+                raise InvalidMutation(
+                    "Publication disposition only belongs to fixed compensation recovery"
+                )
+            selection = TaskPublicationResolutionSelection.model_validate(
+                publication_resolution.model_dump()
+            )
+            view = await self.get_publication_recovery(subject, task.id)
+            if (selection.registration_id, selection.frame_checksum) != (
+                view.registration_id,
+                view.frame_checksum,
+            ) or (selection.disposition == "retain_recorded_effect") != (view.effect == "recorded"):
+                raise ResourceConflict(
+                    "Publication disposition differs from current reviewed facts"
+                )
+            await self._require(subject, task, Action.TASK_RESOLVE_PUBLICATION)
+            payload["publication_resolution"] = selection.model_dump(mode="json")
         metadata = mutation_metadata(
             context,
             decision,

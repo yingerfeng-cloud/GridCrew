@@ -82,6 +82,7 @@ PUBLICATION_PREVIEW_PATCH = "m3-task-agent-publication-preview-v1"
 
 @dataclass
 class TaskAgentQueryState:
+    publication_effect_possible: bool = False
     inputs: ModelCallInputs | None = None
     activity_id: str | None = None
     plan_request_checksum: str | None = None
@@ -312,6 +313,10 @@ async def run_task_agent(
             if not ready:
                 raise _reject("Task plan has no executable dependency order")
             step = remaining.pop(ready[0])
+            if plan.preview_requirements and any(
+                r.step_key == step.step_key for r in plan.preview_requirements
+            ):
+                state.publication_effect_possible = True
             phase("executing_agent_capability")
             step_request = TaskAgentStepRequest(
                 decision=decision,

@@ -137,7 +137,8 @@ class DigitalEmployeeTaskWorkflow:
         self._request: TaskWorkflowInput | None = None
         self._lifecycle_lock = asyncio.Lock()
         self._recovery_requested: TaskLifecycleCommandMessage | None = None
-        self._recovery_outcome: Literal["compensated", "pending"] | None = None
+        self._recovery_outcome: Literal["compensated", "pending", "manual_handled"] | None = None
+        self._manual_handled = False
         self._continue_enabled = False
         self._run_commands = 0
         self._run_input_rounds = 0
@@ -189,6 +190,12 @@ class DigitalEmployeeTaskWorkflow:
                 await asyncio.shield(self._compensate_cancelled_task(request))
             elif (
                 self._agent_mode
+                and self._agent_query.publication_effect_possible
+                and workflow.patched("m3-task-agent-publication-failure-cleanup-v1")
+            ):
+                await asyncio.shield(self._compensate_cancelled_task(request))
+            elif (
+                self._agent_mode
                 and self._input_request is not None
                 and workflow.patched("m3-task-input-failure-cleanup-v1")
             ):
@@ -229,9 +236,15 @@ class DigitalEmployeeTaskWorkflow:
         while True:
             success = await self._attempt_compensation(request)
             if self._recovery_requested is not None:
-                self._recovery_outcome = "compensated" if success else "pending"
+                self._recovery_outcome = (
+                    "manual_handled"
+                    if success and self._manual_handled
+                    else "compensated"
+                    if success
+                    else "pending"
+                )
             if success:
-                self._phase = "compensated"
+                self._phase = "manual_handled" if self._manual_handled else "compensated"
                 await workflow.wait_condition(workflow.all_handlers_finished)
                 return
             # Database state never chooses the next step. Only a live authorized
@@ -242,7 +255,7 @@ class DigitalEmployeeTaskWorkflow:
 
     async def _attempt_compensation(self, request: TaskWorkflowInput) -> bool:
         try:
-            await workflow.execute_activity(
+            completed = await workflow.execute_activity(
                 task_agent.COMPENSATE if self._agent_mode else TASK_COMPENSATE_ACTIVITY_NAME,
                 self._projection_request(request),
                 task_queue=TASK_CONTROL_TASK_QUEUE,
@@ -259,6 +272,7 @@ class DigitalEmployeeTaskWorkflow:
                 ),
                 cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
             )
+            self._manual_handled = completed.outcome == "manual_handled"
         except ActivityError:
             self._phase = "recording_compensation_pending"
             try:
@@ -1530,7 +1544,7 @@ class DigitalEmployeeTaskWorkflow:
     def validate_recovery(self, message: TaskLifecycleCommandMessage) -> None:
         self._validate_lifecycle(message, "resume_compensation")
 
-    def _resolved_recovery_outcome(self) -> Literal["compensated", "pending"]:
+    def _resolved_recovery_outcome(self) -> Literal["compensated", "pending", "manual_handled"]:
         if self._recovery_outcome is None:
             raise RuntimeError("recovery finished without its outcome")
         return self._recovery_outcome

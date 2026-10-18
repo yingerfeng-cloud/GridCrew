@@ -102,6 +102,7 @@ from gridcrew_persistence.source_reads import SqlSourceReadStore
 from gridcrew_persistence.source_registrations import SqlSourceRegistrationStore
 from gridcrew_persistence.task_approval_reviews import SqlTaskApprovalReviews
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_persistence.task_publication_recovery import SqlTaskPublicationRecovery
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     ARTIFACT_TASK_QUEUE,
@@ -307,6 +308,9 @@ class InfrastructureRuntime:
                 async_sessionmaker(self.engine, expire_on_commit=False),
                 self.authorization,
                 self.registry,
+            ),
+            publication_recovery=SqlTaskPublicationRecovery(
+                async_sessionmaker(self.engine, expire_on_commit=False), self.authorization
             ),
         )
         self.source_registrations = SourceRegistrationService(

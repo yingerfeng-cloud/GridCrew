@@ -8,7 +8,9 @@ from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
+from gridcrew_contracts.task_agent_compensation import TaskAgentCompensationEvidence
 from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewEvidence
+from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionDocument
 from gridcrew_contracts.task_publication_results import TaskPublicationResultDocument
 
 _DOCUMENTS: dict[str, type[FrozenContract]] = {
@@ -20,6 +22,8 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_structured_repair_v1": ModelRepairDocument,
     "task_publication_preview_v1": TaskPublicationPreviewEvidence,
     "task_publication_result_v1": TaskPublicationResultDocument,
+    "task_publication_resolution_v1": TaskPublicationResolutionDocument,
+    "task_agent_compensation_v1": TaskAgentCompensationEvidence,
 }
 _PUBLIC_FIELDS = frozenset(
     {
@@ -43,6 +47,7 @@ _PUBLIC_FIELDS = frozenset(
         "http_status",
         "transport_error",
         "received_at",
+        "recorded_at",
         "payload_checksum",
         "status",
         "estimated_amount_cny",

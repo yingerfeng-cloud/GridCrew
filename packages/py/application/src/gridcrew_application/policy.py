@@ -88,6 +88,7 @@ class Action(StrEnum):
     APPROVAL_READ = "approval:read"
     APPROVAL_DECIDE = "approval:decide"
     TASK_RECOVER = "task:recover"
+    TASK_RESOLVE_PUBLICATION = "task:resolve_publication"
     SCHEDULE_READ = "schedule:read"
     SCHEDULE_MANAGE = "schedule:manage"
     SCHEDULE_ENABLE = "schedule:enable"
@@ -133,7 +134,7 @@ M3_AUTHORING_ACTIONS = frozenset(
         "evaluation",
         "model_input",
     }
-)
+) | frozenset({Action.TASK_RESOLVE_PUBLICATION.value})
 ALLOWED_CONDITION_KEYS = frozenset(
     {
         "tenant",

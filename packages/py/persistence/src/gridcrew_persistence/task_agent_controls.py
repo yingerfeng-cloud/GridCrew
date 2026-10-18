@@ -26,6 +26,11 @@ from gridcrew_contracts import (
     RecordTaskResultInput,
     TaskWorkflowInput,
 )
+from gridcrew_contracts.task_agent_compensation import (
+    AGENT_COMPENSATION_KIND,
+    AGENT_COMPENSATION_SOURCE,
+    TaskAgentCompensationEvidence,
+)
 from gridcrew_contracts.task_agent_handoff_values import TaskAgentHandoffInputSchema
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
@@ -34,6 +39,7 @@ from gridcrew_contracts.task_publication_dispatches import (
     PUBLICATION_SEND_OPERATION,
     TaskPublicationSendDocument,
 )
+from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionReference
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select, text
@@ -42,7 +48,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.dispatch import _append_execution_event
 from gridcrew_persistence.input_activities import _latest_revision
-from gridcrew_persistence.models import ActivityOperation, CompensationReceipt, InputRequest, Task
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    CompensationReceipt,
+    Evidence,
+    InputRequest,
+    Task,
+)
 from gridcrew_persistence.task_agent_approval_cancellation import SqlTaskAgentApprovalCancellation
 from gridcrew_persistence.task_agent_control_facts import (
     TaskAgentControlContext,
@@ -53,6 +65,7 @@ from gridcrew_persistence.task_agent_control_facts import (
 )
 from gridcrew_persistence.task_agent_delivery_publication import lock_delivery_operation
 from gridcrew_persistence.task_agent_handoffs import read_handoff_preparation
+from gridcrew_persistence.task_publication_recovery import SqlTaskPublicationRecovery
 
 _ACTION = "abandon_agent_delivery"
 
@@ -76,8 +89,14 @@ def _compensation_hash(request: TaskWorkflowInput) -> str:
 
 
 async def require_no_unhandled_publication(
-    session: AsyncSession, request: TaskWorkflowInput
-) -> None:
+    session: AsyncSession,
+    request: TaskWorkflowInput,
+    *,
+    resolutions: SqlTaskPublicationRecovery | None = None,
+    task: Task | None = None,
+    run_id: str | None = None,
+    reauthorize: bool = True,
+) -> TaskPublicationResolutionReference | None:
     """Serialize with physical sends; no-delivery cannot erase an authorized external PUT."""
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
@@ -90,6 +109,7 @@ async def require_no_unhandled_publication(
             ActivityOperation.operation_type == PUBLICATION_SEND_OPERATION,
         )
     )
+    writes = 0
     for row in rows.all():
         try:
             sent = TaskPublicationSendDocument.model_validate(
@@ -120,11 +140,14 @@ async def require_no_unhandled_publication(
         ):
             raise ResourceConflict("Publication physical effect has inconsistent metadata")
         if sent.phase == "write":
-            # Until an independently verified external reconciliation/manual handling
-            # fact exists, Temporal must retain compensation_pending, not no_delivery.
+            writes += 1
+    if writes:
+        if writes != 1 or resolutions is None or task is None or run_id is None:
             raise ResourceConflict(
                 "Publication write requires controlled reconciliation or manual handling"
             )
+        return await resolutions.resolved(session, task, run_id=run_id, reauthorize=reauthorize)
+    return None
 
 
 class SqlTaskAgentControlStore:
@@ -138,6 +161,7 @@ class SqlTaskAgentControlStore:
     ) -> None:
         self._sessions, self._authorization, self._artifacts = sessions, authorization, artifacts
         self._approval_cancellation = SqlTaskAgentApprovalCancellation(approval_cancellation)
+        self._publication_recovery = SqlTaskPublicationRecovery(sessions, authorization)
 
     async def record_result(
         self, payload: RecordTaskResultInput, *, namespace: str, workflow_id: str, run_id: str
@@ -201,7 +225,13 @@ class SqlTaskAgentControlStore:
             context = await task_control_context(
                 session, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
             )
-            await require_no_unhandled_publication(session, request)
+            resolution = await require_no_unhandled_publication(
+                session,
+                request,
+                resolutions=self._publication_recovery,
+                task=context.task,
+                run_id=run_id,
+            )
             await self._close_inputs(session, context, request)
             await self._approval_cancellation.close(
                 session, context, request, self._cleanup_context(context, request)
@@ -212,9 +242,14 @@ class SqlTaskAgentControlStore:
                 task_id=request.task_id,
                 original_operation_id=identity,
                 compensation_operation_id=compensation_id,
-                outcome="abandoned" if facts is not None else "no_delivery",
+                outcome="manual_handled"
+                if resolution is not None
+                else "abandoned"
+                if facts is not None
+                else "no_delivery",
                 output_artifact_id=facts.result.output_artifact_id if facts is not None else None,
                 evidence_id=facts.result.evidence_id if facts is not None else None,
+                publication_resolution=resolution,
             )
             digest = payload_checksum(result.model_dump(mode="json"))
             receipt = await session.scalar(
@@ -248,6 +283,7 @@ class SqlTaskAgentControlStore:
                     or (facts is not None and facts.artifact.status != "disabled")
                 ):
                     raise ResourceConflict("Agent compensation receipt cannot be verified")
+                await self._record_compensation(session, context, request, result)
                 return result
             if operation is not None and operation.state not in {
                 "claimed",
@@ -308,13 +344,103 @@ class SqlTaskAgentControlStore:
                 session,
                 context,
                 request,
-                state="compensated",
+                state="manual_handled" if resolution is not None else "compensated",
                 progress=95,
                 event_id=f"activity:agent-compensate:{compensation_id}",
                 detail=result.outcome,
             )
             await session.flush()
+            await self._record_compensation(session, context, request, result)
             return result
+
+    @staticmethod
+    async def _record_compensation(
+        session: AsyncSession,
+        context: TaskAgentControlContext,
+        request: TaskWorkflowInput,
+        result: CompensateTaskResult,
+    ) -> None:
+        document = TaskAgentCompensationEvidence(
+            task_request=request,
+            completion=result,
+            namespace=context.chain.namespace,
+            workflow_id=context.chain.workflow_id,
+            run_id=context.run.run_id,
+            actor_principal_id=context.actor.id,
+            recorded_at=datetime.now(UTC),
+        )
+        row = await session.get(Evidence, document.evidence_id)
+        if row is not None:
+            original = TaskAgentCompensationEvidence.model_validate(row.verification_details)
+            if (
+                original.completion != result
+                or (
+                    original.task_request.tenant_id,
+                    original.task_request.task_id,
+                    original.namespace,
+                    original.workflow_id,
+                    original.run_id,
+                    original.actor_principal_id,
+                )
+                != (
+                    request.tenant_id,
+                    request.task_id,
+                    document.namespace,
+                    document.workflow_id,
+                    document.run_id,
+                    document.actor_principal_id,
+                )
+                or (
+                    row.source_kind,
+                    row.source,
+                    row.checksum,
+                    row.verification_status,
+                    row.tenant_id,
+                    row.organization_id,
+                    row.workspace_id,
+                    row.actor_id,
+                    row.request_id,
+                    row.service_or_model_version,
+                    row.data_time,
+                    row.schema_version,
+                )
+                != (
+                    AGENT_COMPENSATION_KIND,
+                    AGENT_COMPENSATION_SOURCE,
+                    payload_checksum(original.model_dump(mode="json")),
+                    "verified",
+                    request.tenant_id,
+                    context.task.organization_id,
+                    context.task.workspace_id,
+                    context.actor.id,
+                    str(result.compensation_operation_id),
+                    original.profile,
+                    original.recorded_at,
+                    1,
+                )
+            ):
+                raise ResourceConflict("Agent cleanup has a different protected completion proof")
+            return
+        session.add(
+            Evidence(
+                id=document.evidence_id,
+                tenant_id=request.tenant_id,
+                organization_id=context.task.organization_id,
+                workspace_id=context.task.workspace_id,
+                source_kind=AGENT_COMPENSATION_KIND,
+                source=AGENT_COMPENSATION_SOURCE,
+                request_id=str(result.compensation_operation_id),
+                service_or_model_version=document.profile,
+                data_time=document.recorded_at,
+                checksum=payload_checksum(document.model_dump(mode="json")),
+                verification_status="verified",
+                verification_details=document.model_dump(mode="json"),
+                schema_version=1,
+                actor_id=context.actor.id,
+                correlation_id=request.correlation_id,
+                trace_id=request.trace_id,
+            )
+        )
 
     @staticmethod
     async def _current_input_digest(
@@ -458,15 +584,28 @@ class SqlTaskAgentControlStore:
                     )
                 )
                 facts = await delivered_facts(session, context, operation)
+                resolution = await require_no_unhandled_publication(
+                    session,
+                    request,
+                    resolutions=self._publication_recovery,
+                    task=context.task,
+                    run_id=run_id,
+                    reauthorize=False,
+                )
                 result = CompensateTaskResult(
                     task_id=request.task_id,
                     original_operation_id=identity,
                     compensation_operation_id=_compensation_id(request),
-                    outcome="abandoned" if facts is not None else "no_delivery",
+                    outcome="manual_handled"
+                    if resolution is not None
+                    else "abandoned"
+                    if facts is not None
+                    else "no_delivery",
                     output_artifact_id=facts.result.output_artifact_id
                     if facts is not None
                     else None,
                     evidence_id=facts.result.evidence_id if facts is not None else None,
+                    publication_resolution=resolution,
                 )
                 if (
                     receipt is None

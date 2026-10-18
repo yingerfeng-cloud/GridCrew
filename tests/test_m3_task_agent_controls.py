@@ -19,6 +19,7 @@ from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
 )
+from gridcrew_persistence.agent_compensation_facts import read_agent_compensation
 from gridcrew_persistence.models import (
     ActivityOperation,
     Artifact,
@@ -37,6 +38,25 @@ from gridcrew_persistence.task_agent_control_facts import task_control_context
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_task_agent_controls import ControlFixture, control_fixture
+
+
+@pytest.mark.parametrize("closed,published", [("failed", False), ("cancelled", True)])
+async def test_original_recovery_can_read_protected_Agent_cleanup_after_native_Run_closes(
+    monkeypatch: pytest.MonkeyPatch, closed: str, published: bool
+) -> None:
+    f = await control_fixture(monkeypatch, publish=published)
+    actual = await f.store.compensate_result(f.request, **f.identity)
+    sql, inner = f.delivery.f.f.f, f.delivery.f.f.f.f
+    inner.run.close_status = closed
+    assert (
+        await read_agent_compensation(
+            cast(AsyncSession, sql), f.request.tenant_id, f.request.task_id, **f.identity
+        )
+        == actual
+    )
+    assert actual.outcome == ("abandoned" if published else "no_delivery")
+    with pytest.raises(ResourceConflict):
+        await f.store.compensate_result(f.request, **f.identity)
 
 
 def pending_input(f: ControlFixture) -> InputRequest:
@@ -240,7 +260,10 @@ async def test_cancel_abandons_only_owned_final_artifact_and_replays_after_revoc
     assert await f.store.compensate_result(f.request, **f.identity) == result
     await f.store.mark_pending(f.request, **f.identity)
     assert len(sql.rows[CompensationReceipt]) == 1 and sql.rows[Artifact][0].version == 2
-    assert before == {m: len(sql.rows.get(m, [])) for m in before}
+    assert {m: size + (1 if m is Evidence else 0) for m, size in before.items()} == {
+        m: len(sql.rows.get(m, [])) for m in before
+    }
+    assert sql.rows[Evidence][-1].source_kind == "task_agent_compensation_v1"
     assert source_before == f.delivery.f.store.artifacts
     assert [e["state"] for e in f.events] == ["compensated"]
     assert sql.rows[AuditEvent][-1].action == "task:agent_delivery_abandoned"
@@ -325,7 +348,7 @@ async def test_generic_prepare_time_cancel_routes_by_actual_assembled_release(
     assert [o.operation_type for o in sql.rows[ActivityOperation]] == [*before, "agent_delivery"]
 
 
-@pytest.mark.parametrize("model", [CompensationReceipt, AuditEvent, OutboxEvent])
+@pytest.mark.parametrize("model", [CompensationReceipt, AuditEvent, OutboxEvent, Evidence])
 async def test_compensation_failure_rolls_back_owned_disable_receipt_and_audit(
     monkeypatch: pytest.MonkeyPatch,
     model: type[object],

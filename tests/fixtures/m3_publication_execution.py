@@ -36,12 +36,17 @@ from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.models import (
     ActivityOperation,
+    ApprovalRound,
     Artifact,
     ArtifactVersion,
+    CompensationReceipt,
     DigitalEmployee,
+    ExecutionProjection,
+    InputRequest,
     Principal,
     TaskDeliverable,
     TaskInputArtifact,
+    TemporalDispatchRecord,
     TenantMembership,
 )
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
@@ -69,6 +74,7 @@ from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from tests.fixtures.m3_approval_round import ApprovalRoundFixture
 from tests.fixtures.m3_delivery import DeliveryNative
 from tests.fixtures.m3_publication_previews import PreviewRows
 from tests.fixtures.m3_publication_writes import PublicationWriteFixture
@@ -93,8 +99,15 @@ class ExecutionRows(PreviewRows):
         TaskDeliverable,
         DigitalEmployee,
         TenantMembership,
+        CompensationReceipt,
+        ExecutionProjection,
+        InputRequest,
+        TemporalDispatchRecord,
     }
     metadata_view: Any = None
+
+    def begin_nested(self) -> Any:
+        return self.begin()
 
     @asynccontextmanager
     async def begin(self):  # type: ignore[no-untyped-def]
@@ -139,6 +152,26 @@ class ExecutionRows(PreviewRows):
         return await super().scalar(query)
 
     async def scalars(self, query: Any) -> Any:
+        if query.column_descriptions[0]["entity"] is ApprovalRound:
+            base = cast(ApprovalRoundFixture, self.base)
+            p = query.compile().params
+            owned = {
+                a.id
+                for a in base.approvals.values()
+                if (a.tenant_id, a.task_id, a.approval_type)
+                == (p["tenant_id_2"], p["task_id_1"], p["approval_type_1"])
+            }
+            rows = [
+                r
+                for r in base.rounds.values()
+                if r.approval_id in owned
+                and r.tenant_id == p["tenant_id_1"]
+                and r.target_action == p["target_action_1"]
+                and r.status_view in p["status_view_1"]
+            ]
+            return SimpleNamespace(
+                all=lambda: sorted(rows, key=lambda r: (r.approval_id, r.round))[: p["param_1"]]
+            )
         if query.column_descriptions[0]["entity"] in self.legacy | {ActivityOperation}:
             return SimpleNamespace(all=lambda: self.selected(query))
         return await super().scalars(query)

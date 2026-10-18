@@ -101,6 +101,7 @@ class PreviewIAM:
         actions = tuple(a.value for a in Action if a.value not in self.denied)
         if context.principal_id in self.identities_denied:
             actions = ()
+        context = replace(context, policy_versions=(f"{self.policy_id}:1",) if actions else ())
         return AuthorizationSnapshot(
             context,
             (

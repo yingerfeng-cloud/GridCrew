@@ -2398,6 +2398,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tasks/{task_id}/publication-recovery": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Task Publication Recovery */
+    get: operations["get_task_publication_recovery_api_v1_tasks__task_id__publication_recovery_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tasks/{task_id}/recovery-commands": {
     parameters: {
       query?: never;
@@ -4644,6 +4661,73 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** DocumentPublicationReceipt */
+    DocumentPublicationReceipt: {
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /** Approval Subject Digest */
+      approval_subject_digest: string;
+      /** Checksum */
+      checksum: string;
+      /**
+       * Committed At
+       * Format: date-time
+       */
+      committed_at: string;
+      /**
+       * Effect
+       * @default write
+       * @constant
+       */
+      effect: "write";
+      /** Intent Checksum */
+      intent_checksum: string;
+      /**
+       * Media Type
+       * @enum {string}
+       */
+      media_type: "text/plain" | "application/json";
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Preview Checksum */
+      preview_checksum: string;
+      /**
+       * Preview Receipt Id
+       * Format: uuid
+       */
+      preview_receipt_id: string;
+      /**
+       * Profile
+       * @default gridcrew.synthetic.document-publication.http.v1
+       * @constant
+       */
+      profile: "gridcrew.synthetic.document-publication.http.v1";
+      /** Publication Key */
+      publication_key: string;
+      /**
+       * Receipt Id
+       * Format: uuid
+       */
+      receipt_id: string;
+      /**
+       * Service Version
+       * @default gridcrew.synthetic-document-service.v1
+       * @constant
+       */
+      service_version: "gridcrew.synthetic-document-service.v1";
+      /** Size Bytes */
+      size_bytes: number;
+      /** Version */
+      version: number;
+      /** Write Checksum */
+      write_checksum: string;
+    };
     /** DocumentReadInput */
     DocumentReadInput: {
       /** Document Key */
@@ -6238,6 +6322,8 @@ export interface components {
        */
       schema_version: number;
     };
+    /** @enum {string} */
+    PublicationDisposition: "retain_recorded_effect" | "accept_unknown_effect";
     /**
      * RegisterEvaluationCaseInputs
      * @description Explicit registration of the fixed corpus, without caller-provided inputs/answers.
@@ -7758,6 +7844,45 @@ export interface components {
       sent_at: string | null;
       usage: components["schemas"]["TokenUsage"];
     };
+    /** TaskPublicationRecoveryView */
+    TaskPublicationRecoveryView: {
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: "recorded" | "unknown";
+      /** Frame Checksum */
+      frame_checksum: string;
+      /**
+       * Publication Operation Id
+       * Format: uuid
+       */
+      publication_operation_id: string;
+      recorded_receipt: components["schemas"]["DocumentPublicationReceipt"] | null;
+      /**
+       * Registration Id
+       * Format: uuid
+       */
+      registration_id: string;
+      source: components["schemas"]["PayloadReference"];
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      tool: components["schemas"]["AssetVersionContract"];
+    };
+    /** TaskPublicationResolutionSelection */
+    TaskPublicationResolutionSelection: {
+      disposition: components["schemas"]["PublicationDisposition"];
+      /** Frame Checksum */
+      frame_checksum: string;
+      /**
+       * Registration Id
+       * Format: uuid
+       */
+      registration_id: string;
+    };
     /** TaskRecoveryCommandRequest */
     TaskRecoveryCommandRequest: {
       /**
@@ -7772,6 +7897,7 @@ export interface components {
       command_id: string;
       /** Expected Projection Version */
       expected_projection_version: number;
+      publication_resolution?: components["schemas"]["TaskPublicationResolutionSelection"] | null;
       /** Reason */
       reason: string;
     };
@@ -21349,6 +21475,73 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_task_publication_recovery_api_v1_tasks__task_id__publication_recovery_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskPublicationRecoveryView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

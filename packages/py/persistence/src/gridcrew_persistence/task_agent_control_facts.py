@@ -76,6 +76,43 @@ async def task_control_context(
     workflow_id: str,
     run_id: str,
 ) -> TaskAgentControlContext:
+    return await _task_control_context(
+        session,
+        request,
+        namespace=namespace,
+        workflow_id=workflow_id,
+        run_id=run_id,
+        allow_closed_cleanup_read=False,
+    )
+
+
+async def completed_task_control_context(
+    session: AsyncSession,
+    request: TaskWorkflowInput,
+    *,
+    namespace: str,
+    workflow_id: str,
+    run_id: str,
+) -> TaskAgentControlContext:
+    return await _task_control_context(
+        session,
+        request,
+        namespace=namespace,
+        workflow_id=workflow_id,
+        run_id=run_id,
+        allow_closed_cleanup_read=True,
+    )
+
+
+async def _task_control_context(
+    session: AsyncSession,
+    request: TaskWorkflowInput,
+    *,
+    namespace: str,
+    workflow_id: str,
+    run_id: str,
+    allow_closed_cleanup_read: bool = False,
+) -> TaskAgentControlContext:
     if request.projection_sequence is None:
         raise InvalidMutation("Agent control requires its original ordered Workflow request")
     task = await session.scalar(
@@ -107,8 +144,14 @@ async def task_control_context(
         or (
             chain.current_generation != generation
             or run.run_generation != generation
-            or run.close_status is not None
-            or run.closed_at is not None
+            or (
+                run.close_status is not None
+                and not (allow_closed_cleanup_read and run.close_status in {"cancelled", "failed"})
+            )
+            or (
+                run.closed_at is not None
+                and not (allow_closed_cleanup_read and run.close_status in {"cancelled", "failed"})
+            )
             or chain.workflow_type != BUILTIN_TASK_WORKFLOW
         )
     ):

@@ -13,6 +13,7 @@ from pydantic import Field, model_validator
 from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_contracts.task_agent_review_values import TaskAgentReviewInputValues
+from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionSelection
 
 CommandPhase = Literal[
     "persisted", "delivery_unknown", "accepted", "processing", "completed", "rejected"
@@ -43,6 +44,9 @@ class TaskRecoveryCommandRequest(ContractModel):
     action: Literal["resume_compensation"]
     expected_projection_version: int = Field(ge=1, strict=True)
     reason: str = Field(min_length=1, max_length=512)
+    publication_resolution: TaskPublicationResolutionSelection | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ApprovalConditions(ContractModel):
@@ -165,7 +169,7 @@ class AuthorizeTaskLifecycleCommandInput(ContractModel):
 
 class CompleteTaskRecoveryCommandInput(ContractModel):
     message: TaskLifecycleCommandMessage
-    outcome: Literal["compensated", "pending"]
+    outcome: Literal["compensated", "pending", "manual_handled"]
 
 
 class OpenInputRequestInput(ContractModel):

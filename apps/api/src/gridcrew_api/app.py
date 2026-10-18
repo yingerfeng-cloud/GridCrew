@@ -179,6 +179,7 @@ from gridcrew_contracts import (
 )
 from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
+from gridcrew_contracts.task_publication_recovery import TaskPublicationRecoveryView
 from gridcrew_domain import ActorType
 from gridcrew_observability import bind_context, clear_context, current_trace_id, get_logger
 from gridcrew_observability.tracing import current_trace_parent, trace_parent_context
@@ -2475,8 +2476,34 @@ def _register_routes(app: FastAPI) -> None:
                 command_id=payload.command_id,
                 expected_projection_version=payload.expected_projection_version,
                 reason=payload.reason,
+                **(
+                    {"publication_resolution": payload.publication_resolution}
+                    if payload.publication_resolution is not None
+                    else {}
+                ),
             )
         )
+
+    @app.get(
+        "/api/v1/tasks/{task_id}/publication-recovery",
+        response_model=TaskPublicationRecoveryView,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+    )
+    async def get_task_publication_recovery(
+        task_id: UUID,
+        request: Request,
+        response: Response,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+    ) -> TaskPublicationRecoveryView:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Vary"] = "Cookie"
+        return await _runtime(request).task_commands.get_publication_recovery(subject, task_id)
 
     @app.post(
         "/api/v1/approvals/{approval_id}/rounds/{round}/decisions",

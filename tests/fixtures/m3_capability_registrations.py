@@ -22,6 +22,7 @@ from gridcrew_persistence.models import (
     ActivityOperation,
     ApprovalRound,
     EmployeeRelease,
+    Evidence,
     Principal,
     Task,
     WorkflowExecutionChain,
@@ -135,6 +136,8 @@ class RegistrationFixture:
         )
 
     async def get(self, model: type[Any], identity: object) -> object:
+        if model is Evidence:
+            return next((r for r in self.rows.get(Evidence, []) if r.id == identity), None)
         if model is Principal:
             assert identity == self.actor.id
             return self.actor

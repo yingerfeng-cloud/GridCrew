@@ -60,6 +60,7 @@ from gridcrew_temporal_workflows.history import (
     verify_worker_build_history,
 )
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from gridcrew_temporal_workflows.task_agent import COMPENSATE as AGENT_COMPENSATE_ACTIVITY
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -417,6 +418,7 @@ class TemporalCommandClient:
         accepted_id: int | None = None
         scheduled_compensation: set[int] = set()
         compensation_completed = False
+        compensation_manual = False
         for event in history.events:
             if event.event_type == EventType.Value("EVENT_TYPE_WORKFLOW_EXECUTION_UPDATE_ACCEPTED"):
                 accepted = event.workflow_execution_update_accepted_event_attributes
@@ -429,7 +431,10 @@ class TemporalCommandClient:
                 continue
             if event.event_type == EventType.Value("EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"):
                 scheduled = event.activity_task_scheduled_event_attributes
-                if scheduled.activity_type.name == TASK_COMPENSATE_ACTIVITY_NAME:
+                if scheduled.activity_type.name in {
+                    TASK_COMPENSATE_ACTIVITY_NAME,
+                    AGENT_COMPENSATE_ACTIVITY,
+                }:
                     scheduled_compensation.add(event.event_id)
                 elif scheduled.activity_type.name == TASK_RECOVERY_COMPLETE_ACTIVITY_NAME:
                     if len(scheduled.input.payloads) != 1:
@@ -442,8 +447,18 @@ class TemporalCommandClient:
                         raise ValueError("recovery History has another request type")
                     if request.message != message:
                         continue
-                    if request.outcome == "compensated" and not compensation_completed:
+                    if request.outcome == "pending" and compensation_completed:
+                        raise ValueError("Recovery History contradicts its completed cleanup")
+                    if (
+                        request.outcome in {"compensated", "manual_handled"}
+                        and not compensation_completed
+                    ):
                         raise ValueError("recovery History has no completed compensation Activity")
+                    if (
+                        request.outcome in {"compensated", "manual_handled"}
+                        and (request.outcome == "manual_handled") != compensation_manual
+                    ):
+                        raise ValueError("Recovery History disagrees with actual manual handling")
                     return await self._lifecycle.finish_recovery(
                         request,
                         namespace=self._client.namespace,
@@ -466,6 +481,7 @@ class TemporalCommandClient:
                 ):
                     raise ValueError("compensation History targets another Task")
                 compensation_completed = True
+                compensation_manual = result.outcome == "manual_handled"
         return None
 
 

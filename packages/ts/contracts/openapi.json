@@ -4199,6 +4199,122 @@
         "title": "DigitalEmployeeView",
         "type": "object"
       },
+      "DocumentPublicationReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "approval_subject_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Approval Subject Digest",
+            "type": "string"
+          },
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "committed_at": {
+            "format": "date-time",
+            "title": "Committed At",
+            "type": "string"
+          },
+          "effect": {
+            "const": "write",
+            "default": "write",
+            "title": "Effect",
+            "type": "string"
+          },
+          "intent_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Intent Checksum",
+            "type": "string"
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "application/json"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "preview_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preview Checksum",
+            "type": "string"
+          },
+          "preview_receipt_id": {
+            "format": "uuid",
+            "title": "Preview Receipt Id",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.synthetic.document-publication.http.v1",
+            "default": "gridcrew.synthetic.document-publication.http.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "publication_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Publication Key",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "service_version": {
+            "const": "gridcrew.synthetic-document-service.v1",
+            "default": "gridcrew.synthetic-document-service.v1",
+            "title": "Service Version",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "write_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Write Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "intent_checksum",
+          "write_checksum",
+          "preview_receipt_id",
+          "preview_checksum",
+          "approval_id",
+          "approval_subject_digest",
+          "receipt_id",
+          "publication_key",
+          "version",
+          "checksum",
+          "media_type",
+          "size_bytes",
+          "committed_at"
+        ],
+        "title": "DocumentPublicationReceipt",
+        "type": "object"
+      },
       "DocumentReadInput": {
         "additionalProperties": false,
         "properties": {
@@ -7713,6 +7829,13 @@
         ],
         "title": "PromptTemplateDefinition",
         "type": "object"
+      },
+      "PublicationDisposition": {
+        "enum": [
+          "retain_recorded_effect",
+          "accept_unknown_effect"
+        ],
+        "type": "string"
       },
       "RegisterEvaluationCaseInputs": {
         "additionalProperties": false,
@@ -11323,6 +11446,92 @@
         "title": "TaskModelReceiptView",
         "type": "object"
       },
+      "TaskPublicationRecoveryView": {
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "enum": [
+              "recorded",
+              "unknown"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "frame_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Frame Checksum",
+            "type": "string"
+          },
+          "publication_operation_id": {
+            "format": "uuid",
+            "title": "Publication Operation Id",
+            "type": "string"
+          },
+          "recorded_receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentPublicationReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registration_id": {
+            "format": "uuid",
+            "title": "Registration Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          }
+        },
+        "required": [
+          "task_id",
+          "registration_id",
+          "publication_operation_id",
+          "tool",
+          "source",
+          "effect",
+          "recorded_receipt",
+          "frame_checksum"
+        ],
+        "title": "TaskPublicationRecoveryView",
+        "type": "object"
+      },
+      "TaskPublicationResolutionSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "disposition": {
+            "$ref": "#/components/schemas/PublicationDisposition"
+          },
+          "frame_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Frame Checksum",
+            "type": "string"
+          },
+          "registration_id": {
+            "format": "uuid",
+            "title": "Registration Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registration_id",
+          "frame_checksum",
+          "disposition"
+        ],
+        "title": "TaskPublicationResolutionSelection",
+        "type": "object"
+      },
       "TaskRecoveryCommandRequest": {
         "additionalProperties": false,
         "properties": {
@@ -11340,6 +11549,16 @@
             "minimum": 1.0,
             "title": "Expected Projection Version",
             "type": "integer"
+          },
+          "publication_resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskPublicationResolutionSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reason": {
             "maxLength": 512,
@@ -30360,6 +30579,89 @@
           }
         },
         "summary": "Receipts",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/{task_id}/publication-recovery": {
+      "get": {
+        "operationId": "get_task_publication_recovery_api_v1_tasks__task_id__publication_recovery_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskPublicationRecoveryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Task Publication Recovery",
         "tags": [
           "tasks"
         ]

@@ -593,6 +593,8 @@ class ArtifactService:
             "task_agent_delivery_v1",
             "task_publication_preview_v1",
             "task_publication_result_v1",
+            "task_publication_resolution_v1",
+            "task_agent_compensation_v1",
             "model_account_charge_v1",
             "model_usage_estimate_v1",
             "model_structured_repair_v1",

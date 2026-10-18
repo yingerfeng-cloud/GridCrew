@@ -12,6 +12,7 @@ from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_commands import ApprovalWorkflowOutcome
+from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionReference
 
 
 class ImportAcceptanceEmployeeReleaseRequest(ContractModel):
@@ -297,9 +298,18 @@ class CompensateTaskResult(ContractModel):
     task_id: UUID
     original_operation_id: UUID
     compensation_operation_id: UUID
-    outcome: Literal["abandoned", "no_delivery"]
+    outcome: Literal["abandoned", "no_delivery", "manual_handled"]
     output_artifact_id: UUID | None
     evidence_id: UUID | None
+    publication_resolution: TaskPublicationResolutionReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def explicit_manual_handling(self) -> Self:
+        if (self.outcome == "manual_handled") != (self.publication_resolution is not None):
+            raise ValueError("Manual handling requires its actual independent disposition proof")
+        return self
 
 
 class MarkTaskCompensationPendingInput(ContractModel):

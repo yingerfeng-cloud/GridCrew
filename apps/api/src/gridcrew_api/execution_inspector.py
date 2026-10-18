@@ -32,6 +32,7 @@ KNOWN_PHASES = frozenset(
         "continuing_as_new",
         "compensating",
         "compensated",
+        "manual_handled",
         "recording_compensation_pending",
         "compensation_pending",
         "compensation_pending_projection_unknown",
