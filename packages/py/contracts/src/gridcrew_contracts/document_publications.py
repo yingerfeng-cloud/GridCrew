@@ -29,6 +29,20 @@ SERVICE_VERSION: Literal["gridcrew.synthetic-document-service.v1"] = (
 PublicationVersion = Annotated[int, Field(strict=True, ge=0, le=2147483646)]
 
 
+def publication_operation_id(
+    tenant_id: UUID,
+    task_id: UUID,
+    release: AssetVersionContract,
+    input_revision: int,
+    step_key: str,
+) -> UUID:
+    return uuid5(
+        NAMESPACE_URL,
+        f"gridcrew.task.document.publication.v1:{tenant_id}:{task_id}:"
+        f"{release.object_id}:{release.checksum}:{input_revision}:{step_key}",
+    )
+
+
 class DocumentPublicationInput(FrozenContract):
     source: PayloadReference
     publication_key: LogicalKey
@@ -57,11 +71,9 @@ class DocumentPublicationIntent(FrozenContract):
     def operation_id(self) -> UUID:
         # Run/attempt/parameters/approval are deliberately outside the operation identity.
         # Different content at the same Task logical operation is a conflict, not a new write.
-        key = (
-            f"gridcrew.task.document.publication.v1:{self.scope.tenant_id}:{self.task_id}:"
-            f"{self.release.object_id}:{self.release.checksum}:{self.input_revision}:{self.step_key}"
+        return publication_operation_id(
+            self.scope.tenant_id, self.task_id, self.release, self.input_revision, self.step_key
         )
-        return uuid5(NAMESPACE_URL, key)
 
     @property
     def checksum(self) -> str:

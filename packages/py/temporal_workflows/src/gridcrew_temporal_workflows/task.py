@@ -42,6 +42,7 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_contracts.task_agent_approval import (
     TaskAgentApprovalOpenRequest,
+    TaskAgentApprovalPreviewReference,
     TaskAgentApprovalReference,
     task_agent_approval_open_checksum,
 )
@@ -77,6 +78,7 @@ from gridcrew_contracts.task_agent_resume import (
     task_agent_resume_checksum,
 )
 from gridcrew_contracts.task_agent_review import TaskAgentReviewRequest, task_agent_review_checksum
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import (
@@ -108,6 +110,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_STAGE_ARTIFACT_ACTIVITY_NAME,
     TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
+    TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -473,6 +476,55 @@ class DigitalEmployeeTaskWorkflow:
             correlation_id=request.correlation_id,
             trace_id=request.trace_id,
         )
+        if plan.preview_requirements is not None:
+            if not workflow.patched(task_agent.PUBLICATION_PREVIEW_PATCH):
+                raise ApplicationError(
+                    "Task build has no governed publication preview path",
+                    type="GridCrewInvalidTaskFact",
+                    non_retryable=True,
+                )
+            for requirement in plan.preview_requirements:
+                preview = TaskPublicationPreviewRequest(opening=opening, requirement=requirement)
+                self._phase = "previewing_agent_publication"
+                state.publication_preview_checksum = preview.checksum
+                state.publication_preview_activity_id = (
+                    f"m3-publication-preview-{inputs.context.input_revision}-{requirement.step_key}"
+                )
+                state.publication_preview_deadline = inputs.deadline
+                state.publication_preview_generation = inputs.context.run_generation
+                options = task_agent._step_options(inputs.deadline)
+                # An unknown GET consumes its dispatch slot. No automatic resend is
+                # licensed by another Activity attempt or an empty result projection.
+                options["retry_policy"] = RetryPolicy(maximum_attempts=1)
+                try:
+                    captured = await workflow.execute_activity(
+                        task_agent.PUBLICATION_PREVIEW,
+                        preview,
+                        result_type=TaskAgentApprovalPreviewReference,
+                        task_queue=TASK_TOOL_TASK_QUEUE,
+                        activity_id=state.publication_preview_activity_id,
+                        **options,
+                        cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                    )
+                    captured = TaskAgentApprovalPreviewReference.model_validate(
+                        captured.model_dump()
+                    )
+                    if (
+                        captured.tool != requirement.capability
+                        or captured.operation_id != preview.publication_operation_id
+                        or captured.expires_at != opening.deadline_at
+                        or captured.expires_at <= workflow.now()
+                    ):
+                        raise ApplicationError(
+                            "Preview differs from the exact Task write step",
+                            type="GridCrewInvalidTaskFact",
+                            non_retryable=True,
+                        )
+                finally:
+                    state.publication_preview_checksum = None
+                    state.publication_preview_activity_id = None
+                    state.publication_preview_deadline = None
+                    state.publication_preview_generation = None
         self._phase = "preparing_agent_approval"
         state.approval_open_checksum = task_agent_approval_open_checksum(opening)
         state.approval_open_activity_id = f"m3-approval-prepare-{inputs.context.input_revision}"
@@ -996,6 +1048,10 @@ class DigitalEmployeeTaskWorkflow:
     @workflow.query(name=task_agent.APPROVAL_OPEN_ADMISSION_QUERY)
     def agent_approval_prepare_admission(self) -> TaskAgentPlanAdmission:
         return self._agent_control_admission("approval_open", "preparing_agent_approval")
+
+    @workflow.query(name=task_agent.PUBLICATION_PREVIEW_ADMISSION_QUERY)
+    def publication_preview_admission(self) -> TaskAgentPlanAdmission:
+        return self._agent_control_admission("publication_preview", "previewing_agent_publication")
 
     @workflow.query(name=task_agent.ESCALATION_ADMISSION_QUERY)
     def agent_escalation_admission(self) -> TaskAgentPlanAdmission:

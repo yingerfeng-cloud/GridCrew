@@ -166,11 +166,14 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             (TASK_CONTROL_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
         ]
         if capability is not None:
+            tool_calls: list[Callable[..., Any]] = [capability.capabilities.execute_step]
+            if capability.publication_previews is not None:
+                tool_calls.append(capability.publication_previews.preview)
             workers.append(
                 Worker(
                     client,
                     task_queue=TASK_TOOL_TASK_QUEUE,
-                    activities=[capability.capabilities.execute_step],
+                    activities=tool_calls,
                     interceptors=[observation],
                     max_concurrent_activities=min(4, settings.worker_max_activities),
                     max_concurrent_activity_task_polls=min(2, settings.worker_max_activities),

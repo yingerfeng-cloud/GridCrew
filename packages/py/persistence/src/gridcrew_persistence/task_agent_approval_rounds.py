@@ -27,7 +27,10 @@ from gridcrew_application.model_execution import (
     NativeTaskAgentApprovalRoundVerifier,
 )
 from gridcrew_application.policy import Action
-from gridcrew_application.task_agent_approvals import prepare_task_agent_approval_subject
+from gridcrew_application.task_agent_approvals import (
+    TaskAgentApprovalPreviewReader,
+    prepare_task_agent_approval_subject,
+)
 from gridcrew_application.task_agent_plans import task_agent_plan
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -103,8 +106,10 @@ class SqlTaskAgentApprovalSubjects:
         decisions: SqlAgentDecisionEvidence,
         authorization: AuthorizationService,
         native: NativeTaskAgentApprovalRoundVerifier | None,
+        previews: TaskAgentApprovalPreviewReader | None = None,
     ) -> None:
         self.decisions, self.authorization, self.native = decisions, authorization, native
+        self.previews = previews
 
     async def _verify_round(
         self, request: TaskAgentApprovalWorkflowInput, phase: ApprovalRoundPhase
@@ -563,6 +568,7 @@ class SqlTaskAgentApprovalSubjects:
             task_risk_level=document.subject.task_risk_level,
             require_approval=manifest.require_approval,
             input_revision_id=frame.input_revision_id,
+            previews=self.previews,
         )
         if task.risk_level != document.subject.task_risk_level or (proposal, parameters) != (
             document.subject,

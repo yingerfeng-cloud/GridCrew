@@ -7,6 +7,7 @@ import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import TaskAgentNativeAttempt, TaskAgentStepRequest
+from gridcrew_contracts.task_publication_previews import PREVIEW_OPERATION
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.models import ActivityOperation, AuditEvent, OutboxEvent
@@ -103,18 +104,33 @@ async def test_attempt_reuse_rejects_changed_immutable_facts(
     assert len(f.rows[SkillAttempt]) == 1
 
 
-async def test_task_tool_budget_counts_other_registrations(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("preview_slots", [0, 1])
+async def test_task_tool_budget_counts_other_registrations(
+    monkeypatch: pytest.MonkeyPatch, preview_slots: int
+) -> None:
     f = await registration_fixture(monkeypatch, tool=True)
     await f.writer.register(f.request)
     # Explicit SQL-history double: four admissions on other calls of this same Task.
     f.rows[ToolCallAttempt] = [
         ToolCallAttempt(tenant_id=f.f.task.tenant_id, task_id=f.f.task.id, registration_id=uuid4())
-        for _ in range(4)
+        for _ in range(4 - preview_slots)
     ]
+    if preview_slots:
+        f.rows[ActivityOperation].append(
+            ActivityOperation(
+                tenant_id=f.f.task.tenant_id,
+                task_id=f.f.task.id,
+                operation_type=PREVIEW_OPERATION,
+                attempt_count=1,
+            )
+        )
     attempts = SqlCapabilityAttempts(cast(async_sessionmaker[AsyncSession], f), f.writer, f)
     with pytest.raises(InvalidMutation, match="budget"):
         await attempts.admit(f.request)
-    assert len(f.rows[ToolCallAttempt]) == 4 and f.rows[ActivityOperation][0].attempt_count == 0
+    assert (
+        len(f.rows[ToolCallAttempt]) == 4 - preview_slots
+        and f.rows[ActivityOperation][0].attempt_count == 0
+    )
 
 
 async def test_three_admissions_cannot_be_reset_by_a_new_native_identity(

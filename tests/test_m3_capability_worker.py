@@ -128,6 +128,14 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
         graph.approval_escalation.escalation.subjects.authorization
         is graph.approval_subjects.authorization
     )
+    assert graph.publication_previews is not None
+    preview = graph.publication_previews.executor
+    assert preview.store.checks.plans is graph.plans._reader
+    assert preview.store.checks.environments is checks._environments
+    assert graph.approval_opening._preparer.previews is preview.evidence
+    assert graph.approval_subjects.previews is preview.evidence
+    assert graph.review_inputs.inputs.subjects.previews is preview.evidence
+    assert graph.approval_escalation.escalation.subjects.previews is preview.evidence
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(
@@ -215,6 +223,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         approval_subjects=None,
         review_inputs=SimpleNamespace(review_input=Mock()),
         approval_escalation=SimpleNamespace(prepare_escalation=Mock()),
+        publication_previews=SimpleNamespace(preview=Mock()),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
@@ -239,7 +248,11 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
     if enabled:
         create.assert_called_once()
         tool = next(r for r in registrations if r["task_queue"] == TASK_TOOL_TASK_QUEUE)
-        assert tool["activities"] == [graph.capabilities.execute_step]
+        assert tool["activities"] == [
+            graph.capabilities.execute_step,
+            graph.publication_previews.preview,
+        ]
+        assert graph.publication_previews.preview not in control["activities"]
         assert tool["max_concurrent_activities"] <= 4
         assert graph.plans.load_plan in control["activities"]
         assert graph.input_opening.open_input in control["activities"]

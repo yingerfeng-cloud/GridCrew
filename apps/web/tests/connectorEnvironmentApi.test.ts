@@ -37,7 +37,19 @@ it("reads exact isolated publication metadata without treating configuration as 
   expect(fetch.mock.calls.every((call) => !call[1]?.method || call[1].method === "GET")).toBe(true);
 });
 
-it.each(["binding", "profile", "credential", "workspace"])(
+it("accepts an organization publication target for separately isolated Task workspaces", async () => {
+  const organizationScope = { ...publicationScope, workspace_id: null };
+  const organizationTarget = { ...publicationTarget, scope: organizationScope };
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(json({ scope: organizationScope, items: [organizationTarget], total: 1 })),
+  );
+  expect(await connectorTargetChoices(organizationScope)).toEqual([organizationTarget]);
+});
+
+it.each(["binding", "profile", "credential", "organization"])(
   "rejects incompatible publication target %s",
   async (change) => {
     const changed = {
@@ -46,7 +58,7 @@ it.each(["binding", "profile", "credential", "workspace"])(
       protocol_profile:
         change === "profile" ? target.protocol_profile : publicationTarget.protocol_profile,
       credential_reference_configured: change === "credential" ? false : true,
-      scope: change === "workspace" ? scope : publicationScope,
+      scope: change === "organization" ? scope : publicationScope,
     };
     vi.stubGlobal(
       "fetch",

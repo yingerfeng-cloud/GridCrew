@@ -24,7 +24,7 @@ from gridcrew_contracts.task_agent import (
     task_step_request_checksum,
 )
 from gridcrew_domain.assembly import payload_checksum
-from sqlalchemy import func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
@@ -34,6 +34,7 @@ from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.tool_operation_budget import used_tool_operations
 
 
 @dataclass(frozen=True, slots=True)
@@ -273,15 +274,8 @@ class SqlCapabilityAttempts:
             if previous is None and len(rows) >= 3:
                 raise InvalidMutation("Capability has exhausted its three attempts")
             if previous is None and ref.kind == "tool":
-                used = await session.scalar(
-                    select(func.count())
-                    .select_from(ToolCallAttempt)
-                    .where(
-                        ToolCallAttempt.tenant_id == c.scope.tenant_id,
-                        ToolCallAttempt.task_id == c.owner_id,
-                    )
-                )
-                if not isinstance(used, int) or isinstance(used, bool) or not 0 <= used < 4:
+                used = await used_tool_operations(session, c.scope.tenant_id, c.owner_id)
+                if not 0 <= used < 4:
                     raise InvalidMutation("Task has no remaining tool admission budget")
             await self._registrations._source.read(request)
             if await self._native.native_attempt(binding, request) != native:

@@ -21,6 +21,7 @@ from gridcrew_application.document_publications import (
     PublicationPhase,
 )
 from gridcrew_application.gateways import StructuredOutputError, StructuredOutputValidator
+from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_publications import (
     DocumentPublicationIntent,
@@ -37,6 +38,7 @@ from gridcrew_contracts.task_agent_approval import (
 )
 from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import AssetScope
 
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
@@ -139,13 +141,13 @@ def _approved_write(permit: PublicationPermit, intent: DocumentPublicationIntent
         or parameters.parameters_json
         != assembly_bytes(intent.parameters.model_dump(mode="json")).decode()
         or step.parameters_checksum != publication_checksum(intent.parameters)
+        or permit.preview_reference != ref
         or (
             ref.operation_id,
             ref.tool,
             ref.connector,
             ref.environment,
             ref.parameters_checksum,
-            ref.target.checksum,
             ref.parameters.checksum,
             ref.evidence_checksum,
             ref.observed_at,
@@ -157,7 +159,6 @@ def _approved_write(permit: PublicationPermit, intent: DocumentPublicationIntent
             intent.connector,
             intent.environment,
             publication_checksum(intent.parameters),
-            intent.target_checksum,
             publication_checksum(intent.parameters),
             publication_checksum(preview),
             preview.observed_at,
@@ -218,7 +219,12 @@ class DocumentPublicationGateway:
             or permit.tool.reference != asset_reference_from_contract(intent.tool)
             or permit.connector.reference != asset_reference_from_contract(intent.connector)
             or permit.environment != asset_reference_from_contract(intent.environment)
-            or permit.target.scope.to_payload() != intent.scope.model_dump(mode="json")
+            or not scope_allows(
+                AssetScope(
+                    intent.scope.tenant_id, intent.scope.organization_id, intent.scope.workspace_id
+                ),
+                permit.target.scope,
+            )
             or permit.target.target_key != intent.target_key
             or permit.target.checksum != intent.target_checksum
             or permit.target.credential_ref != "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
@@ -290,6 +296,7 @@ class DocumentPublicationGateway:
         permit = await self._require(subject, intent, "preview")
         await self._source(subject, intent)
         permit, credential = await self._credential(subject, intent, "preview", permit)
+        await self.authority.dispatch(subject, intent, permit, "preview")
         path = f"/v1/publications/{intent.parameters.publication_key}/preview"
         _, raw, observed = await _http(
             permit,
@@ -313,6 +320,7 @@ class DocumentPublicationGateway:
         intent = DocumentPublicationIntent.model_validate(intent.model_dump())
         permit = await self._require(subject, intent, "lookup")
         permit, credential = await self._credential(subject, intent, "lookup", permit)
+        await self.authority.dispatch(subject, intent, permit, "lookup")
         return await self._lookup(permit, credential, intent)
 
     async def _lookup(
@@ -356,11 +364,13 @@ class DocumentPublicationGateway:
             content_base64=base64.b64encode(content).decode(),
         )
         # Every attempt queries first; an unavailable/invalid query never licenses a PUT.
+        await self.authority.dispatch(subject, intent, permit, "lookup")
         prior = await self._lookup(permit, credential, intent)
         if prior is None:
             latest = await self._require(subject, intent, "write")
             if latest != permit:
                 raise PublicationRejected("publication_authority_changed")
+            await self.authority.dispatch(subject, intent, permit, "write")
             _, raw, observed = await _http(
                 permit,
                 credential,

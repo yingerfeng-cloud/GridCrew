@@ -19,6 +19,7 @@ from gridcrew_contracts.task_agent_approval_round import (
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
 from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 
 
 class NativeModelExecutionVerifier(Protocol):
@@ -63,6 +64,16 @@ class NativeTaskAgentApprovalOpenVerifier(Protocol):
     async def verify(
         self, binding: ModelExecutionBinding, request: TaskAgentApprovalOpenRequest
     ) -> None: ...
+
+
+class NativeTaskPublicationPreviewVerifier(Protocol):
+    async def verify(
+        self, binding: ModelExecutionBinding, request: TaskPublicationPreviewRequest
+    ) -> None: ...
+
+    async def native_attempt(
+        self, binding: ModelExecutionBinding, request: TaskPublicationPreviewRequest
+    ) -> TaskAgentNativeAttempt: ...
 
 
 class NativeTaskAgentApprovalRoundVerifier(Protocol):

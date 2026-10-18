@@ -3,8 +3,10 @@
 This produces no approval, execution permission, Tool call or Task transition.
 """
 
+from typing import Protocol
 from uuid import UUID
 
+from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.task_agent import TaskAgentPlan
@@ -12,6 +14,7 @@ from gridcrew_contracts.task_agent_approval import (
     Risk,
     TaskAgentApprovalOpenRequest,
     TaskAgentApprovalParameters,
+    TaskAgentApprovalPreviewReference,
     TaskAgentApprovalStep,
     TaskAgentApprovalSubject,
 )
@@ -25,6 +28,19 @@ from gridcrew_application.task_agent_plans import task_agent_plan
 RISK_ORDER: dict[Risk, int] = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
+class TaskAgentApprovalPreviewReader(Protocol):
+    async def require(
+        self,
+        request: TaskAgentApprovalOpenRequest,
+        step_key: str,
+        capability: AssetVersionContract,
+        parameters: FrozenContract,
+        subject: AuthorizationSubject,
+    ) -> TaskAgentApprovalPreviewReference:
+        """Independently read current protected physical facts, never caller attestations."""
+        ...
+
+
 async def prepare_task_agent_approval_subject(
     request: TaskAgentApprovalOpenRequest,
     plan: TaskAgentPlan,
@@ -36,6 +52,7 @@ async def prepare_task_agent_approval_subject(
     task_risk_level: Risk,
     require_approval: bool,
     input_revision_id: UUID | None,
+    previews: TaskAgentApprovalPreviewReader | None = None,
 ) -> tuple[TaskAgentApprovalSubject, tuple[TaskAgentApprovalParameters, ...]]:
     request = TaskAgentApprovalOpenRequest.model_validate(request.model_dump())
     candidate = request.decision.cognition.decision
@@ -60,10 +77,20 @@ async def prepare_task_agent_approval_subject(
             value = checked.materialize(step.proposal.step_key, {})
         except (AgentDecisionError, ValueError):
             raise InvalidMutation("Approval requires fully materialized exact parameters") from None
+        preview = None
         if step.contract.effect == "write":
-            # The write preview producer is a separate governed Tool operation.
-            # No model-provided reference or success boolean can replace it.
-            raise InvalidMutation("Write approval requires its real governed preview producer")
+            if previews is None:
+                raise InvalidMutation("Write approval requires its real governed preview producer")
+            preview = await previews.require(
+                request, step.proposal.step_key, step.proposal.capability, value, actor
+            )
+            if (
+                preview.tool != step.proposal.capability
+                or preview.parameters_checksum != payload_checksum(value.model_dump(mode="json"))
+            ):
+                raise InvalidMutation(
+                    "Write preview differs from its exact checked Tool parameters"
+                )
         closure, pending = {}, [step.proposal.capability]
         while pending:
             ref = pending.pop()
@@ -112,6 +139,7 @@ async def prepare_task_agent_approval_subject(
                 effect=step.contract.effect,
                 risk_level=risk,
                 tool_operations=step.contract.tool_operations,
+                preview=preview,
             )
         )
     subject = TaskAgentApprovalSubject(

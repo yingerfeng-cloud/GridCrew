@@ -100,9 +100,7 @@ export async function connectorTargetChoices(scope: EnvironmentScope) {
         item.availability !== "configured_health_unverified" ||
         !matchesProtocol(item.protocol_profile, item.binding_id) ||
         (item.protocol_profile === "gridcrew.synthetic.document-publication.http.v1" &&
-          (!item.scope.organization_id ||
-            !item.scope.workspace_id ||
-            !item.credential_reference_configured)),
+          (!item.scope.organization_id || !item.credential_reference_configured)),
     ) ||
     new Set(value.items.map((item) => item.target_key)).size !== value.items.length
   )

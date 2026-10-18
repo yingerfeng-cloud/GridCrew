@@ -11,7 +11,10 @@ from gridcrew_contracts.document_publications import (
     DocumentPublicationPreview,
     DocumentPublicationReceipt,
 )
-from gridcrew_contracts.task_agent_approval import TaskAgentApprovalDocument
+from gridcrew_contracts.task_agent_approval import (
+    TaskAgentApprovalDocument,
+    TaskAgentApprovalPreviewReference,
+)
 from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 from gridcrew_domain.assembly import AssetVersionReference, DependencyDescriptor
 
@@ -29,7 +32,6 @@ class PublicationTarget(ConnectorTarget):
             self.request_timeout_seconds > 30
             or self.credential_ref != "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
             or self.scope.organization_id is None
-            or self.scope.workspace_id is None
         ):
             raise ValueError(
                 "Publication target requires its admitted credential and at most 30 seconds"
@@ -55,6 +57,7 @@ class PublicationPermit:
     preview: DocumentPublicationPreview | None = None
     approval_document: TaskAgentApprovalDocument | None = field(default=None, repr=False)
     approval_execution: TaskAgentApprovalExecution | None = None
+    preview_reference: TaskAgentApprovalPreviewReference | None = None
 
 
 class PublicationAuthority(Protocol):
@@ -70,6 +73,16 @@ class PublicationAuthority(Protocol):
         actual completed independent human command and original execution continuation.
         A serialized caller document, approval ID or success boolean cannot do this.
         """
+        ...
+
+    async def dispatch(
+        self,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        request_phase: PublicationPhase,
+    ) -> None:
+        """Fence and persist this physical request's native identity and bounded budget slot."""
         ...
 
 

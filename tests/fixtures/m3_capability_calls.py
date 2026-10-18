@@ -100,13 +100,14 @@ def decision_with_permissions(
     document_input: DocumentReadInput | None = None,
     document_credential_ref: str | None = None,
     citation_lines: tuple[int, int] = (1, 1),
+    decision: DecisionFixture | None = None,
 ) -> tuple[
     DecisionFixture,
     RuntimePolicyVersionRecord,
     PermissionPolicyVersion,
     ConnectorEnvironmentRecord | None,
 ]:
-    d = DecisionFixture()
+    d = decision or DecisionFixture()
     environment = (
         citation_graph(
             d,

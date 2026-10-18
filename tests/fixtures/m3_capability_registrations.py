@@ -19,6 +19,7 @@ from gridcrew_contracts.task_agent import (
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import (
+    ActivityOperation,
     ApprovalRound,
     EmployeeRelease,
     Principal,
@@ -87,8 +88,18 @@ class RegistrationFixture:
     async def scalar(self, query: Any) -> object:
         model = query.column_descriptions[0]["entity"]
         if model is None:
-            assert query.get_final_froms()[0].name == "tool_call_attempts"
             values = query.compile().params
+            table = query.get_final_froms()[0].name
+            if table == "activity_operations":
+                assert values["attempt_count_1"] == 0
+                return sum(
+                    r.tenant_id == values["tenant_id_1"]
+                    and r.task_id == values["task_id_1"]
+                    and r.operation_type == values["operation_type_1"]
+                    and r.attempt_count > 0
+                    for r in self.rows.get(ActivityOperation, [])
+                )
+            assert table == "tool_call_attempts"
             return sum(
                 all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
                 for r in self.rows.get(ToolCallAttempt, [])

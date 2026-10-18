@@ -31,6 +31,7 @@ from gridcrew_contracts.task_agent_approval import (
     task_agent_approval_subject_checksum,
 )
 from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewTarget
 from gridcrew_domain.assembly import AssetScope, DependencyDescriptor
 from gridcrew_tool_gateway.document_publications import DocumentPublicationGateway
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
@@ -56,6 +57,17 @@ class PublicationAuthorityDouble:
         if self.denied:
             raise AuthorizationDenied("synthetic publication authority revoked")
         return replace(self.permit, phase=phase)
+
+    async def dispatch(
+        self,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        request_phase: PublicationPhase,
+    ) -> None:
+        # Transport fixture only. Production must persist its own native/budget fact.
+        if self.denied or permit.intent_checksum != intent.checksum:
+            raise AuthorizationDenied("synthetic publication dispatch revoked")
 
 
 class PublicationCredentialDouble:
@@ -166,7 +178,9 @@ class PublicationCase:
             connector=intent.connector,
             environment=intent.environment,
             target=PayloadReference(
-                artifact_id=uuid4(), artifact_version=1, checksum=intent.target_checksum
+                artifact_id=uuid4(),
+                artifact_version=1,
+                checksum=publication_checksum(TaskPublicationPreviewTarget(intent=intent)),
             ),
             parameters=PayloadReference(
                 artifact_id=uuid4(), artifact_version=1, checksum=parameter_sha
@@ -241,5 +255,9 @@ class PublicationCase:
             deadline=resumed + timedelta(microseconds=credit),
         )
         self.authority.permit = replace(
-            permit, preview=preview, approval_document=document, approval_execution=execution
+            permit,
+            preview=preview,
+            approval_document=document,
+            approval_execution=execution,
+            preview_reference=preview_ref,
         )

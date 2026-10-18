@@ -46,10 +46,12 @@ def test_private_target_file_loads_and_default_has_no_targets(tmp_path: Path) ->
     assert load_connector_targets(None).get(scope, "target.v1") is None
 
 
+@pytest.mark.parametrize("workspace_bound", [False, True])
 def test_private_publication_manifest_preserves_its_real_profile_scope_and_checksum(
     tmp_path: Path,
+    workspace_bound: bool,
 ) -> None:
-    scope = AssetScope(uuid4(), uuid4(), uuid4())
+    scope = AssetScope(uuid4(), uuid4(), uuid4() if workspace_bound else None)
     target = PublicationTarget(
         "publish.v1", scope, "http://127.0.0.1:18090", "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN"
     )
@@ -63,9 +65,7 @@ def test_private_publication_manifest_preserves_its_real_profile_scope_and_check
     assert loaded.payload()["protocol_profile"] == PUBLICATION_PROFILE
 
 
-@pytest.mark.parametrize(
-    "change", ["profile", "credential", "deadline", "organization", "workspace"]
-)
+@pytest.mark.parametrize("change", ["profile", "credential", "deadline", "organization"])
 def test_publication_manifest_cannot_be_downgraded_or_widened(tmp_path: Path, change: str) -> None:
     scope = AssetScope(uuid4(), uuid4(), uuid4())
     target = PublicationTarget(

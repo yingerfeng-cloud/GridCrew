@@ -114,10 +114,8 @@ class ProtectedPublicationTarget(FrozenContract):
     @model_validator(mode="after")
     def isolated_scope_and_origin(self) -> Self:
         _require_loopback(self.endpoint_allowlist[0])
-        if self.scope.organization_id is None or self.scope.workspace_id is None:
-            raise ValueError(
-                "Publication requires its concrete isolated organization and workspace"
-            )
+        if self.scope.organization_id is None:
+            raise ValueError("Publication requires its concrete isolated organization")
         return self
 
 
@@ -218,9 +216,7 @@ class ConnectorTargetChoice(FrozenContract):
         if not connector_profile_matches(self.protocol_profile, self.binding_id):
             raise ValueError("Target profile differs from its actual connector binding")
         if self.protocol_profile == PUBLICATION_PROFILE and (
-            self.scope.organization_id is None
-            or self.scope.workspace_id is None
-            or not self.credential_reference_configured
+            self.scope.organization_id is None or not self.credential_reference_configured
         ):
             raise ValueError(
                 "Publication target metadata requires its isolated scope and credential reference"

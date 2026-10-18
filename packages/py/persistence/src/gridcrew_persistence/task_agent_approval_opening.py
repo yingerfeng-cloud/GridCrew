@@ -23,7 +23,10 @@ from gridcrew_application import (
 from gridcrew_application.model_execution import NativeTaskAgentApprovalOpenVerifier
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
-from gridcrew_application.task_agent_approvals import prepare_task_agent_approval_subject
+from gridcrew_application.task_agent_approvals import (
+    TaskAgentApprovalPreviewReader,
+    prepare_task_agent_approval_subject,
+)
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import TaskAgentDecisionRequest
@@ -83,6 +86,95 @@ class _ApprovalPlanProof:
         await self.native.verify(binding, self.frame)
 
 
+async def authorize_agent_approval_assignment(
+    authorization: AuthorizationService,
+    session: AsyncSession,
+    task: Task,
+    request: TaskAgentApprovalOpenRequest,
+) -> tuple[AuthorizationSubject, tuple[str, ...]]:
+    c = request.decision.inputs.context
+    manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+    if (
+        (
+            manifest.execution_principal_id,
+            manifest.approver_principal_id,
+            manifest.escalation_principal_id,
+        )
+        != (
+            c.actor_principal_id,
+            request.approver_principal_id,
+            request.escalation_principal_id,
+        )
+        or payload_checksum(manifest.model_dump(mode="json")) != task.input_digest
+        or request.approver_principal_id == task.requester_principal_id
+        or request.escalation_principal_id == task.requester_principal_id
+    ):
+        raise InvalidMutation(
+            "Approval assignment differs from original independent Task identities"
+        )
+    identities = [
+        (c.actor_principal_id, Action.EXECUTION_OPERATE, None),
+        (request.approver_principal_id, Action.APPROVAL_DECIDE, ActorType.HUMAN),
+    ]
+    if request.escalation_principal_id is not None:
+        identities.append(
+            (request.escalation_principal_id, Action.APPROVAL_DECIDE, ActorType.HUMAN)
+        )
+    versions: set[str] = set()
+    execution_type = None
+    for identity, action, required_type in identities:
+        row = await session.scalar(select(Principal).where(Principal.id == identity))
+        if (
+            row is None
+            or row.status != "active"
+            or (
+                row.actor_type not in {"service", "digital_employee"}
+                if required_type is None
+                else row.actor_type != "human"
+            )
+        ):
+            raise AuthorizationDenied("Approval preparation identity is unavailable")
+        kind = ActorType(row.actor_type)
+        if required_type is None:
+            execution_type = kind
+        context, auth = await authorization.authorize(
+            principal_id=row.id,
+            actor_type=kind,
+            authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+            tenant_id=task.tenant_id,
+            request=AuthorizationRequest(
+                action.value,
+                "workflow_execution" if required_type is None else "approval",
+                task.id if required_type is None else task_agent_approval_id(request),
+                ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
+            ),
+            resource=ResourceAttributes(task.owner_principal_id),
+            source_fingerprint="internal:agent-approval-preparation",
+            correlation_id=request.correlation_id,
+            trace_id=request.trace_id,
+        )
+        if (
+            context is None
+            or not auth.allowed
+            or (context.tenant_id, context.principal_id, context.actor_type)
+            != (task.tenant_id, row.id, kind)
+        ):
+            raise AuthorizationDenied(
+                "Current execution and assigned approval permission are required"
+            )
+        versions.update(auth.policy_versions)
+    assert execution_type is not None
+    return AuthorizationSubject(
+        c.actor_principal_id,
+        execution_type,
+        AuthenticationMethod.TRUSTED_SYSTEM,
+        task.tenant_id,
+        "internal:agent-approval-preparation",
+        request.correlation_id,
+        request.trace_id,
+    ), tuple(sorted(versions))
+
+
 class SqlTaskAgentApprovalPreparer:
     def __init__(
         self,
@@ -91,94 +183,16 @@ class SqlTaskAgentApprovalPreparer:
         native: NativeTaskAgentApprovalOpenVerifier,
         authorization: AuthorizationService,
         registry: RegistryService,
+        previews: TaskAgentApprovalPreviewReader | None = None,
     ) -> None:
         self.sessions, self.plans, self.native = sessions, plans, native
         self.authorization, self.registry = authorization, registry
+        self.previews = previews
 
     async def _authorize(
         self, session: AsyncSession, task: Task, request: TaskAgentApprovalOpenRequest
     ) -> tuple[AuthorizationSubject, tuple[str, ...]]:
-        c = request.decision.inputs.context
-        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
-        if (
-            (
-                manifest.execution_principal_id,
-                manifest.approver_principal_id,
-                manifest.escalation_principal_id,
-            )
-            != (
-                c.actor_principal_id,
-                request.approver_principal_id,
-                request.escalation_principal_id,
-            )
-            or payload_checksum(manifest.model_dump(mode="json")) != task.input_digest
-            or request.approver_principal_id == task.requester_principal_id
-            or request.escalation_principal_id == task.requester_principal_id
-        ):
-            raise InvalidMutation(
-                "Approval assignment differs from original independent Task identities"
-            )
-        identities = [
-            (c.actor_principal_id, Action.EXECUTION_OPERATE, None),
-            (request.approver_principal_id, Action.APPROVAL_DECIDE, ActorType.HUMAN),
-        ]
-        if request.escalation_principal_id is not None:
-            identities.append(
-                (request.escalation_principal_id, Action.APPROVAL_DECIDE, ActorType.HUMAN)
-            )
-        versions: set[str] = set()
-        execution_type = None
-        for identity, action, required_type in identities:
-            row = await session.scalar(select(Principal).where(Principal.id == identity))
-            if (
-                row is None
-                or row.status != "active"
-                or (
-                    row.actor_type not in {"service", "digital_employee"}
-                    if required_type is None
-                    else row.actor_type != "human"
-                )
-            ):
-                raise AuthorizationDenied("Approval preparation identity is unavailable")
-            kind = ActorType(row.actor_type)
-            if required_type is None:
-                execution_type = kind
-            context, auth = await self.authorization.authorize(
-                principal_id=row.id,
-                actor_type=kind,
-                authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
-                tenant_id=task.tenant_id,
-                request=AuthorizationRequest(
-                    action.value,
-                    "workflow_execution" if required_type is None else "approval",
-                    task.id if required_type is None else task_agent_approval_id(request),
-                    ResourceScope(task.tenant_id, task.organization_id, task.workspace_id),
-                ),
-                resource=ResourceAttributes(task.owner_principal_id),
-                source_fingerprint="internal:agent-approval-preparation",
-                correlation_id=request.correlation_id,
-                trace_id=request.trace_id,
-            )
-            if (
-                context is None
-                or not auth.allowed
-                or (context.tenant_id, context.principal_id, context.actor_type)
-                != (task.tenant_id, row.id, kind)
-            ):
-                raise AuthorizationDenied(
-                    "Current execution and assigned approval permission are required"
-                )
-            versions.update(auth.policy_versions)
-        assert execution_type is not None
-        return AuthorizationSubject(
-            c.actor_principal_id,
-            execution_type,
-            AuthenticationMethod.TRUSTED_SYSTEM,
-            task.tenant_id,
-            "internal:agent-approval-preparation",
-            request.correlation_id,
-            request.trace_id,
-        ), tuple(sorted(versions))
+        return await authorize_agent_approval_assignment(self.authorization, session, task, request)
 
     async def prepare(self, request: TaskAgentApprovalOpenRequest) -> TaskAgentApprovalReference:
         request = TaskAgentApprovalOpenRequest.model_validate(request.model_dump())
@@ -293,6 +307,7 @@ class SqlTaskAgentApprovalPreparer:
                     task.input_manifest
                 ).require_approval,
                 input_revision_id=revision.id if revision is not None else None,
+                previews=self.previews,
             )
             now = datetime.now(UTC)
             if not now < request.deadline_at <= now + timedelta(days=1):

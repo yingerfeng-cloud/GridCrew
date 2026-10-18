@@ -8,6 +8,7 @@ from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewEvidence
 
 _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_transport_observation_v1": ModelObservationDocument,
@@ -16,6 +17,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_usage_estimate_v1": ModelUsageEstimateDocument,
     "model_account_charge_v1": ModelChargeDocument,
     "model_structured_repair_v1": ModelRepairDocument,
+    "task_publication_preview_v1": TaskPublicationPreviewEvidence,
 }
 _PUBLIC_FIELDS = frozenset(
     {

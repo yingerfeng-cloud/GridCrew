@@ -591,6 +591,7 @@ class ArtifactService:
             "agent_decision_validation_v1",
             "capability_execution_result_v1",
             "task_agent_delivery_v1",
+            "task_publication_preview_v1",
             "model_account_charge_v1",
             "model_usage_estimate_v1",
             "model_structured_repair_v1",
