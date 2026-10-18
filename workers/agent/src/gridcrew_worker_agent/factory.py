@@ -74,7 +74,7 @@ from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
-from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
@@ -153,7 +153,7 @@ def cognitive_activities(
         CheckedTaskAgentInputValues(
             registry,
             artifacts,
-            platform_agent_contracts(),
+            deployed_agent_contracts(),
             deployment,
             source=SqlTaskInputValueSource.from_engine(engine),
         ),
@@ -182,12 +182,12 @@ def cognitive_activities(
     native = TemporalModelExecutionVerifier(client)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(
-        registry, policies, artifacts, native, platform_agent_contracts(), deployment
+        registry, policies, artifacts, native, deployed_agent_contracts(), deployment
     )
     output = checker.validator
     composer = ModelMessageComposer(
         (CompiledModelOutput(output.contract, output.schema_bytes),),
-        agent_capabilities=platform_agent_contracts(),
+        agent_capabilities=deployed_agent_contracts(),
     )
     targets = SqlModelTargetProof(bindings.inventory)
     authority = SqlModelCallAuthority(

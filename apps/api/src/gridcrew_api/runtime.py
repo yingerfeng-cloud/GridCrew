@@ -116,7 +116,7 @@ from gridcrew_temporal_workflows import (
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
-from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from temporalio.api.enums.v1 import TaskQueueType
@@ -300,7 +300,7 @@ class InfrastructureRuntime:
             input_values=CheckedTaskAgentInputValues(
                 self.registry,
                 self.artifacts,
-                platform_agent_contracts(),
+                deployed_agent_contracts(),
                 server_deployment_catalog(),
                 source=SqlTaskInputValueSource.from_engine(self.engine),
             ),

@@ -29,7 +29,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentRestoreVerifier,
     TemporalTaskAgentResumeVerifier,
 )
-from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
@@ -64,7 +64,7 @@ def task_control_activities(
     values = CheckedTaskAgentInputValues(
         registry,
         artifacts,
-        platform_agent_contracts(),
+        deployed_agent_contracts(),
         deployment,
         source=SqlTaskInputValueSource.from_engine(engine),
     )

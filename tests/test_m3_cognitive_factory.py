@@ -16,6 +16,7 @@ from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
+from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_worker_agent import factory, main
@@ -93,7 +94,10 @@ async def test_composed_runtime_rechecks_original_facts_without_reopening_sendin
     try:
         original = None
         if change in {"none", "revoked", "cancelled", "bytes"}:
-            original = await BoundedCognitiveRuntime(f.gateway, f.producer).run(f.prepared.request)
+            first = closed_composition(monkeypatch, f, cast(Client, None), native_double=True)
+            original = await BoundedCognitiveRuntime(f.gateway, first._runtime._decisions).run(
+                f.prepared.request
+            )
         elif change == "unknown":
             f.call.state = "unknown"
         elif change == "busy":
@@ -124,6 +128,33 @@ async def test_composed_runtime_rechecks_original_facts_without_reopening_sendin
                 assert result.invocation.state == change and result.decision is None
         assert f.posts == (1 if original is not None else 0)
         send.assert_not_awaited()
+    finally:
+        await f.http.aclose()
+
+
+async def test_different_catalog_revalidates_without_rewriting_original_decision_or_resending(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    try:
+        original = await BoundedCognitiveRuntime(f.gateway, f.producer).run(f.prepared.request)
+        assert original.decision is not None
+        before = {key: value.checksum for key, value in f.evidence.items()}
+        forbidden = AsyncMock(side_effect=AssertionError("catalog changes cannot resend"))
+        monkeypatch.setattr(HttpModelTransport, "exchange", forbidden)
+        current = closed_composition(monkeypatch, f, cast(Client, None), native_double=True)
+        producer = cast(SqlAgentDecisionEvidence, current._runtime._decisions)
+        prior = original.decision
+        with pytest.raises(InvalidMutation, match="original validation"):
+            await producer.record(
+                f.prepared.request, prior.call_id, prior.receipt_id, expected=prior
+            )
+        actual = await current._runtime.run(f.prepared.request)
+        assert actual.decision is not None and actual.decision.result == "checked_candidate"
+        assert actual.decision != prior
+        assert {key: f.evidence[key].checksum for key in before} == before
+        assert f.posts == 1
+        forbidden.assert_not_awaited()
     finally:
         await f.http.aclose()
 

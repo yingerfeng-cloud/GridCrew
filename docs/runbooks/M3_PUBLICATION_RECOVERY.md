@@ -1,6 +1,6 @@
 # M3 发布效果的人工处理与原 Task 恢复
 
-适用范围：隔离合成发布 Tool 已授权 PUT 后，原 Task 停在 `compensation_pending`。默认发布 Tool 尚未启用；本文是实现和受控验证手册，不代表已通过完整部署/数据库/灾备验收。沿用 [M2 固定恢复](M2_TASK_RECOVERY.md)，生命周期始终由原 Temporal Workflow 控制。
+适用范围：隔离合成发布 Tool 已授权 PUT 后，原 Task 停在 `compensation_pending`。默认源码目录及进程工厂已接通，实际部署仍待验证；本文是实现和受控验证手册，不代表已通过完整部署/数据库/灾备验收。沿用 [M2 固定恢复](M2_TASK_RECOVERY.md)，生命周期始终由原 Temporal Workflow 控制。
 
 1. 使用当前人类会话读取原 Task、执行投影和命令，核对准确 Task/Run、原 `chain_sequence` 与 `compensation_pending`。确认外部系统可能已写入；取消请求或丢失回执不能证明撤销。
 2. 由具备当前 `task:read`、`task:recover`、独立 `task:resolve_publication` 及来源/执行/Tool/Connector 范围权限的人读取 `GET /api/v1/tasks/{task_id}/publication-recovery`。普通自动角色基线不授予新权限，须走既有版本化治理。接口不执行 HTTP 对账。

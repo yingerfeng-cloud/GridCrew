@@ -50,7 +50,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
-from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
@@ -153,7 +153,7 @@ def delivery_activities(
         registry,
         policies,
         artifacts,
-        platform_agent_contracts(),
+        deployed_agent_contracts(),
         environments=environments,
         delivery=delivery,
         publications=SqlPublicationResultReader(

@@ -48,3 +48,20 @@
 本服务没有生成 Dataset/Suite/EvaluationRun，也不证明三轮通过或正式发布。下一步须将真实来源经授权 API 登记为 Artifact/Evidence，绑定实际环境/员工/评测对象；隔离写入预览、审批、幂等写入与查询回执另行实现。Docker 复验保持用户暂缓决定。
 
 新版登记流程在创建成果前保存不可变登记意图。迁移 `0028_m3_source_intent` 应用后，“继续资料登记”可按当前身份查询最近原参数/真实上传回执，刷新与重新登录不依赖浏览器保存正文或成功标记。已 committed 仅查询；未完成时逐次授权、重读原版本并使用原操作键；failed 不盲重试。旧批没有意图的资料从成果列表核对，不自动回填。迁移和真实恢复闭环仍未运行，见[续办记录](../tasks/GridCrew_M3_S4_资料登记续办执行记录.md)。
+
+## 隔离发布 profile（2026-10-18 接续）
+
+上文启动方式保持只读。当前实现还支持显式 `--enable-publications`，仅供自有隔离验收目录、端口、凭据及租户/组织/空间使用；不连接客户系统。已有自有目录重开示意：
+
+```bash
+.venv/bin/python -m gridcrew_testing.m3_documents \
+  --store "$GRIDCREW_M3_SOURCE_STORE" \
+  --port 18080 \
+  --enable-publications
+```
+
+该模式增加实际预览、幂等 PUT 和持久回执查询。GridCrew 默认目录现已纳入发布 Tool，并与 Tool/Artifact 工厂接通；实际执行仍需准确的不可变 Tool/Connector 版本、受控发布环境与目标、当前权限、L3 真实人工批准和原生 Task 证明。目录存在不会启动服务、配置目标或授予写入。
+
+前置文件 Tool、preview、lookup、PUT 共用每 Task 四次上限。额度耗尽后的未知效果不额外查询或重发；按[人工处理与原恢复](M3_PUBLICATION_RECOVERY.md)保留已记录/未知事实，人工处理不代表撤销外部写入。
+
+默认工厂的原 Task 正向与拒批已在独立本地 CLI/HTTP 专项验证，SQL/IAM/Blob/外发及初始模型/任务创建等仍为明确端口；不代表实际数据库、真实模型、完整部署或阶段通过。当前 Docker/PostgreSQL、前端与预览后台仍暂停，本轮没有按上述示例启动长期服务。详情见[接续记录](../tasks/GridCrew_M3_S4_发布默认目录与进程装配执行记录.md)。

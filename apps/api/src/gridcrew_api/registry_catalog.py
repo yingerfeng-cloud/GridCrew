@@ -17,6 +17,9 @@ from gridcrew_contracts.assembly import CapabilitySchemasContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_publications import (
     PUBLICATION_CONNECTOR_BINDING,
+    PUBLICATION_TOOL_BINDING,
+    DocumentPublicationInput,
+    DocumentPublicationReceipt,
     publication_protocol_schemas,
 )
 from gridcrew_contracts.platform_skills import (
@@ -33,13 +36,15 @@ from gridcrew_contracts.registry import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
-from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.deployment_catalog import (
+    packaged_dependency_requirements,
+    packaged_deployment_catalog,
+)
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
     FILE_SKILL_BINDING,
     FILE_TOOL_BINDING,
-    platform_dependency_requirements,
 )
 
 
@@ -66,6 +71,12 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             "隔离文档发布连接器",
             "检查隔离目标并查询发布回执。实际写入仍须通过任务审批。",
             *publication_protocol_schemas(),
+        ),
+        PUBLICATION_TOOL_BINDING: (
+            "隔离文档发布工具",
+            "在隔离验收服务发布固定来源版本。执行须经真实预览、L3 人工审批与当前权限核验。",
+            DocumentPublicationInput.model_json_schema(),
+            DocumentPublicationReceipt.model_json_schema(),
         ),
         FILE_TOOL_BINDING: (
             "成果文件读取工具",
@@ -105,7 +116,7 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
         or payload_checksum(output_schema) != binding.output_schema_checksum
     ):
         raise RegistryNotReady("Packaged implementation contract differs from its binding")
-    requirements = platform_dependency_requirements().get((binding.kind, binding.binding_id), ())
+    requirements = packaged_dependency_requirements().get((binding.kind, binding.binding_id), ())
     return RegistryImplementationView(
         kind=cast(RegistryKind, binding.kind.value),
         binding_id=binding.binding_id,

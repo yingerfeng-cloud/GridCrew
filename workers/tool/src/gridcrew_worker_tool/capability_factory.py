@@ -75,7 +75,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
-from gridcrew_tool_gateway.agent_contracts import platform_agent_contracts
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.document_connector import (
     ConnectorCredentialResolver,
@@ -205,7 +205,7 @@ def capability_activities(
     native = TemporalTaskAgentStepVerifier(client)
     source = SqlTaskAgentStepReader(sessions, bindings.decisions, native, preview_evidence)
     registrations = SqlCapabilityRegistrations(sessions, source, authorization)
-    contracts = platform_agent_contracts()
+    contracts = deployed_agent_contracts()
     publication_reader = SqlPublicationResultReader(
         sessions,
         authorization,

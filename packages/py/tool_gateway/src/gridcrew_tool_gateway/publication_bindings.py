@@ -1,4 +1,4 @@
-"""Exact optional publication implementations; not enabled in the deployed catalog yet."""
+"""Exact packaged implementations for the governed isolated publication protocol."""
 
 import hashlib
 from importlib.resources import files

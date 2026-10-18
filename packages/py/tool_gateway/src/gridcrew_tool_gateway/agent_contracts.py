@@ -1,4 +1,4 @@
-"""Typed Agent planning catalog for the actual packaged read-only platform handlers."""
+"""Typed Task contracts for packaged handlers, subject to Release and live authority."""
 
 from gridcrew_application.agent_decisions import AgentCapabilityContract
 from gridcrew_contracts.assembly import FrozenContract
@@ -39,7 +39,7 @@ def platform_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
 
 
 def publication_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
-    """Typed preparation only; kept outside the default executable Agent catalog."""
+    """Isolated high-risk writes require real preview and original human approval."""
     return (
         AgentCapabilityContract(
             publication_bindings()[0],
@@ -49,3 +49,12 @@ def publication_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
             3,
         ),
     )
+
+
+def deployed_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
+    """One server-owned catalog for cognition, inputs, Tool execution and delivery.
+
+    Catalog presence grants no capability, target, permission or approval. Each
+    Task must pin the actual Registry closure and pass its current use checks.
+    """
+    return (*platform_agent_contracts(), *publication_agent_contracts())

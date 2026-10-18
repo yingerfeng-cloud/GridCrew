@@ -1,4 +1,4 @@
-"""Operation identity, parameter shape and closed-by-default catalog checks."""
+"""Operation identity, parameter shape and diagnostic read catalog checks."""
 
 from datetime import timedelta
 
@@ -78,6 +78,7 @@ async def test_missing_real_approval_is_blocked_before_artifact_or_network_io(
 
 
 def test_optional_write_binding_is_not_prematurely_enabled() -> None:
+    # Preserve the diagnostic read subset; Task factories use deployed_agent_contracts.
     assert all(
         c.binding.binding_id != PUBLICATION_TOOL_BINDING and c.effect == "read"
         for c in platform_agent_contracts()

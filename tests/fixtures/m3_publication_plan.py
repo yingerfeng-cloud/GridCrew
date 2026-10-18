@@ -2,11 +2,11 @@
 
 import json
 from dataclasses import replace
+from importlib.resources import files
 from uuid import UUID
 
 from gridcrew_application.agent_decisions import AgentDecisionChecker, decision_identity
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
-from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_contracts.document_publications import (
     PUBLICATION_TOOL_BINDING,
     publication_protocol_schemas,
@@ -15,9 +15,8 @@ from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition
 from gridcrew_domain.assembly import AssetKind, AssetVersionReference
 from gridcrew_domain.registry import RegistryDefinition, canonical_object
-from gridcrew_tool_gateway.agent_contracts import publication_agent_contracts
-from gridcrew_tool_gateway.document_connector import document_connector_binding
-from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
@@ -25,7 +24,7 @@ from tests.fixtures.m3_agent_decisions import DecisionFixture
 
 def publication_plan_fixture() -> DecisionFixture:
     f = DecisionFixture()
-    f.contracts = (*f.contracts, *publication_agent_contracts())
+    f.contracts = deployed_agent_contracts()
     _, connector_binding = publication_bindings()
     scope = f.records[f.tool.object_id].reference.scope
     inputs, outputs = publication_protocol_schemas()
@@ -94,15 +93,7 @@ def publication_plan_fixture() -> DecisionFixture:
         f.checker._artifacts,
         f,
         f.contracts,
-        DeploymentCatalog(
-            (*platform_bindings(), document_connector_binding(), *publication_bindings()),
-            required_dependencies={
-                **platform_dependency_requirements(),
-                (AssetKind.TOOL, PUBLICATION_TOOL_BINDING): (
-                    (AssetKind.CONNECTOR, connector_binding.binding_id),
-                ),
-            },
-        ),
+        packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
     )
     assert f.m.validator.contract == f.checker.validator.contract
     f.m.composer = ModelMessageComposer(
