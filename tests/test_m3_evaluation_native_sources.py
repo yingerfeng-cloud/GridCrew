@@ -2,15 +2,65 @@
 
 import asyncio
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
 from gridcrew_contracts.evaluation_native import EvaluationNativeUnavailable
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.models import Task
 
 from tests.fixtures.m3_evaluation_native_sources import NativeSourceFixture
+
+
+@pytest.mark.parametrize(
+    "change", ["none", "digest", "revision", "checksum", "operation", "deadline", "missing"]
+)
+async def test_next_run_uses_the_exact_actual_parent_agent_checkpoint(change: str) -> None:
+    from gridcrew_contracts.evaluation_native import EvaluationNativeRun, EvaluationNativeTarget
+
+    f = await NativeSourceFixture.create(generations=2)
+    reference = TaskAgentContinuation(
+        run_generation=2,
+        parent_run_id=f.execution.first_run_id,
+        preparation_operation_id=uuid4(),
+        preparation_checksum="c" * 64,
+        input_revision=2,
+        input_digest="d" * 64,
+        deadline=datetime.now(UTC) + timedelta(seconds=300),
+    )
+    original = f.read_run
+
+    async def revised(target: EvaluationNativeTarget) -> EvaluationNativeRun:
+        snapshot = await original(target)
+        if target.run_generation == 1:
+            return snapshot.model_copy(update={"continued_agent_continuation": reference})
+        assert (target.input_revision, target.input_digest) == (2, reference.input_digest)
+        fields: dict[str, dict[str, object]] = {
+            "digest": {"input_digest": "e" * 64},
+            "revision": {"input_revision": 3},
+            "checksum": {"preparation_checksum": "f" * 64},
+            "operation": {"preparation_operation_id": uuid4()},
+            "deadline": {"deadline": reference.deadline + timedelta(seconds=1)},
+        }
+        return snapshot.model_copy(
+            update={
+                "started_agent_continuation": None
+                if change == "missing"
+                else reference.model_copy(update=fields.get(change, {}))
+            }
+        )
+
+    f.source_service._native = type("RevisedSource", (), {"read_run": staticmethod(revised)})()
+    if change == "none":
+        result = await f.source_service.read_case(f.subject, f.identity, 1, f.assignment.case_id)
+        assert result.runs[0].target.input_revision == 1
+        assert result.runs[1].target.input_revision == 2 and result.assessment == "not_scored"
+    else:
+        with pytest.raises(EvaluationNativeUnavailable):
+            await f.source_service.read_case(f.subject, f.identity, 1, f.assignment.case_id)
 
 
 @pytest.mark.parametrize("generations", [1, 2])

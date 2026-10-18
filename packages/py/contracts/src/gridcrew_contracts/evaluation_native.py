@@ -9,16 +9,20 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.evaluation import CaseId
-from gridcrew_contracts.execution import PrepareTaskActivityResult
+from gridcrew_contracts.execution import PrepareTaskActivityResult, TaskWorkflowInput
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent import (
+    TaskAgentBootstrap,
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
+from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 
 
 class EvaluationNativeUnavailable(ValueError):
@@ -43,6 +47,7 @@ class EvaluationNativeTarget(FrozenContract):
     parent_run_id: NativeReference | None = None
     workflow_build_id: NativeReference
     input_digest: Checksum
+    input_revision: Annotated[int, Field(strict=True, ge=1, le=7)] = 1
     release_checksum: Checksum
 
     @model_validator(mode="after")
@@ -83,6 +88,24 @@ class NativeCognitionFact(FrozenContract):
     result: CognitiveStepResult | None
 
 
+class NativeResumeFact(FrozenContract):
+    kind: Literal["resume"] = "resume"
+    request: TaskAgentResumeRequest
+    result: TaskAgentBootstrap | None
+
+
+class NativeCheckpointFact(FrozenContract):
+    kind: Literal["checkpoint"] = "checkpoint"
+    request: TaskAgentCheckpointRequest
+    result: TaskAgentContinuation | None
+
+
+class NativeRestoreFact(FrozenContract):
+    kind: Literal["restore"] = "restore"
+    request: TaskWorkflowInput
+    result: PrepareTaskActivityResult | None
+
+
 class NativePlanFact(FrozenContract):
     kind: Literal["plan"] = "plan"
     request: TaskAgentDecisionRequest
@@ -104,6 +127,9 @@ class NativeDeliveryFact(FrozenContract):
 type NativeActivityFact = Annotated[
     NativePreparationFact
     | NativeCognitionFact
+    | NativeResumeFact
+    | NativeCheckpointFact
+    | NativeRestoreFact
     | NativePlanFact
     | NativeStepFact
     | NativeDeliveryFact,
@@ -156,6 +182,8 @@ class EvaluationNativeRun(FrozenContract):
     first_run_id: NativeReference | None
     started_input_checksum: Checksum
     continued_input_checksum: Checksum | None
+    started_agent_continuation: TaskAgentContinuation | None = None
+    continued_agent_continuation: TaskAgentContinuation | None = None
     memo_checksum: Checksum
     event_count: Annotated[int, Field(strict=True, ge=1, le=4096)]
     history_bytes: Annotated[int, Field(strict=True, ge=1, le=8388608)]
@@ -185,6 +213,32 @@ class EvaluationNativeRun(FrozenContract):
             or self.worker_build_ids
             != tuple(sorted({b.build_id for b in self.worker_build_observations}))
             or any(b.event_id > self.event_count for b in self.worker_build_observations)
+            or (
+                self.started_agent_continuation is not None
+                and (
+                    self.started_agent_continuation.run_generation,
+                    self.started_agent_continuation.parent_run_id,
+                    self.started_agent_continuation.input_digest,
+                    self.started_agent_continuation.input_revision,
+                )
+                != (
+                    self.target.run_generation,
+                    self.target.parent_run_id,
+                    self.target.input_digest,
+                    self.target.input_revision,
+                )
+            )
+            or (
+                self.continued_agent_continuation is not None
+                and (
+                    self.status != "continued_as_new"
+                    or (
+                        self.continued_agent_continuation.run_generation,
+                        self.continued_agent_continuation.parent_run_id,
+                    )
+                    != (self.target.run_generation + 1, self.target.run_id)
+                )
+            )
         ):
             raise ValueError("native source status, result or event references are inconsistent")
         return self

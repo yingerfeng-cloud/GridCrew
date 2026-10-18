@@ -1,0 +1,797 @@
+{
+  "profile": "gridcrew.m3.s5.revision-history.v1",
+  "status": "software_and_selected_native_verified_not_stage_acceptance",
+  "recorded_at": "2026-10-18T04:45:38.844840+00:00",
+  "input_head": "939388298836cd40d6e93975cfa4e31cb862f999",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "goal_active": true,
+  "final_acceptance_claim": false,
+  "assessment": "not_scored",
+  "source_files": [
+    {
+      "path": "docs/architecture/M3_评测输入修订来源增量_20261018.md",
+      "bytes": 2666,
+      "sha256": "a25d4f580a2f65afbabc85fd41940ca0520868f0193bd1695cd855775d808016"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 12412,
+      "sha256": "bec159ca329d9a5948f12c20e23ea5be9c2e7b95da9c2044a0b2dbf846099ade"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_评测输入修订来源执行记录.md",
+      "bytes": 4528,
+      "sha256": "98dffd47d7220d38f2a8fb34bda58d204648bdff0635ef48e33b6ed18b2b602a"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 41929,
+      "sha256": "6508deab5fb2947c3b84fd232cefb0a2ae16158c059ca97090f9bef8983fa5c2"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 37906,
+      "sha256": "475e8e89235b86070bb5cda2bf8abe03290cee5171e0b67a5279bd66631dc2d3"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_native_sources.py",
+      "bytes": 7837,
+      "sha256": "d1cde9d8b593c2a3a8050f8c15402b04fc7b763bc5058f608b1a214a5f33e93b"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "bytes": 9763,
+      "sha256": "763233b037c44666dff96b67788430b70f4e6893135cba31c103a00d4215395d"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+      "bytes": 24034,
+      "sha256": "8751dc4a775080b31084ccd16e9290883e94cd196ab1044a5d2d8867f817baed"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_revisions.py",
+      "bytes": 5683,
+      "sha256": "628bcead4da63ba4bedb80ca16a87f9e62f9251801785ace8a3ad854542efc77"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_history.py",
+      "bytes": 5817,
+      "sha256": "a8a256600736c5a52f67c85711e7c1b942c08277fa0942bbc9287a75263865c0"
+    },
+    {
+      "path": "tests/test_m3_evaluation_native_sources.py",
+      "bytes": 11442,
+      "sha256": "459d11e3d983e39b4792536d1e941f0d5e056275182e6dd378918083e7d1d7ee"
+    },
+    {
+      "path": "tests/test_m3_evaluation_revision_history.py",
+      "bytes": 7757,
+      "sha256": "db4cb9b38d05121a7c22aaae45611268332397be69ef40309426cf60dfd0e56f"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_handoff_native.py",
+      "bytes": 12510,
+      "sha256": "3cb78f7e94b08a47985a7453a3174ca23b1489265714c2449c6cfae30356121d"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_replan_native.py",
+      "bytes": 15596,
+      "sha256": "1984d1b3d76101d17a483d3f20d7558a1d7762367173d44f8dbaf84632f0cb73"
+    },
+    {
+      "path": "workers/agent/tests/test_task_input_wait_native.py",
+      "bytes": 34275,
+      "sha256": "1e3bb744522070567e03b88ce52a3b817af3dc1c8f29382e0d766890d2dfea41"
+    }
+  ],
+  "source_verification": {
+    "path": ".tools/m3-evaluation-revision-history-20261018/source-verification.json",
+    "bytes": 16933,
+    "sha256": "62b0387aecc63c3ee958f915dc7dd7dbb8c79c9a4dfc9b8359f2731c721c5aa8"
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 187701,
+      "sha256": "2573d9a734d3104f203ac99adae866c966e802352b614550dc0b546a60b507d2",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/evaluation_native_sources.py",
+          "bytes": 7837,
+          "sha256": "d1cde9d8b593c2a3a8050f8c15402b04fc7b763bc5058f608b1a214a5f33e93b"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "bytes": 112757,
+      "sha256": "833d431d0effee9c0f61e80c3fd30af63a55e99d0585585cc4b011ad259a7127",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+          "bytes": 9763,
+          "sha256": "763233b037c44666dff96b67788430b70f4e6893135cba31c103a00d4215395d"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+      "bytes": 59860,
+      "sha256": "3a812a220a823af3862763864292b1abb6c3e934db5159084d7486d7a5349a43",
+      "exact_modules": [
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+          "bytes": 24034,
+          "sha256": "8751dc4a775080b31084ccd16e9290883e94cd196ab1044a5d2d8867f817baed"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_revisions.py",
+          "bytes": 5683,
+          "sha256": "628bcead4da63ba4bedb80ca16a87f9e62f9251801785ace8a3ad854542efc77"
+        }
+      ]
+    }
+  ],
+  "native_sources": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/cancel_registration_child_source.json",
+      "bytes": 4418,
+      "sha256": "982fee24e6dc128c50588600af98228a45ae70fb91fc66aa2bd51a9c5a95ceb3",
+      "run_generation": 2,
+      "input_revision": 2,
+      "status": "canceled",
+      "activity_kinds": []
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/cancel_registration_parent_source.json",
+      "bytes": 59787,
+      "sha256": "1ddf4e0ba791dee5512a69b62c48ae41910eb3f3fb9e5b2e323e2614cb789a01",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "continued_as_new",
+      "activity_kinds": [
+        "checkpoint",
+        "cognition",
+        "plan",
+        "preparation",
+        "resume"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/complete_child_source.json",
+      "bytes": 38322,
+      "sha256": "34f9bf64a6646ad0f1f1db32f55c3174509a676dbf5b2b862a202b0959a6852c",
+      "run_generation": 2,
+      "input_revision": 2,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "restore",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/complete_parent_source.json",
+      "bytes": 59920,
+      "sha256": "0f6d8f330d1dd1c3649301cb8a1b6a41777d8e32d26541905e4321fdb87a77d3",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "continued_as_new",
+      "activity_kinds": [
+        "checkpoint",
+        "cognition",
+        "plan",
+        "preparation",
+        "resume"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/17afe44b85226d97db1f0fd0fe36e3ee64a399c08ed5e4a5b03c8858046947f5.json",
+      "bytes": 62670,
+      "sha256": "15d25ad0d428b9dc747070d065bf878955cce9feafbb44663abdefeec1ba5223",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/2d31dd46ce3e498675fe2d66578c30f7ccb73f6d42b7ac6c8a89e7228902a907.json",
+      "bytes": 41068,
+      "sha256": "2ce235b0e767d905a94ba0633870e5d6dcb3e4e203f56de87f6799994d9a7d08",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "failed",
+      "activity_kinds": [
+        "cognition",
+        "plan",
+        "preparation",
+        "resume"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/72da52d6aa9422e96892681f6a9070ed7b43dc993bf486d066f8e672a49a0a65.json",
+      "bytes": 57632,
+      "sha256": "792c74d64a00d5d7c6ead6cc38db9aa5e81619e87c0922db469bba88ce48f798",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/9e8f0311a572f14cd94e7f449a3fb0eef6ac8912bac0a225958f8653e1404b07.json",
+      "bytes": 25573,
+      "sha256": "be554c577ec58f362ed94c3a4fa15242fadfabb7ac6f67e57a62b26cf185866e",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "failed",
+      "activity_kinds": [
+        "cognition",
+        "plan",
+        "preparation",
+        "resume"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/a5c368fb83b6c870462e0b1ced9a22f647acbf07228a3c646aeacadd2fd14636.json",
+      "bytes": 19585,
+      "sha256": "145b521b86e789202d07601ff289335309a2136849cf058c059a97949d41d592",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "canceled",
+      "activity_kinds": [
+        "cognition",
+        "plan",
+        "preparation"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/a6e517fe9698eb302e4850d0f55b3a6c151f3c03e770c95eb567095ca5748cff.json",
+      "bytes": 57628,
+      "sha256": "3aa918df9c266ad4322193bf5fab676e5ffff18b5a53269f898a39fab367bd04",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/b3b3a57fd5e76e21501d97548e4d6f52d153047fbfd1932a321bb98b292d2ad9.json",
+      "bytes": 57631,
+      "sha256": "32eac7fea30bfeec0b8e470226397b5b3b6f918b53b6a9a43547139e77f42c64",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/b5b2428042a9e275462ed11d1acbe9f5e076c4a72f9fcdfa65edc14e2852fbf5.json",
+      "bytes": 62678,
+      "sha256": "5a341353cc3351dba303203b28f5953eba94d9c9ef4ee4ea6059c3c847b02378",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/b92548a2dd35c42d0675fba803f43ae5dc241a988ed23e68e330ee4869276bee.json",
+      "bytes": 57632,
+      "sha256": "d7f30d4ac221f48fdb7d25e2c2517284cdf51c8a3692fac94a0777b82d4c46e3",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/e2fa00d37e3d70e161df0dc3a7cd9d5346dd8438a7eca862cd86048944f3683c.json",
+      "bytes": 44403,
+      "sha256": "5acbcce86609cb01539ffe5e544a95875348021ebf1269508258191771e8647f",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "canceled",
+      "activity_kinds": [
+        "cognition",
+        "plan",
+        "preparation",
+        "resume"
+      ]
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-sources/fb9c59c629c523b2d36999a114eb474622c663d65596009ef292d5e71bc6d83d.json",
+      "bytes": 62678,
+      "sha256": "3a65c7fec515770c38cf64deefe53c771c4d3fef846716170e6b059f4700f7d9",
+      "run_generation": 1,
+      "input_revision": 1,
+      "status": "completed",
+      "activity_kinds": [
+        "cognition",
+        "delivery",
+        "plan",
+        "preparation",
+        "resume",
+        "step"
+      ]
+    }
+  ],
+  "native_histories": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/cancel_registration_child.json",
+      "bytes": 27052,
+      "sha256": "c1dad78bd697015c63bdcada8b1afe1bd12bb17f381cd7ca49c703f32d8c84e4",
+      "events": 38
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/cancel_registration_parent.json",
+      "bytes": 321316,
+      "sha256": "f22d1044f8a0292e46fb3960e3b522e2dacf225759032280a90b7ab973e11d2d",
+      "events": 358
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/complete_child.json",
+      "bytes": 82992,
+      "sha256": "921cc9a4ed0235d019b4969929035261dd2db9f4ab068899b39098053fe53b97",
+      "events": 76
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-histories/complete_parent.json",
+      "bytes": 322673,
+      "sha256": "a07c5052cf5f6b4523d1baccc8efa04ecd16ac7a44dac8c8900cf793ad6de13f",
+      "events": 361
+    }
+  ],
+  "validation": {
+    "software": {
+      "exit_code": 0,
+      "passed": 4320,
+      "deselected": 453,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 1073.11,
+      "new_net": 26,
+      "added_case_ids": [
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[checksum]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[deadline]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[digest]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[missing]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[none]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[operation]",
+        "tests.test_m3_evaluation_native_sources::test_next_run_uses_the_exact_actual_parent_agent_checkpoint[revision]",
+        "tests.test_m3_evaluation_revision_history::test_actual_preparation_and_resume_form_an_ordered_source_without_granting_a_score",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[deadline]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[digest]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[duplicate]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[generation]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[none]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[parent]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[previous]",
+        "tests.test_m3_evaluation_revision_history::test_carried_checkpoint_is_the_exact_current_bootstrap_result[revision]",
+        "tests.test_m3_evaluation_revision_history::test_failed_resume_records_no_new_input_and_unknown_preparation_cannot_enable_it",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[changed_capabilities]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[changed_deadline]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[duplicate_preparation]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[missing_preparation]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[next_scheduled_early]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[not_completed]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[old_context]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[other_previous]",
+        "tests.test_m3_evaluation_revision_history::test_revised_inputs_require_the_actual_predecessor_and_completed_causal_result[other_task]"
+      ],
+      "removed_case_ids": [],
+      "normalization_only_existing_UUID_literals_in_exact_functions": [
+        "packages.py.contracts.tests.test_document_transport::test_transport_rejects_unbounded_unlinked_or_unversioned_metadata[",
+        "packages.py.contracts.tests.test_m3_document_connector::test_read_input_cannot_select_endpoint_or_bypass_bounds[",
+        "packages.py.contracts.tests.test_m3_knowledge::test_source_rejects_invalid_or_client_asserted_facts["
+      ],
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e' --tb=short --junitxml=.tools/m3-evaluation-revision-history-20261018/software-final.xml",
+      "owned_loopback_permission": true
+    },
+    "native_Temporal": {
+      "exit_code": 0,
+      "passed": 49,
+      "deselected": 9,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 233.56,
+      "selection": "twelve original approval/handoff/escalation/replan/input/preview/write/result/recovery/default-composition modules, integration",
+      "cached_CLI_only": true,
+      "input_resume_CAN_handoff_review_actual_source_read": true,
+      "strict_Replay_and_send_counts_preserved": true
+    },
+    "scoped": {
+      "exit_code": 0,
+      "passed": 86,
+      "deselected": 0,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 3.2,
+      "included_in_full_software": true
+    },
+    "native_development_probes": {
+      "wait_CAN": {
+        "exit_code": 0,
+        "passed": 7,
+        "deselected": 0,
+        "skipped": 0,
+        "warnings": 0,
+        "seconds": 34.42
+      },
+      "handoff_review": {
+        "exit_code": 0,
+        "passed": 12,
+        "deselected": 0,
+        "skipped": 0,
+        "warnings": 0,
+        "seconds": 33.91
+      },
+      "not_additional_unique_final_cases": true
+    },
+    "unique_selected_native_disjoint_from_software": 49,
+    "other_integration_e2e_not_run": 404,
+    "HTTP_integration_not_repeated": true,
+    "ruff": {
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "exit_code": 0,
+      "files": 1212
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 956
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 3,
+      "exact_modules": 4
+    },
+    "freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110
+    },
+    "generated_contracts": {
+      "exit_code": 0,
+      "old_OpenAPI_and_TypeScript_bytes_preserved": true
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "prototype_docx_archive": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 1603
+    },
+    "prettier": {
+      "exit_code": 0,
+      "selection": "four new/updated architecture and task Markdown files; plan prior bytes preserved separately"
+    }
+  },
+  "implemented_boundaries": [
+    "initial Task preparation and actual completed resume predecessor remain exact",
+    "new cognition never invents a new input digest; resume consumes the original bounded time/capability policy",
+    "completed resume event precedes subsequent model/plan/step/delivery schedule",
+    "actual parent checkpoint derives child digest and revision; complete reference and Payload/memo links must match",
+    "unknown preparation/activity remains unknown and cannot authorize an input transition",
+    "sources remain not_scored and grant no live execution, billing, or publication permission"
+  ],
+  "first_failures_and_repairs": [
+    "Original actual Task resume completed, but source read failed model_input_mismatch (1 failed); root-only digest was incompatible.",
+    "First parser checks: 57 passed/3 failed; preserve unknown preparation instead of inventing a mandatory fact. Unknown still cannot enable resume.",
+    "First added tests: 67 passed/19 failed due to nonexistent fixture.binding; use original chain fields.",
+    "Second added tests: 85 passed/1 failed because malformed checkpoint failed outside negative assertion; use a valid-shaped different predecessor.",
+    "Fixed type narrowing, list annotation and formatting diagnostics; retained all original logs.",
+    "Final byte-reference audit first observed a baseline log still being refreshed; awaited both final checks, then rebuilt and rechecked all references."
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/build-application.log",
+      "bytes": 299,
+      "sha256": "4da89066d3a10a96e3bad7ba43fe5b61b91e15df43e41bbf0687087052189f62"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/build-contracts.log",
+      "bytes": 295,
+      "sha256": "39b8045dd17f7a2b9af5fae2ec9aa04ab27f939c0b6626250c5352d553130fc2"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/build-temporal.log",
+      "bytes": 313,
+      "sha256": "c7e861d10eabb907bc438507240114db075c9f022f58dc1f988cb31035078a18"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/collection.log",
+      "bytes": 1099940,
+      "sha256": "107dedaa6a837b3bd9e6a5d796004a37b1b869daa079fba238d695e083702f75"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/generated.log",
+      "bytes": 506,
+      "sha256": "2db51a329b574f1d87b14333f1313b104b34c3934768d1858483b872cff07bc0"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/history-second.log",
+      "bytes": 220,
+      "sha256": "54a9bff4aff586eab3be93980593953955df90e24a4430a3337efee6bf0b4fa0"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/history.log",
+      "bytes": 19704,
+      "sha256": "60639ce8332866efb97da39f56aaa77fddeab3f7638b4b1bddd595621f642609"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/lock.log",
+      "bytes": 30,
+      "sha256": "fb6514c0e1c78cd81fa6b93a9cd5cfc941b4bc33814aa11e009bfafe2ef5627c"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "f1d4edeffa878152e8847cc56133bfb649dae32d7358d9ee46a6b8fa7de35ff4"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/mypy-first.log",
+      "bytes": 235,
+      "sha256": "93e1a204b1c8d62cf2318378a516092ae986c75dcf75d34191ab31fd3b1165af"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/mypy-second.log",
+      "bytes": 944,
+      "sha256": "80ef619ddf00fec0cd0e29e962961e8067f753fdaa01085a0c733a5d3265aef0"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-final.log",
+      "bytes": 771,
+      "sha256": "8be36717b10e4994032ea606db03729ff065c9e8f1d2ca4fe277c065cbf000aa"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-first.log",
+      "bytes": 218,
+      "sha256": "cb24150ca9229c17c4b827f0afa9c930590be6456fa0a831985b8ae07c66edc1"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-review.log",
+      "bytes": 220,
+      "sha256": "307d2697f9eea0827839384a75d78b3a42c488d6cb234e212f99dbc6b34c07d0"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/prettier-check.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/prettier-evidence.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/prettier-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/prettier-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/prettier.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/repro.log",
+      "bytes": 11653,
+      "sha256": "50ae8001f9bcb786724da48c64e628b0b11f67daf0d2764c394739fa4639b5a3"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/ruff-format.log",
+      "bytes": 29,
+      "sha256": "bafe5288efe9aae94abab9a02cfddc8d22ef5ea9b30e05f3c1ac2c7efeea4f3b"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped-final.log",
+      "bytes": 298,
+      "sha256": "d4cf1ea181bf7ac0603618360e14b252a0f1dcd2cbb5417835419224a0dd8712"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped-second.log",
+      "bytes": 2874,
+      "sha256": "6c56d1ce1cb57306b91a9465b524bbf849ae41fd9f2e111946692335e2f14dd7"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped.log",
+      "bytes": 41891,
+      "sha256": "7c557e9e1b74b4acd76988fea6e490cb5edcf7dd89ef3e067f3568ad8dc42b1b"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/security.log",
+      "bytes": 41,
+      "sha256": "cae198e29d465bcf20085cc6a8567807268c2a241480da67735864344acd46bb"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/software-final.log",
+      "bytes": 5498,
+      "sha256": "29d13170fdd28162095f0adb28eacf1d24f745f7688d2937b0556e2b427b1929"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/source-verification.log",
+      "bytes": 156,
+      "sha256": "37b54be46c9d981000305c78489c80bbbfc7774c2539eaa3a1af679bad1276df"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/history-second.xml",
+      "bytes": 9851,
+      "sha256": "0c17477e1c357250b7b9e5e87286ef9a46cfccd80b016fb19da4615c8834b803"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/history.xml",
+      "bytes": 29041,
+      "sha256": "20f656e4223644d7393136e7b66a845dd10d7b6b0a98b1fa253337b99e7bce32"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-final.xml",
+      "bytes": 9502,
+      "sha256": "9f5c3d38ea6613833eeab57c53b72e44a8e07522b4d0de65f394ec67ca2f07aa"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-first.xml",
+      "bytes": 1442,
+      "sha256": "1a1465e27110de72886e20e2f1961ef0e0ba79585b131f2117590b3aaac87819"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/native-review.xml",
+      "bytes": 2447,
+      "sha256": "b95ad9e0d335020a3670d87dd9a8990207edea383a33112454b88cd2e7f5e2c3"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/repro.xml",
+      "bytes": 11656,
+      "sha256": "069260568f4dfaeffd1ffecd5e45fdd8a536b422227cb258eaaf57a5d7159554"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped-final.xml",
+      "bytes": 14165,
+      "sha256": "60c2244bd52d074b0c99672e8447499ea0ca5698503367c3c6521212a7feb507"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped-second.xml",
+      "bytes": 16798,
+      "sha256": "18f6e0c20b3f5f4caa7b1023f2d62fec32908bef080470904a21722d4e5663a3"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/scoped.xml",
+      "bytes": 54288,
+      "sha256": "1212f89239266dc49a5a62b19eb0570898e7c94e2285230e9b95773f7761ef90"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/software-final.xml",
+      "bytes": 1274636,
+      "sha256": "3691f8779524b68295c70f75b21318041fb4875dd3b785d41f41a3525f5eabed"
+    }
+  ],
+  "verifier_sources": [
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/verify_sources.py",
+      "bytes": 5079,
+      "sha256": "4436f2d197b33325f7e2ac097c7cb821c6628610943055299e5fe1fd4497c84c"
+    },
+    {
+      "path": ".tools/m3-evaluation-revision-history-20261018/make_record.py",
+      "bytes": 9291,
+      "sha256": "0ddbe06ce2f3661e5a186db5af3b908bd59c31606bd8240d8311035a1a1e4adf"
+    }
+  ],
+  "M2_baseline": {
+    "accepted_document_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "content_import_is_ancestor": true,
+    "restored_original_documents": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ]
+  },
+  "prior_plan_bytes_preserved_after_one_paragraph": true,
+  "Workflow_execution_source_locks_and_public_wire_preserved": true,
+  "explicit_test_ports": [
+    "SQL/IAM/Blob",
+    "model and initial Task qualification/funding",
+    "some capability/result/projection ports"
+  ],
+  "real_model_generations": 0,
+  "new_model_metadata_requests": 0,
+  "budget_CNY": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1
+  },
+  "paused": [
+    "Docker",
+    "PostgreSQL",
+    "frontend",
+    "preview_backend"
+  ],
+  "S8_requires_separate_authorization": true,
+  "pushed": false,
+  "remaining": [
+    "historical raw Model Gateway responses and all physical attempts",
+    "full Tool/Skill and independent service journal/delivery/cost verification",
+    "real model account/price/full-chat count/runtime proofs",
+    "real full environments, three evaluation rounds/version comparison/publication",
+    "all 24 final criteria and separately authorized S8"
+  ]
+}

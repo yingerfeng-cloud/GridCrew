@@ -44,6 +44,7 @@ from temporalio.worker import Replayer, Worker
 from test_task_input_wait_native import BUILD, WaitPorts
 
 from tests.fixtures.m3_agent_handoff import HandoffFixture
+from tests.fixtures.m3_evaluation_history import read_native_task_source
 
 
 class HandoffPorts(WaitPorts):
@@ -256,6 +257,24 @@ async def test_actual_Task_waits_for_human_handoff_and_replans_without_a_permiss
                 if mode == "late":
                     assert resume.resumed_at > ports.inputs[0].deadline
             history = await handle.fetch_history()
+            before_read = (
+                len(ports.inputs),
+                ports.steps,
+                ports.deliveries,
+                ports.records,
+                ports.cleanups,
+            )
+            observed = await read_native_task_source(
+                env.client, handle.id, (await handle.describe()).run_id, ports.inputs[0], BUILD
+            )
+            assert observed.assessment == "not_scored"
+            assert before_read == (
+                len(ports.inputs),
+                ports.steps,
+                ports.deliveries,
+                ports.records,
+                ports.cleanups,
+            )
         before = len(ports.inputs), ports.steps, ports.deliveries, ports.records, ports.cleanups
         await Replayer(
             workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER

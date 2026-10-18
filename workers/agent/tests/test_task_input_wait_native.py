@@ -26,6 +26,7 @@ from gridcrew_contracts import (
     TaskWorkflowInput,
 )
 from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
@@ -52,6 +53,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_TOOL_TASK_QUEUE,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.history import verify_continuation_histories
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
@@ -510,6 +512,40 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
                 handle.id, run_id=parent_id
             ).fetch_history()
             child = await env.client.get_workflow_handle(handle.id, run_id=child_id).fetch_history()
+            native_reader = TemporalEvaluationHistoryReader(env.client)
+            c = p.inputs[0].context
+            assert c.scope.organization_id is not None and c.scope.workspace_id is not None
+            target = EvaluationNativeTarget(
+                tenant_id=c.scope.tenant_id,
+                task_id=c.owner_id,
+                organization_id=c.scope.organization_id,
+                workspace_id=c.scope.workspace_id,
+                execution_principal_id=c.actor_principal_id,
+                namespace=env.client.namespace,
+                workflow_id=handle.id,
+                run_id=parent_id,
+                run_generation=1,
+                workflow_build_id=BUILD,
+                input_digest=c.input_digest,
+                release_checksum=c.release.checksum,
+            )
+            native_parent = await native_reader.read_run(target)
+            # The child's input must come from the actual completed parent checkpoint.
+            reference = native_parent.continued_agent_continuation
+            assert reference is not None and reference == p.references[-1]
+            native_child = await native_reader.read_run(
+                target.model_copy(
+                    update={
+                        "run_id": child_id,
+                        "run_generation": 2,
+                        "parent_run_id": parent_id,
+                        "input_digest": reference.input_digest,
+                        "input_revision": reference.input_revision,
+                    }
+                )
+            )
+            assert native_parent.assessment == native_child.assessment == "not_scored"
+            assert native_child.started_agent_continuation == reference
             assert (
                 await env.client.get_workflow_handle(handle.id, run_id=parent_id).describe()
             ).status == WorkflowExecutionStatus.CONTINUED_AS_NEW
@@ -564,6 +600,10 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
                 case = "cancel_registration" if cancel_registration else "complete"
                 for label, history in (("parent", parent), ("child", child)):
                     (directory / f"{case}_{label}.json").write_text(history.to_json())
+                for label, source in (("parent", native_parent), ("child", native_child)):
+                    (directory / f"{case}_{label}_source.json").write_text(
+                        source.model_dump_json(indent=2) + "\n"
+                    )
 
             await asyncio.to_thread(save)
 
@@ -714,6 +754,25 @@ async def test_original_Task_input_wait_update_resume_and_strict_replay(
                     else:
                         assert (await handle.describe()).status == WorkflowExecutionStatus.CANCELED
                 history = await handle.fetch_history()
+                c = p.inputs[0].context
+                assert c.scope.organization_id is not None and c.scope.workspace_id is not None
+                observed = await TemporalEvaluationHistoryReader(env.client).read_run(
+                    EvaluationNativeTarget(
+                        tenant_id=c.scope.tenant_id,
+                        task_id=c.owner_id,
+                        organization_id=c.scope.organization_id,
+                        workspace_id=c.scope.workspace_id,
+                        execution_principal_id=c.actor_principal_id,
+                        namespace=env.client.namespace,
+                        workflow_id=handle.id,
+                        run_id=(await handle.describe()).run_id,
+                        run_generation=1,
+                        workflow_build_id=BUILD,
+                        input_digest=c.input_digest,
+                        release_checksum=c.release.checksum,
+                    )
+                )
+                assert observed.assessment == "not_scored"
             finally:
                 await worker.__aexit__(None, None, None)
         before = len(p.inputs), p.steps, p.deliveries, p.records, p.cleanups

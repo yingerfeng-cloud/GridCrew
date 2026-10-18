@@ -14,11 +14,14 @@ from gridcrew_contracts.evaluation_native import (
     EvaluationNativeUnavailable,
     NativeActivityFact,
     NativeActivityState,
+    NativeCheckpointFact,
     NativeCognitionFact,
     NativeDeliveryFact,
     NativeDeliveryReference,
     NativePlanFact,
     NativePreparationFact,
+    NativeRestoreFact,
+    NativeResumeFact,
     NativeRunStatus,
     NativeStepFact,
     NativeWorkerBuildObservation,
@@ -32,12 +35,16 @@ from gridcrew_contracts.execution import (
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import (
+    TaskAgentBootstrap,
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
     TaskAgentPlan,
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
+from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
+from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
 from temporalio.api.common.v1 import Payloads
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.failure.v1 import Failure
@@ -55,9 +62,17 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.evaluation_revisions import EvaluationInputHistory
 from gridcrew_temporal_workflows.history import verify_worker_build_history
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
-from gridcrew_temporal_workflows.task_agent import DELIVER, EXECUTE_STEP, LOAD_PLAN
+from gridcrew_temporal_workflows.task_agent import (
+    CHECKPOINT,
+    DELIVER,
+    EXECUTE_STEP,
+    LOAD_PLAN,
+    RESTORE,
+    RESUME_INPUT,
+)
 
 T = TypeVar("T")
 _CLOSE: dict[WorkflowExecutionStatus, tuple[NativeRunStatus, str | None]] = {
@@ -191,6 +206,7 @@ class TemporalEvaluationHistoryReader:
             c.owner_type,
             c.run_generation,
             c.input_digest,
+            c.input_revision,
             c.release.checksum,
         ) != (
             target.tenant_id,
@@ -201,6 +217,7 @@ class TemporalEvaluationHistoryReader:
             "task",
             target.run_generation,
             target.input_digest,
+            target.input_revision,
             target.release_checksum,
         ):
             raise EvaluationNativeUnavailable("evaluation.native.model_input_mismatch")
@@ -208,7 +225,7 @@ class TemporalEvaluationHistoryReader:
     async def _fact(
         self, name: str, inputs: Payloads, result: Payloads | None, target: EvaluationNativeTarget
     ) -> NativeActivityFact | None:
-        if name == TASK_PREPARE_ACTIVITY_NAME:
+        if name in {TASK_PREPARE_ACTIVITY_NAME, RESTORE}:
             value = (
                 await self._decode(result, PrepareTaskActivityResult)
                 if result is not None
@@ -223,7 +240,29 @@ class TemporalEvaluationHistoryReader:
                     raise EvaluationNativeUnavailable("evaluation.native.preparation_mismatch")
                 if value.agent is not None:
                     self._inputs(target, value.agent.inputs)
+            if name == RESTORE:
+                return NativeRestoreFact(
+                    request=await self._decode(inputs, TaskWorkflowInput), result=value
+                )
             return NativePreparationFact(result=value)
+        if name == RESUME_INPUT:
+            frame = await self._decode(inputs, TaskAgentResumeRequest)
+            self._inputs(target, frame.previous.inputs)
+            return NativeResumeFact(
+                request=frame,
+                result=await self._decode(result, TaskAgentBootstrap)
+                if result is not None
+                else None,
+            )
+        if name == CHECKPOINT:
+            checkpoint = await self._decode(inputs, TaskAgentCheckpointRequest)
+            self._inputs(target, checkpoint.bootstrap.inputs)
+            return NativeCheckpointFact(
+                request=checkpoint,
+                result=await self._decode(result, TaskAgentContinuation)
+                if result is not None
+                else None,
+            )
         if name == COGNITIVE_ACTIVITY_NAME:
             model = await self._decode(inputs, ModelCallInputs)
             self._inputs(target, model)
@@ -311,6 +350,10 @@ class TemporalEvaluationHistoryReader:
                 )
                 != (target.run_generation, target.parent_run_id, target.input_digest)
             )
+            or (
+                request.agent_continuation is not None
+                and request.agent_continuation.input_revision != target.input_revision
+            )
         ):
             raise EvaluationNativeUnavailable("evaluation.native.original_input_mismatch")
         if description.status is None:
@@ -340,6 +383,7 @@ class TemporalEvaluationHistoryReader:
         attempts: dict[int, int] = {}
         starts: dict[int, int] = {}
         terminal_starts: dict[int, int] = {}
+        completed_events: dict[int, int] = {}
         build_observations = await verify_worker_build_history(
             WorkflowHistory(target.workflow_id, events),
             workflow_id=target.workflow_id,
@@ -396,10 +440,17 @@ class TemporalEvaluationHistoryReader:
                         _failure(attr.failure) if state in {"failed", "timed_out"} else None,
                     )
                     terminal_starts[key] = attr.started_event_id
+                    if state == "completed":
+                        completed_events[key] = event.event_id
         activities = []
+        inputs_history = EvaluationInputHistory(target, request)
         for key, event in scheduled.items():
             attr = event.activity_task_scheduled_event_attributes
             state, result, failure_code = finished.get(key, ("pending", None, None))
+            fact = await self._fact(
+                attr.activity_type.name, attr.input, result, inputs_history.target
+            )
+            inputs_history.check(fact, key, completed_events.get(key))
             activities.append(
                 EvaluationNativeActivity(
                     scheduled_event_id=key,
@@ -412,9 +463,30 @@ class TemporalEvaluationHistoryReader:
                     terminal_started_event_id=terminal_starts.get(key),
                     state=state,
                     failure_code=failure_code,
-                    fact=await self._fact(attr.activity_type.name, attr.input, result, target),
+                    fact=fact,
                 )
             )
+        carried = (
+            await self._decode(
+                events[-1].workflow_execution_continued_as_new_event_attributes.input,
+                TaskWorkflowInput,
+            )
+            if status == "continued_as_new"
+            else None
+        )
+        if carried is not None and (
+            carried.agent_continuation != inputs_history.checkpoint
+            or (
+                carried.agent_continuation is not None
+                and carried.model_copy(
+                    update={"projection_sequence": None, "agent_continuation": None}
+                )
+                != request.model_copy(
+                    update={"projection_sequence": None, "agent_continuation": None}
+                )
+            )
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.carried_checkpoint_mismatch")
         completed = (
             events[-1].workflow_execution_completed_event_attributes
             if status == "completed"
@@ -449,6 +521,10 @@ class TemporalEvaluationHistoryReader:
             else None,
             first_run_id=start.first_execution_run_id or None,
             started_input_checksum=_hash(start.input),
+            started_agent_continuation=request.agent_continuation,
+            continued_agent_continuation=carried.agent_continuation
+            if carried is not None
+            else None,
             continued_input_checksum=_hash(
                 events[-1].workflow_execution_continued_as_new_event_attributes.input
             )

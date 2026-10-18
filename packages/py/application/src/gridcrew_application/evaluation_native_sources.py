@@ -103,8 +103,9 @@ class EvaluationCaseNativeSourceService:
         ):
             raise InvalidMutation("Evaluation native Run links are incomplete or changed")
         assert s.scope.organization_id is not None and s.scope.workspace_id is not None
-        snapshots = []
+        snapshots: list[EvaluationNativeRun] = []
         for r in runs:
+            continuation = snapshots[-1].continued_agent_continuation if snapshots else None
             target = EvaluationNativeTarget(
                 tenant_id=subject.tenant_id,
                 task_id=assignment.task_id,
@@ -117,7 +118,8 @@ class EvaluationCaseNativeSourceService:
                 run_generation=r.run_generation,
                 parent_run_id=r.parent_run_id,
                 workflow_build_id=execution.workflow_build_id or execution.worker_build_id,
-                input_digest=assignment.input_digest,
+                input_digest=continuation.input_digest if continuation else assignment.input_digest,
+                input_revision=continuation.input_revision if continuation else 1,
                 release_checksum=s.candidate.checksum,
             )
             snapshot = await self._native.read_run(target)
@@ -140,6 +142,7 @@ class EvaluationCaseNativeSourceService:
                     or snapshot.next_run_id != next_run.target.run_id
                     or snapshot.continued_input_checksum != next_run.started_input_checksum
                     or snapshot.memo_checksum != next_run.memo_checksum
+                    or snapshot.continued_agent_continuation != next_run.started_agent_continuation
                 )
             ):
                 raise EvaluationNativeUnavailable("evaluation.native.continuation_chain_changed")

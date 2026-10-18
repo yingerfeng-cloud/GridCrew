@@ -1,13 +1,15 @@
 """Archived real synthetic History and explicit SDK transport/description doubles."""
 
 import asyncio
+import hashlib
+import os
 from collections.abc import AsyncIterator, Callable
 from datetime import UTC
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
-from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
+from gridcrew_contracts.evaluation_native import EvaluationNativeRun, EvaluationNativeTarget
 from gridcrew_contracts.execution import TaskWorkflowResult
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_temporal_workflows import DATA_CONVERTER
@@ -16,6 +18,41 @@ from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
 from temporalio.api.history.v1 import HistoryEvent
 from temporalio.api.workflowservice.v1 import DescribeWorkflowExecutionResponse
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowHistory
+
+
+async def read_native_task_source(
+    client: Client, workflow_id: str, run_id: str, inputs: ModelCallInputs, build: str
+) -> EvaluationNativeRun:
+    c = inputs.context
+    assert c.scope.organization_id is not None and c.scope.workspace_id is not None
+    source = await TemporalEvaluationHistoryReader(client).read_run(
+        EvaluationNativeTarget(
+            tenant_id=c.scope.tenant_id,
+            task_id=c.owner_id,
+            organization_id=c.scope.organization_id,
+            workspace_id=c.scope.workspace_id,
+            execution_principal_id=c.actor_principal_id,
+            namespace=client.namespace,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            run_generation=c.run_generation,
+            workflow_build_id=build,
+            input_digest=c.input_digest,
+            input_revision=c.input_revision,
+            release_checksum=c.release.checksum,
+        )
+    )
+    destination = os.environ.get("GRIDCREW_M3_EVALUATION_NATIVE_DIR")
+    if destination:
+
+        def save() -> None:
+            directory = Path(destination)
+            directory.mkdir(parents=True, exist_ok=True)
+            key = hashlib.sha256(f"{workflow_id}/{run_id}".encode()).hexdigest()
+            (directory / f"{key}.json").write_text(source.model_dump_json(indent=2) + "\n")
+
+        await asyncio.to_thread(save)
+    return source
 
 
 class HistoryFixture:

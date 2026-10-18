@@ -59,6 +59,7 @@ from test_task_approval_wait_native import TaskApprovalActions, strict_replay
 
 from tests.fixtures.m3_approval_replan import ReviewFixture
 from tests.fixtures.m3_approval_round import RoundAuthorization
+from tests.fixtures.m3_evaluation_history import read_native_task_source
 
 
 class TaskReviewActions(TaskApprovalActions):
@@ -326,6 +327,20 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                 )
             )
             assert fact.request.frame == first_frame
+            before_read = len(actions.cognitions), len(actions.steps), len(actions.deliveries)
+            observed = await read_native_task_source(
+                env.client,
+                handle.id,
+                (await handle.describe()).run_id,
+                actions.cognitions[0],
+                BUILD,
+            )
+            assert observed.assessment == "not_scored"
+            assert before_read == (
+                len(actions.cognitions),
+                len(actions.steps),
+                len(actions.deliveries),
+            )
             await strict_replay(
                 env.client,
                 f,
