@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Protocol
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID, uuid5
 
 from gridcrew_application import (
     ActorContext,
@@ -51,12 +51,29 @@ from gridcrew_persistence.model_call_models import (
     ModelCallStoredReceipt,
 )
 from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_observation_documents import (
+    KIND as KIND,
+)
+from gridcrew_persistence.model_observation_documents import (
+    NAMESPACE as NAMESPACE,
+)
+from gridcrew_persistence.model_observation_documents import (
+    SOURCE as SOURCE,
+)
+from gridcrew_persistence.model_observation_documents import (
+    observation_document,
+    read_model_bytes,
+    verify_observation_document,
+)
+from gridcrew_persistence.model_observation_documents import (
+    receipt_checksum as receipt_checksum,
+)
+from gridcrew_persistence.model_observation_documents import (
+    request_id_checksum as request_id_checksum,
+)
 from gridcrew_persistence.models import Evidence, Task
 
 Normalizer = Callable[[ModelWireContext, bytes], ModelCallReceipt]
-SOURCE = "gridcrew.model-gateway.transport.v1"
-KIND = "model_transport_observation_v1"
-NAMESPACE = uuid5(NAMESPACE_URL, SOURCE)
 
 
 class ObservationBlobs(Protocol):
@@ -83,18 +100,6 @@ class VerifiedModelObservation:
     grant: BudgetGrant = field(repr=False)
     context: ModelWireContext = field(repr=False)
     body: bytes = field(repr=False)
-
-
-def receipt_checksum(receipt: ModelCallReceipt) -> str:
-    # Evidence identity cannot participate in its own hash.
-    return payload_checksum(receipt.model_copy(update={"evidence_ids": ()}).model_dump(mode="json"))
-
-
-def request_id_checksum(value: str | None) -> str | None:
-    try:
-        return hashlib.sha256(value.encode()).hexdigest() if value is not None else None
-    except UnicodeError:
-        raise InvalidMutation("Invalid transport request identity") from None
 
 
 async def model_collector_context(
@@ -279,18 +284,7 @@ class SqlModelTransportObservations:
         )
 
     async def _bytes(self, key: str, checksum: str, size: int) -> bytes:
-        info = await asyncio.to_thread(self._blobs.head, key)
-        if (
-            info.size_bytes != size
-            or size > 262144
-            or info.checksum != checksum
-            or info.media_type != "application/octet-stream"
-        ):
-            raise InvalidMutation("Stored model response metadata differs")
-        body = await asyncio.to_thread(self._blobs.get_bytes_bounded, key, 262144)
-        if len(body) != size or hashlib.sha256(body).hexdigest() != checksum:
-            raise InvalidMutation("Stored model response bytes differ")
-        return body
+        return await read_model_bytes(self._blobs, key, checksum, size)
 
     async def record(self, context: ModelWireContext, body: bytes) -> ModelCallReceipt:
         """Private adapter input; persist captured bytes before returning an observed receipt."""
@@ -526,29 +520,12 @@ class SqlModelTransportObservations:
             or row.schema_version != 1
         ):
             raise ResourceNotFound("Verified server transport observation is unavailable")
-        try:
-            doc = ModelObservationDocument.model_validate(row.verification_details)
-        except ValueError:
-            raise InvalidMutation("Stored transport observation is invalid") from None
+        doc = observation_document(row)
         call, send = await bound_send(session, request, doc.call_id, doc.attempt)
         grant = await self._grant(session, request, call)
-        if (
-            row.checksum != payload_checksum(doc.model_dump(mode="json"))
-            or row.id != uuid5(NAMESPACE, row.checksum)
-            or row.request_id != str(row.id)
-            or row.service_or_model_version != send.target.model
-            or row.data_time != doc.observed_at
-            or doc.observed_at > datetime.now(UTC)
-            or (row.organization_id, row.workspace_id)
-            != (grant.organization_id, grant.workspace_id)
-            or doc.tenant_id != send.tenant_id
-            or doc.request_hash != request.request_hash
-            or doc.send_checksum != payload_checksum(send.model_dump(mode="json"))
-            or doc.object_key != self._key(send, doc.body_checksum)
-            or doc.receipt_checksum != receipt_checksum(receipt)
-            or doc.provider_request_id_checksum != request_id_checksum(receipt.provider_request_id)
-        ):
+        if (row.organization_id, row.workspace_id) != (grant.organization_id, grant.workspace_id):
             raise InvalidMutation("Transport evidence and receipt identities differ")
+        verify_observation_document(row, doc, request, send, receipt, environment=self._environment)
         body = await self._bytes(doc.object_key, doc.body_checksum, doc.body_bytes)
         context = ModelWireContext(
             request=request,
