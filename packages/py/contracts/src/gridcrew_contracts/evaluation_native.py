@@ -20,9 +20,11 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_approval import TaskAgentApprovalPreviewReference
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 
 
 class EvaluationNativeUnavailable(ValueError):
@@ -118,6 +120,12 @@ class NativeStepFact(FrozenContract):
     result: TaskAgentReceipt | None
 
 
+class NativePublicationPreviewFact(FrozenContract):
+    kind: Literal["publication_preview"] = "publication_preview"
+    request: TaskPublicationPreviewRequest
+    result: TaskAgentApprovalPreviewReference | None
+
+
 class NativeDeliveryFact(FrozenContract):
     kind: Literal["delivery"] = "delivery"
     request: TaskAgentDeliveryRequest
@@ -132,6 +140,7 @@ type NativeActivityFact = Annotated[
     | NativeRestoreFact
     | NativePlanFact
     | NativeStepFact
+    | NativePublicationPreviewFact
     | NativeDeliveryFact,
     Field(discriminator="kind"),
 ]

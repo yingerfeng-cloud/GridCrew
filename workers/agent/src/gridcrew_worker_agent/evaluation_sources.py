@@ -4,6 +4,7 @@ from importlib.resources import files
 
 from gridcrew_application import ArtifactService, AuthorizationService, TaskService
 from gridcrew_application.agent_decisions import AgentDecisionChecker
+from gridcrew_application.evaluation_capability_sources import EvaluationCaseCapabilitySourceService
 from gridcrew_application.evaluation_decision_sources import EvaluationCaseDecisionSourceService
 from gridcrew_application.evaluation_model_sources import EvaluationCaseModelSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
@@ -23,6 +24,7 @@ from gridcrew_persistence import (
     SqlSecurityAuditWriter,
     SqlTaskStore,
 )
+from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
@@ -100,5 +102,25 @@ def evaluation_decision_sources(
             checker,
             ModelCandidateDecoder(),
             environment=settings.env.value,
+        ),
+    )
+
+
+def evaluation_capability_sources(
+    settings: Settings, engine: AsyncEngine, client: Client
+) -> EvaluationCaseCapabilitySourceService:
+    decision_service = evaluation_decision_sources(settings, engine, client)
+    decisions = decision_service._decisions
+    assert isinstance(decisions, SqlEvaluationDecisionSources)
+    assert isinstance(decisions._models, SqlEvaluationModelSources)
+    return EvaluationCaseCapabilitySourceService(
+        decision_service._native,
+        SqlEvaluationCapabilitySources(
+            decisions._sessions,
+            decisions,
+            decisions._authorization,
+            decisions._checker._registry,
+            decisions._artifacts,
+            decisions._models._tasks,
         ),
     )

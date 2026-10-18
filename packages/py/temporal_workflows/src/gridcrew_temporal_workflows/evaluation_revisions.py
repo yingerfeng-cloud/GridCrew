@@ -9,6 +9,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeDeliveryFact,
     NativePlanFact,
     NativePreparationFact,
+    NativePublicationPreviewFact,
     NativeRestoreFact,
     NativeResumeFact,
     NativeStepFact,
@@ -101,13 +102,22 @@ class EvaluationInputHistory:
                 self.checkpoint = ref
             return
         if isinstance(
-            fact, (NativeCognitionFact, NativePlanFact, NativeStepFact, NativeDeliveryFact)
+            fact,
+            (
+                NativeCognitionFact,
+                NativePlanFact,
+                NativeStepFact,
+                NativeDeliveryFact,
+                NativePublicationPreviewFact,
+            ),
         ):
             inputs = (
                 fact.inputs
                 if isinstance(fact, NativeCognitionFact)
                 else fact.request.inputs
                 if isinstance(fact, NativePlanFact)
+                else fact.request.opening.decision.inputs
+                if isinstance(fact, NativePublicationPreviewFact)
                 else fact.request.decision.inputs
             )
             # Unknown/failed preparation remains a recorded unknown source. It cannot

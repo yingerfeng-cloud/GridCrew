@@ -56,8 +56,9 @@ class SqlTaskPublicationPreviews:
             ),
         )
 
+    @staticmethod
     def _original(
-        self, operation: ActivityOperation, tool: ToolCall, request: TaskPublicationPreviewRequest
+        operation: ActivityOperation, tool: ToolCall, request: TaskPublicationPreviewRequest
     ) -> None:
         c, ref = request.opening.decision.inputs.context, request.requirement.capability
         candidate = request.opening.decision.cognition.decision

@@ -20,6 +20,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeDeliveryReference,
     NativePlanFact,
     NativePreparationFact,
+    NativePublicationPreviewFact,
     NativeRestoreFact,
     NativeResumeFact,
     NativeRunStatus,
@@ -42,9 +43,11 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_approval import TaskAgentApprovalPreviewReference
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentCheckpointRequest
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeRequest
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 from temporalio.api.common.v1 import Payloads
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.failure.v1 import Failure
@@ -70,6 +73,7 @@ from gridcrew_temporal_workflows.task_agent import (
     DELIVER,
     EXECUTE_STEP,
     LOAD_PLAN,
+    PUBLICATION_PREVIEW,
     RESTORE,
     RESUME_INPUT,
 )
@@ -269,6 +273,18 @@ class TemporalEvaluationHistoryReader:
             return NativeCognitionFact(
                 inputs=model,
                 result=await self._decode(result, CognitiveStepResult)
+                if result is not None
+                else None,
+            )
+        if name == PUBLICATION_PREVIEW:
+            preview = await self._decode(inputs, TaskPublicationPreviewRequest)
+            original = preview.opening.decision
+            self._inputs(target, original.inputs)
+            if (original.tenant_id, original.task_id) != (target.tenant_id, target.task_id):
+                raise EvaluationNativeUnavailable("evaluation.native.preview_mismatch")
+            return NativePublicationPreviewFact(
+                request=preview,
+                result=await self._decode(result, TaskAgentApprovalPreviewReference)
                 if result is not None
                 else None,
             )
