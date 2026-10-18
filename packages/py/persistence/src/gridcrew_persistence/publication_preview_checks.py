@@ -292,16 +292,36 @@ class SqlPublicationPreviewChecks:
         policy_ref = body.content.data_scope_policy
         if policy_ref is None:
             raise InvalidMutation("Preview requires its fixed data scope policy")
+        policy_parent = await self.policies.get_object(
+            subject, AssetKind.DATA_SCOPE_POLICY, policy_ref.object_id
+        )
         policy = await self.policies.get_version(
             subject, AssetKind.DATA_SCOPE_POLICY, policy_ref.object_id, policy_ref.version
         )
         definition = policy.snapshot.definition
-        if policy.checksum != policy_ref.checksum or not isinstance(
-            definition, DataScopePolicyDefinition
+        if (
+            policy_parent.status != "active"
+            or policy.checksum != policy_ref.checksum
+            or payload_checksum(policy.snapshot.model_dump(mode="json")) != policy_ref.checksum
+            or (
+                policy.snapshot.kind,
+                policy.snapshot.scope,
+                policy.snapshot.object_id,
+                policy.snapshot.version,
+            )
+            != (policy_ref.kind, policy_ref.scope, policy_ref.object_id, policy_ref.version)
+            or not isinstance(definition, DataScopePolicyDefinition)
+            or (definition.workspace_ids and task.workspace_id not in definition.workspace_ids)
         ):
             raise InvalidMutation("Preview data scope policy changed")
         scope = ResourceScope(c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id)
         targets = (
+            (
+                AuthorizationRequest(
+                    Action.WORKSPACE_READ.value, "workspace", task.workspace_id, scope
+                ),
+                ResourceAttributes(status="active"),
+            ),
             (
                 AuthorizationRequest(
                     Action.MODEL_INPUT_EXPORT.value, "model_input", artifact.id, scope

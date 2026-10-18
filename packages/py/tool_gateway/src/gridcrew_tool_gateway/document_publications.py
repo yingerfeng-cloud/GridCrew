@@ -321,10 +321,14 @@ class DocumentPublicationGateway:
         permit = await self._require(subject, intent, "lookup")
         permit, credential = await self._credential(subject, intent, "lookup", permit)
         await self.authority.dispatch(subject, intent, permit, "lookup")
-        return await self._lookup(permit, credential, intent)
+        return await self._lookup(subject, permit, credential, intent)
 
     async def _lookup(
-        self, permit: PublicationPermit, credential: str, intent: DocumentPublicationIntent
+        self,
+        subject: AuthorizationSubject,
+        permit: PublicationPermit,
+        credential: str,
+        intent: DocumentPublicationIntent,
     ) -> PublicationObservation | None:
         status, raw, observed = await _http(
             permit,
@@ -341,10 +345,12 @@ class DocumentPublicationGateway:
                 intent.checksum,
             ):
                 raise PublicationOutcomeUnknown("publication_absence_receipt_mismatch")
+            await self.authority.observe(subject, intent, permit, "lookup", status, raw, observed)
             return None
         output = _validate(DocumentPublicationReceipt, raw)
         if not _receipt_matches(intent, output):
             raise PublicationOutcomeUnknown("publication_lookup_receipt_mismatch")
+        await self.authority.observe(subject, intent, permit, "lookup", status, raw, observed)
         return PublicationObservation(intent, output, raw, observed)
 
     async def publish(
@@ -365,7 +371,8 @@ class DocumentPublicationGateway:
         )
         # Every attempt queries first; an unavailable/invalid query never licenses a PUT.
         await self.authority.dispatch(subject, intent, permit, "lookup")
-        prior = await self._lookup(permit, credential, intent)
+        prior = await self._lookup(subject, permit, credential, intent)
+        wrote = False
         if prior is None:
             latest = await self._require(subject, intent, "write")
             if latest != permit:
@@ -380,6 +387,7 @@ class DocumentPublicationGateway:
             )
             output = _validate(DocumentPublicationReceipt, raw)
             prior = PublicationObservation(intent, output, raw, observed)
+            wrote = True
         result = prior.value
         if (
             not isinstance(result, DocumentPublicationReceipt)
@@ -400,6 +408,12 @@ class DocumentPublicationGateway:
             )
         ):
             raise PublicationOutcomeUnknown("publication_write_receipt_mismatch")
+        # For a PUT this is its response; a recovered lookup was already captured
+        # under the lookup send. No fabricated second write send is recorded.
+        if wrote:
+            await self.authority.observe(
+                subject, intent, permit, "write", 200, prior.raw_response, prior.observed_at
+            )
         # Preserve the physical result even if a deadline/cancellation wins after commit.
         # A later current-source reader decides whether Temporal can apply this fact.
         return prior

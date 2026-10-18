@@ -85,6 +85,23 @@ class PublicationAuthority(Protocol):
         """Fence and persist this physical request's native identity and bounded budget slot."""
         ...
 
+    async def observe(
+        self,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        phase: Literal["lookup", "write"],
+        status: int,
+        raw_response: bytes,
+        observed_at: datetime,
+    ) -> None:
+        """Persist bounded physical bytes under the original send, including late responses.
+
+        An actual checked absence response is required before a write dispatch. This
+        records physical facts only; current authority is required again to apply them.
+        """
+        ...
+
 
 class PublicationCredentials(Protocol):
     async def resolve(self, permit: PublicationPermit) -> str | None: ...

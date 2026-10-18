@@ -43,6 +43,7 @@ from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
+from gridcrew_persistence.publication_write_checks import SqlPublicationWriteChecks
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_agent_approval_escalation import SqlTaskAgentApprovalEscalation
@@ -53,6 +54,7 @@ from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_review_inputs import SqlTaskAgentReviewInputs
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
+from gridcrew_persistence.task_publication_dispatches import SqlTaskPublicationDispatches
 from gridcrew_persistence.task_publication_previews import SqlTaskPublicationPreviews
 from gridcrew_temporal_workflows.agent_approval_execution import (
     TemporalTaskAgentApprovalRoundVerifier,
@@ -60,6 +62,9 @@ from gridcrew_temporal_workflows.agent_approval_execution import (
 from gridcrew_temporal_workflows.approval_escalation import TemporalApprovalEscalationVerifier
 from gridcrew_temporal_workflows.publication_preview_execution import (
     TemporalTaskPublicationPreviewVerifier,
+)
+from gridcrew_temporal_workflows.publication_write_execution import (
+    TemporalTaskPublicationWriteVerifier,
 )
 from gridcrew_temporal_workflows.review_agent_execution import TemporalTaskAgentReviewVerifier
 from gridcrew_temporal_workflows.task_agent_execution import (
@@ -137,6 +142,7 @@ class CapabilityComposition:
     review_inputs: TaskAgentReviewActivities | None = None
     approval_escalation: TaskAgentApprovalEscalationActivities | None = None
     publication_previews: TaskPublicationPreviewActivities | None = None
+    publication_dispatches: SqlTaskPublicationDispatches | None = None
 
 
 def capability_activities(
@@ -164,8 +170,36 @@ def capability_activities(
         registry,
         bindings.connector_targets,
     )
+    plan_reader = SqlTaskAgentPlanReader(
+        sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
+    )
+    preview_store = SqlTaskPublicationPreviews(
+        SqlPublicationPreviewChecks(
+            sessions,
+            plan_reader,
+            TemporalTaskPublicationPreviewVerifier(client),
+            authorization,
+            registry,
+            environments,
+            policies,
+            artifacts,
+            SqlModelInputExportProof(
+                authorization,
+                policies,
+                artifacts,
+                PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+                EvaluationSourceReader(
+                    SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
+                ),
+            ),
+            *publication_bindings(),
+        )
+    )
+    preview_evidence = SqlPublicationPreviewEvidence(
+        preview_store, authorization, bindings.collector, artifacts
+    )
     native = TemporalTaskAgentStepVerifier(client)
-    source = SqlTaskAgentStepReader(sessions, bindings.decisions, native)
+    source = SqlTaskAgentStepReader(sessions, bindings.decisions, native, preview_evidence)
     registrations = SqlCapabilityRegistrations(sessions, source, authorization)
     contracts = platform_agent_contracts()
     nested = SqlNestedToolCalls(sessions, registrations, native, NestedToolResolver(contracts))
@@ -236,34 +270,6 @@ def capability_activities(
         TaskFileSkillExecutor(file_skills, file_gateway, file_results),
         TaskCitationSkillExecutor(citations, doc_gateway, doc_results),
     )
-    plan_reader = SqlTaskAgentPlanReader(
-        sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
-    )
-    preview_store = SqlTaskPublicationPreviews(
-        SqlPublicationPreviewChecks(
-            sessions,
-            plan_reader,
-            TemporalTaskPublicationPreviewVerifier(client),
-            authorization,
-            registry,
-            environments,
-            policies,
-            artifacts,
-            SqlModelInputExportProof(
-                authorization,
-                policies,
-                artifacts,
-                PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
-                EvaluationSourceReader(
-                    SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
-                ),
-            ),
-            *publication_bindings(),
-        )
-    )
-    preview_evidence = SqlPublicationPreviewEvidence(
-        preview_store, authorization, bindings.collector, artifacts
-    )
     return CapabilityComposition(
         TaskAgentPlanActivities(plan_reader),
         TaskCapabilityActivities(executor),
@@ -312,6 +318,16 @@ def capability_activities(
         TaskPublicationPreviewActivities(
             TaskPublicationPreviewExecutor(
                 preview_store, preview_evidence, PublicationPreviewCredentials(bindings.credentials)
+            )
+        ),
+        SqlTaskPublicationDispatches(
+            SqlPublicationWriteChecks(
+                bindings.decisions,
+                TemporalTaskPublicationWriteVerifier(client),
+                preview_store.checks,
+                preview_evidence,
+                outputs,
+                PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
             )
         ),
     )

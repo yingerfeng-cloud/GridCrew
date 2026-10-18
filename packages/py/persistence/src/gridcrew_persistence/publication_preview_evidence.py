@@ -476,6 +476,17 @@ class SqlPublicationPreviewEvidence:
         parameters: FrozenContract,
         subject: AuthorizationSubject,
     ) -> TaskAgentApprovalPreviewReference:
+        reference, _ = await self.read(request, step_key, capability, parameters, subject)
+        return reference
+
+    async def read(
+        self,
+        request: TaskAgentApprovalOpenRequest,
+        step_key: str,
+        capability: AssetVersionContract,
+        parameters: FrozenContract,
+        subject: AuthorizationSubject,
+    ) -> tuple[TaskAgentApprovalPreviewReference, TaskPublicationPreviewEvidence]:
         if type(parameters) is not DocumentPublicationInput:
             raise InvalidMutation("Approval requires exact publication parameters")
         requirement = TaskAgentPreviewRequirement(
@@ -535,4 +546,4 @@ class SqlPublicationPreviewEvidence:
                 raise InvalidMutation("Preview authority changed while reading its Evidence")
         await self._facts(original, document)
         await require_current_actions(self.authorization, subject, tuple(targets))
-        return reference
+        return reference, document

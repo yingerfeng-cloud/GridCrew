@@ -1,8 +1,9 @@
-"""One Task-wide count for legacy Tool attempts and publication preview dispatch slots."""
+"""One Task-wide count for legacy Tool attempts and every publication physical send."""
 
 from uuid import UUID
 
 from gridcrew_application import InvalidMutation
+from gridcrew_contracts.task_publication_dispatches import PUBLICATION_SEND_OPERATION
 from gridcrew_contracts.task_publication_previews import PREVIEW_OPERATION
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +24,7 @@ async def used_tool_operations(session: AsyncSession, tenant_id: UUID, task_id: 
         .where(
             ActivityOperation.tenant_id == tenant_id,
             ActivityOperation.task_id == task_id,
-            ActivityOperation.operation_type == PREVIEW_OPERATION,
+            ActivityOperation.operation_type.in_((PREVIEW_OPERATION, PUBLICATION_SEND_OPERATION)),
             ActivityOperation.attempt_count > 0,
         )
     )

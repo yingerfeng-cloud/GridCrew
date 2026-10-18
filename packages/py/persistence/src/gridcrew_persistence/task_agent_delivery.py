@@ -3,6 +3,7 @@
 from gridcrew_application import InvalidMutation
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.model_execution import NativeTaskAgentDeliveryVerifier
+from gridcrew_application.task_agent_approvals import TaskAgentApprovalPreviewReader
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
@@ -42,8 +43,10 @@ class SqlTaskAgentDeliveryReader:
         sessions: async_sessionmaker[AsyncSession],
         decisions: SqlAgentDecisionEvidence,
         native: NativeTaskAgentDeliveryVerifier,
+        previews: TaskAgentApprovalPreviewReader | None = None,
     ) -> None:
         self._sessions, self._decisions, self._native = sessions, decisions, native
+        self._previews = previews
 
     async def read_checked(
         self, request: TaskAgentDeliveryRequest
@@ -61,7 +64,7 @@ class SqlTaskAgentDeliveryReader:
                 await self._native.verify(binding, request)
 
             plan, checked, binding = await SqlTaskAgentApprovedPlans(
-                self._sessions, self._decisions
+                self._sessions, self._decisions, self._previews
             ).read(request, verify)
             if plan != request.plan:
                 raise InvalidMutation("Approved delivery differs from its exact original plan")

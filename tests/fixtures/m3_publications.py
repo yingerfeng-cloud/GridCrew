@@ -69,6 +69,19 @@ class PublicationAuthorityDouble:
         if self.denied or permit.intent_checksum != intent.checksum:
             raise AuthorizationDenied("synthetic publication dispatch revoked")
 
+    async def observe(
+        self,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        phase: Literal["lookup", "write"],
+        status: int,
+        raw_response: bytes,
+        observed_at: datetime,
+    ) -> None:
+        # Explicit transport-only double. The production port persists original sends.
+        assert phase in {"lookup", "write"} and status in {200, 404} and raw_response
+
 
 class PublicationCredentialDouble:
     def __init__(self, authority: PublicationAuthorityDouble) -> None:

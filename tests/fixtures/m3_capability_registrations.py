@@ -95,7 +95,7 @@ class RegistrationFixture:
                 return sum(
                     r.tenant_id == values["tenant_id_1"]
                     and r.task_id == values["task_id_1"]
-                    and r.operation_type == values["operation_type_1"]
+                    and r.operation_type in values["operation_type_1"]
                     and r.attempt_count > 0
                     for r in self.rows.get(ActivityOperation, [])
                 )

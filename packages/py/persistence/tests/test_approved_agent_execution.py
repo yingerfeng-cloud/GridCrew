@@ -155,3 +155,49 @@ def test_credit_cannot_be_reset_or_reassigned_by_a_continuation_body() -> None:
     ):
         with pytest.raises(ValidationError):
             TaskAgentApprovalExecution.model_validate({**body, field: value})
+
+
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "round",
+        "decision",
+        "receipt",
+        "command",
+        "preparation",
+        "run",
+        "generation",
+        "removed_receipt",
+    ],
+)
+async def test_approval_facts_are_reloaded_after_slow_source_reads(
+    monkeypatch: pytest.MonkeyPatch,
+    fact: str,
+) -> None:
+    f, reader, request, _ = await approved_step(monkeypatch)
+    original = SqlTaskAgentApprovalSubjects._sources
+
+    async def changed(*args, **kwargs):  # type: ignore[no-untyped-def]
+        value = await original(*args, **kwargs)
+        if fact == "round":
+            f.rounds[f.frame.approval_id, 1].status_view = "rejected"
+        elif fact == "decision":
+            f.decisions[0].authorization_result = {"allowed": False}
+        elif fact == "receipt":
+            f.command_receipts[-1].result_code = "rejected"
+        elif fact == "command":
+            command = f.commands[f.decisions[0].command_id]
+            command.payload = {**command.payload, "decision": "rejected"}
+        elif fact == "preparation":
+            f.subject_operations[f.frame.preparation.operation_id].result_digest = "f" * 64
+        elif fact == "run":
+            f.run.close_status = "cancelled"
+        elif fact == "generation":
+            f.chain.current_generation += 1
+        else:
+            f.command_receipts.clear()
+        return value
+
+    monkeypatch.setattr(SqlTaskAgentApprovalSubjects, "_sources", changed)
+    with pytest.raises(InvalidMutation):
+        await reader.read(request)

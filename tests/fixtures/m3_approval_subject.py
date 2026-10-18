@@ -234,6 +234,10 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
 
     async def scalar(self, query: Any) -> Any:
         cls = query.column_descriptions[0].get("entity")
+        if cls is ActivityOperation:
+            identity = query.compile().params.get("operation_id_1")
+            if identity is not None and identity != self.operation.operation_id:
+                return self.subject_operations.get(identity)
         if cls is Principal:
             return self.principals.get(query.compile().params["id_1"])
         if cls in {InputRevision, Approval, ApprovalDecision, ApprovalRound}:

@@ -199,6 +199,10 @@ class AgentEvidenceFixture(InputStoreFixture):
             return self.release
         if entity is ActivityOperation:
             return self.operation
+        if entity is WorkflowExecutionChain:
+            return self.chain
+        if entity is WorkflowExecutionRun:
+            return self.run
         return await super().scalar(query)
 
     async def get(self, cls: type[Any], identity: object) -> object:

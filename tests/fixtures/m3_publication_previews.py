@@ -50,11 +50,16 @@ from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_models import ToolCall
 from gridcrew_persistence.models import (
     ActivityOperation,
+    Approval,
+    ApprovalDecision,
+    ApprovalRound,
     ArtifactEvidenceLink,
     AuditEvent,
+    CommandReceipt,
     Evidence,
     OutboxEvent,
     PermissionPolicyVersion,
+    TaskCommand,
 )
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
@@ -109,7 +114,9 @@ class PreviewIAM:
                     policy_checksum(effect="allow", actions=actions, conditions={}),
                     ScopeType.TENANT,
                 ),
-            ),
+            )
+            if actions
+            else (),
         )
 
     async def record_denial(self, **_: Any) -> None:
@@ -226,7 +233,7 @@ class PreviewRows:
             return sum(
                 r.tenant_id == values["tenant_id_1"]
                 and r.task_id == values["task_id_1"]
-                and r.operation_type == values["operation_type_1"]
+                and r.operation_type in values["operation_type_1"]
                 and r.attempt_count > 0
                 for r in self.base.subject_operations.values()
             )
@@ -253,6 +260,9 @@ class PreviewRows:
             return next((r for r in self.rows.get(model, []) if r.id == identity), None)
         return await self.base.get(model, identity)
 
+    async def scalars(self, query: Any) -> Any:
+        return await self.base.scalars(query)
+
     async def execute(self, query: object, parameters: object) -> None:
         self.locks.append(parameters)
 
@@ -262,9 +272,24 @@ class PreviewRows:
     def add(self, row: Any) -> None:
         if type(row) is self.fail_on:
             raise RuntimeError("synthetic.preview.transaction")
-        if isinstance(row, (ActivityOperation, Evidence)):
+        if isinstance(
+            row,
+            (
+                ActivityOperation,
+                Evidence,
+                Approval,
+                ApprovalRound,
+                ApprovalDecision,
+                TaskCommand,
+                CommandReceipt,
+            ),
+        ):
             self.base.add(row)
         self.rows.setdefault(type(row), []).append(row)
+
+    def add_all(self, rows: Any) -> None:
+        for row in rows:
+            self.add(row)
 
 
 class PreviewFixture:
@@ -295,7 +320,11 @@ class PreviewFixture:
 
     @classmethod
     async def create(
-        cls, monkeypatch: pytest.MonkeyPatch, origin: str = "http://127.0.0.1:18391"
+        cls,
+        monkeypatch: pytest.MonkeyPatch,
+        origin: str = "http://127.0.0.1:18391",
+        *,
+        with_rounds: bool = False,
     ) -> "PreviewFixture":
         self = cls()
         d = publication_plan_fixture()
@@ -371,7 +400,14 @@ class PreviewFixture:
         d.rebind()
         # The original factory now captures this actual typed publication decision.
         monkeypatch.setattr("tests.fixtures.m3_approval_subject.DecisionFixture", lambda: d)
-        self.base = await ApprovalSubjectFixture.create(monkeypatch, automatic_seconds=300)
+        if with_rounds:
+            from tests.fixtures.m3_approval_round import ApprovalRoundFixture
+
+            self.base = await ApprovalRoundFixture.create(
+                monkeypatch, prepare_subject=False, automatic_seconds=300
+            )
+        else:
+            self.base = await ApprovalSubjectFixture.create(monkeypatch, automatic_seconds=300)
         self.database = PreviewRows(self.base, permission)
         wrapper = SimpleNamespace(
             f=SimpleNamespace(

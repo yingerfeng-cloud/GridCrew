@@ -318,3 +318,15 @@ class BoundPublicationPreviewAuthority:
     ) -> None:
         await self.capture_preflight(self.request)
         await self.store.dispatch(self.request, subject, intent, permit, request_phase)
+
+    async def observe(
+        self,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        phase: str,
+        status: int,
+        raw_response: bytes,
+        observed_at: datetime,
+    ) -> None:
+        raise InvalidMutation("Preview authority cannot capture publication lookup or write")
