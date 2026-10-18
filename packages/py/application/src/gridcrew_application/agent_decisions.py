@@ -119,31 +119,43 @@ class CheckedAgentDecision:
         This method does not validate those receipts and never authorizes a tool call.
         Missing user input requires a new input revision and a fresh decision.
         """
-        steps = {step.proposal.step_key: step for step in self.steps}
-        step = steps.get(step_key)
-        if step is None or step.missing_parameters:
-            raise AgentDecisionError("agent.parameters_incomplete")
-        arguments = _object(step.arguments_json)
-        for ref in step.proposal.input_references:
-            if not isinstance(ref.value, AgentStepInput):
-                continue
-            producer = steps[ref.value.step_key]
-            output = prior_outputs.get(ref.value.step_key)
-            if type(output) is not producer.contract.output_type:
-                raise AgentDecisionError("agent.output_contract_mismatch")
-            # Revalidate even an internal model_construct/model_copy value before use.
-            assert output is not None
-            try:
-                checked = producer.contract.output_type.model_validate_json(
-                    output.model_dump_json(), strict=True
-                )
-            except ValidationError:
-                raise AgentDecisionError("agent.output_contract_mismatch") from None
-            arguments[ref.parameter] = _path(checked.model_dump(mode="json"), ref.value.path)
+        return materialize_checked_step(self.steps, step_key, prior_outputs)
+
+
+def materialize_checked_step(
+    checked_steps: tuple[CheckedAgentStep, ...],
+    step_key: str,
+    prior_outputs: dict[str, FrozenContract],
+) -> FrozenContract:
+    """Pure argument reconstruction shared by execution and historical content checks.
+
+    Callers must independently prove prior outputs. This function grants no permit.
+    """
+    steps = {step.proposal.step_key: step for step in checked_steps}
+    step = steps.get(step_key)
+    if step is None or step.missing_parameters:
+        raise AgentDecisionError("agent.parameters_incomplete")
+    arguments = _object(step.arguments_json)
+    for ref in step.proposal.input_references:
+        if not isinstance(ref.value, AgentStepInput):
+            continue
+        producer = steps[ref.value.step_key]
+        output = prior_outputs.get(ref.value.step_key)
+        if type(output) is not producer.contract.output_type:
+            raise AgentDecisionError("agent.output_contract_mismatch")
+        # Revalidate even an internal model_construct/model_copy value before use.
+        assert output is not None
         try:
-            return step.contract.input_type.model_validate_json(_encode(arguments), strict=True)
+            checked = producer.contract.output_type.model_validate_json(
+                output.model_dump_json(), strict=True
+            )
         except ValidationError:
-            raise AgentDecisionError("agent.parameters_invalid") from None
+            raise AgentDecisionError("agent.output_contract_mismatch") from None
+        arguments[ref.parameter] = _path(checked.model_dump(mode="json"), ref.value.path)
+    try:
+        return step.contract.input_type.model_validate_json(_encode(arguments), strict=True)
+    except ValidationError:
+        raise AgentDecisionError("agent.parameters_invalid") from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +166,7 @@ class HistoricalAgentDecisionCheck:
     response_checksum: str
     requires_approval: bool
     planned_tool_operations: int
+    steps: tuple[CheckedAgentStep, ...] = field(repr=False)
 
 
 def _encode(value: object) -> str:
@@ -294,14 +307,17 @@ class AgentDecisionChecker:
         result = await self._check_sources(
             subject=subject, request=request, release=release, response=response, historical=True
         )
-        await self._check_sources(
+        current = await self._check_sources(
             subject=subject, request=request, release=release, response=response, historical=True
         )
+        if current != result:
+            raise AgentDecisionError("agent.sources_changed")
         return HistoricalAgentDecisionCheck(
             result.proposal,
             result.response_checksum,
             result.requires_approval,
             result.planned_tool_operations,
+            result.steps,
         )
 
     async def _check_sources(

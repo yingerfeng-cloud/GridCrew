@@ -1,6 +1,8 @@
 """Collect closed-case decision sources; nothing here grants execution or a passing score."""
 
 import asyncio
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Protocol
 from uuid import UUID
 
@@ -8,6 +10,7 @@ from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSource
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.agent_decisions import HistoricalAgentDecisionCheck
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 
@@ -16,6 +19,20 @@ class EvaluationDecisionSourceReader(Protocol):
     async def read(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
     ) -> EvaluationCaseDecisionSources: ...
+
+
+@dataclass(frozen=True, slots=True)
+class HistoricalDecisionAnalysis:
+    """Internal checked parameters; never serialized as an execution witness or model text."""
+
+    source: EvaluationCaseDecisionSources
+    checks: Mapping[UUID, HistoricalAgentDecisionCheck] = field(repr=False)
+
+
+class EvaluationDecisionAnalysisReader(EvaluationDecisionSourceReader, Protocol):
+    async def read_with_checks(
+        self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
+    ) -> HistoricalDecisionAnalysis: ...
 
 
 class EvaluationCaseDecisionSourceService:

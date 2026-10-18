@@ -5,6 +5,7 @@ import base64
 import hashlib
 from datetime import UTC, datetime
 from importlib.resources import files
+from types import MappingProxyType
 from typing import Literal
 from uuid import UUID, uuid5
 
@@ -19,9 +20,11 @@ from gridcrew_application import (
 from gridcrew_application.agent_decisions import (
     AgentDecisionChecker,
     AgentDecisionError,
+    HistoricalAgentDecisionCheck,
     decision_identity,
 )
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
+from gridcrew_application.evaluation_decision_sources import HistoricalDecisionAnalysis
 from gridcrew_application.evaluation_model_sources import EvaluationModelSourceReader
 from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_call_identity import model_request_hash
@@ -229,7 +232,7 @@ class SqlEvaluationDecisionSources:
         reads: _EvidenceReads,
         release: AssembledReleaseSnapshot,
         models: EvaluationCaseModelSources,
-    ) -> HistoricalDecisionSource:
+    ) -> tuple[HistoricalDecisionSource, HistoricalAgentDecisionCheck | None]:
         doc = AgentDecisionEvidenceDocument.model_validate(evidence.verification_details)
         c = request.context
         facts = doc.model_dump(
@@ -338,7 +341,7 @@ class SqlEvaluationDecisionSources:
             result, reason = "checked_candidate", "agent.decision.checked_candidate"
         digest = payload_checksum(checked.proposal.model_dump(mode="json")) if checked else None
         approval = checked.requires_approval if checked else None
-        return HistoricalDecisionSource(
+        source = HistoricalDecisionSource(
             reference=_reference(evidence.id, doc),
             attempt=send.attempt,
             candidate_checksum=doc.candidate_checksum,
@@ -355,6 +358,7 @@ class SqlEvaluationDecisionSources:
             agrees_with_recorded=(result, reason, digest, approval)
             == (doc.result, doc.reason_code, doc.parsed_decision_checksum, doc.requires_approval),
         )
+        return source, checked
 
     async def _messages(
         self, subject: AuthorizationSubject, reads: _EvidenceReads, identity: UUID
@@ -441,6 +445,11 @@ class SqlEvaluationDecisionSources:
     async def read(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
     ) -> EvaluationCaseDecisionSources:
+        return (await self.read_with_checks(subject, source)).source
+
+    async def read_with_checks(
+        self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
+    ) -> HistoricalDecisionAnalysis:
         try:
             async with asyncio.timeout(45):
                 return await self._read(subject, source)
@@ -453,13 +462,14 @@ class SqlEvaluationDecisionSources:
 
     async def _read(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
-    ) -> EvaluationCaseDecisionSources:
+    ) -> HistoricalDecisionAnalysis:
         if source.runs[-1].status in {"running", "continued_as_new"}:
             raise InvalidMutation("Historical decisions require a closed native Task chain")
         models = await self._models.read(subject, source)
         model_stamp = payload_checksum(models.model_dump(mode="json"))
         reads = _EvidenceReads(self._artifacts, subject)
         decisions: dict[UUID, HistoricalDecisionSource] = {}
+        checks: dict[UUID, HistoricalAgentDecisionCheck] = {}
         repairs: list[HistoricalRepairSource] = []
         async with self._sessions() as session:
             rows = await _rows(session, subject.tenant_id, source.task_id)
@@ -500,7 +510,7 @@ class SqlEvaluationDecisionSources:
                     raise InvalidMutation("Historical decision has no original send binding")
                 release = await self._release(session, subject, request)
                 releases[doc.call_id] = release
-                decisions[evidence.id] = await self._decision(
+                decision, checked = await self._decision(
                     subject,
                     evidence,
                     request,
@@ -512,6 +522,9 @@ class SqlEvaluationDecisionSources:
                     release,
                     models,
                 )
+                decisions[evidence.id] = decision
+                if checked is not None:
+                    checks[evidence.id] = checked
             for raw in manifest:
                 if raw.source_kind == REPAIR_KIND:
                     repairs.append(
@@ -593,9 +606,12 @@ class SqlEvaluationDecisionSources:
         ):
             raise InvalidMutation("Historical model sources changed during decision reads")
         await reads.recheck()
-        return EvaluationCaseDecisionSources(
-            models=models,
-            rechecker_checksum=self._checksum,
-            decisions=tuple(decisions.values()),
-            repairs=tuple(repairs),
+        return HistoricalDecisionAnalysis(
+            EvaluationCaseDecisionSources(
+                models=models,
+                rechecker_checksum=self._checksum,
+                decisions=tuple(decisions.values()),
+                repairs=tuple(repairs),
+            ),
+            MappingProxyType(checks),
         )

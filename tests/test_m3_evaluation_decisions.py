@@ -64,6 +64,26 @@ async def test_history_has_both_original_failure_and_repaired_decision_without_n
         assert private not in raw
 
 
+async def test_internal_historical_checks_come_from_original_bytes_without_an_execution_permit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await EvaluationDecisionFixture.collected(monkeypatch)
+    analysis = await f.decision_reader.read_with_checks(f.collector, f.native)
+    assert f.result.decision is not None
+    identity = f.result.decision.evidence_id
+    checked = analysis.checks[identity]
+    assert checked.steps and not hasattr(checked, "materialize")
+    assert payload_checksum(checked.proposal.model_dump(mode="json")) == next(
+        d.recheck_parsed_checksum
+        for d in analysis.source.decisions
+        if d.reference.evidence_id == identity
+    )
+    assert "arguments_json" not in repr(analysis)
+    assert "goal_summary" not in repr(analysis)
+    with pytest.raises(TypeError):
+        analysis.checks[uuid4()] = checked  # type: ignore[index]
+
+
 @pytest.mark.parametrize("repair,invalid", [(False, False), (True, True)])
 async def test_no_repair_and_failed_repair_remain_distinct(
     monkeypatch: pytest.MonkeyPatch, repair: bool, invalid: bool

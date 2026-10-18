@@ -1,10 +1,12 @@
 """Historical evaluation composition, independent of live model credentials and permits."""
 
+from functools import partial
 from importlib.resources import files
 
 from gridcrew_application import ArtifactService, AuthorizationService, TaskService
 from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_application.evaluation_capability_sources import EvaluationCaseCapabilitySourceService
+from gridcrew_application.evaluation_content_sources import EvaluationCaseContentSourceService
 from gridcrew_application.evaluation_decision_sources import EvaluationCaseDecisionSourceService
 from gridcrew_application.evaluation_model_sources import EvaluationCaseModelSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
@@ -25,6 +27,7 @@ from gridcrew_persistence import (
     SqlTaskStore,
 )
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
+from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
@@ -34,6 +37,7 @@ from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHis
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.platform_tools import _inspect_file
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
@@ -122,5 +126,21 @@ def evaluation_capability_sources(
             decisions._checker._registry,
             decisions._artifacts,
             decisions._models._tasks,
+        ),
+    )
+
+
+def evaluation_content_sources(
+    settings: Settings, engine: AsyncEngine, client: Client
+) -> EvaluationCaseContentSourceService:
+    capability_service = evaluation_capability_sources(settings, engine, client)
+    inventory = capability_service._capabilities
+    assert isinstance(inventory, SqlEvaluationCapabilitySources)
+    decisions = inventory._decisions
+    assert isinstance(decisions, SqlEvaluationDecisionSources)
+    return EvaluationCaseContentSourceService(
+        capability_service._native,
+        SqlEvaluationContentSources(
+            inventory, decisions, deployed_agent_contracts(), partial(_inspect_file, bounded=True)
         ),
     )
