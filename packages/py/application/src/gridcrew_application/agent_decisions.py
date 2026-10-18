@@ -146,6 +146,16 @@ class CheckedAgentDecision:
             raise AgentDecisionError("agent.parameters_invalid") from None
 
 
+@dataclass(frozen=True, slots=True)
+class HistoricalAgentDecisionCheck:
+    """Read-only semantic recheck; intentionally has no step materialization method."""
+
+    proposal: AgentDecision = field(repr=False)
+    response_checksum: str
+    requires_approval: bool
+    planned_tool_operations: int
+
+
 def _encode(value: object) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
@@ -261,6 +271,48 @@ class AgentDecisionChecker:
     ) -> CheckedAgentDecision:
         # A JSON field such as approved/active/authorization_allowed cannot satisfy this check.
         await self._native.verify(binding, request)
+        result = await self._check_sources(
+            subject=subject, request=request, release=release, response=response, historical=False
+        )
+        await self._native.verify(binding, request)
+        return result
+
+    async def recheck_for_evaluation(
+        self,
+        *,
+        subject: AuthorizationSubject,
+        request: ModelCallRequest,
+        release: AssembledReleaseSnapshot,
+        response: bytes,
+    ) -> HistoricalAgentDecisionCheck:
+        """Use the current reader's rights and original immutable versions, not a live lease.
+
+        The caller must prove the closed native chain, original request and response bytes.
+        Re-read every source after I/O; a historical executor is never impersonated.
+        Current object activation is execution eligibility, not historical content identity.
+        """
+        result = await self._check_sources(
+            subject=subject, request=request, release=release, response=response, historical=True
+        )
+        await self._check_sources(
+            subject=subject, request=request, release=release, response=response, historical=True
+        )
+        return HistoricalAgentDecisionCheck(
+            result.proposal,
+            result.response_checksum,
+            result.requires_approval,
+            result.planned_tool_operations,
+        )
+
+    async def _check_sources(
+        self,
+        *,
+        subject: AuthorizationSubject,
+        request: ModelCallRequest,
+        release: AssembledReleaseSnapshot,
+        response: bytes,
+        historical: bool,
+    ) -> CheckedAgentDecision:
         parsed = self.validator.validate(response)
         proposal = parsed.value
         c, pin = request.context, request.context.release
@@ -268,7 +320,7 @@ class AgentDecisionChecker:
             request.output_contract != parsed.contract
             or proposal.identity != decision_identity(request)
             or subject.tenant_id != c.scope.tenant_id
-            or subject.principal_id != c.actor_principal_id
+            or (not historical and subject.principal_id != c.actor_principal_id)
             or payload_checksum(release.model_dump(mode="json")) != pin.checksum
             or (release.scope, release.release_version) != (pin.scope, pin.version)
             or (release.scope.tenant_id, release.scope.organization_id)
@@ -338,7 +390,7 @@ class AgentDecisionChecker:
             record = await self._registry.get_object(subject, kind, ref.object_id)
             version = await self._registry.get_version(subject, kind, ref.object_id, ref.version)
             if (
-                record.status != "active"
+                (not historical and record.status != "active")
                 or version.descriptor().to_payload() != node.descriptor.model_dump(mode="json")
                 or {d.reference for d in version.definition.dependencies}
                 != {asset_reference_from_contract(d.reference) for d in node.dependencies}
@@ -513,7 +565,6 @@ class AgentDecisionChecker:
             claim.evidence_key not in evidence_keys for claim in proposal.claims
         ):
             raise AgentDecisionError("agent.claim_without_evidence")
-        await self._native.verify(binding, request)
         return CheckedAgentDecision(
             proposal, parsed.response_checksum, tuple(checked_steps), approval, operations
         )

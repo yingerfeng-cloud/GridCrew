@@ -1,12 +1,21 @@
 """Historical evaluation composition, independent of live model credentials and permits."""
 
+from importlib.resources import files
+
 from gridcrew_application import ArtifactService, AuthorizationService, TaskService
+from gridcrew_application.agent_decisions import AgentDecisionChecker
+from gridcrew_application.evaluation_decision_sources import EvaluationCaseDecisionSourceService
 from gridcrew_application.evaluation_model_sources import EvaluationCaseModelSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Settings
 from gridcrew_model_gateway.http_transport import encode_chat_payload
-from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
+from gridcrew_model_gateway.transport_receipt import (
+    ModelCandidateDecoder,
+    normalize_transport_receipt,
+)
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import (
     SqlArtifactStore,
@@ -14,9 +23,15 @@ from gridcrew_persistence import (
     SqlSecurityAuditWriter,
     SqlTaskStore,
 )
+from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
+from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
+from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
@@ -54,6 +69,36 @@ def evaluation_model_sources(
             blobs,
             normalize_transport_receipt,
             encode_chat_payload,
+            environment=settings.env.value,
+        ),
+    )
+
+
+def evaluation_decision_sources(
+    settings: Settings, engine: AsyncEngine, client: Client
+) -> EvaluationCaseDecisionSourceService:
+    model_service = evaluation_model_sources(settings, engine, client)
+    models = model_service._models
+    assert isinstance(models, SqlEvaluationModelSources)
+    deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    checker = AgentDecisionChecker(
+        RegistryService(models._authorization, SqlRegistryStore.from_engine(engine), deployment),
+        RuntimePolicyService(models._authorization, SqlRuntimePolicyStore.from_engine(engine)),
+        models._artifacts,
+        TemporalModelExecutionVerifier(client),
+        deployed_agent_contracts(),
+        deployment,
+    )
+    return EvaluationCaseDecisionSourceService(
+        model_service._native,
+        SqlEvaluationDecisionSources(
+            models._sessions,
+            models,
+            models._authorization,
+            models._artifacts,
+            models._blobs,
+            checker,
+            ModelCandidateDecoder(),
             environment=settings.env.value,
         ),
     )

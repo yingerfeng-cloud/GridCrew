@@ -159,6 +159,7 @@ class SqlAgentDecisionEvidence:
                         "agent_decision_evidence.py",
                         "model_repairs.py",
                         "model_observations.py",
+                        "model_observation_documents.py",
                         "model_input_evidence.py",
                     ),
                 ),
