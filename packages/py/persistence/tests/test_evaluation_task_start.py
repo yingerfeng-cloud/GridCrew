@@ -62,6 +62,7 @@ async def prepare() -> tuple[
         cast(AuthorizationService, f),
         cast(ExecutionFactService, SimpleNamespace(resolve_employee_release=f.resolve_release)),
         reader,
+        journal_admission=f.journals,
     )
     return f, dispatch, qualifier
 
@@ -120,3 +121,30 @@ async def test_default_dispatcher_has_no_implicit_permission_to_start_assembly()
         await service._rejection_code(dispatch, datetime.now(UTC))
         == "assembly_dispatch_not_configured"
     )
+
+
+@pytest.mark.parametrize(
+    "change", ["legacy", "archive", "upload_evidence", "source_permission", "admission_missing"]
+)
+async def test_native_start_requires_original_archive_and_current_journal_admission(
+    change: str,
+) -> None:
+    from gridcrew_domain.assembly import payload_checksum
+    from gridcrew_persistence.evaluation_run_models import EvaluationRun
+    from gridcrew_persistence.models import ArtifactVersion, Evidence
+
+    f, dispatch, qualification = await prepare()
+    if change == "legacy":
+        row = f.rows[EvaluationRun][0]
+        del row.snapshot["journal_opening"]
+        row.checksum = payload_checksum(row.snapshot)
+    elif change == "archive":
+        f.journals.rows[ArtifactVersion][0].storage_status = "failed"
+    elif change == "upload_evidence":
+        f.journals.rows[Evidence][0].verification_status = "failed"
+    elif change == "source_permission":
+        f.journals.fail = True
+    else:
+        qualification._journal_admission = None
+    with pytest.raises(InvalidMutation):
+        await qualification.require_current(dispatch)

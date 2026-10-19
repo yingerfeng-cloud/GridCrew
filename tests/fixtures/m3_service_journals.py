@@ -41,12 +41,14 @@ class JournalCase:
         f = self.f
         if scope is not None:
             f.scope = scope
-            assert scope.organization_id is not None and scope.workspace_id is not None
+            assert scope.organization_id is not None
             f.actor = replace(
                 f.actor,
                 tenant_id=scope.tenant_id,
                 organization_scope=frozenset({scope.organization_id}),
-                workspace_scope=frozenset({scope.workspace_id}),
+                workspace_scope=frozenset({scope.workspace_id})
+                if scope.workspace_id is not None
+                else frozenset(),
             )
             f.subject = replace(f.subject, tenant_id=scope.tenant_id)
         self.allow()
@@ -118,6 +120,9 @@ class JournalCase:
         f.service._targets = DiscoverableConnectorTargets((self.target,))
         body = f.body()
         body["target_key"] = self.target.target_key
+        body["metadata"]["workspace_id"] = (
+            str(f.scope.workspace_id) if f.scope.workspace_id is not None else None
+        )
         env = await f.service.create_environment(
             f.subject,
             CreateConnectorEnvironmentRequest.model_validate(body),

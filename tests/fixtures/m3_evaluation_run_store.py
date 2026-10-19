@@ -1,10 +1,16 @@
 """Explicit transaction/storage double for actual evaluation/Task creation code."""
 
 from copy import copy
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
+from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_journals import opening_snapshot_checksum
+from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
+from gridcrew_contracts.evaluation_journals import EvaluationJournalAnchor, EvaluationJournalOpening
+from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot
 from gridcrew_persistence.assembly_models import (
     EmployeeEvaluationContext,
     EmployeeReleaseEvaluationBinding,
@@ -24,15 +30,121 @@ from gridcrew_persistence.models import (
     ArtifactVersion,
     DigitalEmployee,
     EmployeeRelease,
+    Evidence,
     OutboxEvent,
     Position,
     Principal,
     Task,
+    TemporalDispatchRecord,
     Workspace,
 )
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
+
+
+class FixtureJournalOpenings:
+    """Explicit collector/M1 port for SQL writer tests, never source/HTTP evidence."""
+
+    def __init__(self, f: "EvaluationRunSqlFixture") -> None:
+        self.f = f
+        self.captures = 0
+        self.verifications = 0
+        self.fail = False
+        self.after_capture: Any = None
+        self.rows: dict[type[Any], list[Any]] = {}
+
+    async def capture(
+        self,
+        subject: AuthorizationSubject,
+        snapshot: EvaluationRunSnapshot,
+        environments: tuple[AssetVersionContract, ...],
+    ) -> EvaluationJournalOpening:
+        self.captures += 1
+        assert not self.f.rows.get(Task) and not self.f.rows.get(TemporalDispatchRecord)
+        if self.fail:
+            raise InvalidMutation("synthetic journal source unavailable")
+        identity = uuid5(snapshot.run_id, f"fixture-m1-opening:{self.captures}")
+        evidence_id = uuid5(identity, "upload-evidence")
+        checksum = opening_snapshot_checksum(snapshot)
+        scope = snapshot.scope
+        self.rows.setdefault(Artifact, []).append(
+            Artifact(
+                id=identity,
+                tenant_id=scope.tenant_id,
+                workspace_id=scope.workspace_id,
+                status="active",
+            )
+        )
+        self.rows.setdefault(ArtifactVersion, []).append(
+            ArtifactVersion(
+                tenant_id=scope.tenant_id,
+                artifact_id=identity,
+                version=1,
+                checksum=checksum,
+                size_bytes=2,
+                media_type="application/json",
+                created_by=subject.principal_id,
+                storage_status="available",
+                scan_status="clean",
+            )
+        )
+        self.rows.setdefault(Evidence, []).append(
+            Evidence(
+                id=evidence_id,
+                tenant_id=scope.tenant_id,
+                organization_id=scope.organization_id,
+                workspace_id=scope.workspace_id,
+                actor_id=subject.principal_id,
+                source_kind="user_upload",
+                verification_status="verified",
+                checksum=checksum,
+            )
+        )
+        result = EvaluationJournalOpening(
+            run_id=snapshot.run_id,
+            snapshot_checksum=checksum,
+            captured_by=subject.principal_id,
+            artifact=PayloadReference(artifact_id=identity, artifact_version=1, checksum=checksum),
+            upload_evidence_id=evidence_id,
+            size_bytes=2,
+            collector_checksum="b" * 64,
+            anchors=tuple(
+                EvaluationJournalAnchor(
+                    environment=env,
+                    source_scope=snapshot.scope,
+                    covered_environments=(env,),
+                    instance_id=uuid4(),
+                    document_sequence=0,
+                    publication_sequence=0,
+                    response_checksum="c" * 64,
+                    gateway_checksum="d" * 64,
+                    observed_at=datetime.now(UTC),
+                )
+                for env in environments
+            ),
+        )
+        if self.after_capture is not None:
+            self.after_capture()
+        return result
+
+    async def verify(
+        self,
+        subject: AuthorizationSubject,
+        snapshot: EvaluationRunSnapshot,
+        environments: tuple[AssetVersionContract, ...],
+    ) -> None:
+        self.verifications += 1
+        if self.fail or snapshot.journal_opening is None:
+            raise InvalidMutation("synthetic original journal archive unavailable")
+
+    async def require_start(
+        self,
+        subject: AuthorizationSubject,
+        snapshot: EvaluationRunSnapshot,
+        environments: tuple[AssetVersionContract, ...],
+    ) -> None:
+        await self.verify(subject, snapshot, environments)
 
 
 class RunTransaction:
@@ -146,8 +258,9 @@ class EvaluationRunSqlFixture(EvaluationRunFixture):
         self.pending: list[Any] = []
         self.flushes = 0
         self.fail_at_flush: int | None = None
+        self.journals = FixtureJournalOpenings(self)
         self.writer = SqlEvaluationRunStore(
-            cast(async_sessionmaker[AsyncSession], self), self.authority
+            cast(async_sessionmaker[AsyncSession], self), self.authority, self.journals
         )
         self.employee_row.position_id = uuid4()
         self.rows[Position] = [
@@ -206,7 +319,7 @@ class EvaluationRunSqlFixture(EvaluationRunFixture):
         pass
 
     async def get(self, cls: type[Any], key: Any) -> Any:
-        for row in self.rows.get(cls, []):
+        for row in (*self.rows.get(cls, []), *self.journals.rows.get(cls, [])):
             actual = tuple(getattr(row, c.key) for c in cls.__mapper__.primary_key)
             if actual == (key if isinstance(key, tuple) else (key,)):
                 return row

@@ -10,12 +10,14 @@ from gridcrew_application import (
     TaskCreationSource,
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_journals import EvaluationJournalStartAdmission
 from gridcrew_application.evaluation_runs import require_evaluation_action
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.policy import Action
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, AssemblyCandidateView
 from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot, evaluation_case_task_manifest
+from gridcrew_contracts.evaluation_suites import EvaluationSuiteSnapshot
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
@@ -24,12 +26,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
+from gridcrew_persistence.evaluation_journals import require_opening_pin
 from gridcrew_persistence.evaluation_run_models import (
     EvaluationCaseTask,
     EvaluationRound,
     EvaluationRun,
 )
-from gridcrew_persistence.evaluation_suite_models import EvaluationSuite
+from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteVersion
 from gridcrew_persistence.model_budget_models import ModelBudgetTaskBinding
 from gridcrew_persistence.models import (
     Artifact,
@@ -57,6 +60,7 @@ async def assembled_task_start_source(
     if run is None:
         raise InvalidMutation("Evaluation Task has no original run configuration")
     snapshot = EvaluationRunSnapshot.model_validate(run.snapshot)
+    await require_opening_pin(session, snapshot, run.requested_by)
     body = AssembledReleaseSnapshot.model_validate(release.snapshot)
     expected = next((c for c in snapshot.cases if c.case_id == assignment.case_id), None)
     definition = next(
@@ -152,6 +156,7 @@ class SqlEvaluationTaskStartQualification:
         execution: ExecutionFactService,
         actors: SqlEvaluationActorReader,
         human_assignments: TaskHumanAssignmentValidator | None = None,
+        journal_admission: EvaluationJournalStartAdmission | None = None,
     ) -> None:
         self._sessions, self._authorization, self._execution, self._actors = (
             sessions,
@@ -160,6 +165,7 @@ class SqlEvaluationTaskStartQualification:
             actors,
         )
         self.human_assignments = human_assignments
+        self._journal_admission = journal_admission
 
     async def require_current(self, dispatch: StartDispatch) -> None:
         async with self._sessions() as session:
@@ -184,14 +190,21 @@ class SqlEvaluationTaskStartQualification:
             assert row is not None
             snapshot = EvaluationRunSnapshot.model_validate(row.snapshot)
             suite = await session.get(EvaluationSuite, snapshot.suite_id)
+            suite_version = await session.get(
+                SuiteVersion, (task.tenant_id, snapshot.suite_id, snapshot.suite_version)
+            )
             dataset = await session.get(EvaluationDataset, snapshot.dataset.dataset_id)
             if (
                 suite is None
+                or suite_version is None
+                or suite_version.checksum != snapshot.suite_checksum
+                or payload_checksum(suite_version.snapshot) != snapshot.suite_checksum
                 or dataset is None
                 or suite.status != "active"
                 or dataset.status != "active"
             ):
                 raise InvalidMutation("Evaluation configuration was disabled before native start")
+            suite_snapshot = EvaluationSuiteSnapshot.model_validate(suite_version.snapshot)
             candidate = AssemblyCandidateView(
                 release_id=release.id,
                 snapshot=AssembledReleaseSnapshot.model_validate(release.snapshot),
@@ -221,6 +234,11 @@ class SqlEvaluationTaskStartQualification:
         )
         if qualified.checksum != dispatch.release_checksum:
             raise InvalidMutation("Evaluation deployment or release changed before native start")
+        if self._journal_admission is None:
+            raise InvalidMutation("Native evaluation journal admission is not configured")
+        await self._journal_admission.require_start(
+            requester, snapshot, suite_snapshot.definition.environments
+        )
         await require_evaluation_action(
             self._authorization,
             requester,

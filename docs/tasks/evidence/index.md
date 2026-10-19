@@ -1,5 +1,7 @@
 # 实施证据索引
 
+- [2026-10-19 M3 S5 评测开工 journal 基线](m3_s5_evaluation_journal_opening_20261019.json)：实际 HTTP/M1 服务/180 Task 创建组合、原始 wire 及明确 SQL/对象存储端口；不代签真实运行或正式评分。
+
 - [2026-10-19 M3 S5 独立服务 journal 快照](m3_s5_service_journal_snapshots_20261019.json)：实际 SQLite/HTTP/进程重启、权限/分页/用途反例及原始 wire 探针；业务数据/IAM 端口边界明确，不是正式评测成绩或零副作用判定。
 
 - [2026-10-19 M3 S5 历史审批原生结果](m3_s5_historical_approval_results_20261019.json)：真实本机 Task/人工审批/HTTP 结果、父子 History 和只读来源核验；离线 SDK/SQL 等端口替身明确，不是正式评测成绩。

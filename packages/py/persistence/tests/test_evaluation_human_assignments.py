@@ -193,6 +193,7 @@ async def test_actual_native_start_qualification_rechecks_original_humans(change
         cast(ExecutionFactService, SimpleNamespace(resolve_employee_release=f.resolve_release)),
         SqlEvaluationActorReader(cast(async_sessionmaker[AsyncSession], f)),
         None if change == "absent_validator" else f.human_validator,
+        journal_admission=f.journals,
     )
     if change == "revoked":
         f.denied_human_actions.add((f.escalation, "approval:decide"))

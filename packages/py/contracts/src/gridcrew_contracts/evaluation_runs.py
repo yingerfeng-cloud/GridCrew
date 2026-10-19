@@ -14,6 +14,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.evaluation import CaseId, PositionKey
+from gridcrew_contracts.evaluation_journals import EvaluationJournalOpening
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
@@ -90,6 +91,9 @@ class EvaluationRunSnapshot(FrozenContract):
     )
     complete_rounds: Literal[3] = 3
     cases: tuple[EvaluationCaseInputs, ...] = Field(min_length=60, max_length=60)
+    journal_opening: EvaluationJournalOpening | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def fixed_configuration(self) -> Self:
@@ -109,6 +113,7 @@ class EvaluationRunSnapshot(FrozenContract):
             or self.candidate.scope.organization_id not in {None, self.scope.organization_id}
             or self.candidate.scope.workspace_id not in {None, self.scope.workspace_id}
             or len({v.case_id for v in self.cases}) != 60
+            or (self.journal_opening is not None and self.journal_opening.run_id != self.run_id)
             or (
                 self.human_approval is not None
                 and self.execution_principal_id

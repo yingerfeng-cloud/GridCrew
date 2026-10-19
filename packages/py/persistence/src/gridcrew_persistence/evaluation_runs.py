@@ -18,6 +18,7 @@ from gridcrew_application import (
     task_workflow_id,
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_journals import EvaluationRunJournalOpenings
 from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, EvaluationRunSource
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
@@ -39,6 +40,7 @@ from gridcrew_persistence.assembly_models import (
 )
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
+from gridcrew_persistence.evaluation_journals import require_opening_pin
 from gridcrew_persistence.evaluation_run_models import (
     EvaluationCaseTask,
     EvaluationRound,
@@ -65,15 +67,22 @@ NAMESPACE = EVALUATION_RUN_NAMESPACE
 
 class SqlEvaluationRunStore:
     def __init__(
-        self, sessions: async_sessionmaker[AsyncSession], authority: EvaluationRunAuthorizer
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        authority: EvaluationRunAuthorizer,
+        journals: EvaluationRunJournalOpenings | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
+        self._journals = journals
 
     @classmethod
     def from_engine(
-        cls, engine: AsyncEngine, authority: EvaluationRunAuthorizer
+        cls,
+        engine: AsyncEngine,
+        authority: EvaluationRunAuthorizer,
+        journals: EvaluationRunJournalOpenings | None = None,
     ) -> "SqlEvaluationRunStore":
-        return cls(async_sessionmaker(engine, expire_on_commit=False), authority)
+        return cls(async_sessionmaker(engine, expire_on_commit=False), authority, journals)
 
     async def create(
         self, subject: AuthorizationSubject, request: StartEvaluationRun, key: str
@@ -95,7 +104,6 @@ class SqlEvaluationRunStore:
         )
         identity = uuid5(NAMESPACE, f"{subject.tenant_id}:{logical_key}")
         snapshot = self._snapshot(identity, source)
-        checksum = payload_checksum(snapshot.model_dump(mode="json"))
         async with self._sessions() as session, session.begin():
             await lock_idempotency(session, context, metadata)
             replay = await replay_result(session, context, metadata, "evaluation_run")
@@ -109,12 +117,22 @@ class SqlEvaluationRunStore:
                     or existing.requested_by != context.principal_id
                     or existing.request_key != key
                     or existing.request_hash != request_hash
-                    or existing.snapshot != snapshot.model_dump(mode="json")
-                    or existing.checksum != checksum
+                    or EvaluationRunSnapshot.model_validate(existing.snapshot).model_dump(
+                        mode="json", exclude={"journal_opening"}
+                    )
+                    != snapshot.model_dump(mode="json", exclude={"journal_opening"})
+                    or existing.checksum != payload_checksum(existing.snapshot)
                 ):
                     raise IdempotencyConflict(
                         "Evaluation request already has different original assignments"
                     )
+                original = EvaluationRunSnapshot.model_validate(existing.snapshot)
+                if self._journals is None:
+                    raise InvalidMutation("Evaluation journal collection is not configured")
+                await self._journals.verify(
+                    subject, original, source.suite.snapshot.definition.environments
+                )
+                await require_opening_pin(session, original, context.principal_id)
                 await self._assignment_fence(subject, source)
                 return await self._receipt(session, existing)
             pool = await session.scalar(
@@ -126,6 +144,23 @@ class SqlEvaluationRunStore:
                 raise ResourceNotFound(
                     "Evaluation requires the previously approved tenant funding pool"
                 )
+            if self._journals is None:
+                raise InvalidMutation("Evaluation journal collection is not configured")
+            opening = await self._journals.capture(
+                subject, snapshot, source.suite.snapshot.definition.environments
+            )
+            snapshot = EvaluationRunSnapshot.model_validate(
+                {
+                    **snapshot.model_dump(mode="json"),
+                    "journal_opening": opening.model_dump(mode="json"),
+                }
+            )
+            # No Task, funding account or dispatch intent exists until the actual
+            # independent boundary and M1 bytes have been fixed and re-authorized.
+            await require_opening_pin(session, snapshot, context.principal_id)
+            await self._current_sources(session, source)
+            await self._assignment_fence(subject, source)
+            checksum = payload_checksum(snapshot.model_dump(mode="json"))
             now = datetime.now(UTC)
             row = EvaluationRun(
                 id=identity,
@@ -268,6 +303,10 @@ class SqlEvaluationRunStore:
             # Flush failures/late revocation must roll back all Tasks, accounts and
             # reliable dispatch intents together; no partial assignment is committed.
             await session.flush()
+            await self._journals.verify(
+                subject, snapshot, source.suite.snapshot.definition.environments
+            )
+            await require_opening_pin(session, snapshot, context.principal_id)
             await self._assignment_fence(subject, source)
             return receipt
 

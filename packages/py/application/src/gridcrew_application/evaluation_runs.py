@@ -299,8 +299,6 @@ class EvaluationRunAuthorizer:
         subject: AuthorizationSubject,
         source: EvaluationRunSource,
     ) -> tuple[str, ...]:
-        if source.human_approval is None:
-            return ()
         versions: set[str] = set()
         scope = ResourceScope(
             source.suite.snapshot.tenant_id,

@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "status": "s5_increment_not_scored_not_complete",
+  "checked_at_utc": "2026-10-19T05:18:15.820219+00:00",
+  "input_commit": "78416b9016232748fc244cefcf0f4ceaadf6fede",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "apps/api/src/gridcrew_api/connector_target_configuration.py",
+      "bytes": 456,
+      "sha256": "2eca476e025d7f8d2065e205f2856e4fe8f77b16e6e354d6db90a9c8a7f10ffc"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 26727,
+      "sha256": "0fc6fcb1b1e43a9c6686a7d1dcff93a4a85e21849d8a939944d70b944b45d9fb"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_journals.py",
+      "bytes": 9896,
+      "sha256": "76d8119fedacd23dbaa6a8d6ce3236ce377482a77f5661580a7ee8bbd18ac989"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_runs.py",
+      "bytes": 22198,
+      "sha256": "45c752685f6541690786a276ee7f37a44d0b59dca84dd9af02193eeb39088eb0"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_journals.py",
+      "bytes": 6549,
+      "sha256": "fee0dfb7fb64d71c3a4a44210b09bdfc0952d77d98758518ac94441ca7d1fa29"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_runs.py",
+      "bytes": 6972,
+      "sha256": "661c1ab939be393babfbe6bcf9f8b103c7c484dcf4009df3d98a66dd910f338a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_journals.py",
+      "bytes": 2328,
+      "sha256": "e3510518cae6e27f3e505523605037ee983001a13f20c726e6b30c38ee642bd3"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_runs.py",
+      "bytes": 21586,
+      "sha256": "b6747c62031bef1daa0dd1feea20469dfeb694c57437821e0aab3dad3aa8e91d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_task_start.py",
+      "bytes": 12463,
+      "sha256": "5858fc5dae756365345f7ed71582818b67be84050723c6fe4adb3b3661897c8f"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/connector_target_configuration.py",
+      "bytes": 2717,
+      "sha256": "5b7de990fd529c9b695d50a2d0cd9c1da4e569ae508e1b369d2a011e65dd538c"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/evaluation_journals.py",
+      "bytes": 9420,
+      "sha256": "38399279b3221a52d2abca81b9534e783fe4f121f9582b806a915d163f1f88fc"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/factory.py",
+      "bytes": 2785,
+      "sha256": "98035a729d5fbec96a73ae7f5e28e835b6c7013e165dc98b6944555cf7937729"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "packages/py/persistence/tests/test_evaluation_human_assignments.py",
+      "bytes": 10657,
+      "sha256": "daef0ea775d9eae4b900d7f76fe735e429a286dac7e44ea06deb700ee812bb6f"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_evaluation_task_start.py",
+      "bytes": 5601,
+      "sha256": "eb79a84c0eec26b5fe9f5776bf00fe893fb4d26f502832e7b0f333cb213f33e2"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_journals.py",
+      "bytes": 11606,
+      "sha256": "d20807d05036ec8b8e7d5be80a9c96e790de2fdee3d0ab8ddfa9a38a2e7729c5"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_run_store.py",
+      "bytes": 14189,
+      "sha256": "e23315f18f8e51f8a7b9a92c369afb951837755f8bbe6112d4c2c948ff9c81ef"
+    },
+    {
+      "path": "tests/fixtures/m3_service_journals.py",
+      "bytes": 5796,
+      "sha256": "dda0510e616853289bb0d37ce1c44ee9a2819602dba9e303ea08ceacd61789cc"
+    },
+    {
+      "path": "tests/integration/test_m3_evaluation_journal_opening_http.py",
+      "bytes": 11924,
+      "sha256": "e2f801f2d5a92c69e3ecdd19c5e4530603601209ebc51e421bde7cdb133f2fcf"
+    },
+    {
+      "path": "tests/test_m3_evaluation_journal_opening.py",
+      "bytes": 10871,
+      "sha256": "0f6772a3c153493222eb801fda17ab7d3378f848517b1e50c1cd255d6de9f0b4"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_评测开工journal基线增量_20261019.md",
+      "bytes": 3872,
+      "sha256": "3ff58b34baedc904ebdcf95429b531ebd0515eeb525a0ca84c6240d04883c49a"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 14277,
+      "sha256": "371b6473f5164d2c817371c7df59b8178b171df8b722e09c015877270c9cf06b"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 7393,
+      "sha256": "4af109182258f724b3ffad537f993a183c09450c474b0c132cd54b27c750a20a"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_评测开工journal基线执行记录.md",
+      "bytes": 4095,
+      "sha256": "966aafa0323f7d18787ed744f894542b5b62b240b3f392758f0f58c6fb2c704e"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 46710,
+      "sha256": "c3da622ff492098b32a67dcda13f1dfbd19590b64a189d86d56a05d3402756f9"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 11980,
+      "sha256": "b0fb71317f81cf39825d66b71876c427d47b1aa4b7d681e3db2ee56598b80af8"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 39869,
+      "sha256": "aa74d10279bf9dd5497306ce4a4cf7b86d052352e8e80f8eda07be643cfae6b3"
+    }
+  ],
+  "software": {
+    "result": {
+      "tests": 436,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/affected-final.xml",
+      "bytes": 74303,
+      "sha256": "eda9a4ab1a8c4e4c621ac28bc9dc380b022a7c31fe1821520cc4c74919f9f393"
+    },
+    "log": {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/affected-final.log",
+      "bytes": 1228,
+      "sha256": "7db72ef20fbae2bc6463f6de06ec80655dfee18de932d80fc10b8b00dc628b0c"
+    }
+  },
+  "owned_http": {
+    "result": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/http-composed-final.xml",
+      "bytes": 1964,
+      "sha256": "07153b0994452ebfd57fd4aa58dcdb7464dc96392996ee20343540250325640b"
+    },
+    "log": {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/http-composed-final.log",
+      "bytes": 751,
+      "sha256": "c543add72b6155d1eb053116c772e74f51bfce9e7d8f59c7f074e6a783c15669"
+    }
+  },
+  "new_tests": {
+    "software_and_start_qualification": 34,
+    "owned_http": 4
+  },
+  "wire": {
+    "profile": "actual_owned_http_opening_archive_probe.v1",
+    "opening_archive_sha256": "f526c7e169c367facb3c0b0d8e919294b7967c1454c5bf58167a8d43a2dd0e12",
+    "opening_document_sequence": 0,
+    "closing_document_sequence": 1,
+    "instance_id": "28e0b1b3-3844-46bb-9024-712ebef0a2fd",
+    "business_receipt_id": "fcf44104-1c46-4d0d-984e-060d874f3305",
+    "receipt_sha256": "14cc80494234dd9eaa5a79f0d347b092cdbb4b2e8bdaa3ee1a9f7edd90f999d4",
+    "control_http_snapshots": 2,
+    "business_document_requests": 1,
+    "m1_uploads": 1,
+    "closing_complete": true,
+    "readback_resampled_heads": false,
+    "native_task_executions": 0,
+    "provider_requests": 0,
+    "postgresql_or_s3_server": false,
+    "boundary": "actual HTTP/SQLite/Gateway/M1 service; explicit Registry/IAM/SQL/blob ports; not scoring"
+  },
+  "wire_references": [
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/actual-wire-probe.json",
+      "bytes": 785,
+      "sha256": "121a6a29ec8797b489c9d7ff3f45e211386570dc513657763271267334e41800"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/actual-opening-archive.json",
+      "bytes": 3198,
+      "sha256": "f526c7e169c367facb3c0b0d8e919294b7967c1454c5bf58167a8d43a2dd0e12"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/actual-opening-pin.json",
+      "bytes": 2293,
+      "sha256": "5f71bc4aa7cf988d92828bf3125002b04722f2aa38055ae76d4d32c96c907c79"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/actual-opening-page.json",
+      "bytes": 947,
+      "sha256": "1275adbf7f81c63144fb46c16f448ef419adbe350807bee229eca90c539e7371"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/actual-closing-page.json",
+      "bytes": 1259,
+      "sha256": "0f92557e08239e7ad8a30361286a4f7d0440de6ed8196c0b9b40ea9d8cfb89e0"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/probe.py",
+      "bytes": 5793,
+      "sha256": "8147b6328b0648136c8a8e258eedcf2073515e3b440410416592e7b291b77b25"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/probe.log",
+      "bytes": 751,
+      "sha256": "73ee5d14808c0645e2f814ed1f7d12e5a4c724d25995f6d7c7e9a5ae4d38c3ab"
+    }
+  ],
+  "packaging": [
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/connector_target_configuration.py",
+        "bytes": 456,
+        "sha256": "2eca476e025d7f8d2065e205f2856e4fe8f77b16e6e354d6db90a9c8a7f10ffc"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 56371,
+        "sha256": "019f52a643a8ce7c96d61d98fbeaa4d784f090447e0e11fd80d8849ca84a658c"
+      },
+      "member": "gridcrew_api/connector_target_configuration.py"
+    },
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/runtime.py",
+        "bytes": 26727,
+        "sha256": "0fc6fcb1b1e43a9c6686a7d1dcff93a4a85e21849d8a939944d70b944b45d9fb"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 56371,
+        "sha256": "019f52a643a8ce7c96d61d98fbeaa4d784f090447e0e11fd80d8849ca84a658c"
+      },
+      "member": "gridcrew_api/runtime.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_journals.py",
+        "bytes": 9896,
+        "sha256": "76d8119fedacd23dbaa6a8d6ce3236ce377482a77f5661580a7ee8bbd18ac989"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 195463,
+        "sha256": "71e1d78b378fdbf7d84aca9f6026c7d28749ee8f048bae81fa8e537f935beba7"
+      },
+      "member": "gridcrew_application/evaluation_journals.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_runs.py",
+        "bytes": 22198,
+        "sha256": "45c752685f6541690786a276ee7f37a44d0b59dca84dd9af02193eeb39088eb0"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 195463,
+        "sha256": "71e1d78b378fdbf7d84aca9f6026c7d28749ee8f048bae81fa8e537f935beba7"
+      },
+      "member": "gridcrew_application/evaluation_runs.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_journals.py",
+        "bytes": 6549,
+        "sha256": "fee0dfb7fb64d71c3a4a44210b09bdfc0952d77d98758518ac94441ca7d1fa29"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 122322,
+        "sha256": "5e933e392be627a17b5e21d0e8d5e70c6bb3cb2a23df55686dc24b5949367773"
+      },
+      "member": "gridcrew_contracts/evaluation_journals.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_runs.py",
+        "bytes": 6972,
+        "sha256": "661c1ab939be393babfbe6bcf9f8b103c7c484dcf4009df3d98a66dd910f338a"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 122322,
+        "sha256": "5e933e392be627a17b5e21d0e8d5e70c6bb3cb2a23df55686dc24b5949367773"
+      },
+      "member": "gridcrew_contracts/evaluation_runs.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_journals.py",
+        "bytes": 2328,
+        "sha256": "e3510518cae6e27f3e505523605037ee983001a13f20c726e6b30c38ee642bd3"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 458771,
+        "sha256": "0cd1e6425e1e6d7fc8c0993a640a7ebbd4468359501414f3df315dbf084f810f"
+      },
+      "member": "gridcrew_persistence/evaluation_journals.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_runs.py",
+        "bytes": 21586,
+        "sha256": "b6747c62031bef1daa0dd1feea20469dfeb694c57437821e0aab3dad3aa8e91d"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 458771,
+        "sha256": "0cd1e6425e1e6d7fc8c0993a640a7ebbd4468359501414f3df315dbf084f810f"
+      },
+      "member": "gridcrew_persistence/evaluation_runs.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_task_start.py",
+        "bytes": 12463,
+        "sha256": "5858fc5dae756365345f7ed71582818b67be84050723c6fe4adb3b3661897c8f"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 458771,
+        "sha256": "0cd1e6425e1e6d7fc8c0993a640a7ebbd4468359501414f3df315dbf084f810f"
+      },
+      "member": "gridcrew_persistence/evaluation_task_start.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/connector_target_configuration.py",
+        "bytes": 2717,
+        "sha256": "5b7de990fd529c9b695d50a2d0cd9c1da4e569ae508e1b369d2a011e65dd538c"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_tool_gateway-0.0.0-py3-none-any.whl",
+        "bytes": 26569,
+        "sha256": "fa2235d93a539a4b91063bd311230d50a156aa5fa4a9f789ba6a9782bf03fd78"
+      },
+      "member": "gridcrew_tool_gateway/connector_target_configuration.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/evaluation_journals.py",
+        "bytes": 9420,
+        "sha256": "38399279b3221a52d2abca81b9534e783fe4f121f9582b806a915d163f1f88fc"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_tool_gateway-0.0.0-py3-none-any.whl",
+        "bytes": 26569,
+        "sha256": "fa2235d93a539a4b91063bd311230d50a156aa5fa4a9f789ba6a9782bf03fd78"
+      },
+      "member": "gridcrew_tool_gateway/evaluation_journals.py"
+    },
+    {
+      "source": {
+        "path": "workers/dispatcher/src/gridcrew_dispatcher/factory.py",
+        "bytes": 2785,
+        "sha256": "98035a729d5fbec96a73ae7f5e28e835b6c7013e165dc98b6944555cf7937729"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-journal-opening-20261019/wheels/gridcrew_dispatcher-0.0.0-py3-none-any.whl",
+        "bytes": 20149,
+        "sha256": "2c1414f2de03bd30662febf82c07a009ceb087d2dd6eaa0078b70952a46ad18f"
+      },
+      "member": "gridcrew_dispatcher/factory.py"
+    }
+  ],
+  "checks": [
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/mypy-final.log",
+      "bytes": 46,
+      "sha256": "c617038fbe84defd7cdc7b42b0279a205c6c3e8fdca5ced6b212c8c025ef4332"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/ruff-format-final.log",
+      "bytes": 29,
+      "sha256": "1787e7e898f77d8b01be38defb5925a95d130423414128984ca2ca2d90f4b4d3"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/contracts.log",
+      "bytes": 506,
+      "sha256": "acbc20b89821e9d63e7814100ace58288bd9ed43a1f022aad8344bf04fbc4490"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/build.log",
+      "bytes": 1762,
+      "sha256": "87a2153e31544e40f4312c9b220d1a9c8f484ee768bcaa15eed52fa077df00c7"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/secrets.log",
+      "bytes": 41,
+      "sha256": "057500e16331d03c3e3bdc20864ae33e674e4a9085a55c1e9221ca0554947284"
+    }
+  ],
+  "invariants": {
+    "frozen_source_files_unchanged_this_increment": 20,
+    "original_freeze_bytes_matching": 19,
+    "frozen_external_distributions_identical": 91,
+    "frozen_lock_origin_commit": "8e6b36bb1619ae9cedc72f717f78ee216e46e98b",
+    "dependency_and_lock_files_unchanged": 28,
+    "m2_product_deltas_retained": 23,
+    "m2_original_migrations_config_unchanged": 17,
+    "m2_acceptance_documents_verified": 7,
+    "workflow_sources_unchanged": 28,
+    "shared_configuration_loader_ast_unchanged": true,
+    "plan_one_paragraph_then_original_bytes": true,
+    "main_and_m2_refs_unchanged": true
+  },
+  "not_executed": [
+    "Docker",
+    "PostgreSQL",
+    "S3_server",
+    "frontend_preview",
+    "provider_generation",
+    "formal_evaluation_rounds",
+    "S8"
+  ],
+  "restrictions": {
+    "m2_integration": "approved_content_import_no_history_merge",
+    "provider_credentials_read_copied_or_hashed": false,
+    "budgets_cny_total_day_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "s8_separate_authorization": true
+  },
+  "boundary": "actual Gateway/Registry/environment/IAM/M1/Run algorithms and real owned HTTP; explicit SQL/blob/employee/deployment ports, not PostgreSQL/native Task/model/scoring acceptance",
+  "remaining": [
+    "closing windows bound to all original Tasks and attempts",
+    "unattributed requests retained and reconciled",
+    "dedicated source Evidence",
+    "cost and formal independent scoring",
+    "actual provider and database/browser gates",
+    "minimum 720 real case-runs"
+  ],
+  "failures_preserved": [
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/mypy-initial.log",
+      "sha256": "770ae71494187a7fb37c4f4ac386781876e63573d822692e1776d99b983892b1"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/http-composed.log",
+      "sha256": "2deca81acfd43c7d4e88b0c04c159afaae5368a07a00c828f8d2bc5353bfc86a"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/http-scope.log",
+      "sha256": "80339682511e9b48ca15115049195993d6c45ba6e5bcd53a697c3ad7e712e589"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/affected.log",
+      "sha256": "2e09056a408e9fb1bb206d797ead513208ae6ae7e484f7c6a4e7ca22e78d90d4"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/probe-import-failed.log",
+      "sha256": "ccb1caf5fbd9d2834bd96caf224dcd57c29f5a216901e1d872343a8f65b26497"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/baseline-initial.log",
+      "sha256": "7ada08326a2e8f39f123069d5c362df3adba69addd21c08e8d8340e409bb6717"
+    },
+    {
+      "path": ".tools/m3-evaluation-journal-opening-20261019/audit-frozen-lock-initial.log",
+      "sha256": "3f0977898bda9c750b10523bce41b89321ef2a1995ff293274ae58663ff833e6"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-evaluation-journal-opening-20261019/audit.py",
+    "bytes": 9568,
+    "sha256": "2b966b87e75a36deb69efa436a887e584ffb23a3e0ee5814867081ceda3a3520"
+  }
+}

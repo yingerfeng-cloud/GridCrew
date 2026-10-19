@@ -26,6 +26,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_journals import EvaluationJournalOpeningService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
@@ -118,6 +119,8 @@ from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
+from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
+from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
@@ -380,7 +383,15 @@ class InfrastructureRuntime:
         # Deliberately no public run creation route until native/model/worker readiness is
         # composed. This prepares the actual dependencies without issuing commands.
         self.evaluation_runs = SqlEvaluationRunStore.from_engine(
-            self.engine, self.evaluation_run_authority
+            self.engine,
+            self.evaluation_run_authority,
+            EvaluationJournalOpeningService(
+                GatewayEvaluationJournalReader(
+                    ReadOnlyJournalGateway(source_authority, SourceCredentialResolver()),
+                    self.connector_environments,
+                ),
+                self.artifacts,
+            ),
         )
         self.evaluation_run_queries = EvaluationRunQueryService(
             self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)

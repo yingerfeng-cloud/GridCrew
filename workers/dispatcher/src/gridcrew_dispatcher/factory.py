@@ -3,13 +3,21 @@
 from importlib.resources import files
 
 from gridcrew_application import AuthorizationService, ExecutionFactService, IdentityService
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.dispatch import AssembledTaskStartQualification
+from gridcrew_application.registry import RegistryService
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_config import Settings
 from gridcrew_persistence import SqlExecutionFactStore, SqlIdentityStore
+from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
+from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
+from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 
@@ -17,11 +25,19 @@ def task_start_qualification(
     settings: Settings, engine: AsyncEngine, authorization: AuthorizationService
 ) -> AssembledTaskStartQualification:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
+    catalog = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    registry = RegistryService(authorization, SqlRegistryStore.from_engine(engine), catalog)
+    environments = ConnectorEnvironmentService(
+        authorization,
+        SqlConnectorEnvironmentStore.from_engine(engine),
+        registry,
+        load_connector_targets(settings.connector_target_manifest_path),
+    )
     execution = ExecutionFactService(
         authorization,
         SqlExecutionFactStore.from_engine(engine),
         environment=settings.env.value,
-        deployment_catalog=packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
+        deployment_catalog=catalog,
     )
     return SqlEvaluationTaskStartQualification(
         sessions,
@@ -31,5 +47,11 @@ def task_start_qualification(
         TaskHumanAssignmentValidator(
             authorization,
             IdentityService(authorization, SqlIdentityStore.from_engine(engine)),
+        ),
+        GatewayEvaluationJournalReader(
+            ReadOnlyJournalGateway(
+                RegistryDiagnosticAuthority(authorization, registry, environments)
+            ),
+            environments,
         ),
     )
