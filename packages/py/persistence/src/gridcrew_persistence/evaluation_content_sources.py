@@ -28,6 +28,7 @@ from gridcrew_application.artifacts import (
     ArtifactService,
     ArtifactVersionRecord,
 )
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.evaluation_decision_sources import (
     EvaluationDecisionAnalysisReader,
     HistoricalDecisionAnalysis,
@@ -77,6 +78,7 @@ from gridcrew_persistence.evaluation_capability_sources import (
     _Rows,
     _rows,
 )
+from gridcrew_persistence.evaluation_publication_contents import HistoricalPublicationContents
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ArtifactEvidenceLink
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -120,9 +122,12 @@ class SqlEvaluationContentSources:
         decisions: EvaluationDecisionAnalysisReader,
         contracts: Sequence[AgentCapabilityContract],
         file_inspector: FileInspector,
+        *,
+        publication_environments: ConnectorEnvironmentService | None = None,
     ) -> None:
         self._inventory, self._decisions = inventory, decisions
         self._contracts, self._file_inspector = tuple(contracts), file_inspector
+        self._publication_environments = publication_environments
         self._checksum = payload_checksum(
             {
                 "sources": {
@@ -137,15 +142,22 @@ class SqlEvaluationContentSources:
                                 "platform_skills.py",
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
+                                "connector_environments.py",
                             ),
                         ),
                         (
                             "gridcrew_persistence",
                             (
                                 "evaluation_content_sources.py",
+                                "evaluation_publication_contents.py",
                                 "evaluation_capability_sources.py",
                                 "evaluation_decision_sources.py",
                                 "capability_outputs.py",
+                                "evaluation_model_sources.py",
+                                "publication_facts.py",
+                                "task_agent_approval_documents.py",
+                                "selected_permissions.py",
+                                "connector_environments.py",
                             ),
                         ),
                         (
@@ -156,6 +168,12 @@ class SqlEvaluationContentSources:
                                 "document_connector.py",
                                 "document_transport.py",
                                 "platform_skills.py",
+                                "document_publications.py",
+                                "task_publication_previews.py",
+                                "task_publication_results.py",
+                                "task_publication_dispatches.py",
+                                "task_agent_approval.py",
+                                "connector_environments.py",
                             ),
                         ),
                     )
@@ -566,6 +584,14 @@ class SqlEvaluationContentSources:
             state = _Read(subject, scope, inventory, analysis, rows)
             for row in _results(rows):
                 await self._one(session, state, row)
+            publication_reader = (
+                HistoricalPublicationContents(self, state, source, self._publication_environments)
+                if self._publication_environments is not None
+                else None
+            )
+            publication_proofs = (
+                await publication_reader.collect(session) if publication_reader else ()
+            )
             if (
                 await _rows(session, subject.tenant_id, source.task_id)
             ).stamp() != inventory.sql_source_checksum:
@@ -603,6 +629,8 @@ class SqlEvaluationContentSources:
                     session, subject, reads, row, registration, scope, state.targets
                 )
             await reads.recheck()
+            if publication_reader is not None:
+                await publication_reader.recheck(session)
             if (
                 await _rows(session, subject.tenant_id, source.task_id)
             ).stamp() != inventory.sql_source_checksum:
@@ -643,9 +671,15 @@ class SqlEvaluationContentSources:
             capabilities=inventory,
             verifier_checksum=self._checksum,
             contents=tuple(state.proofs[r.id] for r in _results(rows)),
+            publications=publication_proofs,
             pending_publication_registration_ids=tuple(
                 r.registration_id
                 for r in inventory.registrations
                 if r.kind in {"publication", "publication_preview"}
+                and not any(
+                    p.registration_id == r.registration_id
+                    and p.verification == "captured_graph_verified"
+                    for p in publication_proofs
+                )
             ),
         )

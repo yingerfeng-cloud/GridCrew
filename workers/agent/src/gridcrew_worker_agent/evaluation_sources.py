@@ -5,6 +5,8 @@ from importlib.resources import files
 
 from gridcrew_application import ArtifactService, AuthorizationService, TaskService
 from gridcrew_application.agent_decisions import AgentDecisionChecker
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.evaluation_capability_sources import EvaluationCaseCapabilitySourceService
 from gridcrew_application.evaluation_content_sources import EvaluationCaseContentSourceService
 from gridcrew_application.evaluation_decision_sources import EvaluationCaseDecisionSourceService
@@ -26,6 +28,7 @@ from gridcrew_persistence import (
     SqlSecurityAuditWriter,
     SqlTaskStore,
 )
+from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
@@ -141,6 +144,15 @@ def evaluation_content_sources(
     return EvaluationCaseContentSourceService(
         capability_service._native,
         SqlEvaluationContentSources(
-            inventory, decisions, deployed_agent_contracts(), partial(_inspect_file, bounded=True)
+            inventory,
+            decisions,
+            deployed_agent_contracts(),
+            partial(_inspect_file, bounded=True),
+            publication_environments=ConnectorEnvironmentService(
+                inventory._authorization,
+                SqlConnectorEnvironmentStore.from_engine(engine),
+                inventory._registry,
+                DiscoverableConnectorTargets(()),
+            ),
         ),
     )

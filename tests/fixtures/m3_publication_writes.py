@@ -63,7 +63,7 @@ class PublicationStepNativeDouble:
         await self.verify(binding, request)
         return TaskAgentNativeAttempt(
             binding=binding,
-            activity_id="synthetic-approved-publication",
+            activity_id=f"synthetic-approved-{request.step.step_key}",
             attempt=self.attempt,
             request_checksum=task_step_request_checksum(request),
         )

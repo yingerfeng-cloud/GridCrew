@@ -180,7 +180,10 @@ class SqlPublicationPreviewChecks:
         subject: AuthorizationSubject,
     ) -> tuple[PublicationPermit, DocumentPublicationIntent]:
         c = opening.decision.inputs.context
-        if c.purpose != "sandbox" or (subject.tenant_id, subject.principal_id) != (
+        if c.purpose not in {"sandbox", "evaluation"} or (
+            subject.tenant_id,
+            subject.principal_id,
+        ) != (
             c.scope.tenant_id,
             c.actor_principal_id,
         ):

@@ -3,7 +3,7 @@
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from typing import Any, cast
+from typing import Any, ClassVar, Literal, cast
 from uuid import UUID, uuid4
 
 import pytest
@@ -73,6 +73,7 @@ class NativeSubjectProof:
 
 
 class ApprovalSubjectFixture(AgentEvidenceFixture):
+    purpose: ClassVar[Literal["sandbox", "evaluation"]] = "sandbox"
     manifest: TaskAgentInputManifest
     principals: dict[UUID, Principal]
     subject_operations: dict[UUID, ActivityOperation]
@@ -137,7 +138,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
         c = d.m.request.context
         approver, requester, escalation = uuid4(), uuid4(), uuid4()
         manifest = TaskAgentInputManifest(
-            purpose="sandbox",
+            purpose=cls.purpose,
             employee_id=d.m.release.employee_id,
             execution_principal_id=c.actor_principal_id,
             evaluation_context_id=uuid4(),
@@ -160,7 +161,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
                 ),
                 "context": {
                     **c.model_dump(),
-                    "purpose": "sandbox",
+                    "purpose": cls.purpose,
                     "input_digest": payload_checksum(manifest.model_dump(mode="json")),
                     "logical_step": "initial-plan",
                 },

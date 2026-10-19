@@ -31,6 +31,35 @@ class HistoricalCapabilityContent(FrozenContract):
         return self
 
 
+class HistoricalPublicationContent(FrozenContract):
+    registration_id: UUID
+    kind: Literal["publication_preview", "publication"]
+    verification: Literal[
+        "captured_graph_verified",
+        "not_recheckable",
+        "not_sent",
+        "outcome_unknown",
+        "physical_receipt_only",
+    ]
+    native_result_recorded: Annotated[bool, Field(strict=True)]
+    evidence_id: UUID | None = None
+    raw_checksum: Checksum | None = None
+    parameter_checksum: Checksum | None = None
+    output_checksum: Checksum | None = None
+    # Stored approval provenance and physical response bytes do not prove a child
+    # Workflow outcome or independent service journal. Neither is a passing score.
+    approval_verification: Literal["not_applicable", "stored_subject_only"] = "not_applicable"
+    service_journal_verification: Literal["not_verified"] = "not_verified"
+
+    @model_validator(mode="after")
+    def actual_capture(self) -> Self:
+        if self.verification == "captured_graph_verified" and any(
+            v is None for v in (self.evidence_id, self.raw_checksum, self.parameter_checksum)
+        ):
+            raise ValueError("Captured graph requires actual Evidence and byte proofs")
+        return self
+
+
 class EvaluationCaseContentSources(FrozenContract):
     profile: Literal["gridcrew.evaluation.case-content-sources.v1"] = (
         "gridcrew.evaluation.case-content-sources.v1"
@@ -38,6 +67,7 @@ class EvaluationCaseContentSources(FrozenContract):
     capabilities: EvaluationCaseCapabilitySources
     verifier_checksum: Checksum
     contents: tuple[HistoricalCapabilityContent, ...] = Field(max_length=384)
+    publications: tuple[HistoricalPublicationContent, ...] = Field(default=(), max_length=128)
     # Publication/preview graphs have their own reader; never infer success from inventory.
     pending_publication_registration_ids: tuple[UUID, ...] = Field(max_length=128)
     assessment: Literal["not_scored"] = "not_scored"
