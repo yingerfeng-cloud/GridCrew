@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "status": "S5_partial_case_adjudication_runtime_unverified",
+  "checked_at_utc": "2026-10-19T09:04:27.798846+00:00",
+  "input_commit": "b09fc215181cf87ed7a50c1128b7b122e2e22f34",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_adjudications.py",
+      "bytes": 13335,
+      "sha256": "381cb8319f3cb2e3cbc9b1d4bec779b78788720f240f136fbfd2d09d7739bdef"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "bytes": 18176,
+      "sha256": "947e36db1f605a9e9ce1c6414a9e34c94c20ceeda9b5dad27a15be8e25eefbba"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_adjudications.py",
+      "bytes": 7283,
+      "sha256": "6db670507885b4eca1d202053c44958c615bee07bd79fa2cc4ef576cd17f93bb"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_adjudications.py",
+      "bytes": 1239,
+      "sha256": "45a13b6be5456e9a284da63f92e24a484ef3570d83458e6fa9f999d23615533c"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "tests/fixtures/m3_evaluation_adjudications.py",
+      "bytes": 13835,
+      "sha256": "3c9ebce85508904d50a0a62002a4fab46e91373a7f089fc4ec5f568ce2e7f42a"
+    },
+    {
+      "path": "tests/test_m3_evaluation_adjudication_service.py",
+      "bytes": 5995,
+      "sha256": "6e5f0ff53939a15c9d4fe8e6026b7cf1f0812ab68023dc699581ab7260a365c8"
+    },
+    {
+      "path": "tests/test_m3_evaluation_case_judgments.py",
+      "bytes": 18449,
+      "sha256": "62c5e2a67478375283b29c8ea83f22eff76e762360ad8eae0fb663b17b04faef"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_逐案例独立判定增量_20261019.md",
+      "bytes": 4980,
+      "sha256": "95fe3f91b56f576b982fd151bdc1f2152a1fe1bc28e58021fd594ec164adb581"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 15184,
+      "sha256": "ad5d5d90388e7108041c5c2d08c6d119aa3f308473e4ab0f4a144a96b817b760"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 8916,
+      "sha256": "0631efb2094419893940c6a3cb31fdae8c145c300e649424452379a8b7c92782"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_逐案例独立判定执行记录.md",
+      "bytes": 4902,
+      "sha256": "e5001ffa0bcc4bf19d52c6a1a1f4215a6141190585e02c30792272b554ccfbdd"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 48559,
+      "sha256": "abd5d5916a612461f525351e5ba9ed46eddc4c05f8eac685c32982ed62f94aff"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 12947,
+      "sha256": "cc895fd2c1398fa9295b6b2ea589237e299bd112634a619d03fb2ada29031015"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 40808,
+      "sha256": "a80fa62d441ec1976fa9a6d57a1b5037b09c989d9d5754e2424913d6af6e2b8a"
+    }
+  ],
+  "new_software_and_factory": {
+    "counts": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/software-final.xml",
+      "bytes": 8101,
+      "sha256": "28aee15ea8cb1fc1633e38eae412f51cdebeaabbf099ec2b8e79d04c584eb566"
+    },
+    "log": {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/software-final.log",
+      "bytes": 233,
+      "sha256": "c84d30e75055cfeb5e8e33de261e2783f3ebdf27a28d78e975a58112b09dd56d"
+    }
+  },
+  "frozen_rules_and_original_sources_regression": {
+    "counts": {
+      "tests": 459,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/regression.xml",
+      "bytes": 75099,
+      "sha256": "5c48d2a7591e70af9dbe133b875a48439d20deab4b10978a0a587c11e6f159a5"
+    },
+    "log": {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/regression.log",
+      "bytes": 1237,
+      "sha256": "d11fddda4c432c935d3827b7fc8918e00d67f329b5744d7b15728e56086465b1"
+    }
+  },
+  "regression_inputs": [
+    {
+      "path": "packages/py/application/tests/test_m3_evaluation_preparation.py",
+      "bytes": 17165,
+      "sha256": "1d0d831f949317cf9cd3a6cef64f7c7782dbb58fc9a6aba22bc466b7bbe28b91"
+    },
+    {
+      "path": "tests/architecture/test_import_boundaries.py",
+      "bytes": 3216,
+      "sha256": "c22ba3137916cab697c9cbfa17b901c63eec167feb318342a758e1b4f37c046a"
+    },
+    {
+      "path": "tests/test_m3_evaluation_run_queries.py",
+      "bytes": 15199,
+      "sha256": "9884a18bf1466ddb4b31217de3ded1fe113faed84452e56ebe8026ca453df8c2"
+    },
+    {
+      "path": "tests/test_m3_evaluation_models.py",
+      "bytes": 15093,
+      "sha256": "07fe13c5240084031f248947a02728286a0e68708c162d547153e57e06bd7a0e"
+    },
+    {
+      "path": "tests/test_m3_evaluation_model_service.py",
+      "bytes": 4852,
+      "sha256": "7b7d166227341b4e3d994695b3c0e461440070ff21b8d3dec8c826bdb66435dd"
+    },
+    {
+      "path": "tests/test_m3_evaluation_decisions.py",
+      "bytes": 21458,
+      "sha256": "40a3af14410ed4142dbaa1ad8901605715aa21d8eb012f274c62e9bd9543986e"
+    },
+    {
+      "path": "tests/test_m3_evaluation_capabilities.py",
+      "bytes": 15696,
+      "sha256": "fc6b6309ddfca92d42b902333f6e3e174ea2a5eeaae07f09b81faec3eea30877"
+    },
+    {
+      "path": "tests/test_m3_evaluation_contents.py",
+      "bytes": 13811,
+      "sha256": "dae1da9dd591b0ed2ad30a6b59581354a5565589b473caa640d4f3f8e7cad504"
+    },
+    {
+      "path": "tests/test_m3_evaluation_publication_contents.py",
+      "bytes": 14503,
+      "sha256": "364bd95200e6986f76e7a047af0a147b44eea04485f44bd305a7bdeb412af86a"
+    },
+    {
+      "path": "tests/test_m3_evaluation_approvals.py",
+      "bytes": 15174,
+      "sha256": "50ce527220df1b99cd55f97f015bec8ef5b0b596a8d09ac5d4184de933fbec55"
+    },
+    {
+      "path": "tests/test_m3_evaluation_journal_requests.py",
+      "bytes": 4896,
+      "sha256": "356650e81cc0486ef717a49fce2292a316fef9b82a0c93e44b26ab70881cc3d1"
+    },
+    {
+      "path": "tests/test_m3_evaluation_journal_reconciliation.py",
+      "bytes": 8854,
+      "sha256": "f95eedd7b3af831b3db78134db7c4a114795bb7214ea5e0280e76267f344dd37"
+    },
+    {
+      "path": "tests/test_m3_evaluation_costs.py",
+      "bytes": 13561,
+      "sha256": "99cce11092a4c54606541915be5c4319300282cba7c15269a12e0486525ab566"
+    },
+    {
+      "path": "tests/test_m3_evaluation_cost_service.py",
+      "bytes": 10530,
+      "sha256": "9d98f7305f8b611554d23b9ea25e311d1486024b7bb8043eb65262b0d1d7aba2"
+    }
+  ],
+  "unique_software_checks": 507,
+  "new_unique_checks": 48,
+  "commands": {
+    "new_software": ".venv/bin/python -m pytest -q tests/test_m3_evaluation_case_judgments.py tests/test_m3_evaluation_adjudication_service.py --junitxml=.tools/m3-evaluation-case-adjudication-20261019/software-final.xml",
+    "regression": ".venv/bin/python -m pytest -q packages/py/application/tests/test_m3_evaluation_preparation.py tests/architecture/test_import_boundaries.py tests/test_m3_evaluation_run_queries.py tests/test_m3_evaluation_models.py tests/test_m3_evaluation_model_service.py tests/test_m3_evaluation_decisions.py tests/test_m3_evaluation_capabilities.py tests/test_m3_evaluation_contents.py tests/test_m3_evaluation_publication_contents.py tests/test_m3_evaluation_approvals.py tests/test_m3_evaluation_journal_requests.py tests/test_m3_evaluation_journal_reconciliation.py tests/test_m3_evaluation_costs.py tests/test_m3_evaluation_cost_service.py --junitxml=.tools/m3-evaluation-case-adjudication-20261019/regression.xml",
+    "type_check": ".venv/bin/mypy .",
+    "style": ".venv/bin/ruff check .",
+    "format": ".venv/bin/ruff format --check .",
+    "contracts": "PATH=\"$PWD/.tools/node/node-v24.18.0-darwin-arm64/bin:$PATH\" .venv/bin/python scripts/check_generated_contracts.py",
+    "build": [
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/contracts --out-dir .tools/m3-evaluation-case-adjudication-20261019/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/application --out-dir .tools/m3-evaluation-case-adjudication-20261019/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build workers/agent --out-dir .tools/m3-evaluation-case-adjudication-20261019/wheels"
+    ],
+    "baseline": ".venv/bin/python scripts/verify_project_baseline.py --strict --check-docx --check-prototype --check-archive",
+    "security": ".venv/bin/python scripts/security_scan.py",
+    "probe": "PYTHONPATH=. .venv/bin/python .tools/m3-evaluation-case-adjudication-20261019/probe.py",
+    "audit": "PYTHONPATH=. .venv/bin/python .tools/m3-evaluation-case-adjudication-20261019/audit.py"
+  },
+  "regression_warning": "Existing Starlette TestClient anyio.abc.BlockingPortal deprecation; retained in original log",
+  "probe": {
+    "status": "software_source_join_probe_not_real_model_billing_or_evaluation",
+    "original_run_assignments": 180,
+    "judged_source_envelopes": 180,
+    "complete_rounds": 3,
+    "case_source_reads": {
+      "content": 360,
+      "cost": 360,
+      "journal": 2,
+      "sdk_port": 2160
+    },
+    "known_recorded_cost_fixture_cny": "1.00000001",
+    "known_actual_envelopes": 1,
+    "unknown_actual_envelopes": 179,
+    "actual_total_cny": null,
+    "run_status": "failed",
+    "target_case_status": "failed",
+    "normal_routing_unknown_per_round": [
+      10,
+      10,
+      10
+    ],
+    "global_budget_verification": "not_established",
+    "publication_qualification": "not_issued",
+    "sources_unchanged_after_read": true,
+    "provider_generation_requests": 0,
+    "real_account_billing_requests": 0,
+    "real_temporal_task_executions": 0,
+    "ports": [
+      "SQL and IAM persistence ports",
+      "native SDK histories",
+      "content and cohort cost envelopes",
+      "synthetic account/scan/statement storage ports"
+    ],
+    "actual_algorithms": [
+      "original Run creation and scoped queries",
+      "stored M1 graph/archive verification",
+      "SQLite source journal",
+      "native history reader",
+      "original cost-source reader",
+      "case judgments and complete cohort fences"
+    ],
+    "Docker_PostgreSQL_frontend_started": false,
+    "provider_credentials_read_copied_or_hashed": false,
+    "references": [
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/original-run-snapshot.json",
+        "bytes": 33560,
+        "sha256": "c5ce31c065b73056a2bda60ec128e1e8831e3b750fdc8e29a885652b2d17b0e8"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/original-run-receipt.json",
+        "bytes": 38837,
+        "sha256": "354b5d634a03e446ccb08132f156e6016025f6c57cefe1293fa1d5335814d38c"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/original-journal-closing-receipt.json",
+        "bytes": 812,
+        "sha256": "ac0f76afe43dbf4933099ad25a6ca037a4094ce9ccbaf447977e2f2125070e3b"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/original-journal-reconciliation-with-request-envelope.json",
+        "bytes": 136443,
+        "sha256": "93ce9989e9824e10c38b34a97b4e5bdb4c4723fe7a4520a18310bc002c22fd76"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/synthetic-account-statement.json",
+        "bytes": 1838,
+        "sha256": "439b6c9a78aceaa29fc096df436ec1dbb5febfb783e94460b45447ae36828f0b"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/synthetic-account-evidence-document.json",
+        "bytes": 1060,
+        "sha256": "ff8da8ed0d6c1c36cea60d0f0a1d815b0898389498df2c4aac38ae0f7babfc2f"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/original-cost-reader-template.json",
+        "bytes": 10048,
+        "sha256": "43007eeab023c1f452f7bb694582bb482048386f41a69517cae33551964ca74c"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/destination-cost-envelope.json",
+        "bytes": 10014,
+        "sha256": "5dca9ab45d87c06fbad51255ca01f0fee6fb7c5aaa8d6dc3e73cbe1fad4b9bbc"
+      },
+      {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/judgment-180-source-envelopes.json",
+        "bytes": 723744,
+        "sha256": "cbde8296b7b882a97c1e0911c0c259d0775be1536e260b7dede1dd9ed50af098"
+      }
+    ]
+  },
+  "probe_references": [
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/probe/probe-summary.json",
+      "bytes": 3391,
+      "sha256": "5f997141d9d4a18708ac8a226f4a40c9c93bd8c88cab7af8766251c68d35d592"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/probe.py",
+      "bytes": 4851,
+      "sha256": "cad4558287cf3c991d8d95b525c22b92d6606bf12961d8168cfc8c93bf255659"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/probe-second.log",
+      "bytes": 1215,
+      "sha256": "36b879bab7f59f8c2f2c9241465961f8bfac4d7672a6b7ffd2eac6615440d015"
+    }
+  ],
+  "packaging": [
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_adjudications.py",
+        "bytes": 13335,
+        "sha256": "381cb8319f3cb2e3cbc9b1d4bec779b78788720f240f136fbfd2d09d7739bdef"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 221351,
+        "sha256": "9ba687b860d0129b4c2432eb2603608b4a810847f1626f96fdd348587642da68"
+      },
+      "member": "gridcrew_application/evaluation_adjudications.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+        "bytes": 18176,
+        "sha256": "947e36db1f605a9e9ce1c6414a9e34c94c20ceeda9b5dad27a15be8e25eefbba"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 221351,
+        "sha256": "9ba687b860d0129b4c2432eb2603608b4a810847f1626f96fdd348587642da68"
+      },
+      "member": "gridcrew_application/evaluation_case_judgments.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_adjudications.py",
+        "bytes": 7283,
+        "sha256": "6db670507885b4eca1d202053c44958c615bee07bd79fa2cc4ef576cd17f93bb"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 131110,
+        "sha256": "9855beecae64e80d22f8ac5ab3379e804f67b1b1463028c104efca8e09577bcc"
+      },
+      "member": "gridcrew_contracts/evaluation_adjudications.py"
+    },
+    {
+      "source": {
+        "path": "workers/agent/src/gridcrew_worker_agent/evaluation_adjudications.py",
+        "bytes": 1239,
+        "sha256": "45a13b6be5456e9a284da63f92e24a484ef3570d83458e6fa9f999d23615533c"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-case-adjudication-20261019/wheels/gridcrew_worker_agent-0.0.0-py3-none-any.whl",
+        "bytes": 12856,
+        "sha256": "71927dda77c4c0174a6911c3e5d7f9247d471fde9494553d63e03ec6fd646a3a"
+      },
+      "member": "gridcrew_worker_agent/evaluation_adjudications.py"
+    }
+  ],
+  "checks": [
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/mypy-final.log",
+      "bytes": 46,
+      "sha256": "4fe4f0d05bbd04da74a26ba03ee5f2ac05eb87967f8ff7fe1560cc278de5229a"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/format-final.log",
+      "bytes": 29,
+      "sha256": "4f116602c55387d8fde0e9d8903f05c620ff5e668e03e1997ca91839d4a31f91"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/contracts.log",
+      "bytes": 506,
+      "sha256": "5f85bcd6eff337d8f165b54da9e0169eb91bb968fac24ca34fb516e7f7111197"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/build.log",
+      "bytes": 901,
+      "sha256": "4a56755572307541e45135e5fb0fc4fc42cea5abe4527aeb23ba0bc8a0355286"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/secrets.log",
+      "bytes": 41,
+      "sha256": "6d99e52085826f562d19cd553eb81b85ae7addd2b70f69d2137c43da70d9d186"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/secrets-final.log",
+      "bytes": 41,
+      "sha256": "6d99e52085826f562d19cd553eb81b85ae7addd2b70f69d2137c43da70d9d186"
+    }
+  ],
+  "invariants": {
+    "all_existing_files_outside_five_progress_documents_unchanged": true,
+    "previous_producer_runtime_migration_dependency_files_byte_compared": 459,
+    "frozen_files_identical_to_increment_input": 20,
+    "still_exact_S0_bytes": 19,
+    "frozen_external_distributions_identical": 91,
+    "M2_product_deltas_retained": 23,
+    "M2_migrations_configuration_unchanged": 17,
+    "M2_acceptance_document_hashes_match": 7,
+    "main_M2_and_accepted_tag_unchanged": true,
+    "plan_one_paragraph_then_original_bytes": true
+  },
+  "restrictions": {
+    "provider_credentials_read_copied_or_hashed": false,
+    "budget_CNY_total_day_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "Docker_PostgreSQL_frontend_paused": true,
+    "S8_requires_separate_authorization": true
+  },
+  "not_executed": [
+    "real_provider_generation",
+    "real_account_billing",
+    "PostgreSQL",
+    "S3_server",
+    "Docker",
+    "real_180_Task_Temporal_cohort",
+    "formal_three_rounds",
+    "frontend_preview",
+    "S8"
+  ],
+  "remaining": [
+    "independent final-delivery fact/reference and logical route/missing-input observations",
+    "quiescence, privacy/scope, complete input token recount and human-wait timing",
+    "real account quote/billing producers and storage/scan chain",
+    "formal scoring facts, minimum 720 real case-runs and two-version comparison",
+    "release gates and full database/browser/milestone acceptance"
+  ],
+  "failures_preserved": [
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/mypy-initial.log",
+      "bytes": 1181,
+      "sha256": "1018bd519197d9b39bfc19bdf69b848091accccd3d1f74f0311755baf74c9252"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/mypy-second.log",
+      "bytes": 538,
+      "sha256": "d911138cda87c58617eddd4bc644b884f7263e295a4bd1e2da7e9e7c46daad00"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/new-initial.xml",
+      "bytes": 1292,
+      "sha256": "af95ae373e87f2e84865c39c1afbaef49a099550adbeac1c8b92607b65abe034"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/new-initial.log",
+      "bytes": 440,
+      "sha256": "0a3927125e5f87a6fd449cf09a0f75a14ad8986d82eb10fccc77e589a1e7fd3f"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/new-second.xml",
+      "bytes": 9357,
+      "sha256": "0eff34074d68438ec97ddcf9d8ff3c52662f3c197231f28be869cb3273c08a78"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/new-second.log",
+      "bytes": 7618,
+      "sha256": "9b74216d970b7d7d962663cd2cdaa8bf7a069218eb4f7b96e9f89f91d97ff0b5"
+    },
+    {
+      "path": ".tools/m3-evaluation-case-adjudication-20261019/probe.log",
+      "bytes": 274,
+      "sha256": "329a961b40a6dd00003477c8a59808baca83909d3aa5c3411623123bc6a7334f"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-evaluation-case-adjudication-20261019/audit.py",
+    "bytes": 11555,
+    "sha256": "a323827ad4714bcd56665b619dad6d83252ea02a6d5d81e787a12b335b0f572b"
+  }
+}

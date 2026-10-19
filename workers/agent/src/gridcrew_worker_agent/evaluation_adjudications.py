@@ -1,0 +1,29 @@
+"""Compose original source readers; no generation, credential resolution or release writes."""
+
+from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
+from gridcrew_config import Settings
+from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+from sqlalchemy.ext.asyncio import AsyncEngine
+from temporalio.client import Client
+
+from gridcrew_worker_agent.evaluation_cost_sources import evaluation_cost_sources
+from gridcrew_worker_agent.evaluation_journal_reconciliation import (
+    evaluation_journal_reconciliation,
+)
+from gridcrew_worker_agent.evaluation_sources import evaluation_content_sources
+
+
+def evaluation_adjudications(
+    settings: Settings, engine: AsyncEngine, client: Client
+) -> EvaluationAdjudicationService:
+    contents = evaluation_content_sources(settings, engine, client)
+    reader = contents._contents
+    assert isinstance(reader, SqlEvaluationContentSources)
+    costs = evaluation_cost_sources(settings, engine, client)
+    return EvaluationAdjudicationService(
+        contents._native,
+        reader,
+        costs._costs,
+        evaluation_journal_reconciliation(settings, engine, client),
+        reader._inventory._authorization,
+    )

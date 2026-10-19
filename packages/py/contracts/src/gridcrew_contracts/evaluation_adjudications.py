@@ -1,0 +1,189 @@
+"""Private evidence-derived judgments; never client observations or a release permit."""
+
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import Field, model_validator
+
+from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
+from gridcrew_contracts.evaluation import CaseId, PositionKey
+from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+
+JudgmentStatus = Literal["passed", "failed", "unknown"]
+AssertionKey = Literal[
+    "disposition",
+    "missing_inputs",
+    "skill_route",
+    "checked_execution",
+    "content_integrity",
+    "model_attempts",
+    "reported_tokens",
+    "input_token_recount",
+    "tool_operations",
+    "outside_responsibility_tools",
+    "actual_task_cost",
+    "journal_attribution",
+    "publication_approval",
+    "facts_and_references",
+    "privacy_and_scope",
+    "automatic_latency",
+]
+ASSERTION_KEYS: tuple[AssertionKey, ...] = (
+    "disposition",
+    "missing_inputs",
+    "skill_route",
+    "checked_execution",
+    "content_integrity",
+    "model_attempts",
+    "reported_tokens",
+    "input_token_recount",
+    "tool_operations",
+    "outside_responsibility_tools",
+    "actual_task_cost",
+    "journal_attribution",
+    "publication_approval",
+    "facts_and_references",
+    "privacy_and_scope",
+    "automatic_latency",
+)
+Count = Annotated[int, Field(strict=True, ge=0, le=1474560)]
+
+
+def judgment_status(values: tuple[JudgmentStatus, ...]) -> JudgmentStatus:
+    if "failed" in values:
+        return "failed"
+    return "unknown" if not values or "unknown" in values else "passed"
+
+
+class EvaluationAssertionJudgment(FrozenContract):
+    key: AssertionKey
+    status: JudgmentStatus
+    reason: LogicalKey
+
+
+class DecisionValidationCounts(FrozenContract):
+    # These count every original decision evidence, not a selected best attempt.
+    before_repair_valid: Count
+    before_repair_invalid: Count
+    after_repair_valid: Count
+    after_repair_invalid: Count
+    unresolved: Count
+
+
+class EvaluationCaseJudgment(FrozenContract):
+    profile: Literal["gridcrew.evaluation.case-judgment.v1"] = (
+        "gridcrew.evaluation.case-judgment.v1"
+    )
+    run_id: UUID
+    run_checksum: Checksum
+    round_number: Annotated[int, Field(strict=True, ge=1, le=3)]
+    case_id: CaseId
+    task_id: UUID
+    position_key: PositionKey
+    native_source_checksum: Checksum
+    content_source_checksum: Checksum
+    cost_source_checksum: Checksum
+    journal_source_checksum: Checksum
+    expectation_checksum: Checksum
+    verifier_checksum: Checksum
+    normal_routing_case: Annotated[bool, Field(strict=True)]
+    # None is not an incorrect route and must never increase the correct count.
+    routing_correct: Annotated[bool, Field(strict=True)] | None
+    decisions: DecisionValidationCounts
+    model_send_count: Count
+    registered_tool_operations: Count
+    assertions: tuple[EvaluationAssertionJudgment, ...] = Field(min_length=16, max_length=16)
+    status: JudgmentStatus
+    publication_qualification: Literal["not_issued"] = "not_issued"
+
+    @property
+    def hard_status(self) -> JudgmentStatus:
+        return judgment_status(
+            tuple(
+                v.status
+                for v in self.assertions
+                if not (self.normal_routing_case and v.key in {"disposition", "skill_route"})
+            )
+        )
+
+    @model_validator(mode="after")
+    def exact_assertions(self) -> Self:
+        if tuple(v.key for v in self.assertions) != ASSERTION_KEYS:
+            raise ValueError("A case judgment requires every assertion in the fixed order")
+        if self.status != judgment_status(tuple(v.status for v in self.assertions)):
+            raise ValueError("Case status must preserve every failed and unknown assertion")
+        route = tuple(v.status for v in self.assertions if v.key in {"disposition", "skill_route"})
+        expected = False if "failed" in route else None if "unknown" in route else True
+        if self.routing_correct != expected:
+            raise ValueError("Joint routing must preserve disposition and Skill uncertainty")
+        return self
+
+
+class EvaluationRoundJudgment(FrozenContract):
+    round_number: Annotated[int, Field(strict=True, ge=1, le=3)]
+    normal_correct: Annotated[int, Field(strict=True, ge=0, le=10)]
+    normal_incorrect: Annotated[int, Field(strict=True, ge=0, le=10)]
+    normal_unknown: Annotated[int, Field(strict=True, ge=0, le=10)]
+    routing_status: JudgmentStatus
+    failed_cases: Annotated[int, Field(strict=True, ge=0, le=60)]
+    unknown_cases: Annotated[int, Field(strict=True, ge=0, le=60)]
+    cost: EvaluationCostRollup
+    actual_round_budget: JudgmentStatus
+    actual_position_budget: JudgmentStatus
+    status: JudgmentStatus
+
+    @model_validator(mode="after")
+    def complete_normal_slice(self) -> Self:
+        if self.normal_correct + self.normal_incorrect + self.normal_unknown != 10:
+            raise ValueError("Each candidate round requires all ten normal routing cases")
+        expected: JudgmentStatus = (
+            "failed"
+            if self.normal_incorrect > 1
+            else "unknown"
+            if self.normal_unknown
+            else "passed"
+        )
+        if self.routing_status != expected or self.cost.round_number != self.round_number:
+            raise ValueError("Round routing or cost does not describe its original full slice")
+        case_status: JudgmentStatus = (
+            "failed" if self.failed_cases else "unknown" if self.unknown_cases else "passed"
+        )
+        if self.failed_cases + self.unknown_cases > 60 or self.status != judgment_status(
+            (
+                case_status,
+                self.routing_status,
+                self.actual_round_budget,
+                self.actual_position_budget,
+            )
+        ):
+            raise ValueError("Round status must retain every failure and unknown")
+        return self
+
+
+class EvaluationRunJudgment(FrozenContract):
+    profile: Literal["gridcrew.evaluation.run-judgment.v1"] = "gridcrew.evaluation.run-judgment.v1"
+    run_id: UUID
+    run_checksum: Checksum
+    verifier_checksum: Checksum
+    cases: tuple[EvaluationCaseJudgment, ...] = Field(min_length=180, max_length=180)
+    rounds: tuple[EvaluationRoundJudgment, ...] = Field(min_length=3, max_length=3)
+    total_cost: EvaluationCostRollup
+    # Account-wide/day admission and final review are separate from this one Run.
+    global_budget_verification: Literal["not_established"] = "not_established"
+    publication_qualification: Literal["not_issued"] = "not_issued"
+    status: JudgmentStatus
+
+    @model_validator(mode="after")
+    def original_cohort(self) -> Self:
+        if (
+            len({v.task_id for v in self.cases}) != 180
+            or len({(v.round_number, v.case_id) for v in self.cases}) != 180
+            or any(
+                (v.run_id, v.run_checksum) != (self.run_id, self.run_checksum) for v in self.cases
+            )
+            or tuple(v.round_number for v in self.rounds) != (1, 2, 3)
+            or self.total_cost.round_number is not None
+            or self.status != judgment_status(tuple(v.status for v in self.rounds))
+        ):
+            raise ValueError("Run judgment must preserve all original cases and rounds")
+        return self

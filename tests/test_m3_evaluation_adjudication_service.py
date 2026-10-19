@@ -1,0 +1,151 @@
+"""Actual original Run/IAM/native reader orchestration with explicit source envelopes."""
+
+import asyncio
+from pathlib import Path
+
+import pytest
+from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application.evaluation_adjudications import aggregate_case_judgments
+from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatchRecord
+
+from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
+
+
+async def test_full_original_cohort_reads_every_case_twice_and_never_issues_release_permission(
+    tmp_path: Path,
+) -> None:
+    x = await JudgmentFixture.create(tmp_path, original_journal=True)
+    f = x.f
+    before = (
+        len(f.m1.uploads),
+        len(f.rows[AuditEvent]),
+        len(f.rows[OutboxEvent]),
+        len(f.rows[TemporalDispatchRecord]),
+    )
+    f.native_reads = 0
+    result = await x.service.read_run(f.subject, f.identity, x.journal.closing.collection_id)
+    assert x.content_reads == x.cost_reads == 360 and x.journal_reads == 2
+    # Two independently read original journal graphs add 1440 SDK-port reads;
+    # the judgment's two complete case passes add their own 720.
+    assert f.native_reads == 2160
+    assert len(result.cases) == 180 and len(result.rounds) == 3
+    assert result.status == "unknown" and result.total_cost.actual_amount_cny is None
+    assert all(v.normal_unknown == 10 and v.normal_correct == 0 for v in result.rounds)
+    assert result.global_budget_verification == "not_established"
+    assert result.publication_qualification == "not_issued"
+    assert before == (
+        len(f.m1.uploads),
+        len(f.rows[AuditEvent]),
+        len(f.rows[OutboxEvent]),
+        len(f.rows[TemporalDispatchRecord]),
+    )
+    record = await f.query_service._read(f.subject, f.identity)
+    with pytest.raises(InvalidMutation, match="every original"):
+        aggregate_case_judgments(
+            record, result.cases[:-1], tuple(v.costs for v in x.cases.values())
+        )
+
+
+@pytest.mark.parametrize("change", ["native", "content", "journal", "iam"])
+async def test_late_changes_cannot_escape_full_source_and_permission_fences(
+    tmp_path: Path, change: str
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+    f = x.f
+
+    def mutate(count: int, native: EvaluationCaseNativeSources) -> None:
+        if count != 2:
+            return
+        if change == "native":
+            f.native_changed = True
+        elif change == "content":
+            p = x.cases[native.task_id]
+            p.contents = p.contents.model_copy(update={"verifier_checksum": "f" * 64})
+
+    x.after_cost = mutate
+    if change == "journal":
+
+        def changed_journal(count: int) -> None:
+            if count == 2:
+                x.journal = x.journal.model_copy(update={"original_source_checksum": "f" * 64})
+
+        x.after_journal = changed_journal
+    if change == "iam":
+        # Use the actual trusted IAM source revision, not a cosmetic fixture field.
+        def revoke(count: int, native: EvaluationCaseNativeSources) -> None:
+            if count == 2:
+                f.denied_actions.add("evaluation:read")
+
+        x.after_cost = revoke
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await x.service.read_run(f.subject, f.identity, x.journal.closing.collection_id)
+
+
+async def test_running_native_chain_is_rejected_before_cost_or_content_reads(
+    tmp_path: Path,
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+    f = x.f
+    assignment = next(iter(x.cases.values())).native
+    f.native_statuses[assignment.task_id] = "running"
+    with pytest.raises(InvalidMutation, match="closed"):
+        await x.service.read_case(
+            f.subject,
+            f.identity,
+            assignment.round_number,
+            assignment.case_id,
+            x.journal.closing.collection_id,
+        )
+    assert x.content_reads == x.cost_reads == 0
+
+
+async def test_cancellation_propagates_without_starting_or_persisting_work(tmp_path: Path) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+
+    def cancel(count: int, native: EvaluationCaseNativeSources) -> None:
+        raise asyncio.CancelledError()
+
+    x.after_content = cancel
+    p = next(iter(x.cases.values()))
+    with pytest.raises(asyncio.CancelledError):
+        await x.service.read_case(
+            x.f.subject,
+            x.f.identity,
+            p.native.round_number,
+            p.native.case_id,
+            x.journal.closing.collection_id,
+        )
+    assert x.cost_reads == 0
+
+
+async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() -> None:
+    from typing import cast
+
+    from gridcrew_application.evaluation_journal_reconciliation import (
+        EvaluationJournalReconciliationService,
+    )
+    from gridcrew_config import Settings
+    from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+    from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
+    from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
+    from pydantic import SecretStr
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from temporalio.client import Client
+
+    engine = create_async_engine("postgresql+asyncpg://fixture:fixture@127.0.0.1:1/fixture")
+    try:
+        result = evaluation_adjudications(
+            Settings(
+                database_url=SecretStr("postgresql+asyncpg://fixture:fixture@127.0.0.1:1/fixture"),
+                s3_access_key=SecretStr("fixture"),
+                s3_secret_key=SecretStr("fixture"),
+            ),
+            engine,
+            cast(Client, object()),
+        )
+        assert isinstance(result._contents, SqlEvaluationContentSources)
+        assert isinstance(result._costs, SqlEvaluationCostSources)
+        assert isinstance(result._journals, EvaluationJournalReconciliationService)
+    finally:
+        await engine.dispose()

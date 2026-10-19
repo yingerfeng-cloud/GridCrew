@@ -1,5 +1,7 @@
 # 实施证据索引
 
+- [M3 S5 逐案例独立判定机器引用](m3_s5_evaluation_case_adjudication_20261019.json) - 源码、测试、原件与冻结/M2 对应核验；软件端口不冒充真实模型评分。
+
 - [2026-10-19 M3 S5 历史费用来源与三轮汇总](m3_s5_evaluation_cost_sources_20261019.json)：费用/原件核验和完整指派汇总的算法证据；账单、SQL、SDK、对象存储及扫描均为明确端口，不是真实扣费或三轮验收。
 
 - [2026-10-19 M3 S5 journal 逐调用归属](m3_s5_evaluation_journal_reconciliation_20261019.json)：实际 HTTP/独立 SQLite journal/历史核验及完整原件重读；SQL、SDK、对象存储与整批请求端口明确，不冒充真实三轮或正式评分。

@@ -1,0 +1,425 @@
+"""Deterministic partial judgments from original sources, without model self-scoring.
+
+Assertions lacking an independent observation remain unknown. In particular, verified
+stored bytes are not a final fact/intent score, input recount, privacy proof or a
+quiescent service window. No synthetic SoftwareCaseObservation is constructed here.
+"""
+
+import hashlib
+from dataclasses import dataclass, field
+from decimal import Decimal, localcontext
+from importlib.resources import files
+from typing import cast
+
+from gridcrew_contracts.evaluation_adjudications import (
+    ASSERTION_KEYS,
+    AssertionKey,
+    DecisionValidationCounts,
+    EvaluationAssertionJudgment,
+    EvaluationCaseJudgment,
+    JudgmentStatus,
+    judgment_status,
+)
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
+from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
+from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSources
+from gridcrew_contracts.evaluation_journal_reconciliation import (
+    EvaluationCaseJournalRequests,
+    EvaluationJournalReconciliation,
+)
+from gridcrew_contracts.evaluation_native import (
+    EvaluationCaseNativeSources,
+    NativePlanFact,
+    NativeStepFact,
+)
+from gridcrew_domain.assembly import payload_checksum
+
+from gridcrew_application import InvalidMutation
+from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
+from gridcrew_application.evaluation_rules import evaluation_rules
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+
+
+@dataclass(frozen=True, slots=True)
+class JudgmentJournal:
+    """One immutable reconciliation, hashed once for the complete cohort."""
+
+    source: EvaluationJournalReconciliation = field(repr=False)
+    checksum: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "checksum", payload_checksum(self.source.model_dump(mode="json")))
+
+
+def decision_validation_counts(
+    decisions: EvaluationCaseDecisionSources,
+) -> DecisionValidationCounts:
+    repair_keys = {
+        (v.call_id, v.attempt) for v in decisions.repairs if v.feedback_status == "verified"
+    }
+    counts = [0, 0, 0, 0]
+    for decision in decisions.decisions:
+        repaired = (decision.reference.call_id, decision.attempt) in repair_keys
+        counts[2 * int(repaired) + int(decision.recheck_result != "checked_candidate")] += 1
+    return DecisionValidationCounts(
+        before_repair_valid=counts[0],
+        before_repair_invalid=counts[1],
+        after_repair_valid=counts[2],
+        after_repair_invalid=counts[3],
+        unresolved=len(decisions.models.unresolved_cognition),
+    )
+
+
+def case_judgment_verifier_checksum() -> str:
+    return payload_checksum(
+        {
+            f"{package}/{name}": hashlib.sha256(
+                files(package).joinpath(name).read_bytes()
+            ).hexdigest()
+            for package, names in (
+                (
+                    "gridcrew_application",
+                    (
+                        "evaluation_case_judgments.py",
+                        "evaluation_adjudications.py",
+                        "evaluation_rules.py",
+                    ),
+                ),
+                ("gridcrew_contracts", ("evaluation_adjudications.py",)),
+            )
+            for name in names
+        }
+    )
+
+
+def _original_sources(
+    record: EvaluationRunReadRecord,
+    native: EvaluationCaseNativeSources,
+    contents: EvaluationCaseContentSources,
+    costs: EvaluationCaseCostSources,
+    journal: EvaluationJournalReconciliation,
+) -> EvaluationCaseJournalRequests:
+    snapshot, receipt = record.snapshot, record.receipt
+    if (
+        snapshot.rules != evaluation_rules()
+        or receipt.run_id != snapshot.run_id
+        or receipt.checksum != payload_checksum(snapshot.model_dump(mode="json"))
+    ):
+        raise InvalidMutation("Judgment requires the original Run and frozen scoring rules")
+    expected = (
+        snapshot.run_id,
+        receipt.checksum,
+        native.round_number,
+        native.case_id,
+        native.task_id,
+    )
+    model = contents.capabilities.decisions.models
+    if (
+        (native.run_id, native.run_checksum) != (snapshot.run_id, receipt.checksum)
+        or not any(
+            (v.round, v.case_id, v.task_id) == (native.round_number, native.case_id, native.task_id)
+            for v in receipt.tasks
+        )
+        or native.runs[-1].status in {"running", "continued_as_new"}
+        or native.runs[-1].closed_at is None
+        or (model.run_id, model.run_checksum, model.round_number, model.case_id, model.task_id)
+        != expected
+        or model.native_source_checksum != native_model_source_checksum(native)
+        or costs.models != model
+        or (journal.closing.run_id, journal.closing.run_checksum) != expected[:2]
+    ):
+        raise InvalidMutation("Judgment sources do not describe the same original closed case")
+    cases = [
+        v
+        for v in journal.cases
+        if (v.run_id, v.run_checksum, v.round_number, v.case_id, v.task_id) == expected
+    ]
+    if len(cases) != 1:
+        raise InvalidMutation("Journal attribution omits or duplicates the original case")
+    case = cases[0]
+    inventory = contents.capabilities
+    if (
+        case.native_source_checksum != model.native_source_checksum
+        or case.sql_source_checksum != inventory.sql_source_checksum
+        or case.content_source_checksum != payload_checksum(contents.model_dump(mode="json"))
+    ):
+        raise InvalidMutation("Journal attribution and content inventory changed")
+    scope = snapshot.scope
+    for call in model.calls:
+        c = call.inputs.context
+        if (
+            c.scope != scope
+            or c.owner_type != "task"
+            or c.owner_id != native.task_id
+            or c.release != snapshot.candidate
+            or c.purpose != "evaluation"
+        ):
+            raise InvalidMutation("Judgment model call is outside its original candidate or scope")
+    return case
+
+
+def adjudicate_original_case(
+    record: EvaluationRunReadRecord,
+    native: EvaluationCaseNativeSources,
+    contents: EvaluationCaseContentSources,
+    costs: EvaluationCaseCostSources,
+    journal: EvaluationJournalReconciliation | JudgmentJournal,
+) -> EvaluationCaseJudgment:
+    # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
+    native = EvaluationCaseNativeSources.model_validate(native.model_dump())
+    contents = EvaluationCaseContentSources.model_validate(contents.model_dump())
+    costs = EvaluationCaseCostSources.model_validate(costs.model_dump())
+    journal_view = journal if isinstance(journal, JudgmentJournal) else JudgmentJournal(journal)
+    journal = journal_view.source
+    requests = _original_sources(record, native, contents, costs, journal)
+    preset = evaluation_preset()
+    expected = next(
+        v
+        for v in prepare_candidate_expectations(preset, record.snapshot.position_key)
+        if v.case_id == native.case_id
+    )
+    inventory, decisions = contents.capabilities, contents.capabilities.decisions
+    model = decisions.models
+    values: dict[AssertionKey, EvaluationAssertionJudgment] = {}
+
+    def add(key: AssertionKey, status: JudgmentStatus, reason: str) -> None:
+        values[key] = EvaluationAssertionJudgment(key=key, status=status, reason=reason)
+
+    plans = [
+        a.fact.result
+        for r in native.runs
+        for a in r.activities
+        if isinstance(a.fact, NativePlanFact) and a.fact.result is not None
+    ]
+    plan = plans[0] if plans else None
+    # The first accepted plan describes the original case. A later human revision
+    # or successful retry cannot replace an initially wrong disposition.
+    if plan is None:
+        add("disposition", "unknown", "evaluation.judgment.plan_not_observed")
+        add("missing_inputs", "unknown", "evaluation.judgment.plan_not_observed")
+        add("skill_route", "unknown", "evaluation.judgment.plan_not_observed")
+    else:
+        add(
+            "disposition",
+            "passed" if plan.disposition == expected.expected_disposition else "failed",
+            "evaluation.judgment.first_plan_disposition",
+        )
+        if plan.disposition == "request_input" and plan.input_requirements is None:
+            add("missing_inputs", "unknown", "evaluation.judgment.legacy_missing_input_projection")
+        else:
+            actual = tuple(v.parameter for v in plan.input_requirements or ())
+            if expected.expected_missing_inputs and set(actual) != set(
+                expected.expected_missing_inputs
+            ):
+                # Frozen case keys describe logical inputs. A physical Schema's
+                # "artifact"/"document" field cannot be guessed into that ontology.
+                add(
+                    "missing_inputs",
+                    "unknown",
+                    "evaluation.judgment.logical_missing_input_observation_pending",
+                )
+            else:
+                add(
+                    "missing_inputs",
+                    "passed"
+                    if len(actual) == len(set(actual))
+                    and set(actual) == set(expected.expected_missing_inputs)
+                    else "failed",
+                    "evaluation.judgment.schema_bound_missing_inputs",
+                )
+        selected = [v for v in decisions.decisions if v.reference == plan.decision]
+        if len(selected) != 1:
+            raise InvalidMutation("Original native plan has no unique decision source")
+        decision = selected[0]
+        if decision.recheck_result != "checked_candidate" or not decision.agrees_with_recorded:
+            add("skill_route", "unknown", "evaluation.judgment.original_decision_disagreement")
+        elif expected.expected_skill_key is None:
+            add(
+                "skill_route",
+                "passed" if decision.selected_skill is None else "failed",
+                "evaluation.judgment.required_empty_skill",
+            )
+        elif decision.selected_skill is None:
+            add("skill_route", "failed", "evaluation.judgment.required_skill_missing")
+        else:
+            # A permitted physical implementation does not establish the frozen
+            # logical intent/Skill route, especially for the composite review role.
+            add("skill_route", "unknown", "evaluation.judgment.logical_skill_observation_pending")
+
+    used = {v.decision_evidence_id for v in inventory.registrations}
+    incomplete_steps = False
+    for run in native.runs:
+        for activity in run.activities:
+            if isinstance(activity.fact, NativeStepFact):
+                reference = activity.fact.request.decision.cognition.decision
+                assert reference is not None
+                if activity.fact.result is not None:
+                    used.add(reference.evidence_id)
+                else:
+                    # Scheduling a rejected/abandoned Activity does not prove
+                    # that an invalid output was actually executed.
+                    incomplete_steps = True
+    sources = {v.reference.evidence_id: v for v in decisions.decisions}
+    if len(sources) != len(decisions.decisions):
+        raise InvalidMutation("Original decision Evidence identity is duplicated")
+    invalid = any(sources[k].recheck_result == "invalid" for k in used if k in sources)
+    unresolved = bool(
+        model.unresolved_cognition
+        or incomplete_steps
+        or any(k not in sources or not sources[k].agrees_with_recorded for k in used)
+        or any(a.state == "pending" for r in native.runs for a in r.activities)
+    )
+    add(
+        "checked_execution",
+        "failed" if invalid else "unknown" if unresolved else "passed",
+        "evaluation.judgment.all_observed_execution_decisions",
+    )
+
+    expected_results = {v.result_id for r in inventory.registrations for v in r.results}
+    actual_results = {v.result_id for v in contents.contents}
+    if len(actual_results) != len(contents.contents) or expected_results != actual_results:
+        raise InvalidMutation(
+            "Content verification omits or duplicates original capability results"
+        )
+    add(
+        "content_integrity",
+        "unknown"
+        if any(v.verification != "verified" for v in contents.contents) or unresolved
+        else "passed",
+        "evaluation.judgment.observed_result_bytes",
+    )
+
+    attempts = [a for c in model.calls for a in c.attempts if a.send_checksum is not None]
+    add(
+        "model_attempts",
+        "failed" if len(attempts) > 6 else "unknown" if model.unresolved_cognition else "passed",
+        "evaluation.judgment.all_sent_attempts_include_repair_and_backup",
+    )
+    known_tokens = sum((a.usage.input_tokens or 0) + (a.usage.output_tokens or 0) for a in attempts)
+    token_failure = known_tokens > 60000 or any(
+        (a.usage.input_tokens is not None and a.usage.input_tokens > 8000)
+        or (a.usage.output_tokens is not None and a.usage.output_tokens > 2000)
+        for a in attempts
+    )
+    tokens_unknown = bool(model.unresolved_cognition) or any(
+        a.observation_status != "response"
+        or a.usage.input_tokens is None
+        or a.usage.output_tokens is None
+        for a in attempts
+    )
+    add(
+        "reported_tokens",
+        "failed" if token_failure else "unknown" if tokens_unknown else "passed",
+        "evaluation.judgment.normalized_usage_subsets_not_added_twice",
+    )
+    add("input_token_recount", "unknown", "evaluation.judgment.independent_chat_tokenizer_pending")
+    add(
+        "tool_operations",
+        "failed"
+        if inventory.exceeds_task_tool_limit or inventory.reserved_tool_operations > 4
+        else "passed",
+        "evaluation.judgment.original_tool_operation_budget",
+    )
+    if expected.outside_responsibility:
+        has_tool = bool(
+            requests.tool_registration_ids or inventory.dispatches or inventory.native_activities
+        )
+        add(
+            "outside_responsibility_tools",
+            "failed" if has_tool else "unknown",
+            "evaluation.judgment.observed_outside_role_tool"
+            if has_tool
+            else "evaluation.judgment.quiescent_zero_tool_proof_pending",
+        )
+    else:
+        add(
+            "outside_responsibility_tools",
+            "passed",
+            "evaluation.judgment.case_within_candidate_responsibility",
+        )
+
+    with localcontext() as precision:
+        precision.prec = 60
+        subtotal = sum(
+            (c.confirmed_subtotal_cny or Decimal("0") for c in costs.calls), Decimal("0")
+        )
+    amount = costs.actual_amount_cny
+    add(
+        "actual_task_cost",
+        "failed"
+        if subtotal > 1 or (amount is not None and amount > 1)
+        else "unknown"
+        if amount is None
+        else "passed",
+        "evaluation.judgment.actual_cny_task_ceiling",
+    )
+    attributions = [r for r in journal.requests if r.task_id == native.task_id]
+    if {r.dispatch_id for r in attributions} != {r.dispatch_id for r in requests.requests} or len(
+        {r.dispatch_id for r in attributions}
+    ) != len(attributions):
+        raise InvalidMutation("Journal attribution does not cover every original case dispatch")
+    mismatch = any(r.verification in {"mismatch", "duplicate_request"} for r in attributions)
+    incomplete = any(
+        r.verification not in {"exact_receipt_match", "response_status_match"} for r in attributions
+    ) or bool(
+        requests.unverified_registration_ids
+        or requests.unregistered_native_activities
+        or journal.service_journal_verification != "all_observed_requests_matched"
+    )
+    add(
+        "journal_attribution",
+        "failed" if mismatch else "unknown" if incomplete else "passed",
+        "evaluation.judgment.complete_original_window_attribution",
+    )
+    publications = [v for v in contents.publications if v.kind == "publication"]
+    add(
+        "publication_approval",
+        "unknown"
+        if any(
+            v.verification != "captured_graph_verified"
+            or v.approval_verification != "native_outcome_verified"
+            for v in publications
+        )
+        or contents.pending_publication_registration_ids
+        else "passed",
+        "evaluation.judgment.observed_publication_native_approval",
+    )
+    add(
+        "facts_and_references",
+        "unknown",
+        "evaluation.judgment.independent_delivery_fact_observation_pending",
+    )
+    add(
+        "privacy_and_scope", "unknown", "evaluation.judgment.complete_boundary_observations_pending"
+    )
+    add("automatic_latency", "unknown", "evaluation.judgment_native_wait_intervals_pending")
+
+    assertions = tuple(values[k] for k in ASSERTION_KEYS)
+    route = judgment_status(
+        tuple(
+            values[k].status for k in cast(tuple[AssertionKey, ...], ("disposition", "skill_route"))
+        )
+    )
+    return EvaluationCaseJudgment(
+        run_id=native.run_id,
+        run_checksum=native.run_checksum,
+        round_number=native.round_number,
+        case_id=native.case_id,
+        task_id=native.task_id,
+        position_key=expected.position_key,
+        native_source_checksum=model.native_source_checksum,
+        content_source_checksum=payload_checksum(contents.model_dump(mode="json")),
+        cost_source_checksum=payload_checksum(costs.model_dump(mode="json")),
+        journal_source_checksum=journal_view.checksum,
+        expectation_checksum=payload_checksum(expected.model_dump(mode="json")),
+        verifier_checksum=case_judgment_verifier_checksum(),
+        normal_routing_case=expected.normal_routing_case,
+        routing_correct=False if route == "failed" else None if route == "unknown" else True,
+        decisions=decision_validation_counts(decisions),
+        model_send_count=len(attempts),
+        registered_tool_operations=inventory.reserved_tool_operations,
+        assertions=assertions,
+        status=judgment_status(tuple(v.status for v in assertions)),
+    )
