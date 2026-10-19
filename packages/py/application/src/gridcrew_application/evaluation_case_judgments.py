@@ -11,6 +11,7 @@ from decimal import Decimal, localcontext
 from importlib.resources import files
 from typing import cast
 
+from gridcrew_contracts.evaluation import canonical_fact
 from gridcrew_contracts.evaluation_adjudications import (
     ASSERTION_KEYS,
     AssertionKey,
@@ -23,6 +24,7 @@ from gridcrew_contracts.evaluation_adjudications import (
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSources
+from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_journal_reconciliation import (
     EvaluationCaseJournalRequests,
     EvaluationJournalReconciliation,
@@ -32,6 +34,7 @@ from gridcrew_contracts.evaluation_native import (
     NativePlanFact,
     NativeStepFact,
 )
+from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
@@ -166,6 +169,8 @@ def adjudicate_original_case(
     contents: EvaluationCaseContentSources,
     costs: EvaluationCaseCostSources,
     journal: EvaluationJournalReconciliation | JudgmentJournal,
+    *,
+    delivery: EvaluationCaseDeliverySources | None = None,
 ) -> EvaluationCaseJudgment:
     # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
     native = EvaluationCaseNativeSources.model_validate(native.model_dump())
@@ -386,11 +391,81 @@ def adjudicate_original_case(
         else "passed",
         "evaluation.judgment.observed_publication_native_approval",
     )
-    add(
-        "facts_and_references",
-        "unknown",
-        "evaluation.judgment.independent_delivery_fact_observation_pending",
-    )
+    if delivery is None:
+        add(
+            "facts_and_references",
+            "unknown",
+            "evaluation.judgment.independent_delivery_fact_observation_pending",
+        )
+    else:
+        delivery = EvaluationCaseDeliverySources.model_validate(delivery.model_dump())
+        if (
+            delivery.run_id,
+            delivery.run_checksum,
+            delivery.round_number,
+            delivery.case_id,
+            delivery.task_id,
+            delivery.native_source_checksum,
+            delivery.content_source_checksum,
+        ) != (
+            native.run_id,
+            native.run_checksum,
+            native.round_number,
+            native.case_id,
+            native.task_id,
+            model.native_source_checksum,
+            payload_checksum(contents.model_dump(mode="json")),
+        ):
+            raise InvalidMutation(
+                "Delivery observation belongs to another original case or content source"
+            )
+        if delivery.verification == "not_recorded":
+            add(
+                "facts_and_references",
+                "failed" if expected.expected_disposition == "execute" else "unknown",
+                "evaluation.judgment.expected_final_delivery_not_recorded",
+            )
+        elif delivery.verification != "recorded_graph_verified":
+            add("facts_and_references", "unknown", "evaluation.judgment.delivery_not_recheckable")
+        else:
+            refs = set(delivery.references)
+            spec = next(c for c in preset.cases if c.case_id == native.case_id)
+            expected_values = {
+                f.fact_key: canonical_fact(decode_json(f.value_json))
+                for f in expected.expected_facts
+            }
+            actual_values = {
+                f.fact_key: canonical_fact(decode_json(f.value_json)) for f in delivery.facts
+            }
+            unknown_keys = set(delivery.unobservable_fact_keys)
+            if unknown_keys - set(expected_values) or unknown_keys & set(actual_values):
+                raise InvalidMutation("Delivery has inconsistent unobservable fact identities")
+            mismatch = (
+                bool(delivery.unmapped_result_ids or delivery.missing_fact_keys)
+                or not (
+                    set(expected.expected_references) <= refs <= set(spec.input_fixture_references)
+                )
+                or (expected.expected_disposition != "execute" and bool(refs))
+                or any(
+                    key not in expected_values or value != expected_values[key]
+                    for key, value in actual_values.items()
+                )
+                or not delivery.effective_final_delivery
+            )
+            fact_status: JudgmentStatus = (
+                "failed"
+                if mismatch
+                else "unknown"
+                if unknown_keys
+                else "passed"
+                if actual_values == expected_values
+                else "failed"
+            )
+            add(
+                "facts_and_references",
+                fact_status,
+                "evaluation.judgment.actual_delivered_facts_and_references",
+            )
     add(
         "privacy_and_scope", "unknown", "evaluation.judgment.complete_boundary_observations_pending"
     )
@@ -415,6 +490,9 @@ def adjudicate_original_case(
         journal_source_checksum=journal_view.checksum,
         expectation_checksum=payload_checksum(expected.model_dump(mode="json")),
         verifier_checksum=case_judgment_verifier_checksum(),
+        delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
+        if delivery is not None
+        else None,
         normal_routing_case=expected.normal_routing_case,
         routing_correct=False if route == "failed" else None if route == "unknown" else True,
         decisions=decision_validation_counts(decisions),

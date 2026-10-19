@@ -16,8 +16,11 @@ from gridcrew_contracts.evaluation_adjudications import (
     JudgmentStatus,
     judgment_status,
 )
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
+from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
+from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import (
@@ -44,6 +47,16 @@ class EvaluationJudgmentJournals(Protocol):
     async def reconcile(
         self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
     ) -> EvaluationJournalReconciliation: ...
+
+
+class EvaluationDeliveryReader(Protocol):
+    async def read(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        native: EvaluationCaseNativeSources,
+        contents: EvaluationCaseContentSources,
+    ) -> EvaluationCaseDeliverySources: ...
 
 
 def _budget(actual: Decimal | None, subtotal: Decimal | None, ceiling: Decimal) -> JudgmentStatus:
@@ -170,9 +183,12 @@ class EvaluationAdjudicationService:
         costs: EvaluationCostReader,
         journals: EvaluationJudgmentJournals,
         authorization: AuthorizationService,
+        *,
+        deliveries: EvaluationDeliveryReader | None = None,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
+        self._deliveries = deliveries
 
     async def _permissions(self, subject: AuthorizationSubject) -> AuthorizationSnapshot:
         result = await self._authorization.load_trusted_snapshot(
@@ -215,7 +231,14 @@ class EvaluationAdjudicationService:
             stamp = native_model_source_checksum(native)
             contents = await self._contents.read(subject, native)
             costs = await self._costs.read(subject, native)
-            result = adjudicate_original_case(record, native, contents, costs, journal)
+            delivery = (
+                await self._deliveries.read(subject, record, native, contents)
+                if self._deliveries is not None
+                else None
+            )
+            result = adjudicate_original_case(
+                record, native, contents, costs, journal, delivery=delivery
+            )
             current = await self._native.read_case(
                 subject, record.snapshot.run_id, round_number, case_id
             )

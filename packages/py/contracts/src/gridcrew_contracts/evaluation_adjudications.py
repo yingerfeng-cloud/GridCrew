@@ -86,6 +86,9 @@ class EvaluationCaseJudgment(FrozenContract):
     journal_source_checksum: Checksum
     expectation_checksum: Checksum
     verifier_checksum: Checksum
+    delivery_source_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None

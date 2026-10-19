@@ -3,6 +3,7 @@
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -26,4 +27,5 @@ def evaluation_adjudications(
         costs._costs,
         evaluation_journal_reconciliation(settings, engine, client),
         reader._inventory._authorization,
+        deliveries=SqlEvaluationDeliverySources(reader),
     )

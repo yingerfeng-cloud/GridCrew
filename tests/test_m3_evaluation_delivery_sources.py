@@ -1,0 +1,305 @@
+"""Actual publisher/M1 graph reads with explicitly bounded SQL/native/content ports."""
+
+import asyncio
+from dataclasses import replace
+from uuid import uuid4
+
+import pytest
+from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_contracts.evaluation_native import NativeDeliveryFact
+from gridcrew_persistence.evaluation_dataset_models import DatasetFixture, DatasetVersion
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    Artifact,
+    ArtifactEvidenceLink,
+    ArtifactVersion,
+    Evidence,
+    TaskDeliverable,
+    TaskInputArtifact,
+)
+
+from tests.fixtures.m3_evaluation_deliveries import EvaluationDeliveryFixture
+
+
+async def test_actual_published_graph_is_read_without_live_execution_or_collector_rights(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    before = (x.d.native.calls, len(x.store.uploads), len(x.d.f.f.f.rows[ActivityOperation]))
+    value = await x.collect()
+    assert value.verification == "recorded_graph_verified" and value.effective_final_delivery
+    assert value.output == x.proof.output and value.evidence_id == x.result.evidence_id
+    assert value.unmapped_result_ids and not value.facts and value.missing_fact_keys
+    assert x.subject.principal_id != x.proof.collector_principal_id
+    assert x.content_reads == 2 and x.queries > 20
+    assert before == (
+        x.d.native.calls,
+        len(x.store.uploads),
+        len(x.d.f.f.f.rows[ActivityOperation]),
+    )
+    for field in ("content_base64", "excerpt", "arguments_json", "object_key", "candidate_b64"):
+        assert field not in value.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "task:read",
+        "execution:read",
+        "evaluation:read",
+        "artifact:read",
+        "artifact:download",
+        "evidence:read",
+    ],
+)
+async def test_historical_delivery_requires_current_independent_reader_actions(
+    monkeypatch: pytest.MonkeyPatch, action: str
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    x.denied.add(action)
+    with pytest.raises(AuthorizationDenied):
+        await x.collect()
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "receipt",
+        "evidence",
+        "primary",
+        "deliverable",
+        "link",
+        "creator",
+        "version",
+        "dataset",
+        "binding",
+        "native_result",
+    ],
+)
+async def test_original_graph_mismatch_is_never_reported_as_verified(
+    monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    if damage == "receipt":
+        row = next(r for r in x.rows[ActivityOperation] if r.operation_type == "agent_delivery")
+        row.result_digest = "f" * 64
+    elif damage == "evidence":
+        next(r for r in x.rows[Evidence] if r.id == x.result.evidence_id).checksum = "f" * 64
+    elif damage == "primary":
+        x.rows[TaskInputArtifact][0].artifact_id = uuid4()
+    elif damage == "deliverable":
+        x.rows[TaskDeliverable][0].artifact_id = uuid4()
+    elif damage == "link":
+        next(
+            r for r in x.rows[ArtifactEvidenceLink] if r.evidence_id == x.result.evidence_id
+        ).evidence_id = uuid4()
+    elif damage == "creator":
+        x.rows[Artifact][0].created_by = uuid4()
+    elif damage == "version":
+        next(
+            r for r in x.rows[ArtifactVersion] if r.artifact_id == x.result.output_artifact_id
+        ).size_bytes += 1
+    elif damage == "dataset":
+        x.rows[DatasetVersion][0].checksum = "f" * 64
+    elif damage == "binding":
+        x.rows[DatasetFixture].pop()
+    else:
+        run = x.native.runs[0]
+        fact = run.activities[0].fact
+        assert isinstance(fact, NativeDeliveryFact) and fact.result is not None
+        fact = fact.model_copy(
+            update={"result": fact.result.model_copy(update={"output_checksum": "f" * 64})}
+        )
+        x.native = x.native.model_copy(
+            update={
+                "runs": (
+                    run.model_copy(
+                        update={
+                            "activities": (run.activities[0].model_copy(update={"fact": fact}),)
+                        }
+                    ),
+                )
+            }
+        )
+        from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+
+        models = x.contents.capabilities.decisions.models.model_copy(
+            update={"native_source_checksum": native_model_source_checksum(x.native)}
+        )
+        x.contents = x.contents.model_copy(
+            update={
+                "capabilities": x.contents.capabilities.model_copy(
+                    update={
+                        "decisions": x.contents.capabilities.decisions.model_copy(
+                            update={"models": models}
+                        )
+                    }
+                )
+            }
+        )
+    with pytest.raises(InvalidMutation):
+        await x.collect()
+
+
+@pytest.mark.parametrize("change", ["sql", "task", "iam", "content"])
+async def test_late_graph_or_permission_changes_are_rejected_after_output_io(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+
+    def mutate(count: int) -> None:
+        if count != 2:
+            return
+        if change == "sql":
+            x.rows[TaskDeliverable][0].artifact_id = uuid4()
+        elif change == "task":
+            x.task = replace(x.task, version=x.task.version + 1)
+        elif change == "iam":
+            x.denied.add("artifact:download")
+        else:
+            x.contents = x.contents.model_copy(update={"verifier_checksum": "f" * 64})
+
+    x.after_content = mutate
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await x.collect()
+
+
+async def test_unknown_content_recheck_remains_unknown_instead_of_blocking_all_case_diagnostics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    values = tuple(
+        v.model_copy(
+            update={
+                "verification": "not_recheckable",
+                "output_bytes": None,
+                "parameter_checksum": None,
+            }
+        )
+        for v in x.contents.contents
+    )
+    x.contents = x.contents.model_copy(update={"contents": values})
+    value = await x.collect()
+    assert (
+        value.verification == "not_recheckable"
+        and not value.effective_final_delivery
+        and value.output is None
+    )
+
+
+async def test_source_cancellation_propagates_without_another_upload(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+
+    def cancel(count: int) -> None:
+        raise asyncio.CancelledError()
+
+    x.after_content = cancel
+    before = len(x.store.uploads)
+    with pytest.raises(asyncio.CancelledError):
+        await x.collect()
+    assert len(x.store.uploads) == before
+
+
+async def test_coherently_rehashed_final_summary_cannot_replace_actual_child_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json
+
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    pin = x.proof.output
+    v = x.store.versions[pin.artifact_id, pin.artifact_version]
+    body = json.loads(x.blobs.data[v.object_key][0])
+    body["results"][0]["result"]["facts"]["size_bytes"] += 1
+    x.rewrite_document(body)
+    with pytest.raises(InvalidMutation, match="factual summary differs"):
+        await x.collect()
+
+
+async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    x.rows[ActivityOperation] = [
+        r for r in x.rows[ActivityOperation] if r.operation_type != "agent_delivery"
+    ]
+    x.rows[Evidence] = [r for r in x.rows[Evidence] if r.id != x.result.evidence_id]
+    x.rows[TaskDeliverable] = []
+    run = x.native.runs[0]
+    a = run.activities[0]
+    f = a.fact
+    assert isinstance(f, NativeDeliveryFact)
+    x.native = x.native.model_copy(
+        update={
+            "runs": (
+                run.model_copy(
+                    update={
+                        "status": "failed",
+                        "result": None,
+                        "activities": (
+                            a.model_copy(
+                                update={
+                                    "state": "canceled",
+                                    "result_checksum": None,
+                                    "fact": f.model_copy(update={"result": None}),
+                                }
+                            ),
+                        ),
+                    }
+                ),
+            )
+        }
+    )
+    x.refresh_native_stamp()
+    value = await x.collect()
+    assert value.verification == "not_recorded" and value.output is None and not value.facts
+
+
+async def test_later_artifact_version_does_not_rebind_the_original_task_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    pin = x.proof.output
+    a = x.store.artifacts[pin.artifact_id]
+    x.store.artifacts[pin.artifact_id] = replace(a, current_version=2, version=a.version + 1)
+    x.rows[Artifact][0].current_version = 2
+    result = await x.collect()
+    assert result.output == pin and result.output.artifact_version == 1
+
+
+async def test_revoked_delivery_link_retains_historical_bytes_without_effective_final_status(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    link = next(r for r in x.rows[ArtifactEvidenceLink] if r.evidence_id == x.result.evidence_id)
+    link.status = "revoked"
+    value = await x.collect()
+    assert value.verification == "recorded_graph_verified" and not value.effective_final_delivery
+
+
+async def test_default_worker_composes_the_same_real_content_and_delivery_reader() -> None:
+    from typing import cast
+
+    from gridcrew_config import Settings
+    from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
+    from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
+    from pydantic import SecretStr
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from temporalio.client import Client
+
+    engine = create_async_engine("postgresql+asyncpg://fixture:fixture@127.0.0.1:1/fixture")
+    try:
+        service = evaluation_adjudications(
+            Settings(
+                database_url=SecretStr("postgresql+asyncpg://fixture:fixture@127.0.0.1:1/fixture"),
+                s3_access_key=SecretStr("fixture"),
+                s3_secret_key=SecretStr("fixture"),
+            ),
+            engine,
+            cast(Client, object()),
+        )
+        assert isinstance(service._deliveries, SqlEvaluationDeliverySources)
+        assert service._deliveries._contents is service._contents
+    finally:
+        await engine.dispose()
