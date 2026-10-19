@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import binascii
 import hashlib
 import hmac
 import json
@@ -23,6 +24,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from gridcrew_testing.m3_journals import ROUTE as JOURNAL_ROUTE
+from gridcrew_testing.m3_journals import JournalStore
 from gridcrew_testing.m3_publications import (
     LOOKUP_ROUTE,
     PREVIEW_ROUTE,
@@ -248,6 +251,7 @@ def make_server(
     *,
     port: int = 0,
     publications: PublicationStore | None = None,
+    journals: JournalStore | None = None,
 ) -> ThreadingHTTPServer:
     if (
         not credential
@@ -257,6 +261,8 @@ def make_server(
         raise ValueError("source credential unavailable or invalid")
     if type(port) is not int or (port != 0 and not 1024 <= port <= 65535):
         raise ValueError("source service requires an unprivileged loopback port")
+    if journals is not None and journals.source.path != store.path:
+        raise ValueError("journal must describe this exact owned source database")
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self) -> None:
@@ -272,6 +278,23 @@ def make_server(
             ):
                 store.rejected(401)
                 self.reply(401, {"error": "source_authentication_required"})
+                return
+            if self.path == JOURNAL_ROUTE:
+                if journals is None:
+                    self.reply(404, {"error": "journal_snapshot_not_enabled"})
+                    return
+                values = self.headers.get_all("X-GridCrew-Journal-Request", [])
+                try:
+                    if len(values) != 1 or not 1 <= len(values[0]) <= 5480:
+                        raise ValueError("journal header bound")
+                    raw = base64.b64decode(values[0], validate=True)
+                    body = journals.snapshot(raw)
+                except (ValueError, binascii.Error):
+                    self.reply(400, {"error": "journal_snapshot_invalid"})
+                except (sqlite3.Error, OSError):
+                    self.reply(500, {"error": "journal_snapshot_unavailable"})
+                else:
+                    self.reply(200, body)
                 return
             if publications is not None:
                 preview = PREVIEW_ROUTE.fullmatch(self.path)
@@ -373,9 +396,13 @@ def make_server(
 
 @contextmanager
 def running_server(
-    store: DocumentStore, credential: str, *, publications: PublicationStore | None = None
+    store: DocumentStore,
+    credential: str,
+    *,
+    publications: PublicationStore | None = None,
+    journals: JournalStore | None = None,
 ) -> Iterator[ThreadingHTTPServer]:
-    server = make_server(store, credential, publications=publications)
+    server = make_server(store, credential, publications=publications, journals=journals)
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
     thread.start()
     try:
@@ -394,16 +421,24 @@ def main() -> None:
     parser.add_argument("--create-from", type=Path)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--enable-publications", action="store_true")
+    parser.add_argument("--journal-scope", type=Path)
     args = parser.parse_args()
     store = DocumentStore(args.store, create=args.create_from is not None)
     if args.create_from is not None:
         store.import_preparation(args.create_from)
     credential = os.environ.get("GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN", "")
+    journals = None
+    if args.journal_scope is not None:
+        if not 1 <= args.journal_scope.stat().st_size <= 2048:
+            raise ValueError("journal scope file exceeds its bound")
+        scope = json.loads(args.journal_scope.read_bytes(), object_pairs_hook=_unique_pairs)
+        journals = JournalStore(store, scope)
     server = make_server(
         store,
         credential,
         port=args.port,
         publications=PublicationStore(store) if args.enable_publications else None,
+        journals=journals,
     )
     print(
         json.dumps(

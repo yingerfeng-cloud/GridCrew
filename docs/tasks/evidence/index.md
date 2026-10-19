@@ -1,5 +1,7 @@
 # 实施证据索引
 
+- [2026-10-19 M3 S5 独立服务 journal 快照](m3_s5_service_journal_snapshots_20261019.json)：实际 SQLite/HTTP/进程重启、权限/分页/用途反例及原始 wire 探针；业务数据/IAM 端口边界明确，不是正式评测成绩或零副作用判定。
+
 - [2026-10-19 M3 S5 历史审批原生结果](m3_s5_historical_approval_results_20261019.json)：真实本机 Task/人工审批/HTTP 结果、父子 History 和只读来源核验；离线 SDK/SQL 等端口替身明确，不是正式评测成绩。
 
 - [2026-10-19 M3 S5 历史发布成果图与评测用途](m3_s5_historical_publication_contents_20261019.json)：实际捕获图/原参数、用途拒绝修复、当前读取围栏及自有真实 HTTP 观察；基础设施端口替身明确，原生人工结果、独立 journal 和正式评分仍待完成。

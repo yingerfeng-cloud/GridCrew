@@ -44,7 +44,11 @@ PREPARATION = ROOT / "tests/fixtures/m3_parallel/synthetic_dataset.json"
 
 @contextmanager
 def source_process(
-    root: Path, *, publications: bool = False, port: int = 0
+    root: Path,
+    *,
+    publications: bool = False,
+    port: int = 0,
+    journal_scope: Path | None = None,
 ) -> Iterator[tuple[str, subprocess.Popen[str]]]:
     command = [
         sys.executable,
@@ -55,6 +59,7 @@ def source_process(
         "--port",
         str(port),
         *(["--enable-publications"] if publications else []),
+        *(["--journal-scope", str(journal_scope)] if journal_scope is not None else []),
     ]
     process = subprocess.Popen(  # noqa: S603 -- fixed owned child, no shell/provider env
         command,

@@ -1,0 +1,1163 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-19T04:31:23.076630+00:00",
+  "input_head": "2de0ed55ae5396d4d344fdac6f0c18a98ca0f3e8",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "previous_goal_turn": "progress: 2de0ed5 changed actual native approval verification, tests and authoritative evidence",
+  "scope": "M3 independent synthetic service journal prefix snapshot and governed diagnostic collection; no case scoring or Task lifecycle authority",
+  "implementation": {
+    "new_software_cases": 38,
+    "new_real_HTTP_process_cases": 6,
+    "new_software_case_names": [
+      "test_actual_authority_requires_connector_test_without_writing_metadata",
+      "test_an_ordinary_document_diagnostic_permit_cannot_be_reused_for_the_journal",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[cancel]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[changed_instance]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[content_type]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[encoding]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[gap]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[hidden_partial]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[length]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[redirect]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[status]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[timeout]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[wrong_request]",
+      "test_bad_source_never_returns_a_partial_or_retried_journal[wrong_scope]",
+      "test_bounded_paging_cannot_return_32_partial_pages_as_a_complete_window",
+      "test_credential_io_revocation_is_rechecked_before_any_http",
+      "test_current_permission_denial_precedes_http_and_credential_resolution",
+      "test_followup_pages_preserve_the_original_upper_fence",
+      "test_gateway_fixes_fences_and_ignores_later_appends",
+      "test_old_API_import_is_the_same_shared_authority_class",
+      "test_oversized_and_recursively_nested_requests_are_finite_failures",
+      "test_real_receipts_and_empty_prefix_survive_private_instance_reopen",
+      "test_revocation_during_http_discards_the_actual_response",
+      "test_service_never_exports_publication_facts_outside_its_declared_scope[organization_id]",
+      "test_service_never_exports_publication_facts_outside_its_declared_scope[tenant_id]",
+      "test_service_rejects_untyped_or_unbounded_cursors[after_document_sequence--1]",
+      "test_service_rejects_untyped_or_unbounded_cursors[after_document_sequence-True]",
+      "test_service_rejects_untyped_or_unbounded_cursors[limit-129]",
+      "test_service_rejects_untyped_or_unbounded_cursors[limit-True]",
+      "test_service_rejects_untyped_or_unbounded_cursors[through_publication_sequence--1]",
+      "test_workspace_grant_cannot_read_a_tenant_wide_source_journal",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[cursor]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[gap]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[instance]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[public_identity]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[removed_guard]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[scope]",
+      "test_wrong_instance_or_damaged_source_is_not_an_empty_success[symlink]"
+    ],
+    "new_HTTP_case_names": [
+      "test_actual_document_receipt_is_observed_without_another_business_request",
+      "test_actual_publication_prefix_matches_lookup_write_bytes_and_original_instance[organization]",
+      "test_actual_publication_prefix_matches_lookup_write_bytes_and_original_instance[workspace]",
+      "test_real_process_reopen_preserves_instance_and_original_receipt",
+      "test_snapshot_endpoint_is_disabled_for_existing_service_defaults",
+      "test_wrong_service_scope_never_exports_its_snapshot"
+    ],
+    "stable_private_instance_and_scope": true,
+    "fixed_upper_fences_and_exact_contiguous_prefix": true,
+    "current_whole_target_scope_permission": true,
+    "permission_before_secrets_before_HTTP_after_HTTP": true,
+    "ordinary_document_permit_not_reusable": true,
+    "no_partial_window_export": true,
+    "Agent_business_catalog_unchanged": true,
+    "case_journal_verification": "not_verified",
+    "case_assessment": "not_scored"
+  },
+  "tests": {
+    "final_affected_software": {
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e' tests/test_m3_service_journals.py packages/py/testing/tests packages/py/tool_gateway/tests packages/py/contracts/tests apps/api/tests tests/architecture --tb=short --junitxml=.tools/m3-service-journals-20261019/affected-scope-final.xml",
+      "exit_code": 0,
+      "scope": "All 661 final affected software checks; 30 non-software marker exclusions, zero skipped selected checks",
+      "tests": 661,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 661,
+      "seconds": 66.879,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/affected-scope-final.xml",
+        "bytes": 117435,
+        "sha256": "4678ce774c9ae28384e5e827e29f4292ecb0921b9310728bd5fe79b415b12222"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/affected-scope-final.log",
+        "bytes": 1489,
+        "sha256": "7b6cb25fa7c4c68aaab7652d4b04585e0fd350b7d24372b87cf47fb2452189eb"
+      }
+    },
+    "final_owned_HTTP_protocol_process": {
+      "command": ".venv/bin/python -m pytest -q tests/integration/test_m3_service_journal_http.py packages/py/tool_gateway/tests/test_document_gateway.py tests/integration/test_m3_persistent_document_service.py tests/integration/test_m3_publication_protocol.py tests/integration/test_task_publication_preview_http.py tests/integration/test_task_publication_write_http.py tests/integration/test_task_publication_result_http.py --tb=short --junitxml=.tools/m3-service-journals-20261019/http-scope-final.xml",
+      "exit_code": 0,
+      "scope": "All 74 final owned HTTP/protocol/process checks, including 6 new cases and parent/child scope compatibility",
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 74,
+      "seconds": 31.677,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/http-scope-final.xml",
+        "bytes": 20741,
+        "sha256": "5c593e0b60cb1d5c1ee4661f8e14fb95151f68c51354f469a7ca6ca3e85305e8"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/http-scope-final.log",
+        "bytes": 819,
+        "sha256": "09b81021d251c773ebee40a8e0669296a9cf8231f9a5743c31218c35332e574d"
+      }
+    }
+  },
+  "overlapping_selections_not_added": true,
+  "earlier_658_73_and_67_5_selections_before_parent_scope_fix": {
+    "affected_before_purpose_separation": {
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e' tests/test_m3_service_journals.py packages/py/testing/tests packages/py/tool_gateway/tests packages/py/contracts/tests apps/api/tests tests/architecture --tb=short --junitxml=.tools/m3-service-journals-20261019/affected.xml",
+      "exit_code": 0,
+      "scope": "658 software checks before the final purpose-specific permit digest; 30 integration/e2e marker exclusions, not required skipped checks",
+      "tests": 658,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 658,
+      "seconds": 67.824,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/affected.xml",
+        "bytes": 116961,
+        "sha256": "d44a3b51ebd32526dd0cdab2014ea3d5763bec23d39a692feda3b4704cff68d2"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/affected.log",
+        "bytes": 1477,
+        "sha256": "864d80474087d798415a9e93b1e840f86d60954ac5589892cb34cf3ec074a12b"
+      }
+    },
+    "protocol_HTTP_before_purpose_separation": {
+      "command": ".venv/bin/python -m pytest -q tests/integration/test_m3_service_journal_http.py packages/py/tool_gateway/tests/test_document_gateway.py tests/integration/test_m3_persistent_document_service.py tests/integration/test_m3_publication_protocol.py tests/integration/test_task_publication_preview_http.py tests/integration/test_task_publication_write_http.py tests/integration/test_task_publication_result_http.py --tb=short --junitxml=.tools/m3-service-journals-20261019/http-final.xml",
+      "exit_code": 0,
+      "scope": "73 related HTTP/protocol/process checks before the final permit digest; explicit fixture ports remain",
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 73,
+      "seconds": 32.066,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/http-final.xml",
+        "bytes": 20545,
+        "sha256": "11f245b2a71a6e487a499152adfa722c4e42f4a1915b538c41a7655ee7f3c47f"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/http-final.log",
+        "bytes": 813,
+        "sha256": "2a3750d92ec8e90c7f245441a1182fd7468d67cc1dfbe9daa17ded8d3a54d21e"
+      }
+    },
+    "final_focused_software": {
+      "command": ".venv/bin/python -m pytest -q tests/test_m3_service_journals.py apps/api/tests/test_document_source_routes.py apps/api/tests/test_environment_version_read.py apps/api/tests/test_connector_target_discovery.py --tb=short --junitxml=.tools/m3-service-journals-20261019/final-focused.xml",
+      "exit_code": 0,
+      "scope": "67 checks at the purpose-separation checkpoint, before the later parent-scope compatibility fix",
+      "tests": 67,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 67,
+      "seconds": 1.356,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/final-focused.xml",
+        "bytes": 10307,
+        "sha256": "db4636697ae70ddfaee79083753374ea25494b9ce560378e7dde1c04f8b56a52"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/final-focused.log",
+        "bytes": 735,
+        "sha256": "8e2b4e7e51977bd39e0bb1475081aa3afcd6ec276de5550df70d0bf42a3752af"
+      }
+    },
+    "final_owned_HTTP_process": {
+      "command": ".venv/bin/python -m pytest -q tests/integration/test_m3_service_journal_http.py --tb=short --junitxml=.tools/m3-service-journals-20261019/http-purpose-final.xml",
+      "exit_code": 0,
+      "scope": "5 owned HTTP/CLI restart cases at the purpose-separation checkpoint, before adding organization-source coverage",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 5,
+      "seconds": 1.375,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/http-purpose-final.xml",
+        "bytes": 1049,
+        "sha256": "567c110d4456d58fd9613b4116caae78ef3e611dd23c11edbcb042229a268bcd"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/http-purpose-final.log",
+        "bytes": 739,
+        "sha256": "2e5018f4b8654909c56125ecc14f44b6a552df49e0bebc8e5b1052c9efee9440"
+      }
+    }
+  },
+  "prior_selections": {
+    "first_software_failure": {
+      "command": ".venv/bin/python -m pytest -q tests/test_m3_service_journals.py --tb=short --junitxml=.tools/m3-service-journals-20261019/software-initial.xml",
+      "exit_code": 1,
+      "scope": "15 passed / 1 fixture method-name failure; actual body method used afterward; no product reject rule weakened",
+      "tests": 16,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 15,
+      "seconds": 1.099,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/software-initial.xml",
+        "bytes": 3129,
+        "sha256": "b6fdf522889b764c2051d344aa4624feac80e0e8825bc04e26898f884f376f10"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/software-initial.log",
+        "bytes": 1534,
+        "sha256": "9b910ad677836b1352e40aa76ac7317b745459ed92ef52ccacd6d8efc4b6f6d3"
+      }
+    },
+    "expanded_software": {
+      "command": ".venv/bin/python -m pytest -q tests/test_m3_service_journals.py --tb=short --junitxml=.tools/m3-service-journals-20261019/software-expanded.xml",
+      "exit_code": 0,
+      "scope": "33 cases before adding credential-revocation, recursive input and purpose tests",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 33,
+      "seconds": 1.225,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/software-expanded.xml",
+        "bytes": 5007,
+        "sha256": "59b6c0ca85ed09cf1324a05a0fe1e4f6133348e36148334da18282859f5dd8fa"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/software-expanded.log",
+        "bytes": 739,
+        "sha256": "ad5884ace9443e2e3056d6e4bf516db6cf6a81d0943fe8f62d8eafcc59edb917"
+      }
+    },
+    "first_owned_HTTP": {
+      "command": ".venv/bin/python -m pytest -q tests/integration/test_m3_service_journal_http.py --tb=short --junitxml=.tools/m3-service-journals-20261019/http-initial.xml",
+      "exit_code": 0,
+      "scope": "4 real HTTP cases before adding CLI restart and final permit separation",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 4,
+      "seconds": 0.962,
+      "junit": {
+        "path": ".tools/m3-service-journals-20261019/http-initial.xml",
+        "bytes": 893,
+        "sha256": "cd7dbd228010b3f87bf9fb0045a7556a803d4285fe381e8d83cd9f697f45ccae"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/http-initial.log",
+        "bytes": 733,
+        "sha256": "b9596735c414bc89c9dd9077e3ec95af3fb3242779ab102ac4fa90a22285bd98"
+      }
+    }
+  },
+  "engineering_checks": [
+    {
+      "command": ".venv/bin/ruff check .",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/ruff-scope-final.log",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/ruff-format-scope-final.log",
+        "bytes": 29,
+        "sha256": "36385134c4bfabd0ae1a89e9bb837ab8ed24048395bdb3fded874333e35c4ff3"
+      }
+    },
+    {
+      "command": ".venv/bin/mypy .",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/mypy-scope-final.log",
+        "bytes": 45,
+        "sha256": "41378cd27b57b9e36f68b32d02662ab5ce68a22d835769ab490cf990ca9dbe5f"
+      }
+    },
+    {
+      "command": ".venv/bin/python scripts/verify_m3_s0_design_freeze.py",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/frozen.log",
+        "bytes": 74,
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+      }
+    },
+    {
+      "command": ".tools/bin/uv --offline --cache-dir .tools/uv-cache lock --check",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/lock.log",
+        "bytes": 29,
+        "sha256": "3de676125f15fc253aaca654d8c20d3c4eedf0e66df9452f1bba8e6750dfd9a8"
+      }
+    },
+    {
+      "command": ".venv/bin/python scripts/check_generated_contracts.py",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/contracts.log",
+        "bytes": 504,
+        "sha256": "7629152422527882f5a114af5d07857874006437df60752fd25015f99275587d"
+      }
+    },
+    {
+      "command": ".venv/bin/python scripts/security_scan.py",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/security.log",
+        "bytes": 41,
+        "sha256": "61bd547dead787154b84ae959c64a25e8bda80dc9e1a5a687b4475779f8cf62d"
+      }
+    },
+    {
+      "command": ".venv/bin/python scripts/verify_project_baseline.py --strict --check-prototype --check-docx --check-archive",
+      "exit_code": 0,
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/baseline.log",
+        "bytes": 145,
+        "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+      }
+    }
+  ],
+  "diagnostic_logs_preserved": [
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-candidate.log",
+      "bytes": 45,
+      "sha256": "41378cd27b57b9e36f68b32d02662ab5ce68a22d835769ab490cf990ca9dbe5f"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-expanded.log",
+      "bytes": 583,
+      "sha256": "36978c03dd35fc4e08dd3aee93406fff18eb256d86b3f5d1009cfdf72f2f18b4"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-final.log",
+      "bytes": 45,
+      "sha256": "41378cd27b57b9e36f68b32d02662ab5ce68a22d835769ab490cf990ca9dbe5f"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-initial.log",
+      "bytes": 45,
+      "sha256": "7e919eb5db4ec6df55af38df3bd8c9a64cc91c19e707d8624c3a87c2b7165491"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-scope-final.log",
+      "bytes": 45,
+      "sha256": "41378cd27b57b9e36f68b32d02662ab5ce68a22d835769ab490cf990ca9dbe5f"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/mypy-tests-initial.log",
+      "bytes": 180,
+      "sha256": "8018d3677bb3054c58df764e5c0608baf4f30392def87515c72f622d99e50fd3"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-before-http.log",
+      "bytes": 39,
+      "sha256": "6f4e3c8cb6a43f32a8b47add0b65207f17bd814c84308623b3720ad789c0d769"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-candidate.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-final-tests.log",
+      "bytes": 619,
+      "sha256": "de4dbb534ff351d84f0f0452c2b7ea786aa6d4905bfaf722f73cd5b8d6b856cd"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-format-final.log",
+      "bytes": 29,
+      "sha256": "9c66d2124ed1791a6f708c6627569f2644b5bfc45f8469a6be95ea311c587cc3"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-format-scope-final.log",
+      "bytes": 29,
+      "sha256": "36385134c4bfabd0ae1a89e9bb837ab8ed24048395bdb3fded874333e35c4ff3"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-http-initial.log",
+      "bytes": 1137,
+      "sha256": "bc9a9f28e8ab5f7056b3ece605ebda5ad010a72ba80c99925a15c8ec953dbccf"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-initial.log",
+      "bytes": 1644,
+      "sha256": "749416586f5ab309281fd108e8b9b1946b688446c8a3656924330d4633d65797"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-production.log",
+      "bytes": 1916,
+      "sha256": "0b39ff8dce93c249b0ecf84b3642369314b543c4c914b8beeb69593054c6ef49"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-purpose-separation.log",
+      "bytes": 495,
+      "sha256": "2f25cc34e622fb083f020f285d9ef1cfb561a1f129f7fdc2ed229cc88ba1055a"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-scope-compatibility.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-scope-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-second.log",
+      "bytes": 511,
+      "sha256": "dd0a047d2ca95f15d8c6c291f5265fb8d4a019633036c34b280574fcdce282f7"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-tests-expanded.log",
+      "bytes": 1677,
+      "sha256": "3a4bcea70b925c39ecf2b8ae68c6b3cbb085ee1d6b4c11b1657ec0a68f10a984"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-tests-initial.log",
+      "bytes": 529,
+      "sha256": "302e1152fc3aafafb6b9fd36946332ab53e72212da2a96bdaab6647072c5f74c"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-tests-second.log",
+      "bytes": 505,
+      "sha256": "0b61afbd77848be30e7cdebe73999a0c08a16c5603a91ebe51d3482d513d3cf0"
+    },
+    {
+      "path": ".tools/m3-service-journals-20261019/ruff-tests-typed.log",
+      "bytes": 503,
+      "sha256": "910c696a3ec11a4d1550974bed706447b71a596c2fa5bbb79c2f28939c6c26e1"
+    }
+  ],
+  "build": {
+    "initial_command": ".tools/bin/uv --offline --cache-dir .tools/uv-cache build --package <gridcrew-contracts|gridcrew-testing|gridcrew-tool-gateway|gridcrew-api> --wheel --out-dir .tools/m3-service-journals-20261019/wheels",
+    "final_changed_package_command": ".tools/bin/uv --offline --cache-dir .tools/uv-cache build --package gridcrew-tool-gateway --wheel --out-dir .tools/m3-service-journals-20261019/wheels",
+    "packages": 4,
+    "exit_code": 0,
+    "initial_log": {
+      "path": ".tools/m3-service-journals-20261019/build.log",
+      "bytes": 483,
+      "sha256": "36cf1e4f72ec99b1fcd5a3ed1b7fc0fc42b89cb6e1a16a57b39a13ecde56b444"
+    },
+    "final_log": {
+      "path": ".tools/m3-service-journals-20261019/build-purpose-final.log",
+      "bytes": 125,
+      "sha256": "69155128e99d1a9ccb5db5c6a5d7f53c8752f9fcc57510e143fdb64b43543b38"
+    },
+    "backend_scope_rebuild_log": {
+      "path": ".tools/m3-service-journals-20261019/build-scope-final.log",
+      "bytes": 120,
+      "sha256": "038c6bad4c0d64ec26fc524be307f8bce0696a8fb2464a5986128ae913e626bb"
+    },
+    "backend_scope_rebuild_command": ".tools/bin/uv --offline --cache-dir .tools/uv-cache build --package gridcrew-testing --wheel --out-dir .tools/m3-service-journals-20261019/wheels"
+  },
+  "actual_wire_probe": {
+    "command": ".venv/bin/python .tools/m3-service-journals-20261019/probe.py",
+    "exit_code": 0,
+    "capture": {
+      "path": ".tools/m3-service-journals-20261019/actual-wire-capture.json",
+      "bytes": 3428,
+      "sha256": "3a32a489a984200a7c928fdcdfc0df2318f27fc5ec983fb6534983669640f8d7"
+    },
+    "source": {
+      "path": ".tools/m3-service-journals-20261019/probe.py",
+      "bytes": 4242,
+      "sha256": "8b8b0168a136e08c8a3d3e49ef4743dc356e3b652f150007ce4c6a2e81c7b981"
+    },
+    "log": {
+      "path": ".tools/m3-service-journals-20261019/probe-scope-final.log",
+      "bytes": 157,
+      "sha256": "341635838a0e3c70bbf582ea6f36579f0014173dbb918221d9090505a79505a0"
+    },
+    "opening_document_head": 0,
+    "closing_document_head": 1,
+    "actual_business_requests": 1,
+    "control_snapshot_requests": 2,
+    "owned_server_and_temporary_store_cleaned": true,
+    "formal_evaluation_claim": false
+  },
+  "source_and_baseline_audit": {
+    "input_head": "2de0ed55ae5396d4d344fdac6f0c18a98ca0f3e8",
+    "candidate_files_including_machine_record": 18,
+    "production_modules": 6,
+    "source_files": [
+      {
+        "path": "apps/api/src/gridcrew_api/registry_diagnostic_authority.py",
+        "bytes": 218,
+        "sha256": "23e31bf0bec79788ef3f96a6033c188934db76fcb9e843ba4758df090043f9a1"
+      },
+      {
+        "path": "docs/architecture/M3_独立服务journal快照增量_20261019.md",
+        "bytes": 3994,
+        "sha256": "e5d3189796f0dfb48e7a97fb7ef9d23d8b852390bdf499422007c40db1153247"
+      },
+      {
+        "path": "docs/architecture/index.md",
+        "bytes": 14070,
+        "sha256": "9b322b229c292176fef9449d7d06b7959744cbdba853c38566b6b0a70b7875a9"
+      },
+      {
+        "path": "docs/index.md",
+        "bytes": 7034,
+        "sha256": "da851f449ec8c0f00e92339ad480b45e1fede6fd908f404f44cdc2902e541455"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M3_S5_独立服务journal快照执行记录.md",
+        "bytes": 5110,
+        "sha256": "d6e3e8cb546548b54d9cee2531f857a005d39c832b465c9e060a1292e1fe2275"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M3_实施计划.md",
+        "bytes": 46268,
+        "sha256": "2dca4691d7e76740fd73ce55de7479d8568c38cebb3ca06a848f01fbbe582b3d"
+      },
+      {
+        "path": "docs/tasks/evidence/index.md",
+        "bytes": 11747,
+        "sha256": "80faa52248639950f843952d51e193e5b2c5701c2891d59c12d1e52d30c9b6ab"
+      },
+      {
+        "path": "docs/tasks/index.md",
+        "bytes": 39636,
+        "sha256": "f071833cc03d2cfdef60dabe81e3d03790d31246ac2fe511bb89c7ef96e4d58e"
+      },
+      {
+        "path": "packages/py/contracts/src/gridcrew_contracts/service_journals.py",
+        "bytes": 5599,
+        "sha256": "873158fb725584b4dde2f1ee98177b8cecd4a7ae0f44da9febad9c8867fda989"
+      },
+      {
+        "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+        "bytes": 20249,
+        "sha256": "ed3ea0ad5ef92b691a78d3ddc49159992a8412ff778452befa012652ee8c6dde"
+      },
+      {
+        "path": "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+        "bytes": 13935,
+        "sha256": "5f5c62980cc0885902e8f9bb05e703a4dbd73b80bce0927d178762fa5790fe4c"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/registry_diagnostic_authority.py",
+        "bytes": 7202,
+        "sha256": "8c82581b147dd2bcb39093c1d0a768e9f489aaebfe9e8651b37989276cf4cd6e"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py",
+        "bytes": 12140,
+        "sha256": "7120e9d894992c3f955c74e7ddd2debecc38744c3fe66282224f3142cab759ad"
+      },
+      {
+        "path": "tests/fixtures/m3_service_journals.py",
+        "bytes": 5609,
+        "sha256": "d053fe88ffe47a2f11e6e29e7321282dcea829a2c4ddcd42a58afb3667e3481e"
+      },
+      {
+        "path": "tests/integration/test_m3_persistent_document_service.py",
+        "bytes": 9159,
+        "sha256": "cdc16472e002a95680095d2d69c92ff11205b4112a825178b71d7542207f4fa3"
+      },
+      {
+        "path": "tests/integration/test_m3_service_journal_http.py",
+        "bytes": 9123,
+        "sha256": "3ef5764fc4517f27fb0ff9038dba6fce1a296753b3d905536525890d2181bb4d"
+      },
+      {
+        "path": "tests/test_m3_service_journals.py",
+        "bytes": 16489,
+        "sha256": "ad91ace52115e0c968ca0dd01b9cdea50348d30569d1c1651d92cf1270efdc36"
+      }
+    ],
+    "wheels": [
+      {
+        "path": ".tools/m3-service-journals-20261019/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 57121,
+        "sha256": "011950312fde257715b1620df7371bb84553c96f3d005ce4059eaf1805512b4b",
+        "exact_modules": [
+          {
+            "source_path": "apps/api/src/gridcrew_api/registry_diagnostic_authority.py",
+            "source": {
+              "path": "apps/api/src/gridcrew_api/registry_diagnostic_authority.py",
+              "bytes": 218,
+              "sha256": "23e31bf0bec79788ef3f96a6033c188934db76fcb9e843ba4758df090043f9a1"
+            }
+          }
+        ]
+      },
+      {
+        "path": ".tools/m3-service-journals-20261019/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 120209,
+        "sha256": "ffac5f245ec77bd12ead91d171b58734e54961f3bc9c96bf399c4ae09ba65187",
+        "exact_modules": [
+          {
+            "source_path": "packages/py/contracts/src/gridcrew_contracts/service_journals.py",
+            "source": {
+              "path": "packages/py/contracts/src/gridcrew_contracts/service_journals.py",
+              "bytes": 5599,
+              "sha256": "873158fb725584b4dde2f1ee98177b8cecd4a7ae0f44da9febad9c8867fda989"
+            }
+          }
+        ]
+      },
+      {
+        "path": ".tools/m3-service-journals-20261019/wheels/gridcrew_testing-0.0.0-py3-none-any.whl",
+        "bytes": 15067,
+        "sha256": "bf3304a72e4be852c43e4d724280a6a585d7c0d3358c9c0945a0ceda42ee5ac9",
+        "exact_modules": [
+          {
+            "source_path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+            "source": {
+              "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+              "bytes": 20249,
+              "sha256": "ed3ea0ad5ef92b691a78d3ddc49159992a8412ff778452befa012652ee8c6dde"
+            }
+          },
+          {
+            "source_path": "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+            "source": {
+              "path": "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+              "bytes": 13935,
+              "sha256": "5f5c62980cc0885902e8f9bb05e703a4dbd73b80bce0927d178762fa5790fe4c"
+            }
+          }
+        ]
+      },
+      {
+        "path": ".tools/m3-service-journals-20261019/wheels/gridcrew_tool_gateway-0.0.0-py3-none-any.whl",
+        "bytes": 22759,
+        "sha256": "786e8b00ec8285d42e2e951a9640f9325315d9d411f05f0680ed783cf6c060dd",
+        "exact_modules": [
+          {
+            "source_path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/registry_diagnostic_authority.py",
+            "source": {
+              "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/registry_diagnostic_authority.py",
+              "bytes": 7202,
+              "sha256": "8c82581b147dd2bcb39093c1d0a768e9f489aaebfe9e8651b37989276cf4cd6e"
+            }
+          },
+          {
+            "source_path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py",
+            "source": {
+              "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py",
+              "bytes": 12140,
+              "sha256": "7120e9d894992c3f955c74e7ddd2debecc38744c3fe66282224f3142cab759ad"
+            }
+          }
+        ]
+      }
+    ],
+    "prior_source_snapshot": {
+      "sources": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/service_journals.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_contracts__service_journals.py",
+          "sha256": "873158fb725584b4dde2f1ee98177b8cecd4a7ae0f44da9febad9c8867fda989"
+        },
+        {
+          "path": "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_testing__m3_journals.py",
+          "sha256": "d59bc515b33ca5ef8a1c1e6eb93301c5704909babc008b2cf56f598f8f102a12"
+        },
+        {
+          "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_testing__m3_documents.py",
+          "sha256": "ed3ea0ad5ef92b691a78d3ddc49159992a8412ff778452befa012652ee8c6dde"
+        },
+        {
+          "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_tool_gateway__service_journals.py",
+          "sha256": "bfffd6673f43e70216a41877eb8b75027911ec9d83a8780b4ac7aa1cdcb7f0bb"
+        },
+        {
+          "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/registry_diagnostic_authority.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_tool_gateway__registry_diagnostic_authority.py",
+          "sha256": "8c82581b147dd2bcb39093c1d0a768e9f489aaebfe9e8651b37989276cf4cd6e"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/registry_diagnostic_authority.py",
+          "snapshot": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_api__registry_diagnostic_authority.py",
+          "sha256": "23e31bf0bec79788ef3f96a6033c188934db76fcb9e843ba4758df090043f9a1"
+        }
+      ],
+      "wheels": [
+        {
+          "path": ".tools/m3-service-journals-20261019/before-purpose-wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+          "bytes": 57121,
+          "sha256": "011950312fde257715b1620df7371bb84553c96f3d005ce4059eaf1805512b4b",
+          "exact_modules": [
+            {
+              "source_path": "apps/api/src/gridcrew_api/registry_diagnostic_authority.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_api__registry_diagnostic_authority.py",
+                "bytes": 218,
+                "sha256": "23e31bf0bec79788ef3f96a6033c188934db76fcb9e843ba4758df090043f9a1"
+              }
+            }
+          ]
+        },
+        {
+          "path": ".tools/m3-service-journals-20261019/before-purpose-wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+          "bytes": 120209,
+          "sha256": "ffac5f245ec77bd12ead91d171b58734e54961f3bc9c96bf399c4ae09ba65187",
+          "exact_modules": [
+            {
+              "source_path": "packages/py/contracts/src/gridcrew_contracts/service_journals.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_contracts__service_journals.py",
+                "bytes": 5599,
+                "sha256": "873158fb725584b4dde2f1ee98177b8cecd4a7ae0f44da9febad9c8867fda989"
+              }
+            }
+          ]
+        },
+        {
+          "path": ".tools/m3-service-journals-20261019/before-purpose-wheels/gridcrew_testing-0.0.0-py3-none-any.whl",
+          "bytes": 15016,
+          "sha256": "b712b5b715b6acb935c6d30cb03e8e79061f27b5e3a3b54323e23634c33468a1",
+          "exact_modules": [
+            {
+              "source_path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_testing__m3_documents.py",
+                "bytes": 20249,
+                "sha256": "ed3ea0ad5ef92b691a78d3ddc49159992a8412ff778452befa012652ee8c6dde"
+              }
+            },
+            {
+              "source_path": "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_testing__m3_journals.py",
+                "bytes": 13702,
+                "sha256": "d59bc515b33ca5ef8a1c1e6eb93301c5704909babc008b2cf56f598f8f102a12"
+              }
+            }
+          ]
+        },
+        {
+          "path": ".tools/m3-service-journals-20261019/before-purpose-wheels/gridcrew_tool_gateway-0.0.0-py3-none-any.whl",
+          "bytes": 22736,
+          "sha256": "90b04d8600a308e8dbdda1336f067a19e8aa795548d5319079f9a82539951b53",
+          "exact_modules": [
+            {
+              "source_path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/registry_diagnostic_authority.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_tool_gateway__registry_diagnostic_authority.py",
+                "bytes": 7202,
+                "sha256": "8c82581b147dd2bcb39093c1d0a768e9f489aaebfe9e8651b37989276cf4cd6e"
+              }
+            },
+            {
+              "source_path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py",
+              "source": {
+                "path": ".tools/m3-service-journals-20261019/before-purpose/gridcrew_tool_gateway__service_journals.py",
+                "bytes": 12003,
+                "sha256": "bfffd6673f43e70216a41877eb8b75027911ec9d83a8780b4ac7aa1cdcb7f0bb"
+              }
+            }
+          ]
+        }
+      ],
+      "later_changes": [
+        "packages/py/testing/src/gridcrew_testing/m3_journals.py",
+        "packages/py/tool_gateway/src/gridcrew_tool_gateway/service_journals.py"
+      ],
+      "Gateway_AST_identical_except_journal_request_digest": true,
+      "backend_later_change": "Declared parent scope admits descendant publication scope; foreign tenant/organization remain rejected"
+    },
+    "original_diagnostic_methods_AST_identical": true,
+    "old_API_import_keeps_shared_class": true,
+    "one_plan_paragraph_preserves_prior_bytes": true,
+    "preserved": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 2556,
+        "sha256": "9ecba23c69a1422d390daa2a971a1f2669fa57a28f5425a944d8cdf88ade44b4"
+      },
+      {
+        "path": "uv.lock",
+        "bytes": 192774,
+        "sha256": "a3766b2b56a8589bd65ec8be670a17262df359481c271f42af7a05d7c6496ba6"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 142628,
+        "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+      },
+      {
+        "path": "packages/ts/contracts/openapi.json",
+        "bytes": 913110,
+        "sha256": "4284dd3f364756dc86e44a016297cf0b0abb503637a492c51c6f42e33dc3db30"
+      },
+      {
+        "path": "packages/ts/contracts/src/generated.ts",
+        "bytes": 589696,
+        "sha256": "e3b85b0c6b84d27eaf99deb2882bc4ef14b13c2372c9cbb61c6f91ecb96c3873"
+      },
+      {
+        "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+        "bytes": 4279,
+        "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+      },
+      {
+        "path": "packages/py/application/src/gridcrew_application/evaluation.py",
+        "bytes": 5057,
+        "sha256": "1a18c461bf6e084733ae685611e855f3b40be5d6a628f4ad7a3f6823c70dc042"
+      },
+      {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+        "bytes": 15197,
+        "sha256": "ea5f519568acb204eeb0cc3f961991c48e39d42386059e91c91fde5b818976d5"
+      },
+      {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+        "bytes": 11316,
+        "sha256": "18447d27e0617375e40a1bc86dc9db5792180aca07c3adf471ecd5c025554c49"
+      },
+      {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_contents.py",
+        "bytes": 3600,
+        "sha256": "f5d6a398feb1440ecab4b2ab39b191f1382d6df65e760df4755215c66ac60301"
+      },
+      {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_capabilities.py",
+        "bytes": 4012,
+        "sha256": "834ae64244d2a0ab7c421cac2ae6cba5d330cf8c29e855cceaf1bd9f528cbf43"
+      },
+      {
+        "path": "packages/py/contracts/src/gridcrew_contracts/document_connector.py",
+        "bytes": 2050,
+        "sha256": "a7bcf8d749cb8d422973970d88b3573347c7e7351e8c7a5fddc9693b74c3bc5c"
+      },
+      {
+        "path": "packages/py/application/src/gridcrew_application/connector_targets.py",
+        "bytes": 3368,
+        "sha256": "97b0bacc274b17a0ba4cc64a42a6a50e58d1705926e685078e6c67223d6d34a6"
+      },
+      {
+        "path": "apps/api/src/gridcrew_api/registry_catalog.py",
+        "bytes": 5871,
+        "sha256": "63d6b0b7efb36ada6d9ed52dfb11daf20627b444910076fad38319efb7a89ff3"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/document_connector.py",
+        "bytes": 9133,
+        "sha256": "c90404596d544a57f72d843e97196426826920774f31ec9c0ccbc00ebc54bbf4"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/platform_tools.py",
+        "bytes": 16936,
+        "sha256": "c6051d572571a2fcb180e8e7dfdd34cc54f660dc377683a3d5ee792450caa83c"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/publication_bindings.py",
+        "bytes": 1847,
+        "sha256": "ac8701a94b0288aa4540639207180b0e740d823d0e4587b671b1adacbcb92a01"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/agent_contracts.py",
+        "bytes": 2243,
+        "sha256": "319d3958a82a3577e2a93d95631581ba1a1c37ef7957260d20f6b76ab927c268"
+      },
+      {
+        "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/deployment_catalog.py",
+        "bytes": 3095,
+        "sha256": "759342625a2df99799e09cc5e9d83a0671479be5116845b92e8643cb737df2ae"
+      },
+      {
+        "path": "packages/py/contracts/pyproject.toml",
+        "bytes": 253,
+        "sha256": "1e7897d495430bf88784915b02f646dc35dfa303d4a7bc722e81a17c57201dc2"
+      },
+      {
+        "path": "packages/py/testing/pyproject.toml",
+        "bytes": 299,
+        "sha256": "f41d3ade83c754056c16b4274b7e45f2b3a9aefbcb20077846d3e7f25c790e61"
+      },
+      {
+        "path": "packages/py/tool_gateway/pyproject.toml",
+        "bytes": 489,
+        "sha256": "2e2641d651baabe9776a615defbbe11f6fced7b0dd53be330405ae8ea22a47b4"
+      },
+      {
+        "path": "apps/api/pyproject.toml",
+        "bytes": 1053,
+        "sha256": "91fbbcc3ab6b2eb730848c59f3c2fe3d01d53683eab746bcba8ebd61ff198073"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/__init__.py",
+        "bytes": 2817,
+        "sha256": "f197fbd7942c8f4dd432b27e2fa02e4f85d5daa642a885a746f3731314f6f977"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_observation.py",
+        "bytes": 4649,
+        "sha256": "5c955b214d656805bf26b559946e15bbba5a0d337c5197679ea8ebb3867df2f0"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_policy.py",
+        "bytes": 1960,
+        "sha256": "7f181f15d2beee4a435967ce752ad689d995c1e136969b9467bfc5a5660354ef"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/agent_approval_execution.py",
+        "bytes": 8473,
+        "sha256": "03d856f6a9de25aa95a67640fc42df93548da626d6027f91ec831022aa5dbf9a"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval.py",
+        "bytes": 5720,
+        "sha256": "b6f50dcb796db67b5440b2a3b7965b1f3ddf9dfc3c6d23216f4a09eee5499350"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_cancellation.py",
+        "bytes": 11090,
+        "sha256": "b09d6c67610c9bdcf4a0c523c559fbdfcfa375370371203f832a8c7f66e914a7"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation.py",
+        "bytes": 7340,
+        "sha256": "79601c2fa4411bfa195e40e8770d5dba83e21ad18efc8d4e9bd8a7f66497c83a"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation_history.py",
+        "bytes": 8341,
+        "sha256": "580dca3d9030eb09552a8589848a07091109ead0a02269ac36cef53153ded458"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approved_agent_execution.py",
+        "bytes": 7913,
+        "sha256": "000a87a49d497cc1c8b65d387f93ab5a03149e1b2697a44b966c579361716a57"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/constants.py",
+        "bytes": 2278,
+        "sha256": "3b121d97bd3fbf273fdd5512e872b426118d25b639a8e2b5a783a2a7827f5a21"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/continuation.py",
+        "bytes": 633,
+        "sha256": "7ffd5dc2c60ed0d62371072aaa8fc6779754a32ecbbbad699328f17b2ced198c"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/converter.py",
+        "bytes": 168,
+        "sha256": "8adaf60e0b4e899dc16bab4a7d268673f69a33324e006fd642ae7e171242178e"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_approvals.py",
+        "bytes": 16573,
+        "sha256": "cc8816d47df57548518c059e901f4faec3c9b57bdccbe58cace96c77d9dbb0a4"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+        "bytes": 24910,
+        "sha256": "4690d42afce9a65655a79d423a56cc6c8a5500c4322e7c1bf704a800a38884a6"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_revisions.py",
+        "bytes": 5979,
+        "sha256": "5940663e16631edf43da3255e08f6344b9e8ddcddd1f8ffcadb5a3cd09764130"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/history.py",
+        "bytes": 10053,
+        "sha256": "c65182a8d30dd9487611d940c38c136e0948f2467c67988bdad995320cb0a04b"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+        "bytes": 6192,
+        "sha256": "320a7ed47cccaba11db409125fe4c913e9544af49e67e411cbd7689fc10ad657"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/publication_preview_execution.py",
+        "bytes": 6452,
+        "sha256": "99fdefa3f8b44a37f6f9d19c7920cdf61035cebe90ae42403aa4150ab939e6cf"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/publication_write_execution.py",
+        "bytes": 1979,
+        "sha256": "e1503c3b57f298cc46b5b7c7445151a6e17f2d2a7376015f839e1e4c00643530"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/review_agent_execution.py",
+        "bytes": 12190,
+        "sha256": "a06e4ab6a34e2a7774bfb319b34539ed1c6043ec22cd5150220c72c690f899a1"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/runtime_logging.py",
+        "bytes": 1160,
+        "sha256": "ad1cd55cec036f8d164f06a9996d5eb53f282236016375c446f2dba9256cc554"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule.py",
+        "bytes": 3170,
+        "sha256": "4fe4fb74819599435107b2ea88d3f82bcbe0e5faac3a502da5fee37b948f08c2"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule_spec.py",
+        "bytes": 1635,
+        "sha256": "8bd9394c0d2541196a03fad47e8e6594d96f0a3e51aaa6b4c51c1d5729bac847"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/smoke.py",
+        "bytes": 3289,
+        "sha256": "c60c777e72420a3aaea93b5a6804506fa5e116b9de342f6f547cc52524322c8d"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+        "bytes": 73669,
+        "sha256": "97d8c9465681c508ca55e22c909668bf6dd5ead4e54be790fba68b0d7ded9e2f"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+        "bytes": 18336,
+        "sha256": "f4e8024fea1656db983373088dbc7d90b10db43f1eda77b30555ece695d7d3c1"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent_execution.py",
+        "bytes": 19931,
+        "sha256": "787a77a1593c4f2afd171454203874015d92506b94e4654578564cf73b4c0af1"
+      },
+      {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/worker_health.py",
+        "bytes": 1696,
+        "sha256": "f15738457beeab5706ada65fbb394ef2d514a6d6abf700ee3765493e37d39d11"
+      }
+    ],
+    "actual_wire_probe": {
+      "capture": {
+        "path": ".tools/m3-service-journals-20261019/actual-wire-capture.json",
+        "bytes": 3428,
+        "sha256": "3a32a489a984200a7c928fdcdfc0df2318f27fc5ec983fb6534983669640f8d7"
+      },
+      "source": {
+        "path": ".tools/m3-service-journals-20261019/probe.py",
+        "bytes": 4242,
+        "sha256": "8b8b0168a136e08c8a3d3e49ef4743dc356e3b652f150007ce4c6a2e81c7b981"
+      },
+      "log": {
+        "path": ".tools/m3-service-journals-20261019/probe-scope-final.log",
+        "bytes": 157,
+        "sha256": "341635838a0e3c70bbf582ea6f36579f0014173dbb918221d9090505a79505a0"
+      },
+      "exact_raw_responses_validated": true,
+      "verifier_matches_candidate": true
+    },
+    "M2": {
+      "accepted_document_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "accepted_product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+      "content_import_is_HEAD_ancestor": true,
+      "main_and_M2_refs_unchanged": true,
+      "original_restored_documents": [
+        {
+          "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+          "bytes": 20319,
+          "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+          "bytes": 12977,
+          "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+        },
+        {
+          "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+          "bytes": 9861,
+          "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+        }
+      ]
+    },
+    "new_dependencies": false,
+    "public_wire_changed": false,
+    "business_deployment_catalog_changed": false,
+    "workflow_execution_changed": false,
+    "case_journal_pass_claimed": false,
+    "live_deployment_verified": false
+  },
+  "verification_boundary": {
+    "actual": [
+      "Owned HTTP/SQLite/CLI process lifecycle and stable journal instance",
+      "Tool Gateway and actual permission/Registry/environment algorithms",
+      "Actual service receipt and stored publication-byte metadata"
+    ],
+    "explicit_ports": [
+      "Registry/environment persistence stores",
+      "IAM snapshot/grants loader",
+      "synthetic credential resolver",
+      "publication human/Artifact/Task transport proof",
+      "HTTPMockTransport for labeled negative tests only"
+    ],
+    "not_proven_or_not_run": [
+      "Default EvaluationRun pre/post collection fences and whole case/call mapping",
+      "Atomic M1 journal Artifact/Evidence publication",
+      "Per-case zero-side-effect or journal pass",
+      "Full software/integration/e2e suite",
+      "Docker/PostgreSQL/OIDC/frontend/preview/browser",
+      "New native Temporal CLI run",
+      "Provider model/account billing and complete real three-round evaluation",
+      "Formal scoring/version release/full S5-S7/S8 and remote CI"
+    ]
+  },
+  "authorization_preserved": {
+    "budget_CNY": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "task_max_model_requests": 6,
+    "task_max_tool_operations": 4,
+    "input_tokens": 8000,
+    "output_tokens": 2000,
+    "diagnostic_HTTP_IO_not_hidden_as_business_or_zero_requests": true,
+    "synthetic_nonsensitive_only": true,
+    "Docker_PostgreSQL_UI_preview_paused": true,
+    "S8_separate_authorization": true
+  },
+  "model_calls": {
+    "new_provider_requests": 0,
+    "new_generations": 0,
+    "cumulative_generations": 0,
+    "actual_env_or_supplier_keys_read": false
+  },
+  "git": {
+    "merge_or_rebase": false,
+    "push": false,
+    "main_or_M2_worktree_modified": false,
+    "M2_content_handoff_preserved": true
+  },
+  "goal_status": "active_not_complete",
+  "audit_script": {
+    "path": ".tools/m3-service-journals-20261019/verify_sources.py",
+    "bytes": 8521,
+    "sha256": "bb487a12cd3ad71bb93010bae691b7ab08eaa4ab37615b2ebe9b7aa7bfaa7f14"
+  },
+  "generation_script": {
+    "path": ".tools/m3-service-journals-20261019/generate_evidence.py",
+    "bytes": 11166,
+    "sha256": "4f063f703f6b31abd6e62c6b6457d4ff2b52c3dccaf69cf69da038f9dc846325"
+  },
+  "machine_record_self_hash_excluded": true
+}
