@@ -60,6 +60,7 @@ from temporalio.worker import Replayer, Worker
 from test_task_publication_preview_native import BUILD
 from test_task_publication_write_native import PublicationTaskActions
 
+from tests.fixtures.m3_evaluation_history import read_native_task_source
 from tests.fixtures.m3_publication_execution import PublicationExecutionFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
 
@@ -228,6 +229,26 @@ async def test_original_Task_publication_result_delivery_or_pending_and_Replay(
                         result = await asyncio.wait_for(handle.result(), 30)
                         assert result.output_artifact_id is not None
                         assert [e["state"] for e in f.control_events] == ["result_recorded"]
+                    native_approval = None
+                    original = None
+                    if not cancel_after_write:
+                        from gridcrew_temporal_workflows.evaluation_approvals import (
+                            TemporalHistoricalApprovalReader,
+                        )
+
+                        assert actions.write_request is not None
+                        assert handle.first_execution_run_id is not None
+                        original = await read_native_task_source(
+                            env.client,
+                            handle.id,
+                            handle.first_execution_run_id,
+                            actions.write_request.decision.inputs,
+                            BUILD,
+                        )
+                        native_approval = await TemporalHistoricalApprovalReader(
+                            env.client
+                        ).read_approval(original, actions.write_request, f.base.frame)
+                        assert native_approval.outcome == accepted.approval_outcome
                     receipt = actions.actual_receipts["publish"]
                     document = TaskPublicationResultDocument.model_validate(
                         f.base.evidence[receipt.evidence_id].verification_details
@@ -302,6 +323,12 @@ async def test_original_Task_publication_result_delivery_or_pending_and_Replay(
                             k: v.model_dump(mode="json") for k, v in actions.actual_receipts.items()
                         },
                         "publication_result": document.model_dump(mode="json"),
+                        "native_approval_source": native_approval.model_dump(mode="json")
+                        if native_approval is not None
+                        else None,
+                        "native_case_source": original.model_dump(mode="json")
+                        if original is not None
+                        else None,
                         "control_events": f.control_events,
                         "pending_state": pending,
                         "histories": references,

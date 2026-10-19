@@ -42,10 +42,15 @@ from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapa
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.models import (
     ActivityOperation,
+    Approval,
+    ApprovalDecision,
+    ApprovalRound,
+    CommandReceipt,
     EmployeeRelease,
     Evidence,
     Principal,
     Task,
+    TaskCommand,
 )
 from gridcrew_tool_gateway import document_publications as gateway
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
@@ -392,6 +397,16 @@ class EvaluationPublicationFixture:
             rows = list(f.base.principals.values())
         elif model is Evidence:
             rows = list(f.base.evidence.values())
+        elif model is Approval:
+            rows = list(f.base.approvals.values())
+        elif model is ApprovalRound:
+            rows = list(f.base.rounds.values())
+        elif model is ApprovalDecision:
+            rows = list(f.base.decisions)
+        elif model is TaskCommand:
+            rows = list(f.base.commands.values())
+        elif model is CommandReceipt:
+            rows = list(f.base.command_receipts)
         else:
             rows = list(f.database.rows.get(model, ()))
         p = dict(query.compile().params)

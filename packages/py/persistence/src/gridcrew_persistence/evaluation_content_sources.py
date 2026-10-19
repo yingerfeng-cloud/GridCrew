@@ -29,6 +29,7 @@ from gridcrew_application.artifacts import (
     ArtifactVersionRecord,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.evaluation_approval_sources import HistoricalApprovalNativeReader
 from gridcrew_application.evaluation_decision_sources import (
     EvaluationDecisionAnalysisReader,
     HistoricalDecisionAnalysis,
@@ -124,10 +125,12 @@ class SqlEvaluationContentSources:
         file_inspector: FileInspector,
         *,
         publication_environments: ConnectorEnvironmentService | None = None,
+        native_approvals: HistoricalApprovalNativeReader | None = None,
     ) -> None:
         self._inventory, self._decisions = inventory, decisions
         self._contracts, self._file_inspector = tuple(contracts), file_inspector
         self._publication_environments = publication_environments
+        self._native_approvals = native_approvals
         self._checksum = payload_checksum(
             {
                 "sources": {
@@ -143,6 +146,7 @@ class SqlEvaluationContentSources:
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
                                 "connector_environments.py",
+                                "evaluation_approval_sources.py",
                             ),
                         ),
                         (
@@ -158,6 +162,7 @@ class SqlEvaluationContentSources:
                                 "task_agent_approval_documents.py",
                                 "selected_permissions.py",
                                 "connector_environments.py",
+                                "approval_facts.py",
                             ),
                         ),
                         (
@@ -174,6 +179,9 @@ class SqlEvaluationContentSources:
                                 "task_publication_dispatches.py",
                                 "task_agent_approval.py",
                                 "connector_environments.py",
+                                "evaluation_approvals.py",
+                                "task_agent_approval_round.py",
+                                "task_commands.py",
                             ),
                         ),
                     )
@@ -191,6 +199,9 @@ class SqlEvaluationContentSources:
                     }
                     for c in self._contracts
                 ],
+                "native_approval_verifier": native_approvals.verifier_checksum
+                if native_approvals is not None
+                else None,
             }
         )
 

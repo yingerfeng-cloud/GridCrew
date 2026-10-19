@@ -36,6 +36,7 @@ from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSour
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
@@ -154,5 +155,6 @@ def evaluation_content_sources(
                 inventory._registry,
                 DiscoverableConnectorTargets(()),
             ),
+            native_approvals=TemporalHistoricalApprovalReader(client),
         ),
     )

@@ -48,11 +48,18 @@ class HistoricalPublicationContent(FrozenContract):
     output_checksum: Checksum | None = None
     # Stored approval provenance and physical response bytes do not prove a child
     # Workflow outcome or independent service journal. Neither is a passing score.
-    approval_verification: Literal["not_applicable", "stored_subject_only"] = "not_applicable"
+    approval_verification: Literal[
+        "not_applicable", "stored_subject_only", "native_outcome_verified"
+    ] = "not_applicable"
+    approval_native_checksum: Checksum | None = None
     service_journal_verification: Literal["not_verified"] = "not_verified"
 
     @model_validator(mode="after")
     def actual_capture(self) -> Self:
+        if (self.approval_verification == "native_outcome_verified") != (
+            self.approval_native_checksum is not None
+        ):
+            raise ValueError("Native approval verification requires its actual source checksum")
         if self.verification == "captured_graph_verified" and any(
             v is None for v in (self.evidence_id, self.raw_checksum, self.parameter_checksum)
         ):

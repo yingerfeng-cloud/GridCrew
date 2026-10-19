@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
@@ -28,15 +28,21 @@ from gridcrew_contracts.document_publications import (
     publication_checksum,
 )
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_contracts.evaluation_approvals import HistoricalNativeApproval
 from gridcrew_contracts.evaluation_capabilities import HistoricalCapabilityRegistration
 from gridcrew_contracts.evaluation_contents import HistoricalPublicationContent
 from gridcrew_contracts.evaluation_native import (
     EvaluationCaseNativeSources,
+    EvaluationNativeRun,
     NativePublicationPreviewFact,
     NativeStepFact,
 )
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import TaskAgentStep, TaskAgentStepRequest
+from gridcrew_contracts.task_agent_approval_round import (
+    TaskAgentApprovalWorkflowInput,
+    agent_approval_workflow_input,
+)
 from gridcrew_contracts.task_publication_previews import (
     PREVIEW_EVIDENCE_KIND,
     PREVIEW_EVIDENCE_SOURCE,
@@ -53,13 +59,19 @@ from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from gridcrew_persistence.approval_facts import _outcome_from_decision
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _value
 from gridcrew_persistence.models import (
     ActivityOperation,
+    Approval,
+    ApprovalDecision,
+    ApprovalRound,
     ArtifactEvidenceLink,
+    CommandReceipt,
     EmployeeRelease,
     Principal,
     Task,
+    TaskCommand,
 )
 from gridcrew_persistence.publication_facts import PublicationFacts
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -87,6 +99,14 @@ class HistoricalPublicationContents:
         default_factory=dict
     )
     approvals: list[tuple[UUID, object]] = field(default_factory=list)
+    native_approvals: list[
+        tuple[
+            EvaluationNativeRun,
+            TaskAgentStepRequest,
+            TaskAgentApprovalWorkflowInput,
+            HistoricalNativeApproval,
+        ]
+    ] = field(default_factory=list)
     reads: _EvidenceReads = field(init=False)
 
     def __post_init__(self) -> None:
@@ -512,7 +532,7 @@ class HistoricalPublicationContents:
         request: TaskAgentStepRequest,
         doc: TaskPublicationResultDocument,
         parameters: DocumentPublicationInput,
-    ) -> None:
+    ) -> tuple[Literal["stored_subject_only", "native_outcome_verified"], str | None]:
         a = request.approval
         if a is None:
             raise InvalidMutation("Historical publication has no original approval reference")
@@ -610,6 +630,139 @@ class HistoricalPublicationContents:
             raise InvalidMutation(
                 "Historical publication violates its recorded approval byte limit"
             )
+        native_reader = self.parent._native_approvals
+        if native_reader is None:
+            return "stored_subject_only", None
+        frame = agent_approval_workflow_input(prepared, ref)
+        parents = [r for r in self.native.runs if r.target.run_id == frame.parent.run_id]
+        if len(parents) != 1:
+            raise InvalidMutation("Historical approval has no unique original parent Run")
+        proof = await native_reader.read_approval(parents[0], request, frame)
+        outcome = proof.outcome
+        if (
+            proof.parent_history_checksum != parents[0].history_checksum
+            or (proof.child_workflow_id, proof.child_run_id)
+            != (a.child_workflow_id, a.child_run_id)
+            or payload_checksum(outcome.model_dump(mode="json")) != a.outcome_checksum
+        ):
+            raise InvalidMutation(
+                "Historical approval native source differs from its execution reference"
+            )
+        approval = await self._watch(
+            session,
+            select(Approval).where(
+                Approval.tenant_id == frame.tenant_id,
+                Approval.id == frame.approval_id,
+                Approval.task_id == frame.task_id,
+            ),
+        )
+        round_row = await self._watch(
+            session,
+            select(ApprovalRound).where(
+                ApprovalRound.tenant_id == frame.tenant_id,
+                ApprovalRound.approval_id == frame.approval_id,
+                ApprovalRound.round == frame.round,
+            ),
+        )
+        decision = await self._watch(
+            session,
+            select(ApprovalDecision).where(
+                ApprovalDecision.tenant_id == frame.tenant_id,
+                ApprovalDecision.approval_id == frame.approval_id,
+                ApprovalDecision.round == frame.round,
+            ),
+        )
+        command = await self._watch(
+            session,
+            select(TaskCommand).where(
+                TaskCommand.tenant_id == frame.tenant_id,
+                TaskCommand.task_id == frame.task_id,
+                TaskCommand.command_id == outcome.command_id,
+            ),
+        )
+        receipt = await self._watch(
+            session,
+            select(CommandReceipt).where(
+                CommandReceipt.tenant_id == frame.tenant_id,
+                CommandReceipt.command_id == outcome.command_id,
+                CommandReceipt.phase == "completed",
+            ),
+        )
+        actor = await self._watch(
+            session, select(Principal).where(Principal.id == outcome.decided_by)
+        )
+        if (
+            approval.approval_type != "agent_plan"
+            or (
+                round_row.target_action,
+                round_row.subject_digest,
+                round_row.input_revision_id,
+                round_row.risk_level,
+                round_row.approver_principal_id,
+                round_row.escalation_principal_id,
+                round_row.deadline_at,
+                round_row.child_workflow_id,
+                round_row.child_run_id,
+                round_row.status_view,
+            )
+            != (
+                frame.target_action,
+                frame.subject_digest,
+                frame.input_revision_id,
+                frame.risk_level,
+                frame.approver_principal_id,
+                frame.escalation_principal_id,
+                frame.deadline_at,
+                proof.child_workflow_id,
+                proof.child_run_id,
+                outcome.decision,
+            )
+            or _outcome_from_decision(round_row, decision) != outcome
+            or actor.actor_type != "human"
+            or decision.authorization_result.get("allowed") is not True
+            or decision.authorization_result.get("subject_digest") != frame.subject_digest
+            or (
+                command.command_type,
+                command.target_approval_round,
+                command.actor_id,
+                command.organization_id,
+                command.workspace_id,
+                command.payload.get("approval_id"),
+                command.payload.get("subject_digest"),
+                command.payload.get("decision"),
+                command.payload.get("conditions") or None,
+            )
+            != (
+                "approval_decide",
+                frame.round,
+                frame.approver_principal_id,
+                self.state.scope.organization_id,
+                self.state.scope.workspace_id,
+                str(frame.approval_id),
+                frame.subject_digest,
+                outcome.decision,
+                outcome.conditions.model_dump(exclude_none=True) if outcome.conditions else None,
+            )
+            or (
+                receipt.run_id,
+                receipt.result_code,
+                receipt.result_summary.get("round"),
+                receipt.result_summary.get("decision"),
+            )
+            != (proof.child_run_id, outcome.decision, frame.round, outcome.decision)
+        ):
+            raise InvalidMutation(
+                "Historical native approval differs from its durable human outcome"
+            )
+        if (
+            sum(r.history_bytes for r in self.native.runs)
+            + sum(p.child_history_bytes for _, _, _, p in self.native_approvals)
+            + proof.child_history_bytes
+            > 8388608
+        ):
+            raise InvalidMutation("Historical approval case exceeds its native byte bound")
+        self.native_approvals.append((parents[0], request, frame, proof))
+        return "native_outcome_verified", payload_checksum(proof.model_dump(mode="json"))
 
     async def _publication(
         self,
@@ -660,7 +813,9 @@ class HistoricalPublicationContents:
                 "Historical publication result differs from its physical response graph"
             )
         native = self._native_result(request, doc.task_receipt())
-        await self._approval(session, request, doc, parameters)
+        approval_verification, approval_checksum = await self._approval(
+            session, request, doc, parameters
+        )
         await self._collector(
             session, doc.collector_principal_id, request.decision.inputs.context.actor_principal_id
         )
@@ -722,7 +877,8 @@ class HistoricalPublicationContents:
             raw_checksum=doc.raw.checksum,
             output_checksum=doc.output.checksum,
             parameter_checksum=publication_checksum(parameters),
-            approval_verification="stored_subject_only",
+            approval_verification=approval_verification,
+            approval_native_checksum=approval_checksum,
         )
 
     async def collect(self, session: AsyncSession) -> tuple[HistoricalPublicationContent, ...]:
@@ -772,6 +928,13 @@ class HistoricalPublicationContents:
         return tuple(proofs)
 
     async def recheck(self, session: AsyncSession) -> None:
+        if self.native_approvals:
+            await self._actions()
+            reader = self.parent._native_approvals
+            assert reader is not None
+            for parent, request, frame, proof in self.native_approvals:
+                if await reader.read_approval(parent, request, frame) != proof:
+                    raise InvalidMutation("Historical native approval changed after content I/O")
         for query, original_stamp in self.watched:
             if _stamp(tuple(await session.scalars(query))) != original_stamp:
                 raise InvalidMutation("Historical publication facts changed after content I/O")
