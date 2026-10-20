@@ -1,5 +1,7 @@
 # GridCrew 开发指南索引
 
+- [M3 独立服务静默边界与零副作用验证](../tasks/GridCrew_M3_S5_独立服务静默边界与零副作用观察执行记录.md) - 实际 HTTP/SQLite、开工/收口、历史归属、拒绝/重启与保留失败。
+
 - [M3 原生时间与自动延迟观察验证](../tasks/GridCrew_M3_S5_原生时间与自动延迟观察执行记录.md) - 原生技术测试、脱敏 History、独立计时及剩余正式门禁。
 
 - [开始开发](GETTING_STARTED.md)

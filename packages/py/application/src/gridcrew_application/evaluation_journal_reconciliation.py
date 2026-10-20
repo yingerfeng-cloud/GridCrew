@@ -52,6 +52,7 @@ def journal_reconciliation_checksum() -> str:
                     (
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_sources.py",
+                        "evaluation_journal_fences.py",
                         "evaluation_journal_archives.py",
                         "evaluation_journal_closings.py",
                         "evaluation_journal_boundaries.py",
@@ -60,7 +61,12 @@ def journal_reconciliation_checksum() -> str:
                 ),
                 (
                     "gridcrew_contracts",
-                    ("evaluation_journal_reconciliation.py", "service_journals.py"),
+                    (
+                        "evaluation_journal_reconciliation.py",
+                        "service_journals.py",
+                        "service_fences.py",
+                        "evaluation_journal_fences.py",
+                    ),
                 ),
                 (
                     "gridcrew_persistence",
@@ -254,6 +260,18 @@ def reconcile_captured_requests(
         service_journal_verification="all_observed_requests_matched"
         if complete
         else "requires_review",
+        zero_effects_verification="exclusive_sources_fenced_and_reconciled"
+        if complete
+        and captured.manifest.admission_boundary == "exclusive_source_sealed"
+        and len(captured.fences) == len(captured.manifest.sources)
+        else "not_established",
+        admission_source_checksum=payload_checksum(
+            [f.model_dump(mode="json") for f in captured.fences]
+        )
+        if complete
+        and captured.manifest.admission_boundary == "exclusive_source_sealed"
+        and len(captured.fences) == len(captured.manifest.sources)
+        else None,
     )
 
 

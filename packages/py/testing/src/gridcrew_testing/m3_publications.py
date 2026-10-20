@@ -17,6 +17,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, cast
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
+from gridcrew_testing.m3_fences import admission_fenced
+
 PROFILE = "gridcrew.synthetic.document-publication.http.v1"
 VERSION = "gridcrew.synthetic-document-service.v1"
 KEY = re.compile(r"[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*")
@@ -298,6 +300,9 @@ class PublicationStore:
             def record(status: int, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
                 return self._record(connection, "preview", operation, digest, status, body)
 
+            if admission_fenced(connection):
+                return record(423, {"error": "source_admission_fenced"})
+
             prior = connection.execute(
                 "SELECT * FROM publication_previews WHERE operation_id=?", (operation,)
             ).fetchone()
@@ -382,6 +387,9 @@ class PublicationStore:
             def record(status: int, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
                 return self._record(connection, "write", operation, digest, status, body)
 
+            if admission_fenced(connection):
+                return record(423, {"error": "source_admission_fenced"})
+
             prior = connection.execute(
                 "SELECT * FROM publication_receipts WHERE operation_id=?", (operation,)
             ).fetchone()
@@ -461,6 +469,15 @@ class PublicationStore:
                 )
         with self.source.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if admission_fenced(connection):
+                return self._record(
+                    connection,
+                    "lookup",
+                    operation,
+                    digest,
+                    423,
+                    {"error": "source_admission_fenced"},
+                )
             row = connection.execute(
                 "SELECT * FROM publication_receipts WHERE operation_id=?", (operation,)
             ).fetchone()

@@ -190,6 +190,9 @@ class EvaluationJournalClosingSource(FrozenContract):
     publication_through: Sequence
     window_checksum: Checksum
     pages: tuple[JournalArchiveReference, ...] = Field(min_length=1, max_length=32)
+    admission_seal: JournalArchiveReference | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def forward_window(self) -> Self:
@@ -217,6 +220,9 @@ class EvaluationJournalClosingDocument(FrozenContract):
     sources: tuple[JournalArchiveReference, ...] = Field(min_length=1, max_length=32)
     collector_id: UUID
     collector_checksum: Checksum
+    admission_boundary: Literal["open_prefix", "exclusive_source_sealed"] = Field(
+        default="open_prefix", exclude_if=lambda v: v == "open_prefix"
+    )
     # Full source windows contain all failures and unassigned requests. No filtering
     # is permitted, and this layer has not yet reconciled every entry with every call.
     attribution: Literal["unreconciled_all_entries_retained"] = "unreconciled_all_entries_retained"

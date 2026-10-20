@@ -158,4 +158,9 @@ async def test_default_worker_composes_real_native_gateway_m1_and_atomic_evidenc
     assert isinstance(result._store, SqlEvaluationJournalClosings)
     assert isinstance(result._native._native._native, TemporalEvaluationHistoryReader)
     assert isinstance(result._windows, GatewayEvaluationJournalWindows)
+    from gridcrew_tool_gateway.evaluation_journal_fences import GatewayEvaluationJournalFences
+    from gridcrew_tool_gateway.service_fences import ExclusiveSourceFenceGateway
+
+    assert isinstance(result._fences, GatewayEvaluationJournalFences)
+    assert isinstance(result._fences._gateway, ExclusiveSourceFenceGateway)
     await engine.dispose()

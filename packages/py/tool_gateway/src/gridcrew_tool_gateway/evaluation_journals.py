@@ -106,6 +106,8 @@ class GatewayEvaluationJournalReader:
             requests = await self._requests(subject, snapshot, environments)
             for request, covered in requests:
                 observed = await self._gateway.read_page(subject, request)
+                if observed.page.exclusive_owner not in (None, snapshot.run_id):
+                    raise InvalidMutation("Exclusive source belongs to a different evaluation Run")
                 observations.append(
                     EvaluationJournalOpeningObservation(
                         request=request,

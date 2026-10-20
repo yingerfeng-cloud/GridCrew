@@ -18,6 +18,7 @@ from gridcrew_contracts.evaluation_journal_closings import (
     EvaluationJournalRawChunk,
     JournalArchiveReference,
 )
+from gridcrew_contracts.evaluation_journal_fences import EvaluationJournalFenceObservation
 from gridcrew_contracts.evaluation_journals import EvaluationJournalOpeningDocument
 from gridcrew_domain.assembly import payload_checksum
 
@@ -28,6 +29,7 @@ from gridcrew_application.evaluation_journal_boundaries import (
     journal_native_boundary_checksum,
 )
 from gridcrew_application.evaluation_journal_closings import validate_source_pages
+from gridcrew_application.evaluation_journal_fences import validate_admission_seal
 from gridcrew_application.evaluation_journals import opening_anchors, opening_snapshot_checksum
 from gridcrew_application.evaluation_run_queries import (
     EvaluationRunQueryService,
@@ -62,6 +64,7 @@ class CapturedJournalSources:
     opening: EvaluationJournalOpeningDocument
     native: EvaluationJournalNativeBoundary
     pages: tuple[tuple[EvaluationJournalClosingPage, ...], ...]
+    fences: tuple[EvaluationJournalFenceObservation, ...] = ()
 
     @property
     def checksum(self) -> str:
@@ -83,6 +86,11 @@ class CapturedJournalSources:
                     ]
                     for source in self.pages
                 ],
+                **(
+                    {"admission_fences": [f.model_dump(mode="json") for f in self.fences]}
+                    if self.fences
+                    else {}
+                ),
             }
         )
 
@@ -244,6 +252,7 @@ class EvaluationJournalCapturedSourceService:
         if journal_native_boundary_checksum(native) != document.native_boundary_checksum:
             raise InvalidMutation("Archived journal native cohort checksum differs")
         pages = []
+        fences = []
         for index, ref in enumerate(document.sources):
             source = await self._archives.read(
                 subject, document.scope, ref, EvaluationJournalClosingSource
@@ -266,6 +275,21 @@ class EvaluationJournalCapturedSourceService:
             ) != (source.document_through, source.publication_through):
                 raise InvalidMutation("Archived journal source does not cover its complete window")
             pages.append(original)
+            if (source.admission_seal is not None) != (
+                document.admission_boundary == "exclusive_source_sealed"
+            ):
+                raise InvalidMutation("Original admission boundary does not cover every source")
+            if source.admission_seal is not None:
+                seal = await self._archives.read(
+                    subject,
+                    document.scope,
+                    source.admission_seal,
+                    EvaluationJournalFenceObservation,
+                )
+                validate_admission_seal(
+                    record, opening, native, collection_id, index, source, original, seal
+                )
+                fences.append(seal)
         if await self._native.read(subject, record) != native:
             raise InvalidMutation("Original native cohort changed after journal capture")
         if await self._queries._read(subject, run_id) != record:
@@ -273,4 +297,6 @@ class EvaluationJournalCapturedSourceService:
         await self._store.authorize_sources(subject, opening)
         if await self._store.read_metadata(subject, record, collection_id) != metadata:
             raise InvalidMutation("Journal Evidence or original Suite changed during source reads")
-        return CapturedJournalSources(record, metadata, document, opening, native, tuple(pages))
+        return CapturedJournalSources(
+            record, metadata, document, opening, native, tuple(pages), tuple(fences)
+        )

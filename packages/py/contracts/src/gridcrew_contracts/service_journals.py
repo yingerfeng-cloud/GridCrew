@@ -89,6 +89,7 @@ class ServiceJournalPage(FrozenContract):
     )
     service_version: Literal["gridcrew.synthetic-document-service.v1"]
     instance_id: UUID
+    exclusive_owner: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
     scope: AssetScopeContract
     request: JournalPageInput
     document_end_sequence: Sequence
@@ -103,6 +104,8 @@ class ServiceJournalPage(FrozenContract):
     @model_validator(mode="after")
     def exact_prefix(self) -> Self:
         non_nil_uuid(self.instance_id, "instance_id")
+        if self.exclusive_owner is not None:
+            non_nil_uuid(self.exclusive_owner, "exclusive_owner")
         r = self.request
         if r.expected_instance_id is not None and r.expected_instance_id != self.instance_id:
             raise ValueError("Journal instance differs from its original fence")

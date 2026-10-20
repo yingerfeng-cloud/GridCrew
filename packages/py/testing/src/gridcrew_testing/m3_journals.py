@@ -18,6 +18,7 @@ PROFILE = "gridcrew.synthetic.service-journal.snapshot.v1"
 REQUEST = "gridcrew.synthetic.service-journal.request.v1"
 VERSION = "gridcrew.synthetic-document-service.v1"
 IDENTITY = "gridcrew.synthetic-journal-store.v1"
+EXCLUSIVE_IDENTITY = "gridcrew.synthetic-journal-store.exclusive.v1"
 APPLICATION_ID = 0x47524333
 
 
@@ -71,12 +72,20 @@ class Source(Protocol):
 
 
 class JournalStore:
-    def __init__(self, source: Source, scope: dict[str, Any]) -> None:
+    def __init__(
+        self, source: Source, scope: dict[str, Any], *, exclusive_owner: str | None = None
+    ) -> None:
         _scope(scope)
+        if exclusive_owner is not None and (
+            str(UUID(exclusive_owner)) != exclusive_owner or not UUID(exclusive_owner).int
+        ):
+            raise ValueError("Canonical exclusive source owner required")
         self.source = source
         self._path = source.path.parent / "journal-identity.json"
         if not self._path.exists():
             value = {"profile": IDENTITY, "instance_id": str(uuid4()), "scope": scope}
+            if exclusive_owner is not None:
+                value.update(profile=EXCLUSIVE_IDENTITY, exclusive_owner=exclusive_owner)
             raw = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
             try:
                 fd = os.open(self._path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -87,12 +96,23 @@ class JournalStore:
                     stream.write(raw)
         raw = self._identity_bytes()
         value = _json(raw, 2048)
+        owner = value.get("exclusive_owner")
+        expected = {"profile", "instance_id", "scope"} | (
+            {"exclusive_owner"} if owner is not None else set()
+        )
         if (
-            set(value) != {"profile", "instance_id", "scope"}
-            or value["profile"] != IDENTITY
+            set(value) != expected
+            or value["profile"] != (EXCLUSIVE_IDENTITY if owner is not None else IDENTITY)
             or value["scope"] != scope
         ):
             raise ValueError("journal instance scope differs")
+        if owner is not None and (
+            not isinstance(owner, str) or str(UUID(owner)) != owner or not UUID(owner).int
+        ):
+            raise ValueError("Journal exclusive owner invalid")
+        if exclusive_owner is not None and owner != exclusive_owner:
+            raise ValueError("Journal exclusive owner differs; shared identity cannot be promoted")
+        self._exclusive_owner = owner
         identity = value["instance_id"]
         if (
             not isinstance(identity, str)
@@ -262,6 +282,8 @@ class JournalStore:
                 "complete": nexts == ends,
                 "captured_at": datetime.now(UTC).isoformat(),
             }
+            if self._exclusive_owner is not None:
+                output["exclusive_owner"] = self._exclusive_owner
             if len(json.dumps(output, ensure_ascii=False).encode()) > 1048576:
                 raise ValueError("journal response byte limit")
             return output

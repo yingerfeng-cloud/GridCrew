@@ -106,6 +106,10 @@ class EvaluationJournalOpeningService:
             or subject.tenant_id != snapshot.scope.tenant_id
             or {r for o in document.observations for r in o.covered_environments}
             != set(environments)
+            or any(
+                o.page().exclusive_owner not in (None, snapshot.run_id)
+                for o in document.observations
+            )
         ):
             raise InvalidMutation("Journal opening differs from its exact original run sources")
 

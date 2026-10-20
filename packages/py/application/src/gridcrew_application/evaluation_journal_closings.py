@@ -26,6 +26,7 @@ from gridcrew_contracts.evaluation_journal_closings import (
     EvaluationJournalRawChunk,
     JournalArchiveReference,
 )
+from gridcrew_contracts.evaluation_journal_fences import EvaluationJournalFenceObservation
 from gridcrew_contracts.evaluation_journals import EvaluationJournalOpeningDocument
 from gridcrew_domain.assembly import payload_checksum
 
@@ -34,6 +35,10 @@ from gridcrew_application.evaluation_journal_archives import EvaluationJournalAr
 from gridcrew_application.evaluation_journal_boundaries import (
     EvaluationJournalNativeBoundaries,
     journal_native_boundary_checksum,
+)
+from gridcrew_application.evaluation_journal_fences import (
+    EvaluationJournalFences,
+    validate_admission_seal,
 )
 from gridcrew_application.evaluation_journals import (
     EvaluationJournalReader,
@@ -90,12 +95,15 @@ class EvaluationJournalClosingStore(Protocol):
 
 
 def closing_collector_checksum(
-    reader: EvaluationJournalWindowReader, store: EvaluationJournalClosingStore
+    reader: EvaluationJournalWindowReader,
+    store: EvaluationJournalClosingStore,
+    fences: EvaluationJournalFences | None = None,
 ) -> str:
     return payload_checksum(
         {
             "reader": reader.verifier_checksum(),
             "store": store.verifier_checksum(),
+            **({"admission_fences": fences.verifier_checksum()} if fences is not None else {}),
             **{
                 f"{package}/{name}": hashlib.sha256(
                     files(package).joinpath(name).read_bytes()
@@ -110,6 +118,9 @@ def closing_collector_checksum(
                     ("gridcrew_application", "artifacts.py"),
                     ("gridcrew_contracts", "evaluation_journal_closings.py"),
                     ("gridcrew_contracts", "evaluation_native.py"),
+                    ("gridcrew_application", "evaluation_journal_fences.py"),
+                    ("gridcrew_contracts", "evaluation_journal_fences.py"),
+                    ("gridcrew_contracts", "service_fences.py"),
                 )
             },
         }
@@ -199,6 +210,8 @@ class EvaluationJournalClosingService:
         windows: EvaluationJournalWindowReader,
         archives: EvaluationJournalArchives,
         store: EvaluationJournalClosingStore,
+        *,
+        fences: EvaluationJournalFences | None = None,
     ) -> None:
         self._queries, self._native, self._admission, self._windows = (
             queries,
@@ -207,6 +220,7 @@ class EvaluationJournalClosingService:
             windows,
         )
         self._archives, self._store = archives, store
+        self._fences = fences
 
     async def _opening(
         self,
@@ -246,6 +260,28 @@ class EvaluationJournalClosingService:
     async def collect(
         self, subject: AuthorizationSubject, run_id: UUID, key: str
     ) -> EvaluationJournalClosingReceipt:
+        return await self._collect(subject, run_id, key, exclusive=False)
+
+    async def collect_quiescent(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        key: str,
+    ) -> EvaluationJournalClosingReceipt:
+        journal_collection_id(subject, run_id, key)
+        if self._fences is None:
+            raise InvalidMutation("Exclusive source fencing is not configured")
+        fenced_key = "exclusive-source-" + hashlib.sha256(key.encode()).hexdigest()
+        return await self._collect(subject, run_id, fenced_key, exclusive=True)
+
+    async def _collect(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        key: str,
+        *,
+        exclusive: bool,
+    ) -> EvaluationJournalClosingReceipt:
         collection_id = journal_collection_id(subject, run_id, key)
         try:
             async with asyncio.timeout(1500):
@@ -255,9 +291,19 @@ class EvaluationJournalClosingService:
                     opening = await self._opening(subject, record, environments)
                     prior = await reserved.existing()
                     if prior is not None:
-                        await self._verify(subject, record, opening, prior)
+                        prior_document = await self._verify(subject, record, opening, prior)
+                        if (
+                            prior_document.admission_boundary == "exclusive_source_sealed"
+                        ) != exclusive:
+                            raise InvalidMutation(
+                                "Closing replay cannot change its admission boundary"
+                            )
                         return prior
                     boundary = await self._native.read(subject, record)
+                    if exclusive and any(c.unsettled_native_activities for c in boundary.cases):
+                        raise InvalidMutation(
+                            "Pending native Activities prevent exclusive source collection"
+                        )
                     native_pins: list[JournalArchiveReference] = []
                     for round_number in (1, 2, 3):
                         cases = [c for c in boundary.cases if c.round_number == round_number]
@@ -293,6 +339,23 @@ class EvaluationJournalClosingService:
                             del cases[:size]
                     sources = []
                     for index, anchor in enumerate(opening_anchors(opening)):
+                        seal = None
+                        seal_pin = None
+                        if exclusive:
+                            assert self._fences is not None
+                            if await self._queries._read(subject, run_id) != record:
+                                raise InvalidMutation("Original Run changed before source sealing")
+                            await self._admission.require_current(subject, opening)
+                            seal = await self._fences.seal_source(
+                                subject, collection_id, record, opening, index
+                            )
+                            seal_pin = await self._archives.upload(
+                                subject,
+                                record.snapshot.scope,
+                                collection_id,
+                                f"source-{index}-admission-seal",
+                                seal,
+                            )
                         window = await self._windows.read_source(
                             subject, collection_id, record, opening, index
                         )
@@ -315,7 +378,19 @@ class EvaluationJournalClosingService:
                             publication_through=through[1],
                             window_checksum=window.checksum,
                             pages=tuple(pins),
+                            admission_seal=seal_pin,
                         )
+                        if seal is not None:
+                            validate_admission_seal(
+                                record,
+                                opening,
+                                boundary,
+                                collection_id,
+                                index,
+                                source,
+                                window.pages,
+                                seal,
+                            )
                         sources.append(
                             await self._archives.upload(
                                 subject,
@@ -336,7 +411,12 @@ class EvaluationJournalClosingService:
                         native_boundary_checksum=journal_native_boundary_checksum(boundary),
                         sources=tuple(sources),
                         collector_id=subject.principal_id,
-                        collector_checksum=closing_collector_checksum(self._windows, self._store),
+                        collector_checksum=closing_collector_checksum(
+                            self._windows, self._store, self._fences
+                        ),
+                        admission_boundary="exclusive_source_sealed"
+                        if exclusive
+                        else "open_prefix",
                     )
                     manifest = await self._archives.upload(
                         subject, record.snapshot.scope, collection_id, "manifest", document
@@ -354,7 +434,7 @@ class EvaluationJournalClosingService:
         record: EvaluationRunReadRecord,
         opening: EvaluationJournalOpeningDocument,
         receipt: EvaluationJournalClosingReceipt,
-    ) -> None:
+    ) -> EvaluationJournalClosingDocument:
         document = await self._archives.read(
             subject, record.snapshot.scope, receipt.manifest, EvaluationJournalClosingDocument
         )
@@ -366,6 +446,7 @@ class EvaluationJournalClosingService:
         ):
             raise InvalidMutation("Journal closing receipt differs from its original manifest")
         await self._verify_document(subject, record, opening, document)
+        return document
 
     async def _verify_document(
         self,
@@ -385,7 +466,8 @@ class EvaluationJournalClosingService:
                 if record.snapshot.journal_opening
                 else None,
             )
-            or document.collector_checksum != closing_collector_checksum(self._windows, self._store)
+            or document.collector_checksum
+            != closing_collector_checksum(self._windows, self._store, self._fences)
             or len(document.sources) != len(anchors)
         ):
             raise InvalidMutation(
@@ -429,6 +511,27 @@ class EvaluationJournalClosingService:
             )
             if through != (source.document_through, source.publication_through):
                 raise InvalidMutation("Journal source head differs from its full archived prefix")
+            if (source.admission_seal is not None) != (
+                document.admission_boundary == "exclusive_source_sealed"
+            ):
+                raise InvalidMutation("Admission boundary must cover every original source")
+            if source.admission_seal is not None:
+                seal = await self._archives.read(
+                    subject,
+                    document.scope,
+                    source.admission_seal,
+                    EvaluationJournalFenceObservation,
+                )
+                validate_admission_seal(
+                    record,
+                    opening,
+                    original_boundary,
+                    document.collection_id,
+                    index,
+                    source,
+                    pages,
+                    seal,
+                )
         current = await self._native.read(subject, record)
         if journal_native_boundary_checksum(current) != document.native_boundary_checksum:
             raise InvalidMutation("Original native Task cohort changed during journal collection")

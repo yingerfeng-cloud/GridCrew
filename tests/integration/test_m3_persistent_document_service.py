@@ -49,6 +49,7 @@ def source_process(
     publications: bool = False,
     port: int = 0,
     journal_scope: Path | None = None,
+    exclusive_owner: str | None = None,
 ) -> Iterator[tuple[str, subprocess.Popen[str]]]:
     command = [
         sys.executable,
@@ -60,6 +61,7 @@ def source_process(
         str(port),
         *(["--enable-publications"] if publications else []),
         *(["--journal-scope", str(journal_scope)] if journal_scope is not None else []),
+        *(["--exclusive-journal-owner", exclusive_owner] if exclusive_owner is not None else []),
     ]
     process = subprocess.Popen(  # noqa: S603 -- fixed owned child, no shell/provider env
         command,

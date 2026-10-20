@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from gridcrew_testing.m3_fences import ROUTE as FENCE_ROUTE
+from gridcrew_testing.m3_fences import AdmissionFenceStore, admission_fenced
 from gridcrew_testing.m3_journals import ROUTE as JOURNAL_ROUTE
 from gridcrew_testing.m3_journals import JournalStore
 from gridcrew_testing.m3_publications import (
@@ -183,6 +185,13 @@ class DocumentStore:
     def read(self, request_key: str, key: str, version: int) -> tuple[int, dict[str, Any]]:
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if admission_fenced(connection):
+                connection.execute(
+                    "INSERT INTO journal (request_key,document_key,version,status,observed_at) "
+                    "VALUES (?,?,?,?,?)",
+                    (request_key, key, version, 423, datetime.now(UTC).isoformat()),
+                )
+                return 423, {"error": "source_admission_fenced"}
             document = connection.execute(
                 "SELECT * FROM documents WHERE document_key=? AND version=?", (key, version)
             ).fetchone()
@@ -252,6 +261,7 @@ def make_server(
     port: int = 0,
     publications: PublicationStore | None = None,
     journals: JournalStore | None = None,
+    fences: AdmissionFenceStore | None = None,
 ) -> ThreadingHTTPServer:
     if (
         not credential
@@ -263,6 +273,8 @@ def make_server(
         raise ValueError("source service requires an unprivileged loopback port")
     if journals is not None and journals.source.path != store.path:
         raise ValueError("journal must describe this exact owned source database")
+    if fences is not None and fences.journals is not journals:
+        raise ValueError("Fence must describe this exact source instance and journal scope")
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self) -> None:
@@ -339,6 +351,37 @@ def make_server(
             self.reply(405, {"error": "source_read_only"})
 
         def do_PUT(self) -> None:
+            if self.path == FENCE_ROUTE:
+                if fences is None:
+                    self.reply(404, {"error": "source_fencing_not_enabled"})
+                    return
+                if not hmac.compare_digest(
+                    self.headers.get("Authorization", "").encode(),
+                    ("Bearer " + credential).encode(),
+                ):
+                    self.reply(401, {"error": "source_authentication_required"})
+                    return
+                lengths = self.headers.get_all("Content-Length", [])
+                if (
+                    len(lengths) != 1
+                    or not lengths[0].isascii()
+                    or not lengths[0].isdigit()
+                    or not 1 <= int(lengths[0]) <= 4096
+                    or self.headers.get("Content-Type") != "application/json"
+                    or self.headers.get("Transfer-Encoding") is not None
+                    or self.headers.get("Content-Encoding", "identity") != "identity"
+                ):
+                    self.reply(400, {"error": "source_fence_request_invalid"})
+                    return
+                try:
+                    body = fences.seal(self.rfile.read(int(lengths[0])))
+                except (ValueError, KeyError, TypeError):
+                    self.reply(409, {"error": "source_fence_conflict"})
+                except (sqlite3.Error, OSError, TimeoutError):
+                    self.reply(500, {"error": "source_fence_unavailable"})
+                else:
+                    self.reply(200, body)
+                return
             if publications is None:
                 store.rejected(405)
                 self.reply(405, {"error": "source_read_only"})
@@ -401,8 +444,11 @@ def running_server(
     *,
     publications: PublicationStore | None = None,
     journals: JournalStore | None = None,
+    fences: AdmissionFenceStore | None = None,
 ) -> Iterator[ThreadingHTTPServer]:
-    server = make_server(store, credential, publications=publications, journals=journals)
+    server = make_server(
+        store, credential, publications=publications, journals=journals, fences=fences
+    )
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
     thread.start()
     try:
@@ -422,6 +468,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--enable-publications", action="store_true")
     parser.add_argument("--journal-scope", type=Path)
+    parser.add_argument("--exclusive-journal-owner")
     args = parser.parse_args()
     store = DocumentStore(args.store, create=args.create_from is not None)
     if args.create_from is not None:
@@ -432,13 +479,22 @@ def main() -> None:
         if not 1 <= args.journal_scope.stat().st_size <= 2048:
             raise ValueError("journal scope file exceeds its bound")
         scope = json.loads(args.journal_scope.read_bytes(), object_pairs_hook=_unique_pairs)
-        journals = JournalStore(store, scope)
+        journals = JournalStore(store, scope, exclusive_owner=args.exclusive_journal_owner)
+    publications = PublicationStore(store) if args.enable_publications else None
+    if args.exclusive_journal_owner is not None and journals is None:
+        raise ValueError("Exclusive source admission requires an explicit journal scope")
+    fences = (
+        AdmissionFenceStore(journals, args.exclusive_journal_owner)
+        if journals is not None and args.exclusive_journal_owner is not None
+        else None
+    )
     server = make_server(
         store,
         credential,
         port=args.port,
-        publications=PublicationStore(store) if args.enable_publications else None,
+        publications=publications,
         journals=journals,
+        fences=fences,
     )
     print(
         json.dumps(

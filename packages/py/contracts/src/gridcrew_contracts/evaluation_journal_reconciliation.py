@@ -132,5 +132,23 @@ class EvaluationJournalReconciliation(FrozenContract):
     requests: tuple[JournalRequestAttribution, ...] = Field(max_length=115200)
     unsettled_native_activities: Annotated[int, Field(strict=True, ge=0, le=1474560)]
     service_journal_verification: Literal["all_observed_requests_matched", "requires_review"]
-    zero_effects_verification: Literal["not_established"] = "not_established"
+    zero_effects_verification: Literal[
+        "not_established", "exclusive_sources_fenced_and_reconciled"
+    ] = "not_established"
+    admission_source_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
     assessment: Literal["not_scored"] = "not_scored"
+
+    @model_validator(mode="after")
+    def actual_fenced_sources(self) -> Self:
+        fenced = self.zero_effects_verification == "exclusive_sources_fenced_and_reconciled"
+        if fenced != (self.admission_source_checksum is not None) or (
+            fenced
+            and (
+                self.service_journal_verification != "all_observed_requests_matched"
+                or self.unsettled_native_activities
+            )
+        ):
+            raise ValueError(
+                "Fenced attribution requires original source seals and no unsettled Activity"
+            )
+        return self

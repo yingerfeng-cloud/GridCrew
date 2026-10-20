@@ -18,8 +18,10 @@ from gridcrew_tool_gateway.evaluation_journal_closings import (
     GatewayEvaluationJournalWindows,
     SyntheticJournalCredentials,
 )
+from gridcrew_tool_gateway.evaluation_journal_fences import GatewayEvaluationJournalFences
 from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
 from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
+from gridcrew_tool_gateway.service_fences import ExclusiveSourceFenceGateway
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
@@ -44,8 +46,9 @@ def evaluation_journal_closings(
         registry,
         load_connector_targets(settings.connector_target_manifest_path),
     )
+    authority = RegistryDiagnosticAuthority(models._authorization, registry, environments)
     gateway = ReadOnlyJournalGateway(
-        RegistryDiagnosticAuthority(models._authorization, registry, environments),
+        authority,
         SyntheticJournalCredentials(),
     )
     return EvaluationJournalClosingService(
@@ -55,4 +58,7 @@ def evaluation_journal_closings(
         GatewayEvaluationJournalWindows(gateway),
         EvaluationJournalArchives(models._artifacts),
         SqlEvaluationJournalClosings(models._sessions, models._authorization),
+        fences=GatewayEvaluationJournalFences(
+            ExclusiveSourceFenceGateway(authority, SyntheticJournalCredentials())
+        ),
     )

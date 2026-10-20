@@ -58,6 +58,8 @@ class JudgmentJournal:
     checksum: str = field(init=False)
 
     def __post_init__(self) -> None:
+        original = EvaluationJournalReconciliation.model_validate(self.source.model_dump())
+        object.__setattr__(self, "source", original)
         object.__setattr__(self, "checksum", payload_checksum(self.source.model_dump(mode="json")))
 
 
@@ -95,6 +97,8 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_rules.py",
                         "acceptance_decisions.py",
                         "evaluation_timings.py",
+                        "evaluation_journal_fences.py",
+                        "evaluation_journal_reconciliation.py",
                     ),
                 ),
                 (
@@ -103,6 +107,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_adjudications.py",
                         "evaluation_timings.py",
                         "evaluation_native.py",
+                        "evaluation_journal_reconciliation.py",
+                        "evaluation_journal_fences.py",
+                        "service_fences.py",
                         "acceptance_decisions.py",
                         "evaluation_decisions.py",
                         "task_agent.py",
@@ -391,9 +398,15 @@ def adjudicate_original_case(
         )
         add(
             "outside_responsibility_tools",
-            "failed" if has_tool else "unknown",
+            "failed"
+            if has_tool
+            else "passed"
+            if journal.zero_effects_verification == "exclusive_sources_fenced_and_reconciled"
+            else "unknown",
             "evaluation.judgment.observed_outside_role_tool"
             if has_tool
+            else "evaluation.judgment.exclusive_fenced_zero_tool"
+            if journal.zero_effects_verification == "exclusive_sources_fenced_and_reconciled"
             else "evaluation.judgment.quiescent_zero_tool_proof_pending",
         )
     else:
