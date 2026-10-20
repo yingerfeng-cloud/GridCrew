@@ -1,13 +1,16 @@
 """Private historical validation sources, separate from live decisions and case scores."""
 
-from typing import Annotated, Literal
+import hashlib
+import json
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.acceptance_decisions import AcceptanceDecisionSemantics
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import AssetVersionContract, Checksum, FrozenContract, LogicalKey
+from gridcrew_contracts.evaluation_messages import EvaluationCaseMessageSources
 from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
 from gridcrew_contracts.task_agent import TaskAgentInputRequirement
 
@@ -54,4 +57,44 @@ class EvaluationCaseDecisionSources(FrozenContract):
     rechecker_checksum: Checksum
     decisions: tuple[HistoricalDecisionSource, ...] = Field(max_length=64)
     repairs: tuple[HistoricalRepairSource, ...] = Field(max_length=36)
+    message_sources: EvaluationCaseMessageSources | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assessment: Literal["not_scored"] = "not_scored"
+
+    @model_validator(mode="after")
+    def original_message_sources(self) -> Self:
+        source = self.message_sources
+        if source is not None:
+            expected = {
+                (c.call_id, a.number): (c, a)
+                for c in self.models.calls
+                for a in c.attempts
+                if a.send_checksum is not None
+            }
+            if (
+                source.native_source_checksum != self.models.native_source_checksum
+                or source.model_source_checksum
+                != hashlib.sha256(
+                    json.dumps(
+                        self.models.model_dump(mode="json"),
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    ).encode()
+                ).hexdigest()
+                or {(v.call_id, v.attempt) for v in source.messages} != expected.keys()
+            ):
+                raise ValueError("Message sources must cover every original physical send")
+            for message in source.messages:
+                call, attempt = expected[message.call_id, message.attempt]
+                captured = attempt.input
+                if message.request_hash != call.request_hash or (
+                    message.original_input_evidence_id,
+                    message.original_messages_checksum,
+                ) != (
+                    (captured.evidence_id, captured.messages_checksum) if captured else (None, None)
+                ):
+                    raise ValueError("Message reconstruction belongs to a different original input")
+        return self

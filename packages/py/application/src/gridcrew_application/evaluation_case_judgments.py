@@ -44,6 +44,7 @@ from gridcrew_application.acceptance_decisions import (
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
+from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
 from gridcrew_application.evaluation_rules import evaluation_rules
@@ -101,6 +102,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_journal_fences.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_input_rechecks.py",
+                        "evaluation_message_sources.py",
                     ),
                 ),
                 (
@@ -115,6 +117,7 @@ def case_judgment_verifier_checksum() -> str:
                         "acceptance_decisions.py",
                         "evaluation_decisions.py",
                         "evaluation_inputs.py",
+                        "evaluation_messages.py",
                         "evaluation_models.py",
                         "model_sending.py",
                         "task_agent.py",
@@ -390,6 +393,12 @@ def adjudicate_original_case(
         "evaluation.judgment.normalized_usage_subsets_not_added_twice",
     )
     recount_status, privacy_status = input_recheck_judgments(model)
+    message_sources = decisions.message_sources
+    if message_sources is not None:
+        if message_sources.verifier_checksum != message_reconstruction_verifier_checksum():
+            raise InvalidMutation("Message reconstruction uses a different installed verifier")
+        if any(v.verification == "differs_original" for v in message_sources.messages):
+            privacy_status = "failed"
     add(
         "input_token_recount",
         recount_status,

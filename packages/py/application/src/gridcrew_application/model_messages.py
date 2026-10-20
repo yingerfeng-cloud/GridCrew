@@ -100,6 +100,9 @@ class ModelMessageComposer:
         if len(self._agent_contracts) != len(agent_capabilities):
             raise ValueError("agent capability schema catalog is ambiguous")
 
+    def supports_contract(self, reference: OutputContractReference) -> bool:
+        return reference in self._schemas
+
     def compose(
         self,
         request: ModelCallInputs | ModelCallRequest,

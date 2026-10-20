@@ -14,6 +14,7 @@ from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounter
 from gridcrew_application.evaluation_model_sources import EvaluationCaseModelSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
+from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Settings
@@ -33,6 +34,7 @@ from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentS
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
+from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.registry import SqlRegistryStore
@@ -121,6 +123,21 @@ def evaluation_decision_sources(
             checker,
             ModelCandidateDecoder(),
             environment=settings.env.value,
+            messages=SqlEvaluationMessageSources(
+                models._sessions,
+                models._authorization,
+                models._artifacts,
+                checker._policies,
+                models._blobs,
+                ModelMessageComposer(
+                    tuple(
+                        CompiledModelOutput(v.contract, v.schema_bytes)
+                        for v in (checker.validator, checker.semantic_validator)
+                    ),
+                    agent_capabilities=deployed_agent_contracts(),
+                ),
+                environment=settings.env.value,
+            ),
         ),
     )
 

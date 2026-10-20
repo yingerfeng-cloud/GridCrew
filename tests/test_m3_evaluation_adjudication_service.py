@@ -131,6 +131,7 @@ async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() 
     from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
     from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
     from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+    from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
     from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
     from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
     from pydantic import SecretStr
@@ -159,6 +160,8 @@ async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() 
         assert isinstance(requests, SqlEvaluationJournalRequests)
         journal_decisions = requests._contents._inventory._decisions
         assert isinstance(journal_decisions, SqlEvaluationDecisionSources)
+        assert isinstance(decisions._message_sources, SqlEvaluationMessageSources)
+        assert isinstance(journal_decisions._message_sources, SqlEvaluationMessageSources)
         model_readers = (
             decisions._models,
             result._costs._models,

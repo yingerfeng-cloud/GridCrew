@@ -25,6 +25,7 @@ from gridcrew_application.agent_decisions import (
 )
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
 from gridcrew_application.evaluation_decision_sources import HistoricalDecisionAnalysis
+from gridcrew_application.evaluation_message_sources import HistoricalModelMessageReader
 from gridcrew_application.evaluation_model_sources import EvaluationModelSourceReader
 from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_call_identity import model_request_hash
@@ -153,6 +154,7 @@ class SqlEvaluationDecisionSources:
         decoder: CandidateDecoder,
         *,
         environment: str,
+        messages: HistoricalModelMessageReader | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical decision storage environment required")
@@ -164,6 +166,7 @@ class SqlEvaluationDecisionSources:
             decoder,
         )
         self._environment = environment
+        self._message_sources = messages
         self._checksum = payload_checksum(
             {
                 "decoder": decoder.checksum,
@@ -182,6 +185,7 @@ class SqlEvaluationDecisionSources:
                                 "gateways.py",
                                 "model_repairs.py",
                                 "evaluation_input_rechecks.py",
+                                "evaluation_message_sources.py",
                             ),
                         ),
                         (
@@ -196,6 +200,7 @@ class SqlEvaluationDecisionSources:
                                 "task_agent.py",
                                 "evaluation_models.py",
                                 "evaluation_inputs.py",
+                                "evaluation_messages.py",
                                 "gateways.py",
                                 "model_observations.py",
                                 "model_sending.py",
@@ -207,6 +212,8 @@ class SqlEvaluationDecisionSources:
                                 "evaluation_decision_sources.py",
                                 "evaluation_model_sources.py",
                                 "evaluation_model_inputs.py",
+                                "evaluation_message_sources.py",
+                                "historical_model_revisions.py",
                                 "model_observation_documents.py",
                                 "agent_decision_evidence.py",
                                 "model_calls.py",
@@ -658,12 +665,27 @@ class SqlEvaluationDecisionSources:
         ):
             raise InvalidMutation("Historical model sources changed during decision reads")
         await reads.recheck()
+        message_sources = (
+            await self._message_sources.read(subject, source, models, tuple(repairs))
+            if self._message_sources is not None
+            else None
+        )
+        if message_sources is not None:
+            if (
+                payload_checksum((await self._models.read(subject, source)).model_dump(mode="json"))
+                != model_stamp
+            ):
+                raise InvalidMutation(
+                    "Original model sources changed during message reconstruction"
+                )
+            await reads.recheck()
         return HistoricalDecisionAnalysis(
             EvaluationCaseDecisionSources(
                 models=models,
                 rechecker_checksum=self._checksum,
                 decisions=tuple(decisions.values()),
                 repairs=tuple(repairs),
+                message_sources=message_sources,
             ),
             MappingProxyType(checks),
         )
