@@ -9676,6 +9676,105 @@
         ],
         "type": "string"
       },
+      "PublicationFundingView": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "profile_key": {
+            "const": "m3-acceptance-v1",
+            "default": "m3-acceptance-v1",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "publication_qualification": {
+            "const": "not_issued",
+            "default": "not_issued",
+            "title": "Publication Qualification",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "funding_not_enrolled",
+                "funding_accounts_missing",
+                "funding_unused",
+                "funding_counter_mismatch",
+                "funding_invalid_graph",
+                "funding_limit_exceeds_authorization",
+                "funding_ceiling_exceeded",
+                "funding_reservations_unresolved"
+              ],
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reasons",
+            "type": "array"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "scope": {
+            "const": "shared_funding_observation_without_balances",
+            "default": "shared_funding_observation_without_balances",
+            "title": "Scope",
+            "type": "string"
+          },
+          "source_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Checksum"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release_id",
+          "employee_id",
+          "tenant_id",
+          "candidate_checksum",
+          "status",
+          "reasons",
+          "source_checksum",
+          "observed_at"
+        ],
+        "title": "PublicationFundingView",
+        "type": "object"
+      },
       "RegisterEvaluationCaseInputs": {
         "additionalProperties": false,
         "description": "Explicit registration of the fixed corpus, without caller-provided inputs/answers.",
@@ -21892,6 +21991,99 @@
         "summary": "Runs",
         "tags": [
           "evaluation-runs"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/publication-funding-check": {
+      "get": {
+        "operationId": "get_employee_publication_funding_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationFundingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "employee-publication"
         ]
       }
     },

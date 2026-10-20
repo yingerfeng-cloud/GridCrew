@@ -19,6 +19,7 @@ import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
 import { EvaluationRuns } from "./EvaluationRuns";
+import { PublicationFundingCheck } from "./PublicationFundingCheck";
 import { CandidateHistory } from "./CandidateHistory";
 import { AssemblyGovernance } from "./AssemblyGovernance";
 import { EmployeeRoster } from "./EmployeeRoster";
@@ -497,6 +498,11 @@ function DraftEditor({
                   key={`runs:${principal.selected_tenant_id}:${principal.principal_id}:${build.data.release_id}:${build.data.checksum}`}
                   principal={principal}
                   candidate={build.data}
+                  actions={actions}
+                />
+                <PublicationFundingCheck
+                  candidate={build.data}
+                  principal={principal}
                   actions={actions}
                 />
               </>

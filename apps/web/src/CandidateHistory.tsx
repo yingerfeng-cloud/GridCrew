@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
 import { EvaluationRuns } from "./EvaluationRuns";
 import { EvaluationComparison } from "./EvaluationComparison";
+import { PublicationFundingCheck } from "./PublicationFundingCheck";
 
 import {
   getAssemblyCandidate,
@@ -166,6 +167,11 @@ export function CandidateHistory({
                 key={`runs:${principal.selected_tenant_id}:${principal.principal_id}:${current.receipt.release_id}:${current.receipt.checksum}`}
                 principal={principal}
                 candidate={current.receipt}
+                actions={actions}
+              />
+              <PublicationFundingCheck
+                candidate={current.receipt}
+                principal={principal}
                 actions={actions}
               />
               <label htmlFor="assembly-candidate-comparison">比较另一候选版本</label>

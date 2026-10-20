@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-20T20:43:53.161138+00:00",
+  "status": "shared_funding_software_and_web_increment_verified_not_publication_acceptance",
+  "input_head": "af35f8d1195549bc3c34c5c59686556fb1b91bd9",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 138504,
+      "sha256": "3b048cc2baaece62cf82b18b02b93fa28ccc2cfd0b1d6f68786d5399143ffc5f"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/publication_funding_routes.py",
+      "bytes": 2021,
+      "sha256": "99481660bdd215059667c2afe5ce4d5a8587553e4e8cac592a0a9875a12d9869"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "bytes": 17552,
+      "sha256": "e581e0dbc6a4ea9a3e06759eaeb8673a41476bfa4e46ea1a34f8cf66fb04aa4f"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/publication_funding.py",
+      "bytes": 11973,
+      "sha256": "b83c02131288cc2cac9fbc2d5948377d3ac7b4e21f43de0bac6bad99e05872d3"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/publication_funding.py",
+      "bytes": 1761,
+      "sha256": "02bd8a7bf59b2e94156a303d4d3bf003ca885d66d30cb0b0acdf452f85990591"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/publication_funding.py",
+      "bytes": 13186,
+      "sha256": "33fe0e025bcc8445eadb1da5b2d13fcf1b0635a14168c983d52d115e2efa2cc3"
+    }
+  ],
+  "python_tests_and_fixture": [
+    {
+      "path": "tests/fixtures/m3_publication_funding.py",
+      "bytes": 15004,
+      "sha256": "966d6d92a008ab38369797b636426ba0d92a3658c6df03b90e7ecb95319f65c6"
+    },
+    {
+      "path": "tests/test_m3_publication_funding.py",
+      "bytes": 12489,
+      "sha256": "44fdc1ebb20a8fcaaa5afebd472292d1876d92082d7dbacda0facb61d61be646"
+    }
+  ],
+  "frontend": [
+    {
+      "path": "apps/web/src/CandidateHistory.tsx",
+      "bytes": 9120,
+      "sha256": "ba043750326d127023afe96f2ed2137437342744c6f53985c0ec76042988abb8"
+    },
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "bytes": 27618,
+      "sha256": "b90a834b691dbf9e83d1f20ff14ef06bede20bb0ded685dab9a8a402717050f0"
+    },
+    {
+      "path": "apps/web/src/PublicationFundingCheck.tsx",
+      "bytes": 4108,
+      "sha256": "ee17f821a9d9577c0ad1acb3e628ef7f87aa2729e04d5c5c074d62433cff5666"
+    },
+    {
+      "path": "apps/web/src/publicationFundingApi.ts",
+      "bytes": 1918,
+      "sha256": "1b5361dec0965f9cd195fd1ec4bd3edcb40bed668257b826929459c5da5c3565"
+    }
+  ],
+  "frontend_tests_and_fixture": [
+    {
+      "path": "apps/web/tests/PublicationFundingCheck.test.tsx",
+      "bytes": 4514,
+      "sha256": "dc382a98b78f6c796aebf80e036e56e9ab0ef90c46d903cc03978039841c435d"
+    },
+    {
+      "path": "apps/web/tests/fixtures/publication-funding.json",
+      "bytes": 17530,
+      "sha256": "ed798fa38bb04922508fbc17968de03e30d38f5e543c11f7480d07cc9faa2338"
+    },
+    {
+      "path": "apps/web/tests/publicationFundingApi.test.ts",
+      "bytes": 2281,
+      "sha256": "3a205273bbdce93d4254577027a2318658e8a33bd36b172c8961795c5b697e5c"
+    }
+  ],
+  "generated_contracts": [
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 984591,
+      "sha256": "26d702757e4b099a5e5af9f97356603270a7030a93e7d9484359e822e664fc63"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 625616,
+      "sha256": "81c3f7e1e514559f0b85412aa3716c58e58bf3b5dba989b9b884eb025ac5e4d9"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_发布共享预算核验增量_20261021.md",
+      "bytes": 4511,
+      "sha256": "c51e8690d6d94d7b6680faec2fe13b7e9dfbeda6a29018237b2dd4048cc98564"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 18361,
+      "sha256": "873f3e35f2dcd908eb2a818a2cb69db7ff4970f9dc45ab0e2263269b5510ef03"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 13893,
+      "sha256": "950210cbaa8c3ee744ea622d7b6a5b30ea696d484357aae4595583c325d1f976"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_发布共享预算核验执行记录.md",
+      "bytes": 4654,
+      "sha256": "85431f061a1670a10d04b9b6f5742ed960a9c424bc369868d9aaa92e6cca6ffb"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 55583,
+      "sha256": "63fc5d5fe17b224ef58c009be09f4fff2ccd8d6ec83fc67e6b9712af953d84d6"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 44181,
+      "sha256": "c5de51cde731b94149beab9ac0a04bd0f7cbbe1152c98cf715989f2c9d664c19"
+    }
+  ],
+  "checks": {
+    "software": {
+      "counts": {
+        "tests": 266,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 266,
+      "junit": {
+        "path": ".tools/m3-publication-funding-20261021/software-final.xml",
+        "bytes": 43259,
+        "sha256": "174729634b8db2dadabe5a1efb1c8c0d79d952ddb60cda748a71c4c594d038c4"
+      }
+    },
+    "web": {
+      "counts": {
+        "tests": 350,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 336,
+      "junit": {
+        "path": ".tools/m3-publication-funding-20261021/web-final.xml",
+        "bytes": 119923,
+        "sha256": "f8ad0ada7001b0199af217f95764072aeebf8eb5fd11bff7517797c08b03d7c8"
+      }
+    }
+  },
+  "unique_python_checks": 266,
+  "new_python_checks": 30,
+  "new_web_checks": 13,
+  "packaging": [
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/app.py",
+        "bytes": 138504,
+        "sha256": "3b048cc2baaece62cf82b18b02b93fa28ccc2cfd0b1d6f68786d5399143ffc5f"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 60985,
+        "sha256": "7860852761cb896e8bf92608e7462f3832123acb730a5b14e83160665cb3c5f0"
+      },
+      "member": "gridcrew_api/app.py"
+    },
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/publication_funding_routes.py",
+        "bytes": 2021,
+        "sha256": "99481660bdd215059667c2afe5ce4d5a8587553e4e8cac592a0a9875a12d9869"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 60985,
+        "sha256": "7860852761cb896e8bf92608e7462f3832123acb730a5b14e83160665cb3c5f0"
+      },
+      "member": "gridcrew_api/publication_funding_routes.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/policy.py",
+        "bytes": 17552,
+        "sha256": "e581e0dbc6a4ea9a3e06759eaeb8673a41476bfa4e46ea1a34f8cf66fb04aa4f"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 267467,
+        "sha256": "5ed684a6efb1513b585babfb3ac256cfc928b81da89969b66a09ef73861b784c"
+      },
+      "member": "gridcrew_application/policy.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/publication_funding.py",
+        "bytes": 11973,
+        "sha256": "b83c02131288cc2cac9fbc2d5948377d3ac7b4e21f43de0bac6bad99e05872d3"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 267467,
+        "sha256": "5ed684a6efb1513b585babfb3ac256cfc928b81da89969b66a09ef73861b784c"
+      },
+      "member": "gridcrew_application/publication_funding.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/publication_funding.py",
+        "bytes": 1761,
+        "sha256": "02bd8a7bf59b2e94156a303d4d3bf003ca885d66d30cb0b0acdf452f85990591"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 155002,
+        "sha256": "8a87194470365ed602e95544af21777918fcc982c6a3708cb1e69dc76d436721"
+      },
+      "member": "gridcrew_contracts/publication_funding.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/publication_funding.py",
+        "bytes": 13186,
+        "sha256": "33fe0e025bcc8445eadb1da5b2d13fcf1b0635a14168c983d52d115e2efa2cc3"
+      },
+      "wheel": {
+        "path": ".tools/m3-publication-funding-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 513927,
+        "sha256": "c3aa6679b4f2ac591ebbdd2ee2361a7fea09f882af7810e266d84a0f2df89500"
+      },
+      "member": "gridcrew_persistence/publication_funding.py"
+    }
+  ],
+  "core_code_checksum": "df1ce7f17088792c0403cfb73bf4055be5419591a176295ca4db9b04d7f317f6",
+  "core_code_packages": 10,
+  "installed_dependency_rows": 67,
+  "S0_files_unchanged_vs_input": 20,
+  "S0_original_hashes_unchanged": 19,
+  "external_distribution_pins_unchanged": 91,
+  "protected_unchanged_files": 666,
+  "legacy_bindings_unchanged": 6,
+  "M2_product_delta_import_and_reverse_checks": 23,
+  "M2_migration_configuration_checks": 17,
+  "M2_archive_signature_checks": 7,
+  "refs_preserved": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "M2_worktree_status": ""
+  },
+  "real_model_generation_requests": 0,
+  "account_billing_requests": 0,
+  "Docker_PostgreSQL_runs": 0,
+  "preview_runs": 0,
+  "native_Temporal_server_runs_this_increment": 0,
+  "remote_CI_runs": 0,
+  "verification_boundary": {
+    "sql": "actual SQL aggregates and read service execute against a reduced in-memory SQLite schema with explicit clock/calendar/transaction ports; cannot prove PostgreSQL isolation, triggers or upgrades",
+    "iam": "actual authorization evaluator over explicit scoped principal/grant/candidate origins; not real OIDC/database acceptance",
+    "finance": "includes 501 software charges split across six dates below individual day/Task/round limits but above shared total; no real billing claim",
+    "web": "actual typed client/components under JSDOM; no live preview/browser",
+    "qualification": "funding verdict only, existing pending-only gate constraint remains; no formal publication, activation, real model/privacy/fee gate, 720 case-runs, database recovery or milestone acceptance"
+  },
+  "preserved_failures": [
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/fixture-initial.log",
+        "bytes": 4650,
+        "sha256": "de9d7c4d1724ab3dfb18a2c39f75dada4f26034cd12123c2cbf447759601854b"
+      },
+      "reason": "reduced schema port lacked Task version default column; use the owned reduced-schema insert"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/fixture-second.log",
+        "bytes": 1383,
+        "sha256": "03a16be75c81ab0f31389e3ad591125519365cc4c721d0436c3e3bd948f9eeda"
+      },
+      "reason": "actual IAM rejected invalid schema_version/checksum in fixture; use formal v1 policy_checksum"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/fixture-third.log",
+        "bytes": 1341,
+        "sha256": "43012e87706b972121a940a55ade99c7ce296b95421aec15524f85bdbd128d34"
+      },
+      "reason": "sync transaction port did not implement async context; corrected explicit software adapter"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/funding-initial.log",
+        "bytes": 9495,
+        "sha256": "f1703a3bc06ad95875950886f2cc6e41f1fc303c9bd7fdd6cac8f1bfaa57430b"
+      },
+      "reason": "28 passed/one failed: reduced ActivityOperation schema lacked updated_at maintained by original UPDATE; fixed schema port, not production"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/mypy-initial.log",
+        "bytes": 1100,
+        "sha256": "d867f150324e7582b3bc0fcb0daacd2fbc0bd54cbc9a3564946a135c98f55283"
+      },
+      "reason": "seven fixture import/FromClause insert/method replacement annotations fixed without ignoring checks"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/ruff-production-initial.log",
+        "bytes": 434,
+        "sha256": "07dcc290b3b3cc147dd46d751c5f1b1355076e39d5315bd0152134223b937602"
+      },
+      "reason": "ambiguous local association alias renamed"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-publication-funding-20261021/web-tests-initial.log",
+        "bytes": 89747,
+        "sha256": "18e99f167859d3f2559813cf1636a7b1bbb7bde7d4059af2f36dd88e62ba6500"
+      },
+      "reason": "349 passed/one failed: test assumed relative URL while the existing wrapper uses configured API base; compare pathname, keep actual endpoint"
+    }
+  ],
+  "verification": [
+    {
+      "path": ".tools/m3-publication-funding-20261021/software-final.log",
+      "bytes": 992,
+      "sha256": "0d5b4b8a9b94f43de5d8f928f1391b492335f62fb1a9a2bfb7646e7fd555b976"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/software-status.json",
+      "bytes": 1246,
+      "sha256": "6c1b49e1e7359c756dbf5d827bbc71c188815b147a0725a6f097f6a47d330bf5"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/software-paths.json",
+      "bytes": 1166,
+      "sha256": "4e3d369c8122dd696397c43f700453c797e11adf1a4cb339a618f50d832c44a1"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/run-software.py",
+      "bytes": 572,
+      "sha256": "1509d79744c6e4ee65ff279189570007ccacda380724aace62a593830c724e36"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/funding-final.log",
+      "bytes": 211,
+      "sha256": "c339f8d60d33a26ad8ff90def86c8d2acbe7cbedf49aa287b7bdc95cac14e6b3"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/funding-status.json",
+      "bytes": 360,
+      "sha256": "0ed4324915fdf44b03bf8fd7515a58a788b8ee1582f410566265d9612368d3f0"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/web-tests-final.log",
+      "bytes": 87278,
+      "sha256": "ee5b022569c3a41c34d2b700a50bcbae7fe6e290786119df95a073dbfc6b439a"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/web-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/web-typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/web-build-final.log",
+      "bytes": 736,
+      "sha256": "8534b90cfa3127b8028039b16ec60856bc3d3863ecbeda1e151d6b3341733e20"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/web-final-status.json",
+      "bytes": 62,
+      "sha256": "7b59d40911e3d9e9d74736b12f7fff0c0fac172045e8603a8f25c28a0a23e7c1"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/run-web-final.py",
+      "bytes": 1088,
+      "sha256": "0bc431aefd0564d70028d38dfa306c958e157dc0ad9fff2dbb2fdda982530690"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "50a2c2e087de2f90b6ac4be5619c3df6c7685f1f623e3be7461ec1f09fa8e7d3"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "b6c54fbe7c92beaff249cb812409679a583d3245f1bc86114a55270ffc33483a"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/lock-final.log",
+      "bytes": 30,
+      "sha256": "decf45f55e7c0e76978852de602dbffbcfb0d9da88e795ffe0e472f063508ddd"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/style-status.json",
+      "bytes": 44,
+      "sha256": "421840918488db519ba5bed468be0352948e7ae41d95421016c83361725ea122"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/contracts-final.log",
+      "bytes": 506,
+      "sha256": "eadaf84d637e1ed66acbfc0a7e899254bde0346ead406f75e5ecdb76487559fa"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/build-status.json",
+      "bytes": 73,
+      "sha256": "d9435d622e05ea7964f5f2a0a03db13744bb86545f866d2b497317795eb6c1e0"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/run-build.py",
+      "bytes": 662,
+      "sha256": "0480ebf43bae968ce25e102a2f2a31bd8473713ded3d4d86523a25d69c094323"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/build-contracts.log",
+      "bytes": 125,
+      "sha256": "d23db75a363ae0dc5316aae21b6b0923875f91f8ee5bb4b53710d462dbb0f83e"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/build-application.log",
+      "bytes": 127,
+      "sha256": "a77a7b4d98a745145055b8db504415f36e3b8ef66b8ab242d00f13b297bfbf08"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/build-persistence.log",
+      "bytes": 127,
+      "sha256": "3a3d59ec4cf3126415741593dc070262fdae560cde50284ff2412a7108330dea"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/build-api.log",
+      "bytes": 119,
+      "sha256": "02cecc54629b40f6b6e848d5ef7d47ffa3be43ce5a3fcff82b42d5f6fd38dfc4"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/make-web-fixture.py",
+      "bytes": 809,
+      "sha256": "d90845fcbc14dbfed9959108ef549485c988c354ed73c3767b2b8a17b0783e2c"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/make-web-fixture.log",
+      "bytes": 62,
+      "sha256": "091b1158278e393c7aeba379ea42ce990d78404ad26e664b8b71c90f5b690f9a"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/m2-reverse-checks.json",
+      "bytes": 3141,
+      "sha256": "38a1631c63552f26b983209764e4f8a863f4dfabde9cab78ab9219ad7d74698d"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/core-code-pin.json",
+      "bytes": 7477,
+      "sha256": "eb8e12b9a1e9f001776d4db1220071eeff55c701cbf914f8a2e0b29057d8da00"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/core-code-manifest.json",
+      "bytes": 86345,
+      "sha256": "309869909fb3065b9e0a76d43f1083ca502f19033fedb8e85d4cb982a0587d9a"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/commit.py",
+      "bytes": 1308,
+      "sha256": "c4a84c02250942f50b78a539215330c7fbc28bb0a38c32dc0cc8165ba0b3e98f"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/postcommit.py",
+      "bytes": 2277,
+      "sha256": "2d1243469d662e3425b0d3d7e63d3387be0343c20d49ef071b04b832ee5dedcd"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/run-final-checks.py",
+      "bytes": 902,
+      "sha256": "abbd707ce73795de50e983a4f1b1d2840db2c572b83dbcc21589d5c4aa9d221c"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "d9b31f5333ef5890476989c6078ccd8ba8cb70e963354a4eeee7e41826bbb2e8"
+    },
+    {
+      "path": ".tools/m3-publication-funding-20261021/final-check-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-publication-funding-20261021/audit.py",
+    "bytes": 14122,
+    "sha256": "4ff11f447aa165a8f9c20710777a920894a4533b90ce021b8a996385ab0d8372"
+  },
+  "previous_goal_turn": "progress: committed actual version evaluation comparison at af35f8d",
+  "goal_status": "active_not_complete",
+  "restrictions_preserved": [
+    "Docker_PostgreSQL_paused",
+    "frontend_preview_paused",
+    "S8_not_authorized",
+    "no_main_M2_merge_rebase_ref_changes",
+    "no_actual_model_credential_read_or_change"
+  ]
+}

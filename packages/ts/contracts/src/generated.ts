@@ -940,6 +940,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/employee-releases/{release_id}/publication-funding-check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["get_employee_publication_funding_check"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-dataset-presets": {
     parameters: {
       query?: never;
@@ -7173,6 +7190,67 @@ export interface components {
     };
     /** @enum {string} */
     PublicationDisposition: "retain_recorded_effect" | "accept_unknown_effect";
+    /** PublicationFundingView */
+    PublicationFundingView: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Profile Key
+       * @default m3-acceptance-v1
+       * @constant
+       */
+      profile_key: "m3-acceptance-v1";
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Reasons */
+      reasons: (
+        | "funding_not_enrolled"
+        | "funding_accounts_missing"
+        | "funding_unused"
+        | "funding_counter_mismatch"
+        | "funding_invalid_graph"
+        | "funding_limit_exceeds_authorization"
+        | "funding_ceiling_exceeded"
+        | "funding_reservations_unresolved"
+      )[];
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /**
+       * Scope
+       * @default shared_funding_observation_without_balances
+       * @constant
+       */
+      scope: "shared_funding_observation_without_balances";
+      /** Source Checksum */
+      source_checksum: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /**
      * RegisterEvaluationCaseInputs
      * @description Explicit registration of the fixed corpus, without caller-provided inputs/answers.
@@ -14453,6 +14531,82 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationRunPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_employee_publication_funding_check: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicationFundingView"];
         };
       };
       /** @description Unauthorized */
