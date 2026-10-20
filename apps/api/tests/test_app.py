@@ -51,6 +51,10 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_queries import (
+    EvaluationQueryService,
+    EvaluationSourceReadUnavailable,
+)
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import EvaluationCaseInputRegistrar
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
@@ -266,6 +270,11 @@ class FakeArtifacts:
 
 
 class FakeRuntime:
+    async def evaluation_read_queries(self) -> EvaluationQueryService:
+        raise EvaluationSourceReadUnavailable(
+            "Explicit API test runtime has no original evaluation sources"
+        )
+
     def __init__(self, *, available: bool = True, authorized: bool = True) -> None:
         self.observability = cast(ObservabilityRuntime, create_noop_observability())
         self.authentication = cast(AuthenticationRuntime, FakeAuthentication())

@@ -33,6 +33,10 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_queries import (
+    EvaluationQueryService,
+    EvaluationSourceReadUnavailable,
+)
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import EvaluationCaseInputRegistrar
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
@@ -245,6 +249,11 @@ async def test_wrong_browser_binding_is_denied_and_consumes_nothing() -> None:
 
 
 class ApiRuntimeStub:
+    async def evaluation_read_queries(self) -> EvaluationQueryService:
+        raise EvaluationSourceReadUnavailable(
+            "Explicit session test runtime has no original evaluation sources"
+        )
+
     def __init__(self, authentication: AuthenticationService) -> None:
         self.authentication = cast(AuthenticationRuntime, authentication)
         self.authorization = cast(AuthorizationService, object())

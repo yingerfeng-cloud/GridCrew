@@ -29,6 +29,7 @@ from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_journals import EvaluationJournalOpeningService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_queries import EvaluationQueryService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
     EvaluationCaseInputRegistrar,
@@ -89,6 +90,7 @@ from gridcrew_persistence.evaluation_case_inputs import (
     SqlEvaluationCaseInputs,
 )
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
+from gridcrew_persistence.evaluation_queries import SqlEvaluationReadCatalog
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
@@ -116,6 +118,7 @@ from gridcrew_temporal_workflows import (
     GridCrewPlatformSmokeWorkflow,
 )
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
+from gridcrew_temporal_workflows.evaluation_observation import TemporalEvaluationCollectionObserver
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
@@ -136,6 +139,7 @@ from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.document_source_routes import SourceCredentialResolver
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
+from gridcrew_api.evaluation_reads import evaluation_result_reader
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
@@ -175,6 +179,8 @@ class ApiRuntime(Protocol):
     evaluation_case_inputs: EvaluationCaseInputRegistrar
     evaluation_run_queries: EvaluationRunQueryService
     model_budget_enrollment: ModelBudgetEnrollmentService
+
+    async def evaluation_read_queries(self) -> EvaluationQueryService: ...
 
     async def inspect_schedule(self, record: ScheduleRecord) -> ScheduleSyncView: ...
 
@@ -447,6 +453,18 @@ class InfrastructureRuntime:
         if self.temporal_client is None:
             await self._connect_temporal()
         return await inspect_schedule_sync(record, self.temporal_client)
+
+    async def evaluation_read_queries(self) -> EvaluationQueryService:
+        if self.temporal_client is None:
+            await self._connect_temporal()
+        client = self.temporal_client
+        return EvaluationQueryService(
+            self.evaluation_run_queries,
+            self.assembly_drafts,
+            evaluation_result_reader(self, client) if client is not None else None,
+            SqlEvaluationReadCatalog.from_engine(self.engine),
+            TemporalEvaluationCollectionObserver(client) if client is not None else None,
+        )
 
     async def inspect_execution(self, record: WorkflowExecutionRecord) -> WorkflowQueryObservation:
         if self.temporal_client is None:

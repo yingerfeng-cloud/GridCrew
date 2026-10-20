@@ -63,6 +63,37 @@ def evaluation_start_intent(
     )
 
 
+def original_evaluation_reference(
+    row: TemporalDispatchRecord, run: EvaluationRun | None
+) -> EvaluationWorkflowReference:
+    """Immutable origin only; read access never impersonates/reactivates the original actor."""
+    try:
+        reference = EvaluationWorkflowReference.model_validate(row.payload.get("reference"))
+        ActorType(str(row.payload.get("actor_type")))
+    except (ValidationError, ValueError):
+        raise InvalidMutation("Persisted evaluation command has an invalid reference") from None
+    if (
+        run is None
+        or row.kind != EVALUATION_DISPATCH_KIND
+        or row.id != evaluation_dispatch_id(reference.run_id)
+        or row.command_id != reference.command_id
+        or (row.tenant_id, row.target_id, row.actor_id)
+        != (reference.tenant_id, reference.run_id, run.requested_by)
+        or run.checksum != reference.run_checksum
+        or payload_checksum(run.snapshot) != run.checksum
+        or set(row.payload) != {"reference", "actor_type", "correlation_id", "trace_id"}
+        or row.payload_hash != payload_checksum(row.payload)
+        or any(
+            not isinstance(row.payload.get(k), str)
+            or not str(row.payload[k]).strip()
+            or len(str(row.payload[k])) > 256
+            for k in ("correlation_id", "trace_id")
+        )
+    ):
+        raise InvalidMutation("Persisted evaluation start differs from its original Run")
+    return reference
+
+
 class SqlEvaluationWorkflowIntents:
     def __init__(self, sessions: async_sessionmaker[AsyncSession]) -> None:
         self.sessions = sessions
@@ -85,25 +116,7 @@ class SqlEvaluationWorkflowIntents:
             )
         )
         principal = await session.scalar(select(Principal).where(Principal.id == row.actor_id))
-        if (
-            run is None
-            or row.kind != EVALUATION_DISPATCH_KIND
-            or row.id != evaluation_dispatch_id(reference.run_id)
-            or row.command_id != reference.command_id
-            or (row.tenant_id, row.target_id, row.actor_id)
-            != (reference.tenant_id, reference.run_id, run.requested_by)
-            or run.checksum != reference.run_checksum
-            or payload_checksum(run.snapshot) != run.checksum
-            or set(row.payload) != {"reference", "actor_type", "correlation_id", "trace_id"}
-            or row.payload_hash != payload_checksum(row.payload)
-            or any(
-                not isinstance(row.payload.get(k), str)
-                or not str(row.payload[k]).strip()
-                or len(str(row.payload[k])) > 256
-                for k in ("correlation_id", "trace_id")
-            )
-        ):
-            raise InvalidMutation("Persisted evaluation start differs from its original Run")
+        reference = original_evaluation_reference(row, run)
         if principal is None or principal.status != "active":
             raise AuthorizationDenied("Evaluation requester is no longer active")
         if row.payload["actor_type"] != principal.actor_type:

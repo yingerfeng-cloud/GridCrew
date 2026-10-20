@@ -18,6 +18,7 @@ import { useRef, useState } from "react";
 import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
+import { EvaluationRuns } from "./EvaluationRuns";
 import { CandidateHistory } from "./CandidateHistory";
 import { AssemblyGovernance } from "./AssemblyGovernance";
 import { EmployeeRoster } from "./EmployeeRoster";
@@ -466,7 +467,7 @@ function DraftEditor({
                     {build.data.snapshot.dependency_manifest.nodes.length} 个版本
                   </Descriptions.Item>
                   <Descriptions.Item label="隔离空间与身份">已建立</Descriptions.Item>
-                  <Descriptions.Item label="评测">尚未开始</Descriptions.Item>
+                  <Descriptions.Item label="评测">在评测与发布步骤查询已登记运行</Descriptions.Item>
                   <Descriptions.Item label="发布">尚未发布</Descriptions.Item>
                   <Descriptions.Item label="候选摘要">
                     <Text copyable>{build.data.checksum}</Text>
@@ -481,16 +482,24 @@ function DraftEditor({
             <Title level={4}>评测与发布</Title>
             <Alert
               type="info"
-              title="评测与发布尚未开放"
-              description="后续接入真实评测结果和发布门禁。草稿、候选不能入职或在业务空间执行。"
+              title="可查询已登记评测；新运行与发布尚未开放"
+              description="已保存结果仍需核验当前权限和来源。草稿、候选须通过全部发布门禁后才能入职。"
             />
             {build.data ? (
-              <CandidateEvaluationPreview
-                key={`${build.data.release_id}:${build.data.checksum}`}
-                principal={principal}
-                candidate={build.data}
-                actions={actions}
-              />
+              <>
+                <CandidateEvaluationPreview
+                  key={`${build.data.release_id}:${build.data.checksum}`}
+                  principal={principal}
+                  candidate={build.data}
+                  actions={actions}
+                />
+                <EvaluationRuns
+                  key={`runs:${principal.selected_tenant_id}:${principal.principal_id}:${build.data.release_id}:${build.data.checksum}`}
+                  principal={principal}
+                  candidate={build.data}
+                  actions={actions}
+                />
+              </>
             ) : null}
             <Space>
               <Button disabled>开始评测</Button>

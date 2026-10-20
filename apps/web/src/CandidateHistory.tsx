@@ -4,6 +4,7 @@ import { Alert, Button, Card, Descriptions, List, Select, Typography } from "ant
 import { useState } from "react";
 
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
+import { EvaluationRuns } from "./EvaluationRuns";
 
 import {
   getAssemblyCandidate,
@@ -135,7 +136,9 @@ export function CandidateHistory({
                 <Descriptions.Item label="发布事实">
                   {current.published_at ?? "尚未发布"}
                 </Descriptions.Item>
-                <Descriptions.Item label="评测服务">尚未开放</Descriptions.Item>
+                <Descriptions.Item label="评测服务">
+                  可查询已登记运行；新运行仍需条件齐备
+                </Descriptions.Item>
                 <Descriptions.Item label="门禁记录">
                   {current.evaluation_gate_id ? "有待决记录" : "尚无记录"}
                 </Descriptions.Item>
@@ -154,6 +157,12 @@ export function CandidateHistory({
               </Descriptions>
               <CandidateEvaluationPreview
                 key={`${principal.selected_tenant_id}:${principal.principal_id}:${current.receipt.release_id}:${current.receipt.checksum}`}
+                principal={principal}
+                candidate={current.receipt}
+                actions={actions}
+              />
+              <EvaluationRuns
+                key={`runs:${principal.selected_tenant_id}:${principal.principal_id}:${current.receipt.release_id}:${current.receipt.checksum}`}
                 principal={principal}
                 candidate={current.receipt}
                 actions={actions}

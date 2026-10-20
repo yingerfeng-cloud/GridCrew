@@ -1,0 +1,162 @@
+import type { components } from "@gridcrew/contracts";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { EvaluationRuns } from "../src/EvaluationRuns";
+import fixture from "./fixtures/evaluation-read.json";
+
+type Schemas = components["schemas"];
+const candidate = fixture.candidate as Schemas["AssemblyCandidateView"];
+const run = fixture.run as Schemas["EvaluationRunView"];
+const principal = {
+  principal_id: fixture.result.receipt.document.created_by,
+  actor_type: "human" as const,
+  display_name: "Software-only reader",
+  selected_tenant_id: run.scope.tenant_id,
+  tenants: [],
+  csrf_token: "fixture-csrf",
+};
+const actions = [
+  "evaluation:read",
+  "employee_assembly:read",
+  "employee_release:read",
+  "task:read",
+  "execution:read",
+  "evidence:read",
+];
+const clients: QueryClient[] = [];
+afterEach(() => {
+  cleanup();
+  clients.forEach((c) => c.clear());
+  clients.length = 0;
+  vi.unstubAllGlobals();
+});
+function response(value: unknown, status = 200) {
+  return new Response(JSON.stringify(value), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+function api(
+  result = fixture.result,
+  progress: Schemas["EvaluationCaseProgressPage"] = fixture.progress as Schemas["EvaluationCaseProgressPage"],
+) {
+  const fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    void init;
+    const path = new URL(
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+    ).pathname;
+    if (path.endsWith("/cases")) return Promise.resolve(response(progress));
+    if (path.endsWith("/collection")) return Promise.resolve(response(fixture.collection));
+    if (path.endsWith("/evaluation-runs"))
+      return Promise.resolve(response({ items: [run], next_offset: null }));
+    if (path.endsWith("/results")) return Promise.resolve(response(fixture.locators));
+    if (path.endsWith(fixture.result.receipt.document.result_id))
+      return Promise.resolve(response(result));
+    throw new Error(`Unexpected software-only request ${path}`);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+function mount(grants = actions) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  clients.push(client);
+  const view = render(
+    <QueryClientProvider client={client}>
+      <EvaluationRuns principal={principal} candidate={candidate} actions={grants} />
+    </QueryClientProvider>,
+  );
+  return { ...view, client };
+}
+async function choose() {
+  fireEvent.click(await screen.findByRole("button", { name: "查看运行与结果" }));
+  await screen.findByRole("button", { name: "核验并查看结果" });
+}
+
+it("shows real read responses, preserves unknown cost and does not equate collection with publication", async () => {
+  const fetch = api();
+  mount();
+  await choose();
+  expect(await screen.findByText("案例任务进展")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("已保存的评测结果");
+  expect(screen.getByText("尚未获得发布资格")).toBeInTheDocument();
+  expect(screen.getByText("实际总费用").closest("tr")).toHaveTextContent("未知");
+  fireEvent.click(screen.getAllByRole("button", { name: "查看断言" })[0]!);
+  expect(await screen.findByText(/处理方式：未知/)).toBeInTheDocument();
+  expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("shows current task synchronization without turning task success into a score", async () => {
+  const progress = structuredClone(fixture.progress) as Schemas["EvaluationCaseProgressPage"];
+  progress.items[0]!.execution_projection = {
+    state: "succeeded",
+    detail_code: null,
+    namespace: "software-only",
+    workflow_id: "software-only-task",
+    run_id: "software-only-run",
+    run_generation: 1,
+    run_sequence: 1,
+    chain_sequence: 1,
+    progress: 100,
+    source: "temporal",
+    observed_at: fixture.progress.observed_at,
+    synchronized_at: fixture.progress.observed_at,
+    sync_status: "current",
+  };
+  api(fixture.result, progress);
+  mount();
+  await choose();
+  expect(await screen.findByText("任务完成")).toBeInTheDocument();
+  expect(screen.getByText("已同步")).toBeInTheDocument();
+  expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument();
+});
+
+it("hides a previously read result when execution permission is removed", async () => {
+  api();
+  const view = mount();
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("已保存的评测结果");
+  view.rerender(
+    <QueryClientProvider client={view.client}>
+      <EvaluationRuns
+        principal={principal}
+        candidate={candidate}
+        actions={actions.filter((v) => v !== "execution:read")}
+      />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument());
+});
+
+it("clears a full result on window refocus instead of retaining an old authorization decision", async () => {
+  api();
+  mount();
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("已保存的评测结果");
+  fireEvent(window, new Event("focus"));
+  await waitFor(() => expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument());
+});
+
+it("rejects a foreign result response and never displays its observations", async () => {
+  const value = structuredClone(fixture.result);
+  value.receipt.document.scope.tenant_id = "foreign";
+  api(value);
+  mount();
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("完整结果当前不可读");
+  expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument();
+});
+
+it("performs no evaluation discovery without current tenant and evaluation permissions", () => {
+  const fetch = api();
+  mount(actions.filter((v) => v !== "evaluation:read"));
+  expect(screen.queryByText("评测运行与历史结果")).not.toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
+});

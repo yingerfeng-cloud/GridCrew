@@ -283,7 +283,7 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     fireEvent.click(screen.getByText("候选沙箱"));
     fireEvent.click(screen.getByRole("button", { name: "构建候选" }));
     await screen.findByText("候选版本 9");
-    expect(screen.getByText("尚未开始")).toBeInTheDocument();
+    expect(screen.getByText("在评测与发布步骤查询已登记运行")).toBeInTheDocument();
     expect(screen.getByText("尚未发布")).toBeInTheDocument();
     const write = fetch.mock.calls.find(([url]) => url.endsWith("/candidates"))?.[1];
     expect(write?.headers).toMatchObject({ "If-Match": "1", "X-CSRF-Token": "csrf-unit-test" });

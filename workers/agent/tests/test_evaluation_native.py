@@ -25,6 +25,7 @@ from gridcrew_persistence.models import TemporalDispatchRecord
 from gridcrew_temporal_workflows import DATA_CONVERTER
 from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
 from gridcrew_temporal_workflows.evaluation_execution import TemporalEvaluationWorkflowVerifier
+from gridcrew_temporal_workflows.evaluation_observation import TemporalEvaluationCollectionObserver
 from gridcrew_worker_agent.evaluation import EvaluationActivities
 from temporalio import activity
 from temporalio.api.enums.v1 import EventType
@@ -105,6 +106,11 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
             started = await dispatch.run_once("native-dispatcher")
             assert (started.claimed, started.acknowledged) == (1, 1)
             original = await native.start_or_find(await w.intents.load(w.intent.reference))
+            observer = TemporalEvaluationCollectionObserver(env.client)
+            observed = await observer.observe(
+                w.intent.reference, first_run_id=original.first_run_id
+            )
+            assert observed is not None and observed.status == "running" and observed.result is None
             handle = env.client.get_workflow_handle(
                 evaluation_workflow_id(w.intent.reference.tenant_id, w.intent.reference.run_id),
                 run_id=original.first_run_id,
@@ -131,6 +137,14 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
             assert len(w.f.x.f.rows[EvaluationResult]) == 1
             assert w.f.x.f.rows[EvaluationResult][0].status == "unknown"
             assert original == await native.start_or_find(await w.intents.load(w.intent.reference))
+            observed = await observer.observe(
+                w.intent.reference, first_run_id=original.first_run_id
+            )
+            assert (
+                observed is not None
+                and observed.status == "completed"
+                and observed.result == result
+            )
             if lost != "continue":
                 assert (
                     sum(e.event_type == EventType.EVENT_TYPE_TIMER_FIRED for e in history.events)
@@ -220,3 +234,7 @@ async def test_duplicate_native_identity_with_wrong_memo_is_rejected(tmp_path: P
         )
         with pytest.raises(ValueError, match="persisted source"):
             await TemporalEvaluationWorkflowClient(env.client).start_or_find(w.intent)
+        with pytest.raises(ValueError, match="persisted source"):
+            await TemporalEvaluationCollectionObserver(env.client).observe(
+                w.intent.reference, first_run_id=None
+            )

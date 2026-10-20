@@ -923,6 +923,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/employee-releases/{release_id}/evaluation-runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Runs */
+    get: operations["list_candidate_evaluation_runs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-dataset-presets": {
     parameters: {
       query?: never;
@@ -1052,6 +1069,57 @@ export interface paths {
     };
     /** Cases */
     get: operations["list_evaluation_case_progress"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-runs/{run_id}/collection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collection */
+    get: operations["get_evaluation_collection_observation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-runs/{run_id}/results": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Results */
+    get: operations["list_evaluation_result_locators"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evaluation-runs/{run_id}/results/{result_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Result */
+    get: operations["get_authorized_evaluation_result"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4572,6 +4640,19 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** DecisionValidationCounts */
+    DecisionValidationCounts: {
+      /** After Repair Invalid */
+      after_repair_invalid: number;
+      /** After Repair Valid */
+      after_repair_valid: number;
+      /** Before Repair Invalid */
+      before_repair_invalid: number;
+      /** Before Repair Valid */
+      before_repair_valid: number;
+      /** Unresolved */
+      unresolved: number;
+    };
     /** DependencyContract */
     DependencyContract: {
       /** Binding Id */
@@ -4879,6 +4960,37 @@ export interface components {
     ErrorEnvelope: {
       error: components["schemas"]["ErrorBody"];
     };
+    /** EvaluationAssertionJudgment */
+    EvaluationAssertionJudgment: {
+      /**
+       * Key
+       * @enum {string}
+       */
+      key:
+        | "disposition"
+        | "missing_inputs"
+        | "skill_route"
+        | "checked_execution"
+        | "content_integrity"
+        | "model_attempts"
+        | "reported_tokens"
+        | "input_token_recount"
+        | "tool_operations"
+        | "outside_responsibility_tools"
+        | "actual_task_cost"
+        | "journal_attribution"
+        | "publication_approval"
+        | "facts_and_references"
+        | "privacy_and_scope"
+        | "automatic_latency";
+      /** Reason */
+      reason: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+    };
     /** EvaluationCaseInputRegistration */
     EvaluationCaseInputRegistration: {
       /** Cases */
@@ -4901,6 +5013,73 @@ export interface components {
        * @default []
        */
       sources: components["schemas"]["PayloadReference"][];
+    };
+    /** EvaluationCaseJudgment */
+    EvaluationCaseJudgment: {
+      /** Assertions */
+      assertions: components["schemas"]["EvaluationAssertionJudgment"][];
+      /** Case Id */
+      case_id: string;
+      /** Content Source Checksum */
+      content_source_checksum: string;
+      /** Cost Source Checksum */
+      cost_source_checksum: string;
+      decisions: components["schemas"]["DecisionValidationCounts"];
+      /** Delivery Source Checksum */
+      delivery_source_checksum?: string | null;
+      /** Expectation Checksum */
+      expectation_checksum: string;
+      /** Journal Source Checksum */
+      journal_source_checksum: string;
+      /** Model Send Count */
+      model_send_count: number;
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Normal Routing Case */
+      normal_routing_case: boolean;
+      /**
+       * Position Key
+       * @enum {string}
+       */
+      position_key: "source_cite" | "file_verify" | "delivery_review";
+      /**
+       * Profile
+       * @default gridcrew.evaluation.case-judgment.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.case-judgment.v1";
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Registered Tool Operations */
+      registered_tool_operations: number;
+      /** Round Number */
+      round_number: number;
+      /** Routing Correct */
+      routing_correct: boolean | null;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      timing?: components["schemas"]["EvaluationCaseTiming"] | null;
+      /** Verifier Checksum */
+      verifier_checksum: string;
     };
     /** EvaluationCaseProgress */
     EvaluationCaseProgress: {
@@ -4954,6 +5133,117 @@ export interface components {
        * Format: uuid
        */
       task_id: string;
+    };
+    /** EvaluationCaseTiming */
+    EvaluationCaseTiming: {
+      /** Automatic Ns */
+      automatic_ns: number | null;
+      /** Cognition Ns */
+      cognition_ns: (number | null)[];
+      /** Known Human Wait Ns */
+      known_human_wait_ns: number;
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.case-timing.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.case-timing.v1";
+      /** Unresolved Run Ids */
+      unresolved_run_ids: string[];
+      /**
+       * Verification
+       * @enum {string}
+       */
+      verification: "complete" | "partial" | "unavailable";
+      /** Wall Ns */
+      wall_ns: number | null;
+    };
+    /** EvaluationCollectionNative */
+    EvaluationCollectionNative: {
+      /** Closed At */
+      closed_at: string | null;
+      /** Current Run Id */
+      current_run_id: string;
+      /** First Run Id */
+      first_run_id: string;
+      /** Namespace */
+      namespace: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      reference: components["schemas"]["EvaluationWorkflowReference"];
+      result?: components["schemas"]["EvaluationWorkflowResult"] | null;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "running"
+        | "completed"
+        | "failed"
+        | "cancelled"
+        | "terminated"
+        | "timed_out"
+        | "continued_as_new";
+      /** Workflow Id */
+      workflow_id: string;
+    };
+    /** EvaluationCollectionView */
+    EvaluationCollectionView: {
+      native: components["schemas"]["EvaluationCollectionNative"] | null;
+      /**
+       * Native Availability
+       * @enum {string}
+       */
+      native_availability: "not_registered" | "not_started" | "available" | "unavailable";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Registered */
+      registered: boolean;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /** Transport Status */
+      transport_status:
+        | ("pending" | "leased" | "acknowledged" | "rejected" | "outcome_unknown" | "quarantined")
+        | null;
+    };
+    /** EvaluationCostRollup */
+    EvaluationCostRollup: {
+      /** Actual Amount Cny */
+      actual_amount_cny: string | null;
+      /** Confirmed Case Subtotal Cny */
+      confirmed_case_subtotal_cny: string | null;
+      /** Estimated Amount Cny */
+      estimated_amount_cny: string | null;
+      /** Known Actual Cases */
+      known_actual_cases: number;
+      /** Round Number */
+      round_number: number | null;
+      /** Unknown Actual Cases */
+      unknown_actual_cases: number;
     };
     /** EvaluationDatasetList */
     EvaluationDatasetList: {
@@ -5113,6 +5403,24 @@ export interface components {
       /** Source Version */
       source_version: number;
     };
+    /** EvaluationLatencyStatistic */
+    EvaluationLatencyStatistic: {
+      /** Limit Ns */
+      limit_ns: number;
+      /** Missing Cases */
+      missing_cases: number;
+      /** P95 Ns */
+      p95_ns: number | null;
+      /** Sample Count */
+      sample_count: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      /** Unknown Samples */
+      unknown_samples: number;
+    };
     /** EvaluationObserverCodePin */
     EvaluationObserverCodePin: {
       /** Architecture */
@@ -5159,6 +5467,250 @@ export interface components {
       source_checksum: string;
       /** Version */
       version: string;
+    };
+    /** EvaluationResultDocument */
+    EvaluationResultDocument: {
+      candidate: components["schemas"]["AssetVersionContract"];
+      /**
+       * Collection Started At
+       * Format: date-time
+       */
+      collection_started_at: string;
+      /** Configuration Checksum */
+      configuration_checksum: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      dataset: components["schemas"]["DatasetVersionReference"];
+      /** Dependency Checksum */
+      dependency_checksum: string;
+      /**
+       * Global Budget Verification
+       * @default not_established
+       * @constant
+       */
+      global_budget_verification: "not_established";
+      /**
+       * Journal Collection Id
+       * Format: uuid
+       */
+      journal_collection_id: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.result.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.result.v1";
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Result Checksum */
+      result_checksum: string;
+      /**
+       * Result Id
+       * Format: uuid
+       */
+      result_id: string;
+      /** Rules Checksum */
+      rules_checksum: string;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      scope: components["schemas"]["AssetScopeContract"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /** Suite Version */
+      suite_version: number;
+      /** Verifier Checksum */
+      verifier_checksum: string;
+    };
+    /** EvaluationResultLocator */
+    EvaluationResultLocator: {
+      /**
+       * Assessment
+       * @default requires_current_source_read
+       * @constant
+       */
+      assessment: "requires_current_source_read";
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      /**
+       * Result Id
+       * Format: uuid
+       */
+      result_id: string;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+    };
+    /** EvaluationResultPage */
+    EvaluationResultPage: {
+      /** Items */
+      items: components["schemas"]["EvaluationResultLocator"][];
+      /** Next Offset */
+      next_offset: number | null;
+    };
+    /** EvaluationResultReceipt */
+    EvaluationResultReceipt: {
+      document: components["schemas"]["EvaluationResultDocument"];
+      /** Evidence Checksum */
+      evidence_checksum: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+    };
+    /** EvaluationResultView */
+    EvaluationResultView: {
+      /**
+       * Freshness
+       * @enum {string}
+       */
+      freshness: "same_as_current_sources" | "changed_since_collection";
+      judgment: components["schemas"]["EvaluationRunJudgment"];
+      receipt: components["schemas"]["EvaluationResultReceipt"];
+    };
+    /** EvaluationRoundJudgment */
+    EvaluationRoundJudgment: {
+      /**
+       * Actual Position Budget
+       * @enum {string}
+       */
+      actual_position_budget: "passed" | "failed" | "unknown";
+      /**
+       * Actual Round Budget
+       * @enum {string}
+       */
+      actual_round_budget: "passed" | "failed" | "unknown";
+      cost: components["schemas"]["EvaluationCostRollup"];
+      /** Failed Cases */
+      failed_cases: number;
+      latency?: components["schemas"]["EvaluationRoundLatency"] | null;
+      /** Normal Correct */
+      normal_correct: number;
+      /** Normal Incorrect */
+      normal_incorrect: number;
+      /** Normal Unknown */
+      normal_unknown: number;
+      /** Round Number */
+      round_number: number;
+      /**
+       * Routing Status
+       * @enum {string}
+       */
+      routing_status: "passed" | "failed" | "unknown";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      /** Unknown Cases */
+      unknown_cases: number;
+    };
+    /** EvaluationRoundLatency */
+    EvaluationRoundLatency: {
+      decision: components["schemas"]["EvaluationLatencyStatistic"];
+      normal_case: components["schemas"]["EvaluationLatencyStatistic"];
+      /**
+       * Profile
+       * @default gridcrew.evaluation.round-latency.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.round-latency.v1";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+    };
+    /** EvaluationRunJudgment */
+    EvaluationRunJudgment: {
+      /** Cases */
+      cases: components["schemas"]["EvaluationCaseJudgment"][];
+      /**
+       * Global Budget Verification
+       * @default not_established
+       * @constant
+       */
+      global_budget_verification: "not_established";
+      /**
+       * Profile
+       * @default gridcrew.evaluation.run-judgment.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.run-judgment.v1";
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Rounds */
+      rounds: components["schemas"]["EvaluationRoundJudgment"][];
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "passed" | "failed" | "unknown";
+      total_cost: components["schemas"]["EvaluationCostRollup"];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+    };
+    /** EvaluationRunPage */
+    EvaluationRunPage: {
+      /** Items */
+      items: components["schemas"]["EvaluationRunView"][];
+      /** Next Offset */
+      next_offset: number | null;
     };
     /** EvaluationRunView */
     EvaluationRunView: {
@@ -5335,6 +5887,59 @@ export interface components {
        * Format: uuid
        */
       workspace_id: string;
+    };
+    /** EvaluationWorkflowReference */
+    EvaluationWorkflowReference: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** EvaluationWorkflowResult */
+    EvaluationWorkflowResult: {
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      /**
+       * Journal Collection Id
+       * Format: uuid
+       */
+      journal_collection_id: string;
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      reference: components["schemas"]["EvaluationWorkflowReference"];
+      /** Result Checksum */
+      result_checksum: string;
+      /**
+       * Result Id
+       * Format: uuid
+       */
+      result_id: string;
     };
     /** EventEnvelope */
     EventEnvelope: {
@@ -13631,6 +14236,85 @@ export interface operations {
       };
     };
   };
+  list_candidate_evaluation_runs: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationRunPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_evaluation_dataset_preset: {
     parameters: {
       query: {
@@ -14277,6 +14961,238 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationCaseProgressPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_evaluation_collection_observation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationCollectionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_evaluation_result_locators: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationResultPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_authorized_evaluation_result: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+        result_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationResultView"];
         };
       };
       /** @description Unauthorized */

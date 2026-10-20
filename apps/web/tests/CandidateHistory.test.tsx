@@ -68,7 +68,7 @@ describe("Candidate history software UI (not native browser/API acceptance)", ()
     fireEvent.click(screen.getByRole("button", { name: "查看冻结版本" }));
     await screen.findByText("冻结候选版本 2");
     expect(screen.getByText("分析合成文本")).toBeInTheDocument();
-    expect(screen.getByText("尚未开放")).toBeInTheDocument();
+    expect(screen.getByText("可查询已登记运行；新运行仍需条件齐备")).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => url.endsWith("/assembly-snapshot"))).toBe(true);
   });
 

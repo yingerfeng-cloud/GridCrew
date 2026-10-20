@@ -194,6 +194,7 @@ from gridcrew_api.employee_assembly_routes import register_employee_assembly_rou
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.evaluation_candidate_plan_routes import register_evaluation_candidate_plan_routes
 from gridcrew_api.evaluation_dataset_routes import register_evaluation_dataset_routes
+from gridcrew_api.evaluation_query_routes import register_evaluation_query_routes
 from gridcrew_api.evaluation_run_routes import register_evaluation_run_routes
 from gridcrew_api.evaluation_suite_routes import register_evaluation_suite_routes
 from gridcrew_api.knowledge_routes import register_knowledge_routes
@@ -272,6 +273,7 @@ def create_app(
     register_evaluation_suite_routes(app, _platform_subject)
     register_evaluation_candidate_plan_routes(app, _platform_subject)
     register_evaluation_run_routes(app, _platform_subject)
+    register_evaluation_query_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     register_model_call_routes(app, _platform_subject)
     register_model_budget_routes(app, _platform_subject)
@@ -337,6 +339,16 @@ def _register_middleware(app: FastAPI) -> None:
                     response.headers["Retry-After"] = "60"
                 else:
                     response = await call_next(request)
+                if request.url.path.startswith("/api/v1/evaluation-runs/") or (
+                    request.url.path.startswith("/api/v1/employee-releases/")
+                    and request.url.path.endswith("/evaluation-runs")
+                ):
+                    response.headers["Cache-Control"] = "no-store"
+                    if "cookie" not in {
+                        value.strip().lower()
+                        for value in response.headers.get("Vary", "").split(",")
+                    }:
+                        response.headers.add_vary_header("Cookie")
                 response_status = response.status_code
                 return response
             finally:

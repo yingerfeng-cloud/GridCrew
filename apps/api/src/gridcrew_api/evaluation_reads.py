@@ -1,0 +1,165 @@
+"""API read composition over existing SQL/Temporal/M1 sources, never generation or capture."""
+
+from functools import partial
+from importlib.resources import files
+from typing import Protocol
+
+from gridcrew_application import ArtifactService, AuthorizationService, TaskService
+from gridcrew_application.agent_decisions import AgentDecisionChecker
+from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
+from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
+from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
+from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
+from gridcrew_application.evaluation_journal_reconciliation import (
+    EvaluationJournalReconciliationService,
+)
+from gridcrew_application.evaluation_journal_sources import EvaluationJournalCapturedSourceService
+from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
+from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
+from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_config import Settings
+from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.transport_receipt import (
+    ModelCandidateDecoder,
+    normalize_transport_receipt,
+)
+from gridcrew_object_store import S3ObjectStore
+from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
+from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
+from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
+from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
+from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournalSources
+from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
+from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
+from gridcrew_persistence.evaluation_results import SqlEvaluationResults
+from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
+from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
+from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
+from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.platform_tools import _inspect_file
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+from temporalio.client import Client
+
+
+class EvaluationReadRuntime(Protocol):
+    settings: Settings
+    engine: AsyncEngine
+    authorization: AuthorizationService
+    tasks: TaskService
+    artifacts: ArtifactService
+    object_store: S3ObjectStore
+    registry: RegistryService
+    runtime_policies: RuntimePolicyService
+    evaluation_run_queries: EvaluationRunQueryService
+
+
+def evaluation_result_reader(
+    runtime: EvaluationReadRuntime,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+) -> EvaluationResultService:
+    r = runtime
+    sessions = async_sessionmaker(r.engine, expire_on_commit=False)
+    native = EvaluationCaseNativeSourceService(
+        r.evaluation_run_queries, r.tasks, TemporalEvaluationHistoryReader(client)
+    )
+    models = SqlEvaluationModelSources(
+        sessions,
+        r.authorization,
+        r.tasks,
+        r.artifacts,
+        r.object_store,
+        normalize_transport_receipt,
+        encode_chat_payload,
+        environment=r.settings.env.value,
+        counters=counters,
+        observe_input_boundaries=True,
+    )
+    deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    checker = AgentDecisionChecker(
+        r.registry,
+        r.runtime_policies,
+        r.artifacts,
+        TemporalModelExecutionVerifier(client),
+        deployed_agent_contracts(),
+        deployment,
+    )
+    decisions = SqlEvaluationDecisionSources(
+        sessions,
+        models,
+        r.authorization,
+        r.artifacts,
+        r.object_store,
+        checker,
+        ModelCandidateDecoder(),
+        environment=r.settings.env.value,
+        messages=SqlEvaluationMessageSources(
+            sessions,
+            r.authorization,
+            r.artifacts,
+            r.runtime_policies,
+            r.object_store,
+            ModelMessageComposer(
+                tuple(
+                    CompiledModelOutput(v.contract, v.schema_bytes)
+                    for v in (checker.validator, checker.semantic_validator)
+                ),
+                agent_capabilities=deployed_agent_contracts(),
+            ),
+            environment=r.settings.env.value,
+        ),
+    )
+    inventory = SqlEvaluationCapabilitySources(
+        sessions, decisions, r.authorization, r.registry, r.artifacts, r.tasks
+    )
+    environments = ConnectorEnvironmentService(
+        r.authorization,
+        SqlConnectorEnvironmentStore.from_engine(r.engine),
+        r.registry,
+        DiscoverableConnectorTargets(()),
+    )
+    contents = SqlEvaluationContentSources(
+        inventory,
+        decisions,
+        deployed_agent_contracts(),
+        partial(_inspect_file, bounded=True),
+        publication_environments=environments,
+        native_approvals=TemporalHistoricalApprovalReader(client),
+    )
+    journals = EvaluationJournalReconciliationService(
+        EvaluationJournalCapturedSourceService(
+            r.evaluation_run_queries,
+            EvaluationJournalNativeBoundaries(native),
+            EvaluationJournalArchives(r.artifacts),
+            SqlEvaluationJournalSources(sessions, r.authorization, environments),
+        ),
+        native,
+        SqlEvaluationJournalRequests(contents),
+        r.authorization,
+    )
+    adjudications = EvaluationAdjudicationService(
+        native,
+        contents,
+        SqlEvaluationCostSources(models),
+        journals,
+        r.authorization,
+        deliveries=SqlEvaluationDeliverySources(contents),
+        current_rules=pinned_evaluation_rules,
+    )
+    return EvaluationResultService(
+        adjudications,
+        EvaluationResultAccess(r.authorization, r.evaluation_run_queries),
+        r.artifacts,
+        SqlEvaluationResults(sessions, r.authorization),
+    )
