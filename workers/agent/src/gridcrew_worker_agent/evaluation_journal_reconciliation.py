@@ -1,5 +1,6 @@
 """Historical reconciliation; no model/Connector secrets, business HTTP or Task execution."""
 
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
 from gridcrew_application.evaluation_journal_reconciliation import (
@@ -17,9 +18,13 @@ from gridcrew_worker_agent.evaluation_sources import evaluation_content_sources
 
 
 def evaluation_journal_reconciliation(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationJournalReconciliationService:
-    contents = evaluation_content_sources(settings, engine, client)
+    contents = evaluation_content_sources(settings, engine, client, counters=counters)
     reader = contents._contents
     assert isinstance(reader, SqlEvaluationContentSources)
     inventory = reader._inventory

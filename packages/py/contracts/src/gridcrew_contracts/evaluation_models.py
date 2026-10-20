@@ -1,12 +1,16 @@
 """Private historical model facts; no original text, score, fee settlement or live permit."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_inputs import (
+    HistoricalInputBoundary,
+    HistoricalInputTokenRecount,
+)
 from gridcrew_contracts.gateways import GatewayError, GatewayOutcome, ModelCallInputs, TokenUsage
 from gridcrew_contracts.model_execution import NativeReference
 
@@ -21,7 +25,37 @@ class HistoricalModelInput(FrozenContract):
     recorded_input_token_bound: Annotated[int, Field(strict=True, ge=1, le=8000)]
     tokenizer_profile: LogicalKey
     tokenizer_profile_checksum: Checksum
-    count_verification: Literal["recorded_not_recounted"] = "recorded_not_recounted"
+    count_verification: Literal[
+        "recorded_not_recounted", "recounted_matches_original", "recounted_differs_original"
+    ] = "recorded_not_recounted"
+    token_recount: HistoricalInputTokenRecount | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    boundary: HistoricalInputBoundary | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def original_recheck_bindings(self) -> Self:
+        recount = self.token_recount
+        if recount is None:
+            if self.count_verification != "recorded_not_recounted":
+                raise ValueError("A recount result requires its independent observation")
+        elif self.count_verification != f"recounted_{recount.verification}" or (
+            recount.original.messages_checksum,
+            recount.original.input_token_upper_bound,
+            recount.original.tokenizer_profile,
+            recount.original.tokenizer_profile_checksum,
+        ) != (
+            self.messages_checksum,
+            self.recorded_input_token_bound,
+            self.tokenizer_profile,
+            self.tokenizer_profile_checksum,
+        ):
+            raise ValueError("Recount differs from the original captured input")
+        if self.boundary is not None and self.boundary.messages_checksum != self.messages_checksum:
+            raise ValueError("Boundary observation belongs to different input bytes")
+        return self
 
 
 class HistoricalModelObservation(FrozenContract):

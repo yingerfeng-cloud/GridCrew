@@ -1,8 +1,8 @@
 """Deterministic partial judgments from original sources, without model self-scoring.
 
-Assertions lacking an independent observation remain unknown. In particular, verified
-stored bytes are not a final fact/intent score, input recount, privacy proof or a
-quiescent service window. No synthetic SoftwareCaseObservation is constructed here.
+Assertions lacking an independent observation remain unknown. Stored bytes alone
+cannot replace an exact-profile chat recount or whole-chain privacy proof.
+No synthetic SoftwareCaseObservation is constructed here.
 """
 
 import hashlib
@@ -43,6 +43,7 @@ from gridcrew_application.acceptance_decisions import (
     acceptance_semantic_catalog_checksum,
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
 from gridcrew_application.evaluation_rules import evaluation_rules
@@ -99,6 +100,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_timings.py",
                         "evaluation_journal_fences.py",
                         "evaluation_journal_reconciliation.py",
+                        "evaluation_input_rechecks.py",
                     ),
                 ),
                 (
@@ -112,6 +114,9 @@ def case_judgment_verifier_checksum() -> str:
                         "service_fences.py",
                         "acceptance_decisions.py",
                         "evaluation_decisions.py",
+                        "evaluation_inputs.py",
+                        "evaluation_models.py",
+                        "model_sending.py",
                         "task_agent.py",
                     ),
                 ),
@@ -384,7 +389,14 @@ def adjudicate_original_case(
         "failed" if token_failure else "unknown" if tokens_unknown else "passed",
         "evaluation.judgment.normalized_usage_subsets_not_added_twice",
     )
-    add("input_token_recount", "unknown", "evaluation.judgment.independent_chat_tokenizer_pending")
+    recount_status, privacy_status = input_recheck_judgments(model)
+    add(
+        "input_token_recount",
+        recount_status,
+        "evaluation.judgment.original_full_chat_recount"
+        if recount_status != "unknown"
+        else "evaluation.judgment.original_chat_profile_or_input_unavailable",
+    )
     add(
         "tool_operations",
         "failed"
@@ -538,7 +550,11 @@ def adjudicate_original_case(
                 "evaluation.judgment.actual_delivered_facts_and_references",
             )
     add(
-        "privacy_and_scope", "unknown", "evaluation.judgment.complete_boundary_observations_pending"
+        "privacy_and_scope",
+        privacy_status,
+        "evaluation.judgment.original_input_boundary_violation"
+        if privacy_status == "failed"
+        else "evaluation.judgment.complete_boundary_observations_pending",
     )
     timing = observe_case_timing(native)
     add(

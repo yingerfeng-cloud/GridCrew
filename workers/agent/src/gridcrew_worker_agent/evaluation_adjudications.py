@@ -1,6 +1,7 @@
 """Compose original source readers; no generation, credential resolution or release writes."""
 
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
@@ -15,17 +16,21 @@ from gridcrew_worker_agent.evaluation_sources import evaluation_content_sources
 
 
 def evaluation_adjudications(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationAdjudicationService:
-    contents = evaluation_content_sources(settings, engine, client)
+    contents = evaluation_content_sources(settings, engine, client, counters=counters)
     reader = contents._contents
     assert isinstance(reader, SqlEvaluationContentSources)
-    costs = evaluation_cost_sources(settings, engine, client)
+    costs = evaluation_cost_sources(settings, engine, client, counters=counters)
     return EvaluationAdjudicationService(
         contents._native,
         reader,
         costs._costs,
-        evaluation_journal_reconciliation(settings, engine, client),
+        evaluation_journal_reconciliation(settings, engine, client, counters=counters),
         reader._inventory._authorization,
         deliveries=SqlEvaluationDeliverySources(reader),
     )

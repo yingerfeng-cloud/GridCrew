@@ -16,11 +16,13 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.policy import Action
 from gridcrew_application.tasks import TaskRecord
+from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_models import (
     EvaluationCaseModelSources,
     HistoricalModelAttempt,
@@ -203,6 +205,8 @@ class SqlEvaluationModelSources:
         encoder: HistoricalInputEncoder,
         *,
         environment: str,
+        counters: HistoricalChatCounters | None = None,
+        observe_input_boundaries: bool = False,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical model storage environment required")
@@ -214,6 +218,8 @@ class SqlEvaluationModelSources:
             encoder,
         )
         self._environment = environment
+        self._counters = counters
+        self._observe_input_boundaries = observe_input_boundaries
 
     async def _authorize(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
@@ -321,6 +327,7 @@ class SqlEvaluationModelSources:
         attempt: ModelCallAttempt,
         rows: _Rows,
         evidence_reader: HistoricalEvidenceReader,
+        case_id: CaseId,
     ) -> HistoricalModelAttempt:
         binding = next(
             (
@@ -383,6 +390,8 @@ class SqlEvaluationModelSources:
                 send,
                 binding,
                 self._environment,
+                counters=self._counters,
+                boundary_case_id=case_id if self._observe_input_boundaries else None,
             )
             for row in receipts:
                 observations.append(
@@ -500,7 +509,9 @@ class SqlEvaluationModelSources:
                             "state": call.state,
                             "attempts": tuple(
                                 [
-                                    await self._attempt(subject, request, a, rows, evidence_reader)
+                                    await self._attempt(
+                                        subject, request, a, rows, evidence_reader, source.case_id
+                                    )
                                     for a in attempts
                                 ]
                             ),

@@ -181,6 +181,7 @@ class SqlEvaluationDecisionSources:
                                 "position_blueprints.py",
                                 "gateways.py",
                                 "model_repairs.py",
+                                "evaluation_input_rechecks.py",
                             ),
                         ),
                         (
@@ -194,6 +195,7 @@ class SqlEvaluationDecisionSources:
                                 "evaluation_decisions.py",
                                 "task_agent.py",
                                 "evaluation_models.py",
+                                "evaluation_inputs.py",
                                 "gateways.py",
                                 "model_observations.py",
                                 "model_sending.py",

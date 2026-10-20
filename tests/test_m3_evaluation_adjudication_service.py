@@ -122,18 +122,23 @@ async def test_cancellation_propagates_without_starting_or_persisting_work(tmp_p
 async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() -> None:
     from typing import cast
 
+    from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
     from gridcrew_application.evaluation_journal_reconciliation import (
         EvaluationJournalReconciliationService,
     )
     from gridcrew_config import Settings
     from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
     from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
+    from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
+    from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+    from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
     from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
     from pydantic import SecretStr
     from sqlalchemy.ext.asyncio import create_async_engine
     from temporalio.client import Client
 
     engine = create_async_engine("postgresql+asyncpg://fixture:fixture@127.0.0.1:1/fixture")
+    counters = HistoricalChatCounters(())
     try:
         result = evaluation_adjudications(
             Settings(
@@ -143,9 +148,24 @@ async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() 
             ),
             engine,
             cast(Client, object()),
+            counters=counters,
         )
         assert isinstance(result._contents, SqlEvaluationContentSources)
         assert isinstance(result._costs, SqlEvaluationCostSources)
         assert isinstance(result._journals, EvaluationJournalReconciliationService)
+        decisions = result._contents._inventory._decisions
+        requests = result._journals._requests
+        assert isinstance(decisions, SqlEvaluationDecisionSources)
+        assert isinstance(requests, SqlEvaluationJournalRequests)
+        journal_decisions = requests._contents._inventory._decisions
+        assert isinstance(journal_decisions, SqlEvaluationDecisionSources)
+        model_readers = (
+            decisions._models,
+            result._costs._models,
+            journal_decisions._models,
+        )
+        for reader in model_readers:
+            assert isinstance(reader, SqlEvaluationModelSources)
+            assert reader._counters is counters and reader._observe_input_boundaries
     finally:
         await engine.dispose()

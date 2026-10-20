@@ -9,6 +9,11 @@ from uuid import UUID, uuid5
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
 from gridcrew_application.artifacts import EvidenceRecord
+from gridcrew_application.evaluation_input_rechecks import (
+    HistoricalChatCounters,
+    observe_input_boundary,
+)
+from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
@@ -45,6 +50,9 @@ async def historical_input(
     send: ModelSendSnapshot,
     binding: ModelCallSendBinding,
     environment: str,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    boundary_case_id: CaseId | None = None,
 ) -> HistoricalModelInput | None:
     fields = (
         binding.input_evidence_id,
@@ -110,6 +118,18 @@ async def historical_input(
     current = await artifacts.get_evidence(subject, evidence.id)
     if evidence_stamp(current) != stamp:
         raise InvalidMutation("Historical model input Evidence changed during reads")
+    recount = counters.recount(request, messages, count) if counters is not None else None
+    boundary = (
+        observe_input_boundary(request, messages, boundary_case_id)
+        if boundary_case_id is not None
+        else None
+    )
+    # Counting may access local deployment assets. Recheck Evidence/IAM after it,
+    # without reacquiring execution/export permission for this historical read.
+    if (recount is not None or boundary is not None) and (
+        evidence_stamp(await artifacts.get_evidence(subject, evidence.id)) != stamp
+    ):
+        raise InvalidMutation("Historical model input Evidence changed during rechecks")
     return HistoricalModelInput(
         evidence_id=evidence.id,
         evidence_checksum=evidence.checksum,
@@ -120,4 +140,11 @@ async def historical_input(
         recorded_input_token_bound=count.input_token_upper_bound,
         tokenizer_profile=count.tokenizer_profile,
         tokenizer_profile_checksum=count.tokenizer_profile_checksum,
+        count_verification="recorded_not_recounted"
+        if recount is None
+        else "recounted_matches_original"
+        if recount.verification == "matches_original"
+        else "recounted_differs_original",
+        token_recount=recount,
+        boundary=boundary,
     )

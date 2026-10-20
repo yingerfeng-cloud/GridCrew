@@ -10,6 +10,7 @@ from gridcrew_application.connector_target_discovery import DiscoverableConnecto
 from gridcrew_application.evaluation_capability_sources import EvaluationCaseCapabilitySourceService
 from gridcrew_application.evaluation_content_sources import EvaluationCaseContentSourceService
 from gridcrew_application.evaluation_decision_sources import EvaluationCaseDecisionSourceService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_model_sources import EvaluationCaseModelSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
@@ -47,7 +48,11 @@ from temporalio.client import Client
 
 
 def evaluation_model_sources(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseModelSourceService:
     sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
@@ -80,14 +85,20 @@ def evaluation_model_sources(
             normalize_transport_receipt,
             encode_chat_payload,
             environment=settings.env.value,
+            counters=counters,
+            observe_input_boundaries=True,
         ),
     )
 
 
 def evaluation_decision_sources(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseDecisionSourceService:
-    model_service = evaluation_model_sources(settings, engine, client)
+    model_service = evaluation_model_sources(settings, engine, client, counters=counters)
     models = model_service._models
     assert isinstance(models, SqlEvaluationModelSources)
     deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
@@ -115,9 +126,13 @@ def evaluation_decision_sources(
 
 
 def evaluation_capability_sources(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseCapabilitySourceService:
-    decision_service = evaluation_decision_sources(settings, engine, client)
+    decision_service = evaluation_decision_sources(settings, engine, client, counters=counters)
     decisions = decision_service._decisions
     assert isinstance(decisions, SqlEvaluationDecisionSources)
     assert isinstance(decisions._models, SqlEvaluationModelSources)
@@ -135,9 +150,13 @@ def evaluation_capability_sources(
 
 
 def evaluation_content_sources(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseContentSourceService:
-    capability_service = evaluation_capability_sources(settings, engine, client)
+    capability_service = evaluation_capability_sources(settings, engine, client, counters=counters)
     inventory = capability_service._capabilities
     assert isinstance(inventory, SqlEvaluationCapabilitySources)
     decisions = inventory._decisions
