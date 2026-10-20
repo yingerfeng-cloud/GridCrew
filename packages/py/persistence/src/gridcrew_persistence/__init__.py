@@ -19,6 +19,7 @@ from gridcrew_persistence.database import DatabaseProbe, create_database_engine
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
+from gridcrew_persistence.employee_publication_models import EmployeePublicationOperation
 from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
 from gridcrew_persistence.evaluation_result_models import (
     EvaluationCaseResult,
@@ -78,6 +79,7 @@ __all__ = [
     "DatabaseProbe",
     "DocumentToolDispatchRecord",
     "DocumentTransportRecord",
+    "EmployeePublicationOperation",
     "EvaluationCaseResult",
     "EvaluationDataset",
     "EvaluationResult",

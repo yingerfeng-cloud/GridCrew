@@ -1,6 +1,7 @@
 """Compare complete original results under equivalent frozen conditions and current access."""
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, localcontext
@@ -342,8 +343,14 @@ def compare_original_results(
 
 
 class EvaluationComparisonService:
-    def __init__(self, reader: EvaluationComparisonReader) -> None:
+    def __init__(
+        self,
+        reader: EvaluationComparisonReader,
+        *,
+        candidate_requirement: Callable[[EvaluationResultView], None] | None = None,
+    ) -> None:
         self.reader = reader
+        self.candidate_requirement = candidate_requirement
 
     async def _sources(self, subject: AuthorizationSubject, run_id: UUID) -> ComparisonSources:
         record = await self.reader.run(subject, run_id)
@@ -375,6 +382,8 @@ class EvaluationComparisonService:
                     raise InvalidMutation("Version comparison has different frozen conditions")
                 left = await self.reader.result(subject, baseline_run_id, baseline_result_id)
                 right = await self.reader.result(subject, candidate_run_id, candidate_result_id)
+                if self.candidate_requirement is not None:
+                    self.candidate_requirement(right)
                 value = compare_original_results(baseline, candidate, left, right)
                 if (
                     await self._sources(subject, baseline_run_id) != baseline

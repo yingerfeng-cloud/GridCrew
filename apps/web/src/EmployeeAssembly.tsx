@@ -469,7 +469,7 @@ function DraftEditor({
                   </Descriptions.Item>
                   <Descriptions.Item label="隔离空间与身份">已建立</Descriptions.Item>
                   <Descriptions.Item label="评测">在评测与发布步骤查询已登记运行</Descriptions.Item>
-                  <Descriptions.Item label="发布">尚未发布</Descriptions.Item>
+                  <Descriptions.Item label="发布">在评测与发布步骤核对发布回执</Descriptions.Item>
                   <Descriptions.Item label="候选摘要">
                     <Text copyable>{build.data.checksum}</Text>
                   </Descriptions.Item>
@@ -483,7 +483,7 @@ function DraftEditor({
             <Title level={4}>评测与发布</Title>
             <Alert
               type="info"
-              title="可查询已登记评测；新运行与发布尚未开放"
+              title="选择评测结果后可提交发布核验"
               description="已保存结果仍需核验当前权限和来源。草稿、候选须通过全部发布门禁后才能入职。"
             />
             {build.data ? (
@@ -509,7 +509,7 @@ function DraftEditor({
             ) : null}
             <Space>
               <Button disabled>开始评测</Button>
-              <Button disabled>发布并入职</Button>
+              <Button disabled>空间激活与入职</Button>
             </Space>
           </>
         ) : null}

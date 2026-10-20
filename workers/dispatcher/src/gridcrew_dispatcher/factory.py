@@ -19,6 +19,7 @@ from gridcrew_application.task_human_assignments import TaskHumanAssignmentValid
 from gridcrew_config import Settings
 from gridcrew_persistence import SqlExecutionFactStore, SqlIdentityStore, SqlTaskStore
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.employee_publication_factory import SqlPublicationComposition
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
@@ -29,6 +30,17 @@ from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalRe
 from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+
+
+def publication_composition(
+    settings: Settings, engine: AsyncEngine, authorization: AuthorizationService
+) -> SqlPublicationComposition:
+    return SqlPublicationComposition(
+        engine,
+        authorization,
+        packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
+        load_connector_targets(settings.connector_target_manifest_path),
+    )
 
 
 def evaluation_workflow_authority(

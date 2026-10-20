@@ -1,4 +1,5 @@
 import type { CurrentPrincipal } from "@gridcrew/contracts";
+import { EmployeePublication } from "./EmployeePublication";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { Alert, Button, Card, Descriptions, Select, Space, Table, Typography } from "antd";
 import { useEffect, useRef, useState } from "react";
@@ -299,6 +300,13 @@ function ComparisonBody({ baseline, candidate, principal, actions }: Props) {
               ]}
             />
           </>
+        ) : null}
+        {before && after ? (
+          <EmployeePublication
+            selection={{ candidate, result: after, baseline: before }}
+            principal={principal}
+            actions={actions}
+          />
         ) : null}
       </Space>
     </Card>

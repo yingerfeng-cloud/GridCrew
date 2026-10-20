@@ -25,9 +25,9 @@ def migration() -> dict[str, Any]:
 
 def test_existing_transport_kind_and_unique_run_index_match_new_linear_migration() -> None:
     m = migration()
-    assert ScriptDirectory.from_config(Config("migrations/alembic.ini")).get_heads() == [
-        m["revision"]
-    ]
+    chain = ScriptDirectory.from_config(Config("migrations/alembic.ini"))
+    assert len(chain.get_heads()) == 1
+    assert m["revision"] in {r.revision for r in chain.walk_revisions()}
     assert m["down_revision"] == "0045_m3_evaluation_results"
     table = cast(Table, TemporalDispatchRecord.__table__)
     constraint = next(

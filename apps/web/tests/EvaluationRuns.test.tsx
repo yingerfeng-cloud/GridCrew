@@ -83,7 +83,8 @@ it("shows real read responses, preserves unknown cost and does not equate collec
   expect(await screen.findByText("案例任务进展")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
   await screen.findByText("已保存的评测结果");
-  expect(screen.getByText("尚未获得发布资格")).toBeInTheDocument();
+  expect(screen.getByText("正式发布还需提交服务端核验并查看发布回执。")).toBeInTheDocument();
+  expect(screen.queryByText("员工版本已发布")).not.toBeInTheDocument();
   expect(screen.getByText("实际总费用").closest("tr")).toHaveTextContent("未知");
   fireEvent.click(screen.getAllByRole("button", { name: "查看断言" })[0]!);
   expect(await screen.findByText(/处理方式：未知/)).toBeInTheDocument();

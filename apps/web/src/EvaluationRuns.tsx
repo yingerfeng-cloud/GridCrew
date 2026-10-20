@@ -14,6 +14,7 @@ import {
 } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { evaluationAssertionLabels as assertions } from "./evaluationAssertionLabels";
+import { EmployeePublication } from "./EmployeePublication";
 
 import {
   evaluationMoney,
@@ -59,8 +60,8 @@ function ResultBody({ value }: { value: EvaluationResult }) {
     <Space orientation="vertical" className="form-stack">
       <Alert
         type="info"
-        title="尚未获得发布资格"
-        description="以下为该次保存的评测观察；发布仍须满足全部必需门禁。"
+        title="评测结果"
+        description="正式发布还需提交服务端核验并查看发布回执。"
       />
       {value.freshness === "changed_since_collection" ? (
         <Alert
@@ -159,10 +160,12 @@ function ResultBody({ value }: { value: EvaluationResult }) {
 }
 
 function RunDetail({
+  candidate,
   run,
   principal,
   actions,
 }: {
+  candidate: EvaluationCandidate;
   run: EvaluationRun;
   principal: CurrentPrincipal;
   actions: string[];
@@ -398,6 +401,13 @@ function RunDetail({
           <Alert type="error" title="完整结果当前不可读" description={read.error.message} />
         ) : null}
         {result ? <ResultBody key={result.receipt.document.result_id} value={result} /> : null}
+        {result ? (
+          <EmployeePublication
+            selection={{ candidate, result: { run, resultId: result.receipt.document.result_id } }}
+            principal={principal}
+            actions={actions}
+          />
+        ) : null}
       </Space>
     </Card>
   );
@@ -480,6 +490,7 @@ export function EvaluationRuns({
         {run ? (
           <RunDetail
             key={cache.join(":") + run.run_id}
+            candidate={candidate}
             run={run}
             principal={principal}
             actions={actions}

@@ -250,7 +250,7 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     expect(screen.getByRole("button", { name: "构建候选" })).toBeDisabled();
     fireEvent.click(screen.getByText("评测与发布"));
     expect(screen.getByRole("button", { name: "开始评测" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "发布并入职" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "空间激活与入职" })).toBeDisabled();
   });
 
   it("builds only the saved candidate and displays server metadata without evaluation qualification", async () => {
@@ -284,7 +284,7 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     fireEvent.click(screen.getByRole("button", { name: "构建候选" }));
     await screen.findByText("候选版本 9");
     expect(screen.getByText("在评测与发布步骤查询已登记运行")).toBeInTheDocument();
-    expect(screen.getByText("尚未发布")).toBeInTheDocument();
+    expect(screen.getByText("在评测与发布步骤核对发布回执")).toBeInTheDocument();
     const write = fetch.mock.calls.find(([url]) => url.endsWith("/candidates"))?.[1];
     expect(write?.headers).toMatchObject({ "If-Match": "1", "X-CSRF-Token": "csrf-unit-test" });
     expect(body(write)).toEqual({ reason: "构建隔离候选" });

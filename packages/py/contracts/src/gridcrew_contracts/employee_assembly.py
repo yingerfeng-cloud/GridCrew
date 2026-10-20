@@ -382,7 +382,7 @@ class AssemblyCandidateHistoryView(FrozenContract):
     publication_id: UUID | None
     published_at: datetime | None
     evaluation_gate_id: UUID | None
-    evaluation_gate_decision: Literal["pending"] | None
+    evaluation_gate_decision: Literal["pending", "passed", "failed", "unknown"] | None
     evaluation_service: Literal["not_ready"] = "not_ready"
 
     @model_validator(mode="after")

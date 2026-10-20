@@ -821,6 +821,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/employee-publication-operations/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Publication */
+    get: operations["get_employee_publication_operation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/employee-releases": {
     parameters: {
       query?: never;
@@ -951,6 +968,23 @@ export interface paths {
     get: operations["get_employee_publication_funding_check"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-releases/{release_id}/publication-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Publication */
+    post: operations["request_employee_release_publication"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3399,7 +3433,7 @@ export interface components {
        */
       assembled_by: string;
       /** Evaluation Gate Decision */
-      evaluation_gate_decision: "pending" | null;
+      evaluation_gate_decision: ("pending" | "passed" | "failed" | "unknown") | null;
       /** Evaluation Gate Id */
       evaluation_gate_id: string | null;
       /**
@@ -4908,6 +4942,96 @@ export interface components {
        * Format: uuid
        */
       principal_id: string;
+    };
+    /** EmployeePublicationOperation */
+    EmployeePublicationOperation: {
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      reference: components["schemas"]["PublicationWorkflowReference"];
+      request: components["schemas"]["RequestEmployeePublication"];
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /**
+       * Requested By
+       * Format: uuid
+       */
+      requested_by: string;
+    };
+    /** EmployeePublicationOperationView */
+    EmployeePublicationOperationView: {
+      /**
+       * Dispatch Status
+       * @enum {string}
+       */
+      dispatch_status:
+        | "pending"
+        | "leased"
+        | "acknowledged"
+        | "rejected"
+        | "outcome_unknown"
+        | "quarantined";
+      /**
+       * Native Status
+       * @enum {string}
+       */
+      native_status:
+        | "not_started"
+        | "running"
+        | "completed"
+        | "failed"
+        | "canceled"
+        | "terminated"
+        | "timed_out"
+        | "unavailable";
+      operation: components["schemas"]["EmployeePublicationOperation"];
+      receipt: components["schemas"]["EmployeePublicationReceipt"] | null;
+    };
+    /** EmployeePublicationReceipt */
+    EmployeePublicationReceipt: {
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: "passed" | "failed" | "unknown";
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Gate Id
+       * Format: uuid
+       */
+      gate_id: string;
+      /** Proof Checksum */
+      proof_checksum: string;
+      /** Publication Id */
+      publication_id: string | null;
+      /** Reasons */
+      reasons: (
+        | "evaluation_not_passed"
+        | "evaluation_sources_changed"
+        | "shared_funding_not_passed"
+        | "comparison_required"
+        | "comparison_not_clear"
+      )[];
+      reference: components["schemas"]["PublicationWorkflowReference"];
     };
     /** EmployeeReleaseList */
     EmployeeReleaseList: {
@@ -7251,6 +7375,37 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** PublicationWorkflowReference */
+    PublicationWorkflowReference: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /** Request Checksum */
+      request_checksum: string;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /**
      * RegisterEvaluationCaseInputs
      * @description Explicit registration of the fixed corpus, without caller-provided inputs/answers.
@@ -7446,6 +7601,27 @@ export interface components {
        */
       schema_version: 2;
       scope: components["schemas"]["AssetScopeContract"];
+    };
+    /** RequestEmployeePublication */
+    RequestEmployeePublication: {
+      /** Baseline Result Id */
+      baseline_result_id?: string | null;
+      /** Baseline Run Id */
+      baseline_run_id?: string | null;
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Dependency Checksum */
+      dependency_checksum: string;
+      /**
+       * Evaluation Result Id
+       * Format: uuid
+       */
+      evaluation_result_id: string;
+      /**
+       * Evaluation Run Id
+       * Format: uuid
+       */
+      evaluation_run_id: string;
     };
     /** RequestTaskCancelRequest */
     RequestTaskCancelRequest: {
@@ -14095,6 +14271,82 @@ export interface operations {
       };
     };
   };
+  get_employee_publication_operation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeePublicationOperationView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_employee_releases_api_v1_employee_releases_get: {
     parameters: {
       query?: {
@@ -14607,6 +14859,88 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PublicationFundingView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  request_employee_release_publication: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestEmployeePublication"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeePublicationOperation"];
         };
       };
       /** @description Unauthorized */

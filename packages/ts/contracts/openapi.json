@@ -876,7 +876,12 @@
           "evaluation_gate_decision": {
             "anyOf": [
               {
-                "const": "pending",
+                "enum": [
+                  "pending",
+                  "passed",
+                  "failed",
+                  "unknown"
+                ],
                 "type": "string"
               },
               {
@@ -4503,6 +4508,175 @@
           "owner_principal_id"
         ],
         "title": "EmployeeIdentitySnapshot",
+        "type": "object"
+      },
+      "EmployeePublicationOperation": {
+        "additionalProperties": false,
+        "properties": {
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/PublicationWorkflowReference"
+          },
+          "request": {
+            "$ref": "#/components/schemas/RequestEmployeePublication"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "employee_id",
+          "organization_id",
+          "request",
+          "requested_by",
+          "requested_at"
+        ],
+        "title": "EmployeePublicationOperation",
+        "type": "object"
+      },
+      "EmployeePublicationOperationView": {
+        "additionalProperties": false,
+        "properties": {
+          "dispatch_status": {
+            "enum": [
+              "pending",
+              "leased",
+              "acknowledged",
+              "rejected",
+              "outcome_unknown",
+              "quarantined"
+            ],
+            "title": "Dispatch Status",
+            "type": "string"
+          },
+          "native_status": {
+            "enum": [
+              "not_started",
+              "running",
+              "completed",
+              "failed",
+              "canceled",
+              "terminated",
+              "timed_out",
+              "unavailable"
+            ],
+            "title": "Native Status",
+            "type": "string"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/EmployeePublicationOperation"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmployeePublicationReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "operation",
+          "dispatch_status",
+          "native_status",
+          "receipt"
+        ],
+        "title": "EmployeePublicationOperationView",
+        "type": "object"
+      },
+      "EmployeePublicationReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "gate_id": {
+            "format": "uuid",
+            "title": "Gate Id",
+            "type": "string"
+          },
+          "proof_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof Checksum",
+            "type": "string"
+          },
+          "publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication Id"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "evaluation_not_passed",
+                "evaluation_sources_changed",
+                "shared_funding_not_passed",
+                "comparison_required",
+                "comparison_not_clear"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/PublicationWorkflowReference"
+          }
+        },
+        "required": [
+          "reference",
+          "employee_id",
+          "gate_id",
+          "decision",
+          "reasons",
+          "proof_checksum",
+          "publication_id",
+          "completed_at"
+        ],
+        "title": "EmployeePublicationReceipt",
         "type": "object"
       },
       "EmployeeReleaseList": {
@@ -9775,6 +9949,51 @@
         "title": "PublicationFundingView",
         "type": "object"
       },
+      "PublicationWorkflowReference": {
+        "additionalProperties": false,
+        "properties": {
+          "command_id": {
+            "format": "uuid",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "request_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Checksum",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "operation_id",
+          "release_id",
+          "request_checksum",
+          "command_id"
+        ],
+        "title": "PublicationWorkflowReference",
+        "type": "object"
+      },
       "RegisterEvaluationCaseInputs": {
         "additionalProperties": false,
         "description": "Explicit registration of the fixed corpus, without caller-provided inputs/answers.",
@@ -10295,6 +10514,63 @@
           "nodes"
         ],
         "title": "ReleaseDependencyManifest",
+        "type": "object"
+      },
+      "RequestEmployeePublication": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_result_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Result Id"
+          },
+          "baseline_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Run Id"
+          },
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "dependency_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dependency Checksum",
+            "type": "string"
+          },
+          "evaluation_result_id": {
+            "format": "uuid",
+            "title": "Evaluation Result Id",
+            "type": "string"
+          },
+          "evaluation_run_id": {
+            "format": "uuid",
+            "title": "Evaluation Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_checksum",
+          "dependency_checksum",
+          "evaluation_run_id",
+          "evaluation_result_id"
+        ],
+        "title": "RequestEmployeePublication",
         "type": "object"
       },
       "RequestTaskCancelRequest": {
@@ -21332,6 +21608,99 @@
         ]
       }
     },
+    "/api/v1/employee-publication-operations/{operation_id}": {
+      "get": {
+        "operationId": "get_employee_publication_operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePublicationOperationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Publication",
+        "tags": [
+          "employee-publication"
+        ]
+      }
+    },
     "/api/v1/employee-releases": {
       "get": {
         "operationId": "list_employee_releases_api_v1_employee_releases_get",
@@ -22082,6 +22451,120 @@
           }
         },
         "summary": "Read",
+        "tags": [
+          "employee-publication"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/publication-requests": {
+      "post": {
+        "operationId": "request_employee_release_publication",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmployeePublication"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePublicationOperation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Request Publication",
         "tags": [
           "employee-publication"
         ]

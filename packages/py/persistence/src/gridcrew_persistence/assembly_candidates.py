@@ -21,6 +21,7 @@ from gridcrew_contracts.employee_assembly import (
     AssembledReleaseSnapshot,
     AssemblyCandidateHistoryView,
     AssemblyCandidateView,
+    ReleaseDependencyManifest,
     assembly_bytes,
 )
 from gridcrew_domain.assembly import DependencyDescriptor
@@ -285,8 +286,15 @@ async def candidate_history(
 async def _lock_manifest(
     session: AsyncSession, context: ActorContext, prepared: CandidatePreparation
 ) -> None:
+    await lock_dependency_manifest(session, context, prepared.manifest)
+
+
+async def lock_dependency_manifest(
+    session: AsyncSession, context: ActorContext, manifest: ReleaseDependencyManifest
+) -> None:
+    """Use the original dependency locks for candidate creation and publication."""
     for node in sorted(
-        prepared.manifest.nodes,
+        manifest.nodes,
         key=lambda n: (n.descriptor.reference.kind, str(n.descriptor.reference.object_id)),
     ):
         ref = node.descriptor.reference

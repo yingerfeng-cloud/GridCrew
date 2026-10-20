@@ -202,7 +202,28 @@ class EvaluationGateDecision(Base):
             ],
             name="fk_evaluation_gate_release",
         ),
-        CheckConstraint("decision = 'pending'", name="ck_evaluation_gate_closed_s1"),
+        ForeignKeyConstraint(
+            ["tenant_id", "employee_id", "release_id", "publication_operation_id"],
+            [
+                "employee_publication_operations.tenant_id",
+                "employee_publication_operations.employee_id",
+                "employee_publication_operations.release_id",
+                "employee_publication_operations.id",
+            ],
+            name="fk_evaluation_gate_publication_operation",
+        ),
+        UniqueConstraint(
+            "tenant_id", "publication_operation_id", name="uq_evaluation_gate_publication_operation"
+        ),
+        CheckConstraint(
+            "(decision='pending' AND publication_operation_id IS NULL "
+            "AND source IS NULL AND source_checksum IS NULL) OR "
+            "(decision IN ('passed','failed','unknown') AND publication_operation_id IS NOT NULL "
+            "AND source IS NOT NULL AND source_checksum IS NOT NULL "
+            "AND jsonb_typeof(source)='object' AND octet_length(source::text)<=32768 "
+            "AND source_checksum ~ '^[0-9a-f]{64}$')",
+            name="ck_evaluation_gate_publication_source",
+        ),
         CheckConstraint(
             "candidate_checksum ~ '^[0-9a-f]{64}$' AND dependency_checksum ~ '^[0-9a-f]{64}$'",
             name="ck_evaluation_gate_checksums",
@@ -215,6 +236,9 @@ class EvaluationGateDecision(Base):
     candidate_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
     dependency_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
     decision: Mapped[str] = mapped_column(String(32), server_default="pending", nullable=False)
+    publication_operation_id: Mapped[UUID | None] = mapped_column(nullable=True)
+    source: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    source_checksum: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_by: Mapped[UUID] = mapped_column(ForeignKey("principals.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

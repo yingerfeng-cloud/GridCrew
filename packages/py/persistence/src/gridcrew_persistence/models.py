@@ -1344,7 +1344,8 @@ class TemporalDispatchRecord(Base):
             "tenant_id", "kind", "target_id", "command_id", name="uq_temporal_dispatch_identity"
         ),
         CheckConstraint(
-            "kind IN ('start', 'update', 'signal', 'schedule_control', 'evaluation')",
+            "kind IN ('start', 'update', 'signal', "
+            "'schedule_control', 'evaluation', 'publication')",
             name="ck_temporal_dispatch_kind",
         ),
         CheckConstraint(
@@ -1360,6 +1361,13 @@ class TemporalDispatchRecord(Base):
             "target_id",
             unique=True,
             postgresql_where=text("kind='evaluation'"),
+        ),
+        Index(
+            "uq_temporal_publication_operation",
+            "tenant_id",
+            "target_id",
+            unique=True,
+            postgresql_where=text("kind='publication'"),
         ),
     )
 

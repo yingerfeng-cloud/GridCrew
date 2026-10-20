@@ -7,6 +7,7 @@ import pytest
 from gridcrew_application.agent_decisions import AgentDecisionError, CheckedAgentDecision
 from gridcrew_application.task_agent_plans import task_agent_plan
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
+from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentPlan
 from gridcrew_domain.assembly import payload_checksum
@@ -31,6 +32,9 @@ async def test_actual_checked_write_requires_preview_and_independent_approval(
     disposition: str,
 ) -> None:
     f = publication_plan_fixture()
+    publication_contract = next(
+        c for c in f.contracts if c.binding.binding_id == PUBLICATION_TOOL_BINDING
+    )
     f.decision["disposition"] = disposition
     if disposition == "execute":
         with pytest.raises(AgentDecisionError, match="approval_required"):
@@ -45,7 +49,7 @@ async def test_actual_checked_write_requires_preview_and_independent_approval(
             {
                 "step_key": "publish",
                 "parameter": "expected_version",
-                "input_schema_checksum": f.contracts[-1].binding.input_schema_checksum,
+                "input_schema_checksum": publication_contract.binding.input_schema_checksum,
                 "reason": "Synthetic missing current version",
             }
         ]
@@ -56,8 +60,8 @@ async def test_actual_checked_write_requires_preview_and_independent_approval(
     ref = plan.preview_requirements[0]
     assert ref.step_key == "publish" and ref.capability == checked.steps[1].proposal.capability
     assert (ref.binding_id, ref.input_schema_checksum) == (
-        f.contracts[-1].binding.binding_id,
-        f.contracts[-1].binding.input_schema_checksum,
+        publication_contract.binding.binding_id,
+        publication_contract.binding.input_schema_checksum,
     )
     assert "synthetic.publication.private" not in plan.model_dump_json()
     assert "arguments_json" not in plan.model_dump_json()

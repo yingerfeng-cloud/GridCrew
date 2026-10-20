@@ -20,6 +20,7 @@ from gridcrew_application import (
     WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
+from gridcrew_application.employee_publication_dispatch import EmployeePublicationDispatchService
 from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
@@ -46,6 +47,7 @@ from gridcrew_persistence import (
     SqlTemporalDispatchStore,
     create_database_engine,
 )
+from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
 from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_temporal_workflows import (
@@ -65,7 +67,7 @@ from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.task_agent import COMPENSATE as AGENT_COMPENSATE_ACTIVITY
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.api.enums.v1 import EventType
 from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
@@ -73,8 +75,13 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
+from gridcrew_dispatcher.employee_publication import TemporalPublicationWorkflowClient
 from gridcrew_dispatcher.evaluation import TemporalEvaluationWorkflowClient
-from gridcrew_dispatcher.factory import evaluation_workflow_authority, task_start_qualification
+from gridcrew_dispatcher.factory import (
+    evaluation_workflow_authority,
+    publication_composition,
+    task_start_qualification,
+)
 from gridcrew_dispatcher.observation import ExecutionMetrics, ExecutionObserver, observe_execution
 from gridcrew_dispatcher.schedule_client import TemporalScheduleClient
 from gridcrew_dispatcher.schedule_dispatch import (
@@ -544,6 +551,14 @@ async def _run_dispatcher(
         evaluation_workflow_authority(settings, engine, authorization),
         TemporalEvaluationWorkflowClient(client),
     )
+    publications = publication_composition(settings, engine, authorization)
+    publication_service = EmployeePublicationDispatchService(
+        SqlPublicationWorkflowIntents(
+            async_sessionmaker(engine, expire_on_commit=False), publications.store
+        ),
+        publications.authority,
+        TemporalPublicationWorkflowClient(client),
+    )
     schedule_service = ScheduleCreateDispatchService(
         AuthorizationService(
             SqlAuthorizationReader.from_engine(engine),
@@ -596,6 +611,7 @@ async def _run_dispatcher(
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
                 evaluations = await evaluation_service.run_once(worker_id)
+                published = await publication_service.run_once(worker_id)
                 schedules = await schedule_service.run_once(worker_id)
                 schedule_states = await schedule_state_service.run_once(worker_id)
                 closed = await service.reconcile_closed(limit=20)
@@ -603,6 +619,7 @@ async def _run_dispatcher(
                     result.claimed
                     or commands.claimed
                     or evaluations.claimed
+                    or published.claimed
                     or schedules.claimed
                     or schedule_states.claimed
                     or closed
@@ -623,6 +640,10 @@ async def _run_dispatcher(
                         evaluation_acknowledged=evaluations.acknowledged,
                         evaluation_outcome_unknown=evaluations.outcome_unknown,
                         evaluation_rejected=evaluations.rejected,
+                        publication_claimed=published.claimed,
+                        publication_acknowledged=published.acknowledged,
+                        publication_outcome_unknown=published.outcome_unknown,
+                        publication_rejected=published.rejected,
                         schedule_claimed=schedules.claimed,
                         schedule_acknowledged=schedules.acknowledged,
                         schedule_outcome_unknown=schedules.outcome_unknown,
