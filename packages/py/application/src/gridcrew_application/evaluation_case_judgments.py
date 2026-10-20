@@ -38,6 +38,10 @@ from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.acceptance_decisions import (
+    acceptance_decision_validator,
+    acceptance_semantic_catalog_checksum,
+)
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
@@ -88,9 +92,18 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_case_judgments.py",
                         "evaluation_adjudications.py",
                         "evaluation_rules.py",
+                        "acceptance_decisions.py",
                     ),
                 ),
-                ("gridcrew_contracts", ("evaluation_adjudications.py",)),
+                (
+                    "gridcrew_contracts",
+                    (
+                        "evaluation_adjudications.py",
+                        "acceptance_decisions.py",
+                        "evaluation_decisions.py",
+                        "task_agent.py",
+                    ),
+                ),
             )
             for name in names
         }
@@ -211,8 +224,44 @@ def adjudicate_original_case(
             "passed" if plan.disposition == expected.expected_disposition else "failed",
             "evaluation.judgment.first_plan_disposition",
         )
-        if plan.disposition == "request_input" and plan.input_requirements is None:
+        selected = [v for v in decisions.decisions if v.reference == plan.decision]
+        if len(selected) != 1:
+            raise InvalidMutation("Original native plan has no unique decision source")
+        decision = selected[0]
+        semantics = decision.semantics
+        agreed = decision.recheck_result == "checked_candidate" and decision.agrees_with_recorded
+        semantic_calls = [c for c in model.calls if c.call_id == decision.reference.call_id]
+        if semantics is not None and (
+            semantics.catalog_checksum != acceptance_semantic_catalog_checksum()
+            or decision.disposition != plan.disposition
+            or len(semantic_calls) != 1
+            or semantic_calls[0].inputs.output_contract != acceptance_decision_validator().contract
+        ):
+            raise InvalidMutation(
+                "Semantic observation differs from its installed catalog or original plan"
+            )
+        if semantics is not None and not agreed:
+            add("missing_inputs", "unknown", "evaluation.judgment.original_decision_disagreement")
+        elif plan.disposition == "request_input" and plan.input_requirements is None:
             add("missing_inputs", "unknown", "evaluation.judgment.legacy_missing_input_projection")
+        elif semantics is not None and decision.input_requirements is None:
+            add(
+                "missing_inputs",
+                "unknown",
+                "evaluation.judgment.missing_input_source_observation_pending",
+            )
+        elif semantics is not None:
+            if decision.input_requirements != (plan.input_requirements or ()):
+                raise InvalidMutation(
+                    "Native missing-input plan differs from original checked Schema fields"
+                )
+            add(
+                "missing_inputs",
+                "passed"
+                if set(semantics.missing_input_keys) == set(expected.expected_missing_inputs)
+                else "failed",
+                "evaluation.judgment.model_reported_logical_missing_inputs",
+            )
         else:
             actual = tuple(v.parameter for v in plan.input_requirements or ())
             if expected.expected_missing_inputs and set(actual) != set(
@@ -234,12 +283,17 @@ def adjudicate_original_case(
                     else "failed",
                     "evaluation.judgment.schema_bound_missing_inputs",
                 )
-        selected = [v for v in decisions.decisions if v.reference == plan.decision]
-        if len(selected) != 1:
-            raise InvalidMutation("Original native plan has no unique decision source")
-        decision = selected[0]
         if decision.recheck_result != "checked_candidate" or not decision.agrees_with_recorded:
             add("skill_route", "unknown", "evaluation.judgment.original_decision_disagreement")
+        elif semantics is not None:
+            add(
+                "skill_route",
+                "passed"
+                if semantics.logical_skill_key == expected.expected_skill_key
+                and (expected.expected_skill_key is None or decision.selected_skill is not None)
+                else "failed",
+                "evaluation.judgment.model_reported_logical_skill",
+            )
         elif expected.expected_skill_key is None:
             add(
                 "skill_route",

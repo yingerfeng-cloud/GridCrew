@@ -18,6 +18,11 @@ from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.acceptance_decisions import (
+    acceptance_decision_validator,
+    acceptance_semantic_catalog,
+    acceptance_semantic_catalog_checksum,
+)
 from gridcrew_application.agent_decisions import (
     AgentCapabilityContract,
     agent_decision_validator,
@@ -192,7 +197,10 @@ class ModelMessageComposer:
                 for dep in (*release.content.skills, *release.content.tools)
             ],
         }
-        if request.output_contract == agent_decision_validator().contract:
+        if request.output_contract in {
+            agent_decision_validator().contract,
+            acceptance_decision_validator().contract,
+        }:
             capabilities = []
             for node in release.dependency_manifest.nodes:
                 dep = node.descriptor
@@ -227,6 +235,9 @@ class ModelMessageComposer:
                 ],
                 capabilities=capabilities,
             )
+        if request.output_contract == acceptance_decision_validator().contract:
+            system["semantic_catalog"] = acceptance_semantic_catalog()
+            system["semantic_catalog_checksum"] = acceptance_semantic_catalog_checksum()
         user_content: dict[str, object] = {"sources": user_sources}
         if revised_inputs is not None:
             user_content["input_revisions"] = revised_inputs

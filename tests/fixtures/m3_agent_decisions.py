@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock
 from uuid import UUID
 
 from gridcrew_application import AuthenticationMethod, AuthorizationSubject
+from gridcrew_application.acceptance_decisions import acceptance_semantic_catalog_checksum
 from gridcrew_application.agent_decisions import (
     AgentDecisionChecker,
     CheckedAgentDecision,
@@ -39,7 +40,7 @@ from tests.fixtures.m3_model_messages import MessageFixture
 
 
 class DecisionFixture:
-    def __init__(self) -> None:
+    def __init__(self, *, semantic_v2: bool = False) -> None:
         self.m = MessageFixture()
         self.contracts = platform_agent_contracts()
         self.status = "active"
@@ -88,13 +89,10 @@ class DecisionFixture:
                 required_dependencies=platform_dependency_requirements(),
             ),
         )
-        self.m.validator = cast(Any, self.checker.validator)
+        output = self.checker.semantic_validator if semantic_v2 else self.checker.validator
+        self.m.validator = cast(Any, output)
         self.m.composer = ModelMessageComposer(
-            (
-                CompiledModelOutput(
-                    self.checker.validator.contract, self.checker.validator.schema_bytes
-                ),
-            ),
+            (CompiledModelOutput(output.contract, output.schema_bytes),),
             agent_capabilities=self.contracts,
         )
         self.m.rebind()
@@ -126,6 +124,15 @@ class DecisionFixture:
             "plan": [self.step("verify")],
             "rationale": "先核对原件,执行事实以工具回执为准。",
         }
+        if semantic_v2:
+            self.decision.update(
+                schema_version=2,
+                semantics={
+                    "catalog_checksum": acceptance_semantic_catalog_checksum(),
+                    "logical_skill_key": "file_verify",
+                    "missing_input_keys": [],
+                },
+            )
 
     def version(self, binding_id: str, object_id: UUID) -> RegistryVersion:
         contract = next(c for c in self.contracts if c.binding.binding_id == binding_id)

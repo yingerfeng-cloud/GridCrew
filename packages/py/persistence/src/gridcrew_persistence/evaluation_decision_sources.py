@@ -30,6 +30,7 @@ from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_call_identity import model_request_hash
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.policy import Action
+from gridcrew_contracts.acceptance_decisions import AcceptanceAgentDecisionV2
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.evaluation_decisions import (
@@ -54,7 +55,9 @@ from gridcrew_contracts.model_repairs import (
     repair_evidence_id,
 )
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
+from gridcrew_contracts.task_agent import TaskAgentInputRequirement
 from gridcrew_domain.assembly import payload_checksum
+from pydantic import TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -74,6 +77,37 @@ from gridcrew_persistence.model_observation_documents import (
 )
 from gridcrew_persistence.models import EmployeeRelease, Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
+
+
+def _observed_input_requirements(
+    checked: HistoricalAgentDecisionCheck,
+) -> tuple[TaskAgentInputRequirement, ...]:
+    declared = {(v.step_key, v.parameter): v for v in checked.proposal.missing_inputs}
+    actual = {(s.proposal.step_key, p): s for s in checked.steps for p in s.missing_parameters}
+    if declared.keys() != actual.keys() or len(declared) != len(checked.proposal.missing_inputs):
+        raise InvalidMutation("Historical input declarations differ from checked parameters")
+    result = []
+    for key, parameter in sorted(actual):
+        step = actual[key, parameter]
+        field = step.contract.input_type.model_fields.get(parameter)
+        if (
+            field is None
+            or declared[key, parameter].input_schema_checksum
+            != step.contract.binding.input_schema_checksum
+        ):
+            raise InvalidMutation("Historical missing input has no exact deployed Schema")
+        result.append(
+            TaskAgentInputRequirement(
+                step_key=key,
+                capability=step.proposal.capability,
+                parameter=parameter,
+                input_schema_checksum=step.contract.binding.input_schema_checksum,
+                parameter_schema_checksum=payload_checksum(
+                    TypeAdapter(field.rebuild_annotation()).json_schema()
+                ),
+            )
+        )
+    return tuple(result)
 
 
 def _stamp(rows: tuple[Evidence, ...]) -> str:
@@ -141,16 +175,24 @@ class SqlEvaluationDecisionSources:
                     for package, names in (
                         (
                             "gridcrew_application",
-                            ("agent_decisions.py", "gateways.py", "model_repairs.py"),
+                            (
+                                "agent_decisions.py",
+                                "acceptance_decisions.py",
+                                "position_blueprints.py",
+                                "gateways.py",
+                                "model_repairs.py",
+                            ),
                         ),
                         (
                             "gridcrew_contracts",
                             (
                                 "agent_decisions.py",
+                                "acceptance_decisions.py",
                                 "agent_evidence.py",
                                 "model_repairs.py",
                                 "json_values.py",
                                 "evaluation_decisions.py",
+                                "task_agent.py",
                                 "evaluation_models.py",
                                 "gateways.py",
                                 "model_observations.py",
@@ -318,7 +360,9 @@ class SqlEvaluationDecisionSources:
             raise InvalidMutation("Historical candidate differs from the actual model response")
         parsed = bundle["parsed_decision"]
         if doc.result == "checked_candidate":
-            validated = self._checker.validator.validate(candidate).value
+            validated = (
+                self._checker.validator_for(request.output_contract).validate(candidate).value
+            )
             if (
                 parsed != validated.model_dump(mode="json")
                 or payload_checksum(parsed) != doc.parsed_decision_checksum
@@ -357,6 +401,12 @@ class SqlEvaluationDecisionSources:
             selected_skill=checked.proposal.selected_skill if checked else None,
             agrees_with_recorded=(result, reason, digest, approval)
             == (doc.result, doc.reason_code, doc.parsed_decision_checksum, doc.requires_approval),
+            semantics=checked.proposal.semantics
+            if checked is not None and isinstance(checked.proposal, AcceptanceAgentDecisionV2)
+            else None,
+            input_requirements=_observed_input_requirements(checked)
+            if checked is not None and isinstance(checked.proposal, AcceptanceAgentDecisionV2)
+            else None,
         )
         return source, checked
 

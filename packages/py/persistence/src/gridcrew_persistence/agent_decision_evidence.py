@@ -143,11 +143,21 @@ class SqlAgentDecisionEvidence:
                 files(package).joinpath(name).read_bytes()
             ).hexdigest()
             for package, names in (
-                ("gridcrew_application", ("agent_decisions.py", "gateways.py", "model_repairs.py")),
+                (
+                    "gridcrew_application",
+                    (
+                        "agent_decisions.py",
+                        "acceptance_decisions.py",
+                        "position_blueprints.py",
+                        "gateways.py",
+                        "model_repairs.py",
+                    ),
+                ),
                 (
                     "gridcrew_contracts",
                     (
                         "agent_decisions.py",
+                        "acceptance_decisions.py",
                         "agent_evidence.py",
                         "json_values.py",
                         "model_repairs.py",

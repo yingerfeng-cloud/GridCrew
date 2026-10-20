@@ -184,9 +184,9 @@ def cognitive_activities(
     checker = AgentDecisionChecker(
         registry, policies, artifacts, native, deployed_agent_contracts(), deployment
     )
-    output = checker.validator
+    outputs = (checker.validator, checker.semantic_validator)
     composer = ModelMessageComposer(
-        (CompiledModelOutput(output.contract, output.schema_bytes),),
+        tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
         agent_capabilities=deployed_agent_contracts(),
     )
     targets = SqlModelTargetProof(bindings.inventory)
@@ -197,7 +197,7 @@ def cognitive_activities(
         export,
         targets,
         observations,
-        (output.contract,),
+        tuple(output.contract for output in outputs),
         revisions=revisions,
     )
     preparation = SqlModelCallPreparer(

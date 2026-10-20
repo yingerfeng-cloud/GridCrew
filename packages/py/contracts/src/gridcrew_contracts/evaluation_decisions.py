@@ -5,9 +5,11 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
+from gridcrew_contracts.acceptance_decisions import AcceptanceDecisionSemantics
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import AssetVersionContract, Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
+from gridcrew_contracts.task_agent import TaskAgentInputRequirement
 
 
 class HistoricalDecisionSource(FrozenContract):
@@ -26,6 +28,12 @@ class HistoricalDecisionSource(FrozenContract):
     selected_skill: AssetVersionContract | None
     # Different checker versions stay distinct; rechecking cannot rewrite the old result.
     agrees_with_recorded: Annotated[bool, Field(strict=True)]
+    semantics: AcceptanceDecisionSemantics | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    input_requirements: tuple[TaskAgentInputRequirement, ...] | None = Field(
+        default=None, max_length=8, exclude_if=lambda v: v is None
+    )
 
 
 class HistoricalRepairSource(FrozenContract):

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
+from gridcrew_contracts.acceptance_decisions import AcceptanceAgentDecisionV2
 from gridcrew_contracts.agent_decisions import (
     AgentDecision,
     AgentDecisionIdentity,
@@ -19,7 +20,12 @@ from gridcrew_contracts.agent_decisions import (
     AgentSourceInput,
     AgentStepInput,
 )
-from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract, PayloadReference
+from gridcrew_contracts.assembly import (
+    AssetVersionContract,
+    FrozenContract,
+    OutputContractReference,
+    PayloadReference,
+)
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
@@ -30,6 +36,10 @@ from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 from pydantic import TypeAdapter, ValidationError
 
+from gridcrew_application.acceptance_decisions import (
+    acceptance_decision_validator,
+    acceptance_semantic_catalog_checksum,
+)
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.gateways import StructuredOutputValidator
@@ -243,6 +253,19 @@ class AgentDecisionChecker:
         ):
             raise ValueError("agent capability differs from the server deployment catalog")
         self.validator = agent_decision_validator()
+        self.semantic_validator = acceptance_decision_validator()
+
+    def validator_for(
+        self, reference: OutputContractReference
+    ) -> (
+        StructuredOutputValidator[AgentDecision]
+        | StructuredOutputValidator[AcceptanceAgentDecisionV2]
+    ):
+        if reference == self.validator.contract:
+            return self.validator
+        if reference == self.semantic_validator.contract:
+            return self.semantic_validator
+        raise AgentDecisionError("agent.context_mismatch")
 
     def with_native(self, native: NativeModelExecutionVerifier) -> AgentDecisionChecker:
         """New per-Activity checker; never mutate a shared runtime's execution verifier."""
@@ -329,8 +352,13 @@ class AgentDecisionChecker:
         response: bytes,
         historical: bool,
     ) -> CheckedAgentDecision:
-        parsed = self.validator.validate(response)
+        parsed = self.validator_for(request.output_contract).validate(response)
         proposal = parsed.value
+        if (
+            isinstance(proposal, AcceptanceAgentDecisionV2)
+            and proposal.semantics.catalog_checksum != acceptance_semantic_catalog_checksum()
+        ):
+            raise AgentDecisionError("agent.semantic_catalog_mismatch")
         c, pin = request.context, request.context.release
         if (
             request.output_contract != parsed.contract

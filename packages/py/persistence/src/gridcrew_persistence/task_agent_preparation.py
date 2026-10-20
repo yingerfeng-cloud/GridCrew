@@ -22,6 +22,7 @@ from gridcrew_application import (
     ResourceNotFound,
     ResourceScope,
 )
+from gridcrew_application.acceptance_decisions import acceptance_decision_validator
 from gridcrew_application.agent_decisions import agent_decision_validator
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW, ExecutionFactService
@@ -754,6 +755,16 @@ class SqlTaskAgentPreparer:
                 if operation.result_digest != payload_checksum(previous.model_dump(mode="json")):
                     raise IdempotencyConflict("Original Task preparation checksum differs")
             started = previous.prepared_at if previous is not None else now
+            output_contract = (
+                previous.bootstrap.inputs.output_contract
+                if previous is not None
+                else acceptance_decision_validator().contract
+            )
+            if output_contract not in {
+                agent_decision_validator().contract,
+                acceptance_decision_validator().contract,
+            }:
+                raise IdempotencyConflict("Original Task output contract is not installed")
             pin = AssetVersionContract(
                 kind="employee_release",
                 scope=snapshot.scope,
@@ -778,7 +789,7 @@ class SqlTaskAgentPreparer:
                 policy=snapshot.content.model_policy,
                 operation="plan",
                 input_references=(manifest.goal_input, *manifest.sources),
-                output_contract=agent_decision_validator().contract,
+                output_contract=output_contract,
                 deadline=started + timedelta(seconds=autonomy.max_automatic_seconds),
                 max_input_tokens=model.max_input_tokens,
                 max_output_tokens=model.max_output_tokens,
