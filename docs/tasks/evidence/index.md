@@ -1,5 +1,8 @@
 # 实施证据索引
 
+- [M3 S5 原始发送准入授权](m3_s5_original_authorization_20261020.json) - 原实际检查采集、独立复算及软件/原件探针；完整隐私与真实运行仍待验证。
+
+
 - [M3 S5 逻辑路由与缺参观察机器引用](m3_s5_semantic_decision_observations_20261020.json) - 原响应/解析/Schema、明确传输与来源端口、JUnit、构建及冻结/M2/旧契约核查。
 
 - [M3 S5 资料事实 Skill 与交付 v2 机器引用](m3_s5_document_facts_delivery_v2_20261020.json) - 实际原文/HTTP/成果、明确来源端口、JUnit、构建及冻结/M2/旧绑定核验。

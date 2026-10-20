@@ -47,6 +47,7 @@ from gridcrew_persistence.evaluation_model_inputs import (
     HistoricalInputEncoder,
     historical_input,
 )
+from gridcrew_persistence.model_authorizations import historical_authorization
 from gridcrew_persistence.model_call_models import (
     ModelCall,
     ModelCallAttempt,
@@ -328,6 +329,7 @@ class SqlEvaluationModelSources:
         rows: _Rows,
         evidence_reader: HistoricalEvidenceReader,
         case_id: CaseId,
+        requester: UUID,
     ) -> HistoricalModelAttempt:
         binding = next(
             (
@@ -345,6 +347,7 @@ class SqlEvaluationModelSources:
         observations = []
         captured = None
         checksum = None
+        authorization = None
         if attempt.sent_at is None:
             if (
                 attempt.state not in {"claimed", "abandoned_unsent"}
@@ -393,6 +396,16 @@ class SqlEvaluationModelSources:
                 counters=self._counters,
                 boundary_case_id=case_id if self._observe_input_boundaries else None,
             )
+            authorization = await historical_authorization(
+                evidence_reader,
+                subject,
+                self._blobs,
+                request,
+                send,
+                binding,
+                requester,
+                self._environment,
+            )
             for row in receipts:
                 observations.append(
                     await self._observation(subject, request, send, row, evidence_reader)
@@ -426,6 +439,7 @@ class SqlEvaluationModelSources:
                 "observations": tuple(observations),
                 "observation_status": status,
                 "usage": usage,
+                "authorization": authorization,
             }
         )
 
@@ -510,7 +524,13 @@ class SqlEvaluationModelSources:
                             "attempts": tuple(
                                 [
                                     await self._attempt(
-                                        subject, request, a, rows, evidence_reader, source.case_id
+                                        subject,
+                                        request,
+                                        a,
+                                        rows,
+                                        evidence_reader,
+                                        source.case_id,
+                                        task.requester_principal_id,
                                     )
                                     for a in attempts
                                 ]

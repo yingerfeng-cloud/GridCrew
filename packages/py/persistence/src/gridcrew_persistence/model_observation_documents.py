@@ -98,7 +98,7 @@ async def read_model_bytes(
     checksum: str,
     size: int,
     *,
-    kind: Literal["input", "response"] = "response",
+    kind: Literal["input", "response", "authorization"] = "response",
 ) -> bytes:
     info = await asyncio.to_thread(blobs.head, key)
     if (

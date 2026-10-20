@@ -326,6 +326,9 @@ class AuthorizationService:
                 correlation_id=correlation_id,
                 trace_id=trace_id,
             )
+        from gridcrew_application.authorization_capture import record_authorization
+
+        record_authorization(snapshot, request, resource or ResourceAttributes(), decision)
         return snapshot, decision
 
 

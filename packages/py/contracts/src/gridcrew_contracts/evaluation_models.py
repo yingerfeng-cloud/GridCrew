@@ -12,6 +12,7 @@ from gridcrew_contracts.evaluation_inputs import (
     HistoricalInputTokenRecount,
 )
 from gridcrew_contracts.gateways import GatewayError, GatewayOutcome, ModelCallInputs, TokenUsage
+from gridcrew_contracts.model_authorizations import HistoricalModelAuthorization
 from gridcrew_contracts.model_execution import NativeReference
 
 
@@ -90,6 +91,17 @@ class HistoricalModelAttempt(FrozenContract):
     ]
     # Report a send once, never sum repeated Evidence or infer a missing field as zero.
     usage: TokenUsage
+    authorization: HistoricalModelAuthorization | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def authorization_send(self) -> Self:
+        if self.authorization is not None and (
+            self.send_checksum is None or self.sent_at != self.authorization.confirmed_at
+        ):
+            raise ValueError("Original authorization requires its exact physical send")
+        return self
 
 
 class HistoricalModelCall(FrozenContract):

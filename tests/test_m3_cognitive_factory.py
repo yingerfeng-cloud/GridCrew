@@ -73,6 +73,9 @@ async def test_concrete_factory_can_build_with_closed_inventory_without_external
         gateway = cast(Any, result._runtime._models)
         assert gateway._store._authority._revisions is reader
         assert gateway._sender._preparer._revisions is reader
+        from gridcrew_persistence.model_authorizations import SqlModelSendAuthorizations
+
+        assert isinstance(gateway._sender._journal._authorizations, SqlModelSendAuthorizations)
         assert (
             cast(Any, result._runtime._models)._store._observations._rejection_classifier
             is is_unaccepted_model_request

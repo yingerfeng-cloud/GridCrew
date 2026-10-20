@@ -103,6 +103,10 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_journal_reconciliation.py",
                         "evaluation_input_rechecks.py",
                         "evaluation_message_sources.py",
+                        "authorization_capture.py",
+                        "historical_model_authorization.py",
+                        "policy.py",
+                        "authorization.py",
                     ),
                 ),
                 (
@@ -120,6 +124,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_messages.py",
                         "evaluation_models.py",
                         "model_sending.py",
+                        "model_authorizations.py",
                         "task_agent.py",
                     ),
                 ),

@@ -186,6 +186,10 @@ class SqlEvaluationDecisionSources:
                                 "model_repairs.py",
                                 "evaluation_input_rechecks.py",
                                 "evaluation_message_sources.py",
+                                "authorization_capture.py",
+                                "historical_model_authorization.py",
+                                "authorization.py",
+                                "policy.py",
                             ),
                         ),
                         (
@@ -204,6 +208,7 @@ class SqlEvaluationDecisionSources:
                                 "gateways.py",
                                 "model_observations.py",
                                 "model_sending.py",
+                                "model_authorizations.py",
                             ),
                         ),
                         (
@@ -217,6 +222,8 @@ class SqlEvaluationDecisionSources:
                                 "model_observation_documents.py",
                                 "agent_decision_evidence.py",
                                 "model_calls.py",
+                                "model_authorizations.py",
+                                "selected_permissions.py",
                             ),
                         ),
                     )

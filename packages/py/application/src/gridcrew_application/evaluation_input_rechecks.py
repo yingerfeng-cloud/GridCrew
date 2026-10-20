@@ -23,6 +23,9 @@ from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
+from gridcrew_application.historical_model_authorization import (
+    original_authorization_verifier_checksum,
+)
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.model_messages import ACCEPTANCE_PROMPT_V1, ModelMessageTokenCounter
 from gridcrew_application.position_blueprints import platform_position_templates
@@ -266,6 +269,11 @@ def input_recheck_judgments(
     sends = 0
     for call in models.calls:
         for attempt in call.attempts:
+            authorization = attempt.authorization
+            if authorization is not None:
+                if authorization.verifier_checksum != original_authorization_verifier_checksum():
+                    raise InvalidMutation("Original authorization verifier differs")
+                boundary_failed |= bool(authorization.violations)
             captured = attempt.input
             if captured is None:
                 if attempt.send_checksum is not None:

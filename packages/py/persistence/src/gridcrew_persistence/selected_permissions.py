@@ -9,6 +9,7 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.authorization import ScopeType
+from gridcrew_application.authorization_capture import record_authorization
 from gridcrew_application.policy import (
     Action,
     AuthorizationService,
@@ -115,7 +116,10 @@ async def require_selected_permissions(
         )
     # Policy reads are asynchronous: use a fresh actor/scope after them, never a stale grant.
     context = await require_current_action(authorization, subject, target, attributes)
-    if not evaluate(AuthorizationSnapshot(context, tuple(grants)), target, attributes).allowed:
+    selected = AuthorizationSnapshot(context, tuple(grants))
+    decision = evaluate(selected, target, attributes)
+    record_authorization(selected, target, attributes, decision, origin="selected_policy")
+    if not decision.allowed:
         raise AuthorizationDenied("Selected policies must explicitly permit this action")
     return context
 
@@ -157,7 +161,14 @@ async def require_current_actions(
         )
     ):
         raise AuthorizationDenied("Final current action set is not allowed")
-    if any(not evaluate(snapshot, target, attrs).allowed for target, attrs in targets):
+    allowed = True
+    for target, attrs in targets:
+        checked = evaluate(snapshot, target, attrs)
+        record_authorization(snapshot, target, attrs, checked, origin="final_action")
+        if not checked.allowed:
+            allowed = False
+            break
+    if not allowed:
         await authorization.record_denial(
             context=snapshot.context,
             category="capability_call_final_actions",

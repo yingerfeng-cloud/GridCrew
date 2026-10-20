@@ -50,6 +50,7 @@ from gridcrew_persistence import (
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
+from gridcrew_persistence.model_authorizations import SqlModelSendAuthorizations
 from gridcrew_persistence.model_budget import SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_accounts import SqlBoundModelBudgetAccounts
 from gridcrew_persistence.model_budget_admission import (
@@ -254,7 +255,15 @@ def cognitive_activities(
     repairs = decisions._repairs
     assert repairs is not None
     send_preparation.configure_repairs(repairs)
-    journal = SqlModelCallJournal(sessions, authority, inputs=inputs, repairs=repairs)
+    journal = SqlModelCallJournal(
+        sessions,
+        authority,
+        inputs=inputs,
+        repairs=repairs,
+        authorizations=SqlModelSendAuthorizations(
+            authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
+    )
     gateway = JournaledModelGateway(
         SqlModelInvocationStore(sessions, authority, journal, observations, repairs),
         JournaledModelSender(send_preparation, journal, HttpModelTransport(), observations, inputs),

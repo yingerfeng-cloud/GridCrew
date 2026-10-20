@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract
 from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_authorizations import ModelAuthorizationBinding
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 Attempt = Annotated[int, Field(strict=True, ge=1, le=6)]
@@ -24,6 +25,9 @@ class ModelSendSnapshot(FrozenContract):
     request_hash: Checksum
     target: ModelTargetDescriptor = Field(repr=False)
     sent_at: AwareDatetime
+    authorization: ModelAuthorizationBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ModelWireContext(FrozenContract):

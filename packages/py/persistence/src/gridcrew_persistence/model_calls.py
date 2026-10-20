@@ -6,6 +6,8 @@ from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 from gridcrew_application import IdempotencyConflict, InvalidMutation, ResourceNotFound
+from gridcrew_application.authorization_capture import capture_authorizations
+from gridcrew_application.historical_model_authorization import PreparedSendAuthorization
 from gridcrew_application.model_call_identity import (
     model_call_key,
     model_operation_id,
@@ -14,6 +16,10 @@ from gridcrew_application.model_call_identity import (
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_authorizations import (
+    ModelAuthorizationBinding,
+    ModelAuthorizationEnvelope,
+)
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelAttemptClaim as ModelAttemptClaim
@@ -87,6 +93,25 @@ class ModelRepairProof(Protocol):
     ) -> None: ...
 
 
+class ModelSendAuthorizationProof(Protocol):
+    async def prepare(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        input: ModelInputBinding,
+        envelope: ModelAuthorizationEnvelope,
+    ) -> PreparedSendAuthorization: ...
+
+    async def commit(
+        self,
+        session: AsyncSession,
+        prepared: PreparedSendAuthorization,
+        sent_at: datetime,
+    ) -> ModelAuthorizationBinding: ...
+
+
 def send_claim_matches(
     call: ModelCall, attempt: ModelCallAttempt, claim: ModelAttemptClaim, now: datetime
 ) -> bool:
@@ -112,10 +137,12 @@ class SqlModelCallJournal:
         *,
         inputs: ModelInputProof | None = None,
         repairs: ModelRepairProof | None = None,
+        authorizations: ModelSendAuthorizationProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._inputs = inputs
         self._repairs = repairs
+        self._authorizations = authorizations
 
     async def register(self, request: ModelCallRequest) -> UUID:
         if request.call_key != model_call_key(
@@ -397,6 +424,8 @@ class SqlModelCallJournal:
         expected_target: ModelTargetDescriptor | None,
         expected_input: ModelInputBinding | None,
     ) -> ModelSendSnapshot | None:
+        if self._authorizations is not None and (expected_target is None or expected_input is None):
+            raise InvalidMutation("Original send authorization requires actual prepared input")
         async with self._sessions() as session, session.begin():
             call = await _locked_call(session, claim.tenant_id, claim.call_id)
             request = _request(call)
@@ -428,6 +457,7 @@ class SqlModelCallJournal:
                 raise InvalidMutation("Send requires its verified exact account/target descriptor")
             if expected_target is not None and targets[0] != expected_target:
                 raise InvalidMutation("Prepared target differs from its verified send descriptor")
+            envelope = None
             if expected_input is not None:
                 assert self._inputs is not None
                 if (
@@ -447,16 +477,44 @@ class SqlModelCallJournal:
                 await self._inputs.verify_input(session, request, claim, targets[0], expected_input)
                 await self._verify_fallback(session, call, attempt, request, grant)
                 # Storage reads can outlive a lease, a calendar budget day or current permission.
-                grant = await self._authority.authorize(session, request, "send")
+                if self._authorizations is None:
+                    grant = await self._authority.authorize(session, request, "send")
+                else:
+                    with capture_authorizations() as captured:
+                        grant = await self._authority.authorize(session, request, "send")
+                    envelope = captured.envelope()
                 _grant_matches(request, grant)
                 if (
                     targets[0] not in grant.verified_targets
                     or attempt.target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Verified model target changed during input proof")
+            prepared_authorization = None
+            if self._authorizations is not None:
+                assert envelope is not None and expected_input is not None
+                prepared_authorization = await self._authorizations.prepare(
+                    session, request, claim, targets[0], expected_input, envelope
+                )
+                with capture_authorizations() as final_capture:
+                    grant = await self._authority.authorize(session, request, "send")
+                _grant_matches(request, grant)
+                if (
+                    final_capture.envelope() != envelope
+                    or targets[0] not in grant.verified_targets
+                    or attempt.target_key not in grant.allowed_model_targets
+                ):
+                    raise InvalidMutation("Original send authorization changed during storage")
             now = datetime.now(UTC)
             if not send_claim_matches(call, attempt, claim, now):
                 return None
+            authorization_binding = None
+            if prepared_authorization is not None:
+                assert self._authorizations is not None
+                authorization_binding = await self._authorizations.commit(
+                    session, prepared_authorization, now
+                )
+                if not send_claim_matches(call, attempt, claim, datetime.now(UTC)):
+                    raise InvalidMutation("Original authorization claim expired before sending")
             snapshot = ModelSendSnapshot(
                 tenant_id=call.tenant_id,
                 call_id=call.id,
@@ -465,6 +523,7 @@ class SqlModelCallJournal:
                 request_hash=call.request_hash,
                 target=targets[0],
                 sent_at=now,
+                authorization=authorization_binding,
             )
             body = snapshot.model_dump(mode="json")
             session.add(
