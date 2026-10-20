@@ -98,6 +98,8 @@ async def lock_publication_iam(session: AsyncSession, tenant: UUID, principal: U
         "tenants",
         "principals",
         "tenant_memberships",
+        "organization_memberships",
+        "workspace_memberships",
         "organizations",
         "workspaces",
         "access_roles",
@@ -113,7 +115,13 @@ async def lock_publication_iam(session: AsyncSession, tenant: UUID, principal: U
             where = table.c.id == principal
         else:
             where = table.c.tenant_id == tenant
-            if name in {"tenant_memberships", "role_assignments", "service_identities"}:
+            if name in {
+                "tenant_memberships",
+                "organization_memberships",
+                "workspace_memberships",
+                "role_assignments",
+                "service_identities",
+            }:
                 where = where & (table.c.principal_id == principal)
         order = [c for c in table.primary_key.columns]
         await session.execute(select(*order).where(where).order_by(*order).with_for_update())

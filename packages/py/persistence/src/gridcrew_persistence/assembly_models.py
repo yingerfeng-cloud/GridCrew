@@ -381,6 +381,16 @@ class EmployeeReleaseRevocation(Base):
         UniqueConstraint("tenant_id", "release_id", name="uq_release_revocation"),
         UniqueConstraint("tenant_id", "operation_id", name="uq_revocation_operation"),
         ForeignKeyConstraint(
+            ["tenant_id", "revoked_by"],
+            ["tenant_memberships.tenant_id", "tenant_memberships.principal_id"],
+            name="fk_release_revocation_actor_scope",
+        ),
+        CheckConstraint("request_hash ~ '^[0-9a-f]{64}$'", name="ck_release_revocation_request"),
+        CheckConstraint(
+            "length(reason) BETWEEN 1 AND 512 AND reason = btrim(reason)",
+            name="ck_release_revocation_reason",
+        ),
+        ForeignKeyConstraint(
             ["tenant_id", "employee_id", "release_id"],
             [
                 "employee_releases.tenant_id",
@@ -416,6 +426,23 @@ class EmployeeActivationEvent(Base):
         UniqueConstraint(
             "tenant_id", "operation_id", "workspace_id", name="uq_activation_event_operation"
         ),
+        ForeignKeyConstraint(
+            ["tenant_id", "employee_id", "workspace_id"],
+            [
+                "employee_workspace_activations.tenant_id",
+                "employee_workspace_activations.employee_id",
+                "employee_workspace_activations.workspace_id",
+            ],
+            name="fk_activation_event_mapping",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "actor_id"],
+            ["tenant_memberships.tenant_id", "tenant_memberships.principal_id"],
+            name="fk_activation_event_actor_scope",
+        ),
+        CheckConstraint("request_hash ~ '^[0-9a-f]{64}$'", name="ck_activation_event_request"),
         ForeignKeyConstraint(
             ["tenant_id", "workspace_id"],
             ["workspaces.tenant_id", "workspaces.id"],

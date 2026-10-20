@@ -786,6 +786,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/digital-employees/{employee_id}/disable-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Disable */
+    post: operations["disable_employee_new_usage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/digital-employees/{employee_id}/rollbacks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change */
+    post: operations["rollback_employee_workspace_releases"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/digital-employees/{employee_id}/rollouts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change */
+    post: operations["rollout_employee_workspace_releases"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/digital-employees/{employee_id}/workspace-activations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Activations */
+    get: operations["list_employee_workspace_activations"];
+    put?: never;
+    /** Change */
+    post: operations["activate_employee_workspace_releases"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-activation-operations/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Receipt */
+    get: operations["get_employee_activation_receipt"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/employee-assembly-drafts/{draft_id}": {
     parameters: {
       query?: never;
@@ -985,6 +1071,23 @@ export interface paths {
     put?: never;
     /** Request Publication */
     post: operations["request_employee_release_publication"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/employee-releases/{release_id}/revocations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Revoke */
+    post: operations["revoke_assembled_employee_release"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3954,6 +4057,27 @@ export interface components {
        */
       schema_version: number;
     };
+    /** ChangeEmployeeWorkspaceActivations */
+    ChangeEmployeeWorkspaceActivations: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Dependency Checksum */
+      dependency_checksum: string;
+      /**
+       * Make Default
+       * @default false
+       */
+      make_default: boolean;
+      /** Reason */
+      reason: string;
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /** Targets */
+      targets: components["schemas"]["WorkspaceActivationTarget"][];
+    };
     /** CheckEvaluationHumanAssignment */
     CheckEvaluationHumanAssignment: {
       /** Candidate Checksum */
@@ -4810,6 +4934,21 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** DisableEmployeeRequest */
+    DisableEmployeeRequest: {
+      /** Reason */
+      reason: string;
+      /**
+       * Stop Employee
+       * @default true
+       */
+      stop_employee: boolean;
+      /**
+       * Targets
+       * @default []
+       */
+      targets: components["schemas"]["WorkspaceActivationTarget"][];
+    };
     /** DocumentPublicationReceipt */
     DocumentPublicationReceipt: {
       /**
@@ -4920,6 +5059,76 @@ export interface components {
       service_version: "gridcrew.synthetic-document-service.v1";
       /** Size Bytes */
       size_bytes: number;
+    };
+    /** EmployeeActivationReceipt */
+    EmployeeActivationReceipt: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "activate" | "rollout" | "rollback" | "disable" | "revoke";
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      /** Default Release Id */
+      default_release_id: string | null;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Employee Status
+       * @enum {string}
+       */
+      employee_status: "active" | "disabled";
+      /** Employee Version */
+      employee_version: number;
+      /**
+       * Joined Workspaces
+       * @default []
+       */
+      joined_workspaces: string[];
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Previous Default Release Id */
+      previous_default_release_id: string | null;
+      /** Previous Employee Version */
+      previous_employee_version: number;
+      /** Release Id */
+      release_id: string | null;
+      /** Request Checksum */
+      request_checksum: string;
+      /** Revocation Id */
+      revocation_id?: string | null;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Stop Employee
+       * @default false
+       */
+      stop_employee: boolean;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Transitions */
+      transitions: components["schemas"]["WorkspaceActivationTransition"][];
     };
     /** EmployeeIdentitySnapshot */
     EmployeeIdentitySnapshot: {
@@ -5093,6 +5302,80 @@ export interface components {
       workflow_contract_version: number;
       /** Workflow Type */
       workflow_type: string;
+    };
+    /** EmployeeWorkspaceActivationView */
+    EmployeeWorkspaceActivationView: {
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /** Enabled */
+      enabled: boolean;
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /** Revision */
+      revision: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Updated By
+       * Format: uuid
+       */
+      updated_by: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
+    /** EmployeeWorkspaceActivations */
+    EmployeeWorkspaceActivations: {
+      /** Default Release Id */
+      default_release_id: string | null;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Employee Status
+       * @enum {string}
+       */
+      employee_status: "active" | "disabled";
+      /** Employee Version */
+      employee_version: number;
+      /** Items */
+      items: components["schemas"]["EmployeeWorkspaceActivationView"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Total */
+      total: number;
     };
     /**
      * EnrollModelBudgetPool
@@ -7669,6 +7952,13 @@ export interface components {
        */
       status: "revoked";
     };
+    /** RevokeEmployeeReleaseRequest */
+    RevokeEmployeeReleaseRequest: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Reason */
+      reason: string;
+    };
     /** RoleAssignmentList */
     RoleAssignmentList: {
       /** Items */
@@ -9442,6 +9732,23 @@ export interface components {
        * @constant
        */
       workflow_type: "DigitalEmployeeTaskWorkflow";
+    };
+    /** WorkspaceActivationTarget */
+    WorkspaceActivationTarget: {
+      /** Expected Release Id */
+      expected_release_id: string | null;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
+    /** WorkspaceActivationTransition */
+    WorkspaceActivationTransition: {
+      after: components["schemas"]["EmployeeWorkspaceActivationView"];
+      before: components["schemas"]["EmployeeWorkspaceActivationView"] | null;
     };
     /** WorkspaceList */
     WorkspaceList: {
@@ -14029,6 +14336,490 @@ export interface operations {
       };
     };
   };
+  disable_employee_new_usage: {
+    parameters: {
+      query?: never;
+      header: {
+        "If-Match": string;
+        "Idempotency-Key": string;
+      };
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DisableEmployeeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  rollback_employee_workspace_releases: {
+    parameters: {
+      query?: never;
+      header: {
+        "If-Match": string;
+        "Idempotency-Key": string;
+      };
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeEmployeeWorkspaceActivations"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  rollout_employee_workspace_releases: {
+    parameters: {
+      query?: never;
+      header: {
+        "If-Match": string;
+        "Idempotency-Key": string;
+      };
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeEmployeeWorkspaceActivations"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_employee_workspace_activations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeWorkspaceActivations"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  activate_employee_workspace_releases: {
+    parameters: {
+      query?: never;
+      header: {
+        "If-Match": string;
+        "Idempotency-Key": string;
+      };
+      path: {
+        employee_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeEmployeeWorkspaceActivations"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_employee_activation_receipt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_employee_assembly_draft: {
     parameters: {
       query?: never;
@@ -14941,6 +15732,89 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EmployeePublicationOperation"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  revoke_assembled_employee_release: {
+    parameters: {
+      query?: never;
+      header: {
+        "If-Match": string;
+        "Idempotency-Key": string;
+      };
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RevokeEmployeeReleaseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeActivationReceipt"];
         };
       };
       /** @description Unauthorized */

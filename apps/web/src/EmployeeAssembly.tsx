@@ -509,7 +509,9 @@ function DraftEditor({
             ) : null}
             <Space>
               <Button disabled>开始评测</Button>
-              <Button disabled>空间激活与入职</Button>
+              <Button href={`#employee-workspace-governance-${employee.id}`}>
+                查看入职与空间版本
+              </Button>
             </Space>
           </>
         ) : null}
@@ -792,6 +794,8 @@ export function EmployeeAssembly({
                 key={`history-${employee.id}`}
                 principal={principal}
                 employeeId={employee.id}
+                organizationId={employee.organization_id}
+                onGovernanceChanged={() => void employees.refetch()}
                 actions={actionCandidates}
               />
             </>

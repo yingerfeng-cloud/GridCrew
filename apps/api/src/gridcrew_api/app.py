@@ -190,6 +190,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from gridcrew_api.authentication import authenticate_request, validate_browser_mutation
 from gridcrew_api.connector_environment_routes import register_connector_environment_routes
 from gridcrew_api.document_source_routes import register_document_source_routes
+from gridcrew_api.employee_activation_routes import register_employee_activation_routes
 from gridcrew_api.employee_assembly_routes import register_employee_assembly_routes
 from gridcrew_api.employee_publication_routes import register_employee_publication_routes
 from gridcrew_api.errors import GridCrewError
@@ -278,6 +279,7 @@ def create_app(
     register_evaluation_query_routes(app, _platform_subject)
     register_publication_funding_routes(app, _platform_subject)
     register_employee_publication_routes(app, _platform_subject)
+    register_employee_activation_routes(app, _platform_subject)
     register_runtime_policy_routes(app, _platform_subject)
     register_model_call_routes(app, _platform_subject)
     register_model_budget_routes(app, _platform_subject)
@@ -343,12 +345,35 @@ def _register_middleware(app: FastAPI) -> None:
                     response.headers["Retry-After"] = "60"
                 else:
                     response = await call_next(request)
-                if request.url.path.startswith(
-                    ("/api/v1/evaluation-runs/", "/api/v1/employee-publication-operations/")
-                ) or (
-                    request.url.path.startswith("/api/v1/employee-releases/")
-                    and request.url.path.endswith(
-                        ("/evaluation-runs", "/publication-funding-check", "/publication-requests")
+                if (
+                    request.url.path.startswith(
+                        (
+                            "/api/v1/evaluation-runs/",
+                            "/api/v1/employee-publication-operations/",
+                            "/api/v1/employee-activation-operations/",
+                        )
+                    )
+                    or (
+                        request.url.path.startswith("/api/v1/employee-releases/")
+                        and request.url.path.endswith(
+                            (
+                                "/evaluation-runs",
+                                "/publication-funding-check",
+                                "/publication-requests",
+                                "/revocations",
+                            )
+                        )
+                    )
+                    or (
+                        request.url.path.startswith("/api/v1/digital-employees/")
+                        and request.url.path.endswith(
+                            (
+                                "/workspace-activations",
+                                "/rollouts",
+                                "/rollbacks",
+                                "/disable-requests",
+                            )
+                        )
                     )
                 ):
                     response.headers["Cache-Control"] = "no-store"

@@ -81,6 +81,9 @@ class Action(StrEnum):
     EMPLOYEE_ASSEMBLY_MANAGE = "employee_assembly:manage"
     EMPLOYEE_RELEASE_READ = "employee_release:read"
     EMPLOYEE_RELEASE_PUBLISH = "employee_release:publish"
+    EMPLOYEE_RELEASE_ACTIVATE = "employee_release:activate"
+    EMPLOYEE_RELEASE_ROLLBACK = "employee_release:rollback"
+    EMPLOYEE_RELEASE_REVOKE = "employee_release:revoke"
     EMPLOYEE_RELEASE_IMPORT_ACCEPTANCE = "employee_release:import_acceptance"
     TASK_CREATE = "task:create"
     TASK_READ = "task:read"
@@ -135,7 +138,15 @@ M3_AUTHORING_ACTIONS = frozenset(
         "evaluation",
         "model_input",
     }
-) | frozenset({Action.TASK_RESOLVE_PUBLICATION.value, Action.EMPLOYEE_RELEASE_PUBLISH.value})
+) | frozenset(
+    {
+        Action.TASK_RESOLVE_PUBLICATION.value,
+        Action.EMPLOYEE_RELEASE_PUBLISH.value,
+        Action.EMPLOYEE_RELEASE_ACTIVATE.value,
+        Action.EMPLOYEE_RELEASE_ROLLBACK.value,
+        Action.EMPLOYEE_RELEASE_REVOKE.value,
+    }
+)
 ALLOWED_CONDITION_KEYS = frozenset(
     {
         "tenant",

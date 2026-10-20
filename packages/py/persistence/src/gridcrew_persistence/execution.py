@@ -21,7 +21,7 @@ from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assem
 from gridcrew_domain.assembly import AssetScope
 from gridcrew_domain.release_use import ReleaseQualificationFacts
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import literal, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -47,6 +47,7 @@ from gridcrew_persistence.models import (
     Tenant,
     TenantMembership,
     Workspace,
+    WorkspaceMembership,
 )
 
 _VERSIONED_DEPENDENCIES = {
@@ -237,14 +238,46 @@ class SqlExecutionFactStore:
             )
             activation = None
             if publication is not None:
+                owner = await session.scalar(
+                    select(Principal.id)
+                    .join(TenantMembership, TenantMembership.principal_id == Principal.id)
+                    .where(
+                        Principal.id == employee.owner_principal_id,
+                        Principal.actor_type == "human",
+                        Principal.status == "active",
+                        TenantMembership.tenant_id == tenant_id,
+                        TenantMembership.status == "active",
+                    )
+                )
                 activation = await session.scalar(
-                    select(EmployeeWorkspaceActivation).where(
+                    select(EmployeeWorkspaceActivation)
+                    .join(
+                        WorkspaceMembership,
+                        (WorkspaceMembership.tenant_id == EmployeeWorkspaceActivation.tenant_id)
+                        & (
+                            WorkspaceMembership.workspace_id
+                            == EmployeeWorkspaceActivation.workspace_id
+                        )
+                        & (WorkspaceMembership.principal_id == employee.principal_id),
+                    )
+                    .join(Principal, Principal.id == WorkspaceMembership.principal_id)
+                    .join(
+                        TenantMembership,
+                        (TenantMembership.tenant_id == WorkspaceMembership.tenant_id)
+                        & (TenantMembership.principal_id == WorkspaceMembership.principal_id),
+                    )
+                    .where(
                         EmployeeWorkspaceActivation.tenant_id == tenant_id,
                         EmployeeWorkspaceActivation.employee_id == record.employee_id,
                         EmployeeWorkspaceActivation.release_id == release_id,
                         EmployeeWorkspaceActivation.workspace_id == workspace_id,
                         EmployeeWorkspaceActivation.organization_id == record.organization_id,
                         EmployeeWorkspaceActivation.enabled.is_(True),
+                        WorkspaceMembership.status == "active",
+                        Principal.status == "active",
+                        Principal.actor_type == "digital_employee",
+                        TenantMembership.status == "active",
+                        literal(owner is not None),
                     )
                 )
             facts = ReleaseQualificationFacts(

@@ -7,6 +7,7 @@ import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
 import { EvaluationRuns } from "./EvaluationRuns";
 import { EvaluationComparison } from "./EvaluationComparison";
 import { PublicationFundingCheck } from "./PublicationFundingCheck";
+import { EmployeeWorkspaceGovernance } from "./EmployeeWorkspaceGovernance";
 
 import {
   getAssemblyCandidate,
@@ -51,10 +52,14 @@ export function CandidateHistory({
   principal,
   employeeId,
   actions,
+  organizationId,
+  onGovernanceChanged,
 }: {
   principal: CurrentPrincipal;
   employeeId: string;
   actions: string[];
+  organizationId?: string;
+  onGovernanceChanged?: () => void;
 }) {
   const readable =
     actions.includes("employee_assembly:read") && actions.includes("employee_release:read");
@@ -142,7 +147,13 @@ export function CandidateHistory({
                   可查询已登记运行；新运行仍需条件齐备
                 </Descriptions.Item>
                 <Descriptions.Item label="门禁记录">
-                  {current.evaluation_gate_id ? "有待决记录" : "尚无记录"}
+                  {current.evaluation_gate_decision
+                    ? { pending: "待核验", passed: "通过", failed: "未通过", unknown: "未知" }[
+                        current.evaluation_gate_decision
+                      ]
+                    : current.evaluation_gate_id
+                      ? "门禁来源不完整"
+                      : "尚无记录"}
                 </Descriptions.Item>
                 <Descriptions.Item label="锁定依赖">
                   {current.receipt.snapshot.dependency_manifest.nodes.length} 个版本
@@ -216,6 +227,21 @@ export function CandidateHistory({
           ) : null}
         </>
       )}
+      {organizationId ? (
+        <EmployeeWorkspaceGovernance
+          employeeId={employeeId}
+          organizationId={organizationId}
+          principal={principal}
+          actions={actions}
+          selected={current}
+          versions={list.data ?? []}
+          onCommitted={() => {
+            void list.refetch();
+            if (selected) void detail.refetch();
+            onGovernanceChanged?.();
+          }}
+        />
+      ) : null}
     </Card>
   );
 }

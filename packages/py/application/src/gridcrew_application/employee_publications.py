@@ -167,31 +167,38 @@ class EmployeePublicationAuthority:
     ) -> tuple[AssemblyCandidateHistoryView, AuthorizationSnapshot]:
         candidate = await self.assembly.get_candidate_history(subject, release)
         permissions = await self.funding._require(subject, candidate)
-        snapshot = candidate.receipt.snapshot
-        closure = await resolve_candidate_dependencies(
-            self.assembly,
-            subject,
-            snapshot.content,
-            AssetScope(snapshot.scope.tenant_id, snapshot.scope.organization_id),
-            writing=True,
-        )
-        manifest = ReleaseDependencyManifest(
-            scope=snapshot.scope,
-            nodes=tuple(
-                ResolvedDependencyNode(
-                    descriptor=DependencyContract.model_validate(n.descriptor.to_payload()),
-                    dependencies=tuple(
-                        DependencyContract.model_validate(d.to_payload()) for d in n.dependencies
-                    ),
-                )
-                for n in closure.nodes
-            ),
-        )
-        if manifest != snapshot.dependency_manifest:
-            raise InvalidMutation(
-                "Publication requires the exact current deployed dependency closure"
-            )
+        await require_current_candidate_dependencies(self.assembly, subject, candidate)
         return candidate, permissions
+
+
+async def require_current_candidate_dependencies(
+    assembly: AssemblyDraftService,
+    subject: AuthorizationSubject,
+    candidate: AssemblyCandidateHistoryView,
+) -> None:
+    """A configuration mutation must still resolve the original current deployed closure."""
+    snapshot = candidate.receipt.snapshot
+    closure = await resolve_candidate_dependencies(
+        assembly,
+        subject,
+        snapshot.content,
+        AssetScope(snapshot.scope.tenant_id, snapshot.scope.organization_id),
+        writing=True,
+    )
+    manifest = ReleaseDependencyManifest(
+        scope=snapshot.scope,
+        nodes=tuple(
+            ResolvedDependencyNode(
+                descriptor=DependencyContract.model_validate(n.descriptor.to_payload()),
+                dependencies=tuple(
+                    DependencyContract.model_validate(d.to_payload()) for d in n.dependencies
+                ),
+            )
+            for n in closure.nodes
+        ),
+    )
+    if manifest != snapshot.dependency_manifest:
+        raise InvalidMutation("Mutation requires the exact current deployed dependency closure")
 
 
 class EmployeePublicationService:

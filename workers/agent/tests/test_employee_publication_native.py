@@ -4,6 +4,7 @@ No PostgreSQL/Docker, real model, account billing or browser acceptance is perfo
 """
 
 import asyncio
+import os
 from pathlib import Path
 from typing import Any
 
@@ -34,12 +35,11 @@ from tests.fixtures.m3_employee_publications import PublicationFixture
 CACHED_SERVER = str(
     Path(".tools/temporal-test-server/temporal-test-server-sdk-python-1.30.0").absolute()
 )
-EVIDENCE = Path(".tools/m3-employee-publication-20261021")
 
 
 @pytest.mark.parametrize("scenario", ["passed", "unknown", "lost_receipt"])
 async def test_native_original_command_atomic_result_retry_and_strict_replay(
-    monkeypatch: Any, scenario: str
+    monkeypatch: Any, scenario: str, tmp_path: Path
 ) -> None:
     f = PublicationFixture(monkeypatch, passed=scenario != "unknown")
     op = await f.prepare()
@@ -99,7 +99,9 @@ async def test_native_original_command_atomic_result_retry_and_strict_replay(
             assert (await client.start_or_find(stored)).first_run_id == stored.first_run_id
             history = await handle.fetch_history()
             raw = history.to_json()
-            (EVIDENCE / f"native-{scenario}.json").write_text(raw)
+            evidence = Path(os.environ.get("GRIDCREW_PUBLICATION_TEST_EVIDENCE_DIR", str(tmp_path)))
+            await asyncio.to_thread(evidence.mkdir, parents=True, exist_ok=True)
+            await asyncio.to_thread((evidence / f"native-{scenario}.json").write_text, raw)
             calls = list(attempts)
             await Replayer(
                 workflows=[EmployeePublicationWorkflow], data_converter=DATA_CONVERTER

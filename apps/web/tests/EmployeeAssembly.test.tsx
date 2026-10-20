@@ -250,7 +250,10 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     expect(screen.getByRole("button", { name: "构建候选" })).toBeDisabled();
     fireEvent.click(screen.getByText("评测与发布"));
     expect(screen.getByRole("button", { name: "开始评测" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "空间激活与入职" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "查看入职与空间版本" })).toHaveAttribute(
+      "href",
+      `#employee-workspace-governance-${employee.id}`,
+    );
   });
 
   it("builds only the saved candidate and displays server metadata without evaluation qualification", async () => {
