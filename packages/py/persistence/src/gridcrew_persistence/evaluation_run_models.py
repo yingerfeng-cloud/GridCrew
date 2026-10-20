@@ -65,6 +65,9 @@ class EvaluationRun(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_evaluation_run_tenant"),
         UniqueConstraint(
+            "tenant_id", "organization_id", "workspace_id", "id", name="uq_evaluation_run_scope"
+        ),
+        UniqueConstraint(
             "tenant_id", "requested_by", "request_key", name="uq_evaluation_run_request"
         ),
         ForeignKeyConstraint(
@@ -172,6 +175,14 @@ class EvaluationCaseTask(Base):
             ["tenant_id", "task_id"], ["tasks.tenant_id", "tasks.id"], name="fk_case_task_task"
         ),
         UniqueConstraint("tenant_id", "task_id", name="uq_case_task_assignment"),
+        UniqueConstraint(
+            "tenant_id",
+            "run_id",
+            "round_number",
+            "case_id",
+            "task_id",
+            name="uq_case_task_result_source",
+        ),
         CheckConstraint("input_digest ~ '^[0-9a-f]{64}$'", name="ck_case_task_digest"),
     )
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)

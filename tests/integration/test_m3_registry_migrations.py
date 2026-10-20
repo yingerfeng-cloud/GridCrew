@@ -29,7 +29,54 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0044_m3_task_agent_delivery"
+M3_HEAD = "0045_m3_evaluation_results"
+
+
+@pytest.mark.integration
+async def test_evaluation_results_have_exact_scoped_keys_and_deferred_complete_graph() -> None:
+    """Prepared only; actual PostgreSQL verification remains explicitly paused."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            for table, prefix in (
+                ("evaluation_results", "evaluation_result"),
+                ("evaluation_case_results", "evaluation_case_result"),
+                ("evaluation_round_results", "evaluation_round_result"),
+            ):
+                keys = await connection.run_sync(
+                    lambda sync, name: inspect(sync).get_foreign_keys(name), table
+                )
+                assert keys and all(k["constrained_columns"][0] == "tenant_id" for k in keys)
+                assert await connection.scalar(
+                    text(
+                        "SELECT tgdeferrable AND tginitdeferred FROM pg_trigger WHERE tgname=:name"
+                    ),
+                    {"name": prefix + "_graph"},
+                )
+                assert (
+                    await connection.scalar(
+                        text("SELECT count(*) FROM pg_trigger WHERE tgname=:name"),
+                        {"name": prefix + "_immutable"},
+                    )
+                    == 1
+                )
+            graph = await connection.scalar(
+                text(
+                    "SELECT pg_get_functiondef('gridcrew_evaluation_result_graph()'::regprocedure)"
+                )
+            )
+            assert all(v in graph for v in ("<>180", "<>3", "<>60", "evaluation_judgment_v1"))
+            guard = await connection.scalar(
+                text(
+                    "SELECT pg_get_functiondef("
+                    "'gridcrew_evaluation_result_evidence_immutable()'::regprocedure)"
+                )
+            )
+            assert "OLD.source_kind" in guard and "NEW.source_kind" in guard
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.integration

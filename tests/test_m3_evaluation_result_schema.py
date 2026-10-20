@@ -1,0 +1,80 @@
+"""Offline ORM/migration/catalog checks; PostgreSQL execution is still paused."""
+
+import ast
+import re
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from gridcrew_persistence.assembly_models import EvaluationGateDecision
+from gridcrew_persistence.evaluation_result_models import (
+    EvaluationCaseResult,
+    EvaluationResult,
+    EvaluationRoundResult,
+)
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRun
+from sqlalchemy import Table, UniqueConstraint
+from sqlalchemy.dialects.postgresql.base import PGDialect
+from sqlalchemy.schema import AddConstraint, CreateTable
+
+PG_DIALECT = PGDialect()  # type: ignore[no-untyped-call]
+
+
+def migration() -> dict[str, Any]:
+    tree = ast.parse(Path("migrations/versions/0045_m3_evaluation_results.py").read_text())
+    return {
+        target.id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+
+
+def normalized(value: str) -> str:
+    return re.sub(r"\s+", "", value)
+
+
+@pytest.mark.parametrize("model", [EvaluationResult, EvaluationCaseResult, EvaluationRoundResult])
+def test_new_table_constraints_match_static_migration(model: Any) -> None:
+    table = cast(Table, model.__table__)
+    compiled = str(CreateTable(table).compile(dialect=PG_DIALECT))
+    assert normalized(compiled) in normalized(migration()["DDL"])
+    assert "tenant_id" in table.columns
+    for key in table.foreign_key_constraints:
+        assert "tenant_id" in [c.name for c in key.columns]
+
+
+@pytest.mark.parametrize(
+    "model,name",
+    [
+        (EvaluationRun, "uq_evaluation_run_scope"),
+        (EvaluationCaseTask, "uq_case_task_result_source"),
+    ],
+)
+def test_original_scope_and_exact_task_keys_are_additive(model: Any, name: str) -> None:
+    constraint = next(
+        c for c in model.__table__.constraints if isinstance(c, UniqueConstraint) and c.name == name
+    )
+    compiled = str(AddConstraint(constraint).compile(dialect=PG_DIALECT))
+    assert normalized(compiled) in normalized(migration()["DDL"])
+
+
+def test_linear_head_closed_publication_and_history_protection() -> None:
+    script = ScriptDirectory.from_config(Config("migrations/alembic.ini"))
+    assert script.get_heads() == ["0045_m3_evaluation_results"]
+    assert migration()["down_revision"] == "0044_m3_task_agent_delivery"
+    graph = migration()["GRAPH_DDL"]
+    for table in ("evaluation_results", "evaluation_case_results", "evaluation_round_results"):
+        assert normalized(f"BEFORE UPDATE OR DELETE ON {table}") in normalized(graph)
+    assert graph.count("DEFERRABLE INITIALLY DEFERRED") == 4
+    assert "<>180" in graph and "<>3" in graph and "<>60" in graph
+    assert "gridcrew_evaluation_result_evidence_immutable" in graph
+    assert "IF TG_OP='DELETE' THEN RETURN OLD; END IF;\n    RETURN NEW;" in graph
+    assert "history exists; use a forward repair" in migration()["DOWNGRADE_DDL"]
+    compiled = str(
+        CreateTable(cast(Table, EvaluationGateDecision.__table__)).compile(dialect=PG_DIALECT)
+    )
+    assert "decision = 'pending'" in compiled or "decision='pending'" in compiled

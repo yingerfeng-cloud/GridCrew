@@ -20,6 +20,11 @@ from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
+from gridcrew_persistence.evaluation_result_models import (
+    EvaluationCaseResult,
+    EvaluationResult,
+    EvaluationRoundResult,
+)
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
 from gridcrew_persistence.evaluation_suite_models import EvaluationSuite
 from gridcrew_persistence.event_delivery import (
@@ -73,7 +78,10 @@ __all__ = [
     "DatabaseProbe",
     "DocumentToolDispatchRecord",
     "DocumentTransportRecord",
+    "EvaluationCaseResult",
     "EvaluationDataset",
+    "EvaluationResult",
+    "EvaluationRoundResult",
     "EvaluationRun",
     "EvaluationSuite",
     "FileToolDispatchRecord",

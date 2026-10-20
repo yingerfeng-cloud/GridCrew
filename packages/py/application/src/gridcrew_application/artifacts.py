@@ -587,6 +587,7 @@ class ArtifactService:
         normalized_source_kind = _bounded_text(source_kind, "source_kind", 64)
         if normalized_source_kind in {
             "model_input_envelope_v1",
+            "model_send_authorization_v1",
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
             "capability_execution_result_v1",
@@ -599,6 +600,7 @@ class ArtifactService:
             "model_usage_estimate_v1",
             "model_structured_repair_v1",
             "evaluation_journal_closing_v1",
+            "evaluation_judgment_v1",
         }:
             raise InvalidMutation(
                 "Private model/Agent Evidence requires its controlled runtime producer"
