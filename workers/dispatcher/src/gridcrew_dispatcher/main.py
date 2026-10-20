@@ -20,6 +20,7 @@ from gridcrew_application import (
     WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
+from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     ApprovalCommandMessage,
@@ -45,6 +46,7 @@ from gridcrew_persistence import (
     SqlTemporalDispatchStore,
     create_database_engine,
 )
+from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
@@ -71,7 +73,8 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
-from gridcrew_dispatcher.factory import task_start_qualification
+from gridcrew_dispatcher.evaluation import TemporalEvaluationWorkflowClient
+from gridcrew_dispatcher.factory import evaluation_workflow_authority, task_start_qualification
 from gridcrew_dispatcher.observation import ExecutionMetrics, ExecutionObserver, observe_execution
 from gridcrew_dispatcher.schedule_client import TemporalScheduleClient
 from gridcrew_dispatcher.schedule_dispatch import (
@@ -536,6 +539,11 @@ async def _run_dispatcher(
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
+    evaluation_service = EvaluationWorkflowDispatchService(
+        SqlEvaluationWorkflowIntents.from_engine(engine),
+        evaluation_workflow_authority(settings, engine, authorization),
+        TemporalEvaluationWorkflowClient(client),
+    )
     schedule_service = ScheduleCreateDispatchService(
         AuthorizationService(
             SqlAuthorizationReader.from_engine(engine),
@@ -587,12 +595,14 @@ async def _run_dispatcher(
             try:
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
+                evaluations = await evaluation_service.run_once(worker_id)
                 schedules = await schedule_service.run_once(worker_id)
                 schedule_states = await schedule_state_service.run_once(worker_id)
                 closed = await service.reconcile_closed(limit=20)
                 if (
                     result.claimed
                     or commands.claimed
+                    or evaluations.claimed
                     or schedules.claimed
                     or schedule_states.claimed
                     or closed
@@ -609,6 +619,10 @@ async def _run_dispatcher(
                         command_acknowledged=commands.acknowledged,
                         command_outcome_unknown=commands.outcome_unknown,
                         command_rejected=commands.rejected,
+                        evaluation_claimed=evaluations.claimed,
+                        evaluation_acknowledged=evaluations.acknowledged,
+                        evaluation_outcome_unknown=evaluations.outcome_unknown,
+                        evaluation_rejected=evaluations.rejected,
                         schedule_claimed=schedules.claimed,
                         schedule_acknowledged=schedules.acknowledged,
                         schedule_outcome_unknown=schedules.outcome_unknown,

@@ -49,6 +49,8 @@ BASIC_AGGREGATE_TYPES = frozenset(
         "evidence",
         "evaluation_dataset",
         "evaluation_result",
+        "evaluation_run",
+        "evaluation_journal_closing",
         "evaluation_suite",
         "organization",
         "organization_membership",

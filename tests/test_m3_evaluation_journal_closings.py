@@ -34,7 +34,7 @@ async def test_complete_original_native_cohort_and_unfiltered_source_window_are_
         and document.service_journal_verification == "not_verified"
     )
     assert document.attribution == "unreconciled_all_entries_retained"
-    assert len(f.rows[Task]) == len(f.rows[TemporalDispatchRecord]) == 180
+    assert len(f.rows[Task]) == 180 and len(f.rows[TemporalDispatchRecord]) == 181
     assert not f.projections and all(d.status == "pending" for d in f.rows[TemporalDispatchRecord])
     source_evidence = next(e for e in f.rows[Evidence] if e.id == first.evidence_id)
     assert source_evidence.verification_details["assessment"] == "not_scored"

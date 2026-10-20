@@ -47,6 +47,7 @@ from gridcrew_persistence.evaluation_run_models import (
     EvaluationRun,
 )
 from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteVersion
+from gridcrew_persistence.evaluation_workflow import evaluation_start_intent
 from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
@@ -282,6 +283,7 @@ class SqlEvaluationRunStore:
                 created_at=now,
                 tasks=tuple(sorted(tasks, key=lambda t: (t.round, t.case_id))),
             )
+            children.append(evaluation_start_intent(row, context, now))
             # These mapped classes intentionally have no ORM relationships. Flush
             # concrete parents before immediate FKs; deferred graph checks see the
             # complete 3 x 60 assignment only at the transaction commit.

@@ -93,11 +93,22 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
 ) -> None:
     from typing import Any, cast
 
+    from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
+    from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
     from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
     from gridcrew_worker_agent.cognition import CognitiveActivities
 
     telemetry = Mock()
+    engine = Mock(dispose=AsyncMock())
+    database = Mock(check=AsyncMock(return_value=SimpleNamespace(available=True)))
     monkeypatch.setattr(agent, "configure_observability", lambda _: telemetry)
+    monkeypatch.setattr(agent, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(agent, "DatabaseProbe", lambda _: database)
+    monkeypatch.setattr(
+        agent,
+        "evaluation_activities",
+        lambda *a: SimpleNamespace(observe=AsyncMock(), close=AsyncMock(), save=AsyncMock()),
+    )
     monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
     registrations: list[dict[str, Any]] = []
     workers: list[object] = []
@@ -119,10 +130,33 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     monkeypatch.setattr(agent, "run_owned_workers", run)
     cognition = cast(CognitiveActivities, SimpleNamespace(step=AsyncMock())) if enabled else None
     await agent.run_worker(_settings(), cognition)
-    assert len(registrations) == (3 if enabled else 2)
+    assert len(registrations) == (4 if enabled else 3)
+    assert EvaluationWorkflow in registrations[1]["workflows"]
+    assert registrations[2]["task_queue"] == EVALUATION_QUEUE
+    assert registrations[2]["max_concurrent_activities"] == 1
     if enabled:
         assert registrations[-1]["task_queue"] == COGNITIVE_TASK_QUEUE
         assert registrations[-1]["max_concurrent_activities"] == 2
         assert registrations[-1]["max_concurrent_activity_task_polls"] == 2
         assert probe.call_args.args[1][-1][0] == COGNITIVE_TASK_QUEUE
+    telemetry.shutdown.assert_called_once()
+    engine.dispose.assert_awaited_once()
+
+
+async def test_agent_default_evaluation_composition_failure_closes_engine_and_telemetry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    telemetry = Mock()
+    engine = Mock(dispose=AsyncMock())
+    monkeypatch.setattr(agent, "configure_observability", lambda _: telemetry)
+    monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
+    monkeypatch.setattr(agent, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(
+        agent,
+        "evaluation_activities",
+        Mock(side_effect=RuntimeError("fixture evaluation composition failure")),
+    )
+    with pytest.raises(RuntimeError, match="composition failure"):
+        await agent.run_worker(_settings())
+    engine.dispose.assert_awaited_once()
     telemetry.shutdown.assert_called_once()

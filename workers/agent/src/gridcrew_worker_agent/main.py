@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 
 from gridcrew_config import Settings, load_settings
+from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
@@ -22,6 +23,7 @@ from gridcrew_temporal_workflows import (
     HumanApprovalWorkflow,
     ScheduledEmployeeWorkflow,
 )
+from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
@@ -31,6 +33,7 @@ from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_agent.evaluation import evaluation_activities
 from gridcrew_worker_agent.factory import CognitiveBindings, cognitive_activities
 
 
@@ -61,11 +64,11 @@ async def run_worker(
                 TracingInterceptor(observability.tracer, always_create_workflow_spans=True)
             ],
         )
-        database_probe = None
+        engine = create_database_engine(settings)
+        database_probe = DatabaseProbe(engine)
+        evaluation = evaluation_activities(settings, engine, client)
         if bindings is not None:
-            engine = create_database_engine(settings)
             cognition = cognitive_activities(settings, engine, client, bindings)
-            database_probe = DatabaseProbe(engine)
         smoke_worker = Worker(
             client,
             task_queue=AGENT_TASK_QUEUE,
@@ -82,6 +85,7 @@ async def run_worker(
                 DigitalEmployeeTaskWorkflow,
                 HumanApprovalWorkflow,
                 ScheduledEmployeeWorkflow,
+                EvaluationWorkflow,
             ],
             build_id=settings.temporal_worker_build_id,
             max_concurrent_workflow_tasks=settings.worker_max_workflow_tasks,
@@ -89,10 +93,19 @@ async def run_worker(
             max_concurrent_workflow_task_polls=min(2, settings.worker_max_workflow_tasks),
             graceful_shutdown_timeout=timedelta(seconds=20),
         )
-        workers = [smoke_worker, workflow_worker]
+        evaluation_worker = Worker(
+            client,
+            task_queue=EVALUATION_QUEUE,
+            activities=[evaluation.observe, evaluation.close, evaluation.save],
+            max_concurrent_activities=1,
+            max_concurrent_activity_task_polls=1,
+            graceful_shutdown_timeout=timedelta(seconds=20),
+        )
+        workers = [smoke_worker, workflow_worker, evaluation_worker]
         pollers = [
             (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
             (TASK_WORKFLOW_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+            (EVALUATION_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
         ]
         if cognition is not None:
             workers.append(

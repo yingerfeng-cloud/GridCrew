@@ -104,10 +104,15 @@ class DeliveryPort:
         raise AssertionError("An actual result event must not be retried as unknown")
 
 
-async def test_result_event_uses_original_publisher_consumer_and_duplicate_protocol() -> None:
+@pytest.mark.parametrize(
+    "kind", ["evaluation_result", "evaluation_run", "evaluation_journal_closing"]
+)
+async def test_result_event_uses_original_publisher_consumer_and_duplicate_protocol(
+    kind: str,
+) -> None:
     port = ProjectionPort()
     consumer = SqlBasicProjectionConsumer(cast(async_sessionmaker[AsyncSession], port))
-    original = event()
+    original = replace(event(), aggregate_type=kind)
     delivery = DeliveryPort(original)
     service = EventDeliveryService(
         cast(OutboxDeliveryStore, delivery),

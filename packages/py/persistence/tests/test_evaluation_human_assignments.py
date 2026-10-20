@@ -53,7 +53,9 @@ async def test_actual_creation_pins_humans_in_run_all_tasks_dispatches_and_idemp
         assert task.input_digest == payload_checksum(task.input_manifest)
     digests = {t.id: t.input_digest for t in f.rows[Task]}
     assert all(
-        d.payload["input_digest"] == digests[d.target_id] for d in f.rows[TemporalDispatchRecord]
+        d.payload["input_digest"] == digests[d.target_id]
+        for d in f.rows[TemporalDispatchRecord]
+        if d.kind == "start"
     )
     assert len(f.rows[AuditEvent]) == len(f.rows[OutboxEvent]) == 1
     assert not any("approval_decide" in str(d.payload) for d in f.rows[TemporalDispatchRecord])

@@ -50,8 +50,11 @@ async def test_three_rounds_create_180_actual_task_rows_with_original_inputs_and
         )
         assert manifest.evaluation_context_id == f.history.receipt.evaluation_context_id
     assert sum(t.risk_level == "high" for t in f.rows[Task]) == 9
-    dispatches = f.rows[TemporalDispatchRecord]
+    dispatches = [d for d in f.rows[TemporalDispatchRecord] if d.kind == "start"]
     assert len(dispatches) == 180 and len({d.command_id for d in dispatches}) == 180
+    native = [d for d in f.rows[TemporalDispatchRecord] if d.kind == "evaluation"]
+    assert len(native) == 1 and native[0].target_id == receipt.run_id
+    assert native[0].payload["reference"]["run_checksum"] == receipt.checksum
     for dispatch in dispatches:
         t = task_by_id[dispatch.target_id]
         assert dispatch.payload["input_digest"] == t.input_digest

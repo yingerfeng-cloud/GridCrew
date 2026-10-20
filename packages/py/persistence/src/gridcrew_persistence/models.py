@@ -1344,7 +1344,7 @@ class TemporalDispatchRecord(Base):
             "tenant_id", "kind", "target_id", "command_id", name="uq_temporal_dispatch_identity"
         ),
         CheckConstraint(
-            "kind IN ('start', 'update', 'signal', 'schedule_control')",
+            "kind IN ('start', 'update', 'signal', 'schedule_control', 'evaluation')",
             name="ck_temporal_dispatch_kind",
         ),
         CheckConstraint(
@@ -1354,6 +1354,13 @@ class TemporalDispatchRecord(Base):
         ),
         CheckConstraint("attempt_count >= 0", name="ck_temporal_dispatch_attempt_count"),
         Index("ix_temporal_dispatch_claim", "status", "available_at", "lease_expires_at"),
+        Index(
+            "uq_temporal_evaluation_run",
+            "tenant_id",
+            "target_id",
+            unique=True,
+            postgresql_where=text("kind='evaluation'"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

@@ -29,7 +29,40 @@ from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0045_m3_evaluation_results"
+M3_HEAD = "0046_m3_evaluation_workflow"
+
+
+@pytest.mark.integration
+async def test_evaluation_native_transport_guards_are_installed() -> None:
+    """Prepared PostgreSQL catalog assertion; Docker/database execution remains deferred."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(
+                text(
+                    "SELECT tgdeferrable AND tginitdeferred FROM pg_trigger "
+                    "WHERE tgname='evaluation_run_native_intent'"
+                )
+            )
+            names = set(
+                (
+                    await connection.execute(
+                        text(
+                            "SELECT tgname FROM pg_trigger WHERE "
+                            "tgrelid='temporal_dispatch_records'::regclass AND NOT tgisinternal"
+                        )
+                    )
+                ).scalars()
+            )
+            assert {"evaluation_intent_source", "evaluation_intent_immutable"} <= names
+            index = await connection.scalar(
+                text("SELECT indexdef FROM pg_indexes WHERE indexname='uq_temporal_evaluation_run'")
+            )
+            assert "UNIQUE INDEX" in index and "evaluation" in index
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.integration
