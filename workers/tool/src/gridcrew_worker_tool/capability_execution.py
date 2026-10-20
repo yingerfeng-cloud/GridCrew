@@ -1,6 +1,7 @@
-"""Dispatch only four deployed read-only bindings through their governed executors."""
+"""Dispatch exact deployed capability bindings through their governed executors."""
 
 from gridcrew_application import InvalidMutation
+from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_domain.assembly import AssetKind
@@ -17,6 +18,7 @@ from gridcrew_tool_gateway.platform_tools import (
 from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
 
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 
@@ -32,12 +34,14 @@ class TaskCapabilityExecutor:
         file_skill: TaskFileSkillExecutor,
         citation_skill: TaskCitationSkillExecutor,
         publication: TaskPublicationExecutor | None = None,
+        document_fact_skill: TaskDocumentFactSkillExecutor | None = None,
     ) -> None:
         self._checks = checks
         self._file_gateway, self._file_results = file_gateway, file_results
         self._document_gateway, self._document_results = document_gateway, document_results
         self._file_skill, self._citation_skill = file_skill, citation_skill
         self._publication = publication
+        self._document_fact_skill = document_fact_skill
 
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
@@ -66,4 +70,9 @@ class TaskCapabilityExecutor:
             return await self._file_skill.execute(request)
         if key == (AssetKind.SKILL, CITATION_SKILL_BINDING):
             return await self._citation_skill.execute(request)
+        if (
+            key == (AssetKind.SKILL, DOCUMENT_FACT_SKILL_BINDING)
+            and self._document_fact_skill is not None
+        ):
+            return await self._document_fact_skill.execute(request)
         raise InvalidMutation("Task has no deployed read-only executor for this exact binding")

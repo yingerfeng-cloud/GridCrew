@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import Protocol
 
 from gridcrew_contracts.assembly import OutputContractReference
+from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
@@ -147,9 +148,10 @@ class ModelMessageComposer:
             raise InvalidMutation(
                 "Custom role text is outside the approved synthetic acceptance scope"
             )
-        if any(dep.binding_id not in {FILE, CITE} for dep in release.content.skills) or any(
-            dep.binding_id != PUBLISH for dep in release.content.tools
-        ):
+        if any(
+            dep.binding_id not in {FILE, CITE, DOCUMENT_FACT_SKILL_BINDING}
+            for dep in release.content.skills
+        ) or any(dep.binding_id != PUBLISH for dep in release.content.tools):
             raise InvalidMutation(
                 "Only packaged synthetic acceptance capability bindings may leave"
             )

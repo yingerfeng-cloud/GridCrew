@@ -16,6 +16,7 @@ from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.platform_skills import DocumentCitationOutput, FileVerificationOutput
 from gridcrew_contracts.task_agent import TaskAgentStep
 from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument, TaskDeliveredStep
+from gridcrew_contracts.task_delivery_v2 import DeliveredDocumentFacts
 
 from tests.fixtures.m3_evaluation_deliveries import EvaluationDeliveryFixture
 
@@ -25,6 +26,8 @@ def frame(x: EvaluationDeliveryFixture, value: FrozenContract) -> TaskAgentDeliv
     v = x.store.versions[pin.artifact_id, pin.artifact_version]
     doc = TaskAgentDeliveryDocument.model_validate_json(x.blobs.data[v.object_key][0])
     old = doc.results[0]
+    facts = _facts(value)
+    assert not isinstance(facts, DeliveredDocumentFacts)
     kind = "tool" if isinstance(value, DocumentReadOutput) else "skill"
     capability = old.receipt.capability.model_copy(update={"kind": kind})
     receipt = old.receipt.model_copy(update={"capability": capability})
@@ -34,7 +37,7 @@ def frame(x: EvaluationDeliveryFixture, value: FrozenContract) -> TaskAgentDeliv
     doc = doc.model_copy(
         update={
             "plan": doc.plan.model_copy(update={"steps": (step,)}),
-            "results": (TaskDeliveredStep(receipt=receipt, depends_on=(), result=_facts(value)),),
+            "results": (TaskDeliveredStep(receipt=receipt, depends_on=(), result=facts),),
         }
     )
     return TaskAgentDeliveryDocument.model_validate(doc.model_dump())

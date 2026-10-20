@@ -28,6 +28,9 @@ class Service:
     journal: list[dict[str, object]]
     mode: str = "valid"
     credential_seen: bool = False
+    content: bytes | None = None
+    document_key: str = "document.v1"
+    media_type: str = "text/plain"
 
     @property
     def origin(self) -> str:
@@ -46,16 +49,17 @@ def service() -> Iterator[Service]:
             key = self.headers.get("X-GridCrew-Request-Key", "missing")
             owner.credential_seen = self.headers.get("Authorization") == "Bearer fixture-only"
             owner.journal.append({"method": self.command, "path": self.path, "request_key": key})
+            content = CONTENT if owner.content is None else owner.content
             body: dict[str, Any] = {
                 "request_key": key,
                 "receipt_id": str(uuid4()),
                 "service_version": "gridcrew.synthetic-document-service.v1",
-                "document_key": "document.v1",
+                "document_key": owner.document_key,
                 "document_version": 1,
-                "checksum": SHA,
-                "media_type": "text/plain",
-                "size_bytes": len(CONTENT),
-                "content_base64": base64.b64encode(CONTENT).decode(),
+                "checksum": hashlib.sha256(content).hexdigest(),
+                "media_type": owner.media_type,
+                "size_bytes": len(content),
+                "content_base64": base64.b64encode(content).decode(),
                 "data_time": datetime.now(UTC).isoformat(),
             }
             status, content_type, encoding = 200, "application/json", "identity"
@@ -74,7 +78,7 @@ def service() -> Iterator[Service]:
             elif owner.mode == "checksum":
                 body["checksum"] = "0" * 64
             elif owner.mode == "content_checksum":
-                body["content_base64"] = base64.b64encode(b"x" * len(CONTENT)).decode()
+                body["content_base64"] = base64.b64encode(b"x" * len(content)).decode()
             elif owner.mode == "size":
                 body["size_bytes"] += 1
             elif owner.mode == "base64":

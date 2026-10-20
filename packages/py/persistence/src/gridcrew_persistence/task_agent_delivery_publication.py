@@ -213,7 +213,7 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
             output_checksum=pin.checksum,
             byte_count=primary[1],
             content_summary={
-                "profile": TASK_DELIVERY_SOURCE,
+                "profile": material.document.profile,
                 "step_count": len(material.document.results),
                 "tool_operations": material.document.tool_operations,
                 "manifest_checksum": material.checksum,

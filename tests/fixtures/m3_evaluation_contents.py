@@ -18,6 +18,7 @@ from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_native import NativeStepFact
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
@@ -40,7 +41,9 @@ class EvaluationContentFixture:
     uncheckable: bool
 
     @classmethod
-    async def create(cls, monkeypatch: pytest.MonkeyPatch, *, document: bool = False):  # type: ignore[no-untyped-def]
+    async def create(
+        cls, monkeypatch: pytest.MonkeyPatch, *, document: bool = False
+    ) -> "EvaluationContentFixture":
         x = cls()
         x.f = await EvaluationCapabilityFixture.create(monkeypatch, document=document)
         f = x.f
@@ -225,5 +228,5 @@ class EvaluationContentFixture:
                 }
             )
 
-    async def collect(self):  # type: ignore[no-untyped-def]
+    async def collect(self) -> EvaluationCaseContentSources:
         return await self.reader.read(self.f.base.collector, self.f.native)

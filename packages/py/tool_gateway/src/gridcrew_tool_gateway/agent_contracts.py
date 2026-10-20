@@ -3,6 +3,7 @@
 from gridcrew_application.agent_decisions import AgentCapabilityContract
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.document_publications import (
     DocumentPublicationInput,
     DocumentPublicationReceipt,
@@ -15,6 +16,7 @@ from gridcrew_contracts.platform_skills import (
     FileVerificationOutput,
 )
 
+from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
@@ -57,4 +59,10 @@ def deployed_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
     Catalog presence grants no capability, target, permission or approval. Each
     Task must pin the actual Registry closure and pass its current use checks.
     """
-    return (*platform_agent_contracts(), *publication_agent_contracts())
+    return (
+        *platform_agent_contracts(),
+        *publication_agent_contracts(),
+        AgentCapabilityContract(
+            document_fact_binding(), DocumentFactsInput, DocumentFactsOutput, "read", 1
+        ),
+    )

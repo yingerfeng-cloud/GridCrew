@@ -16,6 +16,7 @@ from gridcrew_application.evaluation_content_sources import EvaluationCaseConten
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.platform_skills import FileInspectionInput
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
@@ -162,6 +163,7 @@ async def test_original_file_bytes_cannot_be_replaced_under_the_old_sha(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     x = await EvaluationContentFixture.create(monkeypatch)
+    assert isinstance(x.f.out.parameters, FileInspectionInput)
     ref = x.f.out.parameters.artifact
     a, v, d = x.f.out.outputs[ref.artifact_id]
     x.f.out.outputs[a.id] = (a, v, replace(d, content=b"x" * len(d.content)))

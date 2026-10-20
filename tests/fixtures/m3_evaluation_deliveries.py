@@ -28,6 +28,7 @@ from gridcrew_application.policy import Action, AuthorizationReader, SecurityAud
 from gridcrew_application.tasks import TaskRecord, TaskService, TaskStore
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.capability_results import CapabilityResultDocument
+from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_capabilities import (
     EvaluationCaseCapabilitySources,
     HistoricalCapabilityRegistration,
@@ -105,7 +106,11 @@ class EvaluationDeliveryFixture:
 
     @classmethod
     async def create(
-        cls, monkeypatch: pytest.MonkeyPatch, *, corpus: bool = False
+        cls,
+        monkeypatch: pytest.MonkeyPatch,
+        *,
+        corpus: bool = False,
+        case_id: CaseId = "file_verify-N01",
     ) -> "EvaluationDeliveryFixture":
         x = cls()
         from tests.fixtures.m3_model_call_inputs import inputs as base_inputs
@@ -127,7 +132,7 @@ class EvaluationDeliveryFixture:
                 if p.fixture is not None
                 and (p.fixture.fixture_key, p.fixture.version) == ("file.records", 1)
             )
-            goal_payload = next(p for p in payloads if p.case_id == "file_verify-N01")
+            goal_payload = next(p for p in payloads if p.case_id == case_id)
             monkeypatch.setattr(
                 "tests.fixtures.m3_model_messages.approved_model_payloads",
                 lambda: (
@@ -331,7 +336,7 @@ class EvaluationDeliveryFixture:
                     round=number,
                     case_id=v.case_id,
                     task_id=c.owner_id
-                    if (number, v.case_id) == (1, "file_verify-N01")
+                    if (number, v.case_id) == (1, case_id)
                     else uuid5(run_id, f"{number}:{v.case_id}"),
                     input_digest=c.input_digest,
                 )
@@ -344,7 +349,7 @@ class EvaluationDeliveryFixture:
             run_id=run_id,
             run_checksum=checksum,
             round_number=1,
-            case_id="file_verify-N01",
+            case_id=case_id,
             task_id=c.owner_id,
             runs=(run,),
         )
@@ -352,7 +357,7 @@ class EvaluationDeliveryFixture:
             run_id=run_id,
             run_checksum=checksum,
             round_number=1,
-            case_id="file_verify-N01",
+            case_id=case_id,
             task_id=c.owner_id,
             native_source_checksum=native_model_source_checksum(x.native),
             calls=(),

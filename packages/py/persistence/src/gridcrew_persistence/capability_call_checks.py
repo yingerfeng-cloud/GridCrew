@@ -26,6 +26,7 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadInput
+from gridcrew_contracts.document_facts import DocumentFactsInput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspectionInput
 from gridcrew_contracts.registry import RegistryGovernance
@@ -116,7 +117,7 @@ class SqlCapabilityCallChecks:
             if refreshed != parent:
                 raise InvalidMutation("Nested action permissions changed during validation")
         parameters = parent.parameters
-        if isinstance(parameters, DocumentCitationInput):
+        if isinstance(parameters, (DocumentCitationInput, DocumentFactsInput)):
             parameters = parameters.document
         if type(parameters) is not checked.contract.input_type:
             raise InvalidMutation("Nested parameters differ from the actual Skill tool contract")
@@ -336,7 +337,7 @@ class SqlCapabilityCallChecks:
                 raise InvalidMutation(
                     "File call parameters differ from the actual immutable version"
                 )
-        elif isinstance(parameters, (DocumentReadInput, DocumentCitationInput)):
+        elif isinstance(parameters, (DocumentReadInput, DocumentCitationInput, DocumentFactsInput)):
             connectors = [ref for ref in visited if ref.kind == "connector"]
             if len(connectors) != 1:
                 raise InvalidMutation("Document call requires its one actual pinned connector")

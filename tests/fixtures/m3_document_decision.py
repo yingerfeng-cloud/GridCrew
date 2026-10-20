@@ -14,6 +14,7 @@ from gridcrew_contracts.connector_environments import (
     StoredConnectorEnvironmentSnapshot,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_domain.assembly import AssetKind, AssetVersionReference, payload_checksum
 from gridcrew_domain.registry import RegistryDefinition, canonical_object
@@ -30,6 +31,7 @@ def citation_graph(
     document: DocumentReadInput | None = None,
     credential_ref: str | None = None,
     citation_lines: tuple[int, int] = (1, 1),
+    fact_locators: tuple[str, ...] | None = None,
 ) -> ConnectorEnvironmentRecord:
     old = d.records[d.skill.object_id].reference
     binding = document_connector_binding()
@@ -49,7 +51,9 @@ def citation_graph(
         tool.reference, replace(tool.definition, dependencies=(connector.descriptor(),))
     )
     d.records[tool.reference.object_id] = tool
-    skill = d.version(CITATION_SKILL_BINDING, uuid4())
+    skill = d.version(
+        DOCUMENT_FACT_SKILL_BINDING if fact_locators else CITATION_SKILL_BINDING, uuid4()
+    )
     skill = d.finish_version(
         skill.reference, replace(skill.definition, dependencies=(tool.descriptor(),))
     )
@@ -123,8 +127,14 @@ def citation_graph(
                             expected_checksum=d.m.references[1].checksum,
                         )
                     ).model_dump(mode="json"),
-                    "start_line": citation_lines[0],
-                    "end_line": citation_lines[1],
+                    **(
+                        {"locators": fact_locators}
+                        if fact_locators
+                        else {
+                            "start_line": citation_lines[0],
+                            "end_line": citation_lines[1],
+                        }
+                    ),
                 }
             ),
         }

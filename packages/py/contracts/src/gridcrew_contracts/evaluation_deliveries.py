@@ -18,6 +18,7 @@ class ObservedDeliveryResult(FrozenContract):
         "document_read",
         "document_citation",
         "document_publication",
+        "document_facts",
     ]
 
 

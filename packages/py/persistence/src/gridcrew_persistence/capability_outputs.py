@@ -30,6 +30,7 @@ from gridcrew_application.capability_identity import (
     nested_tool_request_hash,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
@@ -41,6 +42,7 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.document_tool_dispatches import (
     DOCUMENT_TOOL_BINDING,
@@ -1091,7 +1093,9 @@ class SqlTaskCapabilityOutputs:
             )
             prior[dependency.step_key] = previous
         parameters = state.source.decision.materialize(original.step.step_key, prior)
-        if parent is not None and isinstance(parameters, DocumentCitationInput):
+        if parent is not None and isinstance(
+            parameters, (DocumentCitationInput, DocumentFactsInput)
+        ):
             parameters = parameters.document
         if (
             type(parameters) is not contract.input_type
@@ -1298,6 +1302,10 @@ class SqlTaskCapabilityOutputs:
                     output, DocumentCitationOutput
                 ):
                     rebuilt = await cite_document(parameters, tools)
+                elif isinstance(parameters, DocumentFactsInput) and isinstance(
+                    output, DocumentFactsOutput
+                ):
+                    rebuilt = await extract_document_facts(parameters, tools)
                 else:
                     raise InvalidMutation(
                         "Stored Skill has no trusted deterministic result verifier"

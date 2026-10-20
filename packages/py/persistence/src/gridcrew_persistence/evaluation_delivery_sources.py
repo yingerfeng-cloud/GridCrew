@@ -30,6 +30,7 @@ from gridcrew_application.task_delivery import (
 )
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
@@ -53,9 +54,9 @@ from gridcrew_contracts.task_agent import task_delivery_request_checksum
 from gridcrew_contracts.task_delivery import (
     TASK_DELIVERY_KIND,
     TASK_DELIVERY_SOURCE,
-    TaskAgentDeliveryDocument,
     TaskAgentDeliveryEvidence,
 )
+from gridcrew_contracts.task_delivery_v2 import parse_task_delivery
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -91,6 +92,7 @@ def delivery_source_verifier_checksum() -> str:
                     (
                         "evaluation_delivery_observations.py",
                         "task_delivery.py",
+                        "document_facts.py",
                         "evaluation_preparation.py",
                     ),
                 ),
@@ -99,6 +101,8 @@ def delivery_source_verifier_checksum() -> str:
                     (
                         "evaluation_deliveries.py",
                         "task_delivery.py",
+                        "task_delivery_v2.py",
+                        "document_facts.py",
                         "platform_skills.py",
                         "document_connector.py",
                     ),
@@ -650,7 +654,7 @@ class SqlEvaluationDeliverySources:
         ):
             raise InvalidMutation("Delivery output, link or TaskDeliverable graph differs")
         downloaded = await reads.download(proof.output, 131072)
-        document = TaskAgentDeliveryDocument.model_validate_json(downloaded.content)
+        document = parse_task_delivery(downloaded.content)
         if (
             assembly_bytes(document.model_dump(mode="json")) != downloaded.content
             or (
@@ -675,7 +679,7 @@ class SqlEvaluationDeliverySources:
                 "Delivery document differs from its exact original complete request"
             )
         actual_summary = {
-            "profile": TASK_DELIVERY_SOURCE,
+            "profile": document.profile,
             "step_count": len(document.results),
             "tool_operations": document.tool_operations,
             "manifest_checksum": proof.output.checksum,
@@ -690,6 +694,7 @@ class SqlEvaluationDeliverySources:
             "document_read": DocumentReadOutput,
             "document_citation": DocumentCitationOutput,
             "document_publication": DocumentPublicationReceipt,
+            "document_facts": DocumentFactsOutput,
         }
         for step in document.results:
             result = step.receipt

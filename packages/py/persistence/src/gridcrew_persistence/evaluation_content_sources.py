@@ -29,6 +29,7 @@ from gridcrew_application.artifacts import (
     ArtifactVersionRecord,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.evaluation_approval_sources import HistoricalApprovalNativeReader
 from gridcrew_application.evaluation_decision_sources import (
     EvaluationDecisionAnalysisReader,
@@ -39,6 +40,7 @@ from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.document_tool_dispatches import (
     DOCUMENT_TOOL_BINDING,
     DocumentToolDispatchDocument,
@@ -143,6 +145,7 @@ class SqlEvaluationContentSources:
                             (
                                 "agent_decisions.py",
                                 "platform_skills.py",
+                                "document_facts.py",
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
                                 "connector_environments.py",
@@ -173,6 +176,7 @@ class SqlEvaluationContentSources:
                                 "document_connector.py",
                                 "document_transport.py",
                                 "platform_skills.py",
+                                "document_facts.py",
                                 "document_publications.py",
                                 "task_publication_previews.py",
                                 "task_publication_results.py",
@@ -413,7 +417,7 @@ class SqlEvaluationContentSources:
             prior[receipt.step_key] = rebuilt[1]
         parameters = materialize_checked_step(checked.steps, parent.step.step_key, prior)
         if isinstance(frame, TaskAgentNestedToolRequest) and isinstance(
-            parameters, DocumentCitationInput
+            parameters, (DocumentCitationInput, DocumentFactsInput)
         ):
             parameters = parameters.document
         doc = CapabilityResultDocument.model_validate(row.body)
@@ -544,6 +548,10 @@ class SqlEvaluationContentSources:
                 output, DocumentCitationOutput
             ):
                 rebuilt_skill = await cite_document(parameters, tools)
+            elif isinstance(parameters, DocumentFactsInput) and isinstance(
+                output, DocumentFactsOutput
+            ):
+                rebuilt_skill = await extract_document_facts(parameters, tools)
             else:
                 return None
             if rebuilt_skill != output:

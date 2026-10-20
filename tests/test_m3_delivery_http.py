@@ -81,7 +81,9 @@ async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_
                     f.blobs.data[version.object_key][0], strict=True
                 )
             else:
-                document = (await TaskAgentDeliveryAssembler(f.outputs).prepare(d.request)).document
+                material = await TaskAgentDeliveryAssembler(f.outputs).prepare(d.request)
+                assert isinstance(material.document, TaskAgentDeliveryDocument)
+                document = material.document
             step = document.results[0]
             assert step.result.kind == "document_citation"
             assert step.receipt == receipt and document.plan == delivery.plan

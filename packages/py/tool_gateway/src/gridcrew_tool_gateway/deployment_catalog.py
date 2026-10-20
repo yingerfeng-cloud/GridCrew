@@ -15,14 +15,17 @@ from gridcrew_application.execution import (
     BUILTIN_TASK_WORKFLOW_BUILD,
 )
 from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.document_publications import (
     PUBLICATION_CONNECTOR_BINDING,
     PUBLICATION_TOOL_BINDING,
 )
+from gridcrew_contracts.document_tool_dispatches import DOCUMENT_TOOL_BINDING
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 
 from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
 from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
@@ -32,6 +35,7 @@ def packaged_dependency_requirements() -> dict[
 ]:
     return {
         **platform_dependency_requirements(),
+        (AssetKind.SKILL, DOCUMENT_FACT_SKILL_BINDING): ((AssetKind.TOOL, DOCUMENT_TOOL_BINDING),),
         (AssetKind.TOOL, PUBLICATION_TOOL_BINDING): (
             (AssetKind.CONNECTOR, PUBLICATION_CONNECTOR_BINDING),
         ),
@@ -80,6 +84,7 @@ def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
             document_connector_binding(),
             *publication_bindings(),
             *platform_bindings(),
+            document_fact_binding(),
         ),
         required_dependencies=packaged_dependency_requirements(),
     )

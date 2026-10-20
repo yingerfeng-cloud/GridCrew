@@ -11,6 +11,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.platform_skills import (
@@ -31,7 +32,11 @@ from gridcrew_contracts.task_delivery import (
     DeliveredFileVerification,
     DocumentReadFacts,
     TaskAgentDeliveryDocument,
-    TaskDeliveredStep,
+)
+from gridcrew_contracts.task_delivery_v2 import (
+    DeliveredDocumentFacts,
+    DeliveryDocument,
+    TaskAgentDeliveryDocumentV2,
 )
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -66,12 +71,12 @@ class TaskDeliveryOutputs(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class TaskDeliveryContent:
-    document: TaskAgentDeliveryDocument = field(repr=False)
+    document: DeliveryDocument = field(repr=False)
     content: bytes = field(repr=False)
     checksum: str
 
 
-def _facts(output: FrozenContract) -> DeliveredFacts:
+def _facts(output: FrozenContract) -> DeliveredFacts | DeliveredDocumentFacts:
     # Exact installed output types only; neither model-authored tags nor subclasses choose a path.
     if type(output) not in (
         FileInspectionOutput,
@@ -79,6 +84,7 @@ def _facts(output: FrozenContract) -> DeliveredFacts:
         DocumentReadOutput,
         DocumentCitationOutput,
         DocumentPublicationReceipt,
+        DocumentFactsOutput,
     ):
         raise InvalidMutation("Delivery output has an unsupported capability contract")
     output = type(output).model_validate_json(output.model_dump_json(), strict=True)
@@ -90,6 +96,8 @@ def _facts(output: FrozenContract) -> DeliveredFacts:
         return DeliveredDocumentCitation(facts=output)
     if isinstance(output, DocumentPublicationReceipt):
         return DeliveredDocumentPublication(facts=output)
+    if isinstance(output, DocumentFactsOutput):
+        return DeliveredDocumentFacts(facts=output)
     assert isinstance(output, DocumentReadOutput)
     return DeliveredDocumentRead(
         facts=DocumentReadFacts.model_validate(
@@ -116,7 +124,7 @@ class TaskAgentDeliveryAssembler:
         receipts = {r.step_key: r for r in request.receipts}
         c = request.decision.inputs.context
         try:
-            document = TaskAgentDeliveryDocument(
+            fields = dict(
                 scope=c.scope,
                 task_id=c.owner_id,
                 release=c.release,
@@ -126,7 +134,7 @@ class TaskAgentDeliveryAssembler:
                 plan=request.plan,
                 approval=request.approval,
                 results=tuple(
-                    TaskDeliveredStep(
+                    dict(
                         receipt=receipts[key],
                         depends_on=tuple(sorted(expected[key].depends_on)),
                         result=_facts(outputs[key]),
@@ -135,6 +143,11 @@ class TaskAgentDeliveryAssembler:
                 ),
                 tool_operations=sum(r.tool_operations for r in request.receipts),
             )
+            document: DeliveryDocument
+            if any(type(v) is DocumentFactsOutput for v in outputs.values()):
+                document = TaskAgentDeliveryDocumentV2.model_validate(fields)
+            else:
+                document = TaskAgentDeliveryDocument.model_validate(fields)
         except ValidationError:
             raise InvalidMutation("Delivery output violates its bounded factual contract") from None
         raw = assembly_bytes(document.model_dump(mode="json"))

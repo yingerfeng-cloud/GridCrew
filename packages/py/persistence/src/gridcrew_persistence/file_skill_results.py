@@ -6,4 +6,4 @@ from gridcrew_persistence.platform_skill_results import _SqlPlatformSkillResults
 
 
 class SqlFileSkillResults(_SqlPlatformSkillResults):
-    _profile: ClassVar[Literal["file", "citation"]] = "file"
+    _profile: ClassVar[Literal["file", "citation", "facts"]] = "file"

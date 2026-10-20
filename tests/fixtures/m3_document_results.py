@@ -27,6 +27,7 @@ async def document_result_fixture(
     timeout_seconds: int | None = None,
     prepare_parent: bool = True,
     citation_lines: tuple[int, int] = (1, 1),
+    document_key: str = "document.v1",
 ) -> tuple[FileResultFixture, SqlDocumentToolResults, TaskDocumentReadGateway]:
     f, dispatches, _ = await document_call_fixture(
         monkeypatch,
@@ -36,7 +37,7 @@ async def document_result_fixture(
         citation_lines=citation_lines,
         origin=origin,
         document=DocumentReadInput(
-            document_key="document.v1", document_version=1, expected_checksum=checksum
+            document_key=document_key, document_version=1, expected_checksum=checksum
         ),
     )
     actions = (

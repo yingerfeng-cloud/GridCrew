@@ -33,6 +33,7 @@ from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.document_fact_skill_results import SqlDocumentFactSkillResults
 from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
@@ -81,6 +82,7 @@ from gridcrew_tool_gateway.document_connector import (
     ConnectorCredentialResolver,
     document_connector_binding,
 )
+from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
@@ -97,6 +99,7 @@ from temporalio.client import Client
 from gridcrew_worker_tool.capability_activities import TaskCapabilityActivities
 from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 from gridcrew_worker_tool.publication_preview_activities import (
@@ -279,6 +282,17 @@ def capability_activities(
         outputs,
         deployed[CITATION_SKILL_BINDING],
     )
+    fact_skills = SqlDocumentFactSkillResults(
+        sessions,
+        checks,
+        attempts,
+        native,
+        authorization,
+        bindings.collector,
+        artifacts,
+        outputs,
+        document_fact_binding(),
+    )
     publication_store = SqlTaskPublicationDispatches(
         SqlPublicationWriteChecks(
             bindings.decisions,
@@ -312,6 +326,7 @@ def capability_activities(
             artifacts,
             PublicationPreviewCredentials(bindings.credentials),
         ),
+        document_fact_skill=TaskDocumentFactSkillExecutor(fact_skills, doc_gateway, doc_results),
     )
     return CapabilityComposition(
         TaskAgentPlanActivities(plan_reader),

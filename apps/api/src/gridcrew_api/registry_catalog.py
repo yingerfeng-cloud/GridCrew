@@ -15,6 +15,11 @@ from gridcrew_application.registry import RegistryNotReady
 from gridcrew_application.registry_resolution import DependencyResolutionError, DeploymentCatalog
 from gridcrew_contracts.assembly import CapabilitySchemasContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import (
+    DOCUMENT_FACT_SKILL_BINDING,
+    DocumentFactsInput,
+    DocumentFactsOutput,
+)
 from gridcrew_contracts.document_publications import (
     PUBLICATION_CONNECTOR_BINDING,
     PUBLICATION_TOOL_BINDING,
@@ -101,6 +106,12 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             "读取固定资料并生成可核对的来源引用。",
             DocumentCitationInput.model_json_schema(),
             DocumentCitationOutput.model_json_schema(),
+        ),
+        DOCUMENT_FACT_SKILL_BINDING: (
+            "资料事实提取技能",
+            "读取固定资料版本并按指定字段提取事实和记录数。保留来源回执。",
+            DocumentFactsInput.model_json_schema(),
+            DocumentFactsOutput.model_json_schema(),
         ),
     }
     description = descriptions.get(binding.binding_id)

@@ -1,4 +1,4 @@
-"""Actual composition/catalog/qualification code with explicit SQL/IAM/client boundaries."""
+"""Actual composition/catalog/qualification; SQL/IAM/native and journal admission are ports."""
 
 from importlib.resources import files
 from pathlib import Path
@@ -101,6 +101,11 @@ async def test_dispatch_factory_runs_actual_scoped_qualification_before_native_s
         "ExecutionFactService",
         lambda *a, **k: SimpleNamespace(resolve_employee_release=f.resolve_release),
     )
+    # This old scoped-qualification fixture has metadata-only journal pins, not
+    # original M1 journal bytes or a live admitted service. Model that boundary
+    # explicitly; production startup must still use its real journal reader.
+    journal = SimpleNamespace(require_start=AsyncMock())
+    monkeypatch.setattr(dispatch_factory, "GatewayEvaluationJournalReader", lambda *a, **k: journal)
     qualification = dispatch_factory.task_start_qualification(
         generated_settings(), cast(AsyncEngine, None), cast(AuthorizationService, f)
     )
@@ -115,6 +120,7 @@ async def test_dispatch_factory_runs_actual_scoped_qualification_before_native_s
     if change == "none":
         await qualification.require_current(dispatch)
         assert f.auth_calls[-1]["request"].action == "evaluation:run"
+        journal.require_start.assert_awaited_once()
     else:
         with pytest.raises((AuthorizationDenied, InvalidMutation)):
             await qualification.require_current(dispatch)

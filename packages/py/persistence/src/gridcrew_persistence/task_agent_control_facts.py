@@ -29,9 +29,9 @@ from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_contracts.task_delivery import (
     TASK_DELIVERY_KIND,
     TASK_DELIVERY_SOURCE,
-    TaskAgentDeliveryDocument,
     TaskAgentDeliveryEvidence,
 )
+from gridcrew_contracts.task_delivery_v2 import parse_task_delivery
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -500,7 +500,7 @@ async def read_delivery_for_result(
         subject, doc.output.artifact_id, doc.output.artifact_version, max_bytes=doc.output_bytes
     )
     try:
-        manifest = TaskAgentDeliveryDocument.model_validate_json(download.content, strict=True)
+        manifest = parse_task_delivery(download.content)
     except ValidationError:
         raise ResourceConflict("Committed Agent delivery content is invalid") from None
     if (
@@ -532,7 +532,7 @@ async def read_delivery_for_result(
         )
         or facts.result.content_summary
         != {
-            "profile": TASK_DELIVERY_SOURCE,
+            "profile": manifest.profile,
             "step_count": len(manifest.results),
             "tool_operations": manifest.tool_operations,
             "manifest_checksum": doc.output.checksum,

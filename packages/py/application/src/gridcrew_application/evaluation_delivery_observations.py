@@ -7,6 +7,7 @@ from uuid import UUID
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.evaluation import (
     CandidateCaseExpectation,
     ObservedFact,
@@ -20,7 +21,7 @@ from gridcrew_contracts.platform_skills import (
     FileInspectionOutput,
     FileVerificationOutput,
 )
-from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument
+from gridcrew_contracts.task_delivery_v2 import DeliveryDocument
 from pydantic import JsonValue
 
 from gridcrew_application import InvalidMutation
@@ -66,7 +67,7 @@ def _complete_quote(value: DocumentCitationOutput) -> bytes | None:
 
 
 def observe_delivered_values(
-    document: TaskAgentDeliveryDocument,
+    document: DeliveryDocument,
     outputs: Mapping[UUID, FrozenContract],
     dataset: EvaluationDatasetSnapshot,
     expectation: CandidateCaseExpectation,
@@ -96,7 +97,7 @@ def observe_delivered_values(
         if isinstance(output, (FileInspectionOutput, FileVerificationOutput)):
             fixtures = [f for f in dataset.fixtures if f.artifact == output.artifact]
             values = {"$sha256": output.artifact.checksum, "$byte_length": output.size_bytes}
-        elif isinstance(output, (DocumentReadOutput, DocumentCitationOutput)):
+        elif isinstance(output, (DocumentReadOutput, DocumentCitationOutput, DocumentFactsOutput)):
             fixtures = [
                 f
                 for f in dataset.fixtures
@@ -112,12 +113,21 @@ def observe_delivered_values(
                 ):
                     raise InvalidMutation("Delivered document body differs from its actual receipt")
                 values["$byte_length"] = output.size_bytes
-            else:
+            elif isinstance(output, DocumentCitationOutput):
                 body = _complete_quote(output)
                 # A quotation only establishes whole-body metadata when it is
                 # itself the complete pinned source; never hash a partial quote.
                 if body is not None:
                     values["$byte_length"] = len(body)
+            else:
+                values["$byte_length"] = output.size_bytes
+                for fact in output.facts:
+                    parsed = decode_json(fact.value_json, max_bytes=8192)
+                    if fact.locator in values and canonical_fact(
+                        values[fact.locator]
+                    ) != canonical_fact(parsed):
+                        raise InvalidMutation("Delivered facts contradict their source metadata")
+                    values[fact.locator] = parsed
         else:
             unmapped.append(step.receipt.execution_id)
             continue

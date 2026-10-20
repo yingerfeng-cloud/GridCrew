@@ -20,6 +20,7 @@ from gridcrew_application.capability_identity import (
     nested_tool_request_hash,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.capability_results import (
@@ -28,6 +29,7 @@ from gridcrew_contracts.capability_results import (
     CapabilityResultDocument,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import DocumentFactsInput
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import assembly_bytes
@@ -63,7 +65,7 @@ from tests.fixtures.m3_capability_calls import ACTIONS, CallFixture, call_fixtur
 
 
 class OutputFixture:
-    parameters: FileInspectionInput | DocumentCitationInput
+    parameters: FileInspectionInput | DocumentCitationInput | DocumentFactsInput
     tool_value: FrozenContract
     expected: FrozenContract
     child: SkillRunResult | ToolCallResult
@@ -155,7 +157,7 @@ class OutputFixture:
 
     async def read_document(self, request: DocumentReadInput) -> DocumentReadOutput:
         assert (
-            isinstance(self.parameters, DocumentCitationInput)
+            isinstance(self.parameters, (DocumentCitationInput, DocumentFactsInput))
             and request == self.parameters.document
         )
         assert isinstance(self.tool_value, DocumentReadOutput)
@@ -551,7 +553,8 @@ async def output_fixture(
         step=TaskAgentStep(step_key="first", capability=f.f.f.d.skill, tool_operations=1),
     )
     out.parameters = cast(
-        FileInspectionInput | DocumentCitationInput, source.decision.materialize("first", {})
+        FileInspectionInput | DocumentCitationInput | DocumentFactsInput,
+        source.decision.materialize("first", {}),
     )
     chain = f.f.f.chain
     native = TaskAgentNativeAttempt(
@@ -577,7 +580,7 @@ async def output_fixture(
         skill_value = await verify_file(out.parameters, out)
         tool_parameters = out.parameters
     else:
-        assert isinstance(out.parameters, DocumentCitationInput)
+        assert isinstance(out.parameters, (DocumentCitationInput, DocumentFactsInput))
         data = f.f.f.d.m.sources[1]
         out.tool_value = DocumentReadOutput(
             request_key="software-read",
@@ -591,7 +594,11 @@ async def output_fixture(
             content_base64=base64.b64encode(data.content).decode(),
             data_time=datetime.now(UTC),
         )
-        skill_value = await cite_document(out.parameters, out)
+        skill_value = (
+            await cite_document(out.parameters, out)
+            if isinstance(out.parameters, DocumentCitationInput)
+            else await extract_document_facts(out.parameters, out)
+        )
         tool_parameters = out.parameters.document
     child, _ = out.store_result(
         TaskAgentNestedToolRequest(parent=producer, tool=f.f.f.d.tool),

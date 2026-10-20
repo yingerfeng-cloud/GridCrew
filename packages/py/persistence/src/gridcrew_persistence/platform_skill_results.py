@@ -1,4 +1,4 @@
-"""Shared publication for two fixed platform Skills; no raw output or Task state authority."""
+"""Shared publication for fixed platform Skills; no raw output or Task state authority."""
 
 from datetime import UTC, datetime
 from typing import ClassVar, Literal
@@ -15,11 +15,17 @@ from gridcrew_application.capability_identity import (
     capability_operation_id,
     capability_request_hash,
 )
+from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.model_execution import NativeTaskAgentAttemptVerifier
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
 from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_facts import (
+    DOCUMENT_FACT_SKILL_BINDING,
+    DocumentFactsInput,
+    DocumentFactsOutput,
+)
 from gridcrew_contracts.document_tool_dispatches import DOCUMENT_TOOL_BINDING
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING
 from gridcrew_contracts.platform_skills import (
@@ -99,7 +105,7 @@ def _request(request: TaskAgentStepRequest) -> TaskAgentStepRequest:
 
 
 class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
-    _profile: ClassVar[Literal["file", "citation"]]
+    _profile: ClassVar[Literal["file", "citation", "facts"]]
 
     def __init__(
         self,
@@ -130,8 +136,15 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
                 DOCUMENT_TOOL_BINDING,
                 "Citation Skill",
             )
+        elif self._profile == "facts":
+            self._input_type, self._output_type = DocumentFactsInput, DocumentFactsOutput
+            skill_id, self._tool_id, self._label = (
+                DOCUMENT_FACT_SKILL_BINDING,
+                DOCUMENT_TOOL_BINDING,
+                "Document fact Skill",
+            )
         else:
-            raise ValueError("Only the two fixed platform Skill profiles are supported")
+            raise ValueError("Only fixed platform Skill profiles are supported")
         if (
             binding.kind,
             binding.binding_id,
@@ -409,6 +422,13 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         ):
             tools = _VerifiedChild(parameters.document, value)
             output = await cite_document(parameters, tools)
+        elif (
+            self._profile == "facts"
+            and isinstance(parameters, DocumentFactsInput)
+            and isinstance(value, DocumentReadOutput)
+        ):
+            tools = _VerifiedChild(parameters.document, value)
+            output = await extract_document_facts(parameters, tools)
         else:
             raise InvalidMutation(
                 f"{self._label} child does not satisfy its real typed Tool contract"
