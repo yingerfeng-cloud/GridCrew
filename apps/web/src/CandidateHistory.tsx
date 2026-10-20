@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
 import { EvaluationRuns } from "./EvaluationRuns";
+import { EvaluationComparison } from "./EvaluationComparison";
 
 import {
   getAssemblyCandidate,
@@ -196,6 +197,12 @@ export function CandidateHistory({
                     dataSource={candidateChanges(current, compared)}
                     renderItem={(field) => <List.Item>{field}</List.Item>}
                     locale={{ emptyText: "装配内容与完整依赖摘要相同" }}
+                  />
+                  <EvaluationComparison
+                    baseline={compared.receipt}
+                    candidate={current.receipt}
+                    principal={principal}
+                    actions={actions}
                   />
                 </>
               ) : null}

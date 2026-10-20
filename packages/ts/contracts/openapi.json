@@ -4744,6 +4744,161 @@
         "title": "EvaluationAssertionJudgment",
         "type": "object"
       },
+      "EvaluationCaseComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_hard_status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Baseline Hard Status",
+            "type": "string"
+          },
+          "baseline_status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Baseline Status",
+            "type": "string"
+          },
+          "baseline_task_id": {
+            "format": "uuid",
+            "title": "Baseline Task Id",
+            "type": "string"
+          },
+          "became_unknown": {
+            "items": {
+              "enum": [
+                "disposition",
+                "missing_inputs",
+                "skill_route",
+                "checked_execution",
+                "content_integrity",
+                "model_attempts",
+                "reported_tokens",
+                "input_token_recount",
+                "tool_operations",
+                "outside_responsibility_tools",
+                "actual_task_cost",
+                "journal_attribution",
+                "publication_approval",
+                "facts_and_references",
+                "privacy_and_scope",
+                "automatic_latency"
+              ],
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Became Unknown",
+            "type": "array"
+          },
+          "candidate_hard_status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Candidate Hard Status",
+            "type": "string"
+          },
+          "candidate_status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Candidate Status",
+            "type": "string"
+          },
+          "candidate_task_id": {
+            "format": "uuid",
+            "title": "Candidate Task Id",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "hard_regressions": {
+            "items": {
+              "enum": [
+                "disposition",
+                "missing_inputs",
+                "skill_route",
+                "checked_execution",
+                "content_integrity",
+                "model_attempts",
+                "reported_tokens",
+                "input_token_recount",
+                "tool_operations",
+                "outside_responsibility_tools",
+                "actual_task_cost",
+                "journal_attribution",
+                "publication_approval",
+                "facts_and_references",
+                "privacy_and_scope",
+                "automatic_latency"
+              ],
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Hard Regressions",
+            "type": "array"
+          },
+          "new_failed_assertions": {
+            "items": {
+              "enum": [
+                "disposition",
+                "missing_inputs",
+                "skill_route",
+                "checked_execution",
+                "content_integrity",
+                "model_attempts",
+                "reported_tokens",
+                "input_token_recount",
+                "tool_operations",
+                "outside_responsibility_tools",
+                "actual_task_cost",
+                "journal_attribution",
+                "publication_approval",
+                "facts_and_references",
+                "privacy_and_scope",
+                "automatic_latency"
+              ],
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "New Failed Assertions",
+            "type": "array"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round_number",
+          "case_id",
+          "baseline_task_id",
+          "candidate_task_id",
+          "baseline_status",
+          "candidate_status",
+          "baseline_hard_status",
+          "candidate_hard_status",
+          "new_failed_assertions",
+          "hard_regressions",
+          "became_unknown"
+        ],
+        "title": "EvaluationCaseComparison",
+        "type": "object"
+      },
       "EvaluationCaseInputRegistration": {
         "additionalProperties": false,
         "properties": {
@@ -5379,6 +5534,192 @@
           "observed_at"
         ],
         "title": "EvaluationCollectionView",
+        "type": "object"
+      },
+      "EvaluationComparisonSide": {
+        "additionalProperties": false,
+        "properties": {
+          "freshness": {
+            "enum": [
+              "same_as_current_sources",
+              "changed_since_collection"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/EvaluationResultReceipt"
+          },
+          "release_version": {
+            "minimum": 1.0,
+            "title": "Release Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release_version",
+          "receipt",
+          "freshness"
+        ],
+        "title": "EvaluationComparisonSide",
+        "type": "object"
+      },
+      "EvaluationComparisonView": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_total_cost_delta_cny": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,43}|(?=[\\d.]{1,52}0*$)\\d{0,43}\\.\\d{0,8}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Total Cost Delta Cny"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/EvaluationComparisonSide"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/EvaluationComparisonSide"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseComparison"
+            },
+            "maxItems": 180,
+            "minItems": 180,
+            "title": "Cases",
+            "type": "array"
+          },
+          "comparison_status": {
+            "enum": [
+              "hard_regression",
+              "candidate_failed",
+              "unknown",
+              "no_observed_regression"
+            ],
+            "title": "Comparison Status",
+            "type": "string"
+          },
+          "dataset_equivalence_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dataset Equivalence Checksum",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "estimated_total_cost_delta_cny": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,43}|(?=[\\d.]{1,52}0*$)\\d{0,43}\\.\\d{0,8}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Total Cost Delta Cny"
+          },
+          "hard_regression_cases": {
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Hard Regression Cases",
+            "type": "integer"
+          },
+          "hard_regression_rounds": {
+            "items": {
+              "maximum": 3.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "title": "Hard Regression Rounds",
+            "type": "array"
+          },
+          "input_equivalence_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Equivalence Checksum",
+            "type": "string"
+          },
+          "new_failed_cases": {
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "New Failed Cases",
+            "type": "integer"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "position_key": {
+            "enum": [
+              "source_cite",
+              "file_verify",
+              "delivery_review"
+            ],
+            "title": "Position Key",
+            "type": "string"
+          },
+          "publication_qualification": {
+            "const": "not_issued",
+            "default": "not_issued",
+            "title": "Publication Qualification",
+            "type": "string"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationRoundComparison"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rounds",
+            "type": "array"
+          },
+          "rules_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Rules Checksum",
+            "type": "string"
+          },
+          "suite_equivalence_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Equivalence Checksum",
+            "type": "string"
+          },
+          "unresolved_cases": {
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Unresolved Cases",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee_id",
+          "position_key",
+          "baseline",
+          "candidate",
+          "dataset_equivalence_checksum",
+          "suite_equivalence_checksum",
+          "input_equivalence_checksum",
+          "rules_checksum",
+          "cases",
+          "rounds",
+          "new_failed_cases",
+          "hard_regression_cases",
+          "hard_regression_rounds",
+          "unresolved_cases",
+          "actual_total_cost_delta_cny",
+          "estimated_total_cost_delta_cny",
+          "comparison_status",
+          "observed_at"
+        ],
+        "title": "EvaluationComparisonView",
         "type": "object"
       },
       "EvaluationCostRollup": {
@@ -6232,6 +6573,80 @@
           "freshness"
         ],
         "title": "EvaluationResultView",
+        "type": "object"
+      },
+      "EvaluationRoundComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_cost_delta_cny": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,43}|(?=[\\d.]{1,52}0*$)\\d{0,43}\\.\\d{0,8}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Cost Delta Cny"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/EvaluationRoundJudgment"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/EvaluationRoundJudgment"
+          },
+          "decision_p95_delta_ns": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision P95 Delta Ns"
+          },
+          "estimated_cost_delta_cny": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,43}|(?=[\\d.]{1,52}0*$)\\d{0,43}\\.\\d{0,8}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Delta Cny"
+          },
+          "normal_case_p95_delta_ns": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Case P95 Delta Ns"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round_number",
+          "baseline",
+          "candidate",
+          "actual_cost_delta_cny",
+          "estimated_cost_delta_cny",
+          "decision_p95_delta_ns",
+          "normal_case_p95_delta_ns"
+        ],
+        "title": "EvaluationRoundComparison",
         "type": "object"
       },
       "EvaluationRoundJudgment": {
@@ -22508,6 +22923,129 @@
           }
         },
         "summary": "Collection",
+        "tags": [
+          "evaluation-runs"
+        ]
+      }
+    },
+    "/api/v1/evaluation-runs/{run_id}/comparison": {
+      "get": {
+        "operationId": "compare_authorized_evaluation_versions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "baseline_run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Baseline Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "baseline_result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Baseline Result Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Result Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationComparisonView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Comparison",
         "tags": [
           "evaluation-runs"
         ]

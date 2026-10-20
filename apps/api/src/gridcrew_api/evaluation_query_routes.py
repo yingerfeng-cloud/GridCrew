@@ -6,8 +6,15 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
+from gridcrew_application.evaluation_comparisons import (
+    CurrentEvaluationComparisonReader,
+    EvaluationComparisonService,
+)
+from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_queries import EvaluationQueryService
+from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_contracts import ErrorEnvelope
+from gridcrew_contracts.evaluation_comparisons import EvaluationComparisonView
 from gridcrew_contracts.evaluation_queries import (
     EvaluationCollectionView,
     EvaluationResultPage,
@@ -19,6 +26,9 @@ from gridcrew_api.registry_routes import ERRORS
 
 
 class EvaluationQueryRuntime(Protocol):
+    evaluation_suites: EvaluationSuiteService
+    evaluation_datasets: EvaluationDatasetService
+
     async def evaluation_read_queries(self) -> EvaluationQueryService: ...
 
 
@@ -104,3 +114,28 @@ def register_evaluation_query_routes(
     ) -> EvaluationResultView:
         private(response)
         return await (await service(request)).result(subject, run_id, result_id)
+
+    @app.get(
+        "/api/v1/evaluation-runs/{run_id}/comparison",
+        response_model=EvaluationComparisonView,
+        responses=errors,
+        tags=["evaluation-runs"],
+        operation_id="compare_authorized_evaluation_versions",
+    )
+    async def comparison(
+        run_id: UUID,
+        request: Request,
+        response: Response,
+        baseline_run_id: UUID,
+        baseline_result_id: UUID,
+        result_id: UUID,
+        subject: AuthorizationSubject = marker,
+    ) -> EvaluationComparisonView:
+        private(response)
+        runtime = cast(EvaluationQueryRuntime, request.app.state.runtime)
+        reader = CurrentEvaluationComparisonReader(
+            await service(request), runtime.evaluation_suites, runtime.evaluation_datasets
+        )
+        return await EvaluationComparisonService(reader).compare(
+            subject, baseline_run_id, baseline_result_id, run_id, result_id
+        )

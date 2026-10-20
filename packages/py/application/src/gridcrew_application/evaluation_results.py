@@ -56,7 +56,9 @@ def result_id(subject: AuthorizationSubject, key: str) -> UUID:
     return uuid5(RESULT_NAMESPACE, f"{subject.tenant_id}/{subject.principal_id}/{key}")
 
 
-def validate_result_source(record: EvaluationRunReadRecord, stored: StoredEvaluationResult) -> None:
+def validate_result_source(
+    record: EvaluationRunReadRecord, stored: StoredEvaluationResult | EvaluationResultView
+) -> None:
     d = stored.receipt.document
     s = record.snapshot
     if (

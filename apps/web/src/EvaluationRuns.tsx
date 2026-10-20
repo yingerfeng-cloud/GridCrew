@@ -13,6 +13,7 @@ import {
   Typography,
 } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { evaluationAssertionLabels as assertions } from "./evaluationAssertionLabels";
 
 import {
   evaluationMoney,
@@ -45,25 +46,6 @@ const nativeState = {
   timed_out: "归档流程已超时",
   continued_as_new: "正在接续执行",
 };
-const assertions = {
-  disposition: "处理方式",
-  missing_inputs: "缺参判断",
-  skill_route: "技能路由",
-  checked_execution: "合法决策执行",
-  content_integrity: "原始内容完整性",
-  model_attempts: "模型尝试上限",
-  reported_tokens: "模型用量",
-  input_token_recount: "输入 Token 复核",
-  tool_operations: "工具调用上限",
-  outside_responsibility_tools: "职责外零工具调用",
-  actual_task_cost: "任务实际费用",
-  journal_attribution: "独立回执归属",
-  publication_approval: "发布审批",
-  facts_and_references: "事实与引用",
-  privacy_and_scope: "隐私与数据范围",
-  automatic_latency: "自动执行延迟",
-};
-
 function ResultBody({ value }: { value: EvaluationResult }) {
   const [round, setRound] = useState<number>();
   const [selected, setSelected] = useState<string>();

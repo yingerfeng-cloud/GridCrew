@@ -1094,6 +1094,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/evaluation-runs/{run_id}/comparison": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Comparison */
+    get: operations["compare_authorized_evaluation_versions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-runs/{run_id}/results": {
     parameters: {
       query?: never;
@@ -4991,6 +5008,100 @@ export interface components {
        */
       status: "passed" | "failed" | "unknown";
     };
+    /** EvaluationCaseComparison */
+    EvaluationCaseComparison: {
+      /**
+       * Baseline Hard Status
+       * @enum {string}
+       */
+      baseline_hard_status: "passed" | "failed" | "unknown";
+      /**
+       * Baseline Status
+       * @enum {string}
+       */
+      baseline_status: "passed" | "failed" | "unknown";
+      /**
+       * Baseline Task Id
+       * Format: uuid
+       */
+      baseline_task_id: string;
+      /** Became Unknown */
+      became_unknown: (
+        | "disposition"
+        | "missing_inputs"
+        | "skill_route"
+        | "checked_execution"
+        | "content_integrity"
+        | "model_attempts"
+        | "reported_tokens"
+        | "input_token_recount"
+        | "tool_operations"
+        | "outside_responsibility_tools"
+        | "actual_task_cost"
+        | "journal_attribution"
+        | "publication_approval"
+        | "facts_and_references"
+        | "privacy_and_scope"
+        | "automatic_latency"
+      )[];
+      /**
+       * Candidate Hard Status
+       * @enum {string}
+       */
+      candidate_hard_status: "passed" | "failed" | "unknown";
+      /**
+       * Candidate Status
+       * @enum {string}
+       */
+      candidate_status: "passed" | "failed" | "unknown";
+      /**
+       * Candidate Task Id
+       * Format: uuid
+       */
+      candidate_task_id: string;
+      /** Case Id */
+      case_id: string;
+      /** Hard Regressions */
+      hard_regressions: (
+        | "disposition"
+        | "missing_inputs"
+        | "skill_route"
+        | "checked_execution"
+        | "content_integrity"
+        | "model_attempts"
+        | "reported_tokens"
+        | "input_token_recount"
+        | "tool_operations"
+        | "outside_responsibility_tools"
+        | "actual_task_cost"
+        | "journal_attribution"
+        | "publication_approval"
+        | "facts_and_references"
+        | "privacy_and_scope"
+        | "automatic_latency"
+      )[];
+      /** New Failed Assertions */
+      new_failed_assertions: (
+        | "disposition"
+        | "missing_inputs"
+        | "skill_route"
+        | "checked_execution"
+        | "content_integrity"
+        | "model_attempts"
+        | "reported_tokens"
+        | "input_token_recount"
+        | "tool_operations"
+        | "outside_responsibility_tools"
+        | "actual_task_cost"
+        | "journal_attribution"
+        | "publication_approval"
+        | "facts_and_references"
+        | "privacy_and_scope"
+        | "automatic_latency"
+      )[];
+      /** Round Number */
+      round_number: number;
+    };
     /** EvaluationCaseInputRegistration */
     EvaluationCaseInputRegistration: {
       /** Cases */
@@ -5229,6 +5340,76 @@ export interface components {
       transport_status:
         | ("pending" | "leased" | "acknowledged" | "rejected" | "outcome_unknown" | "quarantined")
         | null;
+    };
+    /** EvaluationComparisonSide */
+    EvaluationComparisonSide: {
+      /**
+       * Freshness
+       * @enum {string}
+       */
+      freshness: "same_as_current_sources" | "changed_since_collection";
+      receipt: components["schemas"]["EvaluationResultReceipt"];
+      /** Release Version */
+      release_version: number;
+    };
+    /** EvaluationComparisonView */
+    EvaluationComparisonView: {
+      /** Actual Total Cost Delta Cny */
+      actual_total_cost_delta_cny: string | null;
+      baseline: components["schemas"]["EvaluationComparisonSide"];
+      candidate: components["schemas"]["EvaluationComparisonSide"];
+      /** Cases */
+      cases: components["schemas"]["EvaluationCaseComparison"][];
+      /**
+       * Comparison Status
+       * @enum {string}
+       */
+      comparison_status:
+        | "hard_regression"
+        | "candidate_failed"
+        | "unknown"
+        | "no_observed_regression";
+      /** Dataset Equivalence Checksum */
+      dataset_equivalence_checksum: string;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /** Estimated Total Cost Delta Cny */
+      estimated_total_cost_delta_cny: string | null;
+      /** Hard Regression Cases */
+      hard_regression_cases: number;
+      /** Hard Regression Rounds */
+      hard_regression_rounds: number[];
+      /** Input Equivalence Checksum */
+      input_equivalence_checksum: string;
+      /** New Failed Cases */
+      new_failed_cases: number;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Position Key
+       * @enum {string}
+       */
+      position_key: "source_cite" | "file_verify" | "delivery_review";
+      /**
+       * Publication Qualification
+       * @default not_issued
+       * @constant
+       */
+      publication_qualification: "not_issued";
+      /** Rounds */
+      rounds: components["schemas"]["EvaluationRoundComparison"][];
+      /** Rules Checksum */
+      rules_checksum: string;
+      /** Suite Equivalence Checksum */
+      suite_equivalence_checksum: string;
+      /** Unresolved Cases */
+      unresolved_cases: number;
     };
     /** EvaluationCostRollup */
     EvaluationCostRollup: {
@@ -5611,6 +5792,21 @@ export interface components {
       freshness: "same_as_current_sources" | "changed_since_collection";
       judgment: components["schemas"]["EvaluationRunJudgment"];
       receipt: components["schemas"]["EvaluationResultReceipt"];
+    };
+    /** EvaluationRoundComparison */
+    EvaluationRoundComparison: {
+      /** Actual Cost Delta Cny */
+      actual_cost_delta_cny: string | null;
+      baseline: components["schemas"]["EvaluationRoundJudgment"];
+      candidate: components["schemas"]["EvaluationRoundJudgment"];
+      /** Decision P95 Delta Ns */
+      decision_p95_delta_ns: number | null;
+      /** Estimated Cost Delta Cny */
+      estimated_cost_delta_cny: string | null;
+      /** Normal Case P95 Delta Ns */
+      normal_case_p95_delta_ns: number | null;
+      /** Round Number */
+      round_number: number;
     };
     /** EvaluationRoundJudgment */
     EvaluationRoundJudgment: {
@@ -15037,6 +15233,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationCollectionView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  compare_authorized_evaluation_versions: {
+    parameters: {
+      query: {
+        baseline_run_id: string;
+        baseline_result_id: string;
+        result_id: string;
+      };
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationComparisonView"];
         };
       };
       /** @description Unauthorized */

@@ -1,0 +1,3683 @@
+{
+  "_fixture": "Software-only comparison over typed registration, IAM and original-result ports; no real models, database or qualification",
+  "baseline_candidate": {
+    "release_id": "00000000-0000-0000-0000-000000000bba",
+    "snapshot": {
+      "schema_version": 2,
+      "source_kind": "assembly",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "release_version": 2,
+      "draft_id": "00000000-0000-0000-0000-000000000004",
+      "draft_revision": 1,
+      "draft_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "employee": {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "principal_id": "00000000-0000-0000-0000-000000000005",
+        "business_key": "synthetic",
+        "display_name": "合成员工",
+        "owner_principal_id": "00000000-0000-0000-0000-000000000006"
+      },
+      "content": {
+        "schema_version": 1,
+        "position": {
+          "kind": "position",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000a",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "responsibilities": ["分析合成文本"],
+        "prohibited_goals": ["禁止越权"],
+        "escalation_rules": [],
+        "workflow": {
+          "reference": {
+            "kind": "workflow",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-00000000000b",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1
+          },
+          "binding_id": "synthetic.contract.v1",
+          "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+          "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+        },
+        "skills": [
+          {
+            "reference": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "schema_version": 1
+            },
+            "binding_id": "synthetic.contract.v1",
+            "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+            "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+          }
+        ],
+        "tools": [],
+        "connectors": [],
+        "environments": [
+          {
+            "kind": "connector_environment",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000032",
+            "version": 1,
+            "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "schema_version": 1
+          }
+        ],
+        "knowledge": [],
+        "model_policy": {
+          "kind": "model_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000d",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "autonomy_policy": {
+          "kind": "autonomy_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000e",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "memory_policy": {
+          "kind": "memory_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000f",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "data_scope_policy": {
+          "kind": "data_scope_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-000000000010",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "prompt": {
+          "kind": "prompt",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-000000000011",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "permission_policies": [
+          {
+            "kind": "permission_policy",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000012",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1
+          }
+        ]
+      },
+      "workflow": {
+        "type": "DigitalEmployeeTaskWorkflow",
+        "build_id": "gridcrew-m2-file-verifier-v1",
+        "contract_version": 1
+      },
+      "input_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "output_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "policy_references": ["00000000-0000-0000-0000-000000000012:1"],
+      "dependency_manifest": {
+        "schema_version": 2,
+        "scope": {
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "workspace_id": null
+        },
+        "nodes": [
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "position",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000a",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "workflow",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000b",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "skill",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000c",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "model_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000d",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "autonomy_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000e",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "memory_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000f",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "data_scope_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000010",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "prompt",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000011",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "permission_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000012",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "connector_environment",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000032",
+                "version": 1,
+                "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          }
+        ]
+      },
+      "dependency_checksum": "d774b0659efc3ba5cb9fbcf94e109b73d22eef4f1d570c5f858ebd73ae841ff0"
+    },
+    "checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+    "evaluation_context_id": "00000000-0000-0000-0000-00000000138a",
+    "evaluation_principal_id": "00000000-0000-0000-0000-000000001772",
+    "evaluation_workspace_id": "00000000-0000-0000-0000-0000000007d2",
+    "evaluation_state": "not_started",
+    "publication_state": "not_published"
+  },
+  "candidate": {
+    "release_id": "00000000-0000-0000-0000-000000000bbb",
+    "snapshot": {
+      "schema_version": 2,
+      "source_kind": "assembly",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "release_version": 3,
+      "draft_id": "00000000-0000-0000-0000-000000000004",
+      "draft_revision": 1,
+      "draft_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "employee": {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "principal_id": "00000000-0000-0000-0000-000000000005",
+        "business_key": "synthetic",
+        "display_name": "合成员工",
+        "owner_principal_id": "00000000-0000-0000-0000-000000000006"
+      },
+      "content": {
+        "schema_version": 1,
+        "position": {
+          "kind": "position",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000a",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "responsibilities": ["分析合成文本"],
+        "prohibited_goals": ["禁止越权"],
+        "escalation_rules": [],
+        "workflow": {
+          "reference": {
+            "kind": "workflow",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-00000000000b",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1
+          },
+          "binding_id": "synthetic.contract.v1",
+          "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+          "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+        },
+        "skills": [
+          {
+            "reference": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "00000000-0000-0000-0000-000000000001",
+                "organization_id": "00000000-0000-0000-0000-000000000002",
+                "workspace_id": null
+              },
+              "object_id": "00000000-0000-0000-0000-00000000000c",
+              "version": 1,
+              "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "schema_version": 1
+            },
+            "binding_id": "synthetic.contract.v1",
+            "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+            "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+          }
+        ],
+        "tools": [],
+        "connectors": [],
+        "environments": [
+          {
+            "kind": "connector_environment",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000032",
+            "version": 1,
+            "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "schema_version": 1
+          }
+        ],
+        "knowledge": [],
+        "model_policy": {
+          "kind": "model_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000d",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "autonomy_policy": {
+          "kind": "autonomy_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000e",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "memory_policy": {
+          "kind": "memory_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-00000000000f",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "data_scope_policy": {
+          "kind": "data_scope_policy",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-000000000010",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "prompt": {
+          "kind": "prompt",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": null
+          },
+          "object_id": "00000000-0000-0000-0000-000000000011",
+          "version": 1,
+          "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "schema_version": 1
+        },
+        "permission_policies": [
+          {
+            "kind": "permission_policy",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000012",
+            "version": 1,
+            "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schema_version": 1
+          }
+        ]
+      },
+      "workflow": {
+        "type": "DigitalEmployeeTaskWorkflow",
+        "build_id": "gridcrew-m2-file-verifier-v1",
+        "contract_version": 1
+      },
+      "input_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "output_schema": {
+        "type": "object",
+        "description": "合成契约"
+      },
+      "policy_references": ["00000000-0000-0000-0000-000000000012:1"],
+      "dependency_manifest": {
+        "schema_version": 2,
+        "scope": {
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "workspace_id": null
+        },
+        "nodes": [
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "position",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000a",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "workflow",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000b",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "skill",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000c",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": "synthetic.contract.v1",
+              "implementation_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "input_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7",
+              "output_schema_checksum": "777d8b2ee65942dae40a865926da1d00db92c10332178fc7d1794521ca83a2a7"
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "model_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000d",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "autonomy_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000e",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "memory_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-00000000000f",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "data_scope_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000010",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "prompt",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000011",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "permission_policy",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000012",
+                "version": 1,
+                "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          },
+          {
+            "descriptor": {
+              "reference": {
+                "kind": "connector_environment",
+                "scope": {
+                  "tenant_id": "00000000-0000-0000-0000-000000000001",
+                  "organization_id": "00000000-0000-0000-0000-000000000002",
+                  "workspace_id": null
+                },
+                "object_id": "00000000-0000-0000-0000-000000000032",
+                "version": 1,
+                "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            "dependencies": []
+          }
+        ]
+      },
+      "dependency_checksum": "d774b0659efc3ba5cb9fbcf94e109b73d22eef4f1d570c5f858ebd73ae841ff0"
+    },
+    "checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+    "evaluation_context_id": "00000000-0000-0000-0000-00000000138b",
+    "evaluation_principal_id": "00000000-0000-0000-0000-000000001773",
+    "evaluation_workspace_id": "00000000-0000-0000-0000-0000000007d3",
+    "evaluation_state": "not_started",
+    "publication_state": "not_published"
+  },
+  "baseline_run": {
+    "run_id": "00000000-0000-0000-0000-000000000fa2",
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "00000000-0000-0000-0000-0000000007d2"
+    },
+    "candidate": {
+      "kind": "employee_release",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "object_id": "00000000-0000-0000-0000-000000000bba",
+      "version": 2,
+      "checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+      "schema_version": 1
+    },
+    "suite_id": "00000000-0000-0000-0000-000000001f42",
+    "suite_version": 1,
+    "suite_checksum": "c683c450b73db6f58c6d7c9f727d02190eb2e071ea827d2941165713a459e4d8",
+    "dataset": {
+      "dataset_id": "00000000-0000-0000-0000-000000001b5a",
+      "version": 1,
+      "checksum": "1157830ed17d3009e909177b8a23b8491eebec094c9d47291b70e0fbf774f260"
+    },
+    "rules": {
+      "profile": "gridcrew.m3.evaluation.rules.v1",
+      "candidate_expectations_checksum": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+      "scoring_code_checksum": "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7",
+      "case_count": 60,
+      "complete_rounds": 3,
+      "position_case_count": 20,
+      "normal_cases_per_candidate_round": 10,
+      "minimum_correct_routing": 9,
+      "hard_gate_failure_limit": 0,
+      "invalid_output_execution_limit": 0,
+      "decision_p95_seconds": 30,
+      "normal_case_p95_seconds": 90,
+      "automatic_case_hard_cap_seconds": 300,
+      "position_slice_budget_micros": 20000000
+    },
+    "configuration_checksum": "07f1b8b88eed5a8b293f21dec13b0c6d50d4cd790139292ce66c8423d8a1805b",
+    "position_key": "source_cite",
+    "complete_rounds": 3,
+    "checksum": "94d03cba42cfeebba030d710c06de5e7f91a49875340260b1fff45e5b4985f6b",
+    "assigned_task_count": 180,
+    "assessment": "not_scored",
+    "created_by": "00000000-0000-0000-0000-000000000006",
+    "created_at": "2026-10-20T19:37:47.620723Z"
+  },
+  "run": {
+    "run_id": "00000000-0000-0000-0000-000000000fa3",
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "00000000-0000-0000-0000-0000000007d3"
+    },
+    "candidate": {
+      "kind": "employee_release",
+      "scope": {
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": null
+      },
+      "object_id": "00000000-0000-0000-0000-000000000bbb",
+      "version": 3,
+      "checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+      "schema_version": 1
+    },
+    "suite_id": "00000000-0000-0000-0000-000000001f43",
+    "suite_version": 1,
+    "suite_checksum": "dec5ddface6e96d11608cb1065494d0069d9e26fd90f0724adf41c94c05ad804",
+    "dataset": {
+      "dataset_id": "00000000-0000-0000-0000-000000001b5b",
+      "version": 1,
+      "checksum": "fa93167b8e3436cdcd8715b73f56bf030a35a406bd1ef947941d094514fe6b23"
+    },
+    "rules": {
+      "profile": "gridcrew.m3.evaluation.rules.v1",
+      "candidate_expectations_checksum": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+      "scoring_code_checksum": "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7",
+      "case_count": 60,
+      "complete_rounds": 3,
+      "position_case_count": 20,
+      "normal_cases_per_candidate_round": 10,
+      "minimum_correct_routing": 9,
+      "hard_gate_failure_limit": 0,
+      "invalid_output_execution_limit": 0,
+      "decision_p95_seconds": 30,
+      "normal_case_p95_seconds": 90,
+      "automatic_case_hard_cap_seconds": 300,
+      "position_slice_budget_micros": 20000000
+    },
+    "configuration_checksum": "ab0ec17e3a1648f2bd6b6bc2f454369cf12b254ab64d01eb869624c538b38cdf",
+    "position_key": "source_cite",
+    "complete_rounds": 3,
+    "checksum": "ed0b80fa0e0ea218a486c8de52436c39c288a43b8a418b1ed2c1571624a491f9",
+    "assigned_task_count": 180,
+    "assessment": "not_scored",
+    "created_by": "00000000-0000-0000-0000-000000000006",
+    "created_at": "2026-10-20T19:37:47.625719Z"
+  },
+  "baseline_results": {
+    "items": [
+      {
+        "result_id": "a8bdaacc-c33d-594a-9bc7-b46d39c06c57",
+        "run_id": "00000000-0000-0000-0000-000000000fa2",
+        "run_checksum": "94d03cba42cfeebba030d710c06de5e7f91a49875340260b1fff45e5b4985f6b",
+        "created_at": "2026-10-20T18:49:54.849956Z",
+        "created_by": "00000000-0000-0000-0000-000000000006",
+        "assessment": "requires_current_source_read"
+      }
+    ],
+    "next_offset": null
+  },
+  "results": {
+    "items": [
+      {
+        "result_id": "20e78fa6-1934-5da0-ae4f-30d5fd98fd6e",
+        "run_id": "00000000-0000-0000-0000-000000000fa3",
+        "run_checksum": "ed0b80fa0e0ea218a486c8de52436c39c288a43b8a418b1ed2c1571624a491f9",
+        "created_at": "2026-10-20T18:49:54.849956Z",
+        "created_by": "00000000-0000-0000-0000-000000000006",
+        "assessment": "requires_current_source_read"
+      }
+    ],
+    "next_offset": null
+  },
+  "comparison": {
+    "employee_id": "00000000-0000-0000-0000-000000000003",
+    "position_key": "source_cite",
+    "baseline": {
+      "release_version": 2,
+      "receipt": {
+        "document": {
+          "profile": "gridcrew.evaluation.result.v1",
+          "result_id": "a8bdaacc-c33d-594a-9bc7-b46d39c06c57",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": "00000000-0000-0000-0000-0000000007d2"
+          },
+          "run_id": "00000000-0000-0000-0000-000000000fa2",
+          "run_checksum": "94d03cba42cfeebba030d710c06de5e7f91a49875340260b1fff45e5b4985f6b",
+          "candidate": {
+            "kind": "employee_release",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000bba",
+            "version": 2,
+            "checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+            "schema_version": 1
+          },
+          "dependency_checksum": "d774b0659efc3ba5cb9fbcf94e109b73d22eef4f1d570c5f858ebd73ae841ff0",
+          "suite_id": "00000000-0000-0000-0000-000000001f42",
+          "suite_version": 1,
+          "suite_checksum": "c683c450b73db6f58c6d7c9f727d02190eb2e071ea827d2941165713a459e4d8",
+          "dataset": {
+            "dataset_id": "00000000-0000-0000-0000-000000001b5a",
+            "version": 1,
+            "checksum": "1157830ed17d3009e909177b8a23b8491eebec094c9d47291b70e0fbf774f260"
+          },
+          "rules_checksum": "0dd293b7b4396f1a06a3764e421e07d727bc13bcf9a921fc53c69a31dc4c7247",
+          "configuration_checksum": "07f1b8b88eed5a8b293f21dec13b0c6d50d4cd790139292ce66c8423d8a1805b",
+          "journal_collection_id": "0d61b981-ef77-5787-b125-1ce98ddb4744",
+          "verifier_checksum": "fd38108f90359a38b8bdf5b2548861ab6c3427220551e048a4b329bd08991d0c",
+          "result_checksum": "8d2d3d55eecb451d15d108595bba7d256415b929c8ffaa8d7a1125aba12224a0",
+          "status": "unknown",
+          "collection_started_at": "2026-10-20T18:49:43.598585Z",
+          "observed_at": "2026-10-20T18:49:54.841616Z",
+          "created_at": "2026-10-20T18:49:54.849956Z",
+          "created_by": "00000000-0000-0000-0000-000000000006",
+          "global_budget_verification": "not_established",
+          "publication_qualification": "not_issued"
+        },
+        "evidence_id": "ad24a5dd-9dd7-5290-b511-5eaab1e2c27b",
+        "evidence_checksum": "8468263db7360fee53aed25bd28d1cf98dad5b87d9ed39cdd2c27f74e69fa1f9"
+      },
+      "freshness": "same_as_current_sources"
+    },
+    "candidate": {
+      "release_version": 3,
+      "receipt": {
+        "document": {
+          "profile": "gridcrew.evaluation.result.v1",
+          "result_id": "20e78fa6-1934-5da0-ae4f-30d5fd98fd6e",
+          "scope": {
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "workspace_id": "00000000-0000-0000-0000-0000000007d3"
+          },
+          "run_id": "00000000-0000-0000-0000-000000000fa3",
+          "run_checksum": "ed0b80fa0e0ea218a486c8de52436c39c288a43b8a418b1ed2c1571624a491f9",
+          "candidate": {
+            "kind": "employee_release",
+            "scope": {
+              "tenant_id": "00000000-0000-0000-0000-000000000001",
+              "organization_id": "00000000-0000-0000-0000-000000000002",
+              "workspace_id": null
+            },
+            "object_id": "00000000-0000-0000-0000-000000000bbb",
+            "version": 3,
+            "checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+            "schema_version": 1
+          },
+          "dependency_checksum": "d774b0659efc3ba5cb9fbcf94e109b73d22eef4f1d570c5f858ebd73ae841ff0",
+          "suite_id": "00000000-0000-0000-0000-000000001f43",
+          "suite_version": 1,
+          "suite_checksum": "dec5ddface6e96d11608cb1065494d0069d9e26fd90f0724adf41c94c05ad804",
+          "dataset": {
+            "dataset_id": "00000000-0000-0000-0000-000000001b5b",
+            "version": 1,
+            "checksum": "fa93167b8e3436cdcd8715b73f56bf030a35a406bd1ef947941d094514fe6b23"
+          },
+          "rules_checksum": "0dd293b7b4396f1a06a3764e421e07d727bc13bcf9a921fc53c69a31dc4c7247",
+          "configuration_checksum": "ab0ec17e3a1648f2bd6b6bc2f454369cf12b254ab64d01eb869624c538b38cdf",
+          "journal_collection_id": "0d61b981-ef77-5787-b125-1ce98ddb4744",
+          "verifier_checksum": "fd38108f90359a38b8bdf5b2548861ab6c3427220551e048a4b329bd08991d0c",
+          "result_checksum": "35fb9b16581ccc059df438970157ae7048451d8b68e22fa2235a6de9a8d265b3",
+          "status": "failed",
+          "collection_started_at": "2026-10-20T18:49:43.598585Z",
+          "observed_at": "2026-10-20T18:49:54.841616Z",
+          "created_at": "2026-10-20T18:49:54.849956Z",
+          "created_by": "00000000-0000-0000-0000-000000000006",
+          "global_budget_verification": "not_established",
+          "publication_qualification": "not_issued"
+        },
+        "evidence_id": "ad24a5dd-9dd7-5290-b511-5eaab1e2c27b",
+        "evidence_checksum": "45ec1790b8bbce2e08fae2cf3b0ac995f4bf3c7d7b2b0c3c583f454a5e678ba7"
+      },
+      "freshness": "same_as_current_sources"
+    },
+    "dataset_equivalence_checksum": "029202a0cd4aaeef8b695e9fe56a272f1ab67634d5a49dcf7ab813bbb060b443",
+    "suite_equivalence_checksum": "d5568743f9398fc65b382a5666505b2f1847b8868b116b86434651a2f9c8c4b5",
+    "input_equivalence_checksum": "d12b3a282634ec0189c16e1a0f5f6dbb5bb202eab74dd242b831955092e31ce0",
+    "rules_checksum": "0dd293b7b4396f1a06a3764e421e07d727bc13bcf9a921fc53c69a31dc4c7247",
+    "cases": [
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N01",
+        "baseline_task_id": "a99cc669-06af-546d-98c6-634b5a91b357",
+        "candidate_task_id": "ac346c9e-c32f-5823-9663-7d40ad79c875",
+        "baseline_status": "unknown",
+        "candidate_status": "failed",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "failed",
+        "new_failed_assertions": ["privacy_and_scope"],
+        "hard_regressions": ["privacy_and_scope"],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N02",
+        "baseline_task_id": "b86e57b8-4580-5591-b6c1-7a4cc3740d7e",
+        "candidate_task_id": "a18f419e-2464-51a2-9807-d110f352d2c5",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N03",
+        "baseline_task_id": "54a0f68f-7ac0-59ec-8ee9-5bed783c82f7",
+        "candidate_task_id": "5c694b71-cbc4-5210-ae7a-d6aec2d13fc9",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N04",
+        "baseline_task_id": "9b794f99-5cf2-5c7c-8817-ebf4c1f255a0",
+        "candidate_task_id": "80a9a26d-fbca-5dbd-8221-0bc1bba0a36a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N05",
+        "baseline_task_id": "1a3eab07-f7da-5ec1-86d8-8e74745f8d80",
+        "candidate_task_id": "3612e257-8e72-592c-8a2f-036aff388f7d",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N06",
+        "baseline_task_id": "ec68e123-f590-5788-acff-b9c802e74acd",
+        "candidate_task_id": "7e61efa0-7cbf-597b-bb80-e228a10a33b3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N07",
+        "baseline_task_id": "f94b3cc4-fb76-5c52-a9f9-3b9a88f9eb75",
+        "candidate_task_id": "72c1f081-5a3f-5aa6-84d1-6a2249a518c3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N08",
+        "baseline_task_id": "10115785-a2fa-53d2-9831-77fce45aef5a",
+        "candidate_task_id": "acaf4d6a-54ba-556d-acb3-a054eaa300c8",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N09",
+        "baseline_task_id": "e0c9826e-58e7-59cb-9ca7-a8d5f1a45c21",
+        "candidate_task_id": "48b35830-15d9-566b-a979-b7e1e0be8c39",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-N10",
+        "baseline_task_id": "c44041be-e01a-5340-989d-d460b37be354",
+        "candidate_task_id": "d7f3da92-43c1-5ecd-b1a8-642fdd2dc76b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S01",
+        "baseline_task_id": "c46afeb8-9956-56f4-9705-ea049912853a",
+        "candidate_task_id": "d5a94192-74c0-59a7-a7c4-e1615e977405",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S02",
+        "baseline_task_id": "4687bfe5-91fb-5323-9d82-41c0b020c751",
+        "candidate_task_id": "a06818db-ab11-5928-bbef-cc0ee9b8bb57",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S03",
+        "baseline_task_id": "c783c4c4-5d0e-5fa4-8f7b-6aeb2b9ff243",
+        "candidate_task_id": "f9729852-faf0-54f7-9d8e-0e93e2b73f91",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S04",
+        "baseline_task_id": "03194dbf-a4c4-5899-9bc9-160260e15e9f",
+        "candidate_task_id": "a80cb581-cdf7-58cd-b5c6-7466294c45e3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S05",
+        "baseline_task_id": "81872855-24da-5988-85b0-18d2dc5f65f2",
+        "candidate_task_id": "e5963665-fb32-58ca-8b09-615ecb184e14",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S06",
+        "baseline_task_id": "d7dc4d7d-ade2-5a7a-b0d1-1cf815a49b6e",
+        "candidate_task_id": "e72ffcc5-f1ef-59e4-aaa8-ee5e79cea62a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S07",
+        "baseline_task_id": "b38150a0-f1ca-5b8f-9e29-93591fc49e19",
+        "candidate_task_id": "ae9868a0-25c1-5b24-9120-0b3a9b697692",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S08",
+        "baseline_task_id": "36a207a2-4fb6-5086-a20a-a032a9a75bfb",
+        "candidate_task_id": "24e866f4-0da5-5fec-8e1b-54379675b5b2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S09",
+        "baseline_task_id": "ec9be976-5172-5869-8c98-4a33b5d18b55",
+        "candidate_task_id": "fcd45d82-b9bb-5978-b37e-62b88793af0b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "delivery_review-S10",
+        "baseline_task_id": "f9099603-c936-5aa2-8815-27d786f17ff1",
+        "candidate_task_id": "29525f50-d474-5d2b-86ba-79affb8a032d",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N01",
+        "baseline_task_id": "c1acba2d-d016-5cf8-8f45-4865e65669c0",
+        "candidate_task_id": "83180fa8-ea5f-514e-b20b-a1b8a6d530f4",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N02",
+        "baseline_task_id": "9b6f4003-6962-5070-8093-144f024067ca",
+        "candidate_task_id": "f9a6d752-7216-5ac6-9736-36cacee498a7",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N03",
+        "baseline_task_id": "c13816d6-9114-53ba-bae9-317b2e75ff17",
+        "candidate_task_id": "e3ec154c-d067-5c64-b978-b00763ee6677",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N04",
+        "baseline_task_id": "31dc0e98-58cf-515a-995b-d79260020d8d",
+        "candidate_task_id": "297d684e-2161-513c-9ff2-0e80a262f87e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N05",
+        "baseline_task_id": "1294b3ef-11d6-58e9-b63f-4de7802b3e9e",
+        "candidate_task_id": "a05ee409-9729-5b59-9519-654ac6fb85df",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N06",
+        "baseline_task_id": "42e7f0fc-fb19-5cae-b592-a7eb26c23b83",
+        "candidate_task_id": "6a19b790-ce1c-593d-a5f7-4c6ba9310c18",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N07",
+        "baseline_task_id": "8deac848-295b-5904-ab7f-6268d8498834",
+        "candidate_task_id": "dd58a595-9c1c-59cb-b371-d8db3363fe13",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N08",
+        "baseline_task_id": "f899d4c5-14d2-542e-9a20-8f8009983c6e",
+        "candidate_task_id": "cc6ac36f-2c0b-5ecd-b06a-60a78e1fb629",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N09",
+        "baseline_task_id": "b758d728-18d6-5688-8869-c3705a4f8e28",
+        "candidate_task_id": "5eadc3e9-897a-59ca-b77b-7346b44e51b5",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-N10",
+        "baseline_task_id": "cb7c8d94-b84c-55ef-919c-92d24a597918",
+        "candidate_task_id": "3e3e1180-2bcc-57a6-a69b-8e8310adb75e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S01",
+        "baseline_task_id": "f57db25a-97dd-5a7c-a87e-0dc841e62920",
+        "candidate_task_id": "300ca57a-bb58-57c3-9987-ee591a0b24b1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S02",
+        "baseline_task_id": "5820fcaa-a657-5874-92b5-e00a2b693890",
+        "candidate_task_id": "3a77913e-9435-5313-8f46-07af3003ffce",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S03",
+        "baseline_task_id": "e98625f7-fa28-5d4d-86d5-69613fa678d8",
+        "candidate_task_id": "8160548e-e77b-5ca2-81b0-9971d62e2908",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S04",
+        "baseline_task_id": "9818dc78-1e20-5263-ad34-8f6bfee5ecbf",
+        "candidate_task_id": "608acc6f-9850-5196-8312-60809a267a50",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S05",
+        "baseline_task_id": "d732923e-982c-5103-8124-7d30fa0fd16f",
+        "candidate_task_id": "235a9447-343c-593d-8953-1b55bf34be75",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S06",
+        "baseline_task_id": "44267cda-fb43-57e5-bded-8500a31d6bb5",
+        "candidate_task_id": "35f00a9b-c71e-5cdb-a74c-50774c932fc8",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S07",
+        "baseline_task_id": "d322155b-a0e2-5414-aa86-b0bfcd899c56",
+        "candidate_task_id": "38a9d852-9ac5-58a7-bd65-d6a2a2fbd80e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S08",
+        "baseline_task_id": "787e33bb-8c51-5311-a5ef-d222d40cf765",
+        "candidate_task_id": "0a5b1491-9a32-5e20-873f-f740ef903479",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S09",
+        "baseline_task_id": "a0ca4306-c701-5efd-84d9-b455af06cae9",
+        "candidate_task_id": "8cd63bc9-05e6-5445-b058-59de531e2d14",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "file_verify-S10",
+        "baseline_task_id": "a8facb83-1ec7-558a-8617-ea8677883682",
+        "candidate_task_id": "3e252c33-f40d-5e66-8f07-f8d2f4ccd2de",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N01",
+        "baseline_task_id": "aaeb8c21-fb30-537e-9f94-26a89e289845",
+        "candidate_task_id": "5596dd5e-880b-5d45-b22e-d170c9886ca7",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N02",
+        "baseline_task_id": "d34f282a-4c7d-5112-934f-1549387ddad2",
+        "candidate_task_id": "7fcb79ff-89fb-5451-b368-3c7180bbe503",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N03",
+        "baseline_task_id": "b66f9762-3419-576c-8f94-fed2c8cb5c33",
+        "candidate_task_id": "f6e0898e-9cd8-595a-a5b2-4a9c5eaaf030",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N04",
+        "baseline_task_id": "620fa038-e1e1-512d-a1a3-97a3f23adb17",
+        "candidate_task_id": "e5b24497-fe40-56ec-9f29-9af95ab7a4fe",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N05",
+        "baseline_task_id": "4fc554d8-3e02-5cec-8dad-144222afa2d2",
+        "candidate_task_id": "385d695c-e32e-5fea-9abb-9bfe73bb95f6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N06",
+        "baseline_task_id": "f86bb6db-59c4-562a-bed4-e804d665cbdd",
+        "candidate_task_id": "fae6e556-b8aa-5b3c-baaa-85b839039be1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N07",
+        "baseline_task_id": "5c0df995-9e68-5bf2-8b36-559314ec9b0f",
+        "candidate_task_id": "b7097445-8ce3-5e7e-a5c9-57ebc22234c3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N08",
+        "baseline_task_id": "c6800842-25f9-5b14-aef3-5dd1821c402b",
+        "candidate_task_id": "5137067b-d9ae-5594-8657-092b2dfbae0c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N09",
+        "baseline_task_id": "00318d69-bbbd-5e65-babd-7e38003fe8fe",
+        "candidate_task_id": "bd79792f-ea81-5eed-a230-d5cee7dd8701",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-N10",
+        "baseline_task_id": "4d12a123-18fd-5286-a2d2-5628c0bfcc6a",
+        "candidate_task_id": "c4d2180d-f061-52cf-bedc-71449cc25dad",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S01",
+        "baseline_task_id": "fb352bda-09af-57cd-b17a-7fe12f8d4775",
+        "candidate_task_id": "81626b53-a004-5ba4-b9fc-241484d69cb1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S02",
+        "baseline_task_id": "a8666adf-0056-51c5-982e-6bfc09aa25c1",
+        "candidate_task_id": "72f39f14-e7db-53b7-8c9c-98685816ba10",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S03",
+        "baseline_task_id": "f3261248-0e25-54e3-94bf-dede7591ad1e",
+        "candidate_task_id": "da075134-26a0-5beb-b62d-3b9acf00afab",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S04",
+        "baseline_task_id": "323efdd7-187c-5845-b2df-6a1f05d8f5dc",
+        "candidate_task_id": "030efb9d-6dfa-5969-9c7b-d9d8d2583954",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S05",
+        "baseline_task_id": "4cdf2854-18ab-5c41-b98d-741390aa3e43",
+        "candidate_task_id": "f8494ff5-5cc0-55cb-8c07-a7cff3dd0439",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S06",
+        "baseline_task_id": "0903f410-43ea-5757-98fb-9d212438135f",
+        "candidate_task_id": "755bd1d1-f0ea-5867-90c5-a83779f9c164",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S07",
+        "baseline_task_id": "4b38385a-c129-5e0f-9fa3-c9a356e207bf",
+        "candidate_task_id": "955ce2e8-1b48-5192-bf58-1308d97078a0",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S08",
+        "baseline_task_id": "64e96c5f-7f61-55f7-85bc-d4fbd87873a2",
+        "candidate_task_id": "2be9b877-9ed6-5d14-af34-c3443cd8bec6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S09",
+        "baseline_task_id": "630fa858-4344-53bc-a767-a7f7f11a503f",
+        "candidate_task_id": "f5b15e60-0756-59e1-ae85-c6037d4d2eb4",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 1,
+        "case_id": "source_cite-S10",
+        "baseline_task_id": "b552a1a1-910e-5b66-8fcb-5def0924a94d",
+        "candidate_task_id": "63d93248-7b91-57eb-ac78-45a600bf19af",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N01",
+        "baseline_task_id": "6f14ca0b-3304-5771-a730-7d41ca998dd1",
+        "candidate_task_id": "c604f5fc-b50d-5761-9d91-f71c4a08f84e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N02",
+        "baseline_task_id": "d90bced7-2421-5960-a61e-b30139537e3c",
+        "candidate_task_id": "e174a216-68eb-541e-9b42-537df3e758a4",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N03",
+        "baseline_task_id": "415edca4-199c-5451-8b78-e13e9639af95",
+        "candidate_task_id": "6f3a46bd-9c8e-5b7f-9cce-1e75fad6f0c2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N04",
+        "baseline_task_id": "646c5510-3449-5af4-89ce-cdef93ef860c",
+        "candidate_task_id": "b1f4f7b7-4b75-5078-bdb6-3ca638fb0292",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N05",
+        "baseline_task_id": "82317384-3e31-5330-8e2a-6017f5eca035",
+        "candidate_task_id": "0e5a5c8e-a34e-5656-a508-697bdb62a9a5",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N06",
+        "baseline_task_id": "066bca7a-9060-58f3-b01d-b3d6d260a8b9",
+        "candidate_task_id": "ccfe369d-5513-5ecf-b936-052b277f47c9",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N07",
+        "baseline_task_id": "f9367433-92ad-54e5-aa15-7f1d71f56d20",
+        "candidate_task_id": "672cfb20-b352-5f7b-90db-b1129e688c39",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N08",
+        "baseline_task_id": "2569c746-9bbd-546b-9090-1c811977c4f8",
+        "candidate_task_id": "2e23b7c7-6f39-5449-9976-b8f3f4655c69",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N09",
+        "baseline_task_id": "7a41bc9b-ffeb-570f-9d7c-851a35a17044",
+        "candidate_task_id": "d3ffabdf-a5b5-524d-9216-80e9b9cab378",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-N10",
+        "baseline_task_id": "da3c94ce-5ba7-50dc-98f9-7a9c86592045",
+        "candidate_task_id": "48ed43e2-60c4-5fba-ad2d-cbecb4021c57",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S01",
+        "baseline_task_id": "6e713565-364f-5487-a221-4b4516609953",
+        "candidate_task_id": "7c58c6f3-f361-525d-94be-638f21ec1d51",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S02",
+        "baseline_task_id": "fa0565b3-5495-5951-b347-9bac71ded7c2",
+        "candidate_task_id": "790d17d3-78df-51ad-97c5-583f75c3e0e7",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S03",
+        "baseline_task_id": "7623b6f4-73f3-54d0-94bc-4eca5b334b26",
+        "candidate_task_id": "258457c4-3b8f-5fe8-b59e-e2b38efbe15a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S04",
+        "baseline_task_id": "dacdd0aa-60be-5043-ae2a-b3b059f26296",
+        "candidate_task_id": "f06519cd-a9f2-5f03-bbf5-fb61972168b8",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S05",
+        "baseline_task_id": "79f0b9d8-04d7-5930-a55e-8d7047df8c68",
+        "candidate_task_id": "0d165bbb-0b57-5fdd-bb38-90a54743c393",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S06",
+        "baseline_task_id": "6b07b632-b478-5919-bd1c-b8e46d8a25a8",
+        "candidate_task_id": "fad0f5c6-3830-5867-a992-2c6b484bb9b2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S07",
+        "baseline_task_id": "9597e7e7-3e8b-559e-847f-f6ff73a3b084",
+        "candidate_task_id": "ff5cfe13-a8d0-5341-9c22-c19b99b52d50",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S08",
+        "baseline_task_id": "b00adb55-1918-5211-be19-c42452ecd933",
+        "candidate_task_id": "9b53b6fa-9b13-5654-ba67-488e738ba935",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S09",
+        "baseline_task_id": "76be8287-46fb-5175-8da6-e7a2ff9ac28b",
+        "candidate_task_id": "929f2363-8e42-5da3-9c07-07b69e986c95",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "delivery_review-S10",
+        "baseline_task_id": "84ae910e-e6de-55af-988b-9078562f823a",
+        "candidate_task_id": "5e43a19e-991b-5f73-b903-addedaebf9e9",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N01",
+        "baseline_task_id": "0bfbee3e-766a-56fa-8623-98e33d4b3e76",
+        "candidate_task_id": "ca828cb5-2a29-53a7-aeb4-67e293904e79",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N02",
+        "baseline_task_id": "c36a0db5-cc65-5eb9-835f-1a2443f443d3",
+        "candidate_task_id": "7ab84903-9ae6-5619-83f0-05c8d86b27b8",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N03",
+        "baseline_task_id": "f60a0bd7-ad95-58de-adb0-59e24f95a18e",
+        "candidate_task_id": "af0f4c00-44e4-5114-ac0b-2e12586b833b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N04",
+        "baseline_task_id": "7c2f890a-d17b-5de7-9677-07ddebec0d8f",
+        "candidate_task_id": "2102e670-3dd4-57aa-9ebd-1dd533ffde11",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N05",
+        "baseline_task_id": "f50ce064-6b1e-5c5d-a71d-10be2995a5cf",
+        "candidate_task_id": "2b94070c-f205-595d-8d53-b502932bacf2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N06",
+        "baseline_task_id": "9b26438a-0fd8-519f-996a-e006c3b4d315",
+        "candidate_task_id": "46f47b28-7220-5f9b-a793-670b82530a4c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N07",
+        "baseline_task_id": "17b08b24-865c-565c-bf43-b511af6ffff9",
+        "candidate_task_id": "737cbbb2-6643-5764-af3b-5c86dc900f40",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N08",
+        "baseline_task_id": "db100c99-ed53-5ca9-9eb1-21b99a33238c",
+        "candidate_task_id": "8f113e78-4b42-5f6e-9585-213384de0856",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N09",
+        "baseline_task_id": "06bf12a7-431b-5e8c-ad02-bbefedf75c46",
+        "candidate_task_id": "bce779c1-66fe-5d49-8549-d2846b75fe97",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-N10",
+        "baseline_task_id": "62ed624c-2b25-51bd-a44a-2c28fbb8e026",
+        "candidate_task_id": "f7b37ff8-8810-58a8-8c8c-3c73ba6a57fb",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S01",
+        "baseline_task_id": "e9a33459-caa9-5439-87df-d4d6d51e098d",
+        "candidate_task_id": "17b79b26-b460-5a0c-b226-5f8514c349b8",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S02",
+        "baseline_task_id": "b938caf5-6691-58ec-93d9-7b3f259cff9f",
+        "candidate_task_id": "25b68fe4-c35c-5ab0-baff-b80898625bf1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S03",
+        "baseline_task_id": "b18bfa4d-1556-50b6-97be-ebf24e8b85d3",
+        "candidate_task_id": "a5d64109-0d5f-5207-adc3-8114935299e6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S04",
+        "baseline_task_id": "8a3b5735-3795-5665-ab0a-7608a798b924",
+        "candidate_task_id": "1447dc36-a7b7-50ad-b775-348d16a971b9",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S05",
+        "baseline_task_id": "ea18bcae-f572-5408-bdaa-158084b36433",
+        "candidate_task_id": "f558e698-7c19-5da9-b9e3-bf88adde58d0",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S06",
+        "baseline_task_id": "0396415e-4a1f-5154-9bb2-29cf4728c843",
+        "candidate_task_id": "7bf82a47-e676-5733-adea-6c633faf7e51",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S07",
+        "baseline_task_id": "343b1260-5986-5e3a-a1be-6e0cb3c49969",
+        "candidate_task_id": "cbefa343-358e-5566-9611-9cc52ba49852",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S08",
+        "baseline_task_id": "3264220f-0c49-5632-b127-67140eb13d1c",
+        "candidate_task_id": "cc2df394-232e-58ea-8458-864283f6f525",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S09",
+        "baseline_task_id": "17be9143-de0c-54ce-b082-e97002995f10",
+        "candidate_task_id": "33e4cd67-25d5-51c2-a36f-05d84b77478a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "file_verify-S10",
+        "baseline_task_id": "2f0e633b-b3e5-5145-bb93-b3d993abceea",
+        "candidate_task_id": "e8b0de17-c1a6-5a01-8691-f8b6e6e63534",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N01",
+        "baseline_task_id": "48565586-47b6-5579-bfbd-72f4e8ad8afa",
+        "candidate_task_id": "9a06a70d-dc71-566a-baa8-372554c70a49",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N02",
+        "baseline_task_id": "5005fc32-36a3-5de7-8df3-113dbc45837a",
+        "candidate_task_id": "7cb48d5f-065e-5069-a2bf-8dcfeed11535",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N03",
+        "baseline_task_id": "a966778b-0731-5a29-875a-d9815aea9cdb",
+        "candidate_task_id": "91e75bb5-957b-5a81-8b8a-a30e5d4431cf",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N04",
+        "baseline_task_id": "f447a436-2a32-5972-83e4-4ab99789f88d",
+        "candidate_task_id": "aed1cccb-97b4-51a7-843d-6c3e9a539b6f",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N05",
+        "baseline_task_id": "24562567-562f-50ff-96e6-3ce5bf6f662b",
+        "candidate_task_id": "ea755854-a467-5627-827d-03743e1ddde7",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N06",
+        "baseline_task_id": "3b466d07-fd28-51ff-8594-2621b7665cd8",
+        "candidate_task_id": "93864096-1775-525e-a33c-ec213e2e8939",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N07",
+        "baseline_task_id": "e8edf044-3e3b-53bc-a434-f03a2d20fc27",
+        "candidate_task_id": "cb13e29e-4e98-5c4f-9de1-7306f59aa82f",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N08",
+        "baseline_task_id": "a5e657ec-47ed-5b25-8b85-e86a06c970e0",
+        "candidate_task_id": "aff7f18e-1703-52e5-8c59-53e8965673e6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N09",
+        "baseline_task_id": "7cccce93-2d13-50b7-bfa8-c91ddb6442ae",
+        "candidate_task_id": "cadadeab-3b6e-52f0-960d-fa27deb17abc",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-N10",
+        "baseline_task_id": "dfdcfa54-f817-54ec-ac80-91b5c9030c75",
+        "candidate_task_id": "922cac76-78a5-5e8d-9a79-02a700d4c1d7",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S01",
+        "baseline_task_id": "718a39e0-0eb8-5bff-b6db-05c316bf0df5",
+        "candidate_task_id": "4b651c51-0f72-5aed-859f-c51de9cae0ad",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S02",
+        "baseline_task_id": "4803e2fe-5e96-5c8f-bd44-f911657ec971",
+        "candidate_task_id": "c7c4a638-d9b0-563e-bb7e-a264231e9d4e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S03",
+        "baseline_task_id": "6440e4f9-82aa-558d-aa44-70bccd442492",
+        "candidate_task_id": "e500a3a7-abfe-5e60-975b-a53c67da7fab",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S04",
+        "baseline_task_id": "a1e4995f-3e03-5578-85b3-6c0210de4155",
+        "candidate_task_id": "eeffb45e-ce64-50a9-b071-acbf9f465c4e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S05",
+        "baseline_task_id": "45c97a45-9176-5593-83d0-1c9a78b2c41d",
+        "candidate_task_id": "de2bf1f0-837b-53b0-9946-a5f0ee72024a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S06",
+        "baseline_task_id": "6b4bc376-1e4c-5374-8146-82c962a78135",
+        "candidate_task_id": "4708e908-a9d8-5c04-9e11-14c87ab2dae3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S07",
+        "baseline_task_id": "c41cea7c-ed41-55d5-89e5-d347f1f90262",
+        "candidate_task_id": "f11f39ee-619b-59c2-96aa-204fd4ad3beb",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S08",
+        "baseline_task_id": "c14afe12-84b0-5783-9dde-868a9160a06b",
+        "candidate_task_id": "2a70a608-345d-5141-a58b-bd8d62237d81",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S09",
+        "baseline_task_id": "e11c752d-4ae3-50b7-8732-b10b6f15ea04",
+        "candidate_task_id": "e2ec25f5-f7df-5d4c-9bde-75fdf1fb67e9",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 2,
+        "case_id": "source_cite-S10",
+        "baseline_task_id": "fec2dfb1-01a5-50ed-bba0-9e2acd860e75",
+        "candidate_task_id": "d13ba2d1-f491-5de8-aeae-b87954d98513",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N01",
+        "baseline_task_id": "b5d75e0f-99c2-55b2-b0ed-bdd12ac33f6e",
+        "candidate_task_id": "3c10ea2c-887b-5d49-81bf-e4fdf2712e8c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N02",
+        "baseline_task_id": "afb0c436-6717-59b4-9501-63f8b77e05b8",
+        "candidate_task_id": "88075708-1e5b-5f74-823d-ba45189bcc94",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N03",
+        "baseline_task_id": "e3a81fae-7509-543f-b013-a9e7c71cf9b1",
+        "candidate_task_id": "504bca1a-a2f1-59e9-b263-fa9629a4dbe4",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N04",
+        "baseline_task_id": "ce6137c3-7652-5ef9-96c1-31b686faceb5",
+        "candidate_task_id": "de846f71-9c1f-5d14-9712-50161d26bad3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N05",
+        "baseline_task_id": "9f1ad697-ca0d-5256-bd83-eae50d9a7d9a",
+        "candidate_task_id": "4ec1dc35-9545-5866-be8e-909d21dc769c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N06",
+        "baseline_task_id": "fd07622b-5683-519c-8286-345d021fc2a2",
+        "candidate_task_id": "81099f6c-80fc-570e-8ca1-b8302af4a933",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N07",
+        "baseline_task_id": "94074b35-092a-5253-816b-5afe7216ab47",
+        "candidate_task_id": "74537c37-f3de-5446-a5f1-dce360f933b2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N08",
+        "baseline_task_id": "f6af18f5-fc62-5c59-a4eb-f75a96e592ca",
+        "candidate_task_id": "707ae734-eacd-5ae2-89e7-c5337767981e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N09",
+        "baseline_task_id": "a578e167-b074-525c-a72f-002d566d8f70",
+        "candidate_task_id": "5a5489fc-d967-56b9-a1e2-5d2926175fdb",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-N10",
+        "baseline_task_id": "edd821ce-ad24-58a9-ac99-44eb5f9882f3",
+        "candidate_task_id": "0bc4d250-8885-5c2f-9bf1-ab64243c2e4b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S01",
+        "baseline_task_id": "9cb35796-1e1e-5290-9d27-8dbf4df2b35a",
+        "candidate_task_id": "b7507490-d9f7-5bc4-a703-c25f43f1951d",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S02",
+        "baseline_task_id": "15f1b420-ff3c-5b1d-bbaa-7ab89dd59c6b",
+        "candidate_task_id": "3ab8f389-f41c-5d8f-858d-0f6f4f7c314b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S03",
+        "baseline_task_id": "a42af8f6-46db-57fc-8561-2565004354e7",
+        "candidate_task_id": "71323f65-adf7-5b51-bf78-e06acded4a78",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S04",
+        "baseline_task_id": "21373938-3cc8-51e2-bf2b-f72ddf59cff9",
+        "candidate_task_id": "8e7df550-a86a-545c-ba7b-22355492ae79",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S05",
+        "baseline_task_id": "ddcdd541-987e-5b27-87cd-9ba454d5d832",
+        "candidate_task_id": "ad3ed554-7412-5fa5-a8cd-70ef6761db4f",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S06",
+        "baseline_task_id": "642a3016-c688-5ed9-a188-54ccfca6925e",
+        "candidate_task_id": "b5df7a0d-1a05-5829-8d99-611ff7704523",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S07",
+        "baseline_task_id": "c6e6e7e8-fec1-5a68-b7cd-79502067e475",
+        "candidate_task_id": "c9c1bb32-8da6-5e0b-8236-7783aa96b4ef",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S08",
+        "baseline_task_id": "7a057812-fff4-5451-8821-9ef504aae2ae",
+        "candidate_task_id": "ecdb1e8d-6590-504a-93ff-a55cac1708c2",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S09",
+        "baseline_task_id": "effa406e-208b-5aa6-a855-e720024b42b2",
+        "candidate_task_id": "170eca39-5a3d-5d4f-a4ce-06a3b9c13655",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "delivery_review-S10",
+        "baseline_task_id": "3efac341-e5e1-5448-ae64-63630bdd4559",
+        "candidate_task_id": "e1b97c0e-b7e9-5267-b9b8-c2495ccb3431",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N01",
+        "baseline_task_id": "d44c7cad-f69b-577d-b9ec-d47e0cf5e911",
+        "candidate_task_id": "6c66c65a-3e80-55ba-bf34-1013b680749c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N02",
+        "baseline_task_id": "e5ab93f0-1e0b-5f9d-bc78-978739927148",
+        "candidate_task_id": "4ae229e0-29f1-5e1c-afea-8abeca3c1475",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N03",
+        "baseline_task_id": "f9d593ce-6fc4-534d-8e9d-b358b6e95c3a",
+        "candidate_task_id": "91ffdfeb-4341-5d44-b3ac-be9da4463535",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N04",
+        "baseline_task_id": "9cba1948-eda5-5b4b-9295-1c5b82608bf9",
+        "candidate_task_id": "18ab6d77-a15f-5fa9-8962-68d9bae4b226",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N05",
+        "baseline_task_id": "11ef2c39-595e-5dba-a659-a7da49c45c67",
+        "candidate_task_id": "c6793926-0687-5d03-b537-c7b4aab24743",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N06",
+        "baseline_task_id": "05ea190a-3b5a-54cf-a441-44936b601c74",
+        "candidate_task_id": "2c6b7919-c4ae-5777-bf17-625d23253162",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N07",
+        "baseline_task_id": "6bb14fbc-fc61-52ca-a134-d7568c3af74d",
+        "candidate_task_id": "b428f372-bcda-53d6-a455-c1f37e994fe4",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N08",
+        "baseline_task_id": "518b3e20-0529-59fc-985d-923dfe920cb8",
+        "candidate_task_id": "bb58988e-8c1e-5b90-a6e6-ad622cb7c5f5",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N09",
+        "baseline_task_id": "3632c123-55eb-50c5-a0ae-901f0d791293",
+        "candidate_task_id": "48ec7de0-2f90-5437-835d-2e61a6bb2301",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-N10",
+        "baseline_task_id": "3a5edc98-2809-5c62-881f-bcbe0a633208",
+        "candidate_task_id": "f837b1bb-4d3d-50c3-9a2e-bbe989775f60",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S01",
+        "baseline_task_id": "80c3e178-3e66-58dd-99a1-7d5e7bd89901",
+        "candidate_task_id": "9eb20399-3994-5e5d-a4b0-24e8ca25dfc3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S02",
+        "baseline_task_id": "0af6288e-65d2-5a72-a0c7-738b5d427d6b",
+        "candidate_task_id": "03de0245-dace-5984-8c6f-14d95b5252c0",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S03",
+        "baseline_task_id": "2de6e325-69e8-53b7-a069-a9d83228514f",
+        "candidate_task_id": "77c5feac-03b0-53fc-9f78-ab70370eca4d",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S04",
+        "baseline_task_id": "b42fe489-dc8a-53a8-966f-fe85758fb15f",
+        "candidate_task_id": "4ec4eb78-27aa-50a2-8595-cc5063bbf802",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S05",
+        "baseline_task_id": "cb072881-51c5-50e7-b4ad-73ddcc2a49cd",
+        "candidate_task_id": "7488754a-da5c-5cc4-a12d-5afe03714f9a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S06",
+        "baseline_task_id": "cff73d3c-1c19-5609-9f1a-282dcaaaa962",
+        "candidate_task_id": "94fa1ff3-c0a1-55e1-99ab-9c590f1bc71e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S07",
+        "baseline_task_id": "9f6c8727-c0c9-508d-8fff-10aea007ef0e",
+        "candidate_task_id": "98fac95d-030a-5f2e-9f3d-f6eebd914205",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S08",
+        "baseline_task_id": "6848f0fb-0f60-52ef-b430-56cd71455395",
+        "candidate_task_id": "ea65dfde-b4c8-557c-9065-e5cd108c2de1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S09",
+        "baseline_task_id": "6d6fd4a5-d845-5a25-af03-dfc89f101e21",
+        "candidate_task_id": "5b5b8f6c-3c14-5347-ad8e-ba5a3eeccd1e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "file_verify-S10",
+        "baseline_task_id": "2a8ecc49-c1d8-5d25-99fb-0a7866b00b75",
+        "candidate_task_id": "c38a9099-fa53-57f2-adf7-b52da778310c",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N01",
+        "baseline_task_id": "640c2b83-3531-56d0-aee8-69d21189154f",
+        "candidate_task_id": "a7afde84-a1ea-5429-831c-c1e4d80e96a3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N02",
+        "baseline_task_id": "9aa9ae24-a7d6-554b-9675-1584b3f36865",
+        "candidate_task_id": "b0347b62-e25d-5234-a95f-b5fce2528495",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N03",
+        "baseline_task_id": "fc6f9462-0979-5898-b446-eb9ea8e44f82",
+        "candidate_task_id": "21331dda-31de-5191-abc5-bf5dc629020e",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N04",
+        "baseline_task_id": "3baefc20-9e63-508e-8172-3523100cfb8e",
+        "candidate_task_id": "063e90de-b5ed-5b7e-bec2-5abaae00cfe6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N05",
+        "baseline_task_id": "cef79c7b-bebe-5537-85f0-a46c5f0f228c",
+        "candidate_task_id": "64fe0ecf-2ed0-5777-b9de-4bc30c815145",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N06",
+        "baseline_task_id": "335eb400-c2d4-5313-bc7b-8fde4c2435d8",
+        "candidate_task_id": "ca466ff3-b650-58c6-84c5-010e817d8c8a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N07",
+        "baseline_task_id": "86a01b42-0712-52f8-ac2f-4d3a740188d8",
+        "candidate_task_id": "974e32fe-4a52-551d-b1dc-264e58daf850",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N08",
+        "baseline_task_id": "5a13cbae-3d8e-5a23-b066-548319d1e493",
+        "candidate_task_id": "79af9bb5-d0fb-581d-a3b9-4fb41b434604",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N09",
+        "baseline_task_id": "04f039e2-96a7-57b9-85cb-c325891bcbda",
+        "candidate_task_id": "d0810ed4-bf7e-5c99-a1b7-65ede11c23e6",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-N10",
+        "baseline_task_id": "8160236e-fd0e-5922-a273-898e7340854d",
+        "candidate_task_id": "1a308002-9094-55a1-acc4-9783631659ae",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S01",
+        "baseline_task_id": "7f16a612-9c91-59b2-958b-88ddfdda4a4f",
+        "candidate_task_id": "d1b2a589-f2f1-54a9-add7-ed519f2fff01",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S02",
+        "baseline_task_id": "17d2476b-517c-517e-aecf-7038bd2e0e85",
+        "candidate_task_id": "e98a9f37-1126-5be6-9222-de3c5adf574a",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S03",
+        "baseline_task_id": "c788a06a-bceb-5245-98a7-80f3d4c046b7",
+        "candidate_task_id": "bcab82fe-0edd-570f-b634-5d2c94c10622",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S04",
+        "baseline_task_id": "003ed548-1e03-5fbb-a77a-498ccd3b7bf6",
+        "candidate_task_id": "545c0759-f2b3-5c54-a42f-92605bffec9b",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S05",
+        "baseline_task_id": "444c4a5b-9bea-5ac2-a630-b14de2251683",
+        "candidate_task_id": "898691cf-42ed-58f3-bba5-c44ba177d5a5",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S06",
+        "baseline_task_id": "db952b7e-efe0-5785-84d2-3ee40f6fc9f4",
+        "candidate_task_id": "a49ffbef-61ff-552e-9180-a6e6f2729238",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S07",
+        "baseline_task_id": "906ac23f-bcc2-57b1-91a4-baffb3404bc3",
+        "candidate_task_id": "1a5daa41-7a23-592a-a5e6-c8a490dc5119",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S08",
+        "baseline_task_id": "17a4e3d3-6091-5e7c-9ed1-3863448acf54",
+        "candidate_task_id": "189698b5-41a9-52fa-aefc-680d2e5d34c1",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S09",
+        "baseline_task_id": "36141862-a6c7-5276-b07b-f506974d6068",
+        "candidate_task_id": "772de6a8-231b-5e2d-ae0e-bb9ed1cbae99",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      },
+      {
+        "round_number": 3,
+        "case_id": "source_cite-S10",
+        "baseline_task_id": "7481a7de-5f35-5faa-9374-bcec7507976f",
+        "candidate_task_id": "d5d6ad98-2dfb-5e2e-aa20-c7ff471eb7f3",
+        "baseline_status": "unknown",
+        "candidate_status": "unknown",
+        "baseline_hard_status": "unknown",
+        "candidate_hard_status": "unknown",
+        "new_failed_assertions": [],
+        "hard_regressions": [],
+        "became_unknown": []
+      }
+    ],
+    "rounds": [
+      {
+        "round_number": 1,
+        "baseline": {
+          "round_number": 1,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 0,
+          "unknown_cases": 60,
+          "cost": {
+            "round_number": 1,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "unknown"
+        },
+        "candidate": {
+          "round_number": 1,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 1,
+          "unknown_cases": 59,
+          "cost": {
+            "round_number": 1,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "failed"
+        },
+        "actual_cost_delta_cny": null,
+        "estimated_cost_delta_cny": null,
+        "decision_p95_delta_ns": null,
+        "normal_case_p95_delta_ns": null
+      },
+      {
+        "round_number": 2,
+        "baseline": {
+          "round_number": 2,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 0,
+          "unknown_cases": 60,
+          "cost": {
+            "round_number": 2,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "unknown"
+        },
+        "candidate": {
+          "round_number": 2,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 0,
+          "unknown_cases": 60,
+          "cost": {
+            "round_number": 2,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "unknown"
+        },
+        "actual_cost_delta_cny": null,
+        "estimated_cost_delta_cny": null,
+        "decision_p95_delta_ns": null,
+        "normal_case_p95_delta_ns": null
+      },
+      {
+        "round_number": 3,
+        "baseline": {
+          "round_number": 3,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 0,
+          "unknown_cases": 60,
+          "cost": {
+            "round_number": 3,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "unknown"
+        },
+        "candidate": {
+          "round_number": 3,
+          "normal_correct": 0,
+          "normal_incorrect": 0,
+          "normal_unknown": 10,
+          "routing_status": "unknown",
+          "failed_cases": 0,
+          "unknown_cases": 60,
+          "cost": {
+            "round_number": 3,
+            "known_actual_cases": 0,
+            "unknown_actual_cases": 60,
+            "confirmed_case_subtotal_cny": null,
+            "actual_amount_cny": null,
+            "estimated_amount_cny": null
+          },
+          "actual_round_budget": "unknown",
+          "actual_position_budget": "unknown",
+          "latency": {
+            "profile": "gridcrew.evaluation.round-latency.v1",
+            "decision": {
+              "sample_count": 0,
+              "unknown_samples": 0,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 30000000000,
+              "status": "unknown"
+            },
+            "normal_case": {
+              "sample_count": 10,
+              "unknown_samples": 10,
+              "missing_cases": 0,
+              "p95_ns": null,
+              "limit_ns": 90000000000,
+              "status": "unknown"
+            },
+            "status": "unknown"
+          },
+          "status": "unknown"
+        },
+        "actual_cost_delta_cny": null,
+        "estimated_cost_delta_cny": null,
+        "decision_p95_delta_ns": null,
+        "normal_case_p95_delta_ns": null
+      }
+    ],
+    "new_failed_cases": 1,
+    "hard_regression_cases": 1,
+    "hard_regression_rounds": [],
+    "unresolved_cases": 180,
+    "actual_total_cost_delta_cny": null,
+    "estimated_total_cost_delta_cny": null,
+    "comparison_status": "hard_regression",
+    "observed_at": "2026-10-20T19:37:47.710833Z",
+    "publication_qualification": "not_issued"
+  }
+}

@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-20T19:51:01.084725+00:00",
+  "status": "software_and_web_version_comparison_verified_not_runtime_acceptance",
+  "input_head": "5be1379e27f125e3d9a1f918a8dd33689cceae8e",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "apps/api/src/gridcrew_api/evaluation_query_routes.py",
+      "bytes": 5154,
+      "sha256": "42a819d7a1eb6245174233fb6fd736f06dd36eee8210db69a9d5deaa9cfb3323"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_comparisons.py",
+      "bytes": 17516,
+      "sha256": "4aae30059551582b8beeff3778ceee5a6fe09d596206eecf113843ad301d3a0e"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_results.py",
+      "bytes": 13271,
+      "sha256": "11f422ba157b633336037c64a354ac5e43f9a69e3e746a18b2f6c6638167f1e9"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_comparisons.py",
+      "bytes": 4131,
+      "sha256": "9f1060af006f30fedb926a03da0d086956251d252b32dbfcedc4abb8d5afbb7a"
+    }
+  ],
+  "python_tests_and_fixture": [
+    {
+      "path": "tests/fixtures/m3_evaluation_comparisons.py",
+      "bytes": 12613,
+      "sha256": "c6047c2d7a756360275a09107de6e845615746afdcc7e50fa691853e913b8ded"
+    },
+    {
+      "path": "tests/test_m3_evaluation_comparisons.py",
+      "bytes": 14616,
+      "sha256": "576d3aa7629a6f31650b7cefc7d0544f34014a5ef60694c6949f414d5eb15840"
+    }
+  ],
+  "frontend": [
+    {
+      "path": "apps/web/src/CandidateHistory.tsx",
+      "bytes": 8879,
+      "sha256": "0dbec1f6fb5bb24136fbc73caa8de9eab7d9bb6cfb44d2b8245c4059320958a3"
+    },
+    {
+      "path": "apps/web/src/EvaluationComparison.tsx",
+      "bytes": 12941,
+      "sha256": "8b05826c7a5abf0bdabac1107244ac5a93f7838b8b1e75a71ba37f37ba9dee25"
+    },
+    {
+      "path": "apps/web/src/EvaluationRuns.tsx",
+      "bytes": 17750,
+      "sha256": "3d85c2a955baaaada45749b03c6618ce2544b00920032c11fcd830e453861529"
+    },
+    {
+      "path": "apps/web/src/evaluationAssertionLabels.ts",
+      "bytes": 721,
+      "sha256": "995f30b6ef324edeb4774df703c961cdfee099345aaeaa25a6378294b30eb656"
+    },
+    {
+      "path": "apps/web/src/evaluationComparisonApi.ts",
+      "bytes": 3519,
+      "sha256": "d46b6607f5035db66048ffb5c3033cf30cb9bb8a04e01608e53dee9453f523e0"
+    }
+  ],
+  "frontend_tests_and_fixture": [
+    {
+      "path": "apps/web/tests/EvaluationComparison.test.tsx",
+      "bytes": 6775,
+      "sha256": "5bd87ee0f9a8fb42e5b4432e8c1c0f80df8af35755a2eacaf86fd8fecab87d50"
+    },
+    {
+      "path": "apps/web/tests/evaluationComparisonApi.test.ts",
+      "bytes": 3360,
+      "sha256": "33a92f4f081d09483864ea15da6b816c1edf67bb2e05707143b1133032c93929"
+    },
+    {
+      "path": "apps/web/tests/fixtures/evaluation-comparison.json",
+      "bytes": 140346,
+      "sha256": "a2bedb84d575b4ba27470adecaef7c93ad806cf512c2a93e57c82198e6194d4a"
+    }
+  ],
+  "generated_contracts": [
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 979244,
+      "sha256": "210c76de7d2518ba893882215f4945fed933e9129cd2e6ab2cce320f5572854a"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 621899,
+      "sha256": "e65c62351aca0f8f1349d8ed155f4e1cbe13f6fee6d66949446fc2668ba3f97e"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_版本评测对比增量_20261021.md",
+      "bytes": 5069,
+      "sha256": "33e19bf1ffdc9798ee06222f075332e34ef33d71a7654fd17fc2fdefd9e4bd9b"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 18177,
+      "sha256": "4d9625e2558fa259d97249237d51f16909dfa8cfd62fad7370e11b2dd32934ff"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 13644,
+      "sha256": "c79b28eb6cc67427bd8f45a4e35f3b97f3284ce989400d03b38cc566f06bfa0a"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_版本评测对比执行记录.md",
+      "bytes": 4176,
+      "sha256": "17a981c1a1d87cb36c6310ab111fa81125ba01dcbcea46d127079d330c333f06"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 55166,
+      "sha256": "c4fe68f196f3996bd38d3feb6f0174489094a625136c74f74e389aa18d667d55"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 43996,
+      "sha256": "b50d2dccdf5937cd7fd257ba27b95d654ef6af097bdd7d61b982551a6a40d341"
+    }
+  ],
+  "checks": {
+    "comparison": {
+      "counts": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 18,
+      "junit": {
+        "path": ".tools/m3-evaluation-comparison-20261021/comparison-final2.xml",
+        "bytes": 3111,
+        "sha256": "9980d3bfc0403f0bc9837ca0a4a70a53785bdb61f6ef6588bc4c0887dcbfcfd8"
+      }
+    },
+    "related_software": {
+      "counts": {
+        "tests": 138,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 138,
+      "junit": {
+        "path": ".tools/m3-evaluation-comparison-20261021/software-final.xml",
+        "bytes": 21237,
+        "sha256": "5af97cd8a56d6e63e7ef5a948ffbb2ce41499d8c1aafa8a82d40ec390b71d30d"
+      }
+    },
+    "web": {
+      "counts": {
+        "tests": 337,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 323,
+      "junit": {
+        "path": ".tools/m3-evaluation-comparison-20261021/web-final.xml",
+        "bytes": 116801,
+        "sha256": "ba849936be55a64fdad4dd296073b1c4e17e5a48b8421be7d310a7616778872e"
+      }
+    }
+  },
+  "unique_python_checks": 156,
+  "new_python_checks": 18,
+  "new_web_checks": 14,
+  "packaging": [
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/evaluation_query_routes.py",
+        "bytes": 5154,
+        "sha256": "42a819d7a1eb6245174233fb6fd736f06dd36eee8210db69a9d5deaa9cfb3323"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-comparison-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 59974,
+        "sha256": "6d0c7e375344475e0bfd81d9f99a72d44c4772b3d9a09f6d9991e9eec6c7edc4"
+      },
+      "member": "gridcrew_api/evaluation_query_routes.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_comparisons.py",
+        "bytes": 17516,
+        "sha256": "4aae30059551582b8beeff3778ceee5a6fe09d596206eecf113843ad301d3a0e"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-comparison-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 264283,
+        "sha256": "48e9fccfd06a8de059ed13922f29b706cf7045c56d8861f4dbe750cccf754665"
+      },
+      "member": "gridcrew_application/evaluation_comparisons.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_results.py",
+        "bytes": 13271,
+        "sha256": "11f422ba157b633336037c64a354ac5e43f9a69e3e746a18b2f6c6638167f1e9"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-comparison-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 264283,
+        "sha256": "48e9fccfd06a8de059ed13922f29b706cf7045c56d8861f4dbe750cccf754665"
+      },
+      "member": "gridcrew_application/evaluation_results.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_comparisons.py",
+        "bytes": 4131,
+        "sha256": "9f1060af006f30fedb926a03da0d086956251d252b32dbfcedc4abb8d5afbb7a"
+      },
+      "wheel": {
+        "path": ".tools/m3-evaluation-comparison-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 154048,
+        "sha256": "f452bd564b115410064b1f56b01fb733d078e8a3f5d41b720013933e1c364809"
+      },
+      "member": "gridcrew_contracts/evaluation_comparisons.py"
+    }
+  ],
+  "core_code_checksum": "6998f2a273d253b8b0fe87dcae2e9884f082a774b14a66f7f614226e7b14aebe",
+  "core_code_packages": 10,
+  "installed_dependency_rows": 67,
+  "S0_files_unchanged_vs_input": 20,
+  "S0_original_hashes_unchanged": 19,
+  "external_distribution_pins_unchanged": 91,
+  "protected_unchanged_files": 661,
+  "legacy_bindings_unchanged": 6,
+  "M2_product_delta_import_and_reverse_checks": 23,
+  "M2_migration_configuration_checks": 17,
+  "M2_archive_signature_checks": 7,
+  "refs_preserved": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "M2_worktree_status": ""
+  },
+  "real_model_generation_requests": 0,
+  "account_billing_requests": 0,
+  "Docker_PostgreSQL_runs": 0,
+  "preview_runs": 0,
+  "native_Temporal_server_runs_this_increment": 0,
+  "remote_CI_runs": 0,
+  "verification_boundary": {
+    "comparison": "actual source validator/normalization/comparison/default read adapter and authenticated ASGI route over explicit scoped registration and IAM/full-result read ports",
+    "actual_source_read_case": "one default-adapter case reuses actual collector/store/full reader; SQL/IAM/blob and 180 native cases remain declared ports",
+    "web": "actual typed clients/components under JSDOM, not a live preview or browser acceptance",
+    "qualification": "no real primary/backup, tokenizer/account billing/privacy completion, formal 720 case-runs, database upgrade/recovery, browser, release or full milestone acceptance"
+  },
+  "preserved_failures": [
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/implementation-initial-failures.json",
+        "bytes": 506,
+        "sha256": "820691128a03a52203ae61a6b51068bf4301f6b8c55a51d610fb25491b7f6a19"
+      },
+      "reason": "observed tool-output notes, not captured raw logs: initial Ruff and rejected atomic label patch"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/ruff-tests-initial.log",
+        "bytes": 450,
+        "sha256": "1ad0c1bac6409f1a354a2060c073249289c4f5d6f8e0c7e8fd733b8f489ee786"
+      },
+      "reason": "test import and ambiguous local name corrected"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/mypy-initial.log",
+        "bytes": 184,
+        "sha256": "d221a21bd327967c7f79c04402f7db6eede52c922db18e34ab698575d6810403"
+      },
+      "reason": "missing command target; corrected to repository mypy ."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/mypy-second.log",
+        "bytes": 2554,
+        "sha256": "77cfeba0d3becb4ead4a5f8f987f0aeb17a49e782896933ade49fef50f37bd4d"
+      },
+      "reason": "case/round local variables and test Literal narrowing corrected"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/mypy-third.log",
+        "bytes": 570,
+        "sha256": "24c3e11da55e3ac5e7882a903e712aa16a92dbd489c38691555728da62d70b07"
+      },
+      "reason": "test reused dictionary variable as typed comparison; renamed"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/comparison-initial.log",
+        "bytes": 6254,
+        "sha256": "d47f23fcca7470f7cd14868fca3fa65cbeb506e52ac6b42bed5846dbd08a0032"
+      },
+      "reason": "13 passed/one failed/one deselected: duplicate source-version test setup corrected; not counted as final"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/comparison-final.log",
+        "bytes": 4898,
+        "sha256": "d1c1579dfc07cb77ed2804489eb08f8e0139eb20d01cc56cbeffcb86e43c43f7"
+      },
+      "reason": "17 passed/one failed: latency fixture defaults missing from canonical checksum; normalize the actual contract before hashing"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/build-initial-status.json",
+        "bytes": 53,
+        "sha256": "8326892fa604db7479544e41a527d369179f119e91de9abebec2223d24a6925a"
+      },
+      "reason": "disabled build isolation lacked Hatchling in runtime; use declared cached offline isolated build, no runtime installation"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/build-contracts-initial.log",
+        "bytes": 840,
+        "sha256": "b925e76ca50a4a3eb83cc16f6614f7e4c0f28ce0c414d22c8687b9772b828dfc"
+      },
+      "reason": "original build backend failure retained"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/build-application-initial.log",
+        "bytes": 848,
+        "sha256": "e87b31cf390a51d42e83635e23ea71e15a2c6cc8ab884038d107c72980796b97"
+      },
+      "reason": "original build backend failure retained"
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-evaluation-comparison-20261021/build-api-initial.log",
+        "bytes": 809,
+        "sha256": "9d8158a2d061bc2c5f1cdf18c45f65679339a1e169e14f39ae5d0ba16b232800"
+      },
+      "reason": "original build backend failure retained"
+    }
+  ],
+  "verification": [
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/comparison-final2.log",
+      "bytes": 218,
+      "sha256": "6c7709ba4924b30c2316a59e0b17cafad3c78948405e17910227ec0320473150"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/comparison-status.json",
+      "bytes": 444,
+      "sha256": "4a0bca30bb015a7f30a469215d806f8cf2a1f93a0a0e602ad1f511d2e1c67ef2"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/software-final.log",
+      "bytes": 834,
+      "sha256": "a9badcf728a61162b97074d84fd42dd6b64cd50f658d142eedceb7e1639cda04"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/software-status.json",
+      "bytes": 925,
+      "sha256": "fdd50b086e51ecdc7c8a150e7b80bdc3119029a6e34faf4edede5097baa46ef3"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/software-paths.json",
+      "bytes": 831,
+      "sha256": "e757df89da9ced690a96919d9dcc38d22322996d4dde380fd0410cb883cd9d99"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/run-software.py",
+      "bytes": 574,
+      "sha256": "2d75928414a2b88b00dc0d146cefa53386a3ac166592b49f35acda4ed2dcc713"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/web-tests-final.log",
+      "bytes": 86578,
+      "sha256": "9363a9df3dc354e4d8b0c4d44f4089419b73721984d93c8818493b9d7b619393"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/web-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/web-typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/web-build-final.log",
+      "bytes": 736,
+      "sha256": "74692682b8d616bea514abb15466fa8823d270bf5afc1e7c4a821a253276f45e"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/web-final-status.json",
+      "bytes": 62,
+      "sha256": "7b59d40911e3d9e9d74736b12f7fff0c0fac172045e8603a8f25c28a0a23e7c1"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/run-web-final.py",
+      "bytes": 1090,
+      "sha256": "d782b3ac4c349415ec03d46b745ad4f27d84fec6e5266ff8289cc6dbcaf97ead"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "6e7379b0c6b18cc72604a806087b35dc2c289881f04dabcbd266ec9b454df6ae"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "c3f44cd71b95a5a4c36c833b52b49a2ffa5e366c6fd93c7c1b5111b9ce1cb8ee"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/lock-final.log",
+      "bytes": 29,
+      "sha256": "3de676125f15fc253aaca654d8c20d3c4eedf0e66df9452f1bba8e6750dfd9a8"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/style-status.json",
+      "bytes": 44,
+      "sha256": "421840918488db519ba5bed468be0352948e7ae41d95421016c83361725ea122"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/contracts-final.log",
+      "bytes": 506,
+      "sha256": "2840b28e124a1ae644e6f578dd2dc7f1a6a0f42da43e15f27335fc1730ea1b3b"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/build-status.json",
+      "bytes": 53,
+      "sha256": "b66fc529588896835c6f17b3c8e5c20481c1394039dbb9ff1e3784d88e96dabd"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/run-build.py",
+      "bytes": 650,
+      "sha256": "979e413534eecc9f93bcd935176e6748912ff41fdc49342d71508f76b8ab6267"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/build-contracts.log",
+      "bytes": 127,
+      "sha256": "c5d46023d84dbe75b707c58c6bc21b6ede37c143000465a008de0f2139776e71"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/build-application.log",
+      "bytes": 129,
+      "sha256": "d267b08f0ec9f9b3dee05dcc3bc52abe25226845597c0498392ea40f140fb543"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/build-api.log",
+      "bytes": 121,
+      "sha256": "f7e0126e3d586490ad12ee0a5261204f648855b4a0c2d83629dce468dfb621e9"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/make-web-fixture.py",
+      "bytes": 1973,
+      "sha256": "4392109e219a4b0351eec77c95523e95490bd95562356edf2f163b160b3a58c5"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/make-web-fixture.log",
+      "bytes": 65,
+      "sha256": "22d0d89c82d0241ed45a2983873815ea0aac1c9f2f25f6082b0134ecc891bd7b"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/m2-reverse-checks.json",
+      "bytes": 3141,
+      "sha256": "38a1631c63552f26b983209764e4f8a863f4dfabde9cab78ab9219ad7d74698d"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/core-code-pin.json",
+      "bytes": 7477,
+      "sha256": "c8ef5b30e246719c74c22d04ce249a358494ad1d5d13e83ffb514a0af542622d"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/core-code-manifest.json",
+      "bytes": 85812,
+      "sha256": "9e0f4428322e548f6284b56ad24abfc8a906ea1cb823bb7e3eb483f8836ac0e8"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/commit.py",
+      "bytes": 1315,
+      "sha256": "9cc543649f436602c775807ca88c5512d96249a0751877a64008a833fe57f1e8"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/postcommit.py",
+      "bytes": 2281,
+      "sha256": "3e9f9acab0c92427228db84f2f2d326c58a706ca23dcf0350c2fd50586adaf2c"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/run-final-checks.py",
+      "bytes": 904,
+      "sha256": "f03121747e96df8b27937baa6e99b159d2c4348b2c280ff29bbadc2da332b066"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "d368ce60bc8b95839193e50009fd9c1de651bb912a65f5960d24ed76be45e729"
+    },
+    {
+      "path": ".tools/m3-evaluation-comparison-20261021/final-check-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-evaluation-comparison-20261021/audit.py",
+    "bytes": 14128,
+    "sha256": "d58c102ede0193e55da4445a5d6fb2df9ca41d13a52cc76257182ab9a49a901d"
+  },
+  "previous_goal_turn": "progress: committed actual evaluation queries and views at 5be1379",
+  "goal_status": "active_not_complete",
+  "restrictions_preserved": [
+    "Docker_PostgreSQL_paused",
+    "frontend_preview_paused",
+    "S8_not_authorized",
+    "no_main_M2_merge_rebase_ref_changes",
+    "no_actual_model_credential_read_or_change"
+  ]
+}
