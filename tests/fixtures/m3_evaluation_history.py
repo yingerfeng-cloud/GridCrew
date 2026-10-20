@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import json
 import os
 from collections.abc import AsyncIterator, Callable
 from datetime import UTC
@@ -42,17 +43,50 @@ async def read_native_task_source(
             release_checksum=c.release.checksum,
         )
     )
+    await retain_native_task_source(client, source)
+    return source
+
+
+async def retain_native_task_source(client: Client, source: EvaluationNativeRun) -> None:
     destination = os.environ.get("GRIDCREW_M3_EVALUATION_NATIVE_DIR")
     if destination:
+        from tests.m2_history_archive import sanitize_history
+
+        t = source.target
+        history = await client.get_workflow_handle(t.workflow_id, run_id=t.run_id).fetch_history()
+        digest = hashlib.sha256(b"gridcrew.native.events.v1\0")
+        for event in history.events:
+            raw = event.SerializeToString(deterministic=True)
+            digest.update(len(raw).to_bytes(4, "big") + raw)
+        assert digest.hexdigest() == source.history_checksum
+        sanitized, redactions = sanitize_history(history)
 
         def save() -> None:
             directory = Path(destination)
             directory.mkdir(parents=True, exist_ok=True)
-            key = hashlib.sha256(f"{workflow_id}/{run_id}".encode()).hexdigest()
+            key = hashlib.sha256(f"{t.workflow_id}/{t.run_id}".encode()).hexdigest()
             (directory / f"{key}.json").write_text(source.model_dump_json(indent=2) + "\n")
+            (directory / "histories").mkdir(exist_ok=True)
+            (directory / "retention").mkdir(exist_ok=True)
+            archived = sanitized.to_json().encode()
+            (directory / "histories" / f"{key}.json").write_bytes(archived)
+            (directory / "retention" / f"{key}.json").write_text(
+                json.dumps(
+                    {
+                        "original_history_checksum": source.history_checksum,
+                        "archived_json_sha256": hashlib.sha256(archived).hexdigest(),
+                        "redacted_metadata_paths": redactions,
+                        "boundary": (
+                            "Owned synthetic Temporal technical test; "
+                            "not real provider/PostgreSQL/formal evaluation"
+                        ),
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
 
         await asyncio.to_thread(save)
-    return source
 
 
 class HistoryFixture:

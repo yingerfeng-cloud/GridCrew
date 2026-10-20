@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_timings import NativeRunTiming
 from gridcrew_contracts.execution import PrepareTaskActivityResult, TaskWorkflowInput
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import NativeReference
@@ -197,6 +198,7 @@ class EvaluationNativeRun(FrozenContract):
     event_count: Annotated[int, Field(strict=True, ge=1, le=4096)]
     history_bytes: Annotated[int, Field(strict=True, ge=1, le=8388608)]
     history_checksum: Checksum
+    timing: "NativeRunTiming | None" = Field(default=None, exclude_if=lambda v: v is None)
     worker_build_ids: tuple[NativeReference, ...] = Field(max_length=64)
     worker_build_observations: tuple[NativeWorkerBuildObservation, ...] = Field(
         default=(), max_length=4096
@@ -250,6 +252,33 @@ class EvaluationNativeRun(FrozenContract):
             )
         ):
             raise ValueError("native source status, result or event references are inconsistent")
+        if self.timing is not None:
+            from datetime import UTC, datetime, timedelta
+
+            t = self.timing
+            epoch = datetime(1970, 1, 1, tzinfo=UTC)
+            if (
+                t.history_checksum != self.history_checksum
+                or (t.close is None) != (self.closed_at is None)
+                or t.start.timestamp_ns // 1000
+                != (self.started_at - epoch) // timedelta(microseconds=1)
+                or (
+                    t.close is not None
+                    and (
+                        t.close.event_id != self.event_count
+                        or self.closed_at is None
+                        or t.close.timestamp_ns // 1000
+                        != (self.closed_at - epoch) // timedelta(microseconds=1)
+                    )
+                )
+                or tuple(v.scheduled.event_id for v in t.activities) != ids
+                or any(
+                    (a.state == "pending") != (b.terminal is None)
+                    for a, b in zip(self.activities, t.activities, strict=True)
+                )
+                or any(i > self.event_count for i in t.unresolved_wait_events)
+            ):
+                raise ValueError("Native timing must describe the same full original Run")
         return self
 
 

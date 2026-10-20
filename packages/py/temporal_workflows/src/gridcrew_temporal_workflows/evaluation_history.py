@@ -66,6 +66,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_TASK_QUEUE,
 )
 from gridcrew_temporal_workflows.evaluation_revisions import EvaluationInputHistory
+from gridcrew_temporal_workflows.evaluation_timings import extract_native_timings
 from gridcrew_temporal_workflows.history import verify_worker_build_history
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
 from gridcrew_temporal_workflows.task_agent import (
@@ -552,6 +553,14 @@ class TemporalEvaluationHistoryReader:
             event_count=len(events),
             history_bytes=size,
             history_checksum=checksum,
+            timing=await extract_native_timings(
+                target,
+                events,
+                tuple(activities),
+                checksum,
+                closed=close_field is not None,
+                decode=self._decode,
+            ),
             worker_build_ids=tuple(sorted({b.build_id for b in build_observations})),
             worker_build_observations=tuple(
                 NativeWorkerBuildObservation(

@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
 JudgmentStatus = Literal["passed", "failed", "unknown"]
 AssertionKey = Literal[
@@ -86,6 +87,7 @@ class EvaluationCaseJudgment(FrozenContract):
     journal_source_checksum: Checksum
     expectation_checksum: Checksum
     verifier_checksum: Checksum
+    timing: EvaluationCaseTiming | None = Field(default=None, exclude_if=lambda v: v is None)
     delivery_source_checksum: Checksum | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -119,6 +121,11 @@ class EvaluationCaseJudgment(FrozenContract):
         expected = False if "failed" in route else None if "unknown" in route else True
         if self.routing_correct != expected:
             raise ValueError("Joint routing must preserve disposition and Skill uncertainty")
+        if (
+            self.timing is not None
+            and self.timing.native_source_checksum != self.native_source_checksum
+        ):
+            raise ValueError("Case timing belongs to a different native source")
         return self
 
 
@@ -133,6 +140,7 @@ class EvaluationRoundJudgment(FrozenContract):
     cost: EvaluationCostRollup
     actual_round_budget: JudgmentStatus
     actual_position_budget: JudgmentStatus
+    latency: EvaluationRoundLatency | None = Field(default=None, exclude_if=lambda v: v is None)
     status: JudgmentStatus
 
     @model_validator(mode="after")
@@ -157,6 +165,7 @@ class EvaluationRoundJudgment(FrozenContract):
                 self.routing_status,
                 self.actual_round_budget,
                 self.actual_position_budget,
+                *((self.latency.status,) if self.latency is not None else ()),
             )
         ):
             raise ValueError("Round status must retain every failure and unknown")

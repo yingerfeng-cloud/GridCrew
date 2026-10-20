@@ -773,6 +773,18 @@ async def test_original_Task_input_wait_update_resume_and_strict_replay(
                     )
                 )
                 assert observed.assessment == "not_scored"
+                from tests.fixtures.m3_evaluation_history import retain_native_task_source
+
+                await retain_native_task_source(env.client, observed)
+                assert observed.timing is not None
+                assert not observed.timing.unresolved_wait_events
+                assert len(observed.timing.human_waits) == 1
+                if p.resume_frames:
+                    wait = observed.timing.human_waits[0]
+                    from gridcrew_temporal_workflows.evaluation_clock_events import NativeClocks
+
+                    assert NativeClocks.matches(wait.start, p.resume_frames[0].paused_at)
+                    assert NativeClocks.matches(wait.end, p.resume_frames[0].resumed_at)
             finally:
                 await worker.__aexit__(None, None, None)
         before = len(p.inputs), p.steps, p.deliveries, p.records, p.cleanups

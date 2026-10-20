@@ -319,6 +319,20 @@ async def test_actual_Task_timeout_selects_only_preassigned_escalation_without_n
                 f.blobs.writes,
                 len(actions.cognitions),
             )
+            from tests.fixtures.m3_evaluation_history import read_native_task_source
+
+            observed = await read_native_task_source(
+                env.client,
+                handle.id,
+                (await handle.describe()).run_id,
+                actions.cognitions[0],
+                BUILD,
+            )
+            assert observed.timing is not None
+            assert not observed.timing.unresolved_wait_events
+            assert observed.timing.human_waits
+            if mode not in {"no_escalation", "revoked"}:
+                assert len(observed.timing.human_waits[0].covered_opening_events) == 2
             replayer = Replayer(
                 workflows=[ShortHumanWindowTask, HumanApprovalWorkflow],
                 data_converter=DATA_CONVERTER,

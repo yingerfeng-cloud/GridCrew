@@ -47,6 +47,7 @@ from gridcrew_application.evaluation_model_sources import native_model_source_ch
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.evaluation_timings import observe_case_timing
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,12 +94,15 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_adjudications.py",
                         "evaluation_rules.py",
                         "acceptance_decisions.py",
+                        "evaluation_timings.py",
                     ),
                 ),
                 (
                     "gridcrew_contracts",
                     (
                         "evaluation_adjudications.py",
+                        "evaluation_timings.py",
+                        "evaluation_native.py",
                         "acceptance_decisions.py",
                         "evaluation_decisions.py",
                         "task_agent.py",
@@ -523,7 +527,16 @@ def adjudicate_original_case(
     add(
         "privacy_and_scope", "unknown", "evaluation.judgment.complete_boundary_observations_pending"
     )
-    add("automatic_latency", "unknown", "evaluation.judgment_native_wait_intervals_pending")
+    timing = observe_case_timing(native)
+    add(
+        "automatic_latency",
+        "unknown"
+        if timing.automatic_ns is None
+        else "passed"
+        if timing.automatic_ns <= 300_000_000_000
+        else "failed",
+        "evaluation.judgment.original_automatic_hard_cap",
+    )
 
     assertions = tuple(values[k] for k in ASSERTION_KEYS)
     route = judgment_status(
@@ -544,6 +557,7 @@ def adjudicate_original_case(
         journal_source_checksum=journal_view.checksum,
         expectation_checksum=payload_checksum(expected.model_dump(mode="json")),
         verifier_checksum=case_judgment_verifier_checksum(),
+        timing=timing,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

@@ -40,6 +40,7 @@ from gridcrew_application.evaluation_cost_sources import EvaluationCostReader, r
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.evaluation_timings import observe_round_latency
 from gridcrew_application.policy import AuthorizationSnapshot
 
 
@@ -149,6 +150,7 @@ def aggregate_case_judgments(
             position_lower_bound,
             Decimal("20"),
         )
+        latency = observe_round_latency(tuple(group))
         rounds.append(
             EvaluationRoundJudgment(
                 round_number=number,
@@ -161,7 +163,10 @@ def aggregate_case_judgments(
                 cost=cost,
                 actual_round_budget=round_budget,
                 actual_position_budget=position_budget,
-                status=judgment_status((hard, routing, round_budget, position_budget)),
+                latency=latency,
+                status=judgment_status(
+                    (hard, routing, round_budget, position_budget, latency.status)
+                ),
             )
         )
     return EvaluationRunJudgment(

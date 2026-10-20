@@ -336,6 +336,13 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                 BUILD,
             )
             assert observed.assessment == "not_scored"
+            assert observed.timing is not None
+            assert not observed.timing.unresolved_wait_events
+            from gridcrew_temporal_workflows.evaluation_clock_events import NativeClocks
+
+            wait = observed.timing.human_waits[0]
+            assert NativeClocks.matches(wait.start, fact.request.paused_at)
+            assert NativeClocks.matches(wait.end, fact.request.resumed_at)
             assert before_read == (
                 len(actions.cognitions),
                 len(actions.steps),
