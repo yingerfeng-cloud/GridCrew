@@ -14,6 +14,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.evaluation import PositionKey
+from gridcrew_contracts.evaluation_observers import EvaluationObserverCodePin
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
 
 
@@ -71,6 +72,9 @@ class FrozenEvaluationRules(FrozenContract):
     profile: Literal["gridcrew.m3.evaluation.rules.v1"] = "gridcrew.m3.evaluation.rules.v1"
     candidate_expectations_checksum: Checksum
     scoring_code_checksum: Checksum
+    observer_code: EvaluationObserverCodePin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     case_count: Literal[60] = 60
     complete_rounds: Literal[3] = 3
     position_case_count: Literal[20] = 20

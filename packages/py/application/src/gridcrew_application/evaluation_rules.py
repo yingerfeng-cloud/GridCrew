@@ -4,6 +4,7 @@ import hashlib
 import json
 from importlib.resources import files
 
+from gridcrew_contracts.evaluation_observers import EvaluationObserverCodePin
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
@@ -12,7 +13,9 @@ from gridcrew_application.evaluation_preparation import prepare_candidate_expect
 EXPECTATIONS_CHECKSUM = "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378"
 
 
-def evaluation_rules() -> FrozenEvaluationRules:
+def evaluation_rules(
+    observer_code: EvaluationObserverCodePin | None = None,
+) -> FrozenEvaluationRules:
     package = files("gridcrew_application")
     raw = package.joinpath("evaluation_resources/candidate_expectations_v1.json").read_bytes()
     if len(raw) != 115374 or hashlib.sha256(raw).hexdigest() != EXPECTATIONS_CHECKSUM:
@@ -33,4 +36,5 @@ def evaluation_rules() -> FrozenEvaluationRules:
     return FrozenEvaluationRules(
         candidate_expectations_checksum=EXPECTATIONS_CHECKSUM,
         scoring_code_checksum=digest.hexdigest(),
+        observer_code=observer_code,
     )

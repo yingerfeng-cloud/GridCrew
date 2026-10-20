@@ -17,10 +17,15 @@ from gridcrew_application.dispatch import (
     TemporalDispatchStore,
     TemporalStartClient,
 )
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.execution import ExecutionFactService
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
+from gridcrew_persistence.evaluation_suite_models import SuiteVersion
 from gridcrew_persistence.evaluation_task_start import (
     SqlEvaluationTaskStartQualification,
     assembled_task_start_source,
@@ -28,13 +33,26 @@ from gridcrew_persistence.evaluation_task_start import (
 from gridcrew_persistence.models import Principal, Task, TemporalDispatchRecord
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from tests.fixtures.m3_evaluation_observers import changed_pin
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
 
 
-async def prepare() -> tuple[
-    EvaluationRunSqlFixture, StartDispatch, SqlEvaluationTaskStartQualification
-]:
+async def prepare(
+    *, rules: FrozenEvaluationRules | None = None
+) -> tuple[EvaluationRunSqlFixture, StartDispatch, SqlEvaluationTaskStartQualification]:
     f = EvaluationRunSqlFixture()
+    if rules is not None:
+        snapshot = f.suite.snapshot.model_copy(update={"rules": rules})
+        f.suite = f.suite.model_copy(
+            update={
+                "snapshot": snapshot,
+                "checksum": payload_checksum(snapshot.model_dump(mode="json")),
+            }
+        )
+        f.rows[SuiteVersion][0].snapshot = snapshot.model_dump(mode="json")
+        f.rows[SuiteVersion][0].checksum = f.suite.checksum
+        f.request_run = f.request_run.model_copy(update={"suite_checksum": f.suite.checksum})
+        f.service._current_rules = lambda: rules
     await f.writer.create(f.subject, f.request_run, "start")
     task = f.rows[Task][0]
     record = f.rows[TemporalDispatchRecord][0]
@@ -63,6 +81,7 @@ async def prepare() -> tuple[
         cast(ExecutionFactService, SimpleNamespace(resolve_employee_release=f.resolve_release)),
         reader,
         journal_admission=f.journals,
+        current_rules=(lambda: rules) if rules is not None else evaluation_rules,
     )
     return f, dispatch, qualifier
 
@@ -148,3 +167,34 @@ async def test_native_start_requires_original_archive_and_current_journal_admiss
         qualification._journal_admission = None
     with pytest.raises(InvalidMutation):
         await qualification.require_current(dispatch)
+
+
+@pytest.mark.parametrize(
+    "case", ["unchanged", "changed_before_start", "changed_during_authorization", "legacy_default"]
+)
+async def test_actual_task_start_checks_same_pinned_rules_before_and_after_sources(
+    case: str,
+) -> None:
+    rules = pinned_evaluation_rules()
+    f, dispatch, qualification = await prepare(rules=rules if case != "legacy_default" else None)
+    qualification._current_rules = lambda: rules
+    before = len(f.rows[TemporalDispatchRecord])
+    assert rules.observer_code is not None
+    changed = evaluation_rules(changed_pin(rules.observer_code))
+    if case == "changed_before_start":
+        qualification._current_rules = lambda: changed
+    elif case == "changed_during_authorization":
+        original = f.resolve_release
+
+        async def mutate(*args: Any, **kwargs: Any) -> Any:
+            result = await original(*args, **kwargs)
+            qualification._current_rules = lambda: changed
+            return result
+
+        qualification._execution.resolve_employee_release = mutate  # type: ignore[method-assign]
+    if case == "unchanged":
+        await qualification.require_current(dispatch)
+    else:
+        with pytest.raises(InvalidMutation, match="observer rules changed"):
+            await qualification.require_current(dispatch)
+    assert len(f.rows[TemporalDispatchRecord]) == before

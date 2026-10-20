@@ -14,6 +14,7 @@ from gridcrew_application import (
     ResourceNotFound,
     StartDispatch,
 )
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot, StartEvaluationRun
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
@@ -194,6 +195,7 @@ async def test_actual_native_start_qualification_rechecks_original_humans(change
         SqlEvaluationActorReader(cast(async_sessionmaker[AsyncSession], f)),
         None if change == "absent_validator" else f.human_validator,
         journal_admission=f.journals,
+        current_rules=evaluation_rules,
     )
     if change == "revoked":
         f.denied_human_actions.add((f.escalation, "approval:decide"))

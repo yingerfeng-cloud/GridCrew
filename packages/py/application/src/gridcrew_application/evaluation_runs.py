@@ -521,6 +521,11 @@ class EvaluationRunAuthorizer:
             )
         # Current caller authorization is repeated after all object reads, before any
         # execution/funding facts are written. Gateways still recheck on actual calls.
+        if (
+            await self._suites.verify_for_run(subject, request.suite_id, request.suite_version)
+            != suite
+        ):
+            raise InvalidMutation("Evaluation suite or observer rules changed during input reads")
         context = await require_evaluation_action(
             self._authorization, subject, Action.EVALUATION_RUN, scope, candidate.release_id, owner
         )

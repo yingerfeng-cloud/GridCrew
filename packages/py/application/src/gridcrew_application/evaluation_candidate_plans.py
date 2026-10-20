@@ -21,8 +21,8 @@ from gridcrew_domain.release_use import ReleasePurpose, ReleaseUseDenied, requir
 from gridcrew_application import AuthorizationSubject, InvalidMutation, PlatformService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
-from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.execution import QualifiedReleaseRecord
 
@@ -48,6 +48,7 @@ class CandidateEvaluationPlanService:
         inspector: CandidateEvaluationInspector,
         *,
         environment: str,
+        current_rules: EvaluationRuleReader,
     ) -> None:
         self._assembly, self._suites, self._platform, self._inspector = (
             assembly,
@@ -55,6 +56,7 @@ class CandidateEvaluationPlanService:
             platform,
             inspector,
         )
+        self._current_rules = current_rules
 
         self._environment = environment
 
@@ -136,7 +138,7 @@ class CandidateEvaluationPlanService:
                 bool(content.environments)
                 and set(definition.environments) == set(content.environments),
             ),
-            ("scoring_rules", suite.snapshot.rules == evaluation_rules()),
+            ("scoring_rules", suite.snapshot.rules == self._current_rules()),
         )
         checks = tuple(
             CandidateEvaluationCheck(code=code, status="matches" if value else "requires_change")

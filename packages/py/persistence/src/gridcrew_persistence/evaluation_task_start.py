@@ -11,6 +11,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_journals import EvaluationJournalStartAdmission
+from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_runs import require_evaluation_action
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.policy import Action
@@ -157,6 +158,8 @@ class SqlEvaluationTaskStartQualification:
         actors: SqlEvaluationActorReader,
         human_assignments: TaskHumanAssignmentValidator | None = None,
         journal_admission: EvaluationJournalStartAdmission | None = None,
+        *,
+        current_rules: EvaluationRuleReader,
     ) -> None:
         self._sessions, self._authorization, self._execution, self._actors = (
             sessions,
@@ -166,6 +169,7 @@ class SqlEvaluationTaskStartQualification:
         )
         self.human_assignments = human_assignments
         self._journal_admission = journal_admission
+        self._current_rules = current_rules
 
     async def require_current(self, dispatch: StartDispatch) -> None:
         async with self._sessions() as session:
@@ -189,6 +193,8 @@ class SqlEvaluationTaskStartQualification:
             row = await session.get(EvaluationRun, assignment.run_id)
             assert row is not None
             snapshot = EvaluationRunSnapshot.model_validate(row.snapshot)
+            if snapshot.rules != self._current_rules():
+                raise InvalidMutation("Evaluation observer rules changed before native Task start")
             suite = await session.get(EvaluationSuite, snapshot.suite_id)
             suite_version = await session.get(
                 SuiteVersion, (task.tenant_id, snapshot.suite_id, snapshot.suite_version)
@@ -260,4 +266,8 @@ class SqlEvaluationTaskStartQualification:
                 owner_principal_id=qualified.owner_principal_id,
                 execution_principal_id=candidate.evaluation_principal_id,
                 employee_principal_id=candidate.snapshot.employee.principal_id,
+            )
+        if snapshot.rules != self._current_rules():
+            raise InvalidMutation(
+                "Evaluation observer rules changed during native start authorization"
             )

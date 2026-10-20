@@ -48,6 +48,7 @@ from gridcrew_contracts.evaluation_native import (
     EvaluationNativeTarget,
     NativeRunStatus,
 )
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_contracts.service_journals import (
     JournalDiagnosticRequest,
     JournalPageInput,
@@ -55,6 +56,7 @@ from gridcrew_contracts.service_journals import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_journal_closings import SqlEvaluationJournalClosings
+from gridcrew_persistence.evaluation_suite_models import SuiteVersion
 from gridcrew_persistence.models import Artifact, ArtifactVersion, Evidence
 from gridcrew_testing.m3_documents import DocumentStore
 from gridcrew_testing.m3_journals import JournalStore
@@ -220,8 +222,23 @@ class ClosingFixture(EvaluationQueryFixture):
         return await super().get(cls, key)
 
     @classmethod
-    async def create(cls, root: Path) -> "ClosingFixture":
+    async def create(
+        cls, root: Path, *, rules: FrozenEvaluationRules | None = None
+    ) -> "ClosingFixture":
         f = cls()
+        if rules is not None:
+            suite_snapshot = f.suite.snapshot.model_copy(update={"rules": rules})
+            f.suite = f.suite.model_copy(
+                update={
+                    "snapshot": suite_snapshot,
+                    "checksum": payload_checksum(suite_snapshot.model_dump(mode="json")),
+                }
+            )
+            row = f.rows[SuiteVersion][0]
+            row.snapshot = suite_snapshot.model_dump(mode="json")
+            row.checksum = f.suite.checksum
+            f.request_run = f.request_run.model_copy(update={"suite_checksum": f.suite.checksum})
+            f.service._current_rules = lambda: rules
         source = await f.authority.prepare(f.subject, f.request_run)
         snapshot = f.writer._snapshot(uuid4(), source)
         f.documents = DocumentStore(root / "source", create=True)

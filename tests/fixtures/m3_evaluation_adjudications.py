@@ -20,6 +20,7 @@ from gridcrew_application.evaluation_journal_reconciliation import (
     EvaluationJournalReconciliationService,
 )
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilitySources
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
@@ -34,6 +35,7 @@ from gridcrew_contracts.evaluation_journal_reconciliation import (
 )
 from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
 from tests.fixtures.m3_evaluation_contents import EvaluationContentFixture
@@ -62,9 +64,15 @@ class JudgmentFixture:
     original_journals: EvaluationJournalReconciliationService | None
 
     @classmethod
-    async def create(cls, tmp_path: Path, *, original_journal: bool = False) -> "JudgmentFixture":
+    async def create(
+        cls,
+        tmp_path: Path,
+        *,
+        original_journal: bool = False,
+        rules: FrozenEvaluationRules | None = None,
+    ) -> "JudgmentFixture":
         x = cls()
-        x.f = await ClosingFixture.create(tmp_path)
+        x.f = await ClosingFixture.create(tmp_path, rules=rules)
         f = x.f
         record = await f.query_service._read(f.subject, f.identity)
         x.cases = {}
@@ -149,7 +157,12 @@ class JudgmentFixture:
         x.content_reads = x.cost_reads = x.journal_reads = 0
         x.after_content = x.after_cost = x.after_journal = None
         x.service = EvaluationAdjudicationService(
-            f.boundaries._native, x, _CostPort(x), x, f.actual_authorization
+            f.boundaries._native,
+            x,
+            _CostPort(x),
+            x,
+            f.actual_authorization,
+            current_rules=(lambda: rules) if rules is not None else evaluation_rules,
         )
         return x
 

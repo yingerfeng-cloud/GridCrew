@@ -5113,6 +5113,53 @@ export interface components {
       /** Source Version */
       source_version: number;
     };
+    /** EvaluationObserverCodePin */
+    EvaluationObserverCodePin: {
+      /** Architecture */
+      architecture: string;
+      /** Checksum */
+      checksum: string;
+      /**
+       * Coverage
+       * @default core_source_and_installed_dependency_metadata
+       * @constant
+       */
+      coverage: "core_source_and_installed_dependency_metadata";
+      /** Dependencies */
+      dependencies: components["schemas"]["EvaluationObserverDependency"][];
+      /** Implementation */
+      implementation: string;
+      /** Packages */
+      packages: components["schemas"]["EvaluationObserverPackage"][];
+      /** Platform */
+      platform: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.core-observer-code.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.core-observer-code.v1";
+      /** Python Version */
+      python_version: string;
+    };
+    /** EvaluationObserverDependency */
+    EvaluationObserverDependency: {
+      /** Distribution */
+      distribution: string;
+      /** Version */
+      version: string;
+    };
+    /** EvaluationObserverPackage */
+    EvaluationObserverPackage: {
+      /** File Count */
+      file_count: number;
+      /** Package */
+      package: string;
+      /** Source Checksum */
+      source_checksum: string;
+      /** Version */
+      version: string;
+    };
     /** EvaluationRunView */
     EvaluationRunView: {
       /**
@@ -5489,6 +5536,7 @@ export interface components {
        * @constant
        */
       normal_cases_per_candidate_round: 10;
+      observer_code?: components["schemas"]["EvaluationObserverCodePin"] | null;
       /**
        * Position Case Count
        * @default 20

@@ -2,6 +2,7 @@
 
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
@@ -33,4 +34,5 @@ def evaluation_adjudications(
         evaluation_journal_reconciliation(settings, engine, client, counters=counters),
         reader._inventory._authorization,
         deliveries=SqlEvaluationDeliverySources(reader),
+        current_rules=pinned_evaluation_rules,
     )

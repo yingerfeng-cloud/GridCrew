@@ -34,6 +34,7 @@ from gridcrew_contracts.evaluation_native import (
     NativePlanFact,
     NativeStepFact,
 )
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
 
@@ -143,10 +144,12 @@ def _original_sources(
     contents: EvaluationCaseContentSources,
     costs: EvaluationCaseCostSources,
     journal: EvaluationJournalReconciliation,
+    current_rules: FrozenEvaluationRules,
 ) -> EvaluationCaseJournalRequests:
     snapshot, receipt = record.snapshot, record.receipt
     if (
-        snapshot.rules != evaluation_rules()
+        snapshot.rules != current_rules
+        or current_rules != evaluation_rules(current_rules.observer_code)
         or receipt.run_id != snapshot.run_id
         or receipt.checksum != payload_checksum(snapshot.model_dump(mode="json"))
     ):
@@ -211,6 +214,7 @@ def adjudicate_original_case(
     journal: EvaluationJournalReconciliation | JudgmentJournal,
     *,
     delivery: EvaluationCaseDeliverySources | None = None,
+    current_rules: FrozenEvaluationRules | None = None,
 ) -> EvaluationCaseJudgment:
     # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
     native = EvaluationCaseNativeSources.model_validate(native.model_dump())
@@ -218,7 +222,14 @@ def adjudicate_original_case(
     costs = EvaluationCaseCostSources.model_validate(costs.model_dump())
     journal_view = journal if isinstance(journal, JudgmentJournal) else JudgmentJournal(journal)
     journal = journal_view.source
-    requests = _original_sources(record, native, contents, costs, journal)
+    requests = _original_sources(
+        record,
+        native,
+        contents,
+        costs,
+        journal,
+        current_rules if current_rules is not None else evaluation_rules(),
+    )
     preset = evaluation_preset()
     expected = next(
         v

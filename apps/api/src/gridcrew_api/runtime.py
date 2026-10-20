@@ -28,6 +28,7 @@ from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationP
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_journals import EvaluationJournalOpeningService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
     EvaluationCaseInputRegistrar,
@@ -348,6 +349,7 @@ class InfrastructureRuntime:
             self.connector_environments,
             SqlEvaluationSourceProofStore.from_engine(self.engine),
             SqlEvaluationSuiteStore.from_engine(self.engine),
+            current_rules=pinned_evaluation_rules,
         )
         self.evaluation_candidate_plans = CandidateEvaluationPlanService(
             self.assembly_drafts,
@@ -357,6 +359,7 @@ class InfrastructureRuntime:
                 self.engine, SqlExecutionFactStore.from_engine(self.engine)
             ),
             environment=settings.env.value,
+            current_rules=pinned_evaluation_rules,
         )
         case_inputs = SqlEvaluationCaseInputs.from_engine(self.engine)
         self.evaluation_case_inputs = EvaluationCaseInputRegistrar(

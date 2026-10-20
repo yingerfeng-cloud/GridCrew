@@ -260,19 +260,26 @@ class EvaluationResultService:
         before = await self._evidence(subject, stored)
         # Reuse complete source authorization; an archive does not launder revoked
         # Task, Artifact, Approval, model/cost or service-journal read permissions.
-        current = await self._adjudications.read_run(
-            subject, record.snapshot.run_id, stored.receipt.document.journal_collection_id
-        )
+        if self._adjudications.compatible_current_code(record):
+            current = await self._adjudications.read_run(
+                subject, record.snapshot.run_id, stored.receipt.document.journal_collection_id
+            )
+            same = (
+                payload_checksum(current.model_dump(mode="json"))
+                == stored.receipt.document.result_checksum
+            )
+        else:
+            await self._adjudications.authorize_archived_sources(
+                subject, record.snapshot.run_id, stored.receipt.document.journal_collection_id
+            )
+            same = False
         if await self._evidence(subject, stored) != before:
             raise InvalidMutation("Evaluation result Evidence changed during current source reads")
         await self._access.require(subject, record, write=False)
         return EvaluationResultView(
             receipt=stored.receipt,
             judgment=stored.judgment,
-            freshness="same_as_current_sources"
-            if payload_checksum(current.model_dump(mode="json"))
-            == stored.receipt.document.result_checksum
-            else "changed_since_collection",
+            freshness="same_as_current_sources" if same else "changed_since_collection",
         )
 
     async def get(self, subject: AuthorizationSubject, identity: UUID) -> EvaluationResultView:

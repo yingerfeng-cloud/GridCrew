@@ -184,6 +184,7 @@ class Fixture:
             cast(PlatformService, SimpleNamespace(get_workspace=self.read_workspace)),
             cast(CandidateEvaluationInspector, self),
             environment="test",
+            current_rules=evaluation_rules,
         )
 
     async def candidate(self, *_: object) -> AssemblyCandidateHistoryView:

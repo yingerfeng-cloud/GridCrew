@@ -2,12 +2,14 @@
 
 from datetime import UTC, datetime
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.evaluation_observers import packaged_observer_code
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_sources import EvaluationSourceProofStore
 from gridcrew_application.evaluation_suites import EvaluationSuiteService, EvaluationSuiteStore
 from gridcrew_application.policy import Action
@@ -27,6 +29,8 @@ from pydantic import ValidationError
 from test_evaluation_dataset_service import Sources
 from test_evaluation_dataset_service import fixture as dataset_fixture
 from test_source_registrations import Fixture
+
+from tests.fixtures.m3_evaluation_observers import changed_pin
 
 
 class Store:
@@ -135,6 +139,7 @@ async def fixture() -> tuple[
         cast(ConnectorEnvironmentService, SimpleNamespace(get_version=environment)),
         cast(EvaluationSourceProofStore, SimpleNamespace(get=proof)),
         cast(EvaluationSuiteStore, store),
+        current_rules=evaluation_rules,
     )
     payload = CreateEvaluationSuite(
         workspace_id=request.workspace_id,
@@ -271,3 +276,40 @@ def test_packaged_rules_match_frozen_migration_and_candidate_mapping() -> None:
     assert rules.scoring_code_checksum in migration
     assert rules.candidate_expectations_checksum in migration
     assert rules.hard_gate_failure_limit == 0 and rules.invalid_output_execution_limit == 0
+
+
+async def test_suite_freezes_current_code_and_old_versions_stay_readable_after_code_change() -> (
+    None
+):
+    f, _, _, store, service, request = await fixture()
+    original = evaluation_rules(packaged_observer_code())
+    service._current_rules = lambda: original
+    created = await service.create(f.subject, request, "pinned-suite")
+    assert created.snapshot.rules == original
+    assert await service.verify_for_run(f.subject, created.suite.id, 1) == created
+    assert original.observer_code is not None
+    current = evaluation_rules(changed_pin(original.observer_code))
+    service._current_rules = lambda: current
+    assert await service.get_version(f.subject, created.suite.id, 1) == created
+    with pytest.raises(InvalidMutation):
+        await service.verify_for_run(f.subject, created.suite.id, 1)
+    assert store.writes == 1
+
+
+async def test_suite_drift_during_dependency_io_creates_no_version() -> None:
+    f, _, _, store, service, request = await fixture()
+    pin = packaged_observer_code()
+    rules = evaluation_rules(pin)
+    current = [rules]
+    service._current_rules = lambda: current[0]
+    original = service._environments.get_version
+
+    async def change(*args: Any, **kwargs: Any) -> Any:
+        result = await original(*args, **kwargs)
+        current[0] = evaluation_rules(changed_pin(pin))
+        return result
+
+    service._environments.get_version = change  # type: ignore[method-assign]
+    with pytest.raises(InvalidMutation, match="implementation changed"):
+        await service.create(f.subject, request, "changed-during-suite")
+    assert store.writes == 0

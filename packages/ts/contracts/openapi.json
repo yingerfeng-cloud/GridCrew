@@ -5150,6 +5150,140 @@
         "title": "EvaluationFixtureRequirement",
         "type": "object"
       },
+      "EvaluationObserverCodePin": {
+        "additionalProperties": false,
+        "properties": {
+          "architecture": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Architecture",
+            "type": "string"
+          },
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "coverage": {
+            "const": "core_source_and_installed_dependency_metadata",
+            "default": "core_source_and_installed_dependency_metadata",
+            "title": "Coverage",
+            "type": "string"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationObserverDependency"
+            },
+            "maxItems": 512,
+            "minItems": 1,
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "implementation": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Implementation",
+            "type": "string"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationObserverPackage"
+            },
+            "maxItems": 10,
+            "minItems": 10,
+            "title": "Packages",
+            "type": "array"
+          },
+          "platform": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Platform",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.core-observer-code.v1",
+            "default": "gridcrew.evaluation.core-observer-code.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "python_version": {
+            "maxLength": 32,
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "title": "Python Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "python_version",
+          "implementation",
+          "platform",
+          "architecture",
+          "packages",
+          "dependencies",
+          "checksum"
+        ],
+        "title": "EvaluationObserverCodePin",
+        "type": "object"
+      },
+      "EvaluationObserverDependency": {
+        "additionalProperties": false,
+        "properties": {
+          "distribution": {
+            "maxLength": 128,
+            "pattern": "^[a-z0-9][a-z0-9.-]*$",
+            "title": "Distribution",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distribution",
+          "version"
+        ],
+        "title": "EvaluationObserverDependency",
+        "type": "object"
+      },
+      "EvaluationObserverPackage": {
+        "additionalProperties": false,
+        "properties": {
+          "file_count": {
+            "maximum": 2048.0,
+            "minimum": 1.0,
+            "title": "File Count",
+            "type": "integer"
+          },
+          "package": {
+            "maxLength": 64,
+            "pattern": "^gridcrew_[a-z_]+$",
+            "title": "Package",
+            "type": "string"
+          },
+          "source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Checksum",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package",
+          "version",
+          "file_count",
+          "source_checksum"
+        ],
+        "title": "EvaluationObserverPackage",
+        "type": "object"
+      },
       "EvaluationRunView": {
         "additionalProperties": false,
         "properties": {
@@ -5951,6 +6085,16 @@
             "default": 10,
             "title": "Normal Cases Per Candidate Round",
             "type": "integer"
+          },
+          "observer_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationObserverCodePin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "position_case_count": {
             "const": 20,

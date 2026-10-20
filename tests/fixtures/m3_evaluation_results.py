@@ -16,6 +16,7 @@ from uuid import UUID
 from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_contracts.evaluation_results import CaptureEvaluationResult
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_persistence.artifacts import _evidence_record
 from gridcrew_persistence.evaluation_result_models import (
     EvaluationCaseResult,
@@ -129,8 +130,14 @@ class ResultFixture:
     request: CaptureEvaluationResult
 
     @classmethod
-    async def create(cls, root: Path, *, original_journal: bool = False) -> "ResultFixture":
-        x = await JudgmentFixture.create(root, original_journal=original_journal)
+    async def create(
+        cls,
+        root: Path,
+        *,
+        original_journal: bool = False,
+        rules: FrozenEvaluationRules | None = None,
+    ) -> "ResultFixture":
+        x = await JudgmentFixture.create(root, original_journal=original_journal, rules=rules)
         f = x.f
         if not original_journal:
             closing = await f.closing.collect(f.subject, f.identity, "result-source-closing")

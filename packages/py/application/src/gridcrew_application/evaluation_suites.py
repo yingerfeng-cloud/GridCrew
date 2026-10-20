@@ -32,7 +32,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
-from gridcrew_application.evaluation_rules import evaluation_rules
+from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_sources import EvaluationSourceProofStore
 from gridcrew_application.platform import mutation_metadata
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes
@@ -66,8 +66,11 @@ class EvaluationSuiteService:
         environments: ConnectorEnvironmentService,
         proofs: EvaluationSourceProofStore,
         store: EvaluationSuiteStore,
+        *,
+        current_rules: EvaluationRuleReader,
     ) -> None:
         self._authorization, self._platform, self._datasets = authorization, platform, datasets
+        self._current_rules = current_rules
         self._policies, self._environments, self._proofs, self._store = (
             policies,
             environments,
@@ -169,6 +172,13 @@ class EvaluationSuiteService:
         writing: bool,
         rules: FrozenEvaluationRules | None = None,
     ) -> EvaluationSuiteSnapshot:
+        selected_rules = rules if rules is not None else self._current_rules()
+        try:
+            selected_rules = FrozenEvaluationRules.model_validate(selected_rules.model_dump())
+        except ValueError as error:
+            raise InvalidMutation(
+                "Evaluation scoring rules or observer pin is malformed"
+            ) from error
         dataset = await self._datasets.get_version(
             subject, definition.dataset.dataset_id, definition.dataset.version
         )
@@ -202,6 +212,10 @@ class EvaluationSuiteService:
             proof = await self._proofs.get(subject.tenant_id, fixture.source_registration_id)
             if proof is None or proof[1].environment not in admitted:
                 raise InvalidMutation("Suite must include every exact dataset source environment")
+        if writing and self._current_rules() != selected_rules:
+            raise InvalidMutation(
+                "Evaluation observer implementation changed during suite validation"
+            )
         return EvaluationSuiteSnapshot(
             suite_id=identity,
             tenant_id=workspace.tenant_id,
@@ -211,7 +225,7 @@ class EvaluationSuiteService:
             definition=definition,
             model_settings=model,
             autonomy_settings=autonomy,
-            rules=rules or evaluation_rules(),
+            rules=selected_rules,
         )
 
     async def create(
@@ -296,7 +310,7 @@ class EvaluationSuiteService:
         self, subject: AuthorizationSubject, identity: UUID, version: int
     ) -> EvaluationSuiteVersionView:
         record = await self.get_version(subject, identity, version)
-        if record.suite.status != "active" or record.snapshot.rules != evaluation_rules():
+        if record.suite.status != "active" or record.snapshot.rules != self._current_rules():
             raise InvalidMutation("Evaluation run suite or frozen scoring rules are unavailable")
         workspace = await self._platform.get_workspace(subject, record.snapshot.workspace_id)
         checked = await self._snapshot(

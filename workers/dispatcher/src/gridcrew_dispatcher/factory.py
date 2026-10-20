@@ -5,6 +5,7 @@ from importlib.resources import files
 from gridcrew_application import AuthorizationService, ExecutionFactService, IdentityService
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.dispatch import AssembledTaskStartQualification
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_config import Settings
@@ -54,4 +55,5 @@ def task_start_qualification(
             ),
             environments,
         ),
+        current_rules=pinned_evaluation_rules,
     )
