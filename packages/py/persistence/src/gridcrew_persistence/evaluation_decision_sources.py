@@ -188,6 +188,8 @@ class SqlEvaluationDecisionSources:
                                 "evaluation_message_sources.py",
                                 "authorization_capture.py",
                                 "historical_model_authorization.py",
+                                "evaluation_model_egress.py",
+                                "model_egress_capture.py",
                                 "authorization.py",
                                 "policy.py",
                             ),
@@ -209,6 +211,7 @@ class SqlEvaluationDecisionSources:
                                 "model_observations.py",
                                 "model_sending.py",
                                 "model_authorizations.py",
+                                "model_egress.py",
                             ),
                         ),
                         (
@@ -224,6 +227,9 @@ class SqlEvaluationDecisionSources:
                                 "model_calls.py",
                                 "model_authorizations.py",
                                 "selected_permissions.py",
+                                "model_budget_admission.py",
+                                "model_input_exports.py",
+                                "task_input_revisions.py",
                             ),
                         ),
                     )

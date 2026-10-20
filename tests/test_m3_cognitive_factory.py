@@ -76,6 +76,7 @@ async def test_concrete_factory_can_build_with_closed_inventory_without_external
         from gridcrew_persistence.model_authorizations import SqlModelSendAuthorizations
 
         assert isinstance(gateway._sender._journal._authorizations, SqlModelSendAuthorizations)
+        assert gateway._sender._journal._authorizations._require_qualification
         assert (
             cast(Any, result._runtime._models)._store._observations._rejection_classifier
             is is_unaccepted_model_request

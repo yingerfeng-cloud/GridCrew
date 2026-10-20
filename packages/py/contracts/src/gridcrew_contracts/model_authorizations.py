@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, PositiveInteger
+from gridcrew_contracts.model_egress import HistoricalModelEgress, ModelEgressQualification
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 Text = Annotated[str, Field(min_length=1, max_length=256)]
@@ -68,6 +69,9 @@ class ModelAuthorizationEnvelope(FrozenContract):
     checks: tuple[CapturedAuthorizationCheck, ...] = Field(
         min_length=1, max_length=2048, repr=False
     )
+    egress: ModelEgressQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @model_validator(mode="after")
     def referenced_snapshots(self) -> Self:
@@ -125,6 +129,9 @@ class HistoricalModelAuthorization(FrozenContract):
     verification: Literal["original_checks_replayed", "unavailable_evaluator"]
     violations: tuple[AuthorizationViolation, ...] = Field(max_length=4)
     full_privacy_and_scope: Literal["not_established"] = "not_established"
+    egress: HistoricalModelEgress | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def replay_shape(self) -> Self:

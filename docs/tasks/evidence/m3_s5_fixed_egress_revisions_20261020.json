@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "status": "S5_fixed_policy_revision_export_matching_software_verified_full_privacy_runtime_unverified",
+  "goal_status": "active_not_complete",
+  "checked_at_utc": "2026-10-20T13:59:11.278972+00:00",
+  "input_commit": "c0557c927975954eee2b7e828f335881b7ad8f91",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "bytes": 26823,
+      "sha256": "9354afea11c37685e440a056fe0819901be8b10d0bced7197bdf2a172552d920"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+      "bytes": 14286,
+      "sha256": "8b4460c9366077aca42e86ba791e440b94a12e4f5b3604498ef07e522fe5f15a"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_model_egress.py",
+      "bytes": 10564,
+      "sha256": "6ae4ce30842cad7868240d9ace7a5190604784cc5e3f3711e3fa70998db056ec"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/historical_model_authorization.py",
+      "bytes": 7016,
+      "sha256": "1b5813b5d8ed2f2557786054341782ecd0690a5cc2b794777fd57aa471a88dae"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_egress_capture.py",
+      "bytes": 7615,
+      "sha256": "be341d1ec10a88b265e2bfb6ec2adf07655edf5dec4f3940528515c8eec5f63e"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+      "bytes": 13406,
+      "sha256": "01820f0397b2f33a4133843b6b1c4ffe12f1a24327a81deeba1a3e1b43e76eb7"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_authorizations.py",
+      "bytes": 5576,
+      "sha256": "005210807cb4ba2471dc98a2399022625c9fb0c71ee26f25146c9f67924fa41d"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_egress.py",
+      "bytes": 3167,
+      "sha256": "1f4e442576ea1452c0c72cac1d2f260a73ef25051a206d3537b3d46b24a654f7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_decision_sources.py",
+      "bytes": 32096,
+      "sha256": "f55b0bd97fa789dd90f0fc0a274e07026f8872a113495ef6393a2c58b54978bf"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_model_sources.py",
+      "bytes": 24165,
+      "sha256": "3fbfbce8c081ba24b536b9fc04ff544fd88ea91aaa534ce1151ead19247b053a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/historical_model_revisions.py",
+      "bytes": 19148,
+      "sha256": "54c8dfb9f28540a734261d0f3441df4931669c6f522fab27d7a41fdc89699303"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_authorizations.py",
+      "bytes": 13534,
+      "sha256": "36a025086f6853baf0b8e5d69edf870d41d50778bad63ea07a3a3ab9041c1e3c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+      "bytes": 11658,
+      "sha256": "6f1152c9b6415faf836aad81b9a68c44a13e0da444c9c15eab6c8af702d19592"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "bytes": 34297,
+      "sha256": "83267055ffdcaaaa7246a99b4a24a85a37ce578cc9adbde786043abda7989550"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_input_exports.py",
+      "bytes": 12844,
+      "sha256": "d00643d9b6479cd70dd41704e0b24cd636e14d2e5a990ea85944a5d975a44e59"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+      "bytes": 21773,
+      "sha256": "d8c2f86d0a1a7bc4c6c44741f5550822728c91952b683d55ab16c137c8046e28"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "packages/py/persistence/tests/test_sql_model_input_exports.py",
+      "bytes": 10570,
+      "sha256": "9490f077ecc7d863bb4e6d324bd15e5210ecfc382761f84ab6938dc12766c8d3"
+    },
+    {
+      "path": "tests/fixtures/m3_model_authorizations.py",
+      "bytes": 7467,
+      "sha256": "8f3b4bad0649a4e5764ba8d257049fc96701e48245447c4ac707d839cf00a53d"
+    },
+    {
+      "path": "tests/fixtures/m3_model_export_store.py",
+      "bytes": 10064,
+      "sha256": "acd62204d4363872759dd640f3a954c71d8ab77be433130e14d46f03b9b160e4"
+    },
+    {
+      "path": "tests/fixtures/m3_model_sending.py",
+      "bytes": 2946,
+      "sha256": "e6ed28182c062eb43a3c11cf2408cd73efe98b8d08b47e88f2e8d0a9dad6ba61"
+    },
+    {
+      "path": "tests/fixtures/m3_qualified_egress.py",
+      "bytes": 10501,
+      "sha256": "02dc1960edffcc1e9177246ff1f7655413fa040becb48d603027bca3aec0aa61"
+    },
+    {
+      "path": "tests/fixtures/m3_revision_egress.py",
+      "bytes": 12712,
+      "sha256": "4fbb88a61953e73e4bbe1ca6fbef3247419073b9afe128f76da0d1cb4ec434cb"
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "bytes": 11774,
+      "sha256": "6a0ea068d02a04207338e226ec3561614a3b64ead63c44f64fed164270d18378"
+    },
+    {
+      "path": "tests/test_m3_fixed_egress.py",
+      "bytes": 10889,
+      "sha256": "f14d18776218b58d810d8baa7b3385f5cdb6bae7bfaeffa535142541812dc40c"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_固定外发策略与修订授权匹配增量_20261020.md",
+      "bytes": 4678,
+      "sha256": "e84b5fc21246197de76d2d80ffaf004f41fcae247cbf51b1ddcf337e5218ab31"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 17217,
+      "sha256": "6d339cfca81ef83a13eaa85f66d63479737cf3e2bb31f69ffd09b4b17a99a223"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 12224,
+      "sha256": "583b5f2cef2986925437a7bb1724913da30c46b062757203ee4dc15a4c43ace0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_固定外发策略与修订授权匹配执行记录.md",
+      "bytes": 4623,
+      "sha256": "5174a63c4365b4a3cfd6b57d2025a774bcd795f91bad4a39095a7c85311133f8"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 52831,
+      "sha256": "cef56556254e70e9f13d36e3eb3b4f149f2f7394f9afaf17be7de118731e20b7"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 13946,
+      "sha256": "b761ce80f14a81e63f6620e9504726d3656c149eea9f6985f5b3579dd74e8ca1"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 43009,
+      "sha256": "3056776e4bfbd1dfa7c57214676169d2e8828e3851b4052fdb3248b496af9e01"
+    }
+  ],
+  "software": {
+    "counts": {
+      "tests": 662,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-egress-policy-revisions-20261020/software-final.xml",
+      "bytes": 110848,
+      "sha256": "33cbf401bf94aabaaf63c9de8686d0dc04ced5afb6d6e43ed1fc12cac75985e0"
+    },
+    "log": {
+      "path": ".tools/m3-egress-policy-revisions-20261020/software-final.log",
+      "bytes": 949,
+      "sha256": "d43b72b65e9f50b7112f27068ad591c431d015afc4a7cd5dc2b436a184562f55"
+    }
+  },
+  "unique_software_checks": 662,
+  "new_software_checks": 30,
+  "formatted_files": 1406,
+  "packaging": [
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+        "bytes": 26823,
+        "sha256": "9354afea11c37685e440a056fe0819901be8b10d0bced7197bdf2a172552d920"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/evaluation_case_judgments.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+        "bytes": 14286,
+        "sha256": "8b4460c9366077aca42e86ba791e440b94a12e4f5b3604498ef07e522fe5f15a"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/evaluation_input_rechecks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_model_egress.py",
+        "bytes": 10564,
+        "sha256": "6ae4ce30842cad7868240d9ace7a5190604784cc5e3f3711e3fa70998db056ec"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/evaluation_model_egress.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/historical_model_authorization.py",
+        "bytes": 7016,
+        "sha256": "1b5813b5d8ed2f2557786054341782ecd0690a5cc2b794777fd57aa471a88dae"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/historical_model_authorization.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/model_egress_capture.py",
+        "bytes": 7615,
+        "sha256": "be341d1ec10a88b265e2bfb6ec2adf07655edf5dec4f3940528515c8eec5f63e"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/model_egress_capture.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+        "bytes": 13406,
+        "sha256": "01820f0397b2f33a4133843b6b1c4ffe12f1a24327a81deeba1a3e1b43e76eb7"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 247355,
+        "sha256": "8676de2606f9ff75bb82862032a1f29526031d24fcdf097749c170b18d53824e"
+      },
+      "member": "gridcrew_application/task_input_revisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/model_authorizations.py",
+        "bytes": 5576,
+        "sha256": "005210807cb4ba2471dc98a2399022625c9fb0c71ee26f25146c9f67924fa41d"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 147664,
+        "sha256": "7f94d154703990c9fa1bbd69cf6ec309869f40b9ff34670019edca52f980010d"
+      },
+      "member": "gridcrew_contracts/model_authorizations.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/model_egress.py",
+        "bytes": 3167,
+        "sha256": "1f4e442576ea1452c0c72cac1d2f260a73ef25051a206d3537b3d46b24a654f7"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 147664,
+        "sha256": "7f94d154703990c9fa1bbd69cf6ec309869f40b9ff34670019edca52f980010d"
+      },
+      "member": "gridcrew_contracts/model_egress.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_decision_sources.py",
+        "bytes": 32096,
+        "sha256": "f55b0bd97fa789dd90f0fc0a274e07026f8872a113495ef6393a2c58b54978bf"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/evaluation_decision_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_model_sources.py",
+        "bytes": 24165,
+        "sha256": "3fbfbce8c081ba24b536b9fc04ff544fd88ea91aaa534ce1151ead19247b053a"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/evaluation_model_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/historical_model_revisions.py",
+        "bytes": 19148,
+        "sha256": "54c8dfb9f28540a734261d0f3441df4931669c6f522fab27d7a41fdc89699303"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/historical_model_revisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_authorizations.py",
+        "bytes": 13534,
+        "sha256": "36a025086f6853baf0b8e5d69edf870d41d50778bad63ea07a3a3ab9041c1e3c"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/model_authorizations.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+        "bytes": 11658,
+        "sha256": "6f1152c9b6415faf836aad81b9a68c44a13e0da444c9c15eab6c8af702d19592"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/model_budget_admission.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+        "bytes": 34297,
+        "sha256": "83267055ffdcaaaa7246a99b4a24a85a37ce578cc9adbde786043abda7989550"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/model_calls.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_input_exports.py",
+        "bytes": 12844,
+        "sha256": "d00643d9b6479cd70dd41704e0b24cd636e14d2e5a990ea85944a5d975a44e59"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/model_input_exports.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+        "bytes": 21773,
+        "sha256": "d8c2f86d0a1a7bc4c6c44741f5550822728c91952b683d55ab16c137c8046e28"
+      },
+      "wheel": {
+        "path": ".tools/m3-egress-policy-revisions-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 501640,
+        "sha256": "f8832f7075b515ffedc982ddd3d111b22e70c056f5b92a4c785c77d8dfc70e88"
+      },
+      "member": "gridcrew_persistence/task_input_revisions.py"
+    }
+  ],
+  "overlapping_checks_not_added": {
+    "focused_sixth": 179,
+    "new_fifth": 16
+  },
+  "source_algorithm_probe": {
+    "status": "fixed_policy_and_revision_export_algorithms_verified_ports_explicit",
+    "targets": {
+      "primary": {
+        "verification": "fixed_policies_and_revision_exports_matched",
+        "model": "qwen3.7-flash-2026-07-15",
+        "export_count": 1,
+        "revision_count": 0
+      },
+      "backup": {
+        "verification": "fixed_policies_and_revision_exports_matched",
+        "model": "doubao-seed-2-1-lite-260915",
+        "export_count": 1,
+        "revision_count": 0
+      }
+    },
+    "revision_profiles": {
+      "parameter": {
+        "verification": "fixed_policies_and_revision_exports_matched",
+        "exports": 3,
+        "revisions": 1,
+        "original_execution_and_human_actions_revoked_before_historical_read": true
+      },
+      "review": {
+        "verification": "fixed_policies_and_revision_exports_matched",
+        "exports": 3,
+        "revisions": 1,
+        "original_execution_and_human_actions_revoked_before_historical_read": true
+      },
+      "handoff": {
+        "verification": "fixed_policies_and_revision_exports_matched",
+        "exports": 3,
+        "revisions": 1,
+        "original_execution_and_human_actions_revoked_before_historical_read": true
+      }
+    },
+    "historical_model_reads_created_no_send_audit_blob_receipt_evidence_writes": true,
+    "real_provider_generation_requests": 0,
+    "real_account_billing_requests": 0,
+    "provider_credentials_read_copied_or_hashed": false,
+    "Docker_PostgreSQL_frontend_started": false,
+    "full_privacy_and_scope": "not_established",
+    "qualification": "not_issued",
+    "explicit_ports": [
+      "SQL/transaction",
+      "IAM lookup",
+      "budget/model policy lookup",
+      "Artifact/source/workspace metadata",
+      "private blob storage",
+      "native History metadata",
+      "model response bytes",
+      "tokenizer"
+    ],
+    "does_not_prove": [
+      "real model/account/price/billing",
+      "PostgreSQL atomicity",
+      "object store/Connector deployment",
+      "all release dependency/read qualification",
+      "whole-chain privacy/logs/Trace/exports",
+      "formal evaluation rounds/release"
+    ],
+    "references": [
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/backup-authorization-document.json",
+        "bytes": 1705,
+        "sha256": "bc60a8df7caac7c83fe81adb5e3955c03480dba0a0d13efb90a38d98ef8d121a"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/backup-native-PORT.json",
+        "bytes": 5977,
+        "sha256": "abc0f23ddc14ade0e69f21adc1da97e1a1fd196fc1647a9540eebb8f9f0d8c70"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/backup-private-synthetic-policy.bin",
+        "bytes": 21855,
+        "sha256": "95ea4ac178eb36782142df7579641b981334107f8da5801f83678da94732be93"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/backup-send-binding.json",
+        "bytes": 997,
+        "sha256": "bc8e82a88efd4e57eb909a3aadd84dace0d5b632fc3326d837bbf36827a5f24e"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/backup-sources.json",
+        "bytes": 7142,
+        "sha256": "7547f8df207166a1a800afcd13bdd34805cb761bb3c8c94d356b7eace70d83a3"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/handoff-historical-prefix.json",
+        "bytes": 619,
+        "sha256": "5873b070e7e7201e5d7b1a45167e8537bae967de436a5e5ebc44e81789087fb1"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/handoff-native-PORT.json",
+        "bytes": 11809,
+        "sha256": "f4b97c3c1d1c48f9ad17db6c414dece4c758ef385c679a4826d1fcb166576e3a"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/handoff-observation.json",
+        "bytes": 366,
+        "sha256": "16a6def944b68db78e791f80eef56d630ef20bc2685468dd01c4e4b3524767e8"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/handoff-private-synthetic-envelope.json",
+        "bytes": 50975,
+        "sha256": "7fa25007d2c3087b52453a40be676836fc277355841f52ea9567802dda2fa3ad"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/parameter-historical-prefix.json",
+        "bytes": 621,
+        "sha256": "581b6d60005310a278711251966680fc183190a032bff16ef3fc8b44bee01fc9"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/parameter-native-PORT.json",
+        "bytes": 11809,
+        "sha256": "ccd0fbd2535f03eb9bff6f4c41935c79e29e5288dbc8c40e5c4dc294f45c967d"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/parameter-observation.json",
+        "bytes": 366,
+        "sha256": "284d14ab19957ecc871762c7e861cea8360110f9544227180356c79338eb470f"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/parameter-private-synthetic-envelope.json",
+        "bytes": 49591,
+        "sha256": "499f454aae3810f0656c9a6e19d4d6aac37d32bc4b4ab4ac5b2fa36d1573d331"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/primary-authorization-document.json",
+        "bytes": 1722,
+        "sha256": "376fb3bd87b6e6f82fa5df56b674f187eb4e5c1b8e17e896a6d24a9ef8d5380a"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/primary-native-PORT.json",
+        "bytes": 5977,
+        "sha256": "f1afe14874dc8b66f71c74744a920c5cff91314c99d09aa5b1d4323b1f00fc35"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/primary-private-synthetic-policy.bin",
+        "bytes": 21855,
+        "sha256": "c53ebb9c5c5fa9c511c41209d11e8eaa1e95cccba795ece003e1179735588537"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/primary-send-binding.json",
+        "bytes": 1014,
+        "sha256": "045b02fe9b87a26ba6c75de64aa5ba1810e6b700fb0f8d6e1e9cdf16d8df6f43"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/primary-sources.json",
+        "bytes": 7146,
+        "sha256": "6d99a0ae2c43c1c272e581cbbd3539141295ca207c140cbe41351eb93c05298d"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/review-historical-prefix.json",
+        "bytes": 652,
+        "sha256": "d40acac2cb1261f83de76d544e21af21898ce1f7ade4e9326f2f062ce1fe50df"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/review-native-PORT.json",
+        "bytes": 13390,
+        "sha256": "d7bfaa4fb367d00c11a83d251d886ad9c09d98dd6d67ec512c0839f19b859a5f"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/review-observation.json",
+        "bytes": 366,
+        "sha256": "1ce875b1b7a48309643ff6ad0d870cb175b012d6124ef273374da988358d0368"
+      },
+      {
+        "path": ".tools/m3-egress-policy-revisions-20261020/probe/review-private-synthetic-envelope.json",
+        "bytes": 52856,
+        "sha256": "7cd336a70db476bfa71397f0e177352525a2e8f65ad520dbeef514b114dd2881"
+      }
+    ]
+  },
+  "probe_references": [
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/probe.py",
+      "bytes": 4756,
+      "sha256": "bcabc5eb994df6cb6c1408a468b87c698265434848935bc0bcef5f88aa168ec1"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/probe.log",
+      "bytes": 1758,
+      "sha256": "cbe3dc882bb797e7e845ed48e78c366ce118b24fbf23b056bf5323a67c3ef6f5"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/probe/summary.json",
+      "bytes": 6727,
+      "sha256": "bd5d757b202aa8196541083aa6efb3da978c9a50c2dbee55660357cc6b8deef2"
+    }
+  ],
+  "checks": [
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/mypy-final.log",
+      "bytes": 46,
+      "sha256": "f2af89fc5fb6d72deaff4b5c2bb966eae73a86a83be57ad72de5357ba17d5523"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/format-final.log",
+      "bytes": 29,
+      "sha256": "6eee5bcc07bcda6057cb345decc9d45e26804550d1ad3fb9443f97a08c681ef9"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/contracts-final.log",
+      "bytes": 504,
+      "sha256": "cd160b52e2b023240b79e9f2390d1110b50786c132b8e564175364fc33075df8"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/build-status.json",
+      "bytes": 82,
+      "sha256": "36e0407570a8e73e2fb936d713e8bde9cc8c1f2bd0d7f1fc9e70a70e19e99c01"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/style-status.json",
+      "bytes": 43,
+      "sha256": "2297d9e2be9c3144d99e617a1d273f0166fd915cc681ba66430fae0412c8f384"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/software-status.json",
+      "bytes": 1586,
+      "sha256": "1b6d7f4750d81c0b035e763dd39964ff65ae8b560c737d5e3e7384816e67f864"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/software-paths.json",
+      "bytes": 1388,
+      "sha256": "1b7b7a15a34f0de4dd444db4f05fd5244c04e11a94acc047e3592ee2fab92574"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/build-contracts.log",
+      "bytes": 287,
+      "sha256": "e4824f744c1859dda83cbc7f3568143253dd5d6e3a081b9c692b7d91204b3b28"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/build-application.log",
+      "bytes": 291,
+      "sha256": "3f855bf98477143c6846219e34fcd133f489aea098c58a4da0e3d2659f653e66"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/build-persistence.log",
+      "bytes": 291,
+      "sha256": "34f7f9954577be3c29beab4d2d497d8029caf02ae4df594f472837362582653f"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/build-worker-agent.log",
+      "bytes": 293,
+      "sha256": "02c4d6dfdd4337664cf33d9bb2b0ebc3de6bb696129012d991ccdc7edd9ed13c"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/security-final.log",
+      "bytes": 41,
+      "sha256": "db1614c0fdb879b161503c2008969c996c8ffc4d8b2ccd8fa006f938060c878d"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/final-command-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    }
+  ],
+  "failures_preserved": [
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-initial.xml",
+      "bytes": 37105,
+      "sha256": "e09fbba80f1998448ea9ff049c67c72a6a252a2d1ed0270b9d0306b57a4df10a"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-initial.log",
+      "bytes": 36018,
+      "sha256": "011a00911835b972193c37ded12dac147b825b66e37d12cfd5beb87fe7da9eb5"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-second.xml",
+      "bytes": 6571,
+      "sha256": "b0588aae5385b7f6030311c1a87b210f0d4cc2f38607be8083ea63d5012f39a6"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-second.log",
+      "bytes": 4723,
+      "sha256": "5d5fd116be640ede83e5211011bd5344cdd29545e2c92fa691e256ab52e67578"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-third.xml",
+      "bytes": 14748,
+      "sha256": "26984c706012ae1206329691a8abdbb91de21aa046404260ca0ddefe997b6974"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-third.log",
+      "bytes": 12509,
+      "sha256": "a1e755123572a52e836875a8128f11d39a4a133f0b49ba2a66b650aed8a6cfae"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-fourth.xml",
+      "bytes": 13527,
+      "sha256": "481572a6a2a587cb010e094d859d10ccc6deb4d9074bcbd11e50e1fe9e164811"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/new-fourth.log",
+      "bytes": 11445,
+      "sha256": "214f46c344e692b885c46d03b7bea7bdb9d310e428567a2688528cb4a81f2045"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/mypy-initial.log",
+      "bytes": 670,
+      "sha256": "2b2f73093c395efb53d8faad8a2de0d74c423dc07298eb4d382d4fca7699cdfb"
+    },
+    {
+      "path": ".tools/m3-egress-policy-revisions-20261020/ruff-initial.log",
+      "bytes": 1385,
+      "sha256": "c14765a4a314b0003863cd41e1169b03cb0e10073d2bf978e0050758a1972cc5"
+    }
+  ],
+  "failure_explanations": {
+    "initial": "test budget reservation not rebound to actual request; four type errors in private capture/fixtures corrected",
+    "second": "backup test descriptor retained primary price version; software target corrected, frozen provider policy unchanged",
+    "third": "declared synthetic Task goal corrected to actual approved case-input; input/command/receipt/native facts unchanged",
+    "fourth": "SQL test adapter now supports both iterable and ScalarResult.all; production SQL interfaces unchanged",
+    "style": "imports and pairwise use corrected"
+  },
+  "judgment_verifier_checksum": "7e0bf5d07fda26467212305823922ee6c973aa272d861729867fd542b7f47d06",
+  "authorization_evaluator_checksum": "204fbf2f57248c0673279e1ae601bac9afc9c5ad5acdc2ebb81bd1396e79acd5",
+  "model_egress_verifier_checksum": "d6f3cdc6282d1682fdb3d8cbaa91300b86436b1b5f98f9e12d977718e7a7985b",
+  "invariants": {
+    "frozen_files_identical_to_input": 20,
+    "still_exact_S0_bytes": 19,
+    "external_distributions_identical": 91,
+    "other_product_runtime_migration_dependency_files_byte_compared": 575,
+    "six_legacy_bindings_unchanged": true,
+    "original_Workflows_and_ModelGateway_transport_unchanged": true,
+    "default_send_requires_fixed_policy_qualification": true,
+    "M2_delta_reverse_checks": 23,
+    "M2_migrations_configuration_unchanged": 17,
+    "M2_acceptance_document_hashes_match": 7,
+    "main_M2_tag_unchanged": true,
+    "plan_one_paragraph_then_original_bytes": true
+  },
+  "restrictions": {
+    "provider_credentials_read_copied_or_hashed": false,
+    "Docker_PostgreSQL_frontend_paused": true,
+    "budget_CNY_total_day_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "S8_requires_separate_authorization": true
+  },
+  "not_executed": [
+    "real_provider_generation",
+    "real_account_billing",
+    "real_exact_model_tokenizer",
+    "whole_chain_privacy",
+    "PostgreSQL",
+    "Docker",
+    "frontend_preview",
+    "formal_three_rounds",
+    "score_persistence",
+    "release_qualification",
+    "S8"
+  ],
+  "remaining": [
+    "all remaining release dependency/read qualification and whole-chain privacy observations",
+    "real complete-chat tokenizer, account/model/storage and billing sources",
+    "pin complete observer/judger before formal runs and persist scores",
+    "minimum 720 actual case-runs and version comparison",
+    "release gates, complete database/browser checks and 24 final criteria"
+  ],
+  "commands": {
+    "software": [
+      ".venv/bin/pytest",
+      "-q",
+      "tests/test_m3_model_authorizations.py",
+      "tests/test_m3_cognitive_factory.py",
+      "tests/test_m3_evaluation_models.py",
+      "tests/test_m3_evaluation_model_service.py",
+      "tests/test_m3_evaluation_decisions.py",
+      "tests/test_m3_evaluation_case_judgments.py",
+      "tests/test_m3_evaluation_adjudication_service.py",
+      "tests/test_m3_evaluation_contents.py",
+      "tests/test_m3_evaluation_costs.py",
+      "tests/test_m3_evaluation_messages.py",
+      "tests/test_m3_historical_input_rechecks.py",
+      "tests/test_m3_input_recheck_judgments.py",
+      "packages/py/application/tests/test_model_sending.py",
+      "packages/py/persistence/tests/test_model_input_evidence.py",
+      "packages/py/persistence/tests/test_model_transport_observations.py",
+      "packages/py/persistence/tests/test_selected_permissions.py",
+      "packages/py/application/tests/test_permission_policy.py",
+      "packages/py/application/tests/test_authorization_contracts.py",
+      "tests/test_m3_fixed_egress.py",
+      "tests/test_m3_historical_model_revisions.py",
+      "packages/py/persistence/tests/test_sql_model_input_exports.py",
+      "packages/py/persistence/tests/test_model_call_authority.py",
+      "packages/py/persistence/tests/test_task_input_revisions.py",
+      "packages/py/persistence/tests/test_task_model_budget_admission.py",
+      "packages/py/persistence/tests/test_agent_handoff.py",
+      "packages/py/persistence/tests/test_task_agent_review.py",
+      "--junitxml=.tools/m3-egress-policy-revisions-20261020/software-final.xml"
+    ],
+    "types": ".venv/bin/mypy .",
+    "style": ".venv/bin/ruff check .",
+    "format": ".venv/bin/ruff format --check .",
+    "build": [
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/contracts --out-dir .tools/m3-egress-policy-revisions-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/application --out-dir .tools/m3-egress-policy-revisions-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/persistence --out-dir .tools/m3-egress-policy-revisions-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build workers/agent --out-dir .tools/m3-egress-policy-revisions-20261020/wheels"
+    ],
+    "contracts": "PATH=\"$PWD/.tools/node/node-v24.18.0-darwin-arm64/bin:$PATH\" .venv/bin/python scripts/check_generated_contracts.py",
+    "baseline": ".venv/bin/python scripts/verify_project_baseline.py --strict --check-docx --check-prototype --check-archive",
+    "security": ".venv/bin/python scripts/security_scan.py",
+    "probe": "PYTHONPATH=. .venv/bin/python .tools/m3-egress-policy-revisions-20261020/probe.py",
+    "audit": "PYTHONPATH=. .venv/bin/python .tools/m3-egress-policy-revisions-20261020/audit.py"
+  },
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-egress-policy-revisions-20261020/audit.py",
+    "bytes": 12652,
+    "sha256": "b290129723e00056e6275d501c59f1c98da61335d52eae8cb6bafe9ba08fb8b0"
+  }
+}

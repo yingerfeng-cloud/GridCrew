@@ -6,13 +6,13 @@ from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 from gridcrew_application import IdempotencyConflict, InvalidMutation, ResourceNotFound
-from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.historical_model_authorization import PreparedSendAuthorization
 from gridcrew_application.model_call_identity import (
     model_call_key,
     model_operation_id,
     model_request_hash,
 )
+from gridcrew_application.model_egress_capture import capture_send_authorizations
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
@@ -480,7 +480,7 @@ class SqlModelCallJournal:
                 if self._authorizations is None:
                     grant = await self._authority.authorize(session, request, "send")
                 else:
-                    with capture_authorizations() as captured:
+                    with capture_send_authorizations(request) as captured:
                         grant = await self._authority.authorize(session, request, "send")
                     envelope = captured.envelope()
                 _grant_matches(request, grant)
@@ -495,7 +495,7 @@ class SqlModelCallJournal:
                 prepared_authorization = await self._authorizations.prepare(
                     session, request, claim, targets[0], expected_input, envelope
                 )
-                with capture_authorizations() as final_capture:
+                with capture_send_authorizations(request) as final_capture:
                     grant = await self._authority.authorize(session, request, "send")
                 _grant_matches(request, grant)
                 if (

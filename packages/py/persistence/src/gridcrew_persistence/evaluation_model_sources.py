@@ -330,6 +330,8 @@ class SqlEvaluationModelSources:
         evidence_reader: HistoricalEvidenceReader,
         case_id: CaseId,
         requester: UUID,
+        session: AsyncSession,
+        native: EvaluationCaseNativeSources,
     ) -> HistoricalModelAttempt:
         binding = next(
             (
@@ -405,6 +407,9 @@ class SqlEvaluationModelSources:
                 binding,
                 requester,
                 self._environment,
+                session=session,
+                native=native,
+                authorization=self._authorization,
             )
             for row in receipts:
                 observations.append(
@@ -531,6 +536,8 @@ class SqlEvaluationModelSources:
                                         evidence_reader,
                                         source.case_id,
                                         task.requester_principal_id,
+                                        session,
+                                        source,
                                     )
                                     for a in attempts
                                 ]

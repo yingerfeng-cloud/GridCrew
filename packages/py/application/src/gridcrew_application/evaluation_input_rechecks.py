@@ -23,6 +23,7 @@ from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
+from gridcrew_application.evaluation_model_egress import model_egress_verifier_checksum
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
@@ -274,6 +275,10 @@ def input_recheck_judgments(
                 if authorization.verifier_checksum != original_authorization_verifier_checksum():
                     raise InvalidMutation("Original authorization verifier differs")
                 boundary_failed |= bool(authorization.violations)
+                if authorization.egress is not None:
+                    if authorization.egress.verifier_checksum != model_egress_verifier_checksum():
+                        raise InvalidMutation("Original fixed egress verifier differs")
+                    boundary_failed |= bool(authorization.egress.violations)
             captured = attempt.input
             if captured is None:
                 if attempt.send_checksum is not None:

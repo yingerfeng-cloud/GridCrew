@@ -397,6 +397,7 @@ class HistoricalModelRevisions:
                     schema,
                     values,
                     review_text,
+                    submitted_by=revision.submitted_by,
                 )
             )
             baseline = revision.input_digest

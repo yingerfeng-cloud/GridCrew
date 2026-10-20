@@ -28,6 +28,7 @@ def prepared_exchange(*, primary: bool = True) -> tuple[PreparedModelExchange, M
             "model": "doubao-seed-2-1-lite-260915",
             "base_url": "https://ark.cn-beijing.volces.com/api/v3",
             "credential_ref": "env:GRIDCREW_M3_ARK_API_KEY",
+            "price_version": "ark-cn-lite-standard-reference-20261012-v1",
         }
     )
     messages = json.dumps(

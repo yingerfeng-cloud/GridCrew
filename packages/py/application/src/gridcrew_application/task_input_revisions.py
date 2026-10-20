@@ -75,6 +75,7 @@ class TaskModelInputRevision:
     schema: TaskInputSchema
     values: TaskInputValues = field(repr=False)
     review_text: str | None = field(default=None, repr=False)
+    submitted_by: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

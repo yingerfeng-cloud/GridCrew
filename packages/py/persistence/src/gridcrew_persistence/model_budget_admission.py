@@ -18,6 +18,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_application.execution import ExecutionFactService
+from gridcrew_application.model_egress_capture import record_model_policy
 from gridcrew_application.policy import Action, AuthorizationService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
@@ -239,6 +240,7 @@ class SqlTaskModelBudgetAdmission:
             or any(a.limit_amount > caps[a.kind] for a in accounts)
         ):
             raise InvalidMutation("Allocated accounts exceed the fixed model policy limits")
+        record_model_policy(operation.request_hash, version.snapshot, parent.status)
         return BudgetGrant(
             context,
             ids,

@@ -53,9 +53,11 @@ def original_authorization_verifier_checksum() -> str:
                         "historical_model_authorization.py",
                         "authorization.py",
                         "policy.py",
+                        "evaluation_model_egress.py",
+                        "model_egress_capture.py",
                     ),
                 ),
-                ("gridcrew_contracts", ("model_authorizations.py",)),
+                ("gridcrew_contracts", ("model_authorizations.py", "model_egress.py")),
             )
             for name in names
         }

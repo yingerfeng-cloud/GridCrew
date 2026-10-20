@@ -43,7 +43,12 @@ class OriginalRights:
         self.revoked = False
         self.membership = uuid4()
         self.policy = uuid4()
-        self.actions = ("task:create", "model_policy:read", "model_input:export", "policy:read")
+        self.actions: tuple[str, ...] = (
+            "task:create",
+            "model_policy:read",
+            "model_input:export",
+            "policy:read",
+        )
 
     async def load(self, **kwargs: Any) -> AuthorizationSnapshot:
         context = ActorContext(
@@ -120,7 +125,11 @@ class AuthorizationModelFixture(EvaluationModelFixture):
 
         monkeypatch.setattr("gridcrew_persistence.model_authorizations.append_change", audit)
         self.authorizations = SqlModelSendAuthorizations(
-            self.authorization, self.collector, self.blobs, environment="test"
+            self.authorization,
+            self.collector,
+            self.blobs,
+            environment="test",
+            require_qualification=False,
         )
         self.journal = SqlModelCallJournal(
             cast(async_sessionmaker[AsyncSession], self),

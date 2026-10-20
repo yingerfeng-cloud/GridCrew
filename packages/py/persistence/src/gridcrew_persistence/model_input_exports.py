@@ -14,6 +14,11 @@ from gridcrew_application import (
 )
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
+from gridcrew_application.model_call_identity import model_request_hash
+from gridcrew_application.model_egress_capture import (
+    model_export_check_offset,
+    record_export_policy,
+)
 from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.policy import (
     Action,
@@ -107,7 +112,9 @@ class SqlModelInputExportProof:
             or source.checksum != reference.checksum
         ):
             raise InvalidMutation("Model export input differs from its concrete request or actor")
-        task = await self._policy(session, subject, request, reference.artifact_id)
+        task = await self._policy(
+            session, subject, request, reference.artifact_id, reference=reference
+        )
         approved = classify_model_input(source)
         artifact = await self._artifacts.get_artifact(subject, reference.artifact_id)
         if artifact.status != "active" or (
@@ -170,7 +177,7 @@ class SqlModelInputExportProof:
     ) -> None:
         if request.context.input_revision <= 1 or not revision_id.int:
             raise InvalidMutation("Revised model input requires its concrete revision identity")
-        await self._policy(session, subject, request, revision_id)
+        await self._policy(session, subject, request, revision_id, revision=True)
 
     async def _policy(
         self,
@@ -178,8 +185,12 @@ class SqlModelInputExportProof:
         subject: AuthorizationSubject,
         request: ModelCallInputs | ModelCallRequest,
         resource_id: UUID,
+        *,
+        revision: bool = False,
+        reference: PayloadReference | None = None,
     ) -> Task:
         c = request.context
+        offset = model_export_check_offset()
         if (
             c.owner_type != "task"
             or subject.tenant_id != c.scope.tenant_id
@@ -273,4 +284,17 @@ class SqlModelInputExportProof:
             "active",
         ):
             raise InvalidMutation("Model export target workspace is unavailable or changed")
+        record_export_policy(
+            model_request_hash(request),
+            resource_id,
+            "revision" if revision else "artifact",
+            reference,
+            offset,
+            snapshot,
+            release.status,
+            version.snapshot,
+            parent.status,
+            workspace.status,
+            task.owner_principal_id,
+        )
         return task

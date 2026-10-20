@@ -6,13 +6,16 @@ from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_model_egress import observe_model_egress
 from gridcrew_application.historical_model_authorization import (
     PreparedSendAuthorization,
     original_authorization_verifier_checksum,
     original_authorization_violations,
 )
+from gridcrew_application.model_egress_capture import revision_authorization_prefix
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_application.policy import AuthorizationService
+from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_authorizations import (
@@ -21,6 +24,7 @@ from gridcrew_contracts.model_authorizations import (
     ModelAuthorizationDocument,
     ModelAuthorizationEnvelope,
 )
+from gridcrew_contracts.model_egress import CapturedModelRevision
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputBinding
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
@@ -62,11 +66,13 @@ class SqlModelSendAuthorizations:
         blobs: ObservationBlobs,
         *,
         environment: str,
+        require_qualification: bool = True,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("Explicit authorization storage environment is required")
         self._authorization, self._collector = authorization, collector
         self._blobs, self._environment = blobs, environment
+        self._require_qualification = require_qualification
 
     async def prepare(
         self,
@@ -85,6 +91,18 @@ class SqlModelSendAuthorizations:
         )
         if violations is None or violations:
             raise InvalidMutation("Actual send requires complete allowed original IAM checks")
+        qualification = envelope.egress
+        if qualification is None:
+            if self._require_qualification:
+                raise InvalidMutation(
+                    "Actual send requires its fixed policy and revision export qualification"
+                )
+        else:
+            observation = observe_model_egress(
+                envelope, request, target, qualification.revision_prefix
+            )
+            if observation is None or observation.violations:
+                raise InvalidMutation("Actual send fixed policy or revision export differs")
         raw = envelope.model_dump_json().encode()
         if len(raw) > 262144:
             raise InvalidMutation("Original authorization exceeds its private byte limit")
@@ -196,6 +214,10 @@ async def historical_authorization(
     binding: ModelCallSendBinding,
     requester: UUID,
     environment: str,
+    *,
+    session: AsyncSession | None = None,
+    native: EvaluationCaseNativeSources | None = None,
+    authorization: AuthorizationService | None = None,
 ) -> HistoricalModelAuthorization | None:
     reference = send.authorization
     if reference is None:
@@ -253,6 +275,22 @@ async def historical_authorization(
     ):
         raise InvalidMutation("Original authorization envelope differs from its evidence")
     violations = original_authorization_violations(envelope, request, doc.requester_principal_id)
+    egress = None
+    if envelope.egress is not None and violations is not None:
+        revisions: tuple[CapturedModelRevision, ...] = ()
+        if request.context.input_revision > 1:
+            if session is None or native is None or authorization is None:
+                raise InvalidMutation(
+                    "Original revision exports require their independent historical prefix"
+                )
+            # Local import avoids the existing historical-revision/source module dependency cycle.
+            from gridcrew_persistence.historical_model_revisions import HistoricalModelRevisions
+
+            facts = await HistoricalModelRevisions(authorization).read(
+                session, subject, request, native, send.sent_at
+            )
+            revisions = revision_authorization_prefix(facts.revisions)
+        egress = observe_model_egress(envelope, request, send.target, revisions)
     if evidence_stamp(await artifacts.get_evidence(subject, row.id)) != stamp:
         raise InvalidMutation("Original authorization evidence changed during reads")
     return HistoricalModelAuthorization(
@@ -268,4 +306,5 @@ async def historical_authorization(
         if violations is not None
         else "unavailable_evaluator",
         violations=violations or (),
+        egress=egress,
     )

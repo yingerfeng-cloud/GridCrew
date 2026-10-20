@@ -16,6 +16,7 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.model_call_identity import model_request_hash
+from gridcrew_application.model_egress_capture import record_revision_prefix
 from gridcrew_application.policy import Action
 from gridcrew_application.task_input_revisions import (
     TaskModelInputRevision,
@@ -289,6 +290,7 @@ class SqlTaskInputRevisionReader:
                     schema,
                     values,
                     review_text,
+                    submitted_by=revision.submitted_by,
                 )
             )
             added.update(artifacts)
@@ -348,6 +350,8 @@ class SqlTaskInputRevisionReader:
         _, _, _, current = await self._snapshot(session, request)
         if current != fingerprint:
             raise InvalidMutation("Input revision facts changed during current source reads")
+        if egress:
+            record_revision_prefix(model_request_hash(request), task.input_digest, result)
         return result
 
     async def read_for_preparation(
