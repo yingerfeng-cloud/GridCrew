@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_at": "2026-10-21T23:51:05.986157+00:00",
+  "recorded_at": "2026-10-21T23:54:56.315732+00:00",
   "input_commit": "0cb9ab3f6d147c919e2c280f9bb7dafc1ddb9942",
   "branch": "codex/m3-limited-parallel-20261004",
   "scope": "software_preparation_and_native_fixture_byte_preservation_not_complete_s7",
@@ -798,8 +798,8 @@
     },
     {
       "path": ".tools/m3-software-gate-20261022/build_evidence.py",
-      "bytes": 8479,
-      "sha256": "0f682e5ca8ca01e534e12e01c4ddb4af8ec07a8ffccc1d4d53e04139a09c806d"
+      "bytes": 8846,
+      "sha256": "4d894f0b7730d6b09ed5c246c5a58d892762d6fd0ecbef52668164b8766302ad"
     },
     {
       "path": ".tools/m3-software-gate-20261022/archived-fixtures-before.json",
@@ -835,8 +835,32 @@
       "path": ".tools/m3-software-gate-20261022/post-timeout-exact-native-process-observation.json",
       "bytes": 301,
       "sha256": "278733b1eb12e82b95be77916959bfa80d7d5d74da6f1a95c35c3dd3303d5883"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/approved-m3-source-scope.json",
+      "bytes": 346,
+      "sha256": "f04e4d43a3acb74e8fd9a040fdb3f900254ad5e9ef608cd228cbba71e7854e2b"
     }
   ],
+  "supplemental_legacy_git_check": {
+    "exit": 1,
+    "scope": "M-1C main-only policy; not the approved M3 branch policy",
+    "status": {
+      "path": ".tools/m3-software-gate-20261022/baseline-committed-status.json",
+      "bytes": 298,
+      "sha256": "a8aad2ca12706bd251527474cd3604872d7a363515aa7d050b01d672fcf4b1b8"
+    },
+    "log": {
+      "path": ".tools/m3-software-gate-20261022/baseline-committed.log",
+      "bytes": 110,
+      "sha256": "7ada08326a2e8f39f123069d5c362df3adba69addd21c08e8d8340e409bb6717"
+    },
+    "approved_m3_source_scope": {
+      "path": ".tools/m3-software-gate-20261022/approved-m3-source-scope.json",
+      "bytes": 346,
+      "sha256": "f04e4d43a3acb74e8fd9a040fdb3f900254ad5e9ef608cd228cbba71e7854e2b"
+    }
+  },
   "validation_limits": {
     "typescript_package_cases": 506,
     "web_cases_included_in_typescript_total": 503,
@@ -860,7 +884,6 @@
   "post_manifest_verification_paths": [
     ".tools/m3-software-gate-20261022/baseline-final-status.json",
     ".tools/m3-software-gate-20261022/security-final-status.json",
-    ".tools/m3-software-gate-20261022/evidence-closed-status.json",
-    ".tools/m3-software-gate-20261022/baseline-committed-status.json"
+    ".tools/m3-software-gate-20261022/evidence-qualified-status.json"
   ]
 }
