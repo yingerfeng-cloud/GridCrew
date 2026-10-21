@@ -845,6 +845,7 @@ class SqlScheduleStore:
                 }
                 if isinstance(template, FormalScheduleTaskTemplate):
                     payload["workflow_input_version"] = 2
+                    payload["native_receipt_version"] = 1
                 dispatch = TemporalDispatchRecord(
                     id=uuid4(),
                     tenant_id=context.tenant_id,
@@ -1233,6 +1234,7 @@ class ScheduleStateCommand:
     workflow_input_version: Literal[1, 2] = 1
     may_send: bool = True
     was_uncertain: bool = False
+    native_receipt_version: Literal[1] | None = None
 
 
 class SqlScheduleControlStore:
@@ -1487,6 +1489,7 @@ class SqlScheduleControlStore:
                 )
                 payload = record.payload
                 operation = str(payload.get("operation"))
+                receipt_version = payload.get("native_receipt_version")
                 next_revision_number = payload.get("next_revision")
                 expected_transition = {
                     "enable": ("paused", "enabled"),
@@ -1530,6 +1533,15 @@ class SqlScheduleControlStore:
                     )
                     or record.payload_hash != _digest(payload)
                     or record.temporal_request_id != str(record.command_id)
+                    or (
+                        receipt_version is not None
+                        and (
+                            type(receipt_version) is not int
+                            or receipt_version != 1
+                            or create.payload.get("workflow_input_version") != 2
+                            or operation not in {"trigger", "backfill"}
+                        )
+                    )
                     or payload.get("tenant_id") != str(record.tenant_id)
                     or payload.get("schedule_id") != str(record.target_id)
                     or payload.get("temporal_schedule_id") != binding.temporal_schedule_id
@@ -1674,6 +1686,7 @@ class SqlScheduleControlStore:
                         else 1,
                         may_send=record.expires_at > now,
                         was_uncertain=uncertain,
+                        native_receipt_version=1 if receipt_version == 1 else None,
                     )
                 )
             await session.flush()

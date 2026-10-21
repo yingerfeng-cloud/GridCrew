@@ -1,11 +1,25 @@
 """SDK/protobuf software port; never a Temporal Server, timer or native receipt."""
 
+from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any, cast
+from uuid import uuid4
 
+from google.protobuf.timestamp_pb2 import Timestamp
 from gridcrew_temporal_workflows import DATA_CONVERTER
-from temporalio.api.common.v1 import Memo
-from temporalio.api.workflowservice.v1 import DescribeScheduleResponse
-from temporalio.client import Client, Schedule, ScheduleDescription
+from temporalio.api.common.v1 import Memo, Payload, Payloads, WorkflowType
+from temporalio.api.enums.v1 import EventType
+from temporalio.api.history.v1 import (
+    HistoryEvent,
+    WorkflowExecutionSignaledEventAttributes,
+    WorkflowExecutionStartedEventAttributes,
+)
+from temporalio.api.taskqueue.v1 import TaskQueue
+from temporalio.api.workflowservice.v1 import (
+    DescribeScheduleResponse,
+    ListScheduleMatchingTimesResponse,
+)
+from temporalio.client import Client, Schedule, ScheduleDescription, WorkflowExecutionStatus
 from temporalio.service import RPCError, RPCStatusCode
 
 
@@ -20,6 +34,10 @@ class ScheduleSdkPort:
         self.observations = 0
         self.lose_create_ack = False
         self.lose_update_ack = False
+        self.lose_patch_ack = False
+        self.histories: dict[str, list[HistoryEvent]] = {}
+        self.runs: dict[str, str] = {}
+        self.patches: list[Any] = []
         self.workflow_service = self
 
     async def create_schedule(
@@ -36,6 +54,27 @@ class ScheduleSdkPort:
             conflict_token=b"software-conflict-1",
         )
         self.mutations.append("create")
+        workflow_id = "temporal-sys-scheduler:" + identity
+        run_id = str(uuid4())
+        self.runs[workflow_id] = run_id
+        time = Timestamp()
+        time.FromDatetime(datetime.now(UTC))
+        self.histories[workflow_id] = [
+            HistoryEvent(
+                event_id=1,
+                event_time=time,
+                event_type=EventType.EVENT_TYPE_WORKFLOW_EXECUTION_STARTED,
+                workflow_execution_started_event_attributes=WorkflowExecutionStartedEventAttributes(
+                    workflow_id=workflow_id,
+                    workflow_type=WorkflowType(name="temporal-sys-scheduler-workflow"),
+                    task_queue=TaskQueue(name="temporal-sys-per-ns-tq"),
+                    original_execution_run_id=run_id,
+                    first_execution_run_id=run_id,
+                    attempt=1,
+                    memo=Memo(fields=fields),
+                ),
+            )
+        ]
         if self.lose_create_ack:
             self.lose_create_ack = False
             raise RuntimeError("Explicit SDK create acknowledgement loss after application")
@@ -57,6 +96,38 @@ class ScheduleSdkPort:
                 port.values.pop(identity, None)
 
         return Handle()
+
+    def get_workflow_handle(self, identity: str, *, run_id: str | None = None) -> Any:
+        port = self
+
+        class Handle:
+            async def describe(self, **args: Any) -> Any:
+                if identity not in port.histories:
+                    raise RPCError("Software history missing", RPCStatusCode.NOT_FOUND, b"")
+                return SimpleNamespace(
+                    id=identity,
+                    namespace=port.namespace,
+                    workflow_type="temporal-sys-scheduler-workflow",
+                    task_queue="temporal-sys-per-ns-tq",
+                    status=WorkflowExecutionStatus.RUNNING,
+                    run_id=port.runs[identity],
+                    raw_description=SimpleNamespace(
+                        workflow_execution_info=SimpleNamespace(first_run_id=port.runs[identity])
+                    ),
+                )
+
+            async def fetch_history_events(self, **args: Any) -> Any:
+                if identity not in port.histories or run_id != port.runs[identity]:
+                    raise RPCError("Software history missing", RPCStatusCode.NOT_FOUND, b"")
+                for event in tuple(port.histories[identity]):
+                    yield event
+
+        return Handle()
+
+    async def list_schedule_matching_times(self, request: Any, *, retry: bool) -> Any:
+        assert retry and request.namespace == self.namespace
+        # Explicit one-slot software response; actual native slot matching has a separate test.
+        return ListScheduleMatchingTimesResponse(start_time=[request.start_time])
 
     async def update_schedule(self, request: Any, *, retry: bool) -> None:
         assert retry and request.namespace == self.namespace
@@ -80,5 +151,38 @@ class ScheduleSdkPort:
             current.schedule.state.paused = False
             current.schedule.state.notes = request.patch.unpause
             self.mutations.append("enable")
+        elif request.patch.HasField("trigger_immediately"):
+            self.mutations.append("trigger")
+        elif request.patch.backfill_request:
+            self.mutations.append("backfill")
         else:
-            raise AssertionError("This software port only models declared state patches")
+            raise AssertionError("Unsupported software Schedule patch")
+        self.patches.append(request)
+        events = self.histories["temporal-sys-scheduler:" + request.schedule_id]
+        time = Timestamp()
+        time.FromDatetime(datetime.now(UTC))
+        events.append(
+            HistoryEvent(
+                event_id=len(events) + 1,
+                event_time=time,
+                event_type=EventType.EVENT_TYPE_WORKFLOW_EXECUTION_SIGNALED,
+                workflow_execution_signaled_event_attributes=WorkflowExecutionSignaledEventAttributes(
+                    signal_name="patch",
+                    identity=request.identity,
+                    input=Payloads(
+                        payloads=[
+                            Payload(
+                                metadata={
+                                    "encoding": b"binary/protobuf",
+                                    "messageType": b"temporal.api.schedule.v1.SchedulePatch",
+                                },
+                                data=request.patch.SerializeToString(),
+                            )
+                        ]
+                    ),
+                ),
+            )
+        )
+        if self.lose_patch_ack:
+            self.lose_patch_ack = False
+            raise RuntimeError("Explicit SDK patch acknowledgement loss after native application")

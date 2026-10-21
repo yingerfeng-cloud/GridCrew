@@ -1,3 +1,5 @@
+- [M3 S5 Schedule 原请求回执对账](GridCrew_M3_S5_Schedule原请求回执对账执行记录.md) - 原命令标记、有界原生历史、跨续代／零新增执行的接收确认；未知与完整验收边界保留。
+
 - [M3 S5 正式 Schedule 创建与修订界面](GridCrew_M3_S5_正式Schedule创建与修订界面执行记录.md) - 计划管理授权、真实选择／原内容原键、控制与当前修订分别展示；受限并发全量前端通过，原失败保留。
 
 - [M3 S5 Schedule 原生控制与正式触发](GridCrew_M3_S5_Schedule原生控制与正式触发执行记录.md) - 当前授权／历史确认、真实本机 Schedule、原 Task／来源／预算原子提交与 Replay；正式界面及完整真实验收待完成。

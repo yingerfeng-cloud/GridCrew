@@ -32,6 +32,10 @@ class _FormalWorkflowOptions(TypedDict, total=False):
     workflow_input_version: Literal[2]
 
 
+class _FormalOccurrenceOptions(_FormalWorkflowOptions, total=False):
+    native_receipt_version: Literal[1]
+
+
 async def _formal_dispatch(
     command: ScheduleCreateCommand | ScheduleStateCommand,
     observe: Callable[[], Awaitable[bool]],
@@ -420,6 +424,11 @@ class ScheduleStateDispatchService:
         options: _FormalWorkflowOptions = (
             {"workflow_input_version": 2} if command.workflow_input_version == 2 else {}
         )
+        occurrence_options: _FormalOccurrenceOptions = (
+            {"workflow_input_version": 2} if command.workflow_input_version == 2 else {}
+        )
+        if command.native_receipt_version is not None:
+            occurrence_options["native_receipt_version"] = command.native_receipt_version
         if command.operation == "trigger":
             if command.nominal_at is None or command.spec is None:
                 raise ValueError("Schedule trigger command is incomplete")
@@ -433,7 +442,7 @@ class ScheduleStateDispatchService:
                 spec=command.spec,
                 nominal_at=command.nominal_at,
                 request_id=command.temporal_request_id,
-                **options,
+                **occurrence_options,
             )
         elif command.operation == "backfill":
             if (
@@ -455,7 +464,7 @@ class ScheduleStateDispatchService:
                 end_at=command.backfill_end_at,
                 max_occurrences=command.max_backfill_occurrences,
                 request_id=command.temporal_request_id,
-                **options,
+                **occurrence_options,
             )
         elif command.operation == "revise":
             if command.next_revision is None or command.spec is None:
@@ -497,6 +506,13 @@ class ScheduleStateDispatchService:
                 next_revision=command.next_revision,
                 spec=command.spec,
                 workflow_input_version=2,
+                native_receipt_version=(
+                    command.native_receipt_version if command.was_uncertain else None
+                ),
+                request_id=command.temporal_request_id,
+                nominal_at=command.nominal_at,
+                backfill_start_at=command.backfill_start_at,
+                backfill_end_at=command.backfill_end_at,
             )
 
         async def qualify() -> None:

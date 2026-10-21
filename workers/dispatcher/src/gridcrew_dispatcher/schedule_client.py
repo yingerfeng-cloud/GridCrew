@@ -11,8 +11,7 @@ from google.protobuf.timestamp_pb2 import Timestamp
 from gridcrew_contracts import ScheduleSpecInput, ScheduleWorkflowInput
 from gridcrew_temporal_workflows import SCHEDULE_WORKFLOW_NAME, TASK_WORKFLOW_TASK_QUEUE
 from temporalio.api.common.v1 import Payload
-from temporalio.api.enums.v1 import ScheduleOverlapPolicy as ProtoScheduleOverlapPolicy
-from temporalio.api.schedule.v1 import BackfillRequest, SchedulePatch, TriggerImmediatelyRequest
+from temporalio.api.schedule.v1 import SchedulePatch
 from temporalio.api.workflowservice.v1 import (
     ListScheduleMatchingTimesRequest,
     PatchScheduleRequest,
@@ -28,6 +27,12 @@ from temporalio.client import (
 )
 from temporalio.service import RPCError, RPCStatusCode
 
+from gridcrew_dispatcher.schedule_receipts import (
+    backfill_patch,
+    observe_patch,
+    patch_identity,
+    trigger_patch,
+)
 from gridcrew_dispatcher.schedule_spec import temporal_schedule_policy, temporal_schedule_spec
 
 
@@ -285,6 +290,7 @@ class TemporalScheduleClient:
         nominal_at: datetime,
         request_id: str,
         workflow_input_version: Literal[1, 2] = 1,
+        native_receipt_version: Literal[1] | None = None,
     ) -> None:
         """Send one explicitly identified manual action through Temporal Schedule."""
         if nominal_at.tzinfo is None or nominal_at.microsecond != 0:
@@ -307,15 +313,13 @@ class TemporalScheduleClient:
             or description.schedule.policy != temporal_schedule_policy(spec)
         ):
             raise ValueError("Temporal Schedule state or revision drifted before trigger")
-        scheduled_time = Timestamp()
-        scheduled_time.FromDatetime(nominal_at.astimezone(UTC))
         request = PatchScheduleRequest(
             namespace=self._client.namespace,
             schedule_id=temporal_schedule_id,
-            patch=SchedulePatch(
-                trigger_immediately=TriggerImmediatelyRequest(scheduled_time=scheduled_time)
+            patch=trigger_patch(nominal_at),
+            identity=self._patch_identity(
+                request_id, workflow_input_version, native_receipt_version
             ),
-            identity=self._client.identity,
             request_id=request_id,
         )
         await asyncio.wait_for(
@@ -337,6 +341,7 @@ class TemporalScheduleClient:
         max_occurrences: int,
         request_id: str,
         workflow_input_version: Literal[1, 2] = 1,
+        native_receipt_version: Literal[1] | None = None,
     ) -> None:
         if (
             start_at.tzinfo is None
@@ -386,18 +391,10 @@ class TemporalScheduleClient:
         request = PatchScheduleRequest(
             namespace=self._client.namespace,
             schedule_id=temporal_schedule_id,
-            patch=SchedulePatch(
-                backfill_request=[
-                    BackfillRequest(
-                        start_time=start,
-                        end_time=end,
-                        overlap_policy=ProtoScheduleOverlapPolicy.SCHEDULE_OVERLAP_POLICY_SKIP
-                        if spec.overlap_policy == "skip"
-                        else ProtoScheduleOverlapPolicy.SCHEDULE_OVERLAP_POLICY_BUFFER_ONE,
-                    )
-                ]
+            patch=backfill_patch(spec, start_at, end_at),
+            identity=self._patch_identity(
+                request_id, workflow_input_version, native_receipt_version
             ),
-            identity=self._client.identity,
             request_id=request_id,
         )
         await asyncio.wait_for(
@@ -455,6 +452,11 @@ class TemporalScheduleClient:
         next_revision: int | None,
         spec: ScheduleSpecInput | None,
         workflow_input_version: Literal[1, 2],
+        native_receipt_version: Literal[1] | None = None,
+        request_id: str | None = None,
+        nominal_at: datetime | None = None,
+        backfill_start_at: datetime | None = None,
+        backfill_end_at: datetime | None = None,
     ) -> bool:
         try:
             description = await asyncio.wait_for(
@@ -490,8 +492,58 @@ class TemporalScheduleClient:
             raise ValueError("Native Schedule observation has another original revision")
         if operation in {"enable", "resume", "pause"}:
             return description.schedule.state.paused == (operation == "pause")
-        # Trigger/backfill need occurrence evidence; Describe alone cannot prove them.
+        if operation in {"trigger", "backfill"} and native_receipt_version is not None:
+            if (
+                workflow_input_version != 2
+                or type(native_receipt_version) is not int
+                or native_receipt_version != 1
+                or request_id is None
+                or spec is None
+                or source_status not in {"paused", "enabled"}
+                or description.schedule.state.paused != (source_status == "paused")
+                or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+                or description.schedule.policy != temporal_schedule_policy(spec)
+            ):
+                raise ValueError(
+                    "Native Schedule patch observation differs from its original scope"
+                )
+            if operation == "trigger" and nominal_at is not None:
+                expected = trigger_patch(nominal_at)
+            elif (
+                operation == "backfill"
+                and backfill_start_at is not None
+                and backfill_end_at is not None
+            ):
+                expected = backfill_patch(spec, backfill_start_at, backfill_end_at)
+            else:
+                raise ValueError("Native Schedule original patch is incomplete")
+            return await observe_patch(
+                self._client,
+                temporal_schedule_id=temporal_schedule_id,
+                tenant_id=tenant_id,
+                schedule_id=schedule_id,
+                create_payload_hash=create_payload_hash,
+                request_id=request_id,
+                expected=expected,
+            )
+        # Older unstamped requests cannot acquire proof from Describe or new identities.
         return False
+
+    def _patch_identity(
+        self,
+        request_id: str,
+        workflow_input_version: Literal[1, 2],
+        native_receipt_version: Literal[1] | None,
+    ) -> str:
+        if native_receipt_version is None:
+            return self._client.identity
+        if (
+            workflow_input_version != 2
+            or type(native_receipt_version) is not int
+            or native_receipt_version != 1
+        ):
+            raise ValueError("Native Schedule receipt profile is unsupported")
+        return patch_identity(request_id)
 
     async def _verify_owned(
         self,
