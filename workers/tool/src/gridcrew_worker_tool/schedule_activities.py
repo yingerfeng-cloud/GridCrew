@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
+from contextlib import suppress
 from datetime import UTC, datetime
 
 from gridcrew_application import (
@@ -18,6 +20,7 @@ from gridcrew_application import (
     TaskService,
     task_workflow_id,
 )
+from gridcrew_application.formal_schedule_occurrences import FormalScheduleOccurrenceService
 from gridcrew_contracts import (
     CheckScheduledTaskInput,
     CheckScheduledTaskResult,
@@ -48,11 +51,14 @@ class ScheduleControlActivities:
         task_store: SqlTaskStore,
         task_service: TaskService,
         temporal_client: Client,
+        *,
+        formal: FormalScheduleOccurrenceService | None = None,
     ) -> None:
         self._schedules = schedule_store
         self._tasks = task_store
         self._task_service = task_service
         self._temporal_client = temporal_client
+        self._formal = formal
 
     @activity.defn(name=SCHEDULE_START_OCCURRENCE_ACTIVITY_NAME)
     async def start_occurrence(
@@ -76,9 +82,44 @@ class ScheduleControlActivities:
             if schedule is None or template is None:
                 raise ResourceNotFound("Schedule binding or fixed revision is missing")
             if isinstance(template, FormalScheduleTaskTemplate):
-                raise InvalidMutation(
-                    "Formal Schedule occurrence creation is not yet connected to this worker"
+                if self._formal is None:
+                    raise InvalidMutation("Formal Schedule occurrence service is unavailable")
+
+                async def pulse() -> None:
+                    while True:
+                        await asyncio.sleep(2)
+                        activity.heartbeat(
+                            {
+                                "phase": "qualify-formal-schedule",
+                                "schedule_id": str(request.schedule_id),
+                            }
+                        )
+
+                heartbeat = asyncio.create_task(pulse())
+                try:
+                    try:
+                        created = await self._formal.start(
+                            request,
+                            activity_id=info.activity_id,
+                            trace_parent=current_trace_parent(),
+                        )
+                    except ValueError as error:
+                        raise InvalidMutation(
+                            "Formal Schedule native source was rejected"
+                        ) from error
+                finally:
+                    heartbeat.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await heartbeat
+                return StartedScheduleOccurrence(
+                    tenant_id=request.tenant_id,
+                    schedule_id=request.schedule_id,
+                    occurrence_key=created.origin.occurrence_key,
+                    scheduled_at=created.origin.scheduled_at,
+                    task_id=created.task.id,
                 )
+            if request.schema_version != 1:
+                raise InvalidMutation("Formal wrapper requires its exact formal Schedule revision")
             history = await self._temporal_client.get_workflow_handle(
                 request.workflow_id, run_id=request.run_id
             ).fetch_history()

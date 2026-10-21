@@ -239,6 +239,19 @@ async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalT
         or audits[0].reason != r.reason
     ):
         raise InvalidMutation("Formal Task binding, Audit and Outbox were not committed together")
+    from gridcrew_persistence.formal_schedule_models import FormalScheduleOccurrenceSource
+    from gridcrew_persistence.formal_schedule_occurrence_sources import (
+        read_formal_schedule_occurrence,
+    )
+
+    occurrence = await session.get(FormalScheduleOccurrenceSource, (task.tenant_id, task.id))
+    if occurrence is not None or result.get("formal_schedule_origin_checksum") is not None:
+        if (
+            occurrence is None
+            or result.get("formal_schedule_origin_checksum") != occurrence.checksum
+        ):
+            raise InvalidMutation("Scheduled Task origin and original Task Outbox differ")
+        await read_formal_schedule_occurrence(session, task, doc)
     return doc
 
 

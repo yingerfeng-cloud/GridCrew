@@ -7,7 +7,6 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
-from gridcrew_application import AuthorizationService, TaskService
 from gridcrew_config import Settings, load_settings
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
@@ -19,12 +18,8 @@ from gridcrew_observability.worker_lifecycle import (
 from gridcrew_persistence import (
     DatabaseProbe,
     SqlApprovalActivityStore,
-    SqlAuthorizationReader,
     SqlInputActivityStore,
-    SqlScheduleStore,
-    SqlSecurityAuditWriter,
     SqlTaskLifecycleStore,
-    SqlTaskStore,
     SqlTemporalDispatchStore,
     create_database_engine,
 )
@@ -41,9 +36,8 @@ from temporalio.worker import Worker
 from gridcrew_worker_tool.activities import ToolActivities
 from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
 from gridcrew_worker_tool.capability_factory import CapabilityBindings, capability_activities
-from gridcrew_worker_tool.factory import task_control_activities
+from gridcrew_worker_tool.factory import schedule_control_activities, task_control_activities
 from gridcrew_worker_tool.input_activities import InputControlActivities
-from gridcrew_worker_tool.schedule_activities import ScheduleControlActivities
 from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
 from gridcrew_worker_tool.task_runs import TaskRunActivities
 
@@ -83,20 +77,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
         )
         lifecycle = TaskLifecycleActivities(SqlTaskLifecycleStore.from_engine(engine), client)
         task_runs = TaskRunActivities(SqlTemporalDispatchStore.from_engine(engine), client)
-        task_store = SqlTaskStore.from_engine(engine)
-        schedule_activities = ScheduleControlActivities(
-            SqlScheduleStore.from_engine(engine),
-            task_store,
-            TaskService(
-                AuthorizationService(
-                    SqlAuthorizationReader.from_engine(engine),
-                    SqlSecurityAuditWriter.from_engine(engine),
-                ),
-                task_store,
-                environment=settings.env.value,
-            ),
-            client,
-        )
+        schedule_activities = schedule_control_activities(settings, engine, client)
         smoke_worker = Worker(
             client,
             task_queue=TOOL_TASK_QUEUE,

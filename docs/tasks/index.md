@@ -1,3 +1,5 @@
+- [M3 S5 Schedule 原生控制与正式触发](GridCrew_M3_S5_Schedule原生控制与正式触发执行记录.md) - 当前授权／历史确认、真实本机 Schedule、原 Task／来源／预算原子提交与 Replay；正式界面及完整真实验收待完成。
+
 - [M3 S5 Schedule 修订来源绑定](GridCrew_M3_S5_Schedule修订来源绑定执行记录.md) - 不可变原发布／激活、创建／修订原子事实与历史核对；正式控制／触发仍待接通。
 
 - [M3 S5 正式 Task 目标选择与建单界面](GridCrew_M3_S5_正式Task目标选择与建单界面执行记录.md) - 实际空间目标／来源读取、受控提交、原键恢复及回执回读；Schedule 和真实运行继续实施。

@@ -9,6 +9,7 @@ from uuid import UUID
 from gridcrew_contracts.assembly import AssetScopeContract, PayloadReference
 from gridcrew_contracts.employee_activations import EmployeeWorkspaceActivationView
 from gridcrew_contracts.employee_assembly import AssemblyCandidateHistoryView
+from gridcrew_contracts.formal_schedules import FormalScheduleRevisionDocument
 from gridcrew_contracts.formal_tasks import (
     CreateFormalTaskRequest,
     FormalTaskBindingDocument,
@@ -156,8 +157,8 @@ class FormalTaskService:
         kind: str,
         identity: UUID | None,
         scope: ResourceScope,
-        owner: UUID,
-        status: str = "active",
+        owner: UUID | None,
+        status: str | None = "active",
     ) -> None:
         if not evaluate(
             permissions,
@@ -173,9 +174,12 @@ class FormalTaskService:
         *,
         limit: int = 25,
         cursor: UUID | None = None,
+        selection_action: Action = Action.TASK_CREATE,
     ) -> FormalTaskTargetList:
         if subject.actor_type not in {ActorType.HUMAN, ActorType.SERVICE}:
             raise AuthorizationDenied("Formal Task targets require a supported requester")
+        if selection_action not in {Action.TASK_CREATE, Action.SCHEDULE_MANAGE}:
+            raise InvalidMutation("Formal target selection requires its actual creation action")
         if not 1 <= limit <= 100:
             raise InvalidMutation("Formal Task target page must contain 1 to 100 entries")
         workspace = await self.platform.get_workspace(subject, workspace_id)
@@ -188,7 +192,12 @@ class FormalTaskService:
         for h in headers[:limit]:
             e, a = h.employee, h.activation
             requests = (
-                (Action.TASK_CREATE, "task", None, "active"),
+                (
+                    selection_action,
+                    "task" if selection_action is Action.TASK_CREATE else "schedule",
+                    None,
+                    "active" if selection_action is Action.TASK_CREATE else None,
+                ),
                 (Action.DIGITAL_EMPLOYEE_READ, "digital_employee", e.id, e.status),
                 (Action.EMPLOYEE_RELEASE_READ, "employee_release", a.release_id, "executable"),
             )
@@ -329,6 +338,9 @@ class FormalTaskService:
         request: CreateFormalTaskRequest,
         source: FormalTaskSource,
         action: Action,
+        *,
+        schedule: FormalScheduleRevisionDocument | None = None,
+        selection_status: str | None = "active",
     ) -> FormalTaskAuthorization:
         """Qualify an exact new selection under the actual server-side use case."""
         if action not in {Action.TASK_CREATE, Action.SCHEDULE_MANAGE}:
@@ -359,9 +371,9 @@ class FormalTaskService:
         for required_action, kind, identity, status in (
             (
                 action,
-                "schedule_binding" if action is Action.SCHEDULE_MANAGE else "task",
+                "schedule" if action is Action.SCHEDULE_MANAGE else "task",
                 resource_id,
-                "active",
+                selection_status,
             ),
             (Action.DIGITAL_EMPLOYEE_READ, "digital_employee", e.id, e.status),
             (Action.EMPLOYEE_RELEASE_READ, "employee_release", c.receipt.release_id, c.status),
@@ -377,6 +389,8 @@ class FormalTaskService:
             organization_id=e.organization_id,
             workspace_id=request.workspace_id,
             evaluation_context_id=None,
+            schedule_id=schedule.schedule_id if schedule is not None else None,
+            schedule_revision=schedule.revision if schedule is not None else None,
         )
         if qualified.checksum != request.release_checksum:
             raise InvalidMutation("Formal Task release changed during qualification")

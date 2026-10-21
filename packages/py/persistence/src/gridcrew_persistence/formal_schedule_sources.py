@@ -28,6 +28,67 @@ from gridcrew_persistence.models import (
 )
 
 
+async def require_schedule_requester(
+    session: AsyncSession, tenant: UUID, principal: UUID, workspace: UUID
+) -> None:
+    from gridcrew_persistence.models import (
+        Principal,
+        ServiceIdentity,
+        TenantMembership,
+        WorkspaceMembership,
+    )
+
+    actual = await session.scalar(
+        select(ServiceIdentity.id)
+        .join(Principal, Principal.id == ServiceIdentity.principal_id)
+        .join(
+            TenantMembership,
+            (TenantMembership.principal_id == Principal.id)
+            & (TenantMembership.tenant_id == tenant),
+        )
+        .join(
+            WorkspaceMembership,
+            (WorkspaceMembership.principal_id == Principal.id)
+            & (WorkspaceMembership.tenant_id == tenant)
+            & (WorkspaceMembership.workspace_id == workspace),
+        )
+        .where(
+            ServiceIdentity.tenant_id == tenant,
+            ServiceIdentity.principal_id == principal,
+            ServiceIdentity.status == "active",
+            Principal.actor_type == "service",
+            Principal.status == "active",
+            TenantMembership.status == "active",
+            WorkspaceMembership.status == "active",
+        )
+    )
+    if actual is None:
+        raise InvalidMutation("Schedule requester or its current scope membership is unavailable")
+
+
+async def require_current_schedule_source(
+    session: AsyncSession, tenant: UUID, schedule: UUID, revision: int
+) -> None:
+    from gridcrew_persistence.execution import SqlExecutionFactStore
+
+    original = await read_formal_schedule_revision(session, tenant, schedule, revision)
+    qualified = await SqlExecutionFactStore.qualify_in_session(
+        session,
+        tenant,
+        original.request.employee_release_id,
+        workspace_id=original.request.workspace_id,
+        schedule_id=schedule,
+        schedule_revision=revision,
+    )
+    if qualified is None or qualified.facts.activated_workspace_id != original.request.workspace_id:
+        raise InvalidMutation(
+            "Formal Schedule has no current original-version execution eligibility"
+        )
+    await require_schedule_requester(
+        session, tenant, original.service_principal_id, original.request.workspace_id
+    )
+
+
 def occurrence_identity(tenant: UUID, schedule: UUID, key: str) -> tuple[str, str]:
     digest = hashlib.sha256(f"{tenant}:{schedule}:{key}".encode()).hexdigest()
     return f"schedule-{schedule.hex}-{digest[:32]}", f"schedule-occurrence-{digest}"

@@ -34,6 +34,7 @@ class ScheduledEmployeeWorkflow:
         occurrence: StartedScheduleOccurrence = await workflow.execute_activity(
             SCHEDULE_START_OCCURRENCE_ACTIVITY_NAME,
             StartScheduleOccurrenceInput(
+                schema_version=request.schema_version,
                 tenant_id=request.tenant_id,
                 schedule_id=request.schedule_id,
                 revision=request.revision,
@@ -42,8 +43,9 @@ class ScheduledEmployeeWorkflow:
             ),
             task_queue=TASK_CONTROL_TASK_QUEUE,
             result_type=StartedScheduleOccurrence,
-            start_to_close_timeout=timedelta(seconds=20),
-            schedule_to_close_timeout=timedelta(minutes=2),
+            activity_id="start-formal-occurrence" if request.schema_version == 2 else None,
+            start_to_close_timeout=timedelta(seconds=90 if request.schema_version == 2 else 20),
+            schedule_to_close_timeout=timedelta(minutes=5 if request.schema_version == 2 else 2),
             heartbeat_timeout=timedelta(seconds=5),
             retry_policy=RetryPolicy(maximum_attempts=3),
         )

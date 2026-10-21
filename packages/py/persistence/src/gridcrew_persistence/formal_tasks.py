@@ -25,6 +25,12 @@ from gridcrew_application.formal_tasks import (
 from gridcrew_application.tasks import task_workflow_id
 from gridcrew_application.workforce import DigitalEmployeeRecord
 from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.formal_schedules import (
+    FormalScheduleOccurrenceOrigin,
+    FormalScheduleRevisionDocument,
+    occurrence_identity,
+    occurrence_task_request,
+)
 from gridcrew_contracts.formal_tasks import (
     FORMAL_TASK_NAMESPACE,
     CreateFormalTaskRequest,
@@ -46,6 +52,11 @@ from gridcrew_persistence.assembly_models import (
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.employee_activations import SqlEmployeeActivations, activation_view
 from gridcrew_persistence.employee_publications import lock_publication_iam
+from gridcrew_persistence.formal_schedule_models import FormalScheduleOccurrenceSource
+from gridcrew_persistence.formal_schedule_sources import (
+    read_formal_schedule_revision,
+    require_schedule_requester,
+)
 from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.formal_task_sources import read_formal_task_binding
 from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
@@ -61,6 +72,7 @@ from gridcrew_persistence.models import (
     EmployeeRelease,
     Position,
     Principal,
+    ScheduleOccurrence,
     Task,
     TaskInputArtifact,
     TemporalDispatchRecord,
@@ -219,6 +231,7 @@ class SqlFormalTasks:
         r: CreateFormalTaskRequest,
         *,
         locked: bool = False,
+        schedule: FormalScheduleRevisionDocument | None = None,
     ) -> FormalTaskSource:
         loaded = await self.activations._inventory(session, tenant, r.employee_id, locked=locked)
         if loaded is None:
@@ -235,15 +248,64 @@ class SqlFormalTasks:
                 EmployeeEvaluationContext.workspace_id == r.workspace_id,
             )
         )
+        selected = mapping
+        selection_matches = mapping is not None and (
+            mapping.release_id,
+            mapping.revision,
+            mapping.enabled,
+        ) == (r.employee_release_id, r.activation_revision, True)
+        if schedule is not None:
+            original = await read_formal_schedule_revision(
+                session, tenant, schedule.schedule_id, schedule.revision
+            )
+            if (
+                original != schedule
+                or (employee.principal_id, employee.owner_principal_id)
+                != (original.execution_principal_id, original.owner_principal_id)
+                or CreateFormalTaskRequest.model_validate(
+                    {
+                        **r.model_dump(),
+                        "business_key": original.request.business_key,
+                        "reason": original.request.reason,
+                    }
+                )
+                != original.request
+            ):
+                raise InvalidMutation("Scheduled Task differs from its exact original template")
+            receipt = await self.activations._receipt(
+                session, tenant, original.activation_operation_id
+            )
+            selected = (
+                next(
+                    (
+                        v.after
+                        for v in receipt.transitions
+                        if v.after.workspace_id == r.workspace_id
+                    ),
+                    None,
+                )
+                if receipt
+                else None
+            )
+            selection_matches = (
+                mapping is not None
+                and mapping.enabled
+                and mapping.revision >= r.activation_revision
+                and selected is not None
+                and selected.enabled
+                and (selected.release_id, selected.revision)
+                == (r.employee_release_id, r.activation_revision)
+            )
         if (
             mapping is None
             or workspace is None
             or evaluation is not None
-            or (mapping.release_id, mapping.revision, mapping.enabled)
-            != (r.employee_release_id, r.activation_revision, True)
+            or not selection_matches
             or (workspace.organization_id, workspace.status) != (employee.organization_id, "active")
         ):
             raise ResourceConflict("Formal Task workspace selection is unavailable or changed")
+        if selected is None:
+            raise InvalidMutation("Formal Task has no exact original activation source")
         candidate = await candidate_history(session, tenant, r.employee_release_id)
         if candidate is None or (
             candidate.receipt.snapshot.employee_id != employee.id
@@ -286,13 +348,22 @@ class SqlFormalTasks:
         return FormalTaskSource(
             employee,
             candidate,
-            mapping,
+            selected,
             tuple(values[(v.artifact_id, v.artifact_version)] for v in (r.goal_input, *r.sources)),
         )
 
     async def source(self, tenant: UUID, request: CreateFormalTaskRequest) -> FormalTaskSource:
         async with self.sessions() as session:
             return await self._source(session, tenant, request)
+
+    async def source_for_schedule(
+        self,
+        tenant: UUID,
+        request: CreateFormalTaskRequest,
+        revision: FormalScheduleRevisionDocument,
+    ) -> FormalTaskSource:
+        async with self.sessions() as session:
+            return await self._source(session, tenant, request, schedule=revision)
 
     async def existing(
         self, tenant: UUID, identity: UUID
@@ -315,6 +386,9 @@ class SqlFormalTasks:
         authority: FormalTaskAuthorization,
         key: str,
         verify_current: Callable[[], Awaitable[FormalTaskAuthorization]],
+        *,
+        origin: FormalScheduleOccurrenceOrigin | None = None,
+        verify_native: Callable[[], Awaitable[FormalScheduleOccurrenceOrigin]] | None = None,
     ) -> TaskRecord:
         context = authority.context
         digest = payload_checksum(request.model_dump(mode="json"))
@@ -325,6 +399,33 @@ class SqlFormalTasks:
             async with self.sessions() as session, session.begin():
                 await lock_idempotency(session, context, metadata)
                 await lock_publication_iam(session, subject.tenant_id, subject.principal_id)
+                schedule = None
+                if origin is not None:
+                    schedule = await read_formal_schedule_revision(
+                        session, subject.tenant_id, origin.schedule_id, origin.revision
+                    )
+                    await require_schedule_requester(
+                        session,
+                        subject.tenant_id,
+                        schedule.service_principal_id,
+                        schedule.request.workspace_id,
+                    )
+                    _, original_key = occurrence_identity(
+                        subject.tenant_id, origin.schedule_id, origin.occurrence_key
+                    )
+                    if (
+                        key != original_key
+                        or schedule.service_principal_id != subject.principal_id
+                        or occurrence_task_request(schedule, origin) != request
+                        or verify_native is None
+                    ):
+                        raise InvalidMutation(
+                            "Formal occurrence requires its exact native source and requester"
+                        )
+                elif verify_native is not None:
+                    raise InvalidMutation(
+                        "Native verification requires the actual occurrence source"
+                    )
                 replay = await replay_result(session, context, metadata, "task")
                 if replay is not None:
                     task = await session.get(Task, task_id)
@@ -345,7 +446,9 @@ class SqlFormalTasks:
                     raise ResourceNotFound(
                         "Formal Task requires the existing approved funding pool"
                     )
-                trusted = await self._source(session, subject.tenant_id, request, locked=True)
+                trusted = await self._source(
+                    session, subject.tenant_id, request, locked=True, schedule=schedule
+                )
                 if trusted != source:
                     raise ResourceConflict("Formal Task sources changed before atomic selection")
                 await lock_dependency_manifest(
@@ -400,8 +503,19 @@ class SqlFormalTasks:
                 # Finish all current authorization/source I/O before the first business write.
                 if await verify_current() != authority:
                     raise ResourceConflict("Formal Task authority changed during selection")
-                if await self._source(session, subject.tenant_id, request, locked=True) != source:
+                if (
+                    await self._source(
+                        session, subject.tenant_id, request, locked=True, schedule=schedule
+                    )
+                    != source
+                ):
                     raise ResourceConflict("Formal Task source changed at the final commit fence")
+                if origin is not None and (
+                    verify_native is None or await verify_native() != origin
+                ):
+                    raise ResourceConflict(
+                        "Schedule native occurrence changed before atomic Task creation"
+                    )
                 now = await session.scalar(text("SELECT clock_timestamp()"))
                 if not isinstance(now, datetime) or now.tzinfo is None:
                     raise InvalidMutation("Formal Task creation requires aware database time")
@@ -475,6 +589,39 @@ class SqlFormalTasks:
                 )
                 session.add(task)
                 await session.flush()
+                origin_checksum = None
+                if origin is not None and schedule is not None:
+                    origin_payload = origin.model_dump(mode="json")
+                    origin_checksum = payload_checksum(origin_payload)
+                    session.add(
+                        ScheduleOccurrence(
+                            id=uuid5(FORMAL_TASK_NAMESPACE, f"{task_id}:schedule-occurrence"),
+                            tenant_id=subject.tenant_id,
+                            schedule_id=origin.schedule_id,
+                            occurrence_key=origin.occurrence_key,
+                            scheduled_at=origin.scheduled_at,
+                            trigger_kind=origin.trigger_kind,
+                            task_id=task_id,
+                            workflow_id=origin.workflow_id,
+                            run_id=origin.run_id,
+                            result="task_created",
+                            created_at=now,
+                        )
+                    )
+                    await session.flush()
+                    session.add(
+                        FormalScheduleOccurrenceSource(
+                            tenant_id=subject.tenant_id,
+                            task_id=task_id,
+                            schedule_id=origin.schedule_id,
+                            revision=origin.revision,
+                            occurrence_key=origin.occurrence_key,
+                            origin=origin_payload,
+                            checksum=origin_checksum,
+                            revision_checksum=payload_checksum(schedule.model_dump(mode="json")),
+                            created_at=now,
+                        )
+                    )
                 document = binding.model_dump(mode="json")
                 bound_checksum = payload_checksum(document)
                 session.add(
@@ -562,7 +709,15 @@ class SqlFormalTasks:
                     object_type="task",
                     object_id=task_id,
                     object_version=record.version,
-                    result={**_task_payload(record), "formal_binding_checksum": bound_checksum},
+                    result={
+                        **_task_payload(record),
+                        "formal_binding_checksum": bound_checksum,
+                        **(
+                            {"formal_schedule_origin_checksum": origin_checksum}
+                            if origin_checksum is not None
+                            else {}
+                        ),
+                    },
                     before=None,
                     organization_id=task.organization_id,
                     workspace_id=task.workspace_id,

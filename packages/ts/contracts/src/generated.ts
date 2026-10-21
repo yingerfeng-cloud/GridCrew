@@ -3055,6 +3055,23 @@ export interface paths {
     patch: operations["update_workspace_api_v1_workspaces__workspace_id__patch"];
     trace?: never;
   };
+  "/api/v1/workspaces/{workspace_id}/formal-schedule-targets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Formal Schedule Targets */
+    get: operations["list_workspace_formal_schedule_targets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{workspace_id}/formal-task-targets": {
     parameters: {
       query?: never;
@@ -4428,6 +4445,22 @@ export interface components {
       source_kind: string;
       /** Workspace Id */
       workspace_id?: string | null;
+    };
+    /** CreateFormalScheduleRequest */
+    CreateFormalScheduleRequest: {
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      /**
+       * Service Principal Id
+       * Format: uuid
+       */
+      service_principal_id: string;
+      spec: components["schemas"]["ScheduleSpecInput"];
+      task: components["schemas"]["CreateFormalTaskRequest"];
     };
     /** CreateFormalTaskRequest */
     CreateFormalTaskRequest: {
@@ -8091,6 +8124,19 @@ export interface components {
       reason: string;
       /** Target Key */
       target_key: string;
+    };
+    /** ReviseFormalScheduleRequest */
+    ReviseFormalScheduleRequest: {
+      /** Expected Version */
+      expected_version: number;
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      spec: components["schemas"]["ScheduleSpecInput"];
+      task: components["schemas"]["CreateFormalTaskRequest"];
     };
     /** RevokeArtifactEvidenceLinkRequest */
     RevokeArtifactEvidenceLinkRequest: {
@@ -21431,7 +21477,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateScheduleRequest"];
+        "application/json":
+          | components["schemas"]["CreateScheduleRequest"]
+          | components["schemas"]["CreateFormalScheduleRequest"];
       };
     };
     responses: {
@@ -21441,7 +21489,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["ScheduleView"];
+          "application/json":
+            | components["schemas"]["ScheduleView"]
+            | components["schemas"]["ScheduleControlReceiptView"];
         };
       };
       /** @description Unauthorized */
@@ -21986,7 +22036,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateScheduleRevisionRequest"];
+        "application/json":
+          | components["schemas"]["CreateScheduleRevisionRequest"]
+          | components["schemas"]["ReviseFormalScheduleRequest"];
       };
     };
     responses: {
@@ -26751,6 +26803,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_workspace_formal_schedule_targets: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormalTaskTargetList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

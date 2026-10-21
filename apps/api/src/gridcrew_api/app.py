@@ -177,6 +177,10 @@ from gridcrew_contracts import (
     WorkspaceList,
     WorkspaceView,
 )
+from gridcrew_contracts.formal_schedules import (
+    CreateFormalScheduleRequest,
+    ReviseFormalScheduleRequest,
+)
 from gridcrew_contracts.formal_tasks import CreateFormalTaskRequest, FormalTaskTargetList
 from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
@@ -200,6 +204,7 @@ from gridcrew_api.evaluation_dataset_routes import register_evaluation_dataset_r
 from gridcrew_api.evaluation_query_routes import register_evaluation_query_routes
 from gridcrew_api.evaluation_run_routes import register_evaluation_run_routes
 from gridcrew_api.evaluation_suite_routes import register_evaluation_suite_routes
+from gridcrew_api.formal_schedules import formal_schedule_service
 from gridcrew_api.formal_tasks import formal_task_service
 from gridcrew_api.knowledge_routes import register_knowledge_routes
 from gridcrew_api.model_budget_routes import register_model_budget_routes
@@ -1954,7 +1959,7 @@ def _register_routes(app: FastAPI) -> None:
 
     @app.post(
         "/api/v1/schedules",
-        response_model=ScheduleView,
+        response_model=ScheduleView | ScheduleControlReceiptView,
         status_code=201,
         responses={
             401: ERROR_RESPONSE,
@@ -1967,10 +1972,17 @@ def _register_routes(app: FastAPI) -> None:
     )
     async def create_schedule(
         request: Request,
-        payload: CreateScheduleRequest,
+        response: Response,
+        payload: CreateScheduleRequest | CreateFormalScheduleRequest,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
         idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
-    ) -> ScheduleView:
+    ) -> ScheduleView | ScheduleControlReceiptView:
+        if isinstance(payload, CreateFormalScheduleRequest):
+            result = await formal_schedule_service(request).create(
+                subject, payload, idempotency_key
+            )
+            response.headers["Location"] = f"/api/v1/schedules/{result.document.schedule_id}"
+            return _schedule_control_receipt_view(result.control)
         record = await _runtime(request).schedules.create_schedule(
             subject,
             business_key=payload.business_key,
@@ -2053,10 +2065,15 @@ def _register_routes(app: FastAPI) -> None:
     async def create_schedule_revision(
         schedule_id: UUID,
         request: Request,
-        payload: CreateScheduleRevisionRequest,
+        payload: CreateScheduleRevisionRequest | ReviseFormalScheduleRequest,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
         idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     ) -> ScheduleControlReceiptView:
+        if isinstance(payload, ReviseFormalScheduleRequest):
+            result = await formal_schedule_service(request).revise(
+                subject, schedule_id, payload, idempotency_key
+            )
+            return _schedule_control_receipt_view(result.control)
         record = await _runtime(request).schedules.request_revision(
             subject,
             schedule_id,
@@ -2279,6 +2296,33 @@ def _register_routes(app: FastAPI) -> None:
             workspace_id,
             limit=limit,
             cursor=cursor,
+        )
+
+    @app.get(
+        "/api/v1/workspaces/{workspace_id}/formal-schedule-targets",
+        response_model=FormalTaskTargetList,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+        },
+        tags=["schedules"],
+        operation_id="list_workspace_formal_schedule_targets",
+    )
+    async def list_formal_schedule_targets(
+        workspace_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        cursor: UUID | None = None,
+    ) -> FormalTaskTargetList:
+        return await formal_task_service(request).targets(
+            subject,
+            workspace_id,
+            limit=limit,
+            cursor=cursor,
+            selection_action=Action.SCHEDULE_MANAGE,
         )
 
     @app.post(

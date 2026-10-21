@@ -2914,6 +2914,35 @@
         "title": "CreateEvidenceRequest",
         "type": "object"
       },
+      "CreateFormalScheduleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "service_principal_id": {
+            "format": "uuid",
+            "title": "Service Principal Id",
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ScheduleSpecInput"
+          },
+          "task": {
+            "$ref": "#/components/schemas/CreateFormalTaskRequest"
+          }
+        },
+        "required": [
+          "service_principal_id",
+          "spec",
+          "task"
+        ],
+        "title": "CreateFormalScheduleRequest",
+        "type": "object"
+      },
       "CreateFormalTaskRequest": {
         "additionalProperties": false,
         "properties": {
@@ -11351,6 +11380,35 @@
           "reason"
         ],
         "title": "ReviseConnectorEnvironmentRequest",
+        "type": "object"
+      },
+      "ReviseFormalScheduleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ScheduleSpecInput"
+          },
+          "task": {
+            "$ref": "#/components/schemas/CreateFormalTaskRequest"
+          }
+        },
+        "required": [
+          "expected_version",
+          "spec",
+          "task"
+        ],
+        "title": "ReviseFormalScheduleRequest",
         "type": "object"
       },
       "RevokeArtifactEvidenceLinkRequest": {
@@ -31386,7 +31444,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateScheduleRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateScheduleRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateFormalScheduleRequest"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },
@@ -31397,7 +31463,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScheduleView"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ScheduleView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ScheduleControlReceiptView"
+                    }
+                  ],
+                  "title": "Response Create Schedule Api V1 Schedules Post"
                 }
               }
             },
@@ -32152,7 +32226,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateScheduleRevisionRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateScheduleRevisionRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReviseFormalScheduleRequest"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },
@@ -38707,6 +38789,118 @@
         "summary": "Update Workspace",
         "tags": [
           "workspaces"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/formal-schedule-targets": {
+      "get": {
+        "operationId": "list_workspace_formal_schedule_targets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormalTaskTargetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Formal Schedule Targets",
+        "tags": [
+          "schedules"
         ]
       }
     },

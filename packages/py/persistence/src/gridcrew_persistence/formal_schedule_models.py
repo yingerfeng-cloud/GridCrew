@@ -65,3 +65,51 @@ class FormalScheduleRevisionBinding(Base):
     document: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
     checksum: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class FormalScheduleOccurrenceSource(Base):
+    """Original native source for the same Task/occurrence, not another execution."""
+
+    __tablename__ = "formal_schedule_occurrence_sources"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_formal_occurrence_task",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "schedule_id", "revision"],
+            [
+                "formal_schedule_revision_bindings.tenant_id",
+                "formal_schedule_revision_bindings.schedule_id",
+                "formal_schedule_revision_bindings.revision",
+            ],
+            name="fk_formal_occurrence_revision",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "schedule_id", "occurrence_key"],
+            [
+                "schedule_occurrences.tenant_id",
+                "schedule_occurrences.schedule_id",
+                "schedule_occurrences.occurrence_key",
+            ],
+            name="fk_formal_occurrence_source",
+        ),
+        CheckConstraint(
+            "checksum ~ '^[0-9a-f]{64}$' AND revision_checksum ~ '^[0-9a-f]{64}$'",
+            name="ck_formal_occurrence_hashes",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(origin)='object' AND octet_length(origin::text)<=16384",
+            name="ck_formal_occurrence_origin",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+    schedule_id: Mapped[UUID] = mapped_column(nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    occurrence_key: Mapped[str] = mapped_column(String(256), nullable=False)
+    origin: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    revision_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -7,6 +7,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from gridcrew_application import (
@@ -35,7 +36,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
+from gridcrew_persistence.formal_schedule_sources import (
+    read_formal_schedule_revision,
+    require_current_schedule_source,
+)
 from gridcrew_persistence.models import (
+    DigitalEmployee,
     ScheduleBinding,
     ScheduleOccurrence,
     ScheduleRevision,
@@ -392,6 +398,8 @@ class SqlScheduleStore:
                     "correlation_id": context.correlation_id,
                     "trace_id": context.trace_id,
                 }
+                if create_dispatch.payload.get("workflow_input_version") == 2:
+                    payload["workflow_input_version"] = 2
                 dispatch = TemporalDispatchRecord(
                     id=uuid4(),
                     tenant_id=context.tenant_id,
@@ -744,23 +752,28 @@ class SqlScheduleStore:
                         or spec.max_backfill_occurrences == 0
                     ):
                         raise InvalidMutation("backfill window or configured limit is invalid")
-                template = ScheduleTaskTemplate.model_validate(revision.input_manifest)
-                source = await _resolve_creation_source(
-                    session,
-                    tenant_id=context.tenant_id,
-                    workspace_id=binding.workspace_id,
-                    employee_release_id=binding.employee_release_id,
-                    artifact_id=template.artifact_id,
-                    artifact_version=template.artifact_version,
-                    for_update=True,
-                )
-                if (
-                    source is None
-                    or source.organization_id != binding.organization_id
-                    or source.artifact_checksum != template.expected_checksum
-                    or source.release_status != "executable"
-                ):
-                    raise ResourceConflict("Schedule trigger source changed before commit")
+                template = parse_schedule_input_template(revision.input_manifest)
+                if isinstance(template, FormalScheduleTaskTemplate):
+                    await require_current_schedule_source(
+                        session, context.tenant_id, binding.id, binding.current_revision
+                    )
+                else:
+                    source = await _resolve_creation_source(
+                        session,
+                        tenant_id=context.tenant_id,
+                        workspace_id=binding.workspace_id,
+                        employee_release_id=binding.employee_release_id,
+                        artifact_id=template.artifact_id,
+                        artifact_version=template.artifact_version,
+                        for_update=True,
+                    )
+                    if (
+                        source is None
+                        or source.organization_id != binding.organization_id
+                        or source.artifact_checksum != template.expected_checksum
+                        or source.release_status != "executable"
+                    ):
+                        raise ResourceConflict("Schedule trigger source changed before commit")
                 identity = await session.scalar(
                     select(ServiceIdentity.id).where(
                         ServiceIdentity.tenant_id == context.tenant_id,
@@ -830,6 +843,8 @@ class SqlScheduleStore:
                     "correlation_id": context.correlation_id,
                     "trace_id": context.trace_id,
                 }
+                if isinstance(template, FormalScheduleTaskTemplate):
+                    payload["workflow_input_version"] = 2
                 dispatch = TemporalDispatchRecord(
                     id=uuid4(),
                     tenant_id=context.tenant_id,
@@ -1086,11 +1101,18 @@ async def _schedule_record(session: AsyncSession, binding: ScheduleBinding) -> S
     if dispatch.status == "rejected" and dispatch.payload.get("operation") == "create":
         sync_status = "drifted"
     template = parse_schedule_input_template(revision.input_manifest)
+    owner = None
     if isinstance(template, FormalScheduleTaskTemplate):
         from gridcrew_persistence.formal_schedule_sources import read_formal_schedule_revision
 
-        await read_formal_schedule_revision(
+        original = await read_formal_schedule_revision(
             session, binding.tenant_id, binding.id, binding.current_revision
+        )
+        owner = await session.scalar(
+            select(DigitalEmployee.owner_principal_id).where(
+                DigitalEmployee.tenant_id == binding.tenant_id,
+                DigitalEmployee.id == original.employee_id,
+            )
         )
     return ScheduleRecord(
         id=binding.id,
@@ -1112,6 +1134,7 @@ async def _schedule_record(session: AsyncSession, binding: ScheduleBinding) -> S
         revision_created_at=revision.created_at,
         created_at=binding.created_at,
         temporal_sync_status=sync_status,
+        owner_principal_id=owner,
     )
 
 
@@ -1170,6 +1193,12 @@ class ScheduleCreateCommand:
     payload_hash: str
     correlation_id: str
     trace_id: str
+    workflow_input_version: Literal[1, 2] = 1
+    actor_id: UUID | None = None
+    actor_type: str | None = None
+    authentication_method: str | None = None
+    may_send: bool = True
+    was_uncertain: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -1190,7 +1219,7 @@ class ScheduleStateCommand:
     revision: int
     next_revision: int | None
     spec: ScheduleSpecInput | None
-    task_template: ScheduleTaskTemplate | None
+    task_template: ScheduleInputTemplate | None
     nominal_at: datetime | None
     backfill_start_at: datetime | None
     backfill_end_at: datetime | None
@@ -1201,6 +1230,9 @@ class ScheduleStateCommand:
     temporal_request_id: str
     correlation_id: str
     trace_id: str
+    workflow_input_version: Literal[1, 2] = 1
+    may_send: bool = True
+    was_uncertain: bool = False
 
 
 class SqlScheduleControlStore:
@@ -1250,6 +1282,7 @@ class SqlScheduleControlStore:
             ).all()
             claimed: list[ScheduleCreateCommand] = []
             for record in records:
+                uncertain = record.status in {"leased", "outcome_unknown"}
                 binding = await session.scalar(
                     select(ScheduleBinding).where(
                         ScheduleBinding.tenant_id == record.tenant_id,
@@ -1270,7 +1303,7 @@ class SqlScheduleControlStore:
                     or binding.status != "paused"
                     or binding.version != 1
                     or binding.current_revision != 1
-                    or record.expires_at <= now
+                    or (record.expires_at <= now and payload.get("workflow_input_version") != 2)
                     or record.payload_hash != _digest(payload)
                     or payload.get("schedule_id") != str(record.target_id)
                     or payload.get("tenant_id") != str(record.tenant_id)
@@ -1290,21 +1323,32 @@ class SqlScheduleControlStore:
                     continue
                 try:
                     spec = ScheduleSpecInput.model_validate(payload["spec"])
-                    template = ScheduleTaskTemplate.model_validate(payload["task_template"])
+                    template = parse_schedule_input_template(payload["task_template"])
                 except (KeyError, ValueError):
                     record.status = "rejected"
                     record.last_error_code = "schedule_create_payload_invalid"
                     continue
+                formal = isinstance(template, FormalScheduleTaskTemplate)
                 try:
-                    source = await _resolve_creation_source(
-                        session,
-                        tenant_id=record.tenant_id,
-                        workspace_id=binding.workspace_id,
-                        employee_release_id=binding.employee_release_id,
-                        artifact_id=template.artifact_id,
-                        artifact_version=template.artifact_version,
-                    )
-                except InvalidMutation:
+                    if formal:
+                        await read_formal_schedule_revision(
+                            session, record.tenant_id, binding.id, 1
+                        )
+                        source = None
+                    else:
+                        source = await _resolve_creation_source(
+                            session,
+                            tenant_id=record.tenant_id,
+                            workspace_id=binding.workspace_id,
+                            employee_release_id=binding.employee_release_id,
+                            artifact_id=template.artifact_id,
+                            artifact_version=template.artifact_version,
+                        )
+                except (InvalidMutation, ResourceNotFound):
+                    if formal:
+                        record.status = "rejected"
+                        record.last_error_code = "schedule_formal_create_reference_invalid"
+                        continue
                     source = None
                 identity = await session.scalar(
                     select(ServiceIdentity.id).where(
@@ -1314,11 +1358,13 @@ class SqlScheduleControlStore:
                     )
                 )
                 if (
-                    source is None
-                    or source.organization_id != binding.organization_id
-                    or source.artifact_checksum != template.expected_checksum
-                    or identity is None
-                ):
+                    not formal
+                    and (
+                        source is None
+                        or source.organization_id != binding.organization_id
+                        or source.artifact_checksum != template.expected_checksum
+                    )
+                ) or (identity is None and not formal):
                     record.status = "rejected"
                     record.last_error_code = "schedule_create_reference_invalid"
                     continue
@@ -1341,6 +1387,14 @@ class SqlScheduleControlStore:
                         payload_hash=record.payload_hash,
                         correlation_id=str(payload["correlation_id"]),
                         trace_id=str(payload["trace_id"]),
+                        workflow_input_version=2 if formal else 1,
+                        actor_id=record.actor_id if formal else None,
+                        actor_type=str(payload.get("actor_type")) if formal else None,
+                        authentication_method=str(payload.get("authentication_method"))
+                        if formal
+                        else None,
+                        may_send=record.expires_at > now,
+                        was_uncertain=uncertain,
                     )
                 )
             await session.flush()
@@ -1416,6 +1470,7 @@ class SqlScheduleControlStore:
             ).all()
             claimed: list[ScheduleStateCommand] = []
             for record in records:
+                uncertain = record.status in {"leased", "outcome_unknown"}
                 binding = await session.scalar(
                     select(ScheduleBinding).where(
                         ScheduleBinding.tenant_id == record.tenant_id,
@@ -1469,7 +1524,10 @@ class SqlScheduleControlStore:
                     or create is None
                     or create.status != "acknowledged"
                     or expected_transition is None
-                    or record.expires_at <= now
+                    or (
+                        record.expires_at <= now
+                        and create.payload.get("workflow_input_version") != 2
+                    )
                     or record.payload_hash != _digest(payload)
                     or record.temporal_request_id != str(record.command_id)
                     or payload.get("tenant_id") != str(record.tenant_id)
@@ -1520,10 +1578,20 @@ class SqlScheduleControlStore:
                         else None
                     )
                     task_template = (
-                        ScheduleTaskTemplate.model_validate(payload["task_template"])
+                        parse_schedule_input_template(payload["task_template"])
                         if operation == "revise"
                         else None
                     )
+                    if create.payload.get("workflow_input_version") == 2:
+                        selected_revision = (
+                            int(str(payload["next_revision"]))
+                            if operation == "revise"
+                            else binding.current_revision
+                        )
+                        if operation in {"enable", "resume", "revise", "trigger", "backfill"}:
+                            await read_formal_schedule_revision(
+                                session, record.tenant_id, binding.id, selected_revision
+                            )
                     nominal_at = (
                         datetime.fromisoformat(str(payload["nominal_at"]))
                         if operation == "trigger"
@@ -1562,7 +1630,7 @@ class SqlScheduleControlStore:
                         or not 1 <= max_backfill_occurrences <= 100
                     ):
                         raise ValueError("backfill window or limit is invalid")
-                except (KeyError, ValueError):
+                except (KeyError, ValueError, InvalidMutation, ResourceNotFound):
                     record.status = "rejected"
                     record.last_error_code = "schedule_revision_payload_invalid"
                     continue
@@ -1601,6 +1669,11 @@ class SqlScheduleControlStore:
                         temporal_request_id=str(record.temporal_request_id),
                         correlation_id=str(payload["correlation_id"]),
                         trace_id=str(payload["trace_id"]),
+                        workflow_input_version=2
+                        if create.payload.get("workflow_input_version") == 2
+                        else 1,
+                        may_send=record.expires_at > now,
+                        was_uncertain=uncertain,
                     )
                 )
             await session.flush()
@@ -1649,6 +1722,20 @@ class SqlScheduleControlStore:
                     error_code = "schedule_state_acknowledgement_conflict"
                 else:
                     if payload.get("operation") == "revise":
+                        if payload.get("workflow_input_version") == 2:
+                            original = await read_formal_schedule_revision(
+                                session,
+                                record.tenant_id,
+                                record.target_id,
+                                int(str(payload["next_revision"])),
+                            )
+                            if payload.get("next_employee_release_id") != str(
+                                original.request.employee_release_id
+                            ):
+                                raise InvalidMutation(
+                                    "Formal Schedule acknowledgement has another selected release"
+                                )
+                            binding.employee_release_id = original.request.employee_release_id
                         binding.current_revision = int(str(payload["next_revision"]))
                     if payload.get("operation") not in {"trigger", "backfill"}:
                         binding.status = str(payload["target_status"])

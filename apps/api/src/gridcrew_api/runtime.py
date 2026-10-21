@@ -95,6 +95,7 @@ from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
+from gridcrew_persistence.formal_schedule_controls import compose_schedule_controls
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.model_budget_enrollment import SqlModelBudgetEnrollmentStore
 from gridcrew_persistence.model_call_queries import SqlTaskModelCallStore
@@ -293,6 +294,12 @@ class InfrastructureRuntime:
             SqlScheduleStore.from_engine(self.engine),
             SqlTaskStore.from_engine(self.engine),
             environment=settings.env.value,
+            formal=compose_schedule_controls(
+                self.engine,
+                self.authorization,
+                server_deployment_catalog(),
+                environment=settings.env.value,
+            ),
         )
         self.database_probe = DatabaseProbe(self.engine)
         self.object_store = S3ObjectStore(settings)

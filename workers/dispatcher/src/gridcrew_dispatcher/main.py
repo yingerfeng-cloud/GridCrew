@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import socket
 from datetime import timedelta
+from importlib.resources import files
 from uuid import uuid4
 
 from gridcrew_application import (
@@ -49,6 +50,7 @@ from gridcrew_persistence import (
 )
 from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
 from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
+from gridcrew_persistence.formal_schedule_controls import compose_schedule_controls
 from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
@@ -65,6 +67,7 @@ from gridcrew_temporal_workflows.history import (
 )
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.task_agent import COMPENSATE as AGENT_COMPENSATE_ACTIVITY
+from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
@@ -559,6 +562,12 @@ async def _run_dispatcher(
         publications.authority,
         TemporalPublicationWorkflowClient(client),
     )
+    schedule_controls = compose_schedule_controls(
+        engine,
+        authorization,
+        packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
+        environment=settings.env.value,
+    )
     schedule_service = ScheduleCreateDispatchService(
         AuthorizationService(
             SqlAuthorizationReader.from_engine(engine),
@@ -568,6 +577,7 @@ async def _run_dispatcher(
         TemporalScheduleClient(client),
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+        formal=schedule_controls,
     )
     schedule_state_service = ScheduleStateDispatchService(
         AuthorizationService(
@@ -581,6 +591,7 @@ async def _run_dispatcher(
         environment=settings.env.value,
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
+        formal=schedule_controls,
     )
     worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
     stop_event = stop or asyncio.Event()

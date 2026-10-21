@@ -1,0 +1,1744 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-21T06:12:35.170596+00:00",
+  "status": "formal_schedule_control_occurrence_software_and_local_temporal_verified_not_runtime_acceptance",
+  "input_head": "9a9b0542cce1bebad3537445b1427cbaed009233",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "goal_status": "active_not_complete",
+  "production": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 143293,
+      "sha256": "0bbe781e360efcbc4ccf13c2ea212a466e2edf15c0b485c63cdec537ea4cd4bf"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/formal_schedules.py",
+      "bytes": 762,
+      "sha256": "514c161a1ea95d9bc7c0cc1eb804b35e19189f444175aede79b56f6a3dec103e"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 28160,
+      "sha256": "9ef4e77debc39c51c970df8b3a1fcd6071e15b2b07255b00f111d34d078e0dda"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_schedule_occurrences.py",
+      "bytes": 6107,
+      "sha256": "ef446a9c951a06b9a0122ae24ec4cb30ce62b073780c3c0fb09331800eb4d4ba"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_schedules.py",
+      "bytes": 10199,
+      "sha256": "7ea66a5754210446b61fbb3033d7f26c377160cd573bd6ba792db5d5a71dc4cf"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+      "bytes": 20532,
+      "sha256": "32bb7a0cd7a36bb4af840bc61e6e2d561cc6fc79124a56205ba4afabccfa2e8f"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/schedules.py",
+      "bytes": 26857,
+      "sha256": "b0dc09d5300dd4a72aac14eeb8e2d81994f95fd4f3fc63afc64cb7af5c0b2a51"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/formal_schedules.py",
+      "bytes": 6397,
+      "sha256": "61852c40fb06411522693af49ee200deafc609de5d0c765a3a7063f021d43907"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 5230,
+      "sha256": "e7265b1f7a9b16714d15630e9c3f7415c7e9538c972b1db8d4ca0ee6938ca45f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_controls.py",
+      "bytes": 9722,
+      "sha256": "97e95d8470a3ad08bedabb7af06ce34bab0a935daa6a18c97a98168992a2a5f4"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_models.py",
+      "bytes": 4968,
+      "sha256": "60d1ab6e7c197e874827f566963b961927c7c24fdddfb924fe0282eb1c61ae10"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrence_sources.py",
+      "bytes": 4027,
+      "sha256": "40c1baefc3d0e7d2296b1da06401fea18067cd858d37a2c26355fbd19b794b7b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrences.py",
+      "bytes": 7077,
+      "sha256": "9b0479e5ef92c5a2f5f8727cab457eb9bb0740c4e156f90f977eaaef352e693b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_sources.py",
+      "bytes": 13774,
+      "sha256": "74b4f3e969c9068e56bd8c347a458d5b1f2518f52f0c1e740e31a44b5110cbdb"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedules.py",
+      "bytes": 26276,
+      "sha256": "f6043bd60f8e1a1e71e2eab5e73e9f5a414298d33f64eeb569904fa7d009aa9b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_task_factory.py",
+      "bytes": 1973,
+      "sha256": "c7995a3718e1dec98270a884feafd359f06df5fc1530b2d2648689419b0c3496"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_task_sources.py",
+      "bytes": 15037,
+      "sha256": "c6a80377777b3d3adf55f119b90dc2876f7255a619c3f2a4bf5f1210c4b395b5"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_tasks.py",
+      "bytes": 33927,
+      "sha256": "5fd4006d9303164b3723040c01e2ecc4bf366d27ca8bb68efa373431baf474bd"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+      "bytes": 81633,
+      "sha256": "a513f2b9bc985360f9b868f229677e99337fb0f4171daa24bdad612406c551b7"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule.py",
+      "bytes": 3394,
+      "sha256": "f9aeaf6485a3ab0a8cac5d2899d3395566924a1eaeb8b2afa0cf90cf9ad8e310"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule_execution.py",
+      "bytes": 5441,
+      "sha256": "31e7a81f1d131cb2ed0ad7d809632fe29563198451f08519be06e5775abebe3f"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/main.py",
+      "bytes": 32163,
+      "sha256": "f36f6127950d17ed2f691c3d3683a7aed5b5269de359f43fa5327921cd103101"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_client.py",
+      "bytes": 22255,
+      "sha256": "636e27d48c24dbd628c144bdcfd935f3d313b6de8a3e7fc2ee50df8a75a741dc"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_dispatch.py",
+      "bytes": 23513,
+      "sha256": "e017cec0e2771af4f61ec9fd6421fbf3ee72441028ab42a2e0bbc03b3d944e2d"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/factory.py",
+      "bytes": 6170,
+      "sha256": "e75b65dc83d714c0bd71f6cdc5a1e3e326d2aa17ef503cada15f4ef216136cd1"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "bytes": 8494,
+      "sha256": "17669876d5f8552902e4bf9e7346eed86fc077178dec4576221e1d872db4510d"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/schedule_activities.py",
+      "bytes": 14604,
+      "sha256": "a72f1566c879dc706d1363f7955e4f1ab48f78f18cf1bac96a16053083404cd7"
+    }
+  ],
+  "migration": [
+    {
+      "path": "migrations/versions/0051_m3_schedule_occurrence.py",
+      "bytes": 34235,
+      "sha256": "c03a532ec3398732ff1d50f9eb5f529a4a1b20f5bbe363f191830419d9a173e6"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "tests/fixtures/m3_formal_schedule_runtime.py",
+      "bytes": 3639,
+      "sha256": "63ced98e646063c0c32a75cf4773e4f0cae1dc16b330e8196794225527f63574"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_sdk.py",
+      "bytes": 3524,
+      "sha256": "0b0f000c3bebc386139d56dfd1f7c6819d4b378efdf4d9cc185496341dff6a9d"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_api.py",
+      "bytes": 4903,
+      "sha256": "b48d22e5b9bef49341d0f24db8f267a96080272d7e120fa0e3baec1082f8278c"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_controls.py",
+      "bytes": 14414,
+      "sha256": "1aa5206b05b988f9653c5fb0e62ddf51c79f05eb0a59b79a134a21219679c840"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_local_temporal.py",
+      "bytes": 13123,
+      "sha256": "37b59f98b2db79ec22415397682445c3a974d818048ec7f4964b47fa3670d362"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_native.py",
+      "bytes": 7190,
+      "sha256": "838ab2a60f76d5114e3c11b0c3a699bb90db1268383efb08e2a3ced37d67c65d"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_runtime.py",
+      "bytes": 10654,
+      "sha256": "32c15dd27d104288d757ae4240262be05b2f9efd235f840216059814807d1a91"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_runtime_schema.py",
+      "bytes": 2754,
+      "sha256": "51aa3b3fabb1cc3831017f42d913a90f87efb398c9a0c934bb054f1c570735ca"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_schema.py",
+      "bytes": 6979,
+      "sha256": "adaf97a4a7f462772a42191972d2ca838d6ac5fac0f671a0b0bbb7e69835033f"
+    },
+    {
+      "path": "tests/test_m3_formal_schedules.py",
+      "bytes": 19117,
+      "sha256": "613ee89ed7987e39b9e9fa90c4cff1132ae8d9f3640617d26b231604f32db99a"
+    }
+  ],
+  "contracts": [
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 1048392,
+      "sha256": "8737ffa14d53cf456995b725b9faa5e32f1496671b9608af0580f8c7960b0237"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 663626,
+      "sha256": "dfd782c4dc3bb0d40b1ba5cf736c37e0f66a562ab7b3d19be6c677eadee7376b"
+    },
+    {
+      "path": "packages/ts/contracts/src/index.ts",
+      "bytes": 3563,
+      "sha256": "522a29c51e72c4f7192fd00b0ccde635673c794e8c4bb50fc4c2ab254acef3cc"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/index.md",
+      "bytes": 15685,
+      "sha256": "4e5957c1865a3e3f2dece0f04c027d9f145f5c2951cb02d0e16970710c483b50"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 45588,
+      "sha256": "a1b9749d85bbea147d25fbe1dd5c6b518fddf55cb31320a42a5933521f2eb6c1"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 19693,
+      "sha256": "e717d57739f6ae9e82645e52e24385907297ce6665c9dc823d7373a8ddc47518"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 58982,
+      "sha256": "e3a098a7e459d3a067002c505a8ea5a8db1fbac5221bd5107c5c3867fdc134e6"
+    },
+    {
+      "path": "docs/architecture/M3_Schedule原生控制与正式触发增量_20261021.md",
+      "bytes": 5170,
+      "sha256": "b4cc3c9579a11e9592e02e3dbe0a210d64cf7ffc6dfdbdc302524fe03e3b9f21"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_Schedule原生控制与正式触发执行记录.md",
+      "bytes": 6112,
+      "sha256": "8e4433459190f20687cabbb42d07167a11ddb46b73c7a10e621a7bca6adbf9a1"
+    }
+  ],
+  "checks": {
+    "software": {
+      "counts": {
+        "tests": 1839,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "distinct_current_checks_covered": 1839,
+        "current_unresolved_failures": 0
+      },
+      "distinct_reported_names": 1839,
+      "junit": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/software-final.xml",
+        "bytes": 323754,
+        "sha256": "c4707e6fdcf8840a746f92271894865b5939554cb753ba0e31a825c7c8dd7725"
+      },
+      "repair": {
+        "junit": {
+          "path": ".tools/m3-formal-schedule-runtime-20261021/software-repaired-file.xml",
+          "bytes": 4955,
+          "sha256": "3cfac855f91f0c8c122b77edba711f4fe05da6de0f61cb79511833a0024e23d3"
+        },
+        "passed": 31,
+        "replaced_module": "tests.test_m3_formal_schedules",
+        "boundary": "1838 passed and 1 fixture failure in original sweep; all 31 cases from that file reverified after the only two-line keyword forwarding fix. Original failed JUnit retained; this is coverage from two invocations, not a new all-pass full sweep."
+      }
+    },
+    "web": {
+      "counts": {
+        "tests": 416,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 402,
+      "junit": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/web-final.xml",
+        "bytes": 136075,
+        "sha256": "3d7d70e3bf8edccc8f1e794d8e83169c41a2cf7c6ef8226e8115790a4cd27ebc"
+      }
+    },
+    "native-final-second": {
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 1,
+      "junit": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second.xml",
+        "bytes": 419,
+        "sha256": "1c5d95320427036359de861341f4637e88fbf6baea8ee405284c06fb8f8abc41"
+      }
+    }
+  },
+  "packaging": [
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/app.py",
+        "bytes": 143293,
+        "sha256": "0bbe781e360efcbc4ccf13c2ea212a466e2edf15c0b485c63cdec537ea4cd4bf"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 66188,
+        "sha256": "877f0db0c86f5e6d324c5f4cc4cbf2ca2b134a3cbd6a3e56e12b188415f6d673"
+      },
+      "member": "gridcrew_api/app.py"
+    },
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/formal_schedules.py",
+        "bytes": 762,
+        "sha256": "514c161a1ea95d9bc7c0cc1eb804b35e19189f444175aede79b56f6a3dec103e"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 66188,
+        "sha256": "877f0db0c86f5e6d324c5f4cc4cbf2ca2b134a3cbd6a3e56e12b188415f6d673"
+      },
+      "member": "gridcrew_api/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/runtime.py",
+        "bytes": 28160,
+        "sha256": "9ef4e77debc39c51c970df8b3a1fcd6071e15b2b07255b00f111d34d078e0dda"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 66188,
+        "sha256": "877f0db0c86f5e6d324c5f4cc4cbf2ca2b134a3cbd6a3e56e12b188415f6d673"
+      },
+      "member": "gridcrew_api/runtime.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_schedule_occurrences.py",
+        "bytes": 6107,
+        "sha256": "ef446a9c951a06b9a0122ae24ec4cb30ce62b073780c3c0fb09331800eb4d4ba"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 287021,
+        "sha256": "9cf2aa8f84f20ca69d0f974833e25ea7e1fe741bdf4ae127b5a83c7e391c4979"
+      },
+      "member": "gridcrew_application/formal_schedule_occurrences.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_schedules.py",
+        "bytes": 10199,
+        "sha256": "7ea66a5754210446b61fbb3033d7f26c377160cd573bd6ba792db5d5a71dc4cf"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 287021,
+        "sha256": "9cf2aa8f84f20ca69d0f974833e25ea7e1fe741bdf4ae127b5a83c7e391c4979"
+      },
+      "member": "gridcrew_application/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+        "bytes": 20532,
+        "sha256": "32bb7a0cd7a36bb4af840bc61e6e2d561cc6fc79124a56205ba4afabccfa2e8f"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 287021,
+        "sha256": "9cf2aa8f84f20ca69d0f974833e25ea7e1fe741bdf4ae127b5a83c7e391c4979"
+      },
+      "member": "gridcrew_application/formal_tasks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/schedules.py",
+        "bytes": 26857,
+        "sha256": "b0dc09d5300dd4a72aac14eeb8e2d81994f95fd4f3fc63afc64cb7af5c0b2a51"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 287021,
+        "sha256": "9cf2aa8f84f20ca69d0f974833e25ea7e1fe741bdf4ae127b5a83c7e391c4979"
+      },
+      "member": "gridcrew_application/schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/formal_schedules.py",
+        "bytes": 6397,
+        "sha256": "61852c40fb06411522693af49ee200deafc609de5d0c765a3a7063f021d43907"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 164050,
+        "sha256": "edd1a7fb2abc485a272f3bf1472ced981f177a37bde67f4014b2e4fccdfe26df"
+      },
+      "member": "gridcrew_contracts/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+        "bytes": 5230,
+        "sha256": "e7265b1f7a9b16714d15630e9c3f7415c7e9538c972b1db8d4ca0ee6938ca45f"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/__init__.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_controls.py",
+        "bytes": 9722,
+        "sha256": "97e95d8470a3ad08bedabb7af06ce34bab0a935daa6a18c97a98168992a2a5f4"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedule_controls.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_models.py",
+        "bytes": 4968,
+        "sha256": "60d1ab6e7c197e874827f566963b961927c7c24fdddfb924fe0282eb1c61ae10"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedule_models.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrence_sources.py",
+        "bytes": 4027,
+        "sha256": "40c1baefc3d0e7d2296b1da06401fea18067cd858d37a2c26355fbd19b794b7b"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedule_occurrence_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrences.py",
+        "bytes": 7077,
+        "sha256": "9b0479e5ef92c5a2f5f8727cab457eb9bb0740c4e156f90f977eaaef352e693b"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedule_occurrences.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_sources.py",
+        "bytes": 13774,
+        "sha256": "74b4f3e969c9068e56bd8c347a458d5b1f2518f52f0c1e740e31a44b5110cbdb"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedule_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedules.py",
+        "bytes": 26276,
+        "sha256": "f6043bd60f8e1a1e71e2eab5e73e9f5a414298d33f64eeb569904fa7d009aa9b"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_task_factory.py",
+        "bytes": 1973,
+        "sha256": "c7995a3718e1dec98270a884feafd359f06df5fc1530b2d2648689419b0c3496"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_task_factory.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_task_sources.py",
+        "bytes": 15037,
+        "sha256": "c6a80377777b3d3adf55f119b90dc2876f7255a619c3f2a4bf5f1210c4b395b5"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_task_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_tasks.py",
+        "bytes": 33927,
+        "sha256": "5fd4006d9303164b3723040c01e2ecc4bf366d27ca8bb68efa373431baf474bd"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/formal_tasks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+        "bytes": 81633,
+        "sha256": "a513f2b9bc985360f9b868f229677e99337fb0f4171daa24bdad612406c551b7"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 562787,
+        "sha256": "debc9b2394e506a107762f294ff8f0a7c89fb7bd49a8fea4466a2c6a5fb9dcaf"
+      },
+      "member": "gridcrew_persistence/schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule.py",
+        "bytes": 3394,
+        "sha256": "f9aeaf6485a3ab0a8cac5d2899d3395566924a1eaeb8b2afa0cf90cf9ad8e310"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+        "bytes": 80171,
+        "sha256": "870da09ab7523f091e180c6f43bd4bea82f5e6d940e445b18ba4fc580bf50584"
+      },
+      "member": "gridcrew_temporal_workflows/schedule.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/schedule_execution.py",
+        "bytes": 5441,
+        "sha256": "31e7a81f1d131cb2ed0ad7d809632fe29563198451f08519be06e5775abebe3f"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+        "bytes": 80171,
+        "sha256": "870da09ab7523f091e180c6f43bd4bea82f5e6d940e445b18ba4fc580bf50584"
+      },
+      "member": "gridcrew_temporal_workflows/schedule_execution.py"
+    },
+    {
+      "source": {
+        "path": "workers/dispatcher/src/gridcrew_dispatcher/main.py",
+        "bytes": 32163,
+        "sha256": "f36f6127950d17ed2f691c3d3683a7aed5b5269de359f43fa5327921cd103101"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_dispatcher-0.0.0-py3-none-any.whl",
+        "bytes": 24432,
+        "sha256": "315fd188bd5bb6e077592649ed6534040257f3e37f3cc925276ba3c65bcbe686"
+      },
+      "member": "gridcrew_dispatcher/main.py"
+    },
+    {
+      "source": {
+        "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_client.py",
+        "bytes": 22255,
+        "sha256": "636e27d48c24dbd628c144bdcfd935f3d313b6de8a3e7fc2ee50df8a75a741dc"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_dispatcher-0.0.0-py3-none-any.whl",
+        "bytes": 24432,
+        "sha256": "315fd188bd5bb6e077592649ed6534040257f3e37f3cc925276ba3c65bcbe686"
+      },
+      "member": "gridcrew_dispatcher/schedule_client.py"
+    },
+    {
+      "source": {
+        "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_dispatch.py",
+        "bytes": 23513,
+        "sha256": "e017cec0e2771af4f61ec9fd6421fbf3ee72441028ab42a2e0bbc03b3d944e2d"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_dispatcher-0.0.0-py3-none-any.whl",
+        "bytes": 24432,
+        "sha256": "315fd188bd5bb6e077592649ed6534040257f3e37f3cc925276ba3c65bcbe686"
+      },
+      "member": "gridcrew_dispatcher/schedule_dispatch.py"
+    },
+    {
+      "source": {
+        "path": "workers/tool/src/gridcrew_worker_tool/factory.py",
+        "bytes": 6170,
+        "sha256": "e75b65dc83d714c0bd71f6cdc5a1e3e326d2aa17ef503cada15f4ef216136cd1"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+        "bytes": 33983,
+        "sha256": "fa26712af42012ed72fa56fde3aaf383ca05ff0ecf486da316ba8d17db45eeb7"
+      },
+      "member": "gridcrew_worker_tool/factory.py"
+    },
+    {
+      "source": {
+        "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+        "bytes": 8494,
+        "sha256": "17669876d5f8552902e4bf9e7346eed86fc077178dec4576221e1d872db4510d"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+        "bytes": 33983,
+        "sha256": "fa26712af42012ed72fa56fde3aaf383ca05ff0ecf486da316ba8d17db45eeb7"
+      },
+      "member": "gridcrew_worker_tool/main.py"
+    },
+    {
+      "source": {
+        "path": "workers/tool/src/gridcrew_worker_tool/schedule_activities.py",
+        "bytes": 14604,
+        "sha256": "a72f1566c879dc706d1363f7955e4f1ab48f78f18cf1bac96a16053083404cd7"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/wheels/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+        "bytes": 33983,
+        "sha256": "fa26712af42012ed72fa56fde3aaf383ca05ff0ecf486da316ba8d17db45eeb7"
+      },
+      "member": "gridcrew_worker_tool/schedule_activities.py"
+    }
+  ],
+  "native": {
+    "server_version": "1.31.2",
+    "namespace": "default",
+    "schedule_id": "c7e33a57-1890-4722-bb21-6c411d5b978c",
+    "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-c7e33a5718904722bb216c411d5b978c",
+    "attempt_count": 4,
+    "occurrence_count": 3,
+    "strict_replay_histories": [
+      "native-revision-1-1.json",
+      "native-revision-1-2.json",
+      "native-revision-2-3.json"
+    ],
+    "origins": [
+      {
+        "schema_version": 1,
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "schedule_id": "c7e33a57-1890-4722-bb21-6c411d5b978c",
+        "revision": 1,
+        "occurrence_key": "manual:14e7f5ff-db86-569b-9be1-991cff5e943a",
+        "scheduled_at": "2026-10-21T05:52:13Z",
+        "trigger_kind": "manual",
+        "workflow_id": "gc-schedule-v1-00000000000000000000000000000001-c7e33a5718904722bb216c411d5b978c-occurrence-2026-10-21T05:52:13Z",
+        "run_id": "01a15d04-6ca4-7213-bfaf-7eed79cbdb08",
+        "native_start_checksum": "01b1689b5eab58d5899cbd39255279717aeabcbf3375d696be23691075cf05f3"
+      },
+      {
+        "schema_version": 1,
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "schedule_id": "c7e33a57-1890-4722-bb21-6c411d5b978c",
+        "revision": 1,
+        "occurrence_key": "manual:b7b09374-df7b-56b3-8003-197dabc3b4fc",
+        "scheduled_at": "2026-10-21T05:52:15Z",
+        "trigger_kind": "manual",
+        "workflow_id": "gc-schedule-v1-00000000000000000000000000000001-c7e33a5718904722bb216c411d5b978c-occurrence-2026-10-21T05:52:15Z",
+        "run_id": "01a15d04-7469-7c54-8017-d15c6f22330c",
+        "native_start_checksum": "1293105b562fa3edcc549e74bcb872322ce5d92410828b9521ae42a2cdbaa5b5"
+      },
+      {
+        "schema_version": 1,
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "schedule_id": "c7e33a57-1890-4722-bb21-6c411d5b978c",
+        "revision": 2,
+        "occurrence_key": "manual:de72a4aa-7452-50cf-a930-a070c3c79396",
+        "scheduled_at": "2026-10-21T05:52:16Z",
+        "trigger_kind": "manual",
+        "workflow_id": "gc-schedule-v1-00000000000000000000000000000001-c7e33a5718904722bb216c411d5b978c-occurrence-2026-10-21T05:52:16Z",
+        "run_id": "01a15d04-79b1-7d04-b6f1-5629d39f7c84",
+        "native_start_checksum": "f8a14ca9ca9b19854eb358c82c103a852afd19571dc84dffc2d13c1f0f88754b"
+      }
+    ],
+    "tasks": [
+      "7302c39f-a6f3-546d-9792-a0a7ba9e7ca6",
+      "340a0eda-852a-5998-a5aa-b0e35784ffe6",
+      "be1dbba5-0766-5746-bd80-7d1bcf908050"
+    ],
+    "database_iam_publication": "software ports",
+    "task_execution_model_postgresql_browser": "not exercised"
+  },
+  "native_evidence": [
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/01a15d04-6ca4-7213-bfaf-7eed79cbdb08-cleanup-history.json",
+      "bytes": 10100,
+      "sha256": "d19054ed16e7b306d33798d597c8b82645dc9e14acb40cede740a2859b288b86"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/01a15d04-7469-7c54-8017-d15c6f22330c-cleanup-history.json",
+      "bytes": 8570,
+      "sha256": "82b3d030c2a76a697939afc00328ee96cf19281fe2d7abc13b05938c84fb5221"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/01a15d04-79b1-7d04-b6f1-5629d39f7c84-cleanup-history.json",
+      "bytes": 8570,
+      "sha256": "f7fedc7771883d00afc012516982da9ebe9f7e7c34475d9fc074b1bab75852e8"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/native-results.json",
+      "bytes": 2545,
+      "sha256": "dc2a24dcfdb88509b8d033ea5ca5795f762d65ff93306e2aaaa46edc791b9254"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/native-revision-1-1.json",
+      "bytes": 10100,
+      "sha256": "d19054ed16e7b306d33798d597c8b82645dc9e14acb40cede740a2859b288b86"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/native-revision-1-2.json",
+      "bytes": 8570,
+      "sha256": "82b3d030c2a76a697939afc00328ee96cf19281fe2d7abc13b05938c84fb5221"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second/native-revision-2-3.json",
+      "bytes": 8570,
+      "sha256": "f7fedc7771883d00afc012516982da9ebe9f7e7c34475d9fc074b1bab75852e8"
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/audit.py",
+      "bytes": 14622,
+      "sha256": "9a3665b72cb86f35176a269c462b05cbc28593504aa28730beefe26719bb16a9"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-api.log",
+      "bytes": 123,
+      "sha256": "262744183e33033fc7bc2afc2103781031594a6125e6e0251d410a21ccff0418"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-application.log",
+      "bytes": 131,
+      "sha256": "533afcad1b443a30e3256686a28bd4598b74b010b972e6523fec6502dfc101c4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-contracts.log",
+      "bytes": 129,
+      "sha256": "ce1d5f8dbb1f88d945aebc9bebc238c8c01dc8c53b23ff6b44f1ffcdbe90e594"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-dispatcher.log",
+      "bytes": 130,
+      "sha256": "a2a426311a5aad890284f995ba5d157dc4bafca7351fd7572ca87e78902c7642"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-persistence.log",
+      "bytes": 131,
+      "sha256": "0e56a154d8820a81cbbbc1349c70cac67482adad1ae04fa4ca59d7ed85c7cf4b"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-temporal-workflows.log",
+      "bytes": 138,
+      "sha256": "18effc5863d5ee8f1224506a41cddf5eb93f775e73f6d803c2c426f807c7ae58"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-gridcrew-worker-tool.log",
+      "bytes": 131,
+      "sha256": "148bec37d0fb15e4cbe6d8884f5b63c7c4b2c4d0d6173c714c7d29c46bddb8df"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/build-status.json",
+      "bytes": 202,
+      "sha256": "a1e5d410b2ae1cc60c91f2bd69a92c2a3c3d167576e0d9d9a708129d98df997c"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/commit.py",
+      "bytes": 2243,
+      "sha256": "3c12c9aef8fda8f16f3c0844ca69f419180df20e43a3cf60d03b64b4a75a2db9"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/contracts-final.log",
+      "bytes": 506,
+      "sha256": "541a0a53e20c8c1c2f39725609d723dab3c503ea14c807b23fc766308f092895"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/control-initial-status.json",
+      "bytes": 183,
+      "sha256": "4b6775f814856fb5937cfc536cd5cd867270a6027b64d4a323646791950ae217"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/control-initial.log",
+      "bytes": 216,
+      "sha256": "f31f9532db8d90dee1a5dc6d973d500ef02d716a9308802002c937f159b51b4d"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/control-initial.xml",
+      "bytes": 916,
+      "sha256": "4075d9f28ff040b1e85a5dcb479702be09c1c902daebf256a27acfc851707d1d"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/docs-format-final-status.json",
+      "bytes": 399,
+      "sha256": "5d7fd76c53c438c8af6471f016d30384bcd54b558c790f26661f7217f9238b08"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/final-check-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-current-status.json",
+      "bytes": 167,
+      "sha256": "1c2edea7d00df8671b658330f307401fa721aa7d577c89616f20a06ba587f6d1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-current.log",
+      "bytes": 29,
+      "sha256": "12f7a06693801aa4d23feed453644a4838497968d5788c205b7d382490eedf61"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-fifth-status.json",
+      "bytes": 2281,
+      "sha256": "ec135eb08de80c4228a37e419cfb0f986f250ef108294c1a5f9295d7b99438d4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-fifth.log",
+      "bytes": 45,
+      "sha256": "00a43cd4ae491884c6d532872baf7a7b354e58e5bcd5762363618e70bf33af07"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "e2bdb66e858726b53aa98b300452e7a9448a0518eddff0ca8cff8ed873973b05"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-fourth-status.json",
+      "bytes": 2019,
+      "sha256": "094aad31f9bfcfb928e943dbf9aeb99d53d27e50bfd20b2d2a6d06bc7cc040d4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-fourth.log",
+      "bytes": 45,
+      "sha256": "ba77e2f4a4786185a377737d62dc954d2dbe118870cf3cc3121fbb7e8b9bab8f"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-initial-status.json",
+      "bytes": 956,
+      "sha256": "b5bcc619b395d149c22c397b1cff7b3cd5129b3a162b26f8fe845962446ed231"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-initial.log",
+      "bytes": 45,
+      "sha256": "052f280867a3d6fe5af69118815d215d809d5f50afa74101d87d80e572b9e7e6"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-repaired-file-status.json",
+      "bytes": 199,
+      "sha256": "c957763a04f86bc20ba6502be371b0ae2a21b3bfc1dd250d8a69025a8faac303"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-repaired-file.log",
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-second-status.json",
+      "bytes": 1278,
+      "sha256": "5a1114e271aa000568bffd5b7dc64fa95a7c308f524a3b3081b159cfcf0b7644"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-second.log",
+      "bytes": 45,
+      "sha256": "22bec53a94a991540249fd97909c57ca11108eeabbc72f631bb8b1745a60e602"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-seventh-status.json",
+      "bytes": 2573,
+      "sha256": "b100340d871827975f0f19e79bc05456896035046934d5d116dcad35868d42ef"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-seventh.log",
+      "bytes": 24,
+      "sha256": "09b179e1ed27392433001402ef307eac4a64557826f0c4b0bb9af131385dee92"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-sixth-status.json",
+      "bytes": 2573,
+      "sha256": "39026b180b44af88d2e5740780028356bc0f714c0a679fe8824561e006bece89"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-sixth.log",
+      "bytes": 45,
+      "sha256": "1de7ac71f7b6d968d82881be5380399a9d6f3eb6c5e1836d49515cc3357f240e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-third-status.json",
+      "bytes": 1937,
+      "sha256": "c6631406a0fee8dc15b6c657996450e06ffaf14b664bbcb14eaa01b5dce25bc1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/format-third.log",
+      "bytes": 46,
+      "sha256": "889b7a2b5aafec0a1ed5fb0efb6a709206cfc765b9613d2959d30e3291adba8d"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/frozen-python-final.json",
+      "bytes": 4876,
+      "sha256": "3fd1ff8019e28de0bd77edcc04967c480c1e22983e913604e9cc53491ff18f65"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/frozen-python-hashes.json",
+      "bytes": 4876,
+      "sha256": "ca3c5c80f28341611c6cb36f86ad0cc12da9eeac6e3e7a99cce99946961656b7"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-eighth-status.json",
+      "bytes": 2587,
+      "sha256": "5f839802f484ab191562b9c1acb830a3aea03c45f11765d627a6e770df8c760d"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-eighth.log",
+      "bytes": 39,
+      "sha256": "6f4e3c8cb6a43f32a8b47add0b65207f17bd814c84308623b3720ad789c0d769"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fifth-status.json",
+      "bytes": 2289,
+      "sha256": "229d999a4d03a8af136a97af5581e0901a1cc5f09c97a36204cc99c12209ec13"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fifth.log",
+      "bytes": 887,
+      "sha256": "05be5bded367d67589e07f135694107bc0433f048f015cfe6df7c2bc48d96b9e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fourth-status.json",
+      "bytes": 2027,
+      "sha256": "c38f33e581cfa6316d4515dbff49ded0e1255f8ae378270e54fb3863dc02326f"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fourth.log",
+      "bytes": 902,
+      "sha256": "ed01a7a15032e7b967d44b1c5227245f437257797a1bcb1fcde899380241c2fb"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-initial-status.json",
+      "bytes": 964,
+      "sha256": "757b8155d563c19215fcb233e90d9cc149209db0df8f117b680a27d681849812"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-initial.log",
+      "bytes": 551,
+      "sha256": "2d859b3e94da1e0d7ddadbb3322a1a731883a4b13c60ff8d2d017de26ff3079a"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-second-status.json",
+      "bytes": 1286,
+      "sha256": "2d27accd8ffcc741c5b60383c2518fdb6b3ef7418bc1f3a510653034e6c3032e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-second.log",
+      "bytes": 1005,
+      "sha256": "5e7d8fbffd17dd82169ff63e5e3aacf15da282ab530b9ab5d73ea5d0f97ef45b"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-seventh-status.json",
+      "bytes": 151,
+      "sha256": "865ac83d0c877d1a28ac4ec4900ec58596405ed2dffaff10a991b3ad04b104b7"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-seventh.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-sixth-status.json",
+      "bytes": 152,
+      "sha256": "2842ab02ddd5db9ef63a84c2c80ecd3c1d3bb794f619e6243b9592bb300b3927"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-sixth.log",
+      "bytes": 499,
+      "sha256": "a8e8c0f55ba6301f9dacea2ab563ddbb3e989d002d619946699c6e83d6a90373"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-third-status.json",
+      "bytes": 1945,
+      "sha256": "e196568c7c0c3a82dca285a2fd63121212f41c9cd8819edb90c3ba4771a5af24"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lint-third.log",
+      "bytes": 7532,
+      "sha256": "7ff5dbb344c9eccf566aed95e329b3afaeb2aa0cfd4fbdc918998ba52eb2cba5"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/lock-final.log",
+      "bytes": 30,
+      "sha256": "c8fd1c1034c038742ba8f53cf2c55ad1fae731aa553af4f6d44176bc77b97566"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-final-status.json",
+      "bytes": 269,
+      "sha256": "fec2a51e6fb9bb8850fc912e1020c1ca1f3be9b07f08e5591d8742cc098a3b9c"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-final.log",
+      "bytes": 57,
+      "sha256": "ef7c5eb4e914bb51c233e37a1887a31032c9ff808da94698e641516eaa0f9da0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-second-status.json",
+      "bytes": 307,
+      "sha256": "086691131a6067163c3b094054bd0e4d542352248230689bc0c0a55de61fdf40"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-second.log",
+      "bytes": 616414,
+      "sha256": "db7a3e82ca23dd40958a557de3be9bba90137c3467938937c1d293afdad55109"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-current-status.json",
+      "bytes": 136,
+      "sha256": "270493d4817ecfc19f31df4beb4775e201a68ccd1a9f4ead94d1f3cbf60440c8"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-current.log",
+      "bytes": 46,
+      "sha256": "75bb67412bfabf67e03ffbf7d45e760e5543cdd6afbc7530fb9b78f31bc4b911"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-eighth-status.json",
+      "bytes": 137,
+      "sha256": "80261670442851f799b7494ac04de3c70cfa48eabce69dded06a848a4d0322de"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-eighth.log",
+      "bytes": 46,
+      "sha256": "75bb67412bfabf67e03ffbf7d45e760e5543cdd6afbc7530fb9b78f31bc4b911"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fifth-status.json",
+      "bytes": 44,
+      "sha256": "e4278abea5b5564ecda9664fac195a25694591fa1a8aabb6b3a56444984a1190"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fifth.log",
+      "bytes": 211,
+      "sha256": "cce6089b26f12c5b1fe133b92e2aabb9640fe3650f7212ce6546ad824c0850fb"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-final-repair-status.json",
+      "bytes": 136,
+      "sha256": "a73ee6efcca1e9aa1b521924f3617f55b95449788a53ef00648ca8b52479ed86"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-final-repair.log",
+      "bytes": 46,
+      "sha256": "75bb67412bfabf67e03ffbf7d45e760e5543cdd6afbc7530fb9b78f31bc4b911"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-final-status.json",
+      "bytes": 135,
+      "sha256": "efc23d922d06e23184dc3fd3168b828fc3de2e75383a928a15732976b81995d6"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "75bb67412bfabf67e03ffbf7d45e760e5543cdd6afbc7530fb9b78f31bc4b911"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fourth-status.json",
+      "bytes": 44,
+      "sha256": "7d50e4b659be6c0a64947ae66e20545dbd8fc41db1054c5c188334143eba2c77"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fourth.log",
+      "bytes": 46,
+      "sha256": "1a6de32e782b16156b87b88642ae80a3b50e6b237dbca71076062b32c99cc1ee"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-initial-status.json",
+      "bytes": 44,
+      "sha256": "7d50e4b659be6c0a64947ae66e20545dbd8fc41db1054c5c188334143eba2c77"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-initial.log",
+      "bytes": 46,
+      "sha256": "40adfd1ad6553f985c92e0ba81d9109f2a73f2ccbf7e5357e694e258185f1ee1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-second-status.json",
+      "bytes": 44,
+      "sha256": "e4278abea5b5564ecda9664fac195a25694591fa1a8aabb6b3a56444984a1190"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-second.log",
+      "bytes": 627,
+      "sha256": "63738c5aa52d5db55f76a6a9fa85646bc12e752009386cdeeafa46fa3cb9a9aa"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-seventh-status.json",
+      "bytes": 136,
+      "sha256": "142fb9ae49f0a29e76c73e5fbee9ce3310928f354072d01c79252d4f09ac4f72"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-seventh.log",
+      "bytes": 46,
+      "sha256": "75bb67412bfabf67e03ffbf7d45e760e5543cdd6afbc7530fb9b78f31bc4b911"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-sixth-status.json",
+      "bytes": 134,
+      "sha256": "958dce4f7c3f1e0c380426f8e88f18634ac43573b3e211f05eb781d05a4e3cc1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-sixth.log",
+      "bytes": 46,
+      "sha256": "5cc4f7e6c3ea7abfc3e061f589cb0d4df125198b663aa4930cc50e1fd79951f4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-third-status.json",
+      "bytes": 44,
+      "sha256": "7d50e4b659be6c0a64947ae66e20545dbd8fc41db1054c5c188334143eba2c77"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-third.log",
+      "bytes": 46,
+      "sha256": "69371ab30fad1913361efb0f9bcf4f474410aae85cd9da73272a261f390e401f"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second-status.json",
+      "bytes": 545,
+      "sha256": "67f2180f220a0300f729a9e6407163c3ea252e742ca6baa43cf6fc857a275de4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second.log",
+      "bytes": 2365,
+      "sha256": "948943fbe061e6a6116b6a399e46cbef5d8771f79f227fe121c9a74e21983315"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-second.xml",
+      "bytes": 419,
+      "sha256": "1c5d95320427036359de861341f4637e88fbf6baea8ee405284c06fb8f8abc41"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-source-hashes.json",
+      "bytes": 4876,
+      "sha256": "972b6674a76608bdcd87e125721b3835efa425d2a45002a70417a30f29d09182"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-status.json",
+      "bytes": 531,
+      "sha256": "8156f6393178b857ff94a60494440c7de89845a5ac59f1ae3de3fb013946c818"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final.log",
+      "bytes": 4823,
+      "sha256": "738acad83fbe17e2d4783f1fe5c13cb976ee67b79cfe0965e26e7de1c03edc3f"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-final.xml",
+      "bytes": 2232,
+      "sha256": "32e8baf595920ddc635a0b73faed00f6bcb1fbb1ca12276f55b474a78c32d990"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-initial-status.json",
+      "bytes": 534,
+      "sha256": "a91385b2de2b33de04541ddff85da27139e7c9cc0284514e3a2790d66484c3c6"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-initial.log",
+      "bytes": 1179,
+      "sha256": "d18c5a49a512f68aaf71ef1d590caee6c6c239afa3b55817083a4eefbcec47cc"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-initial.xml",
+      "bytes": 1137,
+      "sha256": "928f4b2e2fd7dcda582a6960d4f93869307c09eb76fec324df566b8159cf478e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-second-status.json",
+      "bytes": 531,
+      "sha256": "fccd27dd949cfc14c88f305dd592febc4e67fd24321402656a510805f8133556"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-second.log",
+      "bytes": 2723,
+      "sha256": "8956bda5456188635d44a3b75d61070258ba4b47e016685268e8871649410e05"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/native-second.xml",
+      "bytes": 419,
+      "sha256": "014438b18e24be450313b4dbd9ed59fc72c6b20b58687de6629baf0faef993bb"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-initial-status.json",
+      "bytes": 185,
+      "sha256": "c5a9e1eede9036809241113dd5fb3f24ad50c6b5c323b0e8ff03728a2ef37800"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-initial.log",
+      "bytes": 8838,
+      "sha256": "8ee37fbe8c8cec9927f322c94cb376c6967c094fd5bd18ce68db4ae5038702c6"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-initial.xml",
+      "bytes": 9409,
+      "sha256": "9a83fecee8da1ef630578a8e22d923853d9350a5752880667dca5c776939efe0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-second-status.json",
+      "bytes": 184,
+      "sha256": "06405a1fce489bbbe06c8141a58b9c4191f72795df11c2cd316ed037bf4cdb37"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-second.log",
+      "bytes": 218,
+      "sha256": "f5d1f7bbdca58cb5298431ef60f42d5d773cf72606018661aa293b202ba06ef3"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-second.xml",
+      "bytes": 1750,
+      "sha256": "571b876acdb2d2b8fb828f5672a9eab0b0e8f459135f49d47973d790455390df"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/openapi-generate-final-status.json",
+      "bytes": 163,
+      "sha256": "a3f7567b00b7e16d28fad560ba21505628493eee69314314a4035129b07003c9"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/openapi-generate-final.log",
+      "bytes": 45,
+      "sha256": "2d180ee3d74290e7ad9d5e4fc87ddcc2a41aad0d1fa8dd5c9891503dd96c6d39"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/owner-transfer-status.json",
+      "bytes": 339,
+      "sha256": "a366feaea7711c1cdbbfc50abd7286d6146939bafc14786043c62874fb3bb098"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/owner-transfer.log",
+      "bytes": 217,
+      "sha256": "b9ec248bf3f074465a6d5b8b5ef9abb0a9fe4c3660781b6ce0f14d6eabd964f1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/owner-transfer.xml",
+      "bytes": 2956,
+      "sha256": "eb89a536f6b8c5ae0ef0e8851e2ee6f7e29e47caf47faa38b88ccf80cdfeafa7"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/postcommit.py",
+      "bytes": 2446,
+      "sha256": "70b92b5adcc9c7d2d2cdc974414662ab0327d69e2731231023c64c436fa5a093"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/prior-native-hashes.json",
+      "bytes": 2802,
+      "sha256": "01df40bcb5dd31d5018957ba0a2e793e2b94dd3a5ba72b433ae6552f3b619a0b"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/refs-before.json",
+      "bytes": 267,
+      "sha256": "0642c3f014f3a0d288f71162c4374903bc6cae51bd201665f67c437d15b9b79c"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/repair-source-hashes.json",
+      "bytes": 110,
+      "sha256": "2cf0f2af1e291503125f9e3c9167f61697f09a4c0a1863db022502884e672de1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/ruff-current-status.json",
+      "bytes": 150,
+      "sha256": "bcc058f1a15a6d51e38022b0adb836ecc00d3942cb9492b1db78b9beaeb8bacc"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/ruff-current.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/ruff-repaired-file-status.json",
+      "bytes": 182,
+      "sha256": "3748024755b79683c3a42b26de2fb64fc8b44c40c54a4177c7cf590e29ae6028"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/ruff-repaired-file.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-build.py",
+      "bytes": 1136,
+      "sha256": "6cd1a04b30eb25345d11c308ae214d47566a2ff83e28f5ee0ed25d285712a360"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-check.py",
+      "bytes": 915,
+      "sha256": "6ff7619fe498ddebd673129f409e294427d85aa1a0fcc98c23076d25f784f63a"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-final-checks.py",
+      "bytes": 906,
+      "sha256": "53b62b6ddab39b5d508ff797a2f9c9e6bb8dc15ad9b2e9add2c0d46288f4a1a4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-software-final.py",
+      "bytes": 561,
+      "sha256": "23bb3ed9fbbcde52c1b3be085606bc7f6007d062f63b4c732a69840b23927b26"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-style.py",
+      "bytes": 1354,
+      "sha256": "597fec5333ebac081667b6d6bda2a864bdfafbc3bdbea3c2682f988a6b613b6e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/run-web-final.py",
+      "bytes": 1092,
+      "sha256": "4d25bcd139825aeb16465d09576e3e5b8b6d718cecabcbe92b4df583f08b88e0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-fourth-status.json",
+      "bytes": 488,
+      "sha256": "60aa00bc84c0ed81085c0ab8a5d72aad46a9322e832993a5def6cd8cc0f31418"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-fourth.log",
+      "bytes": 225,
+      "sha256": "54a347cd8ea1436b37f850e170cadedcc8372b21f1594e66276ab000be623541"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-fourth.xml",
+      "bytes": 7206,
+      "sha256": "9b1e3366a5d23b995a4619b952a1542501d6975dd1ef04ae216a32443d0345f0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-initial-status.json",
+      "bytes": 369,
+      "sha256": "9aeb73da5c6dc4c5f3ab34839d0d4728b2eac7bf8933cb4901f95fa6dc285915"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-initial.log",
+      "bytes": 6320,
+      "sha256": "0f0237cbb33649c0347847c268e2bd443324528971a78c51cd8c1f1f9ebd211e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-initial.xml",
+      "bytes": 8980,
+      "sha256": "6a70743593690746ac6ec4a7b8928050dbee218a022065c2f0f2193d20b2d2e3"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-second-status.json",
+      "bytes": 488,
+      "sha256": "58a15d1b54588ad953da2053c8c731469bffb6240e03f87a79d8cea3c2c850d2"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-second.log",
+      "bytes": 225,
+      "sha256": "f6c58b548d846adaad5262a2684a2575622df15e362e536c584b93ee2822e43e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-second.xml",
+      "bytes": 5688,
+      "sha256": "846e6f5f884c27a190c8a22d140f595f0ebfa542034e781b8b1099494bbc3bba"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-third-status.json",
+      "bytes": 488,
+      "sha256": "89d5be89069a18c5cc61f47eec7589e8349d6444a32b611c9229e551745ebb33"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-third.log",
+      "bytes": 4039,
+      "sha256": "96f8a0fadf17c1f0fbae33b9c3e5be5f40fa8e57c7a5b318c77f48a6de991887"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-third.xml",
+      "bytes": 8937,
+      "sha256": "aac02f0a8d35403b9ac9d66bb170fe2ae93f6ad2f5f3e63da8086a0ad0a19438"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "d4c2ba3c289dc36b1158df5c40b52730dfb2f2a5d93b53b979d1c900799ef443"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-final-status.json",
+      "bytes": 1875,
+      "sha256": "18732375e4c5d6ffc49cd7e7d3b5dc5482f11a39006416853cf16bf8485dd304"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-final.log",
+      "bytes": 5364,
+      "sha256": "c375fc119479af37a3d42744d4138df50c3e5f6c6dabbb8d95a396976448a11c"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-final.xml",
+      "bytes": 323754,
+      "sha256": "c4707e6fdcf8840a746f92271894865b5939554cb753ba0e31a825c7c8dd7725"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-paths.json",
+      "bytes": 1827,
+      "sha256": "8195b0e792babd8a8a9b811bb8b4352dbcd015cde7a126e0e921f38728f9c082"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-repaired-file-status.json",
+      "bytes": 286,
+      "sha256": "75ca930b924b317f87ff632d9db6cd40513bf898aea65be571b30f2f40ca40c0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-repaired-file.log",
+      "bytes": 225,
+      "sha256": "f4f9385eae43af614a6314b5c68bc95a04ae5e72af9794eccc4fbba4d568b44e"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/software-repaired-file.xml",
+      "bytes": 4955,
+      "sha256": "3cfac855f91f0c8c122b77edba711f4fe05da6de0f61cb79511833a0024e23d3"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/style-status.json",
+      "bytes": 62,
+      "sha256": "840ad5624ed2f57420643cba3d3277ec73f7f82377d9e76e07361f2f0b09981b"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/typescript-format-final-status.json",
+      "bytes": 248,
+      "sha256": "f243f9c2474f7bc0ab69517c4a8cd19518069fa05065043ce819d5f52ec534a1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/typescript-format-final.log",
+      "bytes": 96,
+      "sha256": "34e4c74298defa97ad3133b82601ac3890a8f283748d06bfb09c36979d24b7d6"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/typescript-generate-final-status.json",
+      "bytes": 259,
+      "sha256": "f6c44c17fe56f1035d3b47829f43fdf55363c46620f07892cbb65bae1c47b7d4"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/typescript-generate-final.log",
+      "bytes": 123,
+      "sha256": "ca22f7cdf5266e15bc440a8b459941af13925ad9e35e3e974056c01db88992d0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-build-final.log",
+      "bytes": 736,
+      "sha256": "d3fd6150f6734f0a35b72d65441ab30426fad8948e04bab7fcf3f4027dc482ee"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-final-status.json",
+      "bytes": 62,
+      "sha256": "7b59d40911e3d9e9d74736b12f7fff0c0fac172045e8603a8f25c28a0a23e7c1"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-final.xml",
+      "bytes": 136075,
+      "sha256": "3d7d70e3bf8edccc8f1e794d8e83169c41a2cf7c6ef8226e8115790a4cd27ebc"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-tests-final.log",
+      "bytes": 94464,
+      "sha256": "4d6cfe999e4e316860ee72f69e3cae1e49c17015a4e66429db44ad279cccfb48"
+    },
+    {
+      "path": ".tools/m3-formal-schedule-runtime-20261021/web-typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    }
+  ],
+  "preserved_failures": [
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fifth-status.json",
+        "bytes": 2289,
+        "sha256": "229d999a4d03a8af136a97af5581e0901a1cc5f09c97a36204cc99c12209ec13"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fifth.log",
+        "bytes": 887,
+        "sha256": "05be5bded367d67589e07f135694107bc0433f048f015cfe6df7c2bc48d96b9e"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fourth-status.json",
+        "bytes": 2027,
+        "sha256": "c38f33e581cfa6316d4515dbff49ded0e1255f8ae378270e54fb3863dc02326f"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-fourth.log",
+        "bytes": 902,
+        "sha256": "ed01a7a15032e7b967d44b1c5227245f437257797a1bcb1fcde899380241c2fb"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-initial-status.json",
+        "bytes": 964,
+        "sha256": "757b8155d563c19215fcb233e90d9cc149209db0df8f117b680a27d681849812"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-initial.log",
+        "bytes": 551,
+        "sha256": "2d859b3e94da1e0d7ddadbb3322a1a731883a4b13c60ff8d2d017de26ff3079a"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-second-status.json",
+        "bytes": 1286,
+        "sha256": "2d27accd8ffcc741c5b60383c2518fdb6b3ef7418bc1f3a510653034e6c3032e"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-second.log",
+        "bytes": 1005,
+        "sha256": "5e7d8fbffd17dd82169ff63e5e3aacf15da282ab530b9ab5d73ea5d0f97ef45b"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-sixth-status.json",
+        "bytes": 152,
+        "sha256": "2842ab02ddd5db9ef63a84c2c80ecd3c1d3bb794f619e6243b9592bb300b3927"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-sixth.log",
+        "bytes": 499,
+        "sha256": "a8e8c0f55ba6301f9dacea2ab563ddbb3e989d002d619946699c6e83d6a90373"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-third-status.json",
+        "bytes": 1945,
+        "sha256": "e196568c7c0c3a82dca285a2fd63121212f41c9cd8819edb90c3ba4771a5af24"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/lint-third.log",
+        "bytes": 7532,
+        "sha256": "7ff5dbb344c9eccf566aed95e329b3afaeb2aa0cfd4fbdc918998ba52eb2cba5"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-final-status.json",
+        "bytes": 269,
+        "sha256": "fec2a51e6fb9bb8850fc912e1020c1ca1f3be9b07f08e5591d8742cc098a3b9c"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/migration-offline-final.log",
+        "bytes": 57,
+        "sha256": "ef7c5eb4e914bb51c233e37a1887a31032c9ff808da94698e641516eaa0f9da0"
+      },
+      "exit": 255
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fifth-status.json",
+        "bytes": 44,
+        "sha256": "e4278abea5b5564ecda9664fac195a25694591fa1a8aabb6b3a56444984a1190"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-fifth.log",
+        "bytes": 211,
+        "sha256": "cce6089b26f12c5b1fe133b92e2aabb9640fe3650f7212ce6546ad824c0850fb"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-second-status.json",
+        "bytes": 44,
+        "sha256": "e4278abea5b5564ecda9664fac195a25694591fa1a8aabb6b3a56444984a1190"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/mypy-second.log",
+        "bytes": 627,
+        "sha256": "63738c5aa52d5db55f76a6a9fa85646bc12e752009386cdeeafa46fa3cb9a9aa"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/native-final-status.json",
+        "bytes": 531,
+        "sha256": "8156f6393178b857ff94a60494440c7de89845a5ac59f1ae3de3fb013946c818"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/native-final.log",
+        "bytes": 4823,
+        "sha256": "738acad83fbe17e2d4783f1fe5c13cb976ee67b79cfe0965e26e7de1c03edc3f"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/native-initial-status.json",
+        "bytes": 534,
+        "sha256": "a91385b2de2b33de04541ddff85da27139e7c9cc0284514e3a2790d66484c3c6"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/native-initial.log",
+        "bytes": 1179,
+        "sha256": "d18c5a49a512f68aaf71ef1d590caee6c6c239afa3b55817083a4eefbcec47cc"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-initial-status.json",
+        "bytes": 185,
+        "sha256": "c5a9e1eede9036809241113dd5fb3f24ad50c6b5c323b0e8ff03728a2ef37800"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/occurrence-initial.log",
+        "bytes": 8838,
+        "sha256": "8ee37fbe8c8cec9927f322c94cb376c6967c094fd5bd18ce68db4ae5038702c6"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-initial-status.json",
+        "bytes": 369,
+        "sha256": "9aeb73da5c6dc4c5f3ab34839d0d4728b2eac7bf8933cb4901f95fa6dc285915"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-initial.log",
+        "bytes": 6320,
+        "sha256": "0f0237cbb33649c0347847c268e2bd443324528971a78c51cd8c1f1f9ebd211e"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-third-status.json",
+        "bytes": 488,
+        "sha256": "89d5be89069a18c5cc61f47eec7589e8349d6444a32b611c9229e551745ebb33"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/runtime-focused-third.log",
+        "bytes": 4039,
+        "sha256": "96f8a0fadf17c1f0fbae33b9c3e5be5f40fa8e57c7a5b318c77f48a6de991887"
+      },
+      "exit": 1
+    },
+    {
+      "status": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/software-final-status.json",
+        "bytes": 1875,
+        "sha256": "18732375e4c5d6ffc49cd7e7d3b5dc5482f11a39006416853cf16bf8485dd304"
+      },
+      "log": {
+        "path": ".tools/m3-formal-schedule-runtime-20261021/software-final.log",
+        "bytes": 5364,
+        "sha256": "c375fc119479af37a3d42744d4138df50c3e5f6c6dabbb8d95a396976448a11c"
+      },
+      "exit": 1
+    }
+  ],
+  "unchanged": {
+    "old_migrations": 50,
+    "external_pins": 91,
+    "S0_files_vs_input": 20,
+    "protected_source_files": 694,
+    "old_native_files": 21
+  },
+  "preserved_refs": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "refs/heads/codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "M2_worktree_status": ""
+  },
+  "verification_boundary": {
+    "software": "Actual ORM, transaction, source readers, IAM evaluator, API and SDK/protobuf over declared SQLite/IAM/clock/lock/publication/input ports. Original sweep: 1838 passed / one old wrapper keyword forwarding failure. That entire 31-case file reverified; final distinct 1839 cases covered over two invocations. Production and all other software files retained frozen bytes; excluded native test cleanup was separately verified.",
+    "native": "One final real local Server 1.31.2 test: Schedule create/trigger/revision RPC, real production workflow/activity, postcommit reply loss and trusted retry, three actual Histories strict Replay. Three Task and funding facts use the software SQL port; no Task workflow or model execution. Test wrapper termination is cleanup, not cancellation acceptance.",
+    "unknown": "Trigger/backfill Describe alone cannot confirm execution; revoked unknown effects remain unknown without resend. Full occurrence reconciliation pending S6.",
+    "migration": "0051 offline SQL and graph shape only; PostgreSQL upgrade/constraints/locks/privileges/downgrade not run.",
+    "frontend": "Existing 416 JSDOM checks and build passed; formal Schedule create/revise UI and real browser pending."
+  },
+  "not_run": {
+    "real_model_generation": 0,
+    "account_billing": 0,
+    "Docker_PostgreSQL": 0,
+    "preview_browser": 0,
+    "remote_CI": 0
+  },
+  "next": "Formal Schedule UI and unknown occurrence reconciliation; full real-run/model/billing/PostgreSQL/browser/S6-S7 gates remain pending. Original pauses and S8 boundary remain."
+}

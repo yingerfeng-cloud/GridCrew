@@ -9,7 +9,7 @@ from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts import ScheduleSpecInput, ScheduleTaskTemplate
-from gridcrew_contracts.schedules import ScheduleInputTemplate
+from gridcrew_contracts.schedules import FormalScheduleTaskTemplate, ScheduleInputTemplate
 from gridcrew_domain import ActorType
 
 from gridcrew_application.authorization import (
@@ -59,6 +59,7 @@ class ScheduleRecord:
     revision_created_at: datetime
     created_at: datetime
     temporal_sync_status: str
+    owner_principal_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +161,10 @@ class ScheduleStore(Protocol):
     ) -> Page[ScheduleOccurrenceRecord]: ...
 
 
+class FormalScheduleControlQualifier(Protocol):
+    async def require(self, subject: AuthorizationSubject, record: ScheduleRecord) -> None: ...
+
+
 class ScheduleService:
     def __init__(
         self,
@@ -168,11 +173,13 @@ class ScheduleService:
         task_store: TaskStore,
         *,
         environment: str,
+        formal: FormalScheduleControlQualifier | None = None,
     ) -> None:
         self._authorization = authorization
         self._store = store
         self._task_store = task_store
         self._environment = environment
+        self._formal = formal
 
     async def create_schedule(
         self,
@@ -295,7 +302,7 @@ class ScheduleService:
             Action.SCHEDULE_READ,
             schedule_id,
             _scope(record),
-            ResourceAttributes(status=record.status),
+            _attributes(record),
         )
         return record
 
@@ -330,44 +337,10 @@ class ScheduleService:
             action,
             schedule_id,
             _scope(record),
-            ResourceAttributes(status=record.status),
+            _attributes(record),
         )
         if operation in {"enable", "resume"}:
-            source = await self._task_store.resolve_creation_source(
-                tenant_id=subject.tenant_id,
-                workspace_id=record.workspace_id,
-                employee_release_id=record.employee_release_id,
-                artifact_id=record.task_template.artifact_id,
-                artifact_version=record.task_template.artifact_version,
-            )
-            if source is None:
-                raise ResourceNotFound("schedule input or employee release not found")
-            _validate_source(
-                source,
-                environment=self._environment,
-                expected_checksum=record.task_template.expected_checksum,
-            )
-            service_context, service_decision = await self._authorization.authorize(
-                principal_id=record.service_principal_id,
-                actor_type=ActorType.SERVICE,
-                authentication_method=AuthenticationMethod.SERVICE_BEARER,
-                tenant_id=subject.tenant_id,
-                request=AuthorizationRequest(
-                    action=Action.TASK_CREATE.value,
-                    resource_type="task",
-                    resource_id=record.employee_release_id,
-                    scope=_scope(record),
-                ),
-                resource=ResourceAttributes(
-                    owner_principal_id=source.owner_principal_id,
-                    status=source.release_status,
-                ),
-                source_fingerprint=f"schedule-control:{subject.source_fingerprint}"[:128],
-                correlation_id=subject.correlation_id,
-                trace_id=subject.trace_id,
-            )
-            if service_context is None or not service_decision.allowed:
-                raise AuthorizationDenied("the schedule service identity cannot create this task")
+            await self._require_creation_source(subject, record, operation="control")
         return await self._store.enqueue_state_control(
             context=context,
             schedule_id=schedule_id,
@@ -413,6 +386,8 @@ class ScheduleService:
             raise AuthorizationDenied("the scheduled requester cannot approve its own task")
         if task_template.escalation_principal_id == record.service_principal_id:
             raise AuthorizationDenied("the escalation principal must be independent")
+        if isinstance(record.task_template, FormalScheduleTaskTemplate):
+            raise InvalidMutation("Formal Schedule requires an explicit versioned revision request")
         source = await self._task_store.resolve_creation_source(
             tenant_id=subject.tenant_id,
             workspace_id=record.workspace_id,
@@ -434,7 +409,7 @@ class ScheduleService:
             Action.SCHEDULE_MANAGE,
             schedule_id,
             _scope(record),
-            ResourceAttributes(status=record.status),
+            _attributes(record),
         )
         service_context, service_decision = await self._authorization.authorize(
             principal_id=record.service_principal_id,
@@ -548,8 +523,49 @@ class ScheduleService:
             Action.SCHEDULE_BACKFILL if operation == "backfill" else Action.SCHEDULE_TRIGGER,
             schedule_id,
             _scope(record),
-            ResourceAttributes(status=record.status),
+            _attributes(record),
         )
+        await self._require_creation_source(subject, record, operation=operation)
+        metadata = mutation_metadata(
+            context,
+            decision,
+            Action.SCHEDULE_BACKFILL if operation == "backfill" else Action.SCHEDULE_TRIGGER,
+            idempotency_key,
+            {
+                "operation": operation,
+                "schedule_id": schedule_id,
+                "expected_version": expected_version,
+                "start_at": start_at,
+                "end_at": end_at,
+                "reason": normalized_reason,
+            },
+            reason=normalized_reason,
+        )
+        if operation == "backfill":
+            assert start_at is not None and end_at is not None
+            return await self._store.enqueue_backfill(
+                context=context,
+                schedule_id=schedule_id,
+                expected_version=expected_version,
+                start_at=start_at,
+                end_at=end_at,
+                metadata=metadata,
+            )
+        return await self._store.enqueue_trigger(
+            context=context,
+            schedule_id=schedule_id,
+            expected_version=expected_version,
+            metadata=metadata,
+        )
+
+    async def _require_creation_source(
+        self, subject: AuthorizationSubject, record: ScheduleRecord, *, operation: str
+    ) -> None:
+        if isinstance(record.task_template, FormalScheduleTaskTemplate):
+            if self._formal is None:
+                raise InvalidMutation("Formal Schedule current qualification is unavailable")
+            await self._formal.require(subject, record)
+            return
         source = await self._task_store.resolve_creation_source(
             tenant_id=subject.tenant_id,
             workspace_id=record.workspace_id,
@@ -585,37 +601,6 @@ class ScheduleService:
         )
         if service_context is None or not service_decision.allowed:
             raise AuthorizationDenied("the schedule service identity cannot create this task")
-        metadata = mutation_metadata(
-            context,
-            decision,
-            Action.SCHEDULE_BACKFILL if operation == "backfill" else Action.SCHEDULE_TRIGGER,
-            idempotency_key,
-            {
-                "operation": operation,
-                "schedule_id": schedule_id,
-                "expected_version": expected_version,
-                "start_at": start_at,
-                "end_at": end_at,
-                "reason": normalized_reason,
-            },
-            reason=normalized_reason,
-        )
-        if operation == "backfill":
-            assert start_at is not None and end_at is not None
-            return await self._store.enqueue_backfill(
-                context=context,
-                schedule_id=schedule_id,
-                expected_version=expected_version,
-                start_at=start_at,
-                end_at=end_at,
-                metadata=metadata,
-            )
-        return await self._store.enqueue_trigger(
-            context=context,
-            schedule_id=schedule_id,
-            expected_version=expected_version,
-            metadata=metadata,
-        )
 
     async def get_control_receipt(
         self, subject: AuthorizationSubject, schedule_id: UUID, command_id: UUID
@@ -667,7 +652,7 @@ class ScheduleService:
                     resource_id=record.id,
                     scope=_scope(record),
                 ),
-                ResourceAttributes(status=record.status),
+                _attributes(record),
             ).allowed
         )
         return _page(visible, limit=limit, cursor=cursor)
@@ -699,6 +684,10 @@ class ScheduleService:
         if context is None or not decision.allowed:
             raise AuthorizationDenied("the requested action is not allowed")
         return context, decision
+
+
+def _attributes(record: ScheduleRecord) -> ResourceAttributes:
+    return ResourceAttributes(owner_principal_id=record.owner_principal_id, status=record.status)
 
 
 def _scope(record: ScheduleRecord) -> ResourceScope:

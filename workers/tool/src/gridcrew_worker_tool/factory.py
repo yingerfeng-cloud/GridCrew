@@ -34,8 +34,52 @@ from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
 
+from gridcrew_worker_tool.schedule_activities import ScheduleControlActivities
 from gridcrew_worker_tool.task_activities import TaskControlActivities
 from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
+
+
+def schedule_control_activities(
+    settings: Settings, engine: AsyncEngine, client: Client
+) -> ScheduleControlActivities:
+    from gridcrew_application import TaskService
+    from gridcrew_application.formal_schedule_occurrences import FormalScheduleOccurrenceService
+    from gridcrew_persistence import SqlScheduleStore, SqlTaskStore
+    from gridcrew_persistence.formal_schedule_occurrences import SqlFormalScheduleOccurrences
+    from gridcrew_persistence.formal_task_factory import compose_formal_tasks
+    from gridcrew_temporal_workflows.schedule_execution import TemporalScheduleOccurrenceVerifier
+
+    authorization = AuthorizationService(
+        SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
+    )
+    artifacts = ArtifactService(
+        authorization,
+        SqlArtifactStore.from_engine(engine),
+        S3ObjectStore(settings),
+        environment=settings.env.value,
+        max_upload_bytes=settings.artifact_max_upload_bytes,
+    )
+    formal = compose_formal_tasks(
+        engine,
+        authorization,
+        packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
+        artifacts,
+        environment=settings.env.value,
+    )
+    task_store = SqlTaskStore.from_engine(engine)
+    return ScheduleControlActivities(
+        SqlScheduleStore.from_engine(engine),
+        task_store,
+        TaskService(authorization, task_store, environment=settings.env.value),
+        client,
+        formal=FormalScheduleOccurrenceService(
+            formal,
+            SqlFormalScheduleOccurrences(
+                async_sessionmaker(engine, expire_on_commit=False), authorization
+            ),
+            TemporalScheduleOccurrenceVerifier(client),
+        ),
+    )
 
 
 def task_control_activities(

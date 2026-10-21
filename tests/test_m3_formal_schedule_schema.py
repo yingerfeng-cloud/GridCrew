@@ -167,7 +167,9 @@ def test_offline_binding_extends_one_linear_history_without_new_scheduler_tables
     script = ScriptDirectory.from_config(Config("migrations/alembic.ini"))
     revision = script.get_revision("0050_m3_formal_schedule_pin")
     assert revision is not None and revision.down_revision == "0049_m3_formal_task_binding"
-    assert script.get_heads() == [revision.revision]
+    child = script.get_revision("0051_m3_schedule_occurrence")
+    assert child is not None and child.down_revision == revision.revision
+    assert script.get_heads() == [child.revision]
     source = Path("migrations/versions/0050_m3_formal_schedule_pin.py").read_text()
     assert "DEFERRABLE INITIALLY DEFERRED" in source
     assert "gridcrew_reject_immutable_row" in source

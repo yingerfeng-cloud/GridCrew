@@ -1,5 +1,6 @@
 """Formal Schedule inputs and immutable revision/native-occurrence source facts."""
 
+import hashlib
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -118,3 +119,49 @@ class FormalScheduleOccurrenceOrigin(FrozenContract):
         if self.scheduled_at.microsecond or "\x00" in self.occurrence_key:
             raise ValueError("Formal Schedule origin requires an exact whole-second occurrence")
         return self
+
+
+class NativeScheduleStart(FrozenContract):
+    """Fields observed from the exact original native Schedule wrapper start."""
+
+    tenant_id: UUID
+    schedule_id: UUID
+    revision: Annotated[int, Field(strict=True, ge=1)]
+    scheduled_at: AwareDatetime
+    workflow_id: Annotated[str, Field(min_length=1, max_length=256)]
+    run_id: Annotated[str, Field(min_length=1, max_length=64)]
+    native_start_checksum: Checksum
+
+    @model_validator(mode="after")
+    def actual_start(self) -> Self:
+        non_nil_uuid(self.tenant_id, "tenant")
+        non_nil_uuid(self.schedule_id, "schedule")
+        if self.scheduled_at.microsecond:
+            raise ValueError("Native Schedule start must identify a whole-second occurrence")
+        return self
+
+
+def occurrence_identity(tenant: UUID, schedule: UUID, key: str) -> tuple[str, str]:
+    digest = hashlib.sha256(f"{tenant}:{schedule}:{key}".encode()).hexdigest()
+    return f"schedule-{schedule.hex}-{digest[:32]}", f"schedule-occurrence-{digest}"
+
+
+def occurrence_task_request(
+    revision: FormalScheduleRevisionDocument, origin: FormalScheduleOccurrenceOrigin
+) -> CreateFormalTaskRequest:
+    if (revision.scope.tenant_id, revision.schedule_id, revision.revision) != (
+        origin.tenant_id,
+        origin.schedule_id,
+        origin.revision,
+    ):
+        raise ValueError("Native occurrence has another original Schedule revision")
+    business_key, _ = occurrence_identity(
+        origin.tenant_id, origin.schedule_id, origin.occurrence_key
+    )
+    return CreateFormalTaskRequest.model_validate(
+        {
+            **revision.request.model_dump(),
+            "business_key": business_key,
+            "reason": "Scheduled employee occurrence",
+        }
+    )

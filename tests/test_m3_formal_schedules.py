@@ -233,12 +233,12 @@ async def test_final_authority_change_and_audit_failure_roll_back_every_fact(
     verify = f.formal.qualify_selection
     calls = 0
 
-    async def revoke(*args: Any) -> Any:
+    async def revoke(*args: Any, **kwargs: Any) -> Any:
         nonlocal calls
         calls += 1
         if calls == 3:
             f.denied_by_actor[f.scheduler] = {"task:create"}
-        return await verify(*args)
+        return await verify(*args, **kwargs)
 
     monkeypatch.setattr(f.formal, "qualify_selection", revoke)
     before = counts(f)

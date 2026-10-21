@@ -43,6 +43,7 @@ from gridcrew_persistence.formal_schedule_sources import read_formal_schedule_re
 from gridcrew_persistence.formal_tasks import SqlFormalTasks
 from gridcrew_persistence.models import (
     DigitalEmployee,
+    EmployeeRelease,
     OutboxEvent,
     Principal,
     ScheduleBinding,
@@ -96,7 +97,30 @@ class SqlFormalSchedules:
                 employee.owner_principal_id,
                 binding.service_principal_id,
                 binding.business_key,
+                binding.status,
+                employee.status,
             )
+
+    async def release_header(self, tenant: UUID, release: UUID, employee: UUID) -> tuple[UUID, str]:
+        async with self.sessions() as session:
+            row = (
+                await session.execute(
+                    select(DigitalEmployee.owner_principal_id, EmployeeRelease.status)
+                    .join(
+                        DigitalEmployee,
+                        (DigitalEmployee.tenant_id == EmployeeRelease.tenant_id)
+                        & (DigitalEmployee.id == EmployeeRelease.digital_employee_id),
+                    )
+                    .where(
+                        EmployeeRelease.tenant_id == tenant,
+                        EmployeeRelease.id == release,
+                        EmployeeRelease.digital_employee_id == employee,
+                    )
+                )
+            ).one_or_none()
+            if row is None:
+                raise ResourceNotFound("Formal Schedule original release header is unavailable")
+            return row[0], row[1]
 
     async def _replay(
         self,

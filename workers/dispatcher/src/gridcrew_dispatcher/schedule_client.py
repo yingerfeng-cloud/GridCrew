@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID
 
 from google.protobuf.timestamp_pb2 import Timestamp
@@ -47,9 +48,11 @@ class TemporalScheduleClient:
         revision: int,
         spec: ScheduleSpecInput,
         payload_hash: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> None:
         """Create once; an uncertain retry must verify the existing object."""
         action_input = ScheduleWorkflowInput(
+            schema_version=workflow_input_version,
             tenant_id=UUID(tenant_id),
             schedule_id=UUID(schedule_id),
             revision=revision,
@@ -101,6 +104,23 @@ class TemporalScheduleClient:
             or existing_action.task_queue != TASK_WORKFLOW_TASK_QUEUE
         ):
             raise ValueError("Temporal Schedule action does not match the persisted command")
+        _, confirmed_input = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=payload_hash,
+            workflow_input_version=workflow_input_version,
+        )
+        if (
+            confirmed_input.revision != revision
+            or not description.schedule.state.paused
+            or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+            or description.schedule.policy != temporal_schedule_policy(spec)
+        ):
+            raise ValueError(
+                "Temporal Schedule creation configuration differs from its original request"
+            )
 
     async def apply_state(
         self,
@@ -112,6 +132,7 @@ class TemporalScheduleClient:
         create_payload_hash: str,
         operation: str,
         request_id: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> None:
         """Patch with one stable request ID and verify Temporal's actual state."""
         handle = self._client.get_schedule_handle(temporal_schedule_id)
@@ -127,6 +148,7 @@ class TemporalScheduleClient:
             tenant_id=tenant_id,
             schedule_id=schedule_id,
             create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
         )
         if workflow_input.revision != revision:
             raise ValueError("Temporal Schedule action input has drifted")
@@ -175,6 +197,7 @@ class TemporalScheduleClient:
         spec: ScheduleSpecInput,
         source_status: str,
         request_id: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> None:
         """CAS-replace future action and timing, retaining already started runs."""
         handle = self._client.get_schedule_handle(temporal_schedule_id)
@@ -185,6 +208,7 @@ class TemporalScheduleClient:
             tenant_id=tenant_id,
             schedule_id=schedule_id,
             create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
         )
         expected_paused = source_status == "paused"
         if (
@@ -194,7 +218,10 @@ class TemporalScheduleClient:
             raise ValueError("Temporal Schedule state drifted before revision")
         if workflow_input.revision == current_revision:
             action_input = ScheduleWorkflowInput(
-                tenant_id=UUID(tenant_id), schedule_id=UUID(schedule_id), revision=next_revision
+                schema_version=workflow_input_version,
+                tenant_id=UUID(tenant_id),
+                schedule_id=UUID(schedule_id),
+                revision=next_revision,
             )
             updated_schedule = Schedule(
                 action=ScheduleActionStartWorkflow(
@@ -227,6 +254,7 @@ class TemporalScheduleClient:
             tenant_id=tenant_id,
             schedule_id=schedule_id,
             create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
         )
         mismatches = [
             name
@@ -256,6 +284,7 @@ class TemporalScheduleClient:
         spec: ScheduleSpecInput,
         nominal_at: datetime,
         request_id: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> None:
         """Send one explicitly identified manual action through Temporal Schedule."""
         if nominal_at.tzinfo is None or nominal_at.microsecond != 0:
@@ -268,6 +297,7 @@ class TemporalScheduleClient:
             tenant_id=tenant_id,
             schedule_id=schedule_id,
             create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
         )
         if (
             source_status not in {"paused", "enabled"}
@@ -306,6 +336,7 @@ class TemporalScheduleClient:
         end_at: datetime,
         max_occurrences: int,
         request_id: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> None:
         if (
             start_at.tzinfo is None
@@ -322,6 +353,7 @@ class TemporalScheduleClient:
             tenant_id=tenant_id,
             schedule_id=schedule_id,
             create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
         )
         if (
             source_status not in {"paused", "enabled"}
@@ -372,6 +404,95 @@ class TemporalScheduleClient:
             self._client.workflow_service.patch_schedule(request, retry=True), timeout=10
         )
 
+    async def observe_create(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        spec: ScheduleSpecInput,
+        payload_hash: str,
+        workflow_input_version: Literal[1, 2],
+    ) -> bool:
+        """Confirm an existing effect without sending any native mutation."""
+        try:
+            description = await asyncio.wait_for(
+                self._client.get_schedule_handle(temporal_schedule_id).describe(), timeout=10
+            )
+        except RPCError as error:
+            if error.status is RPCStatusCode.NOT_FOUND:
+                return False
+            raise
+        memo, current = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=payload_hash,
+            workflow_input_version=workflow_input_version,
+        )
+        if (
+            memo.get("gridcrew_revision") != revision
+            or current.revision != revision
+            or not description.schedule.state.paused
+            or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+            or description.schedule.policy != temporal_schedule_policy(spec)
+        ):
+            raise ValueError("Native Schedule creation result differs from the original command")
+        return True
+
+    async def observe_control(
+        self,
+        *,
+        temporal_schedule_id: str,
+        tenant_id: str,
+        schedule_id: str,
+        revision: int,
+        create_payload_hash: str,
+        operation: str,
+        source_status: str,
+        next_revision: int | None,
+        spec: ScheduleSpecInput | None,
+        workflow_input_version: Literal[1, 2],
+    ) -> bool:
+        try:
+            description = await asyncio.wait_for(
+                self._client.get_schedule_handle(temporal_schedule_id).describe(), timeout=10
+            )
+        except RPCError as error:
+            if error.status is RPCStatusCode.NOT_FOUND:
+                return operation == "delete"
+            raise
+        _, current = await self._verify_owned(
+            description,
+            temporal_schedule_id=temporal_schedule_id,
+            tenant_id=tenant_id,
+            schedule_id=schedule_id,
+            create_payload_hash=create_payload_hash,
+            workflow_input_version=workflow_input_version,
+        )
+        if operation == "revise":
+            if current.revision == revision:
+                return False
+            if (
+                current.revision != next_revision
+                or spec is None
+                or description.schedule.state.paused != (source_status == "paused")
+                or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
+                or description.schedule.policy != temporal_schedule_policy(spec)
+            ):
+                raise ValueError(
+                    "Native Schedule revision result differs from the original command"
+                )
+            return True
+        if current.revision != revision:
+            raise ValueError("Native Schedule observation has another original revision")
+        if operation in {"enable", "resume", "pause"}:
+            return description.schedule.state.paused == (operation == "pause")
+        # Trigger/backfill need occurrence evidence; Describe alone cannot prove them.
+        return False
+
     async def _verify_owned(
         self,
         description: ScheduleDescription,
@@ -380,6 +501,7 @@ class TemporalScheduleClient:
         tenant_id: str,
         schedule_id: str,
         create_payload_hash: str,
+        workflow_input_version: Literal[1, 2] = 1,
     ) -> tuple[dict[str, object], ScheduleWorkflowInput]:
         memo = dict(await description.memo())
         action = description.schedule.action
@@ -405,8 +527,10 @@ class TemporalScheduleClient:
             workflow_input = ScheduleWorkflowInput.model_validate(decoded_input)
         except (IndexError, ValueError, TypeError) as error:
             raise ValueError("Temporal Schedule action input has drifted") from error
-        if workflow_input.tenant_id != UUID(tenant_id) or workflow_input.schedule_id != UUID(
-            schedule_id
+        if (
+            workflow_input.schema_version != workflow_input_version
+            or workflow_input.tenant_id != UUID(tenant_id)
+            or workflow_input.schedule_id != UUID(schedule_id)
         ):
             raise ValueError("Temporal Schedule action identity has drifted")
         return memo, workflow_input
