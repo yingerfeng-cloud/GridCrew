@@ -26,6 +26,8 @@
 
 # GridCrew 文档索引
 
+2026-10-22 M3 接通[Worker 采集身份引用](tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)：明确私有清单核对实际服务／tenant／版本和 current active，三类进程在 Temporal／存储前拒绝身份不符；317 项相关验证通过，完整 CLI／真实计量仍待完成。
+
 2026-10-22 M3 补齐[原决策只读资产装配](tasks/GridCrew_M3_S4_原决策只读资产装配执行记录.md)：Tool／Artifact 可从显式读取资产构造原件／完整计量／修复／决定重验，原生再绑定保持读取限制；相关软件及本机 Temporal／Replay 通过，完整 CLI 和真实计量继续。
 
 2026-10-22 M3 补齐[连接器运行凭据统一](tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)：修复 Dispatcher 日志准入缺解析器，API、Agent 收口和 Tool 工厂共用精确目标／发送时凭据规则；相关软件及真实环回 HTTP 通过，完整资产装配与真实运行继续。

@@ -93,10 +93,14 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
 ) -> None:
     from typing import Any, cast
 
+    from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
     from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
+    from gridcrew_temporal_workflows.constants import AGENT_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE
+    from gridcrew_temporal_workflows.employee_publication import EmployeePublicationWorkflow
     from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
     from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
     from gridcrew_worker_agent.cognition import CognitiveActivities
+    from temporalio.api.enums.v1 import TaskQueueType
 
     telemetry = Mock()
     engine = Mock(dispose=AsyncMock())
@@ -108,6 +112,9 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
         agent,
         "evaluation_activities",
         lambda *a: SimpleNamespace(observe=AsyncMock(), close=AsyncMock(), save=AsyncMock()),
+    )
+    monkeypatch.setattr(
+        agent, "employee_publication_activities", lambda *a: SimpleNamespace(publish=AsyncMock())
     )
     monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
     registrations: list[dict[str, Any]] = []
@@ -130,10 +137,26 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     monkeypatch.setattr(agent, "run_owned_workers", run)
     cognition = cast(CognitiveActivities, SimpleNamespace(step=AsyncMock())) if enabled else None
     await agent.run_worker(_settings(), cognition)
-    assert len(registrations) == (4 if enabled else 3)
+    assert [entry["task_queue"] for entry in registrations] == [
+        AGENT_TASK_QUEUE,
+        TASK_WORKFLOW_TASK_QUEUE,
+        EVALUATION_QUEUE,
+        PUBLICATION_QUEUE,
+        *([COGNITIVE_TASK_QUEUE] if enabled else []),
+    ]
     assert EvaluationWorkflow in registrations[1]["workflows"]
+    assert EmployeePublicationWorkflow in registrations[1]["workflows"]
     assert registrations[2]["task_queue"] == EVALUATION_QUEUE
     assert registrations[2]["max_concurrent_activities"] == 1
+    assert registrations[3]["max_concurrent_activities"] == 1
+    probe.assert_awaited_once()
+    assert probe.call_args.args[1] == [
+        (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+        (TASK_WORKFLOW_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+        (EVALUATION_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+        (PUBLICATION_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+        *([(COGNITIVE_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY)] if enabled else []),
+    ]
     if enabled:
         assert registrations[-1]["task_queue"] == COGNITIVE_TASK_QUEUE
         assert registrations[-1]["max_concurrent_activities"] == 2

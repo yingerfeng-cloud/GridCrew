@@ -8,6 +8,7 @@ from datetime import timedelta
 from typing import Any
 
 from gridcrew_config import Settings, load_settings
+from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.worker_lifecycle import (
@@ -23,6 +24,8 @@ from gridcrew_persistence import (
     SqlTemporalDispatchStore,
     create_database_engine,
 )
+from gridcrew_persistence.decision_reading import decision_collector
+from gridcrew_persistence.worker_collectors import verify_worker_collectors
 from gridcrew_temporal_workflows import DATA_CONVERTER, TASK_CONTROL_TASK_QUEUE, TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
 from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
@@ -46,10 +49,22 @@ from gridcrew_worker_tool.task_runs import TaskRunActivities
 async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None = None) -> None:
     if settings.runtime_profile == "m3" and bindings is None:
         raise ValueError("M3 Tool Worker requires explicit capability bindings")
+    manifest = (
+        load_worker_collectors(settings.worker_collectors_path)
+        if settings.runtime_profile == "m3"
+        else None
+    )
     observability = configure_observability(settings)
     engine = None
     try:
         engine = create_database_engine(settings)
+        if manifest is not None:
+            assert bindings is not None
+            await verify_worker_collectors(
+                engine,
+                manifest,
+                {"model": decision_collector(bindings.decisions), "capability": bindings.collector},
+            )
         client = await Client.connect(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),

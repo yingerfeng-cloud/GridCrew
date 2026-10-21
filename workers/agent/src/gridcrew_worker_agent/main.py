@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 
 from gridcrew_config import Settings, load_settings
+from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
 from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
@@ -15,6 +16,7 @@ from gridcrew_observability.worker_lifecycle import (
     run_owned_workers,
 )
 from gridcrew_persistence import DatabaseProbe, create_database_engine
+from gridcrew_persistence.worker_collectors import verify_worker_collectors
 from gridcrew_temporal_workflows import (
     AGENT_TASK_QUEUE,
     DATA_CONVERTER,
@@ -51,9 +53,20 @@ async def run_worker(
         raise ValueError("Provide one server-owned cognition composition")
     if settings.runtime_profile == "m3" and cognition is None and bindings is None:
         raise ValueError("M3 Agent Worker requires explicit cognition bindings")
+    manifest = (
+        load_worker_collectors(settings.worker_collectors_path)
+        if settings.runtime_profile == "m3"
+        else None
+    )
+    if manifest is not None and bindings is None:
+        raise ValueError("Worker collector references require explicit cognition bindings")
     observability = configure_observability(settings)
     engine = None
     try:
+        if manifest is not None:
+            assert bindings is not None
+            engine = create_database_engine(settings)
+            await verify_worker_collectors(engine, manifest, {"model": bindings.collector})
         client = await Client.connect(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
@@ -71,7 +84,8 @@ async def run_worker(
                 TracingInterceptor(observability.tracer, always_create_workflow_spans=True)
             ],
         )
-        engine = create_database_engine(settings)
+        if engine is None:
+            engine = create_database_engine(settings)
         database_probe = DatabaseProbe(engine)
         evaluation = evaluation_activities(settings, engine, client)
         publication = employee_publication_activities(settings, engine, client)

@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 
 from gridcrew_config import Settings, load_settings
+from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
@@ -15,6 +16,8 @@ from gridcrew_observability.worker_lifecycle import (
     run_owned_workers,
 )
 from gridcrew_persistence import DatabaseProbe, SqlTaskActivityStore, create_database_engine
+from gridcrew_persistence.decision_reading import decision_collector
+from gridcrew_persistence.worker_collectors import verify_worker_collectors
 from gridcrew_temporal_workflows import (
     ARTIFACT_TASK_QUEUE,
     DATA_CONVERTER,
@@ -38,10 +41,27 @@ async def run_worker(
 ) -> None:
     if settings.runtime_profile == "m3" and delivery_bindings is None:
         raise ValueError("M3 Artifact Worker requires explicit delivery bindings")
+    manifest = (
+        load_worker_collectors(settings.worker_collectors_path)
+        if settings.runtime_profile == "m3"
+        else None
+    )
     observability = configure_observability(settings)
     engine = None
     try:
         engine = create_database_engine(settings)
+        if manifest is not None:
+            assert delivery_bindings is not None
+            model = decision_collector(delivery_bindings.decisions)
+            await verify_worker_collectors(
+                engine,
+                manifest,
+                {
+                    "model": model,
+                    "capability": delivery_bindings.capability_collector or model,
+                    "delivery": delivery_bindings.collector,
+                },
+            )
         object_store = S3ObjectStore(settings)
         if settings.env.value != "production":
             await asyncio.to_thread(object_store.ensure_bucket)

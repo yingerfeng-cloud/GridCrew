@@ -1,0 +1,518 @@
+{
+  "schema_version": 1,
+  "milestone": "M3",
+  "phase": "S4 incremental versioned worker collector references and startup checks",
+  "input_commit": "fa2ca4cc5d0edfb45380f6ca2e7367fd23a0cfff",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "recorded_at": "2026-10-21T17:43:48.538043+00:00",
+  "code": [
+    {
+      "path": "packages/py/config/src/gridcrew_config/settings.py",
+      "sha256": "6cf89da1b0f615dd88df66036fa17486eeeb5448c989c8dda0c5b6b6c0585489"
+    },
+    {
+      "path": "packages/py/config/src/gridcrew_config/worker_collectors.py",
+      "sha256": "950c029c3da25952e51acfb279594a1ea8af7d9383eb0c31773e8a2667b86cf7"
+    },
+    {
+      "path": "packages/py/config/tests/test_worker_collector_configuration.py",
+      "sha256": "f4d1591aa77fb783c8e8dceb2caf79c7729411c260bc03063db3ddc3cd2f247a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/worker_collectors.py",
+      "sha256": "43c3c6bb018386d89f1b3e0a9b1b070f7de9806d48ef6abb4f76b7765f478a7f"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_worker_collector_resolution.py",
+      "sha256": "4e7480fb4fdb872b6d249bd1a002b02e97ae362f1a4f23e1822500e14d9b9811"
+    },
+    {
+      "path": "tests/test_m2_worker_startup_cleanup.py",
+      "sha256": "ace8fd029d4c8d4707167da6133107b7d1bb68a8793b6d0d6524e7b60deb1e78"
+    },
+    {
+      "path": "tests/test_m3_worker_collector_startup.py",
+      "sha256": "2b097f891ec9c2fa9bcc9b3cdf9a30e3f540b34ce4a9111bda22dccde0c0f7e0"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "sha256": "0c53379ec3bed4e33a0bb4c3460e9fd668fb3da564ed563f9a81016a4665e949"
+    },
+    {
+      "path": "workers/artifact/src/gridcrew_worker_artifact/main.py",
+      "sha256": "a46e57325036d54b4a0363ac12ca027d54cdc1fc9c5647df7b7eaff534eaa6ba"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "sha256": "9b255ceb000b9588d3d553b95f6f60bd0da121579b67da1c3f394778b19ed3cf"
+    }
+  ],
+  "production_sources_unchanged_since_final_software_snapshot": true,
+  "software": {
+    "cases": 317,
+    "failed": 0,
+    "skipped": 0,
+    "new_cases": 44
+  },
+  "scope": {
+    "identity_query": "actual joined SQL on isolated SQLite with real foreign keys; async database interface is an explicit adapter",
+    "startup": "actual three entry points; identity query, Temporal, S3 and telemetry are declared test boundaries",
+    "credential_columns_selected": false,
+    "identity_permission_or_business_writes": false,
+    "real_postgresql_oidc_temporal_or_s3_started": false,
+    "real_model_generation_calls": 0,
+    "provider_billing_requests": 0,
+    "docker_started": false,
+    "frontend_or_preview_started": false,
+    "remote_ci_run": false,
+    "calibration_exception_approved": false,
+    "complete_m3_runtime_or_phase_accepted": false
+  },
+  "checks": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "packages/py/config/tests/test_worker_collectors.py",
+        "packages/py/persistence/tests/test_worker_collectors.py",
+        "--junitxml=.tools/m3-worker-collectors-20261022/first.xml"
+      ],
+      "exit": 2,
+      "started_at": "2026-10-21T17:26:01.332163+00:00",
+      "duration_seconds": 0.47949549998156726,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/first-status.json",
+          "sha256": "b924cc88cf6d75bef43cb976c14c67b95dabdb8ab5c1a840bbaa8672b6b0d17c"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/first.log",
+          "sha256": "31f9426d794ce6442d385e351395048f4544c2eb102aa9d631dc0f4f4b65d6bf"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/first.xml",
+          "sha256": "5b28a0985bf533b6ae28cd52da58516fc5bcc71b8644271c2ddd8b38193c840f"
+        }
+      ]
+    },
+    {
+      "label": "after-names",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "packages/py/config/tests/test_worker_collector_configuration.py",
+        "packages/py/persistence/tests/test_worker_collector_resolution.py",
+        "--junitxml=.tools/m3-worker-collectors-20261022/after-names.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:27:24.650429+00:00",
+      "duration_seconds": 1.1684600829612464,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/after-names-status.json",
+          "sha256": "ab0f993f4a391f63137cecf9695e7f2b20a544a0b62299a3fdbf6e4232dcab72"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/after-names.log",
+          "sha256": "52a1ebcabd92219ab71e6a1dcfab826033632a61f582728c8f314d1b1b4bf151"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/after-names.xml",
+          "sha256": "66d9728ceb5b9a60c91f74f7f6725c8cc35ac805dba47e24c03df2c7ce686c3c"
+        }
+      ]
+    },
+    {
+      "label": "startup",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_worker_collector_startup.py",
+        "--junitxml=.tools/m3-worker-collectors-20261022/startup.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:29:54.297359+00:00",
+      "duration_seconds": 2.466800833004527,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/startup-status.json",
+          "sha256": "1cca61350b44509dcdd9995dc27f1f7f1c573541158f7f1f35f9c3e8ba3e34b0"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/startup.log",
+          "sha256": "38636be24fb250137b7963a9fc93c72bbb124aa9df4c6f193846a68333739010"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/startup.xml",
+          "sha256": "0bda0ce47d7b82f05849232cb53bb1517d9424b8efda0ed4ba1a51138b2c9863"
+        }
+      ]
+    },
+    {
+      "label": "mypy",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:29:54.297130+00:00",
+      "duration_seconds": 2.0135959170293063,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy-status.json",
+          "sha256": "3bdc736bd1ddc77c221c20c97ea4221bcccfe008fcbb4bb30ace5a92f8adbf01"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy.log",
+          "sha256": "1aeaa53615c8d19259bcd887b578d8c2b5893dcc8de66f899afdf0d5129db0ad"
+        }
+      ]
+    },
+    {
+      "label": "ruff",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "packages/py/config/src/gridcrew_config/worker_collectors.py",
+        "packages/py/config/src/gridcrew_config/settings.py",
+        "packages/py/persistence/src/gridcrew_persistence/worker_collectors.py",
+        "workers/agent/src/gridcrew_worker_agent/main.py",
+        "workers/tool/src/gridcrew_worker_tool/main.py",
+        "workers/artifact/src/gridcrew_worker_artifact/main.py",
+        "packages/py/config/tests/test_worker_collector_configuration.py",
+        "packages/py/persistence/tests/test_worker_collector_resolution.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:29:54.297220+00:00",
+      "duration_seconds": 0.0888592500705272,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff-status.json",
+          "sha256": "148f9731fe41369fdc0e96b9a721abfbc77eab864fc7676d9a1c7c4c4e31899c"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff.log",
+          "sha256": "8492c170d314e4a0ed8dafa43d4a0b0fa365f62215fc07dd9ad5b9ab206e0353"
+        }
+      ]
+    },
+    {
+      "label": "affected",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not integration and not e2e",
+        "packages/py/config/tests",
+        "packages/py/persistence/tests/test_worker_collector_resolution.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "apps/api/tests/test_m2_worker_readiness.py",
+        "tests/architecture",
+        "--junitxml=.tools/m3-worker-collectors-20261022/affected.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:32:42.705369+00:00",
+      "duration_seconds": 7.747904125018977,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/affected-status.json",
+          "sha256": "1d2db98301c1a10828142d777988237f3cf7d3e9877833303749dafb1dc37dd7"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/affected.log",
+          "sha256": "d135aa151783effea91392736534b99d6942d003f5b0e92a9ec4d09bd087fade"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/affected.xml",
+          "sha256": "bd0f77fb17559b9af713197e8cee1aedd5768c79134dee2db3df9be0a1cda47f"
+        }
+      ]
+    },
+    {
+      "label": "mypy-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:32:42.706077+00:00",
+      "duration_seconds": 1.6306890830164775,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy-final-status.json",
+          "sha256": "369e5e09f43eb383ef4b320344d5ec021a1a47754b5392196e19b75db602da79"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy-final.log",
+          "sha256": "973202ef497d8e1205010a7b5400ef26a633f701224e5834004badd41ca1bcdb"
+        }
+      ]
+    },
+    {
+      "label": "ruff-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        ".",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:32:42.705355+00:00",
+      "duration_seconds": 0.13142045796848834,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff-final-status.json",
+          "sha256": "476bdab1596d898822569f5eee9e4073f68d8c62fab136e9c9ac1b13b7c37865"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff-final.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "label": "software-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not integration and not e2e",
+        "packages/py/config/tests",
+        "packages/py/persistence/tests/test_worker_collector_resolution.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "apps/api/tests/test_m2_worker_readiness.py",
+        "tests/architecture",
+        "--junitxml=.tools/m3-worker-collectors-20261022/software-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:36:39.287131+00:00",
+      "duration_seconds": 6.758312750025652,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/software-final-status.json",
+          "sha256": "3dc9fdba968886db90004c78d058f99865851108a92400df10cebf80c8917754"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/software-final.log",
+          "sha256": "3ae866228816af1fd1df6ac60e77aa08794e50ae5fd16900a439a24f37999055"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/software-final.xml",
+          "sha256": "4455305be1c10550879fdfb16bf51df5d8fcdcdcaad806d6b063547a6894c2f1"
+        }
+      ]
+    },
+    {
+      "label": "mypy-complete",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:36:40.412572+00:00",
+      "duration_seconds": 1.0907835840480402,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy-complete-status.json",
+          "sha256": "42c37ccc70d8aa3010b8cf50e2a8f737aab10adfe33ffa05e6a9fee0a3a796fe"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/mypy-complete.log",
+          "sha256": "973202ef497d8e1205010a7b5400ef26a633f701224e5834004badd41ca1bcdb"
+        }
+      ]
+    },
+    {
+      "label": "ruff-complete",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        ".",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:36:40.433990+00:00",
+      "duration_seconds": 0.08228270895779133,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff-complete-status.json",
+          "sha256": "f12e4d1a2363d84c67ed6a6b2326df051569ce011b474eebc30dfb9d1853d91f"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/ruff-complete.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:36:40.421129+00:00",
+      "duration_seconds": 0.09195066592656076,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/format-status.json",
+          "sha256": "e6eff6c19d9e5d6f8b90fd68e980f3e8d3f2175c3e787d85f850bc78100cbc9e"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/format.log",
+          "sha256": "08044ba2a39481d9bd631b8c61c8c38f5b2d913093f050cdb79a4a4bc4827576"
+        }
+      ]
+    },
+    {
+      "label": "s0",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:36:40.403515+00:00",
+      "duration_seconds": 2.905529624898918,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/s0-status.json",
+          "sha256": "8e26f996362ba9314d6121355d86dc2913acc6a387dbe03bbf63d12433d14aa2"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/s0.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+        }
+      ]
+    },
+    {
+      "label": "security",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:42:17.660801+00:00",
+      "duration_seconds": 1.4737732919165865,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/security-status.json",
+          "sha256": "24df527535f225996e140ed0cfe2b009fd3621b223ae858c90be5a9e8eecf804"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/security.log",
+          "sha256": "81e105a89c5a771462a9bcf9d61da839cb5fcf23c7279972dc39e54ac15ca202"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:42:17.661021+00:00",
+      "duration_seconds": 23.171837749890983,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/baseline-status.json",
+          "sha256": "4bc2236fa13243539d5cd5841813e4db461f9f4666395443d13efcd8f9190c95"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/baseline.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+        }
+      ]
+    },
+    {
+      "label": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:42:17.660796+00:00",
+      "duration_seconds": 0.024903457961045206,
+      "files": [
+        {
+          "path": ".tools/m3-worker-collectors-20261022/diff-status.json",
+          "sha256": "e8ae04983bcf25af9ecba84b9a9bc3869e241af8106be8499a375eae1cfded07"
+        },
+        {
+          "path": ".tools/m3-worker-collectors-20261022/diff.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "verification_index_complete": true,
+  "supporting_files": [
+    {
+      "path": ".tools/m3-worker-collectors-20261022/run.py",
+      "sha256": "c2764141c93200b52cd477d4b139a2ea2929d8a32131971208fc5fcbb92c057e"
+    },
+    {
+      "path": ".tools/m3-worker-collectors-20261022/production-sources.json",
+      "sha256": "0d26810ca65153221e2d0172aff460866679967a4dbb181ae2d4e7762a4b3a7f"
+    },
+    {
+      "path": ".tools/m3-worker-collectors-20261022/build_evidence.py",
+      "sha256": "bd52d98b03b6515a25666ea6bfd7d54d5822150d853d490e2572d94c47314ab4"
+    }
+  ],
+  "remaining": [
+    "Full CLI identity, implementation and exact chat counter asset loading",
+    "Real primary/fallback, account/price/billing sources, 720 case-runs",
+    "Real browser, complete recovery and S6-S7 gates",
+    "Pending human calibration decision; S8 separately authorized"
+  ]
+}

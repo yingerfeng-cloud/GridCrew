@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 Worker 采集身份引用](M3_WORKER_COLLECTORS.md) - 显式私有清单、已有服务 ID／版本和逐用途启动核验；不读取凭据。
+
 - [M3 原决策读取资产](M3_DECISION_READ_ASSETS.md) - Tool／Artifact 的显式采集身份、完整计量和协议资产；不加载模型发送凭据。
 
 - [M3 连接器运行资产与凭据](M3_CONNECTOR_RUNTIME_ASSETS.md) - 各进程共用精确目录／凭据解析、轮换撤回与剩余 CLI 装配边界。
