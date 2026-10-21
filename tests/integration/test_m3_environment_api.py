@@ -5,15 +5,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import os
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
@@ -35,7 +32,7 @@ from tests.integration.test_m3_assembly_draft_api import drafts as drafts
 from tests.integration.test_m3_knowledge_api import knowledge as knowledge
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
-from tests.integration.test_m3_registry_migrations import M3_HEAD, owned_url
+from tests.integration.test_m3_registry_migrations import M3_HEAD, run_downgrade_guard
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
 pytestmark = pytest.mark.integration
@@ -577,24 +574,15 @@ async def test_typed_snapshot_columns_cannot_diverge(environments: Context) -> N
     assert await facts(ctx) == before
 
 
-def downgrade_environment(url: str) -> None:
-    previous_database = os.environ.get("GRIDCREW_DATABASE_URL")
-    os.environ["GRIDCREW_DATABASE_URL"] = url
-    try:
-        command.downgrade(Config("migrations/alembic.ini"), "0020_m3_knowledge_manifest")
-    finally:
-        if previous_database is None:
-            os.environ.pop("GRIDCREW_DATABASE_URL", None)
-        else:
-            os.environ["GRIDCREW_DATABASE_URL"] = previous_database
-
-
 async def test_environment_history_cannot_lose_snapshot_protection(environments: Context) -> None:
     ctx = environments
     await create(ctx, creation(ctx, await connector(ctx)))
     before = await facts(ctx)
     with pytest.raises(Exception, match="cannot discard typed environment snapshot protection"):
-        await asyncio.to_thread(downgrade_environment, owned_url())
+        async with ctx.engine.begin() as connection:
+            await connection.run_sync(
+                lambda sync: run_downgrade_guard(sync, "0021_m3_environment_snapshot")
+            )
     async with ctx.engine.connect() as connection:
         assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
     assert await facts(ctx) == before

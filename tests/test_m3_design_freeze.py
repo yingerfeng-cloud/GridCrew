@@ -18,6 +18,8 @@ from scripts.verify_m3_s0_design_freeze import (
     MANIFEST,
     MODEL_LOCK_ARCHIVE,
     MODEL_LOCK_EXTENSION,
+    READER_LOCK_ARCHIVE,
+    READER_LOCK_EXTENSION,
     ROOT,
     TRANSPORT_LOCK_ARCHIVE,
     TRANSPORT_LOCK_EXTENSION,
@@ -51,6 +53,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         COGNITIVE_LOCK_EXTENSION,
         DELIVERY_LOCK_ARCHIVE,
         DELIVERY_LOCK_EXTENSION,
+        READER_LOCK_ARCHIVE,
+        READER_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -59,6 +63,51 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+@pytest.mark.parametrize(
+    "change", ["external_pin", "extra_edge", "removed_edge", "source", "receipt", "base"]
+)
+def test_evaluation_reader_extension_accepts_only_the_recorded_existing_api_edge(
+    frozen_copy: Path,
+    change: str,
+) -> None:
+    from hashlib import sha256
+
+    lock = frozen_copy / "uv.lock"
+    content = lock.read_text()
+    receipt = frozen_copy / READER_LOCK_EXTENSION
+    document = json.loads(receipt.read_text())
+    marker = 'source = { editable = "apps/api" }'
+    start = content.index(marker)
+    head, tail = content[:start], content[start:]
+    if change == "external_pin":
+        content = content.replace('version = "0.28.1"', 'version = "0.28.2"', 1)
+        assert content != lock.read_text()
+    elif change == "extra_edge":
+        content = head + tail.replace(
+            "dependencies = [", 'dependencies = [\n    { name = "unapproved" },', 1
+        )
+    elif change == "removed_edge":
+        content = head + tail.replace('    { name = "gridcrew-model-gateway" },\n', "", 1)
+    elif change == "source":
+        content = content.replace(
+            'name = "gridcrew-model-gateway", editable = "packages/py/model_gateway"',
+            'name = "gridcrew-model-gateway", editable = "packages/py/unapproved"',
+            1,
+        )
+    elif change == "receipt":
+        document["allow_other_changes"] = True
+    else:
+        path = frozen_copy / READER_LOCK_ARCHIVE
+        path.write_bytes(path.read_bytes() + b" ")
+    lock.write_text(content)
+    document.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(document))
+    assert verify(frozen_copy)
 
 
 @pytest.mark.parametrize("change", ["pin", "extra_edge", "removed_edge", "receipt", "base"])

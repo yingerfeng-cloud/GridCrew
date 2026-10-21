@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "existing_api_model_gateway_reader_edge_only",
+  "base_path": "docs/tasks/evidence/m3_s5_before_evaluation_reader_20261021.lock",
+  "base_bytes": 192774,
+  "base_sha256": "a3766b2b56a8589bd65ec8be670a17262df359481c271f42af7a05d7c6496ba6",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 192896,
+  "implementation_sha256": "350467cc750f7bbca54d9b9004c9096f6a094e42eb07952cfa611f922cf2eed6"
+}

@@ -2,7 +2,7 @@
 
 # GridCrew 运行手册索引
 
-- [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 仅准备/审阅；实际执行需用户恢复暂停，前端与模型不启动。
+- [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 本次获准运行 129/129 通过；休眠缓存诊断、精确归属与清理有记录，前端与模型未启动。
 
 - [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)
 

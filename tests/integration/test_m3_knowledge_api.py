@@ -5,15 +5,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import os
 from collections.abc import AsyncIterator
 from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.knowledge import KnowledgeService
@@ -28,7 +25,7 @@ from tests.integration.test_m3_assembly_draft_api import create as create_draft
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
-from tests.integration.test_m3_registry_migrations import M3_HEAD, owned_url
+from tests.integration.test_m3_registry_migrations import M3_HEAD, run_downgrade_guard
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
 pytestmark = pytest.mark.integration
@@ -492,18 +489,6 @@ async def test_org_knowledge_selection_reauthorizes_sources_on_draft_read(
     assert (await ctx.client.get(path)).status_code == 403 and await facts(ctx) == before
 
 
-def _downgrade_typed_history(url: str) -> None:
-    previous_database = os.environ.get("GRIDCREW_DATABASE_URL")
-    os.environ["GRIDCREW_DATABASE_URL"] = url
-    try:
-        command.downgrade(Config("migrations/alembic.ini"), "0019_m3_data_scope_references")
-    finally:
-        if previous_database is None:
-            os.environ.pop("GRIDCREW_DATABASE_URL", None)
-        else:
-            os.environ["GRIDCREW_DATABASE_URL"] = previous_database
-
-
 async def test_typed_history_cannot_lose_manifest_protection_by_downgrade(
     knowledge: Context,
 ) -> None:
@@ -511,7 +496,10 @@ async def test_typed_history_cannot_lose_manifest_protection_by_downgrade(
     row = await create(ctx, await payload(ctx))
     before = await facts(ctx)
     with pytest.raises(Exception, match="cannot discard typed knowledge manifest protection"):
-        await asyncio.to_thread(_downgrade_typed_history, owned_url())
+        async with ctx.engine.begin() as connection:
+            await connection.run_sync(
+                lambda sync: run_downgrade_guard(sync, "0020_m3_knowledge_manifest")
+            )
     async with ctx.engine.connect() as connection:
         assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (M3_HEAD)
         assert (

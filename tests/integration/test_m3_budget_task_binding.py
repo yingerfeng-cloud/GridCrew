@@ -17,6 +17,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from tests.integration.test_m3_model_budget import (
+    isolated_budget_database as isolated_budget_database,
+)
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
 

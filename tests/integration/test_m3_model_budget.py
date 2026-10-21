@@ -26,12 +26,33 @@ from gridcrew_persistence.model_budget_models import (
 from gridcrew_persistence.models import ActivityOperation, Evidence, Task
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_registry_migrations import owned_url
 
 pytestmark = pytest.mark.integration
+
+
+@pytest.fixture(autouse=True)
+async def isolated_budget_database() -> None:
+    """Each singleton acceptance-pool test starts with its own clean, guarded test schema."""
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(text("DROP SCHEMA public CASCADE"))
+            await connection.execute(text("CREATE SCHEMA public AUTHORIZATION gridcrew_migrator"))
+            await connection.execute(text("REVOKE CREATE ON SCHEMA public FROM PUBLIC"))
+            await connection.execute(text("GRANT USAGE ON SCHEMA public TO gridcrew"))
+            await connection.execute(
+                text(
+                    "ALTER DEFAULT PRIVILEGES FOR ROLE gridcrew_migrator IN SCHEMA public "
+                    "GRANT SELECT,INSERT,UPDATE ON TABLES TO gridcrew"
+                )
+            )
+    finally:
+        await engine.dispose()
 
 
 class Admission:

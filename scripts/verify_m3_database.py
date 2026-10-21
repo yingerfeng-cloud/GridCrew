@@ -54,6 +54,7 @@ class ExecutionPack:
     directory: Path
     plan: dict[str, Any]
     url: str = field(repr=False)
+    runtime_url: str = field(repr=False)
 
 
 def load_pack(path: Path, root: Path = ROOT) -> ExecutionPack:
@@ -110,7 +111,12 @@ def load_pack(path: Path, root: Path = ROOT) -> ExecutionPack:
     if host != {"GRIDCREW_M3_S1_TEST_DATABASE_URL": url}:
         raise ValueError("host configuration does not match the exact owned database")
     require_database_url(url, plan["run"])
-    return ExecutionPack(directory, plan, url)
+    runtime_url = (
+        "postgresql+asyncpg://gridcrew:"
+        + str(values["GRIDCREW_POSTGRES_PASSWORD"])
+        + f"@127.0.0.1:{plan['port']}/{plan['database']}"
+    )
+    return ExecutionPack(directory, plan, url, runtime_url)
 
 
 class Docker:
@@ -378,6 +384,7 @@ def execute(pack: ExecutionPack) -> dict[str, Any]:
             PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
             GRIDCREW_DATABASE_URL=pack.url,
             GRIDCREW_M3_S1_TEST_DATABASE_URL=pack.url,
+            GRIDCREW_M3_S1_TEST_RUNTIME_DATABASE_URL=pack.runtime_url,
             GRIDCREW_M3_S1_TEST_RUN_ID=plan["run"],
             GRIDCREW_M3_S1_TEST_CONTAINER_ID=resources["container"],
             GRIDCREW_M3_DATABASE_DOCKER_ENDPOINT=docker.command[-1],

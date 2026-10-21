@@ -164,6 +164,21 @@ def require_database_url(value: str, run: str) -> int:
     raise ValueError("M3 database URL must name its own migrator and loopback database") from None
 
 
+def require_runtime_database_url(migration_url: str, runtime_url: str) -> str:
+    """The runtime role may connect only to the already-proven migrator's exact database."""
+    try:
+        migration, runtime = make_url(migration_url), make_url(runtime_url)
+        same_database = all(
+            getattr(runtime, key) == getattr(migration, key)
+            for key in ("drivername", "host", "port", "database", "query")
+        )
+        if runtime.username == "gridcrew" and runtime.password and same_database:
+            return runtime_url
+    except (ArgumentError, TypeError, ValueError):
+        pass
+    raise ValueError("runtime connection must use the same exact owned database") from None
+
+
 def require_owned_container(
     inspected: Mapping[str, Any],
     image: Mapping[str, Any],

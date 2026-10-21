@@ -54,7 +54,8 @@ async def test_publication_and_execution_facts_are_scoped_deferred_and_append_on
                 (
                     await connection.execute(
                         text(
-                            "SELECT tgname,tgenabled,tgdeferrable,tginitdeferred FROM pg_trigger "
+                            "SELECT tgname,tgenabled::text AS tgenabled,"
+                            "tgdeferrable,tginitdeferred FROM pg_trigger "
                             "WHERE tgrelid=to_regclass(:table) AND NOT tgisinternal"
                         ),
                         {"table": table},

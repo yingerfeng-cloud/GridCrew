@@ -218,7 +218,7 @@ BEGIN
                WHERE q.tenant_id=NEW.tenant_id AND q.result_id=r.id AND
                (q.body#>>'{latency,status}' IS DISTINCT FROM 'passed'
                OR q.body#>>'{cost,known_actual_cases}' IS DISTINCT FROM '60'
-               OR q.body#>>'{cost,unknown_actual_cases}' IS DISTINCT FROM '0')))
+               OR q.body#>>'{cost,unknown_actual_cases}' IS DISTINCT FROM '0'))
            OR source#>>'{funding,status}' IS DISTINCT FROM 'passed'
            OR source#>'{funding,reasons}' IS DISTINCT FROM '[]'::jsonb
            OR source#>>'{funding,candidate_checksum}' IS DISTINCT FROM NEW.candidate_checksum

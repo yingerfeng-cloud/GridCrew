@@ -15,10 +15,13 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.operations import Operations
+from alembic.runtime.environment import EnvironmentContext
+from alembic.script import ScriptDirectory
 from asyncpg import PostgresError  # type: ignore[import-untyped]
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.registry_models import VERSION_TABLES
-from sqlalchemy import inspect, text
+from sqlalchemy import Connection, inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
@@ -26,6 +29,7 @@ from scripts.m3_database_support import (
     inspect_owned_database,
     local_docker_command,
     migration_head,
+    require_runtime_database_url,
 )
 from tests.integration.test_m2_task_delivery import _seed_task_source
 
@@ -397,6 +401,16 @@ def owned_url() -> str:
     return value
 
 
+def owned_runtime_url() -> str:
+    migration = owned_url()
+    try:
+        return require_runtime_database_url(
+            migration, os.environ.get("GRIDCREW_M3_S1_TEST_RUNTIME_DATABASE_URL", "")
+        )
+    except ValueError:
+        pytest.fail("the exact owned database runtime connection is required")
+
+
 def migrate(url: str, target: str) -> None:
     config = Config(ROOT / "migrations/alembic.ini")
     previous = os.environ.get("GRIDCREW_DATABASE_URL")
@@ -408,6 +422,17 @@ def migrate(url: str, target: str) -> None:
             os.environ.pop("GRIDCREW_DATABASE_URL", None)
         else:
             os.environ["GRIDCREW_DATABASE_URL"] = previous
+
+
+def run_downgrade_guard(connection: Connection, revision: str) -> None:
+    """Exercise the target guard without an unrelated newer history guard masking it."""
+    assert revision in {"0020_m3_knowledge_manifest", "0021_m3_environment_snapshot"}
+    config = Config(ROOT / "migrations/alembic.ini")
+    script = ScriptDirectory.from_config(config)
+    with EnvironmentContext(config, script) as environment:
+        environment.configure(connection=connection)
+        with Operations.context(environment.get_context()):
+            script.get_revision(revision).module.downgrade()
 
 
 async def original_columns(connection: AsyncConnection) -> dict[str, list[str]]:
@@ -578,15 +603,23 @@ async def test_registry_constraints_and_runtime_role_cannot_overwrite(
                     text(f"UPDATE {stable} SET current_version = 999 WHERE id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
                     {"id": object_id},
                 )
-        async with connection.begin_nested():
-            await connection.execute(text("SET LOCAL ROLE gridcrew"))
+        await transaction.commit()
+    runtime = create_async_engine(owned_runtime_url())
+    try:
+        async with runtime.begin() as connection:
+            assert await connection.scalar(text("SELECT current_user")) == "gridcrew"
             with pytest.raises(DBAPIError, match="permission denied"):
                 async with connection.begin_nested():
                     await connection.execute(
                         text(f"UPDATE {versions} SET checksum = :sha WHERE object_id = :id"),  # noqa: S608 -- catalog-quoted or fixed allowlist identifier
                         {"sha": "c" * 64, "id": object_id},
                     )
-        await transaction.rollback()
+            assert await connection.scalar(
+                text(f"SELECT checksum FROM {versions} WHERE object_id = :id"),  # noqa: S608 -- fixed allowlist identifier
+                {"id": object_id},
+            ) == payload_checksum(payload)
+    finally:
+        await runtime.dispose()
     await engine.dispose()
 
 

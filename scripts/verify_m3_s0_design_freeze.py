@@ -34,6 +34,10 @@ DELIVERY_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s4_before_delivery_worker_2
 DELIVERY_LOCK_EXTENSION = Path(
     "docs/tasks/evidence/m3_s4_delivery_worker_lock_extension_20261017.json"
 )
+READER_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s5_before_evaluation_reader_20261021.lock")
+READER_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s5_evaluation_reader_lock_extension_20261021.json"
+)
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -446,6 +450,45 @@ def _delivery_lock_extension(root: Path, original: dict[str, object], current: b
         return False
 
 
+def _reader_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
+    """Recognize the already-recorded API reader's one existing workspace dependency."""
+    if _delivery_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, READER_LOCK_ARCHIVE) or not _owned_file(root, READER_LOCK_EXTENSION):
+        return False
+    try:
+        before = (root / READER_LOCK_ARCHIVE).read_bytes()
+        if not _delivery_lock_extension(root, original, before):
+            return False
+        expected_receipt = {
+            "schema_version": 1,
+            "scope": "existing_api_model_gateway_reader_edge_only",
+            "base_path": str(READER_LOCK_ARCHIVE),
+            "base_bytes": len(before),
+            "base_sha256": hashlib.sha256(before).hexdigest(),
+            "implementation_path": "uv.lock",
+            "implementation_bytes": len(current),
+            "implementation_sha256": hashlib.sha256(current).hexdigest(),
+        }
+        if not _same_json(json.loads((root / READER_LOCK_EXTENSION).read_text()), expected_receipt):
+            return False
+        expected = tomllib.loads(before.decode())
+        api = next(p for p in expected["package"] if p["name"] == "gridcrew-api")
+        api["dependencies"] = sorted(
+            [*api["dependencies"], {"name": "gridcrew-model-gateway"}], key=lambda p: p["name"]
+        )
+        api["metadata"]["requires-dist"] = sorted(
+            [
+                *api["metadata"]["requires-dist"],
+                {"name": "gridcrew-model-gateway", "editable": "packages/py/model_gateway"},
+            ],
+            key=lambda p: p["name"],
+        )
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError, StopIteration):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -510,7 +553,7 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _delivery_lock_extension(root, entry, content):
+            if path != Path("uv.lock") or not _reader_lock_extension(root, entry, content):
                 errors.append(f"frozen source changed: {path}")
     return errors
 

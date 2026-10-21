@@ -14,8 +14,11 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from asyncpg import PostgresError  # type: ignore[import-untyped]
+from gridcrew_application import ActorContext, AuthenticationMethod, MutationMetadata
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, AssemblyDraftSnapshot
+from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.models import EmployeeRelease
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -682,25 +685,63 @@ async def test_revocation_requires_matching_append_only_fact(
     async with engine.begin() as connection:
         body = await candidate_body(connection, ids)
         release = await insert_candidate(connection, ids, body)
-    params = {**ids, "new": release, "id": uuid4(), "op": uuid4()}
+    params: dict[str, Any] = {**ids, "new": release, "id": uuid4(), "op": uuid4()}
     revoke = text(
         "UPDATE employee_releases SET status = 'revoked', revoked_by = "
         ":owner, revoked_at = CURRENT_TIMESTAMP, revoke_reason = 'SQL "
         "invariant verification' WHERE id = :new"
     )
-    with pytest.raises(DBAPIError, match="revocation projection"):
+    insert_revocation = text(
+        "INSERT INTO employee_release_revocations (id, tenant_id, "
+        "employee_id, release_id, revoked_by, reason, operation_id, "
+        "request_hash) VALUES (:id, :tenant, :employee, :new, :owner, "
+        "'SQL invariant verification', :op, :sha)"
+    )
+    params["sha"] = "0" * 64
+    with pytest.raises(DBAPIError, match=r"revocation.*atomic"):
         async with engine.begin() as connection:
             await connection.execute(revoke, params)
-    async with engine.begin() as connection:
-        await connection.execute(revoke, params)
-        await connection.execute(
-            text(
-                "INSERT INTO employee_release_revocations (id, tenant_id, "
-                "employee_id, release_id, revoked_by, reason, operation_id, "
-                "request_hash) VALUES (:id, :tenant, :employee, :new, :owner, "
-                "'SQL invariant verification', :op, :sha)"
+    with pytest.raises(DBAPIError, match=r"revocation.*atomic"):
+        async with engine.begin() as connection:
+            await connection.execute(revoke, params)
+            await connection.execute(insert_revocation, params)
+    async with AsyncSession(engine) as session, session.begin():
+        await session.execute(revoke, params)
+        await session.execute(insert_revocation, params)
+        await append_change(
+            session,
+            context=ActorContext(
+                ids["owner"],
+                ActorType.HUMAN,
+                AuthenticationMethod.BROWSER_SESSION,
+                ids["tenant"],
+                uuid4(),
+                correlation_id="sql-revocation",
+                trace_id="sql-revocation",
             ),
-            {**params, "sha": "0" * 64},
+            metadata=MutationMetadata(
+                action="employee_release:revoke",
+                idempotency_key="employee-activation:" + str(params["op"]),
+                request_digest="0" * 64,
+                policy_versions=(),
+                reason="SQL invariant verification",
+            ),
+            object_type="employee_activation_operation",
+            object_id=params["op"],
+            object_version=1,
+            result={
+                "action": "revoke",
+                "release_id": str(release),
+                "revocation_id": str(params["id"]),
+                "employee_id": str(ids["employee"]),
+                "tenant_id": str(ids["tenant"]),
+                "actor_id": str(ids["owner"]),
+                "operation_id": str(params["op"]),
+                "request_checksum": "0" * 64,
+            },
+            before=None,
+            organization_id=ids["organization"],
+            workspace_id=None,
         )
     result = await SqlExecutionFactStore.from_engine(engine).get_release_qualification(
         ids["tenant"], release, workspace_id=ids["workspace"]

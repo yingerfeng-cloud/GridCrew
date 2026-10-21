@@ -41,7 +41,8 @@ async def test_capability_registration_roots_have_independent_scoped_fk_and_immu
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN ("
                         "'trg_skill_runs_graph','trg_skill_runs_guard',"
                         "'trg_tool_calls_graph','trg_tool_calls_guard','trg_capability_operation_guard')"
                     )
@@ -68,7 +69,8 @@ async def test_file_dispatch_has_actual_attempt_graph_and_immutable_guards() -> 
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN "
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN "
                         "('trg_file_tool_dispatch_graph','trg_file_tool_dispatch_guard',"
                         "'trg_file_tool_result_dispatch')"
                     )
@@ -95,7 +97,8 @@ async def test_document_dispatch_has_actual_attempt_environment_and_immutable_gu
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN "
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN "
                         "('trg_document_tool_dispatch_graph','trg_document_tool_dispatch_guard',"
                         "'trg_document_tool_result_dispatch')"
                     )
@@ -120,7 +123,8 @@ async def test_original_task_inputs_and_preparation_have_native_immutable_guards
             rows = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN ("
                         "'trg_task_agent_inputs_guard','trg_task_agent_preparation_guard',"
                         "'trg_task_agent_preparation_graph')"
                     )
@@ -153,7 +157,8 @@ async def test_model_journal_has_concrete_scoped_references_and_enabled_guards()
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN ("
                         "'trg_model_calls_guard','trg_model_calls_graph',"
                         "'trg_model_call_attempts_guard','trg_model_call_attempts_graph',"
                         "'trg_model_call_receipts_guard','trg_model_call_receipts_graph')"
@@ -181,7 +186,8 @@ async def test_model_send_binding_has_exact_attempt_fk_and_append_only_guards() 
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN ("
                         "'trg_model_send_binding_guard','trg_model_send_binding_graph',"
                         "'trg_model_attempt_send_binding_graph')"
                     )
@@ -214,7 +220,8 @@ async def test_model_input_evidence_has_scoped_fk_and_native_immutable_guards() 
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled FROM pg_trigger WHERE tgname IN ("
+                        "SELECT tgname,tgenabled::text AS tgenabled FROM pg_trigger "
+                        "WHERE tgname IN ("
                         "'trg_model_send_input_graph','trg_model_attempt_input_graph',"
                         "'trg_model_input_evidence_graph','trg_model_input_evidence_guard')"
                     )
@@ -246,7 +253,7 @@ async def test_capability_attempts_have_concrete_run_refs_and_deferred_counter_g
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled,tgdeferrable,tginitdeferred "
+                        "SELECT tgname,tgenabled::text AS tgenabled,tgdeferrable,tginitdeferred "
                         "FROM pg_trigger WHERE tgname IN ("
                         "'trg_skill_attempts_graph','trg_tool_attempts_graph','trg_skill_attempts_guard',"
                         "'trg_tool_attempts_guard','trg_skill_attempts_counter','trg_tool_attempts_counter',"
@@ -279,7 +286,8 @@ async def test_capability_results_have_scoped_output_graph_and_atomic_evidence_g
             guards = (
                 await connection.execute(
                     text(
-                        "SELECT tgname,tgenabled,tgdeferrable,tginitdeferred FROM pg_trigger "
+                        "SELECT tgname,tgenabled::text AS tgenabled,tgdeferrable,tginitdeferred "
+                        "FROM pg_trigger "
                         "WHERE tgname IN ("
                         "'trg_skill_run_results_graph','trg_tool_call_results_graph','trg_skill_run_results_guard',"
                         "'trg_tool_call_results_guard','trg_capability_result_evidence_guard','trg_capability_result_evidence_graph')"

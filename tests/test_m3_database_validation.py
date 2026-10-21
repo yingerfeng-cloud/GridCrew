@@ -51,6 +51,8 @@ def test_preparation_and_default_review_do_no_external_io_and_do_not_read_existi
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
         assert "do-not-read-or-copy" not in path.read_text()
     pack = verifier.load_pack(output / "plan.json")
+    assert support.require_runtime_database_url(pack.url, pack.runtime_url) == pack.runtime_url
+    assert pack.runtime_url not in repr(pack) and pack.url not in repr(pack)
     assert "do-not-read-or-copy" not in repr(pack)
     assert pack.url not in repr(pack)
     values = dotenv_values(output / "private.env", interpolate=False)
@@ -226,6 +228,32 @@ def test_url_errors_do_not_expose_credentials_or_accept_shared_targets(url: str)
     with pytest.raises(ValueError) as result:
         support.require_database_url(url, RUN)
     assert "private" not in str(result.value) and url not in str(result.value)
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["role", "database", "host", "port", "query", "malformed", "no_password"],
+)
+def test_runtime_connection_cannot_redirect_the_owned_target(change: str) -> None:
+    migration = "postgresql+asyncpg://gridcrew_migrator:private@127.0.0.1:25432/owned"
+    runtime = migration.replace("gridcrew_migrator", "gridcrew")
+    if change == "role":
+        runtime = runtime.replace("gridcrew:", "postgres:")
+    elif change == "database":
+        runtime = runtime.replace("/owned", "/shared")
+    elif change == "host":
+        runtime = runtime.replace("127.0.0.1", "192.0.2.1")
+    elif change == "port":
+        runtime = runtime.replace("25432", "25433")
+    elif change == "query":
+        runtime += "?host=elsewhere"
+    elif change == "malformed":
+        runtime = "broken-private-url"
+    else:
+        runtime = runtime.replace(":private@", "@")
+    with pytest.raises(ValueError) as result:
+        support.require_runtime_database_url(migration, runtime)
+    assert "private" not in str(result.value) and runtime not in str(result.value)
 
 
 def test_ambient_provider_docker_compose_database_and_pytest_overrides_are_not_inherited() -> None:
