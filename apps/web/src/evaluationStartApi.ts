@@ -11,11 +11,21 @@ export type EvaluationStartAttempt = {
   actor: string;
   tenant: string;
   key: string;
-  candidate: Candidate;
-  plan: Plan;
   payload: S["CreateEvaluationRunRequest"];
+  expected: {
+    organization_id: string | null;
+    workspace_id: string;
+    release_version: number;
+    configuration_checksum: string;
+    dataset: S["DatasetVersionReference"];
+    case_ids: string[];
+  };
   mayHaveCommitted: boolean;
 };
+export type EvaluationStartReference = Pick<
+  S["EvaluationRunReceipt"],
+  "run_id" | "checksum" | "created_at"
+>;
 export class EvaluationStartError extends Error {
   constructor(
     message: string,
@@ -73,8 +83,14 @@ export function evaluationStartAttempt(
     tenant: principal.selected_tenant_id,
     key: crypto.randomUUID(),
     mayHaveCommitted: false,
-    candidate,
-    plan,
+    expected: {
+      organization_id: candidate.snapshot.scope.organization_id ?? null,
+      workspace_id: candidate.evaluation_workspace_id,
+      release_version: candidate.snapshot.release_version,
+      configuration_checksum: plan.configuration_checksum,
+      dataset: plan.dataset,
+      case_ids: plan.cases.map((item) => item.case_id),
+    },
     payload: {
       release_id: candidate.release_id,
       candidate_checksum: candidate.checksum,
@@ -89,6 +105,7 @@ export function evaluationStartAttempt(
 export async function submitEvaluationStart(
   attempt: EvaluationStartAttempt,
   principal: CurrentPrincipal,
+  onAccepted?: (reference: EvaluationStartReference) => void,
 ): Promise<S["EvaluationRunView"]> {
   if (attempt.actor !== principal.principal_id || attempt.tenant !== principal.selected_tenant_id)
     throw new EvaluationStartError(
@@ -124,7 +141,7 @@ export async function submitEvaluationStart(
   }
   try {
     const { data, headers } = accepted;
-    const cases = new Set(attempt.plan.cases.map((c) => c.case_id));
+    const cases = new Set(attempt.expected.case_ids);
     if (
       !realId(data.run_id) ||
       !/^[0-9a-f]{64}$/.test(data.checksum) ||
@@ -142,29 +159,52 @@ export async function submitEvaluationStart(
       headers.get("Location") !== `/api/v1/evaluation-runs/${data.run_id}`
     )
       throw new Error("评测创建回执与完整三轮任务不一致");
-    const run = await request<S["EvaluationRunView"]>(`/api/v1/evaluation-runs/${data.run_id}`, {
-      cache: "no-store",
-    });
-    const { payload: p, plan, candidate: c } = attempt;
+    const reference = { run_id: data.run_id, checksum: data.checksum, created_at: data.created_at };
+    onAccepted?.(reference);
+    return await readEvaluationStartRun(attempt, reference, principal);
+  } catch (error) {
+    // A successful creation can have committed even if its subsequent read is denied.
+    throw new EvaluationStartError(
+      error instanceof Error ? error.message : "评测运行尚未确认",
+      true,
+    );
+  }
+}
+
+export async function readEvaluationStartRun(
+  attempt: EvaluationStartAttempt,
+  reference: EvaluationStartReference,
+  principal: CurrentPrincipal,
+): Promise<S["EvaluationRunView"]> {
+  if (attempt.actor !== principal.principal_id || attempt.tenant !== principal.selected_tenant_id)
+    throw new EvaluationStartError("身份或租户已变化，不能查询原评测请求", true);
+  try {
+    const run = await request<S["EvaluationRunView"]>(
+      `/api/v1/evaluation-runs/${reference.run_id}`,
+      {
+        cache: "no-store",
+      },
+    );
+    const { payload: p, expected } = attempt;
     if (
-      run.run_id !== data.run_id ||
-      run.checksum !== data.checksum ||
+      run.run_id !== reference.run_id ||
+      run.checksum !== reference.checksum ||
       run.created_by !== attempt.actor ||
-      run.created_at !== data.created_at ||
+      run.created_at !== reference.created_at ||
       run.scope.tenant_id !== attempt.tenant ||
-      run.scope.organization_id !== c.snapshot.scope.organization_id ||
-      run.scope.workspace_id !== c.evaluation_workspace_id ||
+      (run.scope.organization_id ?? null) !== expected.organization_id ||
+      run.scope.workspace_id !== expected.workspace_id ||
       run.candidate.kind !== "employee_release" ||
       run.candidate.object_id !== p.release_id ||
-      run.candidate.version !== c.snapshot.release_version ||
+      run.candidate.version !== expected.release_version ||
       run.candidate.checksum !== p.candidate_checksum ||
       run.suite_id !== p.suite_id ||
       run.suite_version !== p.suite_version ||
       run.suite_checksum !== p.suite_checksum ||
-      run.configuration_checksum !== plan.configuration_checksum ||
-      run.dataset.dataset_id !== plan.dataset.dataset_id ||
-      run.dataset.version !== plan.dataset.version ||
-      run.dataset.checksum !== plan.dataset.checksum ||
+      run.configuration_checksum !== expected.configuration_checksum ||
+      run.dataset.dataset_id !== expected.dataset.dataset_id ||
+      run.dataset.version !== expected.dataset.version ||
+      run.dataset.checksum !== expected.dataset.checksum ||
       run.human_approval?.approver_principal_id !== p.human_approval.approver_principal_id ||
       (run.human_approval?.escalation_principal_id ?? null) !==
         (p.human_approval.escalation_principal_id ?? null) ||
@@ -177,7 +217,6 @@ export async function submitEvaluationStart(
       throw new Error("评测运行回读与原候选、套件或人工指派不一致");
     return run;
   } catch (error) {
-    // A successful creation can have committed even if its subsequent read is denied.
     throw new EvaluationStartError(
       error instanceof Error ? error.message : "评测运行尚未确认",
       true,

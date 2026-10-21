@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-21T22:52:23.468507+00:00",
+  "input_commit": "b05cd045e875ef95757da00eda642f5262a364ee",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "scope": "frontend_evaluation_original_request_recovery_across_refresh_login_and_tabs",
+  "source_files": [
+    {
+      "path": "apps/web/src/EvaluationRunStart.tsx",
+      "bytes": 9100,
+      "sha256": "94d23d4aa81afc2612be11de226c9f0e83ec3462637ddd8a524fd093164ff008"
+    },
+    {
+      "path": "apps/web/src/evaluationStartApi.ts",
+      "bytes": 8835,
+      "sha256": "60a98807f41c48017d3f597fdac62a881a6ec40f488a53157dc6400078ac6a57"
+    },
+    {
+      "path": "apps/web/src/evaluationStartJournal.ts",
+      "bytes": 8600,
+      "sha256": "4ca3e1694ea24fa2242cd31876803b65d8dc26b4fc7d3504fffa587454178a41"
+    },
+    {
+      "path": "apps/web/src/evaluationStartRecovery.ts",
+      "bytes": 5544,
+      "sha256": "240fe742dbc0df0f3468c5157746c73ca6203b4c02e37a5115f20a5163bbd754"
+    },
+    {
+      "path": "apps/web/tests/CandidateEvaluationPreview.test.tsx",
+      "bytes": 13373,
+      "sha256": "2e1501ff7cd65ea23d9821ce3bbf67ad328237bd0022d793657af706da9b67d8"
+    },
+    {
+      "path": "apps/web/tests/EvaluationRunStart.test.tsx",
+      "bytes": 8837,
+      "sha256": "8be19a2b045be777cd4fe8525a7ed7f05e2aee3f86aa42073f0187959c117758"
+    },
+    {
+      "path": "apps/web/tests/evaluationStartRecovery.test.ts",
+      "bytes": 12465,
+      "sha256": "b15dbe0b106046a9905e9db0905f57198afe1633a8c796cc56a3eb3a14b6ddd0"
+    },
+    {
+      "path": "apps/web/tests/fixtures/evaluationBrowser.ts",
+      "bytes": 1276,
+      "sha256": "e90284e39a41bd7a75665b4a5e09ee0bcec682375e924e5eff532e9a86a05635"
+    },
+    {
+      "path": "scripts/verify_m3_evaluation_recovery_browser.mjs",
+      "bytes": 9125,
+      "sha256": "afc6ef0ce70d9e6b5a3666a595092569921e0f12846829ad67271dfe08cbbe8a"
+    }
+  ],
+  "unchanged_sources": [
+    {
+      "path": "uv.lock",
+      "bytes": 192896,
+      "sha256": "350467cc750f7bbca54d9b9004c9096f6a094e42eb07952cfa611f922cf2eed6"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 142628,
+      "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+    },
+    {
+      "path": "apps/web/tests/fixtures/evaluation-read.json",
+      "bytes": 931092,
+      "sha256": "9942119377b94e946373b24a89a12897678ff55ed2c5e0597b46a5e7fe2da763"
+    }
+  ],
+  "checks": [
+    {
+      "label": "format-edit",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--write",
+        "apps/web/src/evaluationStartApi.ts",
+        "apps/web/src/evaluationStartJournal.ts",
+        "apps/web/src/evaluationStartRecovery.ts",
+        "apps/web/src/EvaluationRunStart.tsx"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:28:16.256151+00:00",
+      "duration_seconds": 0.36745058302767575,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-edit-status.json",
+        "bytes": 363,
+        "sha256": "31c830a4395e00408f0ccb51109c053216492862ddaafa7a909a5fa5edc6c5db"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-edit.log",
+        "bytes": 169,
+        "sha256": "ca1a34025c3b4952e9d00c61beebeacb22a1dd343c0169b1c2f12b34e29c4f75"
+      }
+    },
+    {
+      "label": "types-first",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "typecheck"
+      ],
+      "exit": 2,
+      "started_at": "2026-10-21T22:28:16.779508+00:00",
+      "duration_seconds": 2.170218708924949,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-first-status.json",
+        "bytes": 194,
+        "sha256": "0eaa535121911a601006bdb1ccba3ff4d4f4920dc8ac052d5fed2284ae54e459"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-first.log",
+        "bytes": 257,
+        "sha256": "5176cd4872695358501dcbfcca2967f022c75bda1dbb08833d0a8bdde7c4c949"
+      }
+    },
+    {
+      "label": "format-tests",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--write",
+        "apps/web/src/evaluationStartJournal.ts",
+        "apps/web/src/EvaluationRunStart.tsx",
+        "apps/web/tests/fixtures/evaluationBrowser.ts",
+        "apps/web/tests/EvaluationRunStart.test.tsx",
+        "apps/web/tests/CandidateEvaluationPreview.test.tsx",
+        "apps/web/tests/evaluationStartRecovery.test.ts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:34:44.621178+00:00",
+      "duration_seconds": 0.3724814999150112,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-tests-status.json",
+        "bytes": 487,
+        "sha256": "d54343d416a8b87f7e6d25fe27c7cc5fad27260aec3223b8ea81287a6ddf0285"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-tests.log",
+        "bytes": 313,
+        "sha256": "458b11ed5dff7f84e91e5a750d32541534d47ff3cedfa2742957b0176cdbfe13"
+      }
+    },
+    {
+      "label": "web-first",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "vitest",
+        "run",
+        "tests/evaluationStartApi.test.ts",
+        "tests/evaluationStartRecovery.test.ts",
+        "tests/EvaluationRunStart.test.tsx",
+        "tests/CandidateEvaluationPreview.test.tsx",
+        "--maxWorkers=2",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=.tools/m3-evaluation-recovery-first.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T22:34:45.171026+00:00",
+      "duration_seconds": 3.4310592090478167,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-first-status.json",
+        "bytes": 522,
+        "sha256": "ef7130d5b28c46714c2c8e136daa9375d8a5dcafdcd71e984fc31329cd0cea74"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-first.log",
+        "bytes": 14941,
+        "sha256": "80d6be55a57b0ac92ceb1ee644631ad8193c835d2be3fd7ad41770a3db21b8e9"
+      },
+      "junit": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-first.xml",
+        "bytes": 26533,
+        "sha256": "0cfe13e12cb924f15c5ce56d15238714d069321fe88f866801a2025114ee1617"
+      },
+      "result": {
+        "cases": 49,
+        "passed": 47,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "types-corrected",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "typecheck"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:34:45.170542+00:00",
+      "duration_seconds": 2.9839310829993337,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-corrected-status.json",
+        "bytes": 195,
+        "sha256": "11561550e202ceeb2aad9442baecd4fb19d1179fb3b3daa013d588139c192f83"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-corrected.log",
+        "bytes": 23,
+        "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+      }
+    },
+    {
+      "label": "lint-first",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "lint"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T22:34:45.170542+00:00",
+      "duration_seconds": 4.811753625050187,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/lint-first-status.json",
+        "bytes": 189,
+        "sha256": "9d1eb94742de44c4cfa9f4a842efbe21c4d48e3d754441e895faebed1a3bc5f5"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/lint-first.log",
+        "bytes": 642,
+        "sha256": "874086e8ae9295a3107c60c3340eefbe7d49e8dc169c80c0f09c0cfd0192593a"
+      }
+    },
+    {
+      "label": "format-corrected",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--write",
+        "apps/web/tests/EvaluationRunStart.test.tsx",
+        "apps/web/tests/evaluationStartRecovery.test.ts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:40:47.563983+00:00",
+      "duration_seconds": 0.3138128749560565,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-corrected-status.json",
+        "bytes": 288,
+        "sha256": "3cbfb2e3105e5c05a811a874c911d8a66e435d9cc9775c9152f40a056b501aff"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-corrected.log",
+        "bytes": 112,
+        "sha256": "11ebc252ed2d27fa6e8d5e27a2af1a8d953cb42e7ff222f2c5b390ec5223081c"
+      }
+    },
+    {
+      "label": "web-corrected",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "vitest",
+        "run",
+        "tests/evaluationStartApi.test.ts",
+        "tests/evaluationStartRecovery.test.ts",
+        "tests/EvaluationRunStart.test.tsx",
+        "tests/CandidateEvaluationPreview.test.tsx",
+        "--maxWorkers=2",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=/Users/joiefu/Project/GridCrew/.tools/m3-evaluation-recovery-20261022/web-corrected.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:40:48.050512+00:00",
+      "duration_seconds": 3.0518179999198765,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-corrected-status.json",
+        "bytes": 570,
+        "sha256": "c74012a2f1fc3e1f5e304684055eb55994f8b7ec4a469391f6d956de37021d43"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-corrected.log",
+        "bytes": 3469,
+        "sha256": "3f8c41f7daff0823a4f7f45d5de7b58780df61d2952606b351dde71033eca28f"
+      },
+      "junit": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-corrected.xml",
+        "bytes": 11617,
+        "sha256": "151a5c47208b37da4ab107037fb91067b3f3958579a963dbd8ad431a278439e0"
+      },
+      "result": {
+        "cases": 52,
+        "passed": 52,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "types-current",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "typecheck"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:40:48.050671+00:00",
+      "duration_seconds": 2.963482208084315,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-current-status.json",
+        "bytes": 194,
+        "sha256": "5c543ddeaa77a3dd3e74c4e0e00cbde105b04b6f6af26271e4d96c22c52ee42d"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/types-current.log",
+        "bytes": 23,
+        "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+      }
+    },
+    {
+      "label": "lint-current",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "lint"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:40:48.050512+00:00",
+      "duration_seconds": 4.624625124968588,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/lint-current-status.json",
+        "bytes": 189,
+        "sha256": "a828987de54cbfdd80f455badefca58bc4dc6413d2c4e7b4695e01b55830751c"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/lint-current.log",
+        "bytes": 51,
+        "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+      }
+    },
+    {
+      "label": "browser-install-help",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "playwright",
+        "install",
+        "--help"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:37:34.840041+00:00",
+      "duration_seconds": 1.0086639580549672,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-install-help-status.json",
+        "bytes": 237,
+        "sha256": "44efcd98eb2c88a4811b56a55a8149c76e17597b0d723a0db408add5a5239a93"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-install-help.log",
+        "bytes": 753,
+        "sha256": "e61ef4785d95d07787c8fba1af45072cdf5e0da3b85c8925eeaf01b1672d84f3"
+      }
+    },
+    {
+      "label": "browser-plan",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "playwright",
+        "install",
+        "chromium",
+        "--only-shell",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:40:49.411311+00:00",
+      "duration_seconds": 0.6855025000404567,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-plan-status.json",
+        "bytes": 276,
+        "sha256": "3d68c28424f745ee01bf60130d4e3ea5430f67c09d76dd085567d58a40328317"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-plan.log",
+        "bytes": 826,
+        "sha256": "d5ef56ce7d7568504fc95568379358d8048ab4de654575a7fc1683d3f7b1943b"
+      }
+    },
+    {
+      "label": "browser-install",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "playwright",
+        "install",
+        "chromium",
+        "--only-shell"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:42:22.214118+00:00",
+      "duration_seconds": 8.545628749998286,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-install-status.json",
+        "bytes": 258,
+        "sha256": "743ca58e7aff1a382779824bbb0d727f7a448bf586252190902e3bd8973b3c81"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/browser-install.log",
+        "bytes": 4605,
+        "sha256": "dcc24b098003cd487977808e85ae377671b0e5a25fdd009d442df3a2d4c4a0a3"
+      }
+    },
+    {
+      "label": "probe-syntax",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "--check",
+        "scripts/verify_m3_evaluation_recovery_browser.mjs"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:44:11.117856+00:00",
+      "duration_seconds": 0.04447758290916681,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/probe-syntax-status.json",
+        "bytes": 257,
+        "sha256": "a78c435c040f08f870e0fef0736102ca98c3c842caeccf58c4b25adb5591640c"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/probe-syntax.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "probe-format",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--write",
+        "scripts/verify_m3_evaluation_recovery_browser.mjs"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:44:11.317088+00:00",
+      "duration_seconds": 0.31223649997264147,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/probe-format-status.json",
+        "bytes": 242,
+        "sha256": "4916016c5fced8d5bc87565de4937b63f3a9102b5eace5096759844096f55881"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/probe-format.log",
+        "bytes": 55,
+        "sha256": "477be9d7becf2bfe65eebc39b7b1e5bbfa31ccade6ef10ef4d0aa7efba0f3ba7"
+      }
+    },
+    {
+      "label": "native-browser-first",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/verify_m3_evaluation_recovery_browser.mjs",
+        ".tools/m3-evaluation-recovery-20261022/native-browser-first"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:47:34.311904+00:00",
+      "duration_seconds": 2.535716165904887,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/native-browser-first-status.json",
+        "bytes": 307,
+        "sha256": "c7b6ed5a8b8f627d9c4110a7bec8d947cf65230110f3679c00d663d1f3b62edd"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/native-browser-first.log",
+        "bytes": 84,
+        "sha256": "50e3fae5bc020535378a3e09ff46319d0ca817fc7bd4dad44825ef528f5654d3"
+      }
+    },
+    {
+      "label": "web-all",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "vitest",
+        "run",
+        "--maxWorkers=2",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=/Users/joiefu/Project/GridCrew/.tools/m3-evaluation-recovery-20261022/web-all.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:48:07.404170+00:00",
+      "duration_seconds": 36.82718362507876,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-all-status.json",
+        "bytes": 388,
+        "sha256": "00786c83c17c19d963303ecb113044298c2354c79a3f73a83e9aa23114e3dae2"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-all.log",
+        "bytes": 116869,
+        "sha256": "91de8146bdff541766515f082bfeb0135e208ea1b8493f82ca330d8841ef4130"
+      },
+      "junit": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-all.xml",
+        "bytes": 160610,
+        "sha256": "8e9b82d0185722c941420c87e4675d48340d00dc081da2acb459775a56d8da0d"
+      },
+      "result": {
+        "cases": 503,
+        "passed": 503,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "web-build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "build"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:48:07.404076+00:00",
+      "duration_seconds": 0.6018726660404354,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-build-status.json",
+        "bytes": 191,
+        "sha256": "7d55474adf2a5f6976f80ed10429948ad3bebcd89ae2659370a1a7a38a691282"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/web-build.log",
+        "bytes": 736,
+        "sha256": "eeeb013829099ab1fe0411bbe85c5ab6847cec182c588cbcf34d0fa9eab76e72"
+      }
+    },
+    {
+      "label": "contracts-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:49:31.851624+00:00",
+      "duration_seconds": 2.974300790927373,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/contracts-final-status.json",
+        "bytes": 196,
+        "sha256": "f88cfd1e19d1191ca629bd5c068bc8638d254eb47838939d15016c08b91b4b38"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/contracts-final.log",
+        "bytes": 506,
+        "sha256": "4d02d8c9ab36b870f59207501c13a57fae3e369bd4545d74a97c2f0c50e4b6fc"
+      }
+    },
+    {
+      "label": "s0-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:49:31.851584+00:00",
+      "duration_seconds": 2.9344480839790776,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/s0-final-status.json",
+        "bytes": 198,
+        "sha256": "a2cdf2fcda8d455b971e461ea10dfa452f0e7b6deb3d9248196a23bb6541d9a4"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/s0-final.log",
+        "bytes": 74,
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+      }
+    },
+    {
+      "label": "format-final",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "apps/web/src/EvaluationRunStart.tsx",
+        "apps/web/src/evaluationStartApi.ts",
+        "apps/web/src/evaluationStartJournal.ts",
+        "apps/web/src/evaluationStartRecovery.ts",
+        "apps/web/tests/CandidateEvaluationPreview.test.tsx",
+        "apps/web/tests/EvaluationRunStart.test.tsx",
+        "apps/web/tests/evaluationStartRecovery.test.ts",
+        "apps/web/tests/fixtures/evaluationBrowser.ts",
+        "scripts/verify_m3_evaluation_recovery_browser.mjs"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T22:52:03.324226+00:00",
+      "duration_seconds": 0.41613904188852757,
+      "status": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-final-status.json",
+        "bytes": 634,
+        "sha256": "dd3b354fa1acb9ccc49bf78321b6f0bfc48225fdd83d1df90116c2b97900b941"
+      },
+      "log": {
+        "path": ".tools/m3-evaluation-recovery-20261022/format-final.log",
+        "bytes": 66,
+        "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+      }
+    }
+  ],
+  "private_refs": [
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/build_evidence.py",
+      "bytes": 6769,
+      "sha256": "cdeaaa8aafd3ad4da3c9ba723e272e5319eddc45095c6ba80133c62bad8cf7e0"
+    },
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/run.py",
+      "bytes": 547,
+      "sha256": "cd7e46c44ce4438aa6fafdfee9dff768ad06cc759ba31a3a9913a048f1330a4a"
+    },
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/run_browser.py",
+      "bytes": 651,
+      "sha256": "98daecd04e2f5aa199e78261a127b2eb9bed3950494ba8e62471e3d3298d4bec"
+    },
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/source-snapshot.json",
+      "bytes": 1507,
+      "sha256": "6dfacc5dc0938aaebc41e26dc5074fbed1856c0550898bdc7fd1915cc31a6112"
+    },
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/native-browser-first/result.json",
+      "bytes": 767,
+      "sha256": "35873ea4831ac0d22b90fe6d1f0b18e888bc6a823f4240b80e5c32357a6a3605"
+    },
+    {
+      "path": ".tools/m3-evaluation-recovery-20261022/native-browser-first/journal.js",
+      "bytes": 8265,
+      "sha256": "365dabadfd888c3879cae191735f3dda43bfb7bf86c9e033cc7cdbecbfa53e8b"
+    }
+  ],
+  "validation_limits": {
+    "frontend_junit_cases": 503,
+    "frontend_test_files": 50,
+    "focused_junit_cases_included_in_full_suite": 52,
+    "native_browser_platform_cases": 4,
+    "native_browser_module": "production evaluationStartJournal.ts only, blank owned page",
+    "native_storage_locks_tab_close_reload_browser_restart": "actual isolated Chromium",
+    "jsdom_browser_lock": "explicit test software port",
+    "business_api_requests": "declared software responses only",
+    "browser_sdk": "Playwright 1.60.0 already locked, not a new dependency",
+    "browser_build": "Chromium Headless Shell 148.0.7778.96 revision 1223",
+    "browser_cache_and_profile": "owned private directories, no existing user profile",
+    "browser_profile_and_binaries_hashed": false,
+    "loopback_listener_and_browser_closed": true,
+    "overlapping_runs_not_added": true,
+    "actual_credentials_read_or_hashed": false,
+    "real_model_generation_calls": 0,
+    "gridcrew_preview_or_business_browser_e2e_runs": 0,
+    "real_postgresql_docker_oidc_s3_temporal_runs": 0,
+    "full_m0_m3_acceptance_passed": false,
+    "calibration_exception_approved": false,
+    "browser_storage_is_authoritative_or_tamper_evidence": false,
+    "real_runtime_assets_and_precise_model_metering_pending": true
+  },
+  "post_manifest_verification_paths": [
+    ".tools/m3-evaluation-recovery-20261022/baseline-final-status.json",
+    ".tools/m3-evaluation-recovery-20261022/security-final-status.json",
+    ".tools/m3-evaluation-recovery-20261022/evidence-final-status.json"
+  ]
+}

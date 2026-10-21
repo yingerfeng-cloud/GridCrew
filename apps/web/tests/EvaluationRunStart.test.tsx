@@ -1,10 +1,11 @@
 // Actual JSDOM controls with declared synthetic HTTP; no running frontend or model calls.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { EvaluationRunStart } from "../src/EvaluationRunStart";
 import type { EvaluationStartAttempt } from "../src/evaluationStartApi";
 import { startResponse as json, startVectors } from "./evaluationStartVectors";
+import { installEvaluationBrowser } from "./fixtures/evaluationBrowser";
 
 const actions = [
   "evaluation:run",
@@ -13,9 +14,14 @@ const actions = [
   "employee_assembly:read",
   "employee_release:read",
 ];
+let restoreBrowser: () => void;
+beforeEach(() => {
+  restoreBrowser = installEvaluationBrowser();
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  restoreBrowser();
 });
 function mount(checked = true, grants = actions) {
   const f = startVectors();
@@ -39,6 +45,27 @@ function mount(checked = true, grants = actions) {
   );
   const view = render(renderValue());
   return { ...f, original, onLockChange, view, renderValue };
+}
+
+function restoreView(f: ReturnType<typeof startVectors>, principal = f.principal) {
+  const original = { current: null as EvaluationStartAttempt | null };
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const view = render(
+    <QueryClientProvider client={client}>
+      <EvaluationRunStart
+        principal={principal}
+        candidate={f.candidate}
+        plan={undefined}
+        checked={undefined}
+        actions={actions}
+        original={original}
+        onLockChange={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  return { original, view };
 }
 
 it("requires explicit scope actions and a checked human assignment", () => {
@@ -69,7 +96,7 @@ it("registers once and shows the actual read-back run without a passing score", 
   await screen.findByText("评测任务已登记，尚未评分");
   expect(screen.getByText(new RegExp(f.run.run_id))).toBeInTheDocument();
   expect(mounted.onLockChange).toHaveBeenCalledWith(true);
-  expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "查询已登记评测" })).toBeDisabled();
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(screen.queryByText("评测通过")).not.toBeInTheDocument();
 });
@@ -113,4 +140,70 @@ it("allows corrected selection after a definite server rejection", async () => {
   await waitFor(() => expect(f.original.current).toBeNull());
   expect(f.onLockChange).toHaveBeenLastCalledWith(false);
   expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeEnabled();
+});
+
+it("restores after unmount and re-login without rechecking or automatically sending", async () => {
+  const f = startVectors();
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockRejectedValueOnce(new TypeError("software lost receipt"))
+    .mockResolvedValueOnce(
+      json(f.receipt, 202, { Location: `/api/v1/evaluation-runs/${f.run.run_id}` }),
+    )
+    .mockResolvedValueOnce(json(f.run));
+  vi.stubGlobal("fetch", fetch);
+  const first = mount();
+  fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
+  await screen.findByText("评测创建结果尚未确认");
+  first.view.unmount();
+  restoreView(f, { ...f.principal, csrf_token: "new-session-csrf" });
+  await screen.findByText("已找到本机保存的原评测请求");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "重试原评测请求" }));
+  await screen.findByText("评测任务已登记，尚未评分");
+  expect(fetch.mock.calls[0]![1]!.body).toBe(fetch.mock.calls[1]![1]!.body);
+  expect(new Headers(fetch.mock.calls[0]![1]!.headers).get("Idempotency-Key")).toBe(
+    new Headers(fetch.mock.calls[1]![1]!.headers).get("Idempotency-Key"),
+  );
+  expect(new Headers(fetch.mock.calls[1]![1]!.headers).get("X-CSRF-Token")).toBe(
+    "new-session-csrf",
+  );
+});
+
+it("uses read-only recovery after an accepted receipt even when its first read was denied", async () => {
+  const f = startVectors();
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(
+      json(f.receipt, 202, { Location: `/api/v1/evaluation-runs/${f.run.run_id}` }),
+    )
+    .mockResolvedValueOnce(json({ error: { code: "GC-FORBIDDEN", message: "revoked" } }, 403))
+    .mockResolvedValueOnce(json(f.run));
+  vi.stubGlobal("fetch", fetch);
+  const first = mount();
+  fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
+  await screen.findByText("评测创建结果尚未确认");
+  first.view.unmount();
+  restoreView(f);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole("button", { name: "查询已登记评测" }));
+  await screen.findByText("评测任务已登记，尚未评分");
+  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+});
+
+it("does not expose a previous actor's saved request to a different logged-in actor", async () => {
+  const f = startVectors();
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockRejectedValue(new TypeError("software lost receipt"));
+  vi.stubGlobal("fetch", fetch);
+  const first = mount();
+  fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
+  await screen.findByText("评测创建结果尚未确认");
+  const key = first.original.current!.key;
+  first.view.unmount();
+  restoreView(f, { ...f.principal, principal_id: crypto.randomUUID() });
+  expect(screen.queryByText(key, { exact: false })).not.toBeInTheDocument();
+  expect(screen.queryByText("已找到本机保存的原评测请求")).not.toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

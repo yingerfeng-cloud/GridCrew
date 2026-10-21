@@ -1,11 +1,12 @@
 import type { components } from "@gridcrew/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { CandidateEvaluationPreview } from "../src/CandidateEvaluationPreview";
 import candidateFixture from "./fixtures/candidate-history.json";
 import { startVectors } from "./evaluationStartVectors";
+import { installEvaluationBrowser } from "./fixtures/evaluationBrowser";
 
 type Schemas = components["schemas"];
 const candidate = candidateFixture.receipt as Schemas["AssemblyCandidateView"];
@@ -106,9 +107,14 @@ async function selectSuite() {
   await waitFor(() => expect(screen.getByRole("button", { name: "核对评测配置" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "核对评测配置" }));
 }
+let restoreBrowser: () => void;
+beforeEach(() => {
+  restoreBrowser = installEvaluationBrowser();
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  restoreBrowser();
 });
 
 it("does not fetch preview metadata without explicit evaluation read", () => {
