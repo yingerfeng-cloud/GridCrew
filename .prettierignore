@@ -17,4 +17,19 @@ tests/fixtures/m3_history/task_agent_before_step_admission_cancel.json
 tests/fixtures/m3_history/task_agent_before_step_admission_success.json
 tests/fixtures/m3_history/input_continuation_20261017/*_parent.json
 tests/fixtures/m3_history/input_continuation_20261017/*_child.json
+# Native approval source bytes are hash-pinned and read independently of formatting.
+tests/fixtures/m3_history/approval_result_20261019/child.json
+tests/fixtures/m3_history/approval_result_20261019/manifest.json
+tests/fixtures/m3_history/approval_result_20261019/native.json
+tests/fixtures/m3_history/approval_result_20261019/parent.json
+# Native Schedule histories, original command receipts and their exact indexes.
+tests/fixtures/m3_schedule_patch_receipts/continued-native-results.json
+tests/fixtures/m3_schedule_patch_receipts/continued-native-system-0.json
+tests/fixtures/m3_schedule_patch_receipts/continued-native-system-1.json
+tests/fixtures/m3_schedule_patch_receipts/direct-native-results.json
+tests/fixtures/m3_schedule_patch_receipts/direct-native-system-0.json
+tests/fixtures/m3_schedule_patch_receipts/fixture-index.json
+tests/fixtures/m3_schedule_stop_native/fixture-index.json
+tests/fixtures/m3_schedule_stop_native/native-results.json
+tests/fixtures/m3_schedule_stop_native/native-stopped-occurrence.json
 uv.lock

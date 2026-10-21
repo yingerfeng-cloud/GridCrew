@@ -13,3 +13,4 @@
 - [ADR-010 外部 AI 平台作为 Skill 提供者](ADR-010-external-ai-platforms-as-skill-providers.md)
 - [ADR-011 领域身份、权限与执行边界](ADR-011-domain-identity-and-execution-boundaries.md)
 - [ADR-012 M2 最小可执行员工快照与 M3 发布能力边界](ADR-012-m2-minimal-executable-release.md) - Accepted，用户于 2026-09-22 批准最小前置范围；不代表 M2 开工。
+- [ADR-013 M3 默认关闭的有界模型校准](ADR-013-m3-bounded-model-calibration.md) - Accepted，2026-10-22 仅设计与实施获批；运行未授权，正式计量与发布门禁保持。

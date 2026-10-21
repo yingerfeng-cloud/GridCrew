@@ -46,12 +46,8 @@
               "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "schema_version": 1
             },
-            "responsibilities": [
-              "分析合成文本"
-            ],
-            "prohibited_goals": [
-              "禁止越权"
-            ],
+            "responsibilities": ["分析合成文本"],
+            "prohibited_goals": ["禁止越权"],
             "escalation_rules": [],
             "workflow": {
               "reference": {
@@ -196,9 +192,7 @@
             "type": "object",
             "description": "合成契约"
           },
-          "policy_references": [
-            "00000000-0000-0000-0000-000000000012:1"
-          ],
+          "policy_references": ["00000000-0000-0000-0000-000000000012:1"],
           "dependency_manifest": {
             "schema_version": 2,
             "scope": {
@@ -475,12 +469,8 @@
               "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "schema_version": 1
             },
-            "responsibilities": [
-              "分析合成文本"
-            ],
-            "prohibited_goals": [
-              "禁止越权"
-            ],
+            "responsibilities": ["分析合成文本"],
+            "prohibited_goals": ["禁止越权"],
             "escalation_rules": [],
             "workflow": {
               "reference": {
@@ -625,9 +615,7 @@
             "type": "object",
             "description": "合成契约"
           },
-          "policy_references": [
-            "00000000-0000-0000-0000-000000000012:1"
-          ],
+          "policy_references": ["00000000-0000-0000-0000-000000000012:1"],
           "dependency_manifest": {
             "schema_version": 2,
             "scope": {

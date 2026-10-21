@@ -1,5 +1,7 @@
 # 实施证据索引
 
+- [M3 S7 软件回归准备与原件保护](m3_s7_software_preparation_20261022.json) - 13 份原件／索引、506 项 TypeScript、44 项归档定向及生产转换器 Replay；完整 Python 超时无 JUnit，不计通过，校准仅设计／实施已批准。
+
 - [M3 S5 评测请求刷新与登录恢复](m3_s5_evaluation_recovery_20261022.json) - 九份源码／测试／原生探针、真实失败与 503 项前端、四项 Chromium 存储／锁／关闭重启证明；不是 GridCrew 业务 E2E 或真实模型验收。
 
 - [M3 S3 预算拒绝与核验费用观测](m3_s3_budget_observation_20261022.json) - 12 份源码、真实失败与软件／环回／原生重试和 Replay，确认零费用、回滚及诊断缺口；不代表真实账户费用或完整部署。

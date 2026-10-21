@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from gridcrew_temporal_workflows import ScheduledEmployeeWorkflow
+from gridcrew_temporal_workflows import DATA_CONVERTER, ScheduledEmployeeWorkflow
 from temporalio.api.enums.v1 import EventType
 from temporalio.client import WorkflowHistory
 from temporalio.worker import Replayer
@@ -33,4 +33,5 @@ async def test_retained_native_stopped_occurrence_strictly_replays_without_new_s
     assert len(failures) == 1
     failure = failures[0].activity_task_failed_event_attributes.failure.application_failure_info
     assert failure.type == "InvalidMutation" and failure.non_retryable
-    await Replayer(workflows=[ScheduledEmployeeWorkflow]).replay_workflow(history)
+    replayer = Replayer(workflows=[ScheduledEmployeeWorkflow], data_converter=DATA_CONVERTER)
+    await replayer.replay_workflow(history)
