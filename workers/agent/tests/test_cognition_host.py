@@ -1,5 +1,6 @@
 """SDK context and bounded error boundary, using explicit local Activity-info doubles."""
 
+import json
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -19,6 +20,7 @@ from temporalio.common import RetryPolicy
 from temporalio.exceptions import ApplicationError
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
+from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
 
 
 def host(monkeypatch: pytest.MonkeyPatch) -> tuple[CognitiveActivities, AsyncMock, SimpleNamespace]:
@@ -99,6 +101,32 @@ async def test_error_boundary_hides_original_details_and_never_retries_in_proces
         await activity.step(DecisionFixture().m.request)
     assert caught.value.non_retryable is permanent and "private" not in str(caught.value)
     assert invoke.await_count == 1
+
+
+async def test_actual_stored_undercount_stops_cognition_without_retry_or_checked_plan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    activity, invoke, _info = host(monkeypatch)
+    f = AgentEvidenceFixture(monkeypatch)
+    wire = json.loads(f.body)
+    wire["usage"] = {"prompt_tokens": 129, "completion_tokens": 10, "total_tokens": 139}
+    f.body = json.dumps(wire).encode()
+    receipt_id = await f.capture_receipt()
+    invoke.return_value = ModelInvocationReference(
+        call_id=f.call.id,
+        request_hash=f.prepared.request.request_hash,
+        state="candidate",
+        receipt_id=receipt_id,
+        reason_code="model.semantic_validation_required",
+    )
+    activity._runtime = BoundedCognitiveRuntime(SimpleNamespace(invoke=invoke), f.producer)
+    before = len(f.evidence), len(f.receipts), f.blobs.writes
+    with pytest.raises(ApplicationError) as caught:
+        await activity.step(f.prepared.request)
+    assert caught.value.type == "GridCrewCognitiveRejected" and caught.value.non_retryable
+    assert "129" not in str(caught.value) and "input_count" not in str(caught.value)
+    invoke.assert_awaited_once_with(f.prepared.request)
+    assert before == (len(f.evidence), len(f.receipts), f.blobs.writes)
 
 
 async def test_missing_local_retry_policy_can_use_service_pending_proof(

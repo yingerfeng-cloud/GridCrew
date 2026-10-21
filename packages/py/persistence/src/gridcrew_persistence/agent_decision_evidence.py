@@ -41,6 +41,7 @@ from gridcrew_application.policy import Action, AuthorizationService
 from gridcrew_contracts.agent_evidence import (
     AgentDecisionEvidenceDocument,
     AgentDecisionEvidenceReference,
+    ModelCandidateUnavailable,
 )
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -455,6 +456,13 @@ class SqlAgentDecisionEvidence:
             attempt.lease_until,
         )
         await self._inputs.verify_input(session, request, claim, send.target, original_input)
+        if (
+            receipt.usage.input_tokens is not None
+            and receipt.usage.input_tokens > input_doc.token_count.input_token_upper_bound
+        ):
+            # The original response stays recorded. A contradicted input bound
+            # cannot certify a plan, even when reported usage is below 8000.
+            raise ModelCandidateUnavailable("agent.model_input_count_underestimated")
         if not historical and self._repairs is not None:
             await self._repairs.read(session, request, grant, claim)
         checked = None

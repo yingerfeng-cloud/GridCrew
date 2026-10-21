@@ -13,15 +13,20 @@ import pytest
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.authorization import AuthenticationMethod
+from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
+from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
+from gridcrew_temporal_workflows import AGENT_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE
+from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_worker_agent import factory, main
 from gridcrew_worker_agent.cognition import CognitiveActivities
 from sqlalchemy.ext.asyncio import AsyncEngine
+from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 
 from scripts.generate_openapi import generated_settings
@@ -246,7 +251,17 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
     monkeypatch.setattr(main, "probe_owned_pollers", pollers)
 
     async def run(owned: list[object], **kwargs: Any) -> None:
-        assert len(owned) == 3
+        assert len(owned) == 5
+        assert [row["task_queue"] for row in registrations] == [
+            AGENT_TASK_QUEUE,
+            TASK_WORKFLOW_TASK_QUEUE,
+            EVALUATION_QUEUE,
+            PUBLICATION_QUEUE,
+            COGNITIVE_TASK_QUEUE,
+        ]
+        for row in registrations[2:4]:
+            assert row["max_concurrent_activities"] == 1
+            assert row["max_concurrent_activity_task_polls"] == 1
         assert await kwargs["probe"]() is database_ready
 
     monkeypatch.setattr(main, "run_owned_workers", run)
@@ -257,5 +272,16 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
     assert registrations[-1]["max_concurrent_activities"] == 2
     assert registrations[-1]["max_concurrent_activity_task_polls"] == 2
     assert pollers.await_count == int(database_ready)
+    if database_ready:
+        pollers.assert_awaited_once_with(
+            client,
+            [
+                (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+                (TASK_WORKFLOW_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+                (EVALUATION_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+                (PUBLICATION_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+                (COGNITIVE_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+            ],
+        )
     engine.dispose.assert_awaited_once()
     telemetry.shutdown.assert_called_once()

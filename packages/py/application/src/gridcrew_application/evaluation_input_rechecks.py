@@ -288,6 +288,13 @@ def input_recheck_judgments(
             if attempt.send_checksum is None:
                 raise InvalidMutation("Historical input recheck has no original physical send")
             sends += 1
+            # A verified original response can contradict the recorded upper bound
+            # even after its local tokenizer assets have become unavailable.
+            recorded_bound = captured.recorded_input_token_bound
+            failed |= recorded_bound > min(8000, call.inputs.max_input_tokens) or (
+                attempt.usage.input_tokens is not None
+                and attempt.usage.input_tokens > recorded_bound
+            )
             recount = captured.token_recount
             if recount is None:
                 unknown = True
