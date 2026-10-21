@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "input_head": "5aaee4d7320f2c43cee65a0b589329a5b740dc73",
+  "producer_sources": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_stops.py",
+      "bytes": 8298,
+      "sha256": "1804eafcdd35f9559aab05a74813cf4c609a4e782311fe8cae627c24f632a67a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_tasks.py",
+      "bytes": 34401,
+      "sha256": "287be95fd34d79692ccd2083a5c659bbeb54baf6d300d069992a38162fed92a7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+      "bytes": 88602,
+      "sha256": "a059065961e2e3319658185ab7d3d019830464a49a6ad8f3e51284f5e4dfd90d"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_client.py",
+      "bytes": 25728,
+      "sha256": "d6fb0c52d8b6f1a4fafab087c46945377b2c352111da0d01eacf5bd0b5183e3a"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_dispatch.py",
+      "bytes": 25990,
+      "sha256": "9f30e725c138d960739f8d4bd87c1f19a882d75f1a7de0b45b06d08ffbed6809"
+    },
+    {
+      "path": "tests/test_m3_schedule_stop_local_temporal.py",
+      "bytes": 9504,
+      "sha256": "a0ede3f54acb575fa395430df7a395a0e475a479bd940ae434fd5bbe264391d0"
+    }
+  ],
+  "files": [
+    {
+      "file": "native-results.json",
+      "source_path": ".tools/m3-schedule-stop-20261021/native-typed-final/stop/native-results.json",
+      "bytes": 1129,
+      "sha256": "d5e8fc12927f2bf67587a30fc8de8fd04ff924829d2dcf7c191d6b1c88abee19"
+    },
+    {
+      "file": "native-stopped-occurrence.json",
+      "source_path": ".tools/m3-schedule-stop-20261021/native-typed-final/stop/native-stopped-occurrence.json",
+      "bytes": 13842,
+      "sha256": "310c355eeeb7466462fcbf0146602be4598e9146c6ac2c680e02e6259f34e019"
+    }
+  ],
+  "scope": "Actual owned Temporal Server 1.31.2 late Activity rejection and strict Replay; SQL/IAM/publication/input are software ports. Existing budget fixture facts are counted separately from zero new facts."
+}

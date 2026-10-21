@@ -23,6 +23,7 @@ from gridcrew_application.tasks import _validate_source
 from gridcrew_domain import ActorType
 from gridcrew_persistence import SqlScheduleControlStore, SqlScheduleStore, SqlTaskStore
 from gridcrew_persistence.formal_schedule_controls import SqlFormalScheduleControls
+from gridcrew_persistence.formal_schedule_stops import SupersededScheduleControl
 from gridcrew_persistence.schedules import ScheduleCreateCommand, ScheduleStateCommand
 
 from gridcrew_dispatcher.schedule_client import BackfillLimitExceeded, TemporalScheduleClient
@@ -34,6 +35,11 @@ class _FormalWorkflowOptions(TypedDict, total=False):
 
 class _FormalOccurrenceOptions(_FormalWorkflowOptions, total=False):
     native_receipt_version: Literal[1]
+
+
+class _FormalStateOptions(_FormalWorkflowOptions, total=False):
+    native_receipt_version: Literal[1]
+    stop_fence: bool
 
 
 async def _formal_dispatch(
@@ -49,12 +55,20 @@ async def _formal_dispatch(
         return "quarantined", "schedule_formal_native_identity_mismatch"
     except Exception:
         return "outcome_unknown", "schedule_formal_observation_unavailable"
+    if isinstance(command, ScheduleStateCommand) and command.superseded:
+        return (
+            "outcome_unknown" if command.was_uncertain else "rejected"
+        ), "schedule_formal_control_superseded"
     if not command.may_send:
         return (
             "outcome_unknown" if command.was_uncertain else "rejected"
         ), "schedule_formal_command_expired"
     try:
         await qualify()
+    except SupersededScheduleControl:
+        return (
+            "outcome_unknown" if command.was_uncertain else "rejected"
+        ), "schedule_formal_control_superseded"
     except (AuthorizationDenied, InvalidMutation, ResourceNotFound, ValueError):
         return (
             "outcome_unknown" if command.was_uncertain else "rejected"
@@ -63,6 +77,10 @@ async def _formal_dispatch(
         return "outcome_unknown", "schedule_formal_qualification_unavailable"
     try:
         await send()
+    except SupersededScheduleControl:
+        return (
+            "outcome_unknown" if command.was_uncertain else "rejected"
+        ), "schedule_formal_control_superseded"
     except BackfillLimitExceeded:
         return "rejected", "schedule_backfill_limit_exceeded"
     except ValueError:
@@ -482,6 +500,13 @@ class ScheduleStateDispatchService:
                 **options,
             )
         else:
+            state_options: _FormalStateOptions = (
+                {"workflow_input_version": 2} if command.workflow_input_version == 2 else {}
+            )
+            if command.native_receipt_version is not None:
+                state_options["native_receipt_version"] = command.native_receipt_version
+            if command.stop_fence:
+                state_options["stop_fence"] = True
             await self._client.apply_state(
                 temporal_schedule_id=command.temporal_schedule_id,
                 tenant_id=str(command.tenant_id),
@@ -490,7 +515,7 @@ class ScheduleStateDispatchService:
                 create_payload_hash=command.create_payload_hash,
                 operation=command.operation,
                 request_id=command.temporal_request_id,
-                **options,
+                **state_options,
             )
 
     async def _formal_state(self, command: ScheduleStateCommand) -> tuple[str, str | None]:
@@ -513,11 +538,15 @@ class ScheduleStateDispatchService:
                 nominal_at=command.nominal_at,
                 backfill_start_at=command.backfill_start_at,
                 backfill_end_at=command.backfill_end_at,
+                superseded=command.superseded,
+                stop_fence=command.stop_fence,
+                was_uncertain=command.was_uncertain,
             )
 
         async def qualify() -> None:
             if self._formal is None:
                 raise InvalidMutation("Formal Schedule native qualification is unavailable")
+            await self._store.require_state_send(command)
             action = (
                 Action.SCHEDULE_ENABLE
                 if command.operation in {"enable", "resume"}
@@ -537,10 +566,16 @@ class ScheduleStateDispatchService:
                 command.trace_id,
             )
             record = await self._schedules.get_schedule(command.tenant_id, command.schedule_id)
-            if record is None or (record.version, record.status, record.current_revision) != (
-                command.expected_version,
-                command.source_status,
-                command.revision,
+            if record is None or (
+                (
+                    not command.stop_fence
+                    and (record.version, record.status, record.current_revision)
+                    != (command.expected_version, command.source_status, command.revision)
+                )
+                or (
+                    command.stop_fence
+                    and (record.version < command.expected_version or record.status == "deleted")
+                )
             ):
                 raise InvalidMutation(
                     "Formal Schedule control no longer has its original current scope"
@@ -568,6 +603,7 @@ class ScheduleStateDispatchService:
                 raise InvalidMutation("Formal Schedule current control scope changed")
 
         async def send() -> None:
+            await self._store.require_state_send(command)
             await self._send(command)
 
         return await _formal_dispatch(command, observe, qualify, send)

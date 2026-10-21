@@ -1,3 +1,5 @@
+- [M3 正式 Schedule 未决控制下的停止与恢复](M3_SCHEDULE_STOP_RECOVERY.md)
+
 # GridCrew 运行手册索引
 
 - [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)

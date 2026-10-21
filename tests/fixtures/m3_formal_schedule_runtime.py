@@ -9,7 +9,7 @@ from gridcrew_contracts import StartScheduleOccurrenceInput
 from gridcrew_contracts.formal_schedules import NativeScheduleStart
 from gridcrew_persistence.formal_schedule_occurrences import SqlFormalScheduleOccurrences
 
-from tests.fixtures.m3_formal_schedules import FormalScheduleFixture
+from tests.test_m3_formal_schedule_controls import ControlFixture
 
 
 class NativeStartPort:
@@ -44,7 +44,7 @@ class NativeStartPort:
         return self.start
 
 
-class FormalScheduleRuntimeFixture(FormalScheduleFixture):
+class FormalScheduleRuntimeFixture(ControlFixture):
     def __init__(self, monkeypatch: Any) -> None:
         super().__init__(monkeypatch)
         self.occurrences = SqlFormalScheduleOccurrences(self.sessions, self.iam.authorization)
@@ -55,6 +55,16 @@ class FormalScheduleRuntimeFixture(FormalScheduleFixture):
             self.subject, await self.schedule_request(), "runtime-software-schedule"
         )
         schedule_id = self.configuration.document.schedule_id
+        assert (await self.creates.run_once("runtime-software-create")).acknowledged == 1
+        await self.management.request_state_control(
+            self.subject,
+            schedule_id,
+            operation="enable",
+            expected_version=1,
+            reason="合成自动发生前置启用",
+            idempotency_key="runtime-software-enable",
+        )
+        assert (await self.states.run_once("runtime-software-enable")).acknowledged == 1
         temporal_id = await self.occurrences.temporal_identity(self.subject.tenant_id, schedule_id)
         self.native = NativeStartPort(
             NativeScheduleStart(

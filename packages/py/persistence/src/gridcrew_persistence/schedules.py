@@ -30,7 +30,7 @@ from gridcrew_contracts.schedules import (
     ScheduleInputTemplate,
     parse_schedule_input_template,
 )
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import String, and_, case, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -39,6 +39,11 @@ from gridcrew_persistence.change_log import append_change, lock_idempotency, rep
 from gridcrew_persistence.formal_schedule_sources import (
     read_formal_schedule_revision,
     require_current_schedule_source,
+)
+from gridcrew_persistence.formal_schedule_stops import (
+    SupersededScheduleControl,
+    control_superseded,
+    stop_references,
 )
 from gridcrew_persistence.models import (
     DigitalEmployee,
@@ -355,22 +360,42 @@ class SqlScheduleStore:
                         )
                     )
                 ).all()
-                if not previous or any(
-                    item.status in {"pending", "leased", "outcome_unknown", "quarantined"}
+                create_dispatch = next(
+                    (item for item in previous if item.payload.get("operation") == "create"),
+                    None,
+                )
+                formal_stop = (
+                    create_dispatch is not None
+                    and create_dispatch.payload.get("workflow_input_version") == 2
+                    and operation in {"pause", "delete"}
+                )
+                unresolved = [
+                    item
                     for item in previous
+                    if item.status in {"pending", "leased", "outcome_unknown", "quarantined"}
+                ]
+                if (
+                    not previous
+                    or (not formal_stop and unresolved)
+                    or (
+                        formal_stop
+                        and any(
+                            item.payload.get("operation") == "delete"
+                            or (operation == "pause" and item.payload.get("operation") == "pause")
+                            for item in unresolved
+                        )
+                    )
                 ):
                     raise ResourceConflict("previous Schedule control has unresolved outcome")
                 source_status, target_status = transitions[operation]
+                if formal_stop and operation == "pause":
+                    source_status = None
                 if binding.status == "deleted" or (
                     source_status is not None and binding.status != source_status
                 ):
                     raise ResourceConflict("schedule state transition is not allowed")
                 if operation == "delete" and binding.status not in {"paused", "enabled"}:
                     raise ResourceConflict("schedule cannot be deleted from this state")
-                create_dispatch = next(
-                    (item for item in previous if item.payload.get("operation") == "create"),
-                    None,
-                )
                 if create_dispatch is None or create_dispatch.status != "acknowledged":
                     raise ResourceConflict("Schedule creation receipt is missing")
                 now = datetime.now(UTC)
@@ -400,6 +425,14 @@ class SqlScheduleStore:
                 }
                 if create_dispatch.payload.get("workflow_input_version") == 2:
                     payload["workflow_input_version"] = 2
+                    if formal_stop:
+                        payload["stop_fence_version"] = 1
+                        payload["superseded_controls"] = [
+                            {"command_id": str(item.command_id), "payload_hash": item.payload_hash}
+                            for item in unresolved
+                        ]
+                    elif operation in {"enable", "resume"}:
+                        payload["native_receipt_version"] = 1
                 dispatch = TemporalDispatchRecord(
                     id=uuid4(),
                     tenant_id=context.tenant_id,
@@ -1235,6 +1268,8 @@ class ScheduleStateCommand:
     may_send: bool = True
     was_uncertain: bool = False
     native_receipt_version: Literal[1] | None = None
+    superseded: bool = False
+    stop_fence: bool = False
 
 
 class SqlScheduleControlStore:
@@ -1462,6 +1497,31 @@ class SqlScheduleControlStore:
                         ),
                     )
                     .order_by(
+                        case(
+                            (
+                                and_(
+                                    cast(
+                                        TemporalDispatchRecord.payload["stop_fence_version"].astext,
+                                        String,
+                                    )
+                                    == "1",
+                                    TemporalDispatchRecord.payload["operation"].astext == "delete",
+                                ),
+                                0,
+                            ),
+                            (
+                                and_(
+                                    cast(
+                                        TemporalDispatchRecord.payload["stop_fence_version"].astext,
+                                        String,
+                                    )
+                                    == "1",
+                                    TemporalDispatchRecord.payload["operation"].astext == "pause",
+                                ),
+                                1,
+                            ),
+                            else_=2,
+                        ),
                         TemporalDispatchRecord.available_at,
                         TemporalDispatchRecord.created_at,
                         TemporalDispatchRecord.id,
@@ -1490,10 +1550,33 @@ class SqlScheduleControlStore:
                 payload = record.payload
                 operation = str(payload.get("operation"))
                 receipt_version = payload.get("native_receipt_version")
+                stop_fence = payload.get("stop_fence_version") == 1
+                try:
+                    superseded = (
+                        binding is not None
+                        and create is not None
+                        and create.payload.get("workflow_input_version") == 2
+                        and await control_superseded(session, binding, record)
+                    )
+                    if "stop_fence_version" in payload:
+                        if (
+                            not stop_fence
+                            or type(payload["stop_fence_version"]) is not int
+                            or create is None
+                            or create.payload.get("workflow_input_version") != 2
+                            or operation not in {"pause", "delete"}
+                        ):
+                            raise InvalidMutation("Formal Schedule stop command is invalid")
+                        stop_references(payload)
+                except InvalidMutation:
+                    record.status = "quarantined"
+                    record.last_error_code = "schedule_stop_reference_invalid"
+                    continue
+                historic = superseded or stop_fence
                 next_revision_number = payload.get("next_revision")
                 expected_transition = {
                     "enable": ("paused", "enabled"),
-                    "pause": ("enabled", "paused"),
+                    "pause": (payload.get("source_status") if stop_fence else "enabled", "paused"),
                     "resume": ("paused", "enabled"),
                     "delete": (payload.get("source_status"), "deleted"),
                     "revise": (payload.get("source_status"), payload.get("source_status")),
@@ -1516,7 +1599,7 @@ class SqlScheduleControlStore:
                         select(ScheduleRevision).where(
                             ScheduleRevision.tenant_id == record.tenant_id,
                             ScheduleRevision.schedule_id == record.target_id,
-                            ScheduleRevision.revision == binding.current_revision,
+                            ScheduleRevision.revision == payload.get("revision"),
                         )
                     )
                     if binding is not None and operation in {"trigger", "backfill"}
@@ -1539,7 +1622,7 @@ class SqlScheduleControlStore:
                             type(receipt_version) is not int
                             or receipt_version != 1
                             or create.payload.get("workflow_input_version") != 2
-                            or operation not in {"trigger", "backfill"}
+                            or operation not in {"trigger", "backfill", "enable", "resume"}
                         )
                     )
                     or payload.get("tenant_id") != str(record.tenant_id)
@@ -1547,17 +1630,20 @@ class SqlScheduleControlStore:
                     or payload.get("temporal_schedule_id") != binding.temporal_schedule_id
                     or payload.get("organization_id") != str(binding.organization_id)
                     or payload.get("workspace_id") != str(binding.workspace_id)
-                    or payload.get("employee_release_id") != str(binding.employee_release_id)
+                    or (
+                        not historic
+                        and payload.get("employee_release_id") != str(binding.employee_release_id)
+                    )
                     or payload.get("service_principal_id") != str(binding.service_principal_id)
-                    or payload.get("expected_version") != binding.version
-                    or payload.get("revision") != binding.current_revision
-                    or payload.get("source_status") != binding.status
+                    or (not historic and payload.get("expected_version") != binding.version)
+                    or (not historic and payload.get("revision") != binding.current_revision)
+                    or (not historic and payload.get("source_status") != binding.status)
                     or payload.get("target_status") != expected_transition[1]
-                    or binding.status != expected_transition[0]
+                    or payload.get("source_status") != expected_transition[0]
                     or payload.get("create_payload_hash") != create.payload_hash
                     or (
                         operation in {"trigger", "backfill"}
-                        and binding.status not in {"paused", "enabled"}
+                        and payload.get("source_status") not in {"paused", "enabled"}
                     )
                     or (operation in {"trigger", "backfill"} and current_revision is None)
                     or (
@@ -1571,7 +1657,7 @@ class SqlScheduleControlStore:
                         and (
                             next_revision is None
                             or not isinstance(next_revision_number, int)
-                            or next_revision_number <= binding.current_revision
+                            or next_revision_number <= int(str(payload["revision"]))
                             or next_revision.spec != payload.get("spec")
                             or next_revision.input_manifest != payload.get("task_template")
                             or next_revision.input_digest != payload.get("input_digest")
@@ -1598,7 +1684,7 @@ class SqlScheduleControlStore:
                         selected_revision = (
                             int(str(payload["next_revision"]))
                             if operation == "revise"
-                            else binding.current_revision
+                            else int(str(payload["revision"]))
                         )
                         if operation in {"enable", "resume", "revise", "trigger", "backfill"}:
                             await read_formal_schedule_revision(
@@ -1658,14 +1744,14 @@ class SqlScheduleControlStore:
                         temporal_schedule_id=binding.temporal_schedule_id,
                         organization_id=binding.organization_id,
                         workspace_id=binding.workspace_id,
-                        employee_release_id=binding.employee_release_id,
+                        employee_release_id=UUID(str(payload["employee_release_id"])),
                         service_principal_id=binding.service_principal_id,
                         actor_id=record.actor_id,
                         actor_type=str(payload["actor_type"]),
                         authentication_method=str(payload["authentication_method"]),
                         operation=operation,
-                        expected_version=binding.version,
-                        revision=binding.current_revision,
+                        expected_version=int(str(payload["expected_version"])),
+                        revision=int(str(payload["revision"])),
                         next_revision=(
                             int(str(payload["next_revision"])) if operation == "revise" else None
                         ),
@@ -1675,7 +1761,7 @@ class SqlScheduleControlStore:
                         backfill_start_at=backfill_start_at,
                         backfill_end_at=backfill_end_at,
                         max_backfill_occurrences=max_backfill_occurrences,
-                        source_status=binding.status,
+                        source_status=str(payload["source_status"]),
                         target_status=str(payload["target_status"]),
                         create_payload_hash=create.payload_hash,
                         temporal_request_id=str(record.temporal_request_id),
@@ -1687,10 +1773,27 @@ class SqlScheduleControlStore:
                         may_send=record.expires_at > now,
                         was_uncertain=uncertain,
                         native_receipt_version=1 if receipt_version == 1 else None,
+                        superseded=superseded,
+                        stop_fence=stop_fence,
                     )
                 )
             await session.flush()
             return tuple(claimed)
+
+    async def require_state_send(self, command: ScheduleStateCommand) -> None:
+        async with self._session_factory() as session:
+            binding = await session.get(ScheduleBinding, command.schedule_id)
+            record = await session.get(TemporalDispatchRecord, command.dispatch_id)
+            if (
+                binding is None
+                or record is None
+                or binding.tenant_id != command.tenant_id
+                or record.tenant_id != command.tenant_id
+                or record.target_id != binding.id
+            ):
+                raise InvalidMutation("Formal Schedule original send scope is unavailable")
+            if await control_superseded(session, binding, record):
+                raise SupersededScheduleControl("A later authorized stop forbids this send")
 
     async def finish_state(
         self,
@@ -1726,10 +1829,30 @@ class SqlScheduleControlStore:
                     .with_for_update()
                 )
                 payload = record.payload
-                if (
+                superseded = binding is not None and await control_superseded(
+                    session, binding, record
+                )
+                if superseded:
+                    if payload.get("operation") == "revise" and binding is not None:
+                        next_revision = int(str(payload["next_revision"]))
+                        original = await read_formal_schedule_revision(
+                            session, record.tenant_id, record.target_id, next_revision
+                        )
+                        if binding.current_revision == payload.get("revision"):
+                            binding.current_revision = next_revision
+                            binding.employee_release_id = original.request.employee_release_id
+                            binding.version += 1
+                    # Confirm only the past effect; a newer stop owns current state.
+                elif (
                     binding is None
-                    or binding.version != payload.get("expected_version")
-                    or binding.status != payload.get("source_status")
+                    or (
+                        not payload.get("stop_fence_version")
+                        and (
+                            binding.version != payload.get("expected_version")
+                            or binding.status != payload.get("source_status")
+                        )
+                    )
+                    or (payload.get("stop_fence_version") and binding.status == "deleted")
                 ):
                     status = "quarantined"
                     error_code = "schedule_state_acknowledgement_conflict"

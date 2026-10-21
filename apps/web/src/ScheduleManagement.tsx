@@ -2,6 +2,7 @@ import type {
   CreateScheduleRequest,
   CurrentPrincipal,
   ScheduleBackfillRequest,
+  ScheduleControlReceiptView,
 } from "@gridcrew/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,7 +18,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   backfillSchedule,
@@ -34,6 +35,7 @@ import {
   listServiceIdentities,
   listWorkspaces,
   reviseSchedule,
+  GridCrewApiError,
 } from "./api";
 import { buildCreateScheduleRequest, requireLegacyScheduleRevisionTemplate } from "./scheduleForm";
 import { FormalScheduleEditor } from "./FormalScheduleEditor";
@@ -83,6 +85,23 @@ export function ScheduleManagement({
   const [backfillStart, setBackfillStart] = useState("");
   const [backfillEnd, setBackfillEnd] = useState("");
   const [formError, setFormError] = useState<string>();
+  const stopIntents = useRef(
+    new Map<string, { key: string; version: number; uncertain?: boolean }>(),
+  );
+
+  function acceptReceipt(value: ScheduleControlReceiptView, key?: string) {
+    const stop = stopIntents.current.get(value.schedule_id);
+    if (stop) {
+      if (value.operation === "pause" || value.operation === "delete") {
+        if (key !== stop.key) return false;
+      } else {
+        if (value.requested_version <= stop.version) return false;
+        stopIntents.current.delete(value.schedule_id);
+      }
+    }
+    setReceiptTarget({ scheduleId: value.schedule_id, commandId: value.command_id });
+    return true;
+  }
 
   const schedules = useQuery({
     queryKey: ["schedules", tenantId],
@@ -167,17 +186,45 @@ export function ScheduleManagement({
     },
   });
   const control = useMutation({
-    mutationFn: (input: ControlInput) =>
-      controlSchedule(
+    mutationFn: async (input: ControlInput) => {
+      const value = await controlSchedule(
         input.scheduleId,
         input.operation,
         input.version,
         input.reason,
         principal.csrf_token,
         input.key,
-      ),
-    onSuccess: (value) =>
-      setReceiptTarget({ scheduleId: value.schedule_id, commandId: value.command_id }),
+      );
+      if (
+        value.schedule_id !== input.scheduleId ||
+        value.operation !== input.operation ||
+        value.requested_version !== input.version ||
+        value.command_id !== value.temporal_request_id ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value.command_id)
+      ) {
+        throw new GridCrewApiError(
+          "控制回执与原请求不符，请保留原请求标识核对。",
+          "GC-WEB-UNKNOWN",
+        );
+      }
+      return value;
+    },
+    onSuccess: (value, input) => {
+      acceptReceipt(value, input.key);
+    },
+    onError: (error, input) => {
+      const intent = stopIntents.current.get(input.scheduleId);
+      if (
+        intent?.key === input.key &&
+        !intent.uncertain &&
+        error instanceof GridCrewApiError &&
+        [400, 401, 403, 404, 409, 422].includes(error.httpStatus ?? 0)
+      ) {
+        stopIntents.current.delete(input.scheduleId);
+      } else if (intent?.key === input.key) {
+        intent.uncertain = true;
+      }
+    },
   });
   const revise = useMutation({
     mutationFn: ({
@@ -209,8 +256,9 @@ export function ScheduleManagement({
         key,
       );
     },
-    onSuccess: (value) =>
-      setReceiptTarget({ scheduleId: value.schedule_id, commandId: value.command_id }),
+    onSuccess: (value) => {
+      acceptReceipt(value);
+    },
   });
   const backfill = useMutation({
     mutationFn: ({
@@ -222,8 +270,9 @@ export function ScheduleManagement({
       payload: ScheduleBackfillRequest;
       key: string;
     }) => backfillSchedule(scheduleId, payload, principal.csrf_token, key),
-    onSuccess: (value) =>
-      setReceiptTarget({ scheduleId: value.schedule_id, commandId: value.command_id }),
+    onSuccess: (value) => {
+      acceptReceipt(value);
+    },
   });
 
   if (!readable) return null;
@@ -239,6 +288,7 @@ export function ScheduleManagement({
     !!receiptTarget &&
     (!receipt.data ||
       ["pending", "leased", "outcome_unknown", "quarantined"].includes(receipt.data.status));
+  const formal = !!schedule && "task" in schedule.current_revision.task_template;
 
   function submitCreate() {
     setFormError(undefined);
@@ -297,12 +347,16 @@ export function ScheduleManagement({
 
   function submitControl(operation: ControlOperation) {
     if (!schedule || !reason.trim()) return;
+    const key = crypto.randomUUID();
+    if (formal && (operation === "pause" || operation === "delete")) {
+      stopIntents.current.set(schedule.id, { key, version: schedule.version });
+    }
     control.mutate({
       scheduleId: schedule.id,
       operation,
       version: schedule.version,
       reason: reason.trim(),
-      key: crypto.randomUUID(),
+      key,
     });
   }
 
@@ -316,11 +370,8 @@ export function ScheduleManagement({
   }
 
   function acceptedFormal(value: AcceptedSchedule) {
+    if (!acceptReceipt(value.receipt)) return;
     setSelectedId(value.binding.id);
-    setReceiptTarget({
-      scheduleId: value.receipt.schedule_id,
-      commandId: value.receipt.command_id,
-    });
     void refresh();
   }
 
@@ -587,9 +638,10 @@ export function ScheduleManagement({
                   启用／恢复
                 </Button>
               ) : null}
-              {schedule.status === "enabled" && manageable ? (
+              {(schedule.status === "enabled" || (formal && schedule.status === "paused")) &&
+              manageable ? (
                 <Button
-                  disabled={!reason.trim() || !!unresolved}
+                  disabled={!reason.trim() || (formal ? control.isPending : !!unresolved)}
                   onClick={() => submitControl("pause")}
                 >
                   暂停后续触发
@@ -606,7 +658,7 @@ export function ScheduleManagement({
               {schedule.status !== "deleted" && manageable ? (
                 <Button
                   danger
-                  disabled={!reason.trim() || !!unresolved}
+                  disabled={!reason.trim() || (formal ? control.isPending : !!unresolved)}
                   onClick={() => submitControl("delete")}
                 >
                   删除计划
@@ -703,6 +755,7 @@ export function ScheduleManagement({
               </Button>
             ) : null}
             <Text type="secondary">
+              {formal ? "停止请求待确认时会阻止新增任务；历史未知请求继续保留。" : ""}
               “已接收”仅表示 Temporal
               接受控制命令；是否实际启动或完成，请查看上方运行记录。删除不取消已运行任务。
             </Text>

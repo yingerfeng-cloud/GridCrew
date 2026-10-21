@@ -138,6 +138,8 @@ class TemporalScheduleClient:
         operation: str,
         request_id: str,
         workflow_input_version: Literal[1, 2] = 1,
+        native_receipt_version: Literal[1] | None = None,
+        stop_fence: bool = False,
     ) -> None:
         """Patch with one stable request ID and verify Temporal's actual state."""
         handle = self._client.get_schedule_handle(temporal_schedule_id)
@@ -155,7 +157,9 @@ class TemporalScheduleClient:
             create_payload_hash=create_payload_hash,
             workflow_input_version=workflow_input_version,
         )
-        if workflow_input.revision != revision:
+        if stop_fence and (workflow_input_version != 2 or operation not in {"pause", "delete"}):
+            raise ValueError("Only a formal negative control may stop any owned revision")
+        if workflow_input.revision != revision and not stop_fence:
             raise ValueError("Temporal Schedule action input has drifted")
         if operation == "delete":
             try:
@@ -173,14 +177,16 @@ class TemporalScheduleClient:
         if operation not in {"enable", "pause", "resume"}:
             raise ValueError("unsupported Schedule state command")
         target_paused = operation == "pause"
-        if description.schedule.state.paused != target_paused:
+        if description.schedule.state.paused != target_paused or native_receipt_version is not None:
             note = f"GridCrew {operation} command {request_id}"
             patch = SchedulePatch(pause=note) if target_paused else SchedulePatch(unpause=note)
             request = PatchScheduleRequest(
                 namespace=self._client.namespace,
                 schedule_id=temporal_schedule_id,
                 patch=patch,
-                identity=self._client.identity,
+                identity=self._patch_identity(
+                    request_id, workflow_input_version, native_receipt_version
+                ),
                 request_id=request_id,
             )
             await asyncio.wait_for(
@@ -457,6 +463,9 @@ class TemporalScheduleClient:
         nominal_at: datetime | None = None,
         backfill_start_at: datetime | None = None,
         backfill_end_at: datetime | None = None,
+        superseded: bool = False,
+        stop_fence: bool = False,
+        was_uncertain: bool = True,
     ) -> bool:
         try:
             description = await asyncio.wait_for(
@@ -480,7 +489,10 @@ class TemporalScheduleClient:
             if (
                 current.revision != next_revision
                 or spec is None
-                or description.schedule.state.paused != (source_status == "paused")
+                or (
+                    not superseded
+                    and description.schedule.state.paused != (source_status == "paused")
+                )
                 or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
                 or description.schedule.policy != temporal_schedule_policy(spec)
             ):
@@ -488,8 +500,21 @@ class TemporalScheduleClient:
                     "Native Schedule revision result differs from the original command"
                 )
             return True
-        if current.revision != revision:
+        if current.revision != revision and not (stop_fence and operation in {"pause", "delete"}):
             raise ValueError("Native Schedule observation has another original revision")
+        if operation in {"enable", "resume"}:
+            if not was_uncertain:
+                return False
+            if native_receipt_version == 1 and request_id is not None:
+                return await observe_patch(
+                    self._client,
+                    temporal_schedule_id=temporal_schedule_id,
+                    tenant_id=tenant_id,
+                    schedule_id=schedule_id,
+                    create_payload_hash=create_payload_hash,
+                    request_id=request_id,
+                    expected=SchedulePatch(unpause=f"GridCrew {operation} command {request_id}"),
+                )
         if operation in {"enable", "resume", "pause"}:
             return description.schedule.state.paused == (operation == "pause")
         if operation in {"trigger", "backfill"} and native_receipt_version is not None:
@@ -500,7 +525,10 @@ class TemporalScheduleClient:
                 or request_id is None
                 or spec is None
                 or source_status not in {"paused", "enabled"}
-                or description.schedule.state.paused != (source_status == "paused")
+                or (
+                    not superseded
+                    and description.schedule.state.paused != (source_status == "paused")
+                )
                 or description.schedule.spec._to_proto() != temporal_schedule_spec(spec)._to_proto()
                 or description.schedule.policy != temporal_schedule_policy(spec)
             ):

@@ -57,6 +57,7 @@ from gridcrew_persistence.formal_schedule_sources import (
     read_formal_schedule_revision,
     require_schedule_requester,
 )
+from gridcrew_persistence.formal_schedule_stops import require_occurrence_allowed
 from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.formal_task_sources import read_formal_task_binding
 from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
@@ -437,6 +438,10 @@ class SqlFormalTasks:
                             "Formal Task already has different original input"
                         )
                     return await _task_record(session, task)
+                if origin is not None:
+                    # Serialize this new-use decision with stop registration. Past commits
+                    # recover above and never acquire new Task/budget/start facts.
+                    await require_occurrence_allowed(session, origin)
                 pool = await session.scalar(
                     select(ModelBudgetPool)
                     .where(ModelBudgetPool.profile_key == PROFILE)
@@ -516,6 +521,8 @@ class SqlFormalTasks:
                     raise ResourceConflict(
                         "Schedule native occurrence changed before atomic Task creation"
                     )
+                if origin is not None:
+                    await require_occurrence_allowed(session, origin)
                 now = await session.scalar(text("SELECT clock_timestamp()"))
                 if not isinstance(now, datetime) or now.tzinfo is None:
                     raise InvalidMutation("Formal Task creation requires aware database time")
