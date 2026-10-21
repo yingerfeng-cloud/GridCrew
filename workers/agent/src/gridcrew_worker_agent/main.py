@@ -11,6 +11,7 @@ from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
 from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.model import ModelTelemetry
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -92,7 +93,13 @@ async def run_worker(
         evaluation = evaluation_activities(settings, engine, client)
         publication = employee_publication_activities(settings, engine, client)
         if bindings is not None:
-            cognition = cognitive_activities(settings, engine, client, bindings)
+            cognition = cognitive_activities(
+                settings,
+                engine,
+                client,
+                bindings,
+                ModelTelemetry(observability.tracer, observability.meter),
+            )
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)
         )

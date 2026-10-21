@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass
 from urllib.request import Request, urlopen
 
+from gridcrew_observability.model import EXCHANGE_OUTCOMES, MODEL_PROVIDERS, TOKEN_KINDS
+
 METRIC_PREFIXES = (
     "gridcrew_http_server_",
     "gridcrew_authorization_",
@@ -15,6 +17,7 @@ METRIC_PREFIXES = (
     "gridcrew_events_",
     "gridcrew_worker_poll_",
     "gridcrew_activity_",
+    "gridcrew_model_",
     "gridcrew_m2_",
 )
 SAFE_LABELS = frozenset(
@@ -131,17 +134,19 @@ class PrometheusSample:
 
 
 def query_gridcrew_metrics(
-    url: str, *, timeout_seconds: float = 3.0
+    url: str, *, timeout_seconds: float = 3.0, include_model: bool = False
 ) -> tuple[PrometheusSample, ...]:
     request = Request(url, headers={"Accept": "text/plain"})  # noqa: S310 - trusted deployment URL
     with urlopen(request, timeout=timeout_seconds) as response:  # noqa: S310
         payload = response.read(1024 * 1024 + 1)
     if len(payload) > 1024 * 1024:
         raise ValueError("metrics response exceeds the one MiB safety limit")
-    return parse_gridcrew_metrics(payload.decode("utf-8"))
+    return parse_gridcrew_metrics(payload.decode("utf-8"), include_model=include_model)
 
 
-def parse_gridcrew_metrics(payload: str) -> tuple[PrometheusSample, ...]:
+def parse_gridcrew_metrics(
+    payload: str, *, include_model: bool = False
+) -> tuple[PrometheusSample, ...]:
     if len(payload.encode("utf-8")) > 1024 * 1024:
         raise ValueError("metrics response exceeds the one MiB safety limit")
     samples: list[PrometheusSample] = []
@@ -155,11 +160,20 @@ def parse_gridcrew_metrics(payload: str) -> tuple[PrometheusSample, ...]:
         name = match.group("name")
         if not name.startswith(METRIC_PREFIXES):
             continue
+        # The existing HTTP diagnostic action is tenant-scoped. Provider-wide
+        # usage/cost samples stay in private operations unless a server-owned
+        # caller explicitly chooses this view; no browser parameter is added.
+        if name.startswith("gridcrew_model_") and include_model is not True:
+            continue
         value = float(match.group("value"))
         if not math.isfinite(value):
             continue
         if name.startswith("gridcrew_m2_"):
             labels = _parse_m2_labels(name, match.group("labels") or "")
+            if labels is None or value < 0:
+                continue
+        elif name.startswith("gridcrew_model_"):
+            labels = _parse_model_labels(name, match.group("labels") or "")
             if labels is None or value < 0:
                 continue
         else:
@@ -242,6 +256,75 @@ def _parse_m2_labels(name: str, raw: str) -> dict[str, str] | None:
         if (
             set(resource) != _M2_RESOURCE_LABELS
             or resource["job"] not in {"gridcrew-api", "gridcrew-dispatcher"}
+            or resource["otel_scope_name"] != "gridcrew"
+            or resource["otel_scope_version"] != ""
+            or resource["otel_scope_schema_url"] != ""
+            or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", resource["instance"])
+            is None
+        ):
+            return None
+        labels["service_name"] = resource["job"]
+    return labels
+
+
+def _parse_model_labels(name: str, raw: str) -> dict[str, str] | None:
+    expected = {
+        "gridcrew_model_exchange_attempts_total": {"provider", "outcome"},
+        "gridcrew_model_usage_unknown_total": {"provider", "token_kind"},
+        "gridcrew_model_cost_unknown_total": {"provider"},
+    }.get(name)
+    if expected is None:
+        for family, fields in (
+            ("gridcrew_model_exchange_duration_seconds", {"provider", "outcome"}),
+            ("gridcrew_model_reported_tokens", {"provider", "token_kind"}),
+            ("gridcrew_model_reported_cost", {"provider", "cost_status", "currency"}),
+        ):
+            if name in {family + suffix for suffix in ("_sum", "_count", "_bucket")}:
+                expected = fields | ({"le"} if name.endswith("_bucket") else set())
+                break
+    if expected is None:
+        return None
+    matches = list(_LABEL.finditer(raw))
+    if ",".join(match.group() for match in matches) != raw:
+        return None
+    values = {
+        "provider": MODEL_PROVIDERS,
+        "outcome": EXCHANGE_OUTCOMES,
+        "token_kind": frozenset(TOKEN_KINDS),
+        "cost_status": frozenset({"actual", "estimated"}),
+        "currency": frozenset({"CNY", "USD"}),
+    }
+    labels: dict[str, str] = {}
+    resource: dict[str, str] = {}
+    for match in matches:
+        key = match.group("name")
+        try:
+            value = json.loads(f'"{match.group("value")}"')
+        except ValueError:
+            return None
+        if key in labels or key in resource:
+            return None
+        if key in _M2_RESOURCE_LABELS:
+            resource[key] = value
+        elif key not in expected:
+            return None
+        elif key == "le":
+            if value != "+Inf" and (
+                re.fullmatch(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", value) is None
+                or not math.isfinite(float(value))
+            ):
+                return None
+            labels[key] = value
+        elif value not in values[key]:
+            return None
+        else:
+            labels[key] = value
+    if set(labels) != expected:
+        return None
+    if resource:
+        if (
+            set(resource) != _M2_RESOURCE_LABELS
+            or resource["job"] != "gridcrew-worker-agent"
             or resource["otel_scope_name"] != "gridcrew"
             or resource["otel_scope_version"] != ""
             or resource["otel_scope_schema_url"] != ""

@@ -64,6 +64,79 @@ def test_direct_parser_has_the_same_payload_bound_as_the_query_adapter() -> None
         parse_gridcrew_metrics("x" * (1024 * 1024 + 1))
 
 
+def test_model_metrics_preserve_finite_dimensions_and_histogram_boundaries() -> None:
+    samples = parse_gridcrew_metrics(
+        'gridcrew_model_exchange_attempts_total{provider="bailian",outcome="received"} 2\n'
+        'gridcrew_model_usage_unknown_total{provider="ark",token_kind="input"} 1\n'
+        'gridcrew_model_cost_unknown_total{provider="ark"} 1\n'
+        'gridcrew_model_exchange_duration_seconds_sum{provider="bailian",outcome="received"} 0.12\n'
+        'gridcrew_model_reported_tokens_bucket{provider="ark",token_kind="output",le="+Inf"} 2\n'
+        'gridcrew_model_reported_cost_sum{provider="bailian",'
+        'cost_status="estimated",currency="CNY"} 0.001\n',
+        include_model=True,
+    )
+    assert len(samples) == 6
+    assert samples[4].labels == {"provider": "ark", "token_kind": "output", "le": "+Inf"}
+    assert samples[5].value == 0.001 and samples[5].labels["cost_status"] == "estimated"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'gridcrew_model_exchange_attempts_total{provider="private",outcome="received"} 1',
+        'gridcrew_model_exchange_attempts_total{provider="ark",outcome="private"} 1',
+        'gridcrew_model_exchange_attempts_total{provider="ark",'
+        'outcome="unknown",call_id="private"} 1',
+        'gridcrew_model_exchange_attempts_total{provider="ark",provider="ark",outcome="unknown"} 1',
+        'gridcrew_model_exchange_attempts_total{provider="ark",outcome="unknown",malformed} 1',
+        'gridcrew_model_exchange_attempts_total{provider="ark",outcome="unknown"} -1',
+        'gridcrew_model_reported_cost_sum{provider="ark",cost_status="unknown",currency="CNY"} 0',
+        'gridcrew_model_reported_tokens_bucket{provider="ark",token_kind="input",le="private"} 1',
+        'gridcrew_model_reported_tokens_bucket{provider="ark",token_kind="input",le="1e1000"} 1',
+        'gridcrew_model_reported_tokens_bucket{provider="ark",token_kind="input"} 1',
+        'gridcrew_model_unknown_metric{provider="ark"} 1',
+    ],
+)
+def test_model_invalid_points_are_rejected_without_becoming_aggregates(line: str) -> None:
+    assert parse_gridcrew_metrics(line, include_model=True) == ()
+
+
+def test_model_locked_collector_metadata_keeps_service_and_omits_process_identity() -> None:
+    labels = (
+        'provider="bailian",outcome="received",job="gridcrew-worker-agent",'
+        'instance="01234567-89ab-cdef-0123-456789abcdef",otel_scope_name="gridcrew",'
+        'otel_scope_version="",otel_scope_schema_url=""'
+    )
+    points = parse_gridcrew_metrics(
+        f"gridcrew_model_exchange_attempts_total{{{labels}}} 1", include_model=True
+    )
+    assert len(points) == 1 and points[0].labels == {
+        "provider": "bailian",
+        "outcome": "received",
+        "service_name": "gridcrew-worker-agent",
+    }
+    invalid = labels.replace("gridcrew-worker-agent", "private")
+    assert (
+        parse_gridcrew_metrics(
+            f"gridcrew_model_exchange_attempts_total{{{invalid}}} 1", include_model=True
+        )
+        == ()
+    )
+
+
+def test_default_tenant_diagnostic_view_omits_all_cross_tenant_model_aggregates() -> None:
+    payload = (
+        'gridcrew_model_reported_cost_sum{provider="ark",cost_status="actual",currency="CNY"} 1\n'
+        'gridcrew_model_reported_tokens_sum{provider="ark",token_kind="input"} 8000\n'
+        'gridcrew_model_exchange_attempts_total{provider="ark",outcome="received"} 2\n'
+        'gridcrew_worker_poll_ready{worker_role="agent"} 1\n'
+    )
+    public = parse_gridcrew_metrics(payload)
+    assert len(public) == 1 and public[0].name == "gridcrew_worker_poll_ready"
+    private = parse_gridcrew_metrics(payload, include_model=True)
+    assert len(private) == 4 and private[-1] == public[0]
+
+
 @pytest.mark.parametrize(
     "line",
     [

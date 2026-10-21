@@ -26,6 +26,8 @@
 
 # GridCrew 文档索引
 
+2026-10-22 M3 补齐[模型物理交换观测](tasks/GridCrew_M3_S3_模型物理交换观测执行记录.md)：原发送层的有限结果／用量与费用未知语义、观测故障隔离及私有指标读取接通；469 项软件、四项本机 Temporal 和五项旧 History 通过，真实运行与完整门禁继续。
+
 2026-10-22 M3 补齐[Activity 追踪与指标采集](tasks/GridCrew_M3_S4_Activity追踪与指标采集执行记录.md)：认知／评测／发布接入现有观测，有限操作及类型化引用通过隐私导出；213 项相关软件、四项本机 Temporal 与五项旧 History 通过，完整运行门禁继续。
 
 2026-10-22 M3 接通[Worker 采集身份引用](tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)：明确私有清单核对实际服务／tenant／版本和 current active，三类进程在 Temporal／存储前拒绝身份不符；317 项相关验证通过，完整 CLI／真实计量仍待完成。

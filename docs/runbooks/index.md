@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 模型物理交换观测](M3_MODEL_TELEMETRY.md) - 发送／协议指标、用量未知语义、私有读取与默认租户界面边界。
+
 - [M3 Worker 采集身份引用](M3_WORKER_COLLECTORS.md) - 显式私有清单、已有服务 ID／版本和逐用途启动核验；不读取凭据。
 
 - [M3 原决策读取资产](M3_DECISION_READ_ASSETS.md) - Tool／Artifact 的显式采集身份、完整计量和协议资产；不加载模型发送凭据。

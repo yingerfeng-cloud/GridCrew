@@ -18,6 +18,7 @@ from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
+from gridcrew_observability.model import ModelTelemetry
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
@@ -267,7 +268,10 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
     monkeypatch.setattr(main, "run_owned_workers", run)
     bound = cast(factory.CognitiveBindings, Mock())
     await main.run_worker(generated_settings(), bindings=bound)
-    compose.assert_called_once_with(generated_settings(), engine, client, bound)
+    compose.assert_called_once()
+    assert compose.call_args.args[:4] == (generated_settings(), engine, client, bound)
+    assert len(compose.call_args.args) == 5 and not compose.call_args.kwargs
+    assert isinstance(compose.call_args.args[4], ModelTelemetry)
     assert registrations[-1]["activities"] == [cognition.step]
     assert registrations[-1]["max_concurrent_activities"] == 2
     assert registrations[-1]["max_concurrent_activity_task_polls"] == 2

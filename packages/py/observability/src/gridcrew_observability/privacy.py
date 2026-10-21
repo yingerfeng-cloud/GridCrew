@@ -103,6 +103,18 @@ _ENUMS = {
         {"acknowledged", "failed_or_unknown", "accepted", "processing", "completed", "rejected"}
     ),
     "gridcrew.activity.outcome": frozenset({"completed", "failed", "cancelled"}),
+    "gridcrew.model.provider": frozenset({"bailian", "ark"}),
+    "gridcrew.model.outcome": frozenset(
+        {
+            "received",
+            "rate_limited",
+            "http_error",
+            "invalid_response",
+            "unknown",
+            "cancelled",
+            "interrupted",
+        }
+    ),
     "gridcrew.trace.context": frozenset({"persisted", "legacy_or_invalid"}),
     "result": frozenset({"success", "failure", "client_error", "server_error"}),
 }
@@ -121,6 +133,7 @@ _COUNTS = frozenset(
         "previous_attempt_count",
         "http.response.status_code",
         "gridcrew.activity.attempt",
+        "gridcrew.model.attempt",
         "gridcrew.events.claimed",
         "gridcrew.events.delivered",
         "gridcrew.events.retried",
@@ -141,6 +154,7 @@ _EVENTS = frozenset(
         "smoke_tool_probe_completed",
         "smoke_artifact_round_trip_completed",
         "activity_metric_observation_unavailable",
+        "model_metric_observation_unavailable",
         "temporal_dispatcher_started",
         "temporal_dispatcher_stopped",
         "temporal_dispatch_batch_completed",
@@ -306,6 +320,7 @@ def safe_span_name(name: str) -> str:
         "gridcrew.temporal.dispatch.start",
         "gridcrew.temporal.dispatch.update",
         "gridcrew outbox delivery batch",
+        "gridcrew.model.exchange",
     }:
         return name
     if name.removeprefix("gridcrew.activity.") in _OPERATIONS and name.startswith(

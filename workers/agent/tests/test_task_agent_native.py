@@ -54,6 +54,7 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.model import ModelTelemetry
 from gridcrew_observability.privacy import PrivacySpanExporter
 from gridcrew_persistence import decision_reading
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
@@ -93,6 +94,7 @@ from gridcrew_tool_gateway.platform_tools import (
     PlatformToolPermit,
 )
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_agent.model_telemetry import ObservedModelTransport
 from gridcrew_worker_artifact.task_delivery import TaskAgentDeliveryActivities
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
 from opentelemetry.sdk.metrics import MeterProvider
@@ -114,6 +116,13 @@ from tests.fixtures.m3_cognitive_composition import closed_composition, closed_r
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
 BUILD = "gridcrew.software.actual-task-agent-v1"
+NativeObservation = tuple[
+    Tracer,
+    ActivityObservationInterceptor,
+    InMemorySpanExporter,
+    InMemoryMetricReader,
+    ModelTelemetry,
+]
 
 
 class TaskModels:
@@ -438,9 +447,7 @@ def temporal_cache() -> str:
 
 
 @pytest.fixture
-def observed_activities() -> Iterator[
-    tuple[Tracer, ActivityObservationInterceptor, InMemorySpanExporter, InMemoryMetricReader]
-]:
+def observed_activities() -> Iterator[NativeObservation]:
     reader = InMemoryMetricReader()
     meters = MeterProvider(metric_readers=[reader])
     exporter = InMemorySpanExporter()
@@ -451,7 +458,13 @@ def observed_activities() -> Iterator[
         ActivityTelemetry(tracer, meters.get_meter("m3-native-observation"))
     )
     try:
-        yield tracer, observation, exporter, reader
+        yield (
+            tracer,
+            observation,
+            exporter,
+            reader,
+            ModelTelemetry(tracer, meters.get_meter("test")),
+        )
     finally:
         traces.shutdown()
         meters.shutdown()
@@ -493,17 +506,17 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
     monkeypatch: pytest.MonkeyPatch,
     temporal_cache: str,
     mode: str,
-    observed_activities: tuple[
-        Tracer, ActivityObservationInterceptor, InMemorySpanExporter, InMemoryMetricReader
-    ],
+    observed_activities: NativeObservation,
 ) -> None:
     observe = mode.startswith("telemetry_")
     mode = mode.removeprefix("telemetry_")
-    tracer, observation, exporter, metric_reader = observed_activities
+    tracer, observation, exporter, metric_reader, model_telemetry = observed_activities
     use_read_assets = mode == "read_assets"
     if use_read_assets:
         mode = "success"
     f = CognitiveInvocationFixture(monkeypatch)
+    if observe:
+        f.sender._transport = ObservedModelTransport(f.sender._transport, model_telemetry)
     if mode == "missing_input":
         f.d.request_input("expected_size_bytes")
     if mode in {"multi", "budget"}:
@@ -845,6 +858,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 and span_context.span_id == parent.span_id
                 for s in spans
             )
+            exchanges = [s for s in spans if s.name == "gridcrew.model.exchange"]
+            assert len(exchanges) == 1 and exchanges[0].parent is not None
+            cognitive_context = cognitive[0].get_span_context()
+            assert cognitive_context is not None
+            assert exchanges[0].parent.span_id == cognitive_context.span_id
+            assert (exchanges[0].attributes or {})["gridcrew.call_id"] == str(f.call.id)
+            assert (exchanges[0].attributes or {})["gridcrew.model.outcome"] == "received"
             capability = [s for s in spans if s.name == "gridcrew.activity.task.capability"]
             expected = (
                 [(1, "failed"), (2, "completed")]
@@ -876,5 +896,10 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 for scope in resource.scope_metrics:
                     for metric in scope.metrics:
                         for point in metric.data.data_points:
-                            assert set(point.attributes or ()) <= {"operation", "outcome"}
+                            allowed = (
+                                {"provider", "outcome", "token_kind", "cost_status", "currency"}
+                                if metric.name.startswith("gridcrew.model.")
+                                else {"operation", "outcome"}
+                            )
+                            assert set(point.attributes or ()) <= allowed
     await f.http.aclose()

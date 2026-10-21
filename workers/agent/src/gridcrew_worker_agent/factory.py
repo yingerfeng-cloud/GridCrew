@@ -40,6 +40,7 @@ from gridcrew_model_gateway.transport_receipt import (
     normalize_transport_receipt,
 )
 from gridcrew_object_store import S3ObjectStore
+from gridcrew_observability.model import ModelTelemetry
 from gridcrew_persistence import (
     SqlArtifactStore,
     SqlAuthorizationReader,
@@ -81,6 +82,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_agent.model_telemetry import ObservedModelTransport
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -111,7 +113,11 @@ class CognitiveBindings:
 
 
 def cognitive_activities(
-    settings: Settings, engine: AsyncEngine, client: Client, bindings: CognitiveBindings
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    bindings: CognitiveBindings,
+    telemetry: ModelTelemetry | None = None,
 ) -> CognitiveActivities:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
@@ -266,7 +272,15 @@ def cognitive_activities(
     )
     gateway = JournaledModelGateway(
         SqlModelInvocationStore(sessions, authority, journal, observations, repairs),
-        JournaledModelSender(send_preparation, journal, HttpModelTransport(), observations, inputs),
+        JournaledModelSender(
+            send_preparation,
+            journal,
+            ObservedModelTransport(HttpModelTransport(), telemetry)
+            if telemetry is not None
+            else HttpModelTransport(),
+            observations,
+            inputs,
+        ),
     )
     return CognitiveActivities(
         BoundedCognitiveRuntime(gateway, decisions, repairs=gateway), preparation

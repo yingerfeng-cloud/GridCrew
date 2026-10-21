@@ -11,7 +11,9 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
-最近产品增量为[Activity 追踪与指标采集](docs/tasks/GridCrew_M3_S4_Activity追踪与指标采集执行记录.md)：认知、评测和发布接入现有采集，类型化 Task／调用／回执及有限操作通过隐私导出；213 项相关软件、四项本机 Temporal 和五项旧 History 验证通过。完整可观测性、CLI／实现与真实计量资产仍待落实。此前[Worker 采集身份引用](docs/tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)、[原决策只读装配](docs/tasks/GridCrew_M3_S4_原决策只读资产装配执行记录.md)、[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)及 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
+最近产品增量为[模型物理交换观测](docs/tasks/GridCrew_M3_S3_模型物理交换观测执行记录.md)：原 Gateway 发送层采集实际尝试／耗时／协议结果和报告用量，未知费用保持未知；观测故障和恢复不会引发重发，默认租户诊断排除跨租户模型汇总。469 项相关软件、四项本机 Temporal 和五项旧 History 验证通过。完整 CLI／真实计量与预算／账单指标仍待落实。
+
+此前[Activity 追踪与指标采集](docs/tasks/GridCrew_M3_S4_Activity追踪与指标采集执行记录.md)、[Worker 采集身份引用](docs/tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)、[原决策只读装配](docs/tasks/GridCrew_M3_S4_原决策只读资产装配执行记录.md)、[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)及 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
 
 默认 `bridge` 变化的本次原因已由 Docker 本机日志定位：休眠时返回盘点缓存，启动 PostgreSQL 唤醒 VM 后重新生成空默认网络。原失败记录保留，接续没有再次启动 Docker 资源；其余既有资源未变，唤醒后的严格盘点与清理后完全一致。详见[运行手册](docs/runbooks/M3_DATABASE_VALIDATION.md)。
 
