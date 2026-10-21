@@ -95,6 +95,7 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
 
     from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
     from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
+    from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
     from gridcrew_temporal_workflows.constants import AGENT_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE
     from gridcrew_temporal_workflows.employee_publication import EmployeePublicationWorkflow
     from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
@@ -149,6 +150,12 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     assert registrations[2]["task_queue"] == EVALUATION_QUEUE
     assert registrations[2]["max_concurrent_activities"] == 1
     assert registrations[3]["max_concurrent_activities"] == 1
+    observations = [entry["interceptors"] for entry in registrations[2:]]
+    assert observations and all(len(items) == 1 for items in observations)
+    observation = observations[0][0]
+    assert isinstance(observation, ActivityObservationInterceptor)
+    assert all(items[0] is observation for items in observations)
+    assert all("interceptors" not in entry for entry in registrations[:2])
     probe.assert_awaited_once()
     assert probe.call_args.args[1] == [
         (AGENT_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),

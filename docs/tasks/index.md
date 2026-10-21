@@ -26,6 +26,8 @@
 
 # GridCrew 任务书索引
 
+- [M3 S4 Activity 追踪与指标采集](GridCrew_M3_S4_Activity追踪与指标采集执行记录.md) - Agent 采集接线、有限操作和隐私引用；真实尝试／异常及 Replay 验证，完整可观测性与运行门禁仍待完成。
+
 - [M3 S4 Worker 采集身份引用](GridCrew_M3_S4_Worker采集身份引用执行记录.md) - 私有配置、当前 SQL 身份及三类受控启动；317 项相关软件通过，完整 CLI／实际运行仍待完成。
 
 - [M3 S4 原决策只读资产装配](GridCrew_M3_S4_原决策只读资产装配执行记录.md) - 原输入／计量／修复重验与原生绑定不创建新决定；757 项相关软件及四项本机 Temporal／Replay 通过，完整运行资产继续。

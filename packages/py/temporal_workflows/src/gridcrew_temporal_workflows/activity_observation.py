@@ -7,15 +7,40 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from gridcrew_contracts.base import ContractModel
+from gridcrew_contracts.employee_publications import PUBLICATION_COMMIT
+from gridcrew_contracts.evaluation_workflow import (
+    EVALUATION_CLOSE,
+    EVALUATION_OBSERVE,
+    EVALUATION_SAVE,
+)
+from gridcrew_contracts.gateways import GatewayExecutionContext
 from temporalio import activity
 from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
 
 from gridcrew_temporal_workflows import constants as names
-from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP, LOAD_PLAN
+from gridcrew_temporal_workflows import task_agent as agent
+from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
 
 OPERATIONS = {
-    LOAD_PLAN: "task.agent_plan",
-    EXECUTE_STEP: "task.capability",
+    COGNITIVE_ACTIVITY_NAME: "agent.cognition",
+    EVALUATION_OBSERVE: "evaluation.observe",
+    EVALUATION_CLOSE: "evaluation.close",
+    EVALUATION_SAVE: "evaluation.save",
+    PUBLICATION_COMMIT: "employee.publish",
+    agent.LOAD_PLAN: "task.agent_plan",
+    agent.EXECUTE_STEP: "task.capability",
+    agent.DELIVER: "task.agent_deliver",
+    agent.RECORD_RESULT: "task.agent_record",
+    agent.COMPENSATE: "task.agent_compensate",
+    agent.COMPENSATION_PENDING: "task.agent_compensation_pending",
+    agent.OPEN_INPUT: "task.agent_input_open",
+    agent.RESUME_INPUT: "task.agent_input_resume",
+    agent.CHECKPOINT: "task.agent_checkpoint",
+    agent.RESTORE: "task.agent_restore",
+    agent.PREPARE_APPROVAL: "task.agent_approval_prepare",
+    agent.REVIEW_INPUT: "task.agent_review",
+    agent.ESCALATE_APPROVAL: "task.agent_approval_escalate",
+    agent.PUBLICATION_PREVIEW: "task.agent_publication_preview",
     names.TOOL_ACTIVITY_NAME: "smoke.database",
     names.ARTIFACT_ACTIVITY_NAME: "smoke.object_store",
     names.TASK_PREPARE_ACTIVITY_NAME: "task.prepare",
@@ -51,8 +76,28 @@ _UUID_FIELDS = (
     "output_artifact_id",
     "evidence_id",
     "execution_id",
+    "call_id",
+    "receipt_id",
+    "run_id",
+    "result_id",
+    "journal_collection_id",
+    "release_id",
+    "publication_id",
 )
-_NESTED_FIELDS = ("request", "message", "result", "stage", "approval", "decision")
+_NESTED_FIELDS = (
+    "request",
+    "message",
+    "result",
+    "stage",
+    "approval",
+    "decision",
+    "context",
+    "scope",
+    "inputs",
+    "reference",
+    "invocation",
+    "cognition",
+)
 
 
 def uuid_references(*values: object, depth: int = 0) -> dict[str, str]:
@@ -65,7 +110,9 @@ def uuid_references(*values: object, depth: int = 0) -> dict[str, str]:
             reference = getattr(value, field, None)
             if isinstance(reference, UUID):
                 result[f"gridcrew.{field}"] = str(reference)
-        if depth < 2:
+        if isinstance(value, GatewayExecutionContext) and value.owner_type == "task":
+            result["gridcrew.task_id"] = str(value.owner_id)
+        if depth < 4:
             nested = (getattr(value, field, None) for field in _NESTED_FIELDS)
             result.update(uuid_references(*nested, depth=depth + 1))
     return result

@@ -5,6 +5,7 @@ This is native SDK orchestration coverage, not a real Task/API/model acceptance 
 
 import asyncio
 import json
+from collections.abc import Iterator
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -52,6 +53,8 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.privacy import PrivacySpanExporter
 from gridcrew_persistence import decision_reading
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
@@ -70,6 +73,7 @@ from gridcrew_temporal_workflows import (
     DigitalEmployeeTaskWorkflow,
     task_agent,
 )
+from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
 from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.model_execution import (
@@ -91,9 +95,16 @@ from gridcrew_tool_gateway.platform_tools import (
 from gridcrew_worker_agent.cognition import CognitiveActivities
 from gridcrew_worker_artifact.task_delivery import TaskAgentDeliveryActivities
 from gridcrew_worker_tool.task_agent_activities import TaskAgentPlanActivities
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.trace import Tracer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
+from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
@@ -426,11 +437,35 @@ def temporal_cache() -> str:
     return str(Path(".tools/temporal-test-server").absolute())
 
 
+@pytest.fixture
+def observed_activities() -> Iterator[
+    tuple[Tracer, ActivityObservationInterceptor, InMemorySpanExporter, InMemoryMetricReader]
+]:
+    reader = InMemoryMetricReader()
+    meters = MeterProvider(metric_readers=[reader])
+    exporter = InMemorySpanExporter()
+    traces = TracerProvider()
+    traces.add_span_processor(SimpleSpanProcessor(PrivacySpanExporter(exporter)))
+    tracer = traces.get_tracer("m3-native-observation")
+    observation = ActivityObservationInterceptor(
+        ActivityTelemetry(tracer, meters.get_meter("m3-native-observation"))
+    )
+    try:
+        yield tracer, observation, exporter, reader
+    finally:
+        traces.shutdown()
+        meters.shutdown()
+
+
 @pytest.mark.parametrize(
     "mode",
     [
         "success",
         "read_assets",
+        "telemetry_success",
+        "telemetry_attempt_retry",
+        "telemetry_cancel",
+        "telemetry_cancel_during_source",
         "multi",
         "prepared_scope",
         "capability",
@@ -458,7 +493,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
     monkeypatch: pytest.MonkeyPatch,
     temporal_cache: str,
     mode: str,
+    observed_activities: tuple[
+        Tracer, ActivityObservationInterceptor, InMemorySpanExporter, InMemoryMetricReader
+    ],
 ) -> None:
+    observe = mode.startswith("telemetry_")
+    mode = mode.removeprefix("telemetry_")
+    tracer, observation, exporter, metric_reader = observed_activities
     use_read_assets = mode == "read_assets"
     if use_read_assets:
         mode = "success"
@@ -500,7 +541,11 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
         trace_id=c.correlation_id.hex,
     )
     async with await WorkflowEnvironment.start_time_skipping(
-        data_converter=DATA_CONVERTER, download_dest_dir=temporal_cache
+        data_converter=DATA_CONVERTER,
+        download_dest_dir=temporal_cache,
+        interceptors=[TracingInterceptor(tracer, always_create_workflow_spans=True)]
+        if observe
+        else [],
     ) as env:
         models = TaskModels(env.client, f)
         decisions = f.producer
@@ -556,6 +601,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 env.client,
                 task_queue=COGNITIVE_TASK_QUEUE,
                 activities=[cognition.step],
+                interceptors=[observation] if observe else [],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
             Worker(
@@ -567,12 +613,14 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     controls.record,
                     controls.compensate,
                 ],
+                interceptors=[observation] if observe else [],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
             Worker(
                 env.client,
                 task_queue=TASK_TOOL_TASK_QUEUE,
                 activities=[controls.execute],
+                interceptors=[observation] if observe else [],
                 max_concurrent_activities=4,
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
@@ -586,6 +634,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                         cast(SqlTaskAgentDeliveryPublisher, controls)
                     ).deliver
                 ],
+                interceptors=[observation] if observe else [],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
         ):
@@ -769,12 +818,63 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             if controls.registration_store is None
             else {model: len(rows) for model, rows in controls.registration_store.rows.items()}
         )
+        before_replay_spans = len(exporter.get_finished_spans())
         await Replayer(
             workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
         ).replay_workflow(history)
+        assert len(exporter.get_finished_spans()) == before_replay_spans
         assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
         if controls.registration_store is not None:
             assert {
                 model: len(rows) for model, rows in controls.registration_store.rows.items()
             } == attempt_counts
+        if observe:
+            spans = exporter.get_finished_spans()
+            cognitive = [s for s in spans if s.name == "gridcrew.activity.agent.cognition"]
+            assert len(cognitive) == 1
+            attributes = cognitive[0].attributes or {}
+            assert attributes["gridcrew.tenant_id"] == str(c.scope.tenant_id)
+            assert attributes["gridcrew.task_id"] == str(c.owner_id)
+            assert attributes["gridcrew.call_id"] == str(f.call.id)
+            assert attributes["temporalRunID"] == handle.first_execution_run_id
+            parent = cognitive[0].parent
+            assert parent is not None
+            assert any(
+                s.name == "RunActivity:gridcrew.agent.cognitive.model_step.v1"
+                and (span_context := s.get_span_context()) is not None
+                and span_context.span_id == parent.span_id
+                for s in spans
+            )
+            capability = [s for s in spans if s.name == "gridcrew.activity.task.capability"]
+            expected = (
+                [(1, "failed"), (2, "completed")]
+                if mode == "attempt_retry"
+                else [(1, "cancelled")]
+                if mode == "cancel"
+                else [(1, "failed")]
+                if mode == "cancel_during_source"
+                else [(1, "completed")]
+            )
+            assert [
+                (
+                    (s.attributes or {})["gridcrew.activity.attempt"],
+                    (s.attributes or {})["gridcrew.activity.outcome"],
+                )
+                for s in capability
+            ] == expected
+            if mode == "success":
+                assert {
+                    "gridcrew.activity.task.agent_plan",
+                    "gridcrew.activity.task.agent_deliver",
+                    "gridcrew.activity.task.agent_record",
+                } <= {s.name for s in spans}
+            assert all("synthetic-private" not in s.to_json() for s in spans)
+            assert all("先核对原件" not in s.to_json() for s in spans)
+            data = metric_reader.get_metrics_data()
+            assert data is not None
+            for resource in data.resource_metrics:
+                for scope in resource.scope_metrics:
+                    for metric in scope.metrics:
+                        for point in metric.data.data_points:
+                            assert set(point.attributes or ()) <= {"operation", "outcome"}
     await f.http.aclose()

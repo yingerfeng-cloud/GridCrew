@@ -10,6 +10,7 @@ from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
 from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
+from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -26,6 +27,7 @@ from gridcrew_temporal_workflows import (
     HumanApprovalWorkflow,
     ScheduledEmployeeWorkflow,
 )
+from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
 from gridcrew_temporal_workflows.employee_publication import EmployeePublicationWorkflow
 from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
@@ -91,6 +93,9 @@ async def run_worker(
         publication = employee_publication_activities(settings, engine, client)
         if bindings is not None:
             cognition = cognitive_activities(settings, engine, client, bindings)
+        observation = ActivityObservationInterceptor(
+            ActivityTelemetry(observability.tracer, observability.meter)
+        )
         smoke_worker = Worker(
             client,
             task_queue=AGENT_TASK_QUEUE,
@@ -120,6 +125,7 @@ async def run_worker(
             client,
             task_queue=EVALUATION_QUEUE,
             activities=[evaluation.observe, evaluation.close, evaluation.save],
+            interceptors=[observation],
             max_concurrent_activities=1,
             max_concurrent_activity_task_polls=1,
             graceful_shutdown_timeout=timedelta(seconds=20),
@@ -128,6 +134,7 @@ async def run_worker(
             client,
             task_queue=PUBLICATION_QUEUE,
             activities=[publication.publish],
+            interceptors=[observation],
             max_concurrent_activities=1,
             max_concurrent_activity_task_polls=1,
             graceful_shutdown_timeout=timedelta(seconds=20),
@@ -145,6 +152,7 @@ async def run_worker(
                     client,
                     task_queue=COGNITIVE_TASK_QUEUE,
                     activities=[cognition.step],
+                    interceptors=[observation],
                     max_concurrent_activities=2,
                     max_concurrent_activity_task_polls=2,
                     graceful_shutdown_timeout=timedelta(seconds=20),
