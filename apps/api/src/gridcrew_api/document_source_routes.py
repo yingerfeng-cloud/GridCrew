@@ -1,6 +1,5 @@
 """Bounded source diagnostics through the existing Tool Gateway and server authority."""
 
-import os
 from collections.abc import Awaitable, Callable
 from typing import cast
 from uuid import UUID
@@ -11,13 +10,15 @@ from gridcrew_application.source_registrations import SourceRegistrationService
 from gridcrew_contracts.document_connector import ConnectorDiagnosticReadRequest, DocumentReadOutput
 from gridcrew_contracts.source_reads import SourceReadList, SourceReadView
 from gridcrew_contracts.source_registrations import RegisterSourceRequest, SourceRegistrationView
-from gridcrew_tool_gateway.document_connector import (
-    ConnectorReadError,
-    ConnectorReadPermit,
+from gridcrew_tool_gateway.connector_credentials import (
+    SyntheticConnectorCredentials as SourceCredentialResolver,
 )
+from gridcrew_tool_gateway.document_connector import ConnectorReadError
 
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.registry_routes import ERRORS
+
+__all__ = ["SourceCredentialResolver", "register_document_source_routes"]
 
 
 class DocumentSourceUnavailable(PlatformApplicationError):
@@ -29,6 +30,7 @@ READ_ERRORS = frozenset(
     {
         "authorization_witness_mismatch",
         "credential_unavailable",
+        "credential_target_mismatch",
         "connector_http_failure",
         "unsupported_response_encoding",
         "unsupported_response_type",
@@ -40,13 +42,6 @@ READ_ERRORS = frozenset(
         "connector_receipt_mismatch",
     }
 )
-
-
-class SourceCredentialResolver:
-    async def resolve(self, permit: ConnectorReadPermit) -> str | None:
-        if permit.target.credential_ref != "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN":
-            return None
-        return os.environ.get("GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN")
 
 
 def register_document_source_routes(

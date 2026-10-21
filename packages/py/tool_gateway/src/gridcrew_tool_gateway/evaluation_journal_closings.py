@@ -1,7 +1,6 @@
 """Closing windows use original instance/lower fences through the existing Gateway."""
 
 import hashlib
-import os
 from importlib.resources import files
 from uuid import UUID
 
@@ -14,15 +13,7 @@ from gridcrew_contracts.evaluation_journals import EvaluationJournalOpeningDocum
 from gridcrew_contracts.service_journals import JournalDiagnosticRequest, JournalPageInput
 from gridcrew_domain.assembly import payload_checksum
 
-from gridcrew_tool_gateway.document_connector import ConnectorReadPermit
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway, journal_verifier_checksum
-
-
-class SyntheticJournalCredentials:
-    async def resolve(self, permit: ConnectorReadPermit) -> str | None:
-        if permit.target.credential_ref != "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN":
-            return None
-        return os.environ.get("GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN")
 
 
 class GatewayEvaluationJournalWindows:

@@ -128,6 +128,11 @@ async def test_worker_and_dispatcher_defaults_use_installed_code_reader() -> Non
     from gridcrew_config import Settings
     from gridcrew_dispatcher.factory import task_start_qualification
     from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
+    from gridcrew_persistence.formal_task_start import (
+        SqlAssembledTaskStartQualification,
+        SqlFormalTaskStartQualification,
+    )
+    from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
     from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
     from pydantic import SecretStr
     from sqlalchemy.ext.asyncio import create_async_engine
@@ -143,8 +148,11 @@ async def test_worker_and_dispatcher_defaults_use_installed_code_reader() -> Non
         judge = evaluation_adjudications(settings, engine, cast(Client, object()))
         assert judge._current_rules is pinned_evaluation_rules
         gate = task_start_qualification(settings, engine, cast(AuthorizationService, object()))
-        assert isinstance(gate, SqlEvaluationTaskStartQualification)
-        assert gate._current_rules is pinned_evaluation_rules
+        assert isinstance(gate, SqlAssembledTaskStartQualification)
+        assert isinstance(gate.evaluation, SqlEvaluationTaskStartQualification)
+        assert isinstance(gate.formal, SqlFormalTaskStartQualification)
+        assert gate.evaluation._current_rules is pinned_evaluation_rules
+        assert isinstance(gate.evaluation._journal_admission, GatewayEvaluationJournalReader)
     finally:
         await engine.dispose()
 

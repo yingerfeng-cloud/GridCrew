@@ -77,6 +77,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentStepVerifier,
 )
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
+from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.document_connector import (
     ConnectorCredentialResolver,
@@ -157,6 +158,11 @@ def capability_activities(
 ) -> CapabilityComposition:
     if bindings.decisions._environment != settings.env.value:
         raise ValueError("Capability decision storage environment differs")
+    credentials = (
+        bindings.credentials
+        if bindings.credentials is not None
+        else SyntheticConnectorCredentials(bindings.connector_targets)
+    )
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
@@ -259,7 +265,7 @@ def capability_activities(
         sessions, doc_dispatches, authorization, bindings.collector, artifacts, outputs
     )
     file_gateway = TaskFileInspectionGateway(file_dispatches, artifacts)
-    doc_gateway = TaskDocumentReadGateway(doc_dispatches, bindings.credentials)
+    doc_gateway = TaskDocumentReadGateway(doc_dispatches, credentials)
     file_skills = SqlFileSkillResults(
         sessions,
         checks,
@@ -324,7 +330,7 @@ def capability_activities(
             publication_results,
             outputs,
             artifacts,
-            PublicationPreviewCredentials(bindings.credentials),
+            PublicationPreviewCredentials(credentials),
         ),
         document_fact_skill=TaskDocumentFactSkillExecutor(fact_skills, doc_gateway, doc_results),
     )
@@ -375,7 +381,7 @@ def capability_activities(
         ),
         TaskPublicationPreviewActivities(
             TaskPublicationPreviewExecutor(
-                preview_store, preview_evidence, PublicationPreviewCredentials(bindings.credentials)
+                preview_store, preview_evidence, PublicationPreviewCredentials(credentials)
             )
         ),
         publication_store,

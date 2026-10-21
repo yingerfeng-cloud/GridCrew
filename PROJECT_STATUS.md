@@ -1,6 +1,6 @@
 # GridCrew Project Status
 
-## 当前状态（2026-10-21）
+## 当前状态（2026-10-22）
 
 Current Release: R1
 Current Milestone: M3 S5 Implementation and Runtime Verification
@@ -11,13 +11,13 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
-最近产品增量为 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
+最近产品增量为[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)：修复 Dispatcher 受保护日志读取缺凭据解析器，API、Agent 收口及 Tool 工厂使用同一精确目标／发送时凭据规则；333 个相关软件用例及 30 项真实环回 HTTP 有通过实证，完整运行资产仍待装配。此前 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
 
 默认 `bridge` 变化的本次原因已由 Docker 本机日志定位：休眠时返回盘点缓存，启动 PostgreSQL 唤醒 VM 后重新生成空默认网络。原失败记录保留，接续没有再次启动 Docker 资源；其余既有资源未变，唤醒后的严格盘点与清理后完全一致。详见[运行手册](docs/runbooks/M3_DATABASE_VALIDATION.md)。
 
 当前待办是真实主备模型/计量/账单、完整三轮及版本对比、浏览器闭环和 S6-S7 全量门禁。本次授权仅恢复这一次独立数据库复验；前端预览和其他 Docker 启动仍遵守原限制，模型生成调用保持关闭。
 
-本轮补齐[进程运行模式与队列就绪](docs/tasks/GridCrew_M3_S4_进程运行模式与队列就绪执行记录.md)：M3 模式缺少必需绑定时提前拒绝启动，API 核对十个队列/类型和对应角色的新鲜实际轮询；166 项软件及 1 项独立本机 Temporal 通过。完整资产加载、消息计量与账户来源仍待落实，[首轮校准提案](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)尚未批准，生成开关保持关闭。此前[输入计量交叉核验](docs/tasks/GridCrew_M3_S3_输入计量上界交叉核验执行记录.md)和[账单来源导入](docs/tasks/GridCrew_M3_S3_原始账单来源导入执行记录.md)保留；用户无需预先导出尚未产生的生成账单。
+此前补齐[进程运行模式与队列就绪](docs/tasks/GridCrew_M3_S4_进程运行模式与队列就绪执行记录.md)：M3 模式缺少必需绑定时提前拒绝启动，API 核对十个队列/类型和对应角色的新鲜实际轮询；166 项软件及 1 项独立本机 Temporal 通过。完整资产加载、消息计量与账户来源仍待落实，[首轮校准提案](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)尚未批准，生成开关保持关闭。此前[输入计量交叉核验](docs/tasks/GridCrew_M3_S3_输入计量上界交叉核验执行记录.md)和[账单来源导入](docs/tasks/GridCrew_M3_S3_原始账单来源导入执行记录.md)保留；用户无需预先导出尚未产生的生成账单。
 
 实施细项以 [M3 实施计划](docs/tasks/GridCrew_M3_实施计划.md)和各次执行证据为准。以下为各日期的历史记录，不能作为当前阶段、凭据缺项或重复开工的判断依据。
 

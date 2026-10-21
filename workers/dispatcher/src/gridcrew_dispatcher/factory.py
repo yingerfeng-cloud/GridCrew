@@ -28,6 +28,7 @@ from gridcrew_persistence.formal_task_start import (
     SqlFormalTaskStartQualification,
 )
 from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
@@ -69,12 +70,13 @@ def task_start_qualification(
 ) -> AssembledTaskStartQualification:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     catalog = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    targets = load_connector_targets(settings.connector_target_manifest_path)
     registry = RegistryService(authorization, SqlRegistryStore.from_engine(engine), catalog)
     environments = ConnectorEnvironmentService(
         authorization,
         SqlConnectorEnvironmentStore.from_engine(engine),
         registry,
-        load_connector_targets(settings.connector_target_manifest_path),
+        targets,
     )
     execution = ExecutionFactService(
         authorization,
@@ -94,7 +96,8 @@ def task_start_qualification(
         humans,
         GatewayEvaluationJournalReader(
             ReadOnlyJournalGateway(
-                RegistryDiagnosticAuthority(authorization, registry, environments)
+                RegistryDiagnosticAuthority(authorization, registry, environments),
+                SyntheticConnectorCredentials(targets),
             ),
             environments,
         ),

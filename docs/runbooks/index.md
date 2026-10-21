@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 连接器运行资产与凭据](M3_CONNECTOR_RUNTIME_ASSETS.md) - 各进程共用精确目录／凭据解析、轮换撤回与剩余 CLI 装配边界。
+
 - [M3 进程运行模式与队列就绪](M3_WORKER_RUNTIME_PROFILE.md) - 显式 M3 配置、缺绑定提前拒绝及十个精确队列/角色观测；资产加载和完整运行继续实施。
 
 - [M3 原始账单来源私有导入](M3_BILLING_SOURCE_IMPORT.md) - 原生 JSON、私有原件及待核验语义；不作为首次调用的前置条件。

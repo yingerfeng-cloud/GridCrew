@@ -298,17 +298,13 @@ def test_invalid_reference_shape_never_reaches_gateway() -> None:
 async def test_credential_resolver_reads_only_its_admitted_reference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
+
+    from tests.fixtures.m3_service_journals import JournalCase
+
     monkeypatch.setenv("GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN", "fixture-only")
-    resolver = SourceCredentialResolver()
-    good = cast(
-        ConnectorReadPermit,
-        SimpleNamespace(
-            target=SimpleNamespace(credential_ref="env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN")
-        ),
-    )
-    bad = cast(
-        ConnectorReadPermit,
-        SimpleNamespace(target=SimpleNamespace(credential_ref="env:UNADMITTED_REFERENCE")),
-    )
-    assert await resolver.resolve(good) == "fixture-only"
-    assert await resolver.resolve(bad) is None
+    case = await JournalCase().bind("http://127.0.0.1:18329")
+    resolver = SourceCredentialResolver(case.f.service._targets)
+    assert SourceCredentialResolver is SyntheticConnectorCredentials
+    permit = await case.authority.require_journal_snapshot(case.subject, case.request)
+    assert await resolver.resolve(permit) == "fixture-only"

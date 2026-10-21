@@ -21,8 +21,14 @@ from gridcrew_contracts.connector_environments import CreateConnectorEnvironment
 from gridcrew_contracts.document_connector import ConnectorDiagnosticReadRequest, DocumentReadInput
 from gridcrew_contracts.evaluation_journals import EvaluationJournalOpeningDocument
 from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot
+from gridcrew_contracts.evaluation_workflow import (
+    EVALUATION_DISPATCH_KIND,
+    EvaluationWorkflowReference,
+    evaluation_command_id,
+    evaluation_dispatch_id,
+)
 from gridcrew_contracts.service_journals import JournalDiagnosticRequest, JournalPageInput
-from gridcrew_domain.assembly import AssetScope
+from gridcrew_domain.assembly import AssetScope, payload_checksum
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
 from gridcrew_persistence.models import (
     Artifact,
@@ -230,8 +236,38 @@ async def test_actual_http_archive_precedes_all_180_task_intents_and_replay_keep
         receipt = await f.writer.create(f.subject, f.request_run, "actual-http-opening")
         snapshot = EvaluationRunSnapshot.model_validate(f.rows[EvaluationRun][0].snapshot)
         assert snapshot.journal_opening is not None
-        assert len(receipt.tasks) == len(f.rows[Task]) == len(f.rows[TemporalDispatchRecord]) == 180
+        assert len(receipt.tasks) == len(f.rows[Task]) == 180
+        dispatches = f.rows[TemporalDispatchRecord]
+        task_starts = [d for d in dispatches if d.kind == "start"]
+        parents = [d for d in dispatches if d.kind == EVALUATION_DISPATCH_KIND]
+        assert len(dispatches) == 181 and len(task_starts) == 180 and len(parents) == 1
+        assert {d.target_id for d in task_starts} == {t.id for t in f.rows[Task]}
+        assert all(str(d.target_id) == d.payload["task_id"] for d in task_starts)
+        parent = parents[0]
+        assert (
+            parent.id,
+            parent.target_id,
+            parent.tenant_id,
+            parent.command_id,
+            parent.status,
+        ) == (
+            evaluation_dispatch_id(snapshot.run_id),
+            snapshot.run_id,
+            s.tenant_id,
+            evaluation_command_id(snapshot.run_id),
+            "pending",
+        )
+        assert parent.payload_hash == payload_checksum(parent.payload)
+        assert EvaluationWorkflowReference.model_validate(parent.payload["reference"]) == (
+            EvaluationWorkflowReference(
+                tenant_id=s.tenant_id,
+                run_id=snapshot.run_id,
+                run_checksum=receipt.checksum,
+                command_id=evaluation_command_id(snapshot.run_id),
+            )
+        )
         again = await f.writer.create(f.subject, f.request_run, "actual-http-opening")
         assert receipt == again and reads == 1 and len(m1.uploads) == 1
+        assert len(f.rows[Task]) == 180 and len(f.rows[TemporalDispatchRecord]) == 181
         await reader.require_start(f.subject, snapshot, (case.request.environment,))
         assert reads == 1 and not documents.attempts()

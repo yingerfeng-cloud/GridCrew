@@ -12,11 +12,11 @@ from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentS
 from gridcrew_persistence.evaluation_journal_closings import SqlEvaluationJournalClosings
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.evaluation_journal_closings import (
     GatewayEvaluationJournalWindows,
-    SyntheticJournalCredentials,
 )
 from gridcrew_tool_gateway.evaluation_journal_fences import GatewayEvaluationJournalFences
 from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
@@ -35,6 +35,8 @@ def evaluation_journal_closings(
     model_sources = evaluation_model_sources(settings, engine, client)
     models = model_sources._models
     assert isinstance(models, SqlEvaluationModelSources)
+    targets = load_connector_targets(settings.connector_target_manifest_path)
+    credentials = SyntheticConnectorCredentials(targets)
     registry = RegistryService(
         models._authorization,
         SqlRegistryStore.from_engine(engine),
@@ -44,12 +46,12 @@ def evaluation_journal_closings(
         models._authorization,
         SqlConnectorEnvironmentStore.from_engine(engine),
         registry,
-        load_connector_targets(settings.connector_target_manifest_path),
+        targets,
     )
     authority = RegistryDiagnosticAuthority(models._authorization, registry, environments)
     gateway = ReadOnlyJournalGateway(
         authority,
-        SyntheticJournalCredentials(),
+        credentials,
     )
     return EvaluationJournalClosingService(
         model_sources._native._queries,
@@ -58,7 +60,5 @@ def evaluation_journal_closings(
         GatewayEvaluationJournalWindows(gateway),
         EvaluationJournalArchives(models._artifacts),
         SqlEvaluationJournalClosings(models._sessions, models._authorization),
-        fences=GatewayEvaluationJournalFences(
-            ExclusiveSourceFenceGateway(authority, SyntheticJournalCredentials())
-        ),
+        fences=GatewayEvaluationJournalFences(ExclusiveSourceFenceGateway(authority, credentials)),
     )

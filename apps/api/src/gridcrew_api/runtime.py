@@ -122,6 +122,7 @@ from gridcrew_temporal_workflows.worker_profiles import (
     required_worker_queues,
 )
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
+from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
@@ -136,7 +137,6 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
 from gridcrew_api.connector_target_configuration import load_connector_targets
-from gridcrew_api.document_source_routes import SourceCredentialResolver
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.evaluation_reads import evaluation_result_reader
@@ -202,6 +202,8 @@ class ApiRuntime(Protocol):
 class InfrastructureRuntime:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        connector_targets = load_connector_targets(settings.connector_target_manifest_path)
+        source_credentials = SyntheticConnectorCredentials(connector_targets)
         self.observability = configure_observability(settings)
         self.engine = create_database_engine(settings)
         self.authentication = AuthenticationService(
@@ -249,14 +251,14 @@ class InfrastructureRuntime:
             self.authorization,
             SqlConnectorEnvironmentStore.from_engine(self.engine),
             self.registry,
-            load_connector_targets(settings.connector_target_manifest_path),
+            connector_targets,
         )
         source_authority = RegistryDiagnosticAuthority(
             self.authorization, self.registry, self.connector_environments
         )
         self.document_source_gateway = ReadOnlyDocumentGateway(
             source_authority,
-            SourceCredentialResolver(),
+            source_credentials,
         )
         self.document_sources = DocumentSourceService(
             source_authority,
@@ -402,7 +404,7 @@ class InfrastructureRuntime:
             self.evaluation_run_authority,
             EvaluationJournalOpeningService(
                 GatewayEvaluationJournalReader(
-                    ReadOnlyJournalGateway(source_authority, SourceCredentialResolver()),
+                    ReadOnlyJournalGateway(source_authority, source_credentials),
                     self.connector_environments,
                 ),
                 self.artifacts,
