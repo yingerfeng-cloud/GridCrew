@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 浏览器装配验收入口](M3_BROWSER_ASSEMBLY_VALIDATION.md) - 三岗位脚本、私有引用／真实会话输入和独立发现命令；实际浏览器尚未执行。
+
 - [M3 模型物理交换观测](M3_MODEL_TELEMETRY.md) - 发送／协议指标、用量未知语义、私有读取与默认租户界面边界。
 
 - [M3 Worker 采集身份引用](M3_WORKER_COLLECTORS.md) - 显式私有清单、已有服务 ID／版本和逐用途启动核验；不读取凭据。

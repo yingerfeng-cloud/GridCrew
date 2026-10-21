@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+最新准备为[浏览器装配验收入口](docs/tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md)：三岗位保存／续编、并发冲突和候选回读脚本、私有引用及真实会话加载已补齐，19 项配置软件检查及类型／lint／用例发现通过。实际浏览器执行为零，预览保持关闭，界面与完整运行验收仍待完成。
+
 最近产品增量为[模型物理交换观测](docs/tasks/GridCrew_M3_S3_模型物理交换观测执行记录.md)：原 Gateway 发送层采集实际尝试／耗时／协议结果和报告用量，未知费用保持未知；观测故障和恢复不会引发重发，默认租户诊断排除跨租户模型汇总。469 项相关软件、四项本机 Temporal 和五项旧 History 验证通过。完整 CLI／真实计量与预算／账单指标仍待落实。
 
 此前[Activity 追踪与指标采集](docs/tasks/GridCrew_M3_S4_Activity追踪与指标采集执行记录.md)、[Worker 采集身份引用](docs/tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)、[原决策只读装配](docs/tasks/GridCrew_M3_S4_原决策只读资产装配执行记录.md)、[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)及 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
