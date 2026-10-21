@@ -28,6 +28,7 @@ from gridcrew_temporal_workflows.activity_observation import ActivityObservation
 from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
+from gridcrew_temporal_workflows.worker_profiles import runtime_worker_identity
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
@@ -43,6 +44,8 @@ from gridcrew_worker_tool.task_runs import TaskRunActivities
 
 
 async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None = None) -> None:
+    if settings.runtime_profile == "m3" and bindings is None:
+        raise ValueError("M3 Tool Worker requires explicit capability bindings")
     observability = configure_observability(settings)
     engine = None
     try:
@@ -51,6 +54,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
+            identity=runtime_worker_identity(settings.runtime_profile, "tool"),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,

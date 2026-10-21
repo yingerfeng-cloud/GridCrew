@@ -23,6 +23,7 @@ from gridcrew_temporal_workflows import (
 from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
+from gridcrew_temporal_workflows.worker_profiles import runtime_worker_identity
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
@@ -35,6 +36,8 @@ from gridcrew_worker_artifact.delivery_factory import DeliveryBindings, delivery
 async def run_worker(
     settings: Settings, *, delivery_bindings: DeliveryBindings | None = None
 ) -> None:
+    if settings.runtime_profile == "m3" and delivery_bindings is None:
+        raise ValueError("M3 Artifact Worker requires explicit delivery bindings")
     observability = configure_observability(settings)
     engine = None
     try:
@@ -46,6 +49,7 @@ async def run_worker(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
+            identity=runtime_worker_identity(settings.runtime_profile, "artifact"),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,

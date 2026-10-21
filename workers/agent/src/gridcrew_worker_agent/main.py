@@ -29,6 +29,7 @@ from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
+from gridcrew_temporal_workflows.worker_profiles import runtime_worker_identity
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.contrib.opentelemetry import TracingInterceptor
@@ -48,6 +49,8 @@ async def run_worker(
 ) -> None:
     if cognition is not None and bindings is not None:
         raise ValueError("Provide one server-owned cognition composition")
+    if settings.runtime_profile == "m3" and cognition is None and bindings is None:
+        raise ValueError("M3 Agent Worker requires explicit cognition bindings")
     observability = configure_observability(settings)
     engine = None
     try:
@@ -55,6 +58,7 @@ async def run_worker(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
+            identity=runtime_worker_identity(settings.runtime_profile, "agent"),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,
