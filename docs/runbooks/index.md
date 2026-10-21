@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 原始账单来源私有导入](M3_BILLING_SOURCE_IMPORT.md) - 原生 JSON、私有原件及待核验语义；不作为首次调用的前置条件。
+
 - [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 本次获准运行 129/129 通过；休眠缓存诊断、精确归属与清理有记录，前端与模型未启动。
 
 - [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)

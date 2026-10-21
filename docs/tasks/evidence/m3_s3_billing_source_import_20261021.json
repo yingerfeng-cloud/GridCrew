@@ -1,0 +1,473 @@
+{
+  "profile": "gridcrew.m3.billing-source-import-verification.v1",
+  "recorded_at": "2026-10-21T14:18:06.180108+00:00",
+  "base_commit": "1d21c3ae80988e5faa16b6e916fc5f51b027db79",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "scope": "native_schema_decoding_and_local_private_archive_only",
+  "source_manifest": [
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/billing_sources.py",
+      "bytes": 12096,
+      "sha256": "77492d289efedb409b2b84cac9953136f30b56cd2fad0001ec584ba8004ce4d6"
+    },
+    {
+      "path": "scripts/import_m3_billing_source.py",
+      "bytes": 7631,
+      "sha256": "93b04c0d103b9dc4da48f96de44d7a24be391ed19d32b4f9080d7271a9a9bce7"
+    },
+    {
+      "path": "tests/test_m3_billing_sources.py",
+      "bytes": 14627,
+      "sha256": "5111a86e24b1f9ae174c7462a085f5b185f5dde39304f90d320a46f44572d79d"
+    }
+  ],
+  "verification": {
+    "billing_and_charge_usage_tests": 138,
+    "architecture_tests": 29,
+    "mypy_sources": 1237,
+    "security_sources_at_check": 2057,
+    "ruff_format_files": 1574,
+    "s0_frozen_sources": 20,
+    "skipped_in_selected_tests": 0,
+    "test_inputs": "synthetic_native_supplier_schemas",
+    "filesystem_and_cli": "real_local_files_and_subprocess",
+    "source_marker_final_tests": 60,
+    "security_sources_with_new_docs": 2060,
+    "final_strict_baseline": "passed",
+    "prior_combined_suite_snapshot": "prior_source_manifest_for_combined_run",
+    "final_source_suite_snapshot": "source_manifest",
+    "overlapping_runs_summed": false,
+    "final_source_security": "passed"
+  },
+  "runs": [
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/test_m3_billing_sources.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T13:54:15.484289+00:00",
+      "duration_seconds": 1.0947630000300705,
+      "label": "source-tests",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/source-tests-status.json",
+          "bytes": 227,
+          "sha256": "1c1d67e4734493c164523de336bab895ae1fd658fc131760d8e2ced1453b3a51"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/source-tests.log",
+          "bytes": 99,
+          "sha256": "572467614c64bd1cd22fdee1cd7b20be262917525c10c59bff9a3059ba9ac74f"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 1,
+      "started_at": "2026-10-21T13:54:15.473199+00:00",
+      "duration_seconds": 1.1979099169839174,
+      "label": "mypy",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-status.json",
+          "bytes": 160,
+          "sha256": "ac0d5be3191e07febc4cb65755bc4df0b2cc29edadadf6d9c9f9bc5da1d27026"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy.log",
+          "bytes": 1230,
+          "sha256": "05ce45b97b5adfad4f453558410b9317857d3e26c9514c13be2a3b90535b3f9e"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T13:54:15.462503+00:00",
+      "duration_seconds": 1.865125457989052,
+      "label": "security",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/security-status.json",
+          "bytes": 184,
+          "sha256": "a4fa073d2a78c05d5d369b7c35c5f38aa5360d97717299bc71f00249c9917b88"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/security.log",
+          "bytes": 41,
+          "sha256": "2e8b7edf9fc2aad29c143d72e57f0d9f1a842f14ef12d0aee9e6892b11c1a2b0"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/test_m3_billing_sources.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:04:46.954918+00:00",
+      "duration_seconds": 1.4729112909408286,
+      "label": "source-tests-002",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/source-tests-002-status.json",
+          "bytes": 227,
+          "sha256": "038c013b0e521654a4ee085cb84fdc012fed70cd3bdbd69b620c5226d8b0b2c2"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/source-tests-002.log",
+          "bytes": 99,
+          "sha256": "f4b60bf3312b99527473bed494f3e1d73966d9fbe3b12dd8ea11ec601b5dcb98"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:04:46.954918+00:00",
+      "duration_seconds": 1.186199082992971,
+      "label": "mypy-002",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-002-status.json",
+          "bytes": 159,
+          "sha256": "0977a39af7fa6400aa779c004255be498e13c30d4b895e02f68eaac0b3396994"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-002.log",
+          "bytes": 46,
+          "sha256": "ecd9e14439cb93af074c420e9006df30ebb4f6a0e3288827ef5d0d9cfdb20f21"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_billing_sources.py",
+        "tests/test_m3_model_charges.py",
+        "tests/test_m3_model_usage.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:06:47.002272+00:00",
+      "duration_seconds": 48.8716865000315,
+      "label": "source-and-charge-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/source-and-charge-final-status.json",
+          "bytes": 299,
+          "sha256": "f390dfff53ac33538c653e865ae7c9d70d39a22c2547cb6533006ab9985a82f2"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/source-and-charge-final.log",
+          "bytes": 181,
+          "sha256": "15b60a4f41ef55e1a5cabf3b36cd46cd53599eab068df393ede803661083125c"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:06:47.002230+00:00",
+      "duration_seconds": 1.1967867499915883,
+      "label": "mypy-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-final-status.json",
+          "bytes": 160,
+          "sha256": "de44fb9c07f9c7dc0c3a6753fe9aa148e809b0e479ec95217a4ff144ebb9c1aa"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-final.log",
+          "bytes": 46,
+          "sha256": "ecd9e14439cb93af074c420e9006df30ebb4f6a0e3288827ef5d0d9cfdb20f21"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:06:47.002226+00:00",
+      "duration_seconds": 1.673689000075683,
+      "label": "security-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/security-final-status.json",
+          "bytes": 184,
+          "sha256": "044c2affbf2d1bac386070757898416e4f61553074bb15eef7180ea57fed758f"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/security-final.log",
+          "bytes": 41,
+          "sha256": "2e8b7edf9fc2aad29c143d72e57f0d9f1a842f14ef12d0aee9e6892b11c1a2b0"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/architecture"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:10:49.461131+00:00",
+      "duration_seconds": 1.627327666967176,
+      "label": "architecture",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/architecture-status.json",
+          "bytes": 212,
+          "sha256": "2655e02ea676c57bcb029dd1c07fc7d93c519f519ead28a971c9398ac672d300"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/architecture.log",
+          "bytes": 99,
+          "sha256": "d542e4d2d792315e4f6a772c39c138ba6e8f81b6eca98ae13a77e812e2b91374"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:10:49.462158+00:00",
+      "duration_seconds": 0.07650762505363673,
+      "label": "ruff",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/ruff-status.json",
+          "bytes": 174,
+          "sha256": "f72db38864f71210492f4c5f741991273214bdf49ba978eb8c6d08b4465bf762"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:10:49.461131+00:00",
+      "duration_seconds": 0.07349658396560699,
+      "label": "python-format",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/python-format-status.json",
+          "bytes": 190,
+          "sha256": "6cc7ca9401f19d5101835411499d0dbfa10edad580cb3af8fbf4ec0d9576bc44"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/python-format.log",
+          "bytes": 29,
+          "sha256": "4cc0900d164853296a0fbe9a36fdf0a39bcda9bfdba80ad3083aff9908c008b5"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/verify_m3_s0_design_freeze.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:10:49.461149+00:00",
+      "duration_seconds": 3.23961499996949,
+      "label": "s0",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/s0-status.json",
+          "bytes": 196,
+          "sha256": "8e5e09daf721ac85b44a0a675d70d42f40a4a8551448e6153197c6cf0ba3b6e8"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/s0.log",
+          "bytes": 74,
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T14:12:46.073813+00:00",
+      "duration_seconds": 36.74526916700415,
+      "label": "strict-baseline",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/strict-baseline-status.json",
+          "bytes": 278,
+          "sha256": "59117ff29bb3353a7c2c5fe6396128c2558565c58d890e50327161830dfca844"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/strict-baseline.log",
+          "bytes": 180,
+          "sha256": "0152f9ad8d1bf9c8e0151a29d5ff1dbaa3832f8597bbcef1237cce758a9f096c"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:12:46.073776+00:00",
+      "duration_seconds": 1.5858628749847412,
+      "label": "security-docs",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/security-docs-status.json",
+          "bytes": 185,
+          "sha256": "388446f43ca237c06ae91a986f5aa2ef2ca61c9d56e1ffed81e80dcaa4a8c086"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/security-docs.log",
+          "bytes": 41,
+          "sha256": "ef586ffd2dd491cb168ed5b2ab425c56b2f13ab086d97161c9d4de4c9dd4f812"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:15:22.355147+00:00",
+      "duration_seconds": 39.99914604204241,
+      "label": "strict-baseline-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/strict-baseline-final-status.json",
+          "bytes": 278,
+          "sha256": "f948f321f2753fdb4e1cb9c484272ed8c42e7f3f0e09f3be24b077fbb0d147f3"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/strict-baseline-final.log",
+          "bytes": 145,
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/test_m3_billing_sources.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:16:51.899664+00:00",
+      "duration_seconds": 1.466082250000909,
+      "label": "source-marker-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/source-marker-final-status.json",
+          "bytes": 226,
+          "sha256": "9c9407b2b0b9f7f2d251a2f3cef9abc731d6f593f420ed4964e12c65bee9152e"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/source-marker-final.log",
+          "bytes": 99,
+          "sha256": "8a2a80068dfd6d19f966f3ca5f7755bafafea9c1729d83ff8b2b4f80899667b3"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:16:51.899617+00:00",
+      "duration_seconds": 1.2888065410079435,
+      "label": "mypy-marker-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-marker-final-status.json",
+          "bytes": 160,
+          "sha256": "f9fda55cbd76dd28f5165a17b4f00c51ebb403ab17e9665e38de94f16c3706de"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/mypy-marker-final.log",
+          "bytes": 46,
+          "sha256": "ecd9e14439cb93af074c420e9006df30ebb4f6a0e3288827ef5d0d9cfdb20f21"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:18:36.967731+00:00",
+      "duration_seconds": 1.6898972089402378,
+      "label": "security-source-final",
+      "references": [
+        {
+          "path": ".tools/m3-billing-source-20261021/security-source-final-status.json",
+          "bytes": 185,
+          "sha256": "850e274eb47709b532d8419cecb7a645bacc2da3285939cd29446ab64e352f93"
+        },
+        {
+          "path": ".tools/m3-billing-source-20261021/security-source-final.log",
+          "bytes": 41,
+          "sha256": "ef586ffd2dd491cb168ed5b2ab425c56b2f13ab086d97161c9d4de4c9dd4f812"
+        }
+      ]
+    }
+  ],
+  "retained_failures": [
+    {
+      "label": "mypy",
+      "exit": 1,
+      "cause": "six static typing errors in tuple and manifest/container narrowing",
+      "resolved_by": "explicit tuple, provider and JSON/container types plus validated string inputs"
+    },
+    {
+      "label": "interactive_ruff_source_check",
+      "exit": 1,
+      "cause": "S603 on CLI subprocess test",
+      "resolved_by": "fixed module argv, controlled environment and one local documented no-shell exception",
+      "raw_output_reference": "tool output; no standalone log was saved"
+    },
+    {
+      "label": "strict-baseline",
+      "exit": 1,
+      "cause": "Prettier rewrote underscores as emphasis in one historical link",
+      "resolved_by": "restored the exact historical line; strict baseline then passed"
+    }
+  ],
+  "account_billing_verified": false,
+  "supplier_authenticity_verified": false,
+  "scope_authorization_verified": false,
+  "inference_request_attribution_verified": false,
+  "charge_evidence_created": false,
+  "budget_reservations_released": false,
+  "model_generation_requests": 0,
+  "billing_http_requests": 0,
+  "actual_model_key_files_read": false,
+  "docker_started": false,
+  "frontend_started": false,
+  "first_inference_requires_existing_bill": false,
+  "remaining": [
+    "complete fixed-model chat metering assets",
+    "actual account target and applicable quote evidence",
+    "real bounded primary/fallback calls and durable receipts",
+    "authentic billing source and controlled request attribution producer",
+    "real evaluation and full S6-S7 gates"
+  ],
+  "official_sources": [
+    "https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-describeinstancebill",
+    "https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management",
+    "https://help.aliyun.com/zh/model-studio/model-telemetry",
+    "https://docs.volcengine.com/docs/BillingCenter/APIOverview-10?lang=en",
+    "https://github.com/volcengine/volcengine-python-sdk/blob/master/volcenginesdkbilling/models/list_bill_detail_response.py",
+    "https://github.com/volcengine/volcengine-python-sdk/blob/master/volcenginesdkbilling/models/list_for_list_bill_detail_output.py"
+  ],
+  "prior_source_manifest_for_combined_run": [
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/billing_sources.py",
+      "bytes": 12096,
+      "sha256": "77492d289efedb409b2b84cac9953136f30b56cd2fad0001ec584ba8004ce4d6"
+    },
+    {
+      "path": "scripts/import_m3_billing_source.py",
+      "bytes": 7365,
+      "sha256": "28fe0c0fc3a1288599edc912826df963ae626e1f8ff4274a7aa1ed582745dad4"
+    },
+    {
+      "path": "tests/test_m3_billing_sources.py",
+      "bytes": 14534,
+      "sha256": "6a89dcd38ff0e63449222097e040936ad51fe1952593181911414bb3781949c8"
+    }
+  ]
+}
