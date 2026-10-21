@@ -1,0 +1,457 @@
+{
+  "_fixture": "Actual ASGI Schedule/configuration/IAM algorithms and ORM on explicit SQLite, IAM, clock/lock/publication/input and SDK/protobuf ports. Native acknowledgements here are software vectors, not a real server, OIDC, PostgreSQL, model, billing or browser.",
+  "principal": {
+    "principal_id": "00000000-0000-0000-0000-000000000006",
+    "selected_tenant_id": "00000000-0000-0000-0000-000000000001",
+    "actor_type": "human",
+    "display_name": "合成空间治理操作者",
+    "csrf_token": "fixture",
+    "tenants": []
+  },
+  "request": {
+    "schema_version": 2,
+    "service_principal_id": "7c6c9365-2eb6-4265-ad13-05bbad4fc24c",
+    "spec": {
+      "schema_version": 1,
+      "timing": {
+        "kind": "interval",
+        "every_seconds": 300
+      },
+      "time_zone": "Asia/Shanghai",
+      "start_at": null,
+      "end_at": null,
+      "overlap_policy": "skip",
+      "catchup_window_seconds": 300,
+      "max_backfill_occurrences": 10
+    },
+    "task": {
+      "schema_version": 2,
+      "business_key": "formal-schedule",
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+      "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+      "activation_revision": 1,
+      "release_checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+      "goal": "引用指定版本资料的标题与发布时间",
+      "risk_level": "low",
+      "goal_input": {
+        "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+        "artifact_version": 1,
+        "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+      },
+      "sources": [
+        {
+          "artifact_id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+          "artifact_version": 1,
+          "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+        }
+      ],
+      "budget_round_key": "formal-round-one",
+      "require_approval": false,
+      "approver_principal_id": null,
+      "escalation_principal_id": null,
+      "reason": "合成正式任务软件校验"
+    }
+  },
+  "authority": {
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "action_candidates": [
+      "artifact:download",
+      "artifact:read",
+      "digital_employee:manage",
+      "digital_employee:read",
+      "employee_assembly:read",
+      "employee_release:activate",
+      "employee_release:publish",
+      "employee_release:read",
+      "employee_release:revoke",
+      "employee_release:rollback",
+      "execution:operate",
+      "model_policy:read",
+      "schedule:backfill",
+      "schedule:enable",
+      "schedule:manage",
+      "schedule:read",
+      "schedule:trigger",
+      "service_identity:read",
+      "task:read",
+      "workspace:read",
+      "workspace:update",
+      "workspace_membership:manage"
+    ],
+    "organization_ids": ["00000000-0000-0000-0000-000000000002"],
+    "workspace_ids": [
+      "e783d54f-1f93-4365-bc7b-52d5f5bfa9eb",
+      "eb9e3223-c81f-4ee1-a918-d474339eecbe"
+    ],
+    "policy_versions": []
+  },
+  "workspaces": {
+    "items": [
+      {
+        "id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "business_key": "governance-software-0",
+        "name": "合成业务空间1",
+        "status": "active",
+        "version": 1
+      },
+      {
+        "id": "e783d54f-1f93-4365-bc7b-52d5f5bfa9eb",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "business_key": "governance-software-1",
+        "name": "合成业务空间2",
+        "status": "active",
+        "version": 1
+      }
+    ],
+    "total": 2,
+    "next_cursor": null
+  },
+  "artifacts": {
+    "items": [
+      {
+        "id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+        "business_key": "formal-6050f6c0eeb149ae9a2678504648f1e5",
+        "title": "合成正式任务输入",
+        "status": "active",
+        "current_version": 1,
+        "version": 1
+      },
+      {
+        "id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+        "business_key": "formal-d97c3f8d7e29439eb46e2cb14cd7bd0f",
+        "title": "合成正式任务输入",
+        "status": "active",
+        "current_version": 1,
+        "version": 1
+      }
+    ],
+    "total": 2,
+    "next_cursor": null
+  },
+  "services": {
+    "items": [
+      {
+        "id": "2ad5fbf3-602f-4804-a75c-b0753b6f08d2",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "principal_id": "7c6c9365-2eb6-4265-ad13-05bbad4fc24c",
+        "business_key": "m3-schedule-ui-service",
+        "display_name": "独立合成 Schedule 服务身份",
+        "purpose": "合成计划界面软件端口",
+        "status": "active",
+        "version": 1
+      }
+    ],
+    "total": 1,
+    "next_cursor": null
+  },
+  "targets": {
+    "schema_version": 1,
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe"
+    },
+    "items": [
+      {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "employee_name": "合成治理身份",
+        "employee_key": "synthetic",
+        "employee_version": 2,
+        "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+        "release_version": 2,
+        "release_checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+        "activation_revision": 1
+      }
+    ],
+    "next_cursor": null
+  },
+  "versions": {
+    "6050f6c0-eeb1-49ae-9a26-78504648f1e5": {
+      "items": [
+        {
+          "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+          "version": 1,
+          "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba",
+          "size_bytes": 313,
+          "media_type": "application/json",
+          "storage_status": "available",
+          "scan_status": "clean",
+          "created_by": "00000000-0000-0000-0000-000000000006"
+        }
+      ],
+      "total": 1
+    },
+    "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f": {
+      "items": [
+        {
+          "artifact_id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+          "version": 1,
+          "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+          "size_bytes": 257,
+          "media_type": "application/json",
+          "storage_status": "available",
+          "scan_status": "clean",
+          "created_by": "00000000-0000-0000-0000-000000000006"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "created_receipt": {
+    "schedule_id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "command_id": "d9fb6962-6b8e-50e6-a92e-48274a20c515",
+    "operation": "create",
+    "status": "pending",
+    "requested_version": 1,
+    "temporal_request_id": "d9fb6962-6b8e-50e6-a92e-48274a20c515",
+    "error_code": null
+  },
+  "location": "/api/v1/schedules/d3346ba8-7474-4d58-801a-902f453978f8",
+  "created": {
+    "id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "business_key": "formal-schedule",
+    "organization_id": "00000000-0000-0000-0000-000000000002",
+    "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+    "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-d3346ba874744d58801a902f453978f8",
+    "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+    "service_principal_id": "7c6c9365-2eb6-4265-ad13-05bbad4fc24c",
+    "status": "paused",
+    "current_revision": {
+      "revision": 1,
+      "spec": {
+        "schema_version": 1,
+        "timing": {
+          "kind": "interval",
+          "every_seconds": 300
+        },
+        "time_zone": "Asia/Shanghai",
+        "start_at": null,
+        "end_at": null,
+        "overlap_policy": "skip",
+        "catchup_window_seconds": 300,
+        "max_backfill_occurrences": 10
+      },
+      "task_template": {
+        "schema_version": 2,
+        "task": {
+          "schema_version": 2,
+          "business_key": "formal-schedule",
+          "employee_id": "00000000-0000-0000-0000-000000000003",
+          "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+          "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+          "activation_revision": 1,
+          "release_checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+          "goal": "引用指定版本资料的标题与发布时间",
+          "risk_level": "low",
+          "goal_input": {
+            "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+            "artifact_version": 1,
+            "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+          },
+          "sources": [
+            {
+              "artifact_id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+              "artifact_version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            }
+          ],
+          "budget_round_key": "formal-round-one",
+          "require_approval": false,
+          "approver_principal_id": null,
+          "escalation_principal_id": null,
+          "reason": "合成正式任务软件校验"
+        },
+        "goal": "引用指定版本资料的标题与发布时间",
+        "risk_level": "low",
+        "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+        "artifact_version": 1,
+        "expected_checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba",
+        "require_approval": false,
+        "approver_principal_id": null,
+        "escalation_principal_id": null
+      },
+      "input_digest": "fe070f2fd3d4bad54ba84cc4aeb08c9633f24d448b849dfbe4abe6519f185d7c",
+      "created_by": "00000000-0000-0000-0000-000000000006",
+      "created_at": "2026-10-21T06:35:12.969554Z"
+    },
+    "version": 1,
+    "created_at": "2026-10-21T06:35:12.969554Z",
+    "temporal_sync_status": "pending"
+  },
+  "created_ack": {
+    "schedule_id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "command_id": "d9fb6962-6b8e-50e6-a92e-48274a20c515",
+    "operation": "create",
+    "status": "acknowledged",
+    "requested_version": 1,
+    "temporal_request_id": "d9fb6962-6b8e-50e6-a92e-48274a20c515",
+    "error_code": null
+  },
+  "gray_targets": {
+    "schema_version": 1,
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe"
+    },
+    "items": [
+      {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "employee_name": "合成治理身份",
+        "employee_key": "synthetic",
+        "employee_version": 3,
+        "employee_release_id": "00000000-0000-0000-0000-000000000bbb",
+        "release_version": 3,
+        "release_checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+        "activation_revision": 2
+      }
+    ],
+    "next_cursor": null
+  },
+  "revision_request": {
+    "schema_version": 2,
+    "expected_version": 1,
+    "spec": {
+      "schema_version": 1,
+      "timing": {
+        "kind": "interval",
+        "every_seconds": 300
+      },
+      "time_zone": "Asia/Shanghai",
+      "start_at": null,
+      "end_at": null,
+      "overlap_policy": "skip",
+      "catchup_window_seconds": 300,
+      "max_backfill_occurrences": 10
+    },
+    "task": {
+      "schema_version": 2,
+      "business_key": "formal-schedule",
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+      "employee_release_id": "00000000-0000-0000-0000-000000000bbb",
+      "activation_revision": 2,
+      "release_checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+      "goal": "引用指定版本资料的标题与发布时间",
+      "risk_level": "low",
+      "goal_input": {
+        "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+        "artifact_version": 1,
+        "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+      },
+      "sources": [
+        {
+          "artifact_id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+          "artifact_version": 1,
+          "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+        }
+      ],
+      "budget_round_key": "formal-round-one",
+      "require_approval": false,
+      "approver_principal_id": null,
+      "escalation_principal_id": null,
+      "reason": "合成正式任务软件校验"
+    }
+  },
+  "revision_receipt": {
+    "schedule_id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "command_id": "f3a5097c-c4cd-55ad-9e6f-69f1c8877deb",
+    "operation": "revise",
+    "status": "pending",
+    "requested_version": 1,
+    "temporal_request_id": "f3a5097c-c4cd-55ad-9e6f-69f1c8877deb",
+    "error_code": null
+  },
+  "revised": {
+    "id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "business_key": "formal-schedule",
+    "organization_id": "00000000-0000-0000-0000-000000000002",
+    "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+    "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-d3346ba874744d58801a902f453978f8",
+    "employee_release_id": "00000000-0000-0000-0000-000000000bbb",
+    "service_principal_id": "7c6c9365-2eb6-4265-ad13-05bbad4fc24c",
+    "status": "paused",
+    "current_revision": {
+      "revision": 2,
+      "spec": {
+        "schema_version": 1,
+        "timing": {
+          "kind": "interval",
+          "every_seconds": 300
+        },
+        "time_zone": "Asia/Shanghai",
+        "start_at": null,
+        "end_at": null,
+        "overlap_policy": "skip",
+        "catchup_window_seconds": 300,
+        "max_backfill_occurrences": 10
+      },
+      "task_template": {
+        "schema_version": 2,
+        "task": {
+          "schema_version": 2,
+          "business_key": "formal-schedule",
+          "employee_id": "00000000-0000-0000-0000-000000000003",
+          "workspace_id": "eb9e3223-c81f-4ee1-a918-d474339eecbe",
+          "employee_release_id": "00000000-0000-0000-0000-000000000bbb",
+          "activation_revision": 2,
+          "release_checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+          "goal": "引用指定版本资料的标题与发布时间",
+          "risk_level": "low",
+          "goal_input": {
+            "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+            "artifact_version": 1,
+            "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+          },
+          "sources": [
+            {
+              "artifact_id": "d97c3f8d-7e29-439e-b46e-2cb14cd7bd0f",
+              "artifact_version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            }
+          ],
+          "budget_round_key": "formal-round-one",
+          "require_approval": false,
+          "approver_principal_id": null,
+          "escalation_principal_id": null,
+          "reason": "合成正式任务软件校验"
+        },
+        "goal": "引用指定版本资料的标题与发布时间",
+        "risk_level": "low",
+        "artifact_id": "6050f6c0-eeb1-49ae-9a26-78504648f1e5",
+        "artifact_version": 1,
+        "expected_checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba",
+        "require_approval": false,
+        "approver_principal_id": null,
+        "escalation_principal_id": null
+      },
+      "input_digest": "4527a9a4a6d406b3febfc0447c3f4c36e5f727da5853246cc1b358c6b898bd8b",
+      "created_by": "00000000-0000-0000-0000-000000000006",
+      "created_at": "2026-10-21T06:35:13.353451Z"
+    },
+    "version": 2,
+    "created_at": "2026-10-21T06:35:12.969554Z",
+    "temporal_sync_status": "current"
+  },
+  "revision_ack": {
+    "schedule_id": "d3346ba8-7474-4d58-801a-902f453978f8",
+    "command_id": "f3a5097c-c4cd-55ad-9e6f-69f1c8877deb",
+    "operation": "revise",
+    "status": "acknowledged",
+    "requested_version": 1,
+    "temporal_request_id": "f3a5097c-c4cd-55ad-9e6f-69f1c8877deb",
+    "error_code": null
+  }
+}

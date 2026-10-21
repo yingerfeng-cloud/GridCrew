@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from gridcrew_application import ScheduleRecord
 from gridcrew_contracts import ScheduleSyncView, ScheduleWorkflowInput
+from gridcrew_contracts.schedules import FormalScheduleTaskTemplate
 from gridcrew_temporal_workflows import SCHEDULE_WORKFLOW_NAME, TASK_WORKFLOW_TASK_QUEUE
 from gridcrew_temporal_workflows.schedule_spec import (
     temporal_schedule_policy,
@@ -73,6 +74,11 @@ async def inspect_schedule_sync(record: ScheduleRecord, client: Client | None) -
             differences.append("action_input")
         else:
             temporal_revision = workflow_input.revision
+            expected_input_version = (
+                2 if isinstance(record.task_template, FormalScheduleTaskTemplate) else 1
+            )
+            if workflow_input.schema_version != expected_input_version:
+                differences.append("action_input_version")
             if (
                 workflow_input.tenant_id != record.tenant_id
                 or workflow_input.schedule_id != record.id

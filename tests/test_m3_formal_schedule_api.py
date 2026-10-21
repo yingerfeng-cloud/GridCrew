@@ -1,6 +1,8 @@
 """Real ASGI configuration paths with declared software SQL/IAM/native-source ports."""
 
+from dataclasses import replace
 from types import SimpleNamespace
+from typing import cast
 
 import httpx
 import pytest
@@ -11,10 +13,51 @@ from gridcrew_api.app import (
     _register_middleware,
     _register_routes,
 )
+from gridcrew_api.schedule_inspector import inspect_schedule_sync
+from gridcrew_contracts import ScheduleTaskTemplate, ScheduleWorkflowInput
 from gridcrew_contracts.formal_schedules import ReviseFormalScheduleRequest
 from gridcrew_observability import create_noop_observability
+from temporalio.client import Client
 
 from tests.test_m3_formal_schedule_controls import ControlFixture
+
+
+@pytest.mark.parametrize("formal", [True, False])
+async def test_sync_inspector_checks_actual_native_input_version_for_each_template(
+    monkeypatch: pytest.MonkeyPatch, formal: bool
+) -> None:
+    f = ControlFixture(monkeypatch)
+    await f.activate()
+    created = await f.schedules.create(f.subject, await f.schedule_request(), "sync-version")
+    assert (await f.creates.run_once("sync-version-port")).acknowledged == 1
+    record = await f.management.get_schedule(f.subject, created.document.schedule_id)
+    if not formal:
+        value = record.task_template.model_dump()
+        value.pop("task")
+        value["schema_version"] = 1
+        record = replace(record, task_template=ScheduleTaskTemplate.model_validate(value))
+    expected = 2 if formal else 1
+    for version in (expected, 3 - expected):
+        native = ScheduleWorkflowInput.model_validate(
+            {
+                "schema_version": version,
+                "tenant_id": record.tenant_id,
+                "schedule_id": record.id,
+                "revision": record.current_revision,
+            }
+        )
+        payloads = await f.sdk.data_converter.encode([native.model_dump(mode="json")])
+        inputs = f.sdk.values[
+            record.temporal_schedule_id
+        ].schedule.action.start_workflow.input.payloads
+        del inputs[:]
+        inputs.extend(payloads)
+        observed = await inspect_schedule_sync(record, cast(Client, f.sdk))
+        if version == expected:
+            assert observed.status == "current" and not observed.differences
+        else:
+            assert observed.status == "drifted"
+            assert "action_input_version" in observed.differences
 
 
 async def test_api_returns_accepted_original_control_and_location_then_reads_real_configuration(

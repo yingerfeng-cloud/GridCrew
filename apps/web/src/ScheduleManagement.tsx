@@ -36,6 +36,8 @@ import {
   reviseSchedule,
 } from "./api";
 import { buildCreateScheduleRequest, requireLegacyScheduleRevisionTemplate } from "./scheduleForm";
+import { FormalScheduleEditor } from "./FormalScheduleEditor";
+import type { AcceptedSchedule } from "./formalScheduleApi";
 
 const { Text, Title } = Typography;
 type ControlOperation = "enable" | "pause" | "resume" | "delete" | "trigger";
@@ -313,6 +315,15 @@ export function ScheduleManagement({
     ]);
   }
 
+  function acceptedFormal(value: AcceptedSchedule) {
+    setSelectedId(value.binding.id);
+    setReceiptTarget({
+      scheduleId: value.receipt.schedule_id,
+      commandId: value.receipt.command_id,
+    });
+    void refresh();
+  }
+
   return (
     <section className="platform-section platform-section--wide" aria-label="定时计划管理">
       <div className="section-heading">
@@ -388,7 +399,10 @@ export function ScheduleManagement({
         </Card>
       </div>
       {manageable ? (
-        <Card title="新建计划（默认暂停）">
+        <FormalScheduleEditor principal={principal} onAccepted={acceptedFormal} />
+      ) : null}
+      {manageable ? (
+        <Card title="验收快照计划（兼容入口，默认暂停）">
           <Space orientation="vertical" className="form-stack">
             <Input
               aria-label="计划标识"
@@ -412,7 +426,10 @@ export function ScheduleManagement({
               value={releaseId}
               onChange={setReleaseId}
               options={(releases.data?.items ?? [])
-                .filter((item) => item.status === "executable")
+                .filter(
+                  (item) =>
+                    item.status === "executable" && item.source_kind === "acceptance_import",
+                )
                 .map((item) => ({
                   value: item.id,
                   label: `员工 ${item.employee_id.slice(0, 8)} · 版本 ${item.release_version}`,
@@ -524,9 +541,7 @@ export function ScheduleManagement({
                 onChange={(value) => setBackfillLimit(value ?? 10)}
               />
             </Space>
-            <Text type="secondary">
-              首版界面创建低风险计划；高风险计划必须使用带审批人的受控接口。
-            </Text>
+            <Text type="secondary">本入口用于既有验收快照。正式员工请使用上方员工计划入口。</Text>
             <Input
               aria-label="计划操作原因"
               placeholder="填写本次操作原因"
@@ -598,7 +613,18 @@ export function ScheduleManagement({
                 </Button>
               ) : null}
             </Space>
-            {manageable && schedule.status !== "deleted" ? (
+            {manageable &&
+            schedule.status !== "deleted" &&
+            "task" in schedule.current_revision.task_template ? (
+              <FormalScheduleEditor
+                principal={principal}
+                schedule={schedule}
+                onAccepted={acceptedFormal}
+              />
+            ) : null}
+            {manageable &&
+            schedule.status !== "deleted" &&
+            !("task" in schedule.current_revision.task_template) ? (
               <Space orientation="vertical" className="form-stack">
                 <Input
                   aria-label="修订任务目标"

@@ -12,25 +12,26 @@ export type FormalAttempt = {
   key: string;
   payload: FormalTaskRequest;
 };
-const realId = (value: string) =>
+export const realId = (value: string) =>
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) &&
   value !== "00000000-0000-0000-0000-000000000000";
 const revision = (value: number) => Number.isSafeInteger(value) && value >= 1;
 export const targetKey = (t: FormalTarget) =>
   `${t.employee_id}:${t.employee_release_id}:${t.activation_revision}`;
 
-export async function loadFormalTargets(
+async function loadTargets(
   principal: CurrentPrincipal,
   workspace: S["WorkspaceView"],
   cursor?: string,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined = undefined,
+  kind: "task" | "schedule" = "task",
 ): Promise<FormalTargetList> {
   if (!principal.selected_tenant_id || workspace.tenant_id !== principal.selected_tenant_id)
     throw new Error("请选择当前租户的业务空间");
   const query = new URLSearchParams({ limit: "25" });
   if (cursor) query.set("cursor", cursor);
   const value = await request<FormalTargetList>(
-    `/api/v1/workspaces/${encodeURIComponent(workspace.id)}/formal-task-targets?${query}`,
+    `/api/v1/workspaces/${encodeURIComponent(workspace.id)}/formal-${kind}-targets?${query}`,
     { signal, cache: "no-store" },
   );
   if (
@@ -56,6 +57,24 @@ export async function loadFormalTargets(
   )
     throw new Error("当前空间的员工版本响应不一致，请重新读取");
   return value;
+}
+
+export function loadFormalTargets(
+  principal: CurrentPrincipal,
+  workspace: S["WorkspaceView"],
+  cursor?: string,
+  signal?: AbortSignal,
+): Promise<FormalTargetList> {
+  return loadTargets(principal, workspace, cursor, signal, "task");
+}
+
+export function loadFormalScheduleTargets(
+  principal: CurrentPrincipal,
+  workspace: S["WorkspaceView"],
+  cursor?: string,
+  signal?: AbortSignal,
+): Promise<FormalTargetList> {
+  return loadTargets(principal, workspace, cursor, signal, "schedule");
 }
 
 async function pages<T>(path: string, signal?: AbortSignal): Promise<T[]> {
