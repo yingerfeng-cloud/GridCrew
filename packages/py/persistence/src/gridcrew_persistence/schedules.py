@@ -24,6 +24,11 @@ from gridcrew_application.schedules import (
     ScheduleRecord,
 )
 from gridcrew_contracts import IntervalScheduleTiming, ScheduleSpecInput, ScheduleTaskTemplate
+from gridcrew_contracts.schedules import (
+    FormalScheduleTaskTemplate,
+    ScheduleInputTemplate,
+    parse_schedule_input_template,
+)
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
@@ -937,7 +942,7 @@ class SqlScheduleStore:
 
     async def get_revision_template(
         self, tenant_id: UUID, schedule_id: UUID, revision: int
-    ) -> ScheduleTaskTemplate | None:
+    ) -> ScheduleInputTemplate | None:
         async with self._session_factory() as session:
             row = await session.scalar(
                 select(ScheduleRevision).where(
@@ -946,9 +951,16 @@ class SqlScheduleStore:
                     ScheduleRevision.revision == revision,
                 )
             )
-            return (
-                ScheduleTaskTemplate.model_validate(row.input_manifest) if row is not None else None
-            )
+            if row is None:
+                return None
+            template = parse_schedule_input_template(row.input_manifest)
+            if isinstance(template, FormalScheduleTaskTemplate):
+                from gridcrew_persistence.formal_schedule_sources import (
+                    read_formal_schedule_revision,
+                )
+
+                await read_formal_schedule_revision(session, tenant_id, schedule_id, revision)
+            return template
 
     async def link_occurrence(
         self,
@@ -1073,6 +1085,13 @@ async def _schedule_record(session: AsyncSession, binding: ScheduleBinding) -> S
     }.get(dispatch.status, "pending" if dispatch.status in {"pending", "leased"} else "current")
     if dispatch.status == "rejected" and dispatch.payload.get("operation") == "create":
         sync_status = "drifted"
+    template = parse_schedule_input_template(revision.input_manifest)
+    if isinstance(template, FormalScheduleTaskTemplate):
+        from gridcrew_persistence.formal_schedule_sources import read_formal_schedule_revision
+
+        await read_formal_schedule_revision(
+            session, binding.tenant_id, binding.id, binding.current_revision
+        )
     return ScheduleRecord(
         id=binding.id,
         tenant_id=binding.tenant_id,
@@ -1087,7 +1106,7 @@ async def _schedule_record(session: AsyncSession, binding: ScheduleBinding) -> S
         current_revision=binding.current_revision,
         version=binding.version,
         spec=ScheduleSpecInput.model_validate(revision.spec),
-        task_template=ScheduleTaskTemplate.model_validate(revision.input_manifest),
+        task_template=template,
         input_digest=revision.input_digest,
         revision_created_by=revision.created_by,
         revision_created_at=revision.created_at,

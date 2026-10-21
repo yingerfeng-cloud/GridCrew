@@ -18,6 +18,8 @@ from gridcrew_application import (
 )
 from gridcrew_application.execution import QualifiedReleaseRecord
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_contracts.formal_schedules import FormalScheduleRevisionDocument
+from gridcrew_contracts.formal_tasks import FormalTaskBindingDocument
 from gridcrew_domain.assembly import AssetScope
 from gridcrew_domain.release_use import ReleaseQualificationFacts
 from pydantic import ValidationError
@@ -81,11 +83,19 @@ class SqlExecutionFactStore:
         *,
         workspace_id: UUID | None,
         task_id: UUID | None = None,
+        schedule_id: UUID | None = None,
+        schedule_revision: int | None = None,
     ) -> QualifiedReleaseRecord | None:
         """Read immutable bodies plus current qualification facts, never client booleans."""
         async with self._session_factory() as session:
             return await self.qualify_in_session(
-                session, tenant_id, release_id, workspace_id=workspace_id, task_id=task_id
+                session,
+                tenant_id,
+                release_id,
+                workspace_id=workspace_id,
+                task_id=task_id,
+                schedule_id=schedule_id,
+                schedule_revision=schedule_revision,
             )
 
     @staticmethod
@@ -96,6 +106,8 @@ class SqlExecutionFactStore:
         *,
         workspace_id: UUID | None,
         task_id: UUID | None = None,
+        schedule_id: UUID | None = None,
+        schedule_revision: int | None = None,
     ) -> QualifiedReleaseRecord | None:
         release = await session.scalar(
             select(EmployeeRelease).where(
@@ -187,7 +199,11 @@ class SqlExecutionFactStore:
             raise InvalidMutation("unsupported release source")
         if hashlib.sha256(encoded).hexdigest() != release.checksum:
             raise InvalidMutation("release checksum is invalid")
-        bound = None
+        if (schedule_id is None) != (schedule_revision is None) or (
+            schedule_id is not None and task_id is not None
+        ):
+            raise InvalidMutation("Release qualification requires one original execution source")
+        bound: FormalTaskBindingDocument | FormalScheduleRevisionDocument | None = None
         if task_id is not None:
             from gridcrew_persistence.formal_task_sources import read_formal_task_binding
 
@@ -199,6 +215,20 @@ class SqlExecutionFactStore:
             ):
                 raise InvalidMutation("Formal release qualification has another original Task")
             bound = await read_formal_task_binding(session, task)
+        elif schedule_id is not None:
+            from gridcrew_persistence.formal_schedule_sources import read_formal_schedule_revision
+
+            if type(schedule_revision) is not int or schedule_revision < 1:
+                raise InvalidMutation("Formal Schedule qualification requires its exact revision")
+            bound = await read_formal_schedule_revision(
+                session, tenant_id, schedule_id, schedule_revision
+            )
+            if (
+                bound.scope.workspace_id != workspace_id
+                or bound.request.employee_release_id != release_id
+            ):
+                raise InvalidMutation("Formal Schedule qualification has another original scope")
+        if bound is not None:
             if employee.version < bound.employee_version:
                 raise InvalidMutation(
                     "Formal Task employee revision moved behind its original binding"

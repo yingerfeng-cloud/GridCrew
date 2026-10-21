@@ -25,6 +25,7 @@ from gridcrew_contracts import (
     StartedScheduleOccurrence,
     StartScheduleOccurrenceInput,
 )
+from gridcrew_contracts.schedules import FormalScheduleTaskTemplate
 from gridcrew_domain import ActorType
 from gridcrew_observability.tracing import current_trace_parent
 from gridcrew_persistence import SqlScheduleStore, SqlTaskStore
@@ -74,6 +75,10 @@ class ScheduleControlActivities:
             )
             if schedule is None or template is None:
                 raise ResourceNotFound("Schedule binding or fixed revision is missing")
+            if isinstance(template, FormalScheduleTaskTemplate):
+                raise InvalidMutation(
+                    "Formal Schedule occurrence creation is not yet connected to this worker"
+                )
             history = await self._temporal_client.get_workflow_handle(
                 request.workflow_id, run_id=request.run_id
             ).fetch_history()

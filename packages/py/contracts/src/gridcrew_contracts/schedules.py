@@ -7,10 +7,11 @@ from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, model_validator
 
 from gridcrew_contracts.base import ContractModel
 from gridcrew_contracts.execution import TaskRiskLevel
+from gridcrew_contracts.formal_tasks import CreateFormalTaskRequest
 
 
 class IntervalScheduleTiming(ContractModel):
@@ -89,6 +90,68 @@ class CreateScheduleRequest(ContractModel):
     reason: str = Field(min_length=1, max_length=512)
 
 
+class FormalScheduleTaskTemplate(ContractModel):
+    """Server-generated compatible projection plus the exact formal input snapshot."""
+
+    schema_version: Literal[2] = 2
+    task: CreateFormalTaskRequest
+    goal: str = Field(min_length=1, max_length=2000)
+    risk_level: TaskRiskLevel
+    artifact_id: UUID
+    artifact_version: int = Field(ge=1)
+    expected_checksum: str = Field(pattern="^[0-9a-f]{64}$")
+    require_approval: bool = False
+    approver_principal_id: UUID | None = None
+    escalation_principal_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def canonical_projection(self) -> FormalScheduleTaskTemplate:
+        q = self.task
+        if (
+            self.goal,
+            self.risk_level,
+            self.artifact_id,
+            self.artifact_version,
+            self.expected_checksum,
+            self.require_approval,
+            self.approver_principal_id,
+            self.escalation_principal_id,
+        ) != (
+            q.goal,
+            q.risk_level,
+            q.goal_input.artifact_id,
+            q.goal_input.artifact_version,
+            q.goal_input.checksum,
+            q.require_approval,
+            q.approver_principal_id,
+            q.escalation_principal_id,
+        ):
+            raise ValueError("Formal Schedule projection differs from its exact task snapshot")
+        return self
+
+    @classmethod
+    def from_task(cls, q: CreateFormalTaskRequest) -> FormalScheduleTaskTemplate:
+        return cls(
+            task=q,
+            goal=q.goal,
+            risk_level=q.risk_level,
+            artifact_id=q.goal_input.artifact_id,
+            artifact_version=q.goal_input.artifact_version,
+            expected_checksum=q.goal_input.checksum,
+            require_approval=q.require_approval,
+            approver_principal_id=q.approver_principal_id,
+            escalation_principal_id=q.escalation_principal_id,
+        )
+
+
+ScheduleInputTemplate = ScheduleTaskTemplate | FormalScheduleTaskTemplate
+_schedule_input_template: TypeAdapter[ScheduleInputTemplate] = TypeAdapter(ScheduleInputTemplate)
+
+
+def parse_schedule_input_template(value: object) -> ScheduleInputTemplate:
+    return _schedule_input_template.validate_python(value)
+
+
 class CreateScheduleRevisionRequest(ContractModel):
     expected_version: int = Field(ge=1)
     spec: ScheduleSpecInput
@@ -117,7 +180,7 @@ class ScheduleBackfillRequest(ScheduleVersionCommand):
 class ScheduleRevisionView(ContractModel):
     revision: int = Field(ge=1)
     spec: ScheduleSpecInput
-    task_template: ScheduleTaskTemplate
+    task_template: ScheduleInputTemplate
     input_digest: str = Field(pattern="^[0-9a-f]{64}$")
     created_by: UUID
     created_at: datetime
@@ -189,7 +252,7 @@ class ScheduleOccurrenceList(ContractModel):
 
 
 class ScheduleWorkflowInput(ContractModel):
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     tenant_id: UUID
     schedule_id: UUID
     revision: int = Field(ge=1)

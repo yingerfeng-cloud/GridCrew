@@ -35,7 +35,7 @@ import {
   listWorkspaces,
   reviseSchedule,
 } from "./api";
-import { buildCreateScheduleRequest } from "./scheduleForm";
+import { buildCreateScheduleRequest, requireLegacyScheduleRevisionTemplate } from "./scheduleForm";
 
 const { Text, Title } = Typography;
 type ControlOperation = "enable" | "pause" | "resume" | "delete" | "trigger";
@@ -192,12 +192,15 @@ export function ScheduleManagement({
       key: string;
     }) => {
       if (!selected.data) throw new Error("请先选择计划");
+      const template = requireLegacyScheduleRevisionTemplate(
+        selected.data.current_revision.task_template,
+      );
       return reviseSchedule(
         scheduleId,
         {
           expected_version: version,
           spec: selected.data.current_revision.spec,
-          task_template: { ...selected.data.current_revision.task_template, goal: newGoal },
+          task_template: { ...template, goal: newGoal },
           reason: why,
         },
         principal.csrf_token,

@@ -1,4 +1,13 @@
-import type { ArtifactVersionList, CreateScheduleRequest } from "@gridcrew/contracts";
+import type { ArtifactVersionList, CreateScheduleRequest, ScheduleView } from "@gridcrew/contracts";
+
+export function requireLegacyScheduleRevisionTemplate(
+  template: ScheduleView["current_revision"]["task_template"],
+): CreateScheduleRequest["task_template"] {
+  if ("task" in template) {
+    throw new Error("此计划需要显式修订员工版本和输入，不能只修改目标");
+  }
+  return template;
+}
 
 export type ScheduleDraft = {
   businessKey: string;

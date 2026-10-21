@@ -36,6 +36,7 @@ from gridcrew_persistence.event_delivery import (
 )
 from gridcrew_persistence.execution import SqlExecutionFactStore
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
+from gridcrew_persistence.formal_schedule_models import FormalScheduleRevisionBinding
 from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.input_activities import SqlInputActivityStore
@@ -88,6 +89,7 @@ __all__ = [
     "EvaluationRun",
     "EvaluationSuite",
     "FileToolDispatchRecord",
+    "FormalScheduleRevisionBinding",
     "FormalTaskBinding",
     "ModelBudgetPool",
     "ModelCall",

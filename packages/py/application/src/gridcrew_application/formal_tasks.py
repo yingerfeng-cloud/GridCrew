@@ -320,6 +320,19 @@ class FormalTaskService:
         request: CreateFormalTaskRequest,
         source: FormalTaskSource,
     ) -> FormalTaskAuthorization:
+        return await self.qualify_selection(subject, task_id, request, source, Action.TASK_CREATE)
+
+    async def qualify_selection(
+        self,
+        subject: AuthorizationSubject,
+        resource_id: UUID | None,
+        request: CreateFormalTaskRequest,
+        source: FormalTaskSource,
+        action: Action,
+    ) -> FormalTaskAuthorization:
+        """Qualify an exact new selection under the actual server-side use case."""
+        if action not in {Action.TASK_CREATE, Action.SCHEDULE_MANAGE}:
+            raise InvalidMutation("Formal source selection requires a supported creation action")
         permissions = await self.permissions(subject)
         e, c, a = source.employee, source.candidate, source.activation
         scope = ResourceScope(subject.tenant_id, e.organization_id, request.workspace_id)
@@ -343,12 +356,19 @@ class FormalTaskService:
             or c.status != "executable"
         ):
             raise InvalidMutation("Formal Task selection is not its exact active published version")
-        for action, kind, identity, status in (
-            (Action.TASK_CREATE, "task", task_id, "active"),
+        for required_action, kind, identity, status in (
+            (
+                action,
+                "schedule_binding" if action is Action.SCHEDULE_MANAGE else "task",
+                resource_id,
+                "active",
+            ),
             (Action.DIGITAL_EMPLOYEE_READ, "digital_employee", e.id, e.status),
             (Action.EMPLOYEE_RELEASE_READ, "employee_release", c.receipt.release_id, c.status),
         ):
-            self.require(permissions, action, kind, identity, scope, e.owner_principal_id, status)
+            self.require(
+                permissions, required_action, kind, identity, scope, e.owner_principal_id, status
+            )
         qualified = await self.execution.resolve_employee_release(
             subject,
             request.employee_release_id,
@@ -368,7 +388,11 @@ class FormalTaskService:
             ActorType.DIGITAL_EMPLOYEE,
             AuthenticationMethod.TRUSTED_SYSTEM,
             subject.tenant_id,
-            f"formal-task-policy:{task_id}",
+            (
+                f"formal-task-policy:{resource_id}"
+                if action is Action.TASK_CREATE and resource_id is not None
+                else f"formal-schedule-policy:{resource_id or request.employee_release_id}"
+            ),
             subject.correlation_id,
             subject.trace_id,
             subject.trace_parent,

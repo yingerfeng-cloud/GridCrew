@@ -8390,6 +8390,91 @@
         "title": "ExecutionProjectionView",
         "type": "object"
       },
+      "FormalScheduleTaskTemplate": {
+        "additionalProperties": false,
+        "description": "Server-generated compatible projection plus the exact formal input snapshot.",
+        "properties": {
+          "approver_principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Principal Id"
+          },
+          "artifact_id": {
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "artifact_version": {
+            "minimum": 1.0,
+            "title": "Artifact Version",
+            "type": "integer"
+          },
+          "escalation_principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Principal Id"
+          },
+          "expected_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Checksum",
+            "type": "string"
+          },
+          "goal": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Goal",
+            "type": "string"
+          },
+          "require_approval": {
+            "default": false,
+            "title": "Require Approval",
+            "type": "boolean"
+          },
+          "risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "task": {
+            "$ref": "#/components/schemas/CreateFormalTaskRequest"
+          }
+        },
+        "required": [
+          "task",
+          "goal",
+          "risk_level",
+          "artifact_id",
+          "artifact_version",
+          "expected_checksum"
+        ],
+        "title": "FormalScheduleTaskTemplate",
+        "type": "object"
+      },
       "FormalTaskTarget": {
         "additionalProperties": false,
         "properties": {
@@ -11959,7 +12044,15 @@
             "$ref": "#/components/schemas/ScheduleSpecInput"
           },
           "task_template": {
-            "$ref": "#/components/schemas/ScheduleTaskTemplate"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleTaskTemplate"
+              },
+              {
+                "$ref": "#/components/schemas/FormalScheduleTaskTemplate"
+              }
+            ],
+            "title": "Task Template"
           }
         },
         "required": [

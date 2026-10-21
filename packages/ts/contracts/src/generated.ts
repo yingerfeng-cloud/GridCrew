@@ -6776,6 +6776,44 @@ export interface components {
       /** Workflow Id */
       workflow_id: string;
     };
+    /**
+     * FormalScheduleTaskTemplate
+     * @description Server-generated compatible projection plus the exact formal input snapshot.
+     */
+    FormalScheduleTaskTemplate: {
+      /** Approver Principal Id */
+      approver_principal_id?: string | null;
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /** Escalation Principal Id */
+      escalation_principal_id?: string | null;
+      /** Expected Checksum */
+      expected_checksum: string;
+      /** Goal */
+      goal: string;
+      /**
+       * Require Approval
+       * @default false
+       */
+      require_approval: boolean;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      task: components["schemas"]["CreateFormalTaskRequest"];
+    };
     /** FormalTaskTarget */
     FormalTaskTarget: {
       /** Activation Revision */
@@ -8335,7 +8373,10 @@ export interface components {
       /** Revision */
       revision: number;
       spec: components["schemas"]["ScheduleSpecInput"];
-      task_template: components["schemas"]["ScheduleTaskTemplate"];
+      /** Task Template */
+      task_template:
+        | components["schemas"]["ScheduleTaskTemplate"]
+        | components["schemas"]["FormalScheduleTaskTemplate"];
     };
     /** ScheduleSpecInput */
     ScheduleSpecInput: {

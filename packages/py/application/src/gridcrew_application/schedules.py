@@ -9,6 +9,7 @@ from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts import ScheduleSpecInput, ScheduleTaskTemplate
+from gridcrew_contracts.schedules import ScheduleInputTemplate
 from gridcrew_domain import ActorType
 
 from gridcrew_application.authorization import (
@@ -52,7 +53,7 @@ class ScheduleRecord:
     current_revision: int
     version: int
     spec: ScheduleSpecInput
-    task_template: ScheduleTaskTemplate
+    task_template: ScheduleInputTemplate
     input_digest: str
     revision_created_by: UUID
     revision_created_at: datetime

@@ -1,0 +1,809 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-21T04:03:05.486466+00:00",
+  "status": "formal_schedule_revision_sources_software_verified_not_runtime_acceptance",
+  "input_head": "21575f07a14aa292ff7199ef8efa3387d214bc3b",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/execution.py",
+      "bytes": 19872,
+      "sha256": "08d329cfca7b480dfba32bf87d9c908d8607d285e09363ca719d39b7f8c61e2e"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_schedules.py",
+      "bytes": 8862,
+      "sha256": "a679248486157aa26d27e7b1a58231beea1e6ca97e3cf8e59b25fcf83936e7b5"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+      "bytes": 19712,
+      "sha256": "a1ea613766637bfc8553585e3b626453ce342564b444b7b66d70127c5dd1a6e5"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/schedules.py",
+      "bytes": 27534,
+      "sha256": "6dbfd3a0c1cf5edf2ca54aec9f61bbd99302faef98c0f912fa25113b55ce7fcc"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/formal_schedules.py",
+      "bytes": 4649,
+      "sha256": "635a004ad9e67ca4c110af840f84984eed10a6b924c6299981461a0eece1be5d"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/schedules.py",
+      "bytes": 9699,
+      "sha256": "d4a4909e9c51842e494304a74c8679aa014dc49c86325a7a246900e853c5644f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 5147,
+      "sha256": "c942579cb542754ec0acbde9b86b09351166d50f93939b6c216720b3ac61f31d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/execution.py",
+      "bytes": 30872,
+      "sha256": "1bcad86edf2800adf64fc8b2cf77f7ce7d342c1dbf04e7afb61f88bbe8e5d916"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_models.py",
+      "bytes": 2901,
+      "sha256": "28b84a38da10a88b5ce38ac35dbaf5e34f3726882c4215ef7cc36df9ed73df6c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_sources.py",
+      "bytes": 11543,
+      "sha256": "6721cf7dc4a4bc8702607887b9c7e1b88e1e76ac4f02ff983e53fb49f4e08391"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedules.py",
+      "bytes": 25193,
+      "sha256": "e019406217476fffbb577953e7486c57510b4de4cc5d44461e881af180d361ae"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+      "bytes": 77018,
+      "sha256": "eaea87cd2033c330726aabd3717f2b0a977997dc55e208cd25bd515c0b8f9ed3"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/schedule_activities.py",
+      "bytes": 12776,
+      "sha256": "a397039cdaa04bbc9e5614ea6f7b60c319f753f976532d8255730aaea1867440"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "migrations/versions/0050_m3_formal_schedule_pin.py",
+      "bytes": 14943,
+      "sha256": "8ed76f28e4a4e5a3f5c458050c40785e2b6e2fb589aebcf6123d25aad859d1e1"
+    }
+  ],
+  "python_tests_and_fixture": [
+    {
+      "path": "tests/fixtures/m3_formal_schedules.py",
+      "bytes": 5108,
+      "sha256": "c199cd7c12b8884834b384f831ef81a49adad9115e74077df9f4fdcd7be9a222"
+    },
+    {
+      "path": "tests/test_m3_formal_schedule_schema.py",
+      "bytes": 6845,
+      "sha256": "66cc8b2e47f51a6ac042b6afc522fd903450d07e9bedc8f98091294070629f73"
+    },
+    {
+      "path": "tests/test_m3_formal_schedules.py",
+      "bytes": 19092,
+      "sha256": "e0b6cca768e92fbc39049c165c363462a84b0094cc25c864ef850ca434cad7e5"
+    }
+  ],
+  "frontend": [
+    {
+      "path": "apps/web/src/ScheduleManagement.tsx",
+      "bytes": 25190,
+      "sha256": "cce8e53ecb7a9ed170cc2788500c9c8398424af06e5e8942cd6f3da4df4dda39"
+    },
+    {
+      "path": "apps/web/src/scheduleForm.ts",
+      "bytes": 2407,
+      "sha256": "810ed6dd1403e8fb3c553fcf353827125116bf7efb13dcf52ab3eb85f3904673"
+    }
+  ],
+  "frontend_tests": [
+    {
+      "path": "apps/web/tests/ScheduleForm.test.ts",
+      "bytes": 3609,
+      "sha256": "228b62d9672f237c352943c63dbcd39195da0703b3b77891391ddef391613c71"
+    }
+  ],
+  "generated_contracts": [
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 1043052,
+      "sha256": "5db62994bf9ec29eb0f2e4ab96073b81f839c0449cfc8282ebc52b8a283e66fc"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 660522,
+      "sha256": "d8041017d124f9f9604660d293c1dd4b618c6d5e1bbbe6ce081ff0f94520147b"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_Schedule修订来源绑定增量_20261021.md",
+      "bytes": 3428,
+      "sha256": "f39075bb619fecb68ff8f93bed2a702cf155ce27f2ba971abe10a79e4a6aedcf"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 19469,
+      "sha256": "771d492f26ae1af117b38441b548521b1f98f6fb301435848e5e5546ef3360fd"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 15374,
+      "sha256": "a12322208cca43f9359ee9c224fd0a38cbede66dd0d79805261f711e78dd9324"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_Schedule修订来源绑定执行记录.md",
+      "bytes": 6451,
+      "sha256": "789bef49ea687cc51454bdd2dde034103e2a3ff7c854cbe8bce3d2051a48c226"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 58489,
+      "sha256": "213d6d7322ae0e8fd1bf4ee75df2da6c2450bb71d17c994745f48277628c12e2"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 45320,
+      "sha256": "e8bec13872a395a121e1123bc02b417d93b7fea50776757e7a829db0254fee9a"
+    }
+  ],
+  "checks": {
+    "software": {
+      "counts": {
+        "tests": 1796,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 1796,
+      "junit": {
+        "path": ".tools/m3-formal-schedules-20261021/software-final.xml",
+        "bytes": 314189,
+        "sha256": "898c9e29767abfcc3cbb92ee2d89225734e4d154c6f3e874d0b30a521fb7eb4e"
+      }
+    },
+    "web": {
+      "counts": {
+        "tests": 416,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 402,
+      "junit": {
+        "path": ".tools/m3-formal-schedules-20261021/web-final.xml",
+        "bytes": 136048,
+        "sha256": "96b32e99740a67589d15da36a29a8d3821b49b88718a0d13c6578e0533929d5d"
+      }
+    }
+  },
+  "new_python_checks": 51,
+  "new_web_checks": 1,
+  "additional_existing_schedule_checks": 3,
+  "mypy_source_files": 1204,
+  "ruff_formatted_files_reported": 1525,
+  "packaging": [
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/execution.py",
+        "bytes": 19872,
+        "sha256": "08d329cfca7b480dfba32bf87d9c908d8607d285e09363ca719d39b7f8c61e2e"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 284888,
+        "sha256": "5f9062520b5cec3e0aaacdebe72e70ffda5c3ed5f83f6cd5666f8772104e963c"
+      },
+      "member": "gridcrew_application/execution.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_schedules.py",
+        "bytes": 8862,
+        "sha256": "a679248486157aa26d27e7b1a58231beea1e6ca97e3cf8e59b25fcf83936e7b5"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 284888,
+        "sha256": "5f9062520b5cec3e0aaacdebe72e70ffda5c3ed5f83f6cd5666f8772104e963c"
+      },
+      "member": "gridcrew_application/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+        "bytes": 19712,
+        "sha256": "a1ea613766637bfc8553585e3b626453ce342564b444b7b66d70127c5dd1a6e5"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 284888,
+        "sha256": "5f9062520b5cec3e0aaacdebe72e70ffda5c3ed5f83f6cd5666f8772104e963c"
+      },
+      "member": "gridcrew_application/formal_tasks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/schedules.py",
+        "bytes": 27534,
+        "sha256": "6dbfd3a0c1cf5edf2ca54aec9f61bbd99302faef98c0f912fa25113b55ce7fcc"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 284888,
+        "sha256": "5f9062520b5cec3e0aaacdebe72e70ffda5c3ed5f83f6cd5666f8772104e963c"
+      },
+      "member": "gridcrew_application/schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/formal_schedules.py",
+        "bytes": 4649,
+        "sha256": "635a004ad9e67ca4c110af840f84984eed10a6b924c6299981461a0eece1be5d"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 163708,
+        "sha256": "cc7c9034cc7de858e7d44a68f93464cb91d1565f08ddcd566624c0a990eb3dd2"
+      },
+      "member": "gridcrew_contracts/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/schedules.py",
+        "bytes": 9699,
+        "sha256": "d4a4909e9c51842e494304a74c8679aa014dc49c86325a7a246900e853c5644f"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 163708,
+        "sha256": "cc7c9034cc7de858e7d44a68f93464cb91d1565f08ddcd566624c0a990eb3dd2"
+      },
+      "member": "gridcrew_contracts/schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+        "bytes": 5147,
+        "sha256": "c942579cb542754ec0acbde9b86b09351166d50f93939b6c216720b3ac61f31d"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/__init__.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/execution.py",
+        "bytes": 30872,
+        "sha256": "1bcad86edf2800adf64fc8b2cf77f7ce7d342c1dbf04e7afb61f88bbe8e5d916"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/execution.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_models.py",
+        "bytes": 2901,
+        "sha256": "28b84a38da10a88b5ce38ac35dbaf5e34f3726882c4215ef7cc36df9ed73df6c"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/formal_schedule_models.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedule_sources.py",
+        "bytes": 11543,
+        "sha256": "6721cf7dc4a4bc8702607887b9c7e1b88e1e76ac4f02ff983e53fb49f4e08391"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/formal_schedule_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_schedules.py",
+        "bytes": 25193,
+        "sha256": "e019406217476fffbb577953e7486c57510b4de4cc5d44461e881af180d361ae"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/formal_schedules.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+        "bytes": 77018,
+        "sha256": "eaea87cd2033c330726aabd3717f2b0a977997dc55e208cd25bd515c0b8f9ed3"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 553849,
+        "sha256": "b15118baf8acec86033c264857b27f09e408775294fbb48efabd8f3dd77aeb0c"
+      },
+      "member": "gridcrew_persistence/schedules.py"
+    },
+    {
+      "source": {
+        "path": "workers/tool/src/gridcrew_worker_tool/schedule_activities.py",
+        "bytes": 12776,
+        "sha256": "a397039cdaa04bbc9e5614ea6f7b60c319f753f976532d8255730aaea1867440"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-schedules-20261021/wheels/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+        "bytes": 33520,
+        "sha256": "06c5031f800a5c5b58588a87187eecf9faefd3d30b73faa75023fdaa6a7832cd"
+      },
+      "member": "gridcrew_worker_tool/schedule_activities.py"
+    }
+  ],
+  "core_code_checksum": "f97b4fec4b40f4183514bc93238182f2b29f76ac6f410bef7a5ec57106420c32",
+  "core_code_packages": 10,
+  "installed_dependency_rows": 67,
+  "S0_files_unchanged_vs_input": 20,
+  "S0_original_hashes_unchanged": 19,
+  "external_distribution_pins_unchanged": 91,
+  "original_migrations_unchanged": 49,
+  "protected_unchanged_files": 699,
+  "legacy_bindings_unchanged": 6,
+  "refs_preserved": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "refs/heads/codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "M2_worktree_status": ""
+  },
+  "M2_product_delta_import_and_reverse_checks": 23,
+  "M2_migration_configuration_checks": 17,
+  "M2_archive_signature_checks": 7,
+  "prior_native_evidence_unchanged": [
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-final-status.json",
+      "bytes": 181,
+      "sha256": "5c8be7f574a95d06c8a20a2ba3727b6e55d8233dd1627d479505e517d820b976"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "8107bb082eaa1a71a28716865c208ab64fae4601301cb8569f0a3924dc5bda2b"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "e549ee8e9109ef7096318644380b1105d35c7b12fcb86227e022108de1dad744"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-status.json",
+      "bytes": 182,
+      "sha256": "498be5c558a473556066b8ca4945d01dff94d815fa5c8974a6245d7b427796fa"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "6384d2bdaa730373502a97f1a6cfe62bbb5ba45ff9772b9e3870cd37b3e30c96"
+    },
+    {
+      "path": ".tools/m3-evaluation-native-20261017/native-links-cancel.json",
+      "bytes": 2148,
+      "sha256": "643f049d1a8246b284cd22c3bbe7af3d6cab633591f7c76754b6fbdc1b13b6d6"
+    },
+    {
+      "path": ".tools/m3-evaluation-views-20261021/native-history-summary.json",
+      "bytes": 1303,
+      "sha256": "449c445365f66c7109a513fdaddf5524ba6c9c3da776a0875ba6d756e3d72f36"
+    },
+    {
+      "path": ".tools/m3-evaluation-views-20261021/native-status.json",
+      "bytes": 275,
+      "sha256": "1d7ebbe816428bb1644ada26a4958366f50d259091ee33a1931ac94fafef776f"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-fifth-interruption.json",
+      "bytes": 213,
+      "sha256": "ea451c5d4e4296648ef648e5de4226122afc2412a833d117ca6540c5b36af014"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-history-summary.json",
+      "bytes": 2070,
+      "sha256": "b07796b8d9226c0945a75a3cba8dd3c42fa89f525e151dc11b2e68fcbb7b5408"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-status.json",
+      "bytes": 281,
+      "sha256": "7ed0233df7efb487675b1e9f56612dafe2fbf5d72c59966da363fd99d92e11f0"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-final-status.json",
+      "bytes": 172,
+      "sha256": "3adca6d3f2b5bdf0e162fd10cde92fa12b22e74d8298c478ac14e8a85e80ba49"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "c5eab1c4c51691dec7aa6722918909625d9fe29d679c6a5e9b51c8fa3834d6a8"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "be9b6ae0d0267986a6f65bb241732f41666eceba790ba6f16741910047a779e5"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "036077e9b7c21a718943aedb4ff250af074c1aea957d1d58ad33ac12f99d2c22"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-0.json",
+      "bytes": 15313,
+      "sha256": "155a9ea7e35bf705629ec654e0d424fe9c7278ec070642d6f5e7e48efa7904a9"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-1.json",
+      "bytes": 15313,
+      "sha256": "d85823df3cc1a3078960dfc00ca22f20e676da788e128d9995ca6ea8e6fc84bf"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-final-status.json",
+      "bytes": 179,
+      "sha256": "a730976f902f94daf3384eb26aa3b4fbce4baabdfc73d10517a23cc275415f3b"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "0542e4c213dee03b6703c19d8b5d73ddd3e1a5af56d46bc833fd1218c04c3ea5"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "0b7e779edea9dcb53e5a3f70fcb131b8b162d2301fd7169d216829194b90b861"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "2b7798955fb3b3047710d2274ad14a86acc198ec969e7fca48e8c170f853e75a"
+    }
+  ],
+  "native_runs_this_increment": 0,
+  "real_model_generation_requests": 0,
+  "account_billing_requests": 0,
+  "Docker_PostgreSQL_runs": 0,
+  "preview_runs": 0,
+  "remote_CI_runs": 0,
+  "verification_boundary": {
+    "configuration": "Actual ORM and authorization algorithm create paused configuration, immutable revision pin, native control intent and Audit/Outbox atomically over explicit reduced SQLite/source/IAM/clock/lock ports. Neither Task nor funding is created by Schedule configuration.",
+    "history": "Original publication/activation receipts, template/spec/control/Audit/Outbox are reread. Gray retains old source; disable preserves history without current execution qualification. Every replay retains current management and source-read checks.",
+    "native_acknowledgement": "An acknowledged control in revision tests is an explicit software source vector. No native Schedule RPC, Workflow occurrence or native confirmation was executed.",
+    "migration": "One new append-only source table, exact same-tenant FK and deferred graph/immutability/grants/downgrade declarations; offline generation only. PostgreSQL graph, concurrency, role and upgrade/downgrade behavior remain unverified.",
+    "frontend": "Actual legacy edit guard and complete React/client suite on JSDOM vectors. Refuses to overwrite formal snapshot through legacy goal editing. No browser or preview.",
+    "exposure": "Formal create/revise service is not composed in public API or default native control path. Public Schedule writes remain legacy contracts; current worker rejects a formal template before native I/O or legacy Task creation.",
+    "remaining": "Native Schedule qualification/control receipt/current pointer and atomic native-origin/Task/source/funding/start integration, formal interface and complete real-run/three-round/recovery/browser gates remain pending."
+  },
+  "preserved_failures": [
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/audit-prepare-initial.log",
+        "bytes": 278,
+        "sha256": "4584d668c18a5a890253cfe59312746402b77de1752eb534175f92fb490c1684"
+      },
+      "reason": "Evidence helper guessed a 1521-file format count from prior totals. The saved formatter output reports 1525; corrected only the evidence expectation and documentation, retaining all source/package/test assertions."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/mypy-initial.log",
+        "bytes": 836,
+        "sha256": "493c6cfdd09a01a64cda880d9768ccfcb0480915e698cd908e474300f6fb711a"
+      },
+      "reason": "Four source diagnostics: annotate the union adapter and revision Literal, and explicitly reject formal input in the legacy occurrence worker."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/ruff-initial.log",
+        "bytes": 547,
+        "sha256": "3d6db63ced0561a592c3c719df14d56c2bf10e1d15f7fb6308f98fad63112385"
+      },
+      "reason": "One long source line remained after initial formatting; fixed without changing its checks."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/ruff-edits.log",
+        "bytes": 1216,
+        "sha256": "848e2af45b8a49cff25f0705de4f419d6b8ee19d1f2d377c003aa8de010e471a"
+      },
+      "reason": "Two migration diagnostic strings remained over the line limit; split the statement and shorten the diagnostic."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/mypy-second.log",
+        "bytes": 1132,
+        "sha256": "0bee29fd68f828d6595ae7c2c0c855b339bc496675e63e1113829ade49ff6cec"
+      },
+      "reason": "Eight new test type diagnostics for optional SQL results and ORM table typing; added narrowing and scalar_one without relaxing result assertions."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/ruff-fourth.log",
+        "bytes": 807,
+        "sha256": "16f5d0cd33cb396950b5b5e731213102443dfc62b3caac1557b8fb07f3211551"
+      },
+      "reason": "A newly extended test needed uuid4 reimported after the earlier unused-import cleanup."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/schedule-initial.log",
+        "bytes": 4654,
+        "sha256": "0106aeb260a05d0cfdfa6ea31df8970af18dfe67437efa84c119ecba434c7b27"
+      },
+      "reason": "14 passed/8 failed: seven synchronous exception contexts were incorrectly used as async contexts; one test called a nonexistent disable helper. Corrected test harness calls, keeping rejection assertions."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/schedule-second.log",
+        "bytes": 780,
+        "sha256": "2a4ba5abb8ca07ebffff50f115588265bb6b8dbf1b47483ca009e35401d66b5d"
+      },
+      "reason": "41 passed/1 failed: a disabled employee returns no qualification, rather than a qualification with no active space. Test now requires no executable-space qualification."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-schedules-20261021/web-typecheck-initial.log",
+        "bytes": 850,
+        "sha256": "8fab6e8d5353a457c738c452d2830cc4ccceeab59595bbab544a285e09a8e0dd"
+      },
+      "reason": "The new formal-template rejection vector omitted two required serialized defaults, sources and require_approval. Supplied complete typed input; no production behavior change."
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-software-final.py",
+      "bytes": 554,
+      "sha256": "dc33d47897d1847c865fc1942b31772967184b4238f4b773b7b23713b41c9cc4"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/software-paths.json",
+      "bytes": 1594,
+      "sha256": "a96c19e1566191f44dba2972be44a4ab0f49b35c6aa6134ef415fc8e1aaa4685"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/software-final.log",
+      "bytes": 2670,
+      "sha256": "b0ab3af5b19ee4b99af010c0546345474bc0927127870a9677119770ba6d213e"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/software-final-status.json",
+      "bytes": 1645,
+      "sha256": "9f511550a1715502a4a9fe72ca09b0ffd35b8cc88d7366de5982f188f20e893b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-web-final.py",
+      "bytes": 1085,
+      "sha256": "dc151a22fd8629e4c2b2f5d5a36afe95d951ef9bc473f3526a4de618d5a9c63a"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-tests-final.log",
+      "bytes": 94792,
+      "sha256": "3ced2ef576704f9f48b1974c416eb380e341f979799cb910e94489ee7e14479b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-build-final.log",
+      "bytes": 736,
+      "sha256": "91fd863d8e4e270727fe1118c20e6130c7e36085229de198a7b117a961822a59"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-final-status.json",
+      "bytes": 62,
+      "sha256": "7b59d40911e3d9e9d74736b12f7fff0c0fac172045e8603a8f25c28a0a23e7c1"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/web-format-final.log",
+      "bytes": 139,
+      "sha256": "0f3cfe54a46f6a74814cc4f8aa7c0104fd5fdc9e9312cefaa9afdf84d3472266"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-style.py",
+      "bytes": 1347,
+      "sha256": "888209871fc8be7cf74d772a3d45ec98e6eb8ec9fd982ae241a7cd2b59096285"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/style-status.json",
+      "bytes": 62,
+      "sha256": "840ad5624ed2f57420643cba3d3277ec73f7f82377d9e76e07361f2f0b09981b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "008b96915f21bbdd7801d0dde21c950f2724f08f3e277c0ee556e578bed7ef7e"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/ruff-file-inventory.json",
+      "bytes": 78221,
+      "sha256": "5f715e1ac7dd23a9a088a4577334460c4aad5e4557d08346429d6d7c2902d545"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/contracts-final.log",
+      "bytes": 506,
+      "sha256": "6a114d36257773f9cd2072d5021088d4d7f8ae972c851a5c2d484ff3141f4769"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/lock-final.log",
+      "bytes": 30,
+      "sha256": "7c2daaa0e2f714aba8e65d44edc8cafd8c9ca02086aeef1d5de9c0a4ac2606c9"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/typed-schema-status.json",
+      "bytes": 282,
+      "sha256": "aa5548530e706daf2900c1acf7dae469741564a13d02491fdba84b53c517d7ed"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "d09da789a165eb4f209b8b85f5751f4db5ef2af7066a4560f60f603c4ff500df"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/migration-offline-final.log",
+      "bytes": 584854,
+      "sha256": "055c34b46d8208b84097cdf60cdd5fd3c4f895e30fb2f1e18003af6f9c1d48ed"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-build.py",
+      "bytes": 1061,
+      "sha256": "8ab45edee45a99873f499b5654d02ab5ea10875b5c71a6c5290d5142fa6b97cc"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/build-status.json",
+      "bytes": 117,
+      "sha256": "4fb815cf7c8e39ac6463f1d95cb7fec362a609de26d006d9725154199098b33d"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-generate.py",
+      "bytes": 1212,
+      "sha256": "ead93f940304bbb93dd59bb379b9cf1239a55b6b84071909eed69fe7f8847f3c"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/generate-status.json",
+      "bytes": 100,
+      "sha256": "46d1b5afaa239303b38f043c38fcf6425c84ac79fae236f5c438ccb6ae0a308a"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/openapi-generate-final.log",
+      "bytes": 45,
+      "sha256": "2d180ee3d74290e7ad9d5e4fc87ddcc2a41aad0d1fa8dd5c9891503dd96c6d39"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/typescript-generate-final.log",
+      "bytes": 123,
+      "sha256": "7b2f430f59300fcac890dc757fc64180b2594b723733223d38e62e3eb74a3432"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/typescript-format-final.log",
+      "bytes": 45,
+      "sha256": "700bba69cd8d5bb909417923a8a7f060ff2d3163e13d68a5d323e5c4128813cb"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/frozen-python-hashes.json",
+      "bytes": 2254,
+      "sha256": "44b13efc373286f50509254f32a9d04e0fe12710fa71f71218909d8f4ebec73e"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/frozen-web-hashes.json",
+      "bytes": 543,
+      "sha256": "4f6169e1b97da105f36ed968a958262aa4901504cd305cc2e26819c67f4a9126"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/prior-native-hashes.json",
+      "bytes": 2802,
+      "sha256": "01df40bcb5dd31d5018957ba0a2e793e2b94dd3a5ba72b433ae6552f3b619a0b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/m2-reverse-checks.json",
+      "bytes": 3141,
+      "sha256": "38a1631c63552f26b983209764e4f8a863f4dfabde9cab78ab9219ad7d74698d"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/core-code-pin.json",
+      "bytes": 7477,
+      "sha256": "9552b9c27f4c586758fef1aa8cb06e51c963a1ec63821b13fa09c695f59cdb64"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/core-code-manifest.json",
+      "bytes": 90647,
+      "sha256": "3fac9ce55c536ae53c1bd70395f19d75178a6b1d1ee94ac5b011b7d0f16e85cd"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/commit.py",
+      "bytes": 2196,
+      "sha256": "27cb21cc5d68d28a1970ea7c499171a44e525cd0d0b92bd565ff6ea99619bce1"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/postcommit.py",
+      "bytes": 2435,
+      "sha256": "935dca8f537c46af2a2bb37a9e996531ea1865e94e301c09efeb9abf935f6cb2"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/run-final-checks.py",
+      "bytes": 899,
+      "sha256": "914cf6ca3fd34a54074a57652cf3ac4fff9571edc5bb7720409abd88f57a6426"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/build-gridcrew-application.log",
+      "bytes": 124,
+      "sha256": "5f878347da7ad4be8c7d50e4961add2df843c90d8867d4343fa4e0e9ff1da036"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/build-gridcrew-contracts.log",
+      "bytes": 122,
+      "sha256": "cff39e9534af7b46a2c59d2e22bbc13a859aa5582907057060ca989e2659cbd9"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/build-gridcrew-persistence.log",
+      "bytes": 124,
+      "sha256": "1df8fefb6cae3d4f5b45e59963f40c30e9054e67480f7db1db658857ebab5e23"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/build-gridcrew-worker-tool.log",
+      "bytes": 124,
+      "sha256": "398538ec76d3997fdd4fe0e846e92cd8b3fcea4e9d49802ea826915b33286e1b"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "43508ffae532d16e28bc77e3cb8970eb5b7115b29a5ec4558f1cac20a89303df"
+    },
+    {
+      "path": ".tools/m3-formal-schedules-20261021/final-check-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    }
+  ],
+  "goal_status": "active_not_complete"
+}

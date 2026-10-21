@@ -123,6 +123,8 @@ class ExecutionFactStore(Protocol):
         *,
         workspace_id: UUID | None,
         task_id: UUID | None = None,
+        schedule_id: UUID | None = None,
+        schedule_revision: int | None = None,
     ) -> QualifiedReleaseRecord | None: ...
 
     async def list_employee_releases(
@@ -185,6 +187,8 @@ class ExecutionFactService:
         workspace_id: UUID | None,
         evaluation_context_id: UUID | None,
         task_id: UUID | None = None,
+        schedule_id: UUID | None = None,
+        schedule_revision: int | None = None,
     ) -> EmployeeReleaseRecord:
         """Qualify an authorized read; callers must separately authorize Task/call actions."""
         record = await self._store.get_employee_release(subject.tenant_id, release_id)
@@ -203,17 +207,33 @@ class ExecutionFactService:
                 owner_principal_id=record.owner_principal_id, status=record.status
             ),
         )
-        if task_id is not None and purpose is not ReleasePurpose.FORMAL:
-            raise InvalidMutation("Only a formal Task can use an original workspace binding")
-        qualified = (
-            await self._store.get_release_qualification(
+        if (schedule_id is None) != (schedule_revision is None) or (
+            schedule_id is not None
+            and (task_id is not None or type(schedule_revision) is not int or schedule_revision < 1)
+        ):
+            raise InvalidMutation(
+                "Formal use requires one exact original Task or Schedule revision"
+            )
+        if (
+            task_id is not None or schedule_id is not None
+        ) and purpose is not ReleasePurpose.FORMAL:
+            raise InvalidMutation("Only a formal use can retain an original workspace binding")
+        if schedule_id is not None:
+            qualified = await self._store.get_release_qualification(
+                subject.tenant_id,
+                release_id,
+                workspace_id=workspace_id,
+                schedule_id=schedule_id,
+                schedule_revision=schedule_revision,
+            )
+        elif task_id is not None:
+            qualified = await self._store.get_release_qualification(
                 subject.tenant_id, release_id, workspace_id=workspace_id, task_id=task_id
             )
-            if task_id is not None
-            else await self._store.get_release_qualification(
+        else:
+            qualified = await self._store.get_release_qualification(
                 subject.tenant_id, release_id, workspace_id=workspace_id
             )
-        )
         if qualified is None or qualified.record != record:
             raise InvalidMutation("release qualification is unavailable or changed")
         try:
