@@ -5,10 +5,12 @@ The Model Gateway must supply concrete authority before wiring this adapter into
 """
 
 import hashlib
+import logging
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Protocol
+from typing import Protocol, cast
 from uuid import UUID, uuid4
 
 from gridcrew_application import (
@@ -17,12 +19,17 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application.model_budget_observation import (
+    BudgetAccountKind,
+    BudgetSettlementKind,
+    ModelBudgetObservation,
+)
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
-from gridcrew_domain.model_budget import BudgetBalance, money
+from gridcrew_domain.model_budget import BudgetBalance, BudgetExhausted, money
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -78,9 +85,14 @@ class ReservationFact:
 
 class SqlModelBudgetLedger:
     def __init__(
-        self, sessions: async_sessionmaker[AsyncSession], admission: BudgetAdmission
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        admission: BudgetAdmission,
+        *,
+        observation: ModelBudgetObservation | None = None,
     ) -> None:
         self._sessions, self._admission = sessions, admission
+        self._observation = observation
 
     async def _operation(
         self, session: AsyncSession, tenant: UUID, operation_id: UUID, request_hash: str
@@ -192,7 +204,17 @@ class SqlModelBudgetLedger:
             return _fact(existing)
         accounts = await self._accounts(session, tenant, grant.account_ids)
         # Calculate every balance before changing any ORM row.
-        balances = [_balance(account).reserve(amount) for account in accounts]
+        balances = []
+        for account in accounts:
+            try:
+                balances.append(_balance(account).reserve(amount))
+            except BudgetExhausted:
+                if self._observation is not None:
+                    try:
+                        self._observation.refused(cast(BudgetAccountKind, account.kind))
+                    except Exception:
+                        _observation_unavailable()
+                raise
         reservation = ModelBudgetReservation(
             id=uuid4(),
             tenant_id=tenant,
@@ -369,7 +391,23 @@ class SqlModelBudgetLedger:
                     f"{evidence.id}:{evidence.checksum}".encode()
                 ).hexdigest(),
             )
-            return _fact(row)
+            result = _fact(row)
+
+        # Only a new, verified charge after a successful commit is observed.
+        # An idempotent return above, a rollback or an uncertain commit cannot
+        # invent a successful settlement. A metric failure cannot trigger retry.
+        if self._observation is not None:
+            try:
+                self._observation.settled(cast(BudgetSettlementKind, kind), actual_amount)
+            except Exception:
+                _observation_unavailable()
+        return result
+
+
+def _observation_unavailable() -> None:
+    # Even a failing log handler cannot replace a refusal or undo a commit.
+    with suppress(Exception):
+        logging.getLogger(__name__).warning("model_budget_observation_unavailable")
 
 
 async def _reservation(

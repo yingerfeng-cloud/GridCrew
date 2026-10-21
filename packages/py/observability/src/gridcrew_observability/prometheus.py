@@ -272,6 +272,9 @@ def _parse_model_labels(name: str, raw: str) -> dict[str, str] | None:
         "gridcrew_model_exchange_attempts_total": {"provider", "outcome"},
         "gridcrew_model_usage_unknown_total": {"provider", "token_kind"},
         "gridcrew_model_cost_unknown_total": {"provider"},
+        "gridcrew_model_budget_refusals_total": {"account_kind"},
+        "gridcrew_model_budget_settlements_total": {"settlement_kind", "currency"},
+        "gridcrew_model_confirmed_cost_total": {"settlement_kind", "currency"},
     }.get(name)
     if expected is None:
         for family, fields in (
@@ -293,7 +296,11 @@ def _parse_model_labels(name: str, raw: str) -> dict[str, str] | None:
         "token_kind": frozenset(TOKEN_KINDS),
         "cost_status": frozenset({"actual", "estimated"}),
         "currency": frozenset({"CNY", "USD"}),
+        "account_kind": frozenset({"total", "daily", "round", "task"}),
+        "settlement_kind": frozenset({"primary", "additional"}),
     }
+    if name in {"gridcrew_model_budget_settlements_total", "gridcrew_model_confirmed_cost_total"}:
+        values["currency"] = frozenset({"CNY"})
     labels: dict[str, str] = {}
     resource: dict[str, str] = {}
     for match in matches:

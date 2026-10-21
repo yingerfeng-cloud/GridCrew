@@ -12,6 +12,7 @@ from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.model import ModelTelemetry
+from gridcrew_observability.model_budget import ModelBudgetTelemetry
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -108,6 +109,7 @@ async def run_worker(
                 client,
                 bindings,
                 ModelTelemetry(observability.tracer, observability.meter),
+                budget_observation=ModelBudgetTelemetry(observability.tracer, observability.meter),
             )
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)

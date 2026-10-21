@@ -104,6 +104,8 @@ _ENUMS = {
     ),
     "gridcrew.activity.outcome": frozenset({"completed", "failed", "cancelled"}),
     "gridcrew.model.provider": frozenset({"bailian", "ark"}),
+    "gridcrew.model.budget.account_kind": frozenset({"total", "daily", "round", "task"}),
+    "gridcrew.model.budget.settlement_kind": frozenset({"primary", "additional"}),
     "gridcrew.model.outcome": frozenset(
         {
             "received",
@@ -155,6 +157,7 @@ _EVENTS = frozenset(
         "smoke_artifact_round_trip_completed",
         "activity_metric_observation_unavailable",
         "model_metric_observation_unavailable",
+        "model_budget_observation_unavailable",
         "temporal_dispatcher_started",
         "temporal_dispatcher_stopped",
         "temporal_dispatch_batch_completed",
@@ -321,6 +324,8 @@ def safe_span_name(name: str) -> str:
         "gridcrew.temporal.dispatch.update",
         "gridcrew outbox delivery batch",
         "gridcrew.model.exchange",
+        "gridcrew.model.budget.refused",
+        "gridcrew.model.budget.settled",
     }:
         return name
     if name.removeprefix("gridcrew.activity.") in _OPERATIONS and name.startswith(

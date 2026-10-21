@@ -19,6 +19,7 @@ from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_observability.model import ModelTelemetry
+from gridcrew_observability.model_budget import ModelBudgetTelemetry
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
@@ -188,7 +189,7 @@ async def test_owned_composition_releases_resources_on_startup_and_shutdown_fail
         )
     else:
         monkeypatch.setattr(
-            main, "cognitive_activities", lambda *a: SimpleNamespace(step=AsyncMock())
+            main, "cognitive_activities", lambda *a, **kw: SimpleNamespace(step=AsyncMock())
         )
         monkeypatch.setattr(main, "Worker", lambda *a, **k: Mock())
         if failure == "polling":
@@ -270,7 +271,9 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
     await main.run_worker(generated_settings(), bindings=bound)
     compose.assert_called_once()
     assert compose.call_args.args[:4] == (generated_settings(), engine, client, bound)
-    assert len(compose.call_args.args) == 5 and not compose.call_args.kwargs
+    assert len(compose.call_args.args) == 5
+    assert set(compose.call_args.kwargs) == {"budget_observation"}
+    assert isinstance(compose.call_args.kwargs["budget_observation"], ModelBudgetTelemetry)
     assert isinstance(compose.call_args.args[4], ModelTelemetry)
     assert registrations[-1]["activities"] == [cognition.step]
     assert registrations[-1]["max_concurrent_activities"] == 2

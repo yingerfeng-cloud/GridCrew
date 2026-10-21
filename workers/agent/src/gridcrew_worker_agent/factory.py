@@ -20,6 +20,7 @@ from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
+from gridcrew_application.model_budget_observation import ModelBudgetObservation
 from gridcrew_application.model_invocation import JournaledModelGateway
 from gridcrew_application.model_messages import (
     CompiledModelOutput,
@@ -118,6 +119,8 @@ def cognitive_activities(
     client: Client,
     bindings: CognitiveBindings,
     telemetry: ModelTelemetry | None = None,
+    *,
+    budget_observation: ModelBudgetObservation | None = None,
 ) -> CognitiveActivities:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
@@ -185,7 +188,7 @@ def cognitive_activities(
         if bindings.charges is not None
         else SqlModelChargeVerification(observations, artifacts),
     )
-    ledger = SqlModelBudgetLedger(sessions, admission)
+    ledger = SqlModelBudgetLedger(sessions, admission, observation=budget_observation)
     native = TemporalModelExecutionVerifier(client)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(

@@ -70,12 +70,17 @@ def test_changed_workflow_source_changes_the_deployment_pin(tmp_path: Path, chan
     assert before.implementation_digest != after.implementation_digest
 
 
-@pytest.mark.parametrize("change", ["none", "permission", "principal", "budget", "case"])
+@pytest.mark.parametrize("change", ["none", "permission", "principal", "budget", "case", "rules"])
 async def test_dispatch_factory_runs_actual_scoped_qualification_before_native_send(
     monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     f = EvaluationRunSqlFixture()
     await f.writer.create(f.subject, f.request_run, "composed-dispatch")
+    # This fixture intentionally has software rules without a deployed core pin.
+    # Keep that reader an explicit port, as for SQL/IAM/journal below. Installed
+    # source/dependency pinning is covered by test_m3_evaluation_observer_pins.
+    current_rules = f.suite.snapshot.rules
+    monkeypatch.setattr(dispatch_factory, "pinned_evaluation_rules", lambda: current_rules)
     task, record = f.rows[Task][0], f.rows[TemporalDispatchRecord][0]
     dispatch = StartDispatch(
         id=record.id,
@@ -117,6 +122,8 @@ async def test_dispatch_factory_runs_actual_scoped_qualification_before_native_s
         f.rows[ModelBudgetTaskBinding][0].round_account_id = uuid4()
     elif change == "case":
         f.rows[EvaluationCaseTask][0].case_id = "source_cite-N10"
+    elif change == "rules":
+        current_rules = current_rules.model_copy(update={"scoring_code_checksum": "f" * 64})
     if change == "none":
         await qualification.require_current(dispatch)
         assert f.auth_calls[-1]["request"].action == "evaluation:run"
