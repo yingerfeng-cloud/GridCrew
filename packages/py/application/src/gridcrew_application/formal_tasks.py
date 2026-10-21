@@ -6,12 +6,14 @@ from dataclasses import dataclass, replace
 from typing import Protocol
 from uuid import UUID
 
-from gridcrew_contracts.assembly import PayloadReference
+from gridcrew_contracts.assembly import AssetScopeContract, PayloadReference
 from gridcrew_contracts.employee_activations import EmployeeWorkspaceActivationView
 from gridcrew_contracts.employee_assembly import AssemblyCandidateHistoryView
 from gridcrew_contracts.formal_tasks import (
     CreateFormalTaskRequest,
     FormalTaskBindingDocument,
+    FormalTaskTarget,
+    FormalTaskTargetList,
     formal_task_identity,
 )
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
@@ -75,7 +77,19 @@ class FormalTaskAuthorization:
     model_policy: ModelPolicyDefinition
 
 
+@dataclass(frozen=True, slots=True)
+class FormalTaskTargetHeader:
+    employee: DigitalEmployeeRecord
+    activation: EmployeeWorkspaceActivationView
+    release_version: int
+    release_checksum: str
+
+
 class FormalTaskStore(Protocol):
+    async def target_headers(
+        self, tenant: UUID, workspace: UUID, *, limit: int, after: UUID | None
+    ) -> tuple[FormalTaskTargetHeader, ...]: ...
+    async def verify_target(self, header: FormalTaskTargetHeader) -> None: ...
     async def target(
         self, tenant: UUID, employee: UUID, workspace: UUID
     ) -> DigitalEmployeeRecord | None: ...
@@ -140,7 +154,7 @@ class FormalTaskService:
         permissions: AuthorizationSnapshot,
         action: Action,
         kind: str,
-        identity: UUID,
+        identity: UUID | None,
         scope: ResourceScope,
         owner: UUID,
         status: str = "active",
@@ -151,6 +165,79 @@ class FormalTaskService:
             ResourceAttributes(owner, status),
         ).allowed:
             raise AuthorizationDenied("Formal Task requires every current scoped source permission")
+
+    async def targets(
+        self,
+        subject: AuthorizationSubject,
+        workspace_id: UUID,
+        *,
+        limit: int = 25,
+        cursor: UUID | None = None,
+    ) -> FormalTaskTargetList:
+        if subject.actor_type not in {ActorType.HUMAN, ActorType.SERVICE}:
+            raise AuthorizationDenied("Formal Task targets require a supported requester")
+        if not 1 <= limit <= 100:
+            raise InvalidMutation("Formal Task target page must contain 1 to 100 entries")
+        workspace = await self.platform.get_workspace(subject, workspace_id)
+        permissions = await self.permissions(subject)
+        scope = ResourceScope(subject.tenant_id, workspace.organization_id, workspace_id)
+        headers = await self.store.target_headers(
+            subject.tenant_id, workspace_id, limit=limit + 1, after=cursor
+        )
+        items = []
+        for h in headers[:limit]:
+            e, a = h.employee, h.activation
+            requests = (
+                (Action.TASK_CREATE, "task", None, "active"),
+                (Action.DIGITAL_EMPLOYEE_READ, "digital_employee", e.id, e.status),
+                (Action.EMPLOYEE_RELEASE_READ, "employee_release", a.release_id, "executable"),
+            )
+            if not all(
+                evaluate(
+                    permissions,
+                    AuthorizationRequest(action.value, kind, identity, scope),
+                    ResourceAttributes(e.owner_principal_id, status),
+                ).allowed
+                for action, kind, identity, status in requests
+            ):
+                continue
+            await self.store.verify_target(h)
+            qualified = await self.execution.resolve_employee_release(
+                subject,
+                a.release_id,
+                employee_id=e.id,
+                purpose=ReleasePurpose.FORMAL,
+                organization_id=workspace.organization_id,
+                workspace_id=workspace_id,
+                evaluation_context_id=None,
+            )
+            if qualified.checksum != h.release_checksum:
+                raise InvalidMutation("Formal Task target changed during the current read")
+            items.append(
+                FormalTaskTarget(
+                    employee_id=e.id,
+                    employee_name=e.display_name,
+                    employee_key=e.business_key,
+                    employee_version=e.version,
+                    employee_release_id=a.release_id,
+                    release_version=h.release_version,
+                    release_checksum=h.release_checksum,
+                    activation_revision=a.revision,
+                )
+            )
+        if await self.permissions(subject) != permissions:
+            raise AuthorizationDenied("Formal Task target permissions changed during the read")
+        if await self.platform.get_workspace(subject, workspace_id) != workspace:
+            raise InvalidMutation("Formal Task target workspace changed during the read")
+        return FormalTaskTargetList(
+            scope=AssetScopeContract(
+                tenant_id=subject.tenant_id,
+                organization_id=workspace.organization_id,
+                workspace_id=workspace_id,
+            ),
+            items=tuple(items),
+            next_cursor=headers[limit - 1].employee.id if len(headers) > limit else None,
+        )
 
     async def create(
         self, subject: AuthorizationSubject, request: CreateFormalTaskRequest, key: str

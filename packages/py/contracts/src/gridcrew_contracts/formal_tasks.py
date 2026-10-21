@@ -21,6 +21,24 @@ FORMAL_TASK_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/m3/formal-task/v1")
 RoundKey = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.-]{0,63}$")]
 
 
+class FormalTaskTarget(FrozenContract):
+    employee_id: UUID
+    employee_name: Annotated[str, Field(min_length=1, max_length=256)]
+    employee_key: Annotated[str, Field(min_length=1, max_length=128)]
+    employee_version: Annotated[int, Field(strict=True, ge=1)]
+    employee_release_id: UUID
+    release_version: Annotated[int, Field(strict=True, ge=1)]
+    release_checksum: Checksum
+    activation_revision: Annotated[int, Field(strict=True, ge=1)]
+
+
+class FormalTaskTargetList(FrozenContract):
+    schema_version: Literal[1] = 1
+    scope: AssetScopeContract
+    items: Annotated[tuple[FormalTaskTarget, ...], Field(max_length=100)]
+    next_cursor: UUID | None = None
+
+
 def formal_task_identity(tenant: UUID, actor: UUID, key: str) -> UUID:
     return uuid5(
         FORMAL_TASK_NAMESPACE, f"{tenant}:{actor}:{hashlib.sha256(key.encode()).hexdigest()}"

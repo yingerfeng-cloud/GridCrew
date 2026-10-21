@@ -49,6 +49,7 @@ export class GridCrewApiError extends Error {
     message: string,
     readonly code: string,
     readonly correlationId?: string,
+    readonly httpStatus?: number,
   ) {
     super(message);
     this.name = "GridCrewApiError";
@@ -72,12 +73,13 @@ async function apiResponse(path: string, init?: RequestInit): Promise<Response> 
         envelope.error.message || fallback,
         envelope.error.code || "GC-WEB-HTTP",
         envelope.error.correlation_id,
+        response.status,
       );
     } catch (error) {
       if (error instanceof GridCrewApiError) {
         throw error;
       }
-      throw new GridCrewApiError(fallback, "GC-WEB-HTTP");
+      throw new GridCrewApiError(fallback, "GC-WEB-HTTP", undefined, response.status);
     }
   }
   return response;

@@ -177,7 +177,7 @@ from gridcrew_contracts import (
     WorkspaceList,
     WorkspaceView,
 )
-from gridcrew_contracts.formal_tasks import CreateFormalTaskRequest
+from gridcrew_contracts.formal_tasks import CreateFormalTaskRequest, FormalTaskTargetList
 from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_contracts.task_publication_recovery import TaskPublicationRecoveryView
@@ -366,6 +366,10 @@ def _register_middleware(app: FastAPI) -> None:
                                 "/revocations",
                             )
                         )
+                    )
+                    or (
+                        request.url.path.startswith("/api/v1/workspaces/")
+                        and request.url.path.endswith("/formal-task-targets")
                     )
                     or (
                         request.url.path.startswith("/api/v1/digital-employees/")
@@ -2248,6 +2252,33 @@ def _register_routes(app: FastAPI) -> None:
             items=[_task_view(record) for record in page.items],
             total=page.total,
             next_cursor=page.next_cursor,
+        )
+
+    @app.get(
+        "/api/v1/workspaces/{workspace_id}/formal-task-targets",
+        response_model=FormalTaskTargetList,
+        responses={
+            401: ERROR_RESPONSE,
+            403: ERROR_RESPONSE,
+            404: ERROR_RESPONSE,
+            409: ERROR_RESPONSE,
+            422: ERROR_RESPONSE,
+        },
+        tags=["tasks"],
+        operation_id="list_workspace_formal_task_targets",
+    )
+    async def list_formal_task_targets(
+        workspace_id: UUID,
+        request: Request,
+        subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        cursor: UUID | None = None,
+    ) -> FormalTaskTargetList:
+        return await formal_task_service(request).targets(
+            subject,
+            workspace_id,
+            limit=limit,
+            cursor=cursor,
         )
 
     @app.post(

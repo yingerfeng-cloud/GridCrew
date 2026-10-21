@@ -3055,6 +3055,23 @@ export interface paths {
     patch: operations["update_workspace_api_v1_workspaces__workspace_id__patch"];
     trace?: never;
   };
+  "/api/v1/workspaces/{workspace_id}/formal-task-targets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Formal Task Targets */
+    get: operations["list_workspace_formal_task_targets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{workspace_id}/members": {
     parameters: {
       query?: never;
@@ -6758,6 +6775,45 @@ export interface components {
       synchronized_at: string;
       /** Workflow Id */
       workflow_id: string;
+    };
+    /** FormalTaskTarget */
+    FormalTaskTarget: {
+      /** Activation Revision */
+      activation_revision: number;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /** Employee Key */
+      employee_key: string;
+      /** Employee Name */
+      employee_name: string;
+      /**
+       * Employee Release Id
+       * Format: uuid
+       */
+      employee_release_id: string;
+      /** Employee Version */
+      employee_version: number;
+      /** Release Checksum */
+      release_checksum: string;
+      /** Release Version */
+      release_version: number;
+    };
+    /** FormalTaskTargetList */
+    FormalTaskTargetList: {
+      /** Items */
+      items: components["schemas"]["FormalTaskTarget"][];
+      /** Next Cursor */
+      next_cursor?: string | null;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      scope: components["schemas"]["AssetScopeContract"];
     };
     /** FrozenEvaluationRules */
     FrozenEvaluationRules: {
@@ -26609,6 +26665,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WorkspaceView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_workspace_formal_task_targets: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormalTaskTargetList"];
         };
       };
       /** @description Unauthorized */

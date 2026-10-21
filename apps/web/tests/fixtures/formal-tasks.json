@@ -1,0 +1,245 @@
+{
+  "_fixture": "Actual ASGI and formal Task/service/SQL over declared in-memory SQLite, IAM and dependency/policy ports; publication pass is a software vector. No OIDC/PostgreSQL/model/billing/browser acceptance.",
+  "principal": {
+    "principal_id": "00000000-0000-0000-0000-000000000006",
+    "selected_tenant_id": "00000000-0000-0000-0000-000000000001",
+    "actor_type": "human",
+    "display_name": "合成空间治理操作者",
+    "csrf_token": "fixture",
+    "tenants": []
+  },
+  "request": {
+    "schema_version": 2,
+    "business_key": "formal-web-example",
+    "employee_id": "00000000-0000-0000-0000-000000000003",
+    "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14",
+    "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+    "activation_revision": 1,
+    "release_checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+    "goal": "引用指定版本资料的标题与发布时间",
+    "risk_level": "low",
+    "goal_input": {
+      "artifact_id": "70e2dc9e-109f-41dc-a075-323edeb56da4",
+      "artifact_version": 1,
+      "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+    },
+    "sources": [
+      {
+        "artifact_id": "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a",
+        "artifact_version": 1,
+        "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+      }
+    ],
+    "budget_round_key": "formal-round-one",
+    "require_approval": false,
+    "approver_principal_id": null,
+    "escalation_principal_id": null,
+    "reason": "合成正式任务软件校验"
+  },
+  "authority": {
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "action_candidates": [
+      "artifact:download",
+      "artifact:read",
+      "digital_employee:manage",
+      "digital_employee:read",
+      "employee_assembly:read",
+      "employee_release:activate",
+      "employee_release:publish",
+      "employee_release:read",
+      "employee_release:revoke",
+      "employee_release:rollback",
+      "execution:operate",
+      "model_policy:read",
+      "task:create",
+      "task:read",
+      "workspace:read",
+      "workspace:update",
+      "workspace_membership:manage"
+    ],
+    "organization_ids": ["00000000-0000-0000-0000-000000000002"],
+    "workspace_ids": [
+      "636ba444-4efe-42f8-8819-d68084d3fc14",
+      "e9bf4080-79f8-48eb-b3c7-d0787f3e3223"
+    ],
+    "policy_versions": []
+  },
+  "workspaces": {
+    "items": [
+      {
+        "id": "636ba444-4efe-42f8-8819-d68084d3fc14",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "business_key": "governance-software-0",
+        "name": "合成业务空间1",
+        "status": "active",
+        "version": 1
+      },
+      {
+        "id": "e9bf4080-79f8-48eb-b3c7-d0787f3e3223",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "business_key": "governance-software-1",
+        "name": "合成业务空间2",
+        "status": "active",
+        "version": 1
+      }
+    ],
+    "total": 2,
+    "next_cursor": null
+  },
+  "artifacts": {
+    "items": [
+      {
+        "id": "70e2dc9e-109f-41dc-a075-323edeb56da4",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14",
+        "business_key": "formal-70e2dc9e109f41dca075323edeb56da4",
+        "title": "合成正式任务输入",
+        "status": "active",
+        "current_version": 1,
+        "version": 1
+      },
+      {
+        "id": "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14",
+        "business_key": "formal-d13a82abf3a443ad9e0beca9c2aeea8a",
+        "title": "合成正式任务输入",
+        "status": "active",
+        "current_version": 1,
+        "version": 1
+      }
+    ],
+    "total": 2,
+    "next_cursor": null
+  },
+  "targets": {
+    "schema_version": 1,
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14"
+    },
+    "items": [
+      {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "employee_name": "合成治理身份",
+        "employee_key": "synthetic",
+        "employee_version": 2,
+        "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+        "release_version": 2,
+        "release_checksum": "fddf947aadb05a7bdfc71d0571e9bf710c35975e984c6c3ee5fdd49408609fec",
+        "activation_revision": 1
+      }
+    ],
+    "next_cursor": null
+  },
+  "versions": {
+    "70e2dc9e-109f-41dc-a075-323edeb56da4": {
+      "items": [
+        {
+          "artifact_id": "70e2dc9e-109f-41dc-a075-323edeb56da4",
+          "version": 1,
+          "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba",
+          "size_bytes": 313,
+          "media_type": "application/json",
+          "storage_status": "available",
+          "scan_status": "clean",
+          "created_by": "00000000-0000-0000-0000-000000000006"
+        }
+      ],
+      "total": 1
+    },
+    "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a": {
+      "items": [
+        {
+          "artifact_id": "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a",
+          "version": 1,
+          "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2",
+          "size_bytes": 257,
+          "media_type": "application/json",
+          "storage_status": "available",
+          "scan_status": "clean",
+          "created_by": "00000000-0000-0000-0000-000000000006"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "task": {
+    "id": "a2ad7fd4-d99b-5148-8013-4f12f48feb9b",
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "business_key": "formal-web-example",
+    "organization_id": "00000000-0000-0000-0000-000000000002",
+    "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14",
+    "requester_principal_id": "00000000-0000-0000-0000-000000000006",
+    "owner_principal_id": "00000000-0000-0000-0000-000000000006",
+    "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+    "goal": "引用指定版本资料的标题与发布时间",
+    "risk_level": "low",
+    "input_manifest": {
+      "schema_version": 2,
+      "purpose": "formal",
+      "employee_id": "00000000-0000-0000-0000-000000000003",
+      "execution_principal_id": "00000000-0000-0000-0000-000000000005",
+      "evaluation_context_id": null,
+      "goal_input": {
+        "artifact_id": "70e2dc9e-109f-41dc-a075-323edeb56da4",
+        "artifact_version": 1,
+        "checksum": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+      },
+      "sources": [
+        {
+          "artifact_id": "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a",
+          "artifact_version": 1,
+          "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+        }
+      ],
+      "require_approval": false
+    },
+    "input_digest": "98976a973dae6acaf110960e27cffdded7e74e411a7150a050ca3c60bf0b5685",
+    "version": 1,
+    "created_at": "2026-10-21T02:09:21.971120Z",
+    "dispatch_id": "6b2a7628-8f20-5493-954c-b1c950f76e41",
+    "dispatch_status": "pending",
+    "inputs": [
+      {
+        "artifact_id": "70e2dc9e-109f-41dc-a075-323edeb56da4",
+        "artifact_version": 1,
+        "input_role": "primary"
+      },
+      {
+        "artifact_id": "d13a82ab-f3a4-43ad-9e0b-eca9c2aeea8a",
+        "artifact_version": 1,
+        "input_role": "source"
+      }
+    ],
+    "deliverables": [],
+    "execution": null
+  },
+  "location": "/api/v1/tasks/a2ad7fd4-d99b-5148-8013-4f12f48feb9b",
+  "gray_targets": {
+    "schema_version": 1,
+    "scope": {
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "organization_id": "00000000-0000-0000-0000-000000000002",
+      "workspace_id": "636ba444-4efe-42f8-8819-d68084d3fc14"
+    },
+    "items": [
+      {
+        "employee_id": "00000000-0000-0000-0000-000000000003",
+        "employee_name": "合成治理身份",
+        "employee_key": "synthetic",
+        "employee_version": 3,
+        "employee_release_id": "00000000-0000-0000-0000-000000000bbb",
+        "release_version": 3,
+        "release_checksum": "d83ec7738f634245c3df940943e7a85a473206d5c85f23e6f7e0426c2eb4cac6",
+        "activation_revision": 2
+      }
+    ],
+    "next_cursor": null
+  }
+}

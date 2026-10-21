@@ -8390,6 +8390,105 @@
         "title": "ExecutionProjectionView",
         "type": "object"
       },
+      "FormalTaskTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "activation_revision": {
+            "minimum": 1.0,
+            "title": "Activation Revision",
+            "type": "integer"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "employee_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Employee Key",
+            "type": "string"
+          },
+          "employee_name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Employee Name",
+            "type": "string"
+          },
+          "employee_release_id": {
+            "format": "uuid",
+            "title": "Employee Release Id",
+            "type": "string"
+          },
+          "employee_version": {
+            "minimum": 1.0,
+            "title": "Employee Version",
+            "type": "integer"
+          },
+          "release_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Release Checksum",
+            "type": "string"
+          },
+          "release_version": {
+            "minimum": 1.0,
+            "title": "Release Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee_id",
+          "employee_name",
+          "employee_key",
+          "employee_version",
+          "employee_release_id",
+          "release_version",
+          "release_checksum",
+          "activation_revision"
+        ],
+        "title": "FormalTaskTarget",
+        "type": "object"
+      },
+      "FormalTaskTargetList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FormalTaskTarget"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          }
+        },
+        "required": [
+          "scope",
+          "items"
+        ],
+        "title": "FormalTaskTargetList",
+        "type": "object"
+      },
       "FrozenEvaluationRules": {
         "additionalProperties": false,
         "properties": {
@@ -38515,6 +38614,118 @@
         "summary": "Update Workspace",
         "tags": [
           "workspaces"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/formal-task-targets": {
+      "get": {
+        "operationId": "list_workspace_formal_task_targets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormalTaskTargetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "List Formal Task Targets",
+        "tags": [
+          "tasks"
         ]
       }
     },

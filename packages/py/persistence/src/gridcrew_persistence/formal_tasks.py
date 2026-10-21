@@ -20,6 +20,7 @@ from gridcrew_application.formal_tasks import (
     FormalTaskAuthorization,
     FormalTaskInput,
     FormalTaskSource,
+    FormalTaskTargetHeader,
 )
 from gridcrew_application.tasks import task_workflow_id
 from gridcrew_application.workforce import DigitalEmployeeRecord
@@ -43,7 +44,7 @@ from gridcrew_persistence.assembly_models import (
     EmployeeWorkspaceActivation,
 )
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
-from gridcrew_persistence.employee_activations import SqlEmployeeActivations
+from gridcrew_persistence.employee_activations import SqlEmployeeActivations, activation_view
 from gridcrew_persistence.employee_publications import lock_publication_iam
 from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.formal_task_sources import read_formal_task_binding
@@ -57,6 +58,7 @@ from gridcrew_persistence.models import (
     Artifact,
     ArtifactVersion,
     DigitalEmployee,
+    EmployeeRelease,
     Position,
     Principal,
     Task,
@@ -80,6 +82,102 @@ class SqlFormalTasks:
         cls, engine: AsyncEngine, authorization: AuthorizationService
     ) -> "SqlFormalTasks":
         return cls(async_sessionmaker(engine, expire_on_commit=False), authorization)
+
+    async def target_headers(
+        self, tenant: UUID, workspace: UUID, *, limit: int, after: UUID | None
+    ) -> tuple[FormalTaskTargetHeader, ...]:
+        query = (
+            select(
+                DigitalEmployee, Principal, Position, EmployeeWorkspaceActivation, EmployeeRelease
+            )
+            .join(Principal, Principal.id == DigitalEmployee.principal_id)
+            .join(
+                Position,
+                (Position.tenant_id == DigitalEmployee.tenant_id)
+                & (Position.id == DigitalEmployee.position_id),
+            )
+            .join(
+                Workspace,
+                (Workspace.tenant_id == DigitalEmployee.tenant_id)
+                & (Workspace.organization_id == Position.organization_id)
+                & (Workspace.id == workspace),
+            )
+            .join(
+                EmployeeWorkspaceActivation,
+                (EmployeeWorkspaceActivation.tenant_id == DigitalEmployee.tenant_id)
+                & (EmployeeWorkspaceActivation.employee_id == DigitalEmployee.id)
+                & (EmployeeWorkspaceActivation.workspace_id == Workspace.id)
+                & (EmployeeWorkspaceActivation.organization_id == Position.organization_id),
+            )
+            .join(
+                EmployeeRelease,
+                (EmployeeRelease.tenant_id == DigitalEmployee.tenant_id)
+                & (EmployeeRelease.digital_employee_id == DigitalEmployee.id)
+                & (EmployeeRelease.id == EmployeeWorkspaceActivation.release_id),
+            )
+            .where(
+                DigitalEmployee.tenant_id == tenant,
+                DigitalEmployee.status == "active",
+                Principal.status == "active",
+                Position.status == "active",
+                Workspace.status == "active",
+                EmployeeWorkspaceActivation.enabled.is_(True),
+                EmployeeRelease.source_kind == "assembly",
+                EmployeeRelease.status == "executable",
+            )
+            .order_by(DigitalEmployee.id)
+            .limit(limit)
+        )
+        if after is not None:
+            query = query.where(DigitalEmployee.id > after)
+        async with self.sessions() as session:
+            return tuple(
+                FormalTaskTargetHeader(
+                    _employee_record(e, principal, position.organization_id),
+                    activation_view(mapping),
+                    release.release_version,
+                    release.checksum,
+                )
+                for e, principal, position, mapping, release in (await session.execute(query)).all()
+            )
+
+    async def verify_target(self, header: FormalTaskTargetHeader) -> None:
+        e, a = header.employee, header.activation
+        async with self.sessions() as session:
+            loaded = await self.activations._inventory(session, e.tenant_id, e.id)
+            candidate = await candidate_history(session, e.tenant_id, a.release_id)
+            if (
+                loaded is None
+                or loaded[0].employee != e
+                or a not in loaded[0].activations
+                or candidate is None
+                or candidate.receipt.checksum != header.release_checksum
+                or candidate.receipt.snapshot.release_version != header.release_version
+            ):
+                raise ResourceConflict("Formal Task target changed during source selection")
+            await self.activations._published(session, e, a.release_id, candidate)
+            event = await session.scalar(
+                select(EmployeeActivationEvent).where(
+                    EmployeeActivationEvent.tenant_id == e.tenant_id,
+                    EmployeeActivationEvent.employee_id == e.id,
+                    EmployeeActivationEvent.workspace_id == a.workspace_id,
+                    EmployeeActivationEvent.revision == a.revision,
+                )
+            )
+            receipt = (
+                await self.activations._receipt(session, e.tenant_id, event.operation_id)
+                if event
+                else None
+            )
+            if (
+                event is None
+                or event.action not in {"activate", "rollout", "rollback"}
+                or not receipt
+                or not any(t.after == a for t in receipt.transitions)
+            ):
+                raise InvalidMutation(
+                    "Formal Task target has no original atomic activation receipt"
+                )
 
     async def target(
         self, tenant: UUID, employee: UUID, workspace: UUID

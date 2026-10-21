@@ -1,0 +1,678 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-21T02:44:09.551766+00:00",
+  "status": "formal_task_target_and_creation_ui_software_verified_not_runtime_acceptance",
+  "input_head": "9f286bd07b2d7ccbdd6754b90318ff7ffec94ab7",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 141428,
+      "sha256": "3c09608e6b946b864573e6a1a2815c9ccbd2f113e1b7b7a1874515a470551899"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+      "bytes": 18722,
+      "sha256": "604359e9b0df091c66065118cd8cbaa3ec206a2280e813a1729a5076277b07ef"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/formal_tasks.py",
+      "bytes": 6742,
+      "sha256": "85026a684ef058e86066ff9cde0e5ae2a966873c2fcdf2821c4a46c7e5df1884"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/formal_tasks.py",
+      "bytes": 27148,
+      "sha256": "f8ddd92537c725c457b47fafd1ce10bf931ee6c867bab1aa233d8b376948e9a0"
+    }
+  ],
+  "frontend": [
+    {
+      "path": "apps/web/src/FormalTaskCreate.tsx",
+      "bytes": 19235,
+      "sha256": "fbd3ede11d1850ff8e89007f0520caf517e35401da669843f1001f593375263e"
+    },
+    {
+      "path": "apps/web/src/TaskExecution.tsx",
+      "bytes": 22765,
+      "sha256": "4e90358d48117fac5d6aabe9b4106146c0e440aa7f57a9b5ffa17c9cf983031b"
+    },
+    {
+      "path": "apps/web/src/api.ts",
+      "bytes": 13441,
+      "sha256": "4407fbd84b846a1315f09658c6805e30760cae10c7706d064603c0ab53ec9016"
+    },
+    {
+      "path": "apps/web/src/formalTaskApi.ts",
+      "bytes": 6640,
+      "sha256": "551d93a21ee946e22866beb369d4d5ae131b275e4c5e2bd02f3d10d5c97817f5"
+    }
+  ],
+  "python_tests_and_fixture": [
+    {
+      "path": "tests/test_m3_formal_task_targets.py",
+      "bytes": 8027,
+      "sha256": "d7c7de184ea0be6f9c4c67de677ed0eec5a9928ec90dff2c9f5d4f9a81d7b507"
+    }
+  ],
+  "frontend_tests_and_fixture": [
+    {
+      "path": "apps/web/tests/FormalTaskCreate.test.tsx",
+      "bytes": 8999,
+      "sha256": "3fb16edf5a0d5a6b11032eeef1b3e17c636a0cc39e6b986b82bdc99e2d4a94da"
+    },
+    {
+      "path": "apps/web/tests/fixtures/formal-tasks.json",
+      "bytes": 8623,
+      "sha256": "0aa0319c761759cd5f103ff81f010bc818382e2591eab3678854740ed4e5fcae"
+    },
+    {
+      "path": "apps/web/tests/formalTaskApi.test.ts",
+      "bytes": 5903,
+      "sha256": "f2b0b9802417d13baedff963697e49303d64a390cd12145f13cfa392478c88b8"
+    },
+    {
+      "path": "apps/web/tests/formalTaskTestFixture.ts",
+      "bytes": 1051,
+      "sha256": "7b4c8b7e32bfbf488c0524017e342fd85def0067802efafd1d612e22b6e36c3e"
+    }
+  ],
+  "generated_contracts": [
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 1040538,
+      "sha256": "f89ee631d4c5bb646f347a505ffa6d715ad623a7be68bed6072e80ab731be062"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 659422,
+      "sha256": "ffe34e493fbf62c887d09fad5319a11d6a320e9da7e8d2c1eb9768003398968e"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_正式Task目标选择与建单界面增量_20261021.md",
+      "bytes": 3941,
+      "sha256": "4afbdb09e5833092e65267d13d4045049293c2c97022030a4b5d0793a4bb8f65"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 19264,
+      "sha256": "b797914d8613493a0de30e19737eccb921d8789232701d6437db91539b3f4a3c"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 15105,
+      "sha256": "f826578ac6b0798a8275310e06dbb5124c935e56d5ed78e8d303f9825d18fdfa"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_正式Task目标选择与建单界面执行记录.md",
+      "bytes": 5631,
+      "sha256": "4bee26e46bc3de6b47f0222cd7dd719f6c61fe7553ab7c98f06cb5f7dba7410b"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 58061,
+      "sha256": "81ca20f28997d39f5ec583666eaa5ec33617e4d0bc071fa9610251d870e47485"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 45109,
+      "sha256": "367203f218cfa7d0d821c87b9910965fb595752d3484d0dfc2598c2249bf25f0"
+    }
+  ],
+  "checks": {
+    "software": {
+      "counts": {
+        "tests": 1742,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 1742,
+      "junit": {
+        "path": ".tools/m3-formal-task-ui-20261021/software-final.xml",
+        "bytes": 306180,
+        "sha256": "d61cb5734f7cfb022882b9aae7436b3a35c56d75587790565703833c23b258a2"
+      }
+    },
+    "web": {
+      "counts": {
+        "tests": 415,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "distinct_reported_names": 401,
+      "junit": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-final.xml",
+        "bytes": 135862,
+        "sha256": "f485f3036dd32346f5f6cf58eb2a49be3f538dcef9012287768c1769218ccdb4"
+      }
+    }
+  },
+  "new_python_checks": 9,
+  "new_web_checks": 23,
+  "new_native_checks": 0,
+  "native_runs_this_increment": 0,
+  "mypy_source_files": 1195,
+  "ruff_formatted_files_reported": 1512,
+  "packaging": [
+    {
+      "source": {
+        "path": "apps/api/src/gridcrew_api/app.py",
+        "bytes": 141428,
+        "sha256": "3c09608e6b946b864573e6a1a2815c9ccbd2f113e1b7b7a1874515a470551899"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-task-ui-20261021/wheels/gridcrew_api-0.0.0-py3-none-any.whl",
+        "bytes": 65448,
+        "sha256": "f016ac7c2d0d2d53b6a6db90d9c55b3506e4baef6c865247708e0d95f5366d06"
+      },
+      "member": "gridcrew_api/app.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/formal_tasks.py",
+        "bytes": 18722,
+        "sha256": "604359e9b0df091c66065118cd8cbaa3ec206a2280e813a1729a5076277b07ef"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-task-ui-20261021/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 282211,
+        "sha256": "28a79791cf122272076c5ea019ac0540a2fc6fbe8b3a47891e94acb84e63dee9"
+      },
+      "member": "gridcrew_application/formal_tasks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/formal_tasks.py",
+        "bytes": 6742,
+        "sha256": "85026a684ef058e86066ff9cde0e5ae2a966873c2fcdf2821c4a46c7e5df1884"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-task-ui-20261021/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 161811,
+        "sha256": "27187ab940f564bd2b8e2b6ffff08ad32a08c4b6dcdddbe7602376c34d1babaa"
+      },
+      "member": "gridcrew_contracts/formal_tasks.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/formal_tasks.py",
+        "bytes": 27148,
+        "sha256": "f8ddd92537c725c457b47fafd1ce10bf931ee6c867bab1aa233d8b376948e9a0"
+      },
+      "wheel": {
+        "path": ".tools/m3-formal-task-ui-20261021/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 544654,
+        "sha256": "afc67d56fc844489d49c039ebe04731e677af9d22caac789edd45469ebf7bc20"
+      },
+      "member": "gridcrew_persistence/formal_tasks.py"
+    }
+  ],
+  "core_code_checksum": "d0e0bebe1334508de2d3dbee512e72e0920ab25f8b37bfaeb1fccd80817cf868",
+  "core_code_packages": 10,
+  "installed_dependency_rows": 67,
+  "S0_files_unchanged_vs_input": 20,
+  "S0_original_hashes_unchanged": 19,
+  "external_distribution_pins_unchanged": 91,
+  "protected_unchanged_files": 701,
+  "original_migrations_unchanged": 49,
+  "legacy_bindings_unchanged": 6,
+  "M2_product_delta_import_and_reverse_checks": 23,
+  "M2_migration_configuration_checks": 17,
+  "M2_archive_signature_checks": 7,
+  "refs_preserved": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "refs/heads/codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "M2_worktree_status": ""
+  },
+  "prior_native_evidence_unchanged": [
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-final-status.json",
+      "bytes": 181,
+      "sha256": "5c8be7f574a95d06c8a20a2ba3727b6e55d8233dd1627d479505e517d820b976"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "8107bb082eaa1a71a28716865c208ab64fae4601301cb8569f0a3924dc5bda2b"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "e549ee8e9109ef7096318644380b1105d35c7b12fcb86227e022108de1dad744"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-status.json",
+      "bytes": 182,
+      "sha256": "498be5c558a473556066b8ca4945d01dff94d815fa5c8974a6245d7b427796fa"
+    },
+    {
+      "path": ".tools/m3-employee-publication-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "6384d2bdaa730373502a97f1a6cfe62bbb5ba45ff9772b9e3870cd37b3e30c96"
+    },
+    {
+      "path": ".tools/m3-evaluation-native-20261017/native-links-cancel.json",
+      "bytes": 2148,
+      "sha256": "643f049d1a8246b284cd22c3bbe7af3d6cab633591f7c76754b6fbdc1b13b6d6"
+    },
+    {
+      "path": ".tools/m3-evaluation-views-20261021/native-history-summary.json",
+      "bytes": 1303,
+      "sha256": "449c445365f66c7109a513fdaddf5524ba6c9c3da776a0875ba6d756e3d72f36"
+    },
+    {
+      "path": ".tools/m3-evaluation-views-20261021/native-status.json",
+      "bytes": 275,
+      "sha256": "1d7ebbe816428bb1644ada26a4958366f50d259091ee33a1931ac94fafef776f"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-fifth-interruption.json",
+      "bytes": 213,
+      "sha256": "ea451c5d4e4296648ef648e5de4226122afc2412a833d117ca6540c5b36af014"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-history-summary.json",
+      "bytes": 2070,
+      "sha256": "b07796b8d9226c0945a75a3cba8dd3c42fa89f525e151dc11b2e68fcbb7b5408"
+    },
+    {
+      "path": ".tools/m3-evaluation-workflow-20261021/native-status.json",
+      "bytes": 281,
+      "sha256": "7ed0233df7efb487675b1e9f56612dafe2fbf5d72c59966da363fd99d92e11f0"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-final-status.json",
+      "bytes": 172,
+      "sha256": "3adca6d3f2b5bdf0e162fd10cde92fa12b22e74d8298c478ac14e8a85e80ba49"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "c5eab1c4c51691dec7aa6722918909625d9fe29d679c6a5e9b51c8fa3834d6a8"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "be9b6ae0d0267986a6f65bb241732f41666eceba790ba6f16741910047a779e5"
+    },
+    {
+      "path": ".tools/m3-formal-task-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "036077e9b7c21a718943aedb4ff250af074c1aea957d1d58ad33ac12f99d2c22"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-0.json",
+      "bytes": 15313,
+      "sha256": "155a9ea7e35bf705629ec654e0d424fe9c7278ec070642d6f5e7e48efa7904a9"
+    },
+    {
+      "path": ".tools/m3-model-structural-repair-20261017/native-repair-1.json",
+      "bytes": 15313,
+      "sha256": "d85823df3cc1a3078960dfc00ca22f20e676da788e128d9995ca6ea8e6fc84bf"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-final-status.json",
+      "bytes": 179,
+      "sha256": "a730976f902f94daf3384eb26aa3b4fbce4baabdfc73d10517a23cc275415f3b"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-lost_receipt.json",
+      "bytes": 9277,
+      "sha256": "0542e4c213dee03b6703c19d8b5d73ddd3e1a5af56d46bc833fd1218c04c3ea5"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-passed.json",
+      "bytes": 9277,
+      "sha256": "0b7e779edea9dcb53e5a3f70fcb131b8b162d2301fd7169d216829194b90b861"
+    },
+    {
+      "path": ".tools/m3-release-governance-20261021/native-unknown.json",
+      "bytes": 9245,
+      "sha256": "2b7798955fb3b3047710d2274ad14a86acc198ec969e7fca48e8c170f853e75a"
+    }
+  ],
+  "real_model_generation_requests": 0,
+  "account_billing_requests": 0,
+  "Docker_PostgreSQL_runs": 0,
+  "preview_runs": 0,
+  "remote_CI_runs": 0,
+  "verification_boundary": {
+    "backend": "Actual ORM and current authorization algorithm over declared in-memory SQLite/source/lock ports. Actual ASGI target reads, original create/replay and Task GET produce frontend vectors; no real OIDC/PG/model/billing acceptance.",
+    "frontend": "Full actual typed client and React component suite under JSDOM with explicit HTTP/source vectors. Raw cases, unique display names and preserved failures are separate. No browser or preview run.",
+    "targets": "Only actual same-scope workspace mappings are selected; human task/create and employee/release read permissions filter rows before full publication/activation/qualification reads. Reads never create Task/funding/model facts.",
+    "retry": "An in-memory attempt retains original actor/tenant/key/body. Definite initial 4xx may be edited; lost or successful-POST/unconfirmed-GET outcomes retain the original attempt. This does not claim durable recovery of browser memory after page close.",
+    "authority": "Current candidate action lists only gate presentation. Actual POST creation, original binding, funding and Temporal runtime authority remain in existing server services.",
+    "remaining": "Schedule explicit revisions/occurrences, formal native end-to-end, real model/billing/three-round evaluation, PG and complete browser/recovery gates remain pending."
+  },
+  "preserved_failures": [
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/audit-prepare-initial.log",
+        "bytes": 1326,
+        "sha256": "b42250b26c87fbb7713b4d2891306b6f6001f3ca8e73705ba0d41354c40a40a4"
+      },
+      "reason": "Evidence helper reused the file manifest variable for a parsed Task input document; renamed the local document and retained all scope/source assertions. Product and tests unchanged."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/targets-initial.log",
+        "bytes": 14611,
+        "sha256": "a1b4afce54ccd9f0e6a5e90ed9c79c5ceec9873a9bc92c504500c1f57c327f99"
+      },
+      "reason": "Seven pass/two fail: expected setup request was constructed after narrowing the software actor scope, and a denied current membership was expected to be a mutation error. Moved setup before narrowing; retained the actual AuthorizationDenied contract."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-typecheck-initial.log",
+        "bytes": 754,
+        "sha256": "745e2c5f9d9b9ebe43efd310af38e0714fa062701e918df1b86c5914a762f07f"
+      },
+      "reason": "TaskView intentionally exposes a generic input manifest; the manifest type was not a public OpenAPI schema. Used a checked typed subset with request-derived reference types, without weakening server contracts."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-lint-initial.log",
+        "bytes": 1496,
+        "sha256": "1ef9cb8434e19acfa3c4ed97a579b4a34b9fb1dd0c0cde2914a613e1a3051e99"
+      },
+      "reason": "Six strict lint diagnostics for redundant assertions and request URL stringification; fixed with typed URL parsing and safe assertion removal."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-initial.log",
+        "bytes": 98109,
+        "sha256": "051377ec027c487b28afffd8d121973052dceea2f3496d1573267ddace637fb8"
+      },
+      "reason": "Six component interactions clicked a disabled loading version selector; one pagination fault port reused an already consumed Response. Waited for enabled controls and created fresh response bodies."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-second.log",
+        "bytes": 98769,
+        "sha256": "056b250215c44b28f4f7edb2b53bf67dc15fe3934fb32e55ccd8bf03a5a15c55"
+      },
+      "reason": "Seventeen interface checks passed; six component selectors also matched retained closing popup layers."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-third.log",
+        "bytes": 10332,
+        "sha256": "d9999fd1e6dbcafbdb2d933305669607dbd8877b0af82915d0ef25c94b9a237a"
+      },
+      "reason": "Class-only hidden-layer filtering did not exclude the leaving animation node."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/web-fourth.log",
+        "bytes": 10372,
+        "sha256": "c86f4f341145fb8fe6b0ed6bee57d622dab63b153af8a46b21b4f1cd39286f74"
+      },
+      "reason": "Visibility filtering alone still saw an animation layer with pointer events disabled in JSDOM."
+    },
+    {
+      "evidence": {
+        "path": ".tools/m3-formal-task-ui-20261021/ui-selector-probe.log",
+        "bytes": 44846,
+        "sha256": "5c94316881cdef9e580a401c5dcac956832af8e976c01a722f20ddd18dd4abf2"
+      },
+      "reason": "A bounded DOM probe demonstrated that the duplicate was an ant-slide-up-leave layer with pointer-events:none. The test now selects only an accessible interactive option; all payload and outcome assertions remain. Temporary probe code was restored before verification."
+    }
+  ],
+  "observation_notes": [
+    "The completed 1195-file canonical mypy run was observed on unchanged Python source; its raw output and terminal observation were retained without rerunning merely to recover observation.",
+    "A software fixture was regenerated to add actual post-gray target reads and confirm the original Task still read back unchanged; this generation occurred before final source freezing and tests.",
+    "All five Python and eight frontend source/test/fixture hashes remain unchanged after the respective final checks; subsequent edits concern docs and ignored evidence helpers.",
+    "Existing web duplicate display-name multiplicities 2/3/3/3/8 remain separate: 415 raw cases, 401 distinct names.",
+    "No actual credential file or process secret was read, hashed or changed."
+  ],
+  "verification": [
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/software-final.log",
+      "bytes": 2668,
+      "sha256": "7323f2fc394230ec580d81ba5e7241ba1f40fd7a7a6b2e0d1e565a639aadc161"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/software-final-status.json",
+      "bytes": 1529,
+      "sha256": "bce482e973fe163d6c0257ad52147b48114d363e971668167307eb7ed12cf9a8"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/software-paths.json",
+      "bytes": 1474,
+      "sha256": "38366ab2d0aa207ff627a895378c2bae90661bd463229032de23539e93b04852"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-software-final.py",
+      "bytes": 552,
+      "sha256": "c21529e69b6628058afc421b27592c2e185a7836262fd117cc4d3a9258597961"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-tests-final.log",
+      "bytes": 93597,
+      "sha256": "cebdffbc7aa036ac8d3aecd50bd74fe667b274f998f994f3310712e80312814b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-build-final.log",
+      "bytes": 736,
+      "sha256": "cbdee9946d42a2872ac64220e3d574cda9ec53b49228830d60baa53b9fe5b085"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-final-status.json",
+      "bytes": 62,
+      "sha256": "7b59d40911e3d9e9d74736b12f7fff0c0fac172045e8603a8f25c28a0a23e7c1"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-web-final.py",
+      "bytes": 1083,
+      "sha256": "66aa77d0f1cf491939ea546a5ecc895387cc0cc8784c53c2ddf6995e71bed68e"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "18d5ed66a4691c8e34d2532d7838733642d9f2c8f1332067113a452ca18e534b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/mypy-final-status.json",
+      "bytes": 154,
+      "sha256": "98b15f2368a4811775718053581def5557ed3a47dfa1f79997fb740424f17374"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/mypy-initial.log",
+      "bytes": 46,
+      "sha256": "18d5ed66a4691c8e34d2532d7838733642d9f2c8f1332067113a452ca18e534b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "fcb29688c3d2a24b076c47bdbfa4e3be72e9cae3fbb9124aeb0667ef55300d68"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/lock-final.log",
+      "bytes": 30,
+      "sha256": "5725dd31cbf72375c4fa20e0c7317c96b87de8dc169bd24fe7fa3b1521243a65"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/contracts-final.log",
+      "bytes": 506,
+      "sha256": "07fdf086e11df544c2a86edc5f013b3806a84caddbc05d9a2d12351cb90d4c3b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/style-status.json",
+      "bytes": 62,
+      "sha256": "840ad5624ed2f57420643cba3d3277ec73f7f82377d9e76e07361f2f0b09981b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-style.py",
+      "bytes": 1345,
+      "sha256": "6e6d8e6057b4f37b5a2e2f2be684745a19778a30f8c68ffa8a141923575baeb0"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/build-status.json",
+      "bytes": 109,
+      "sha256": "8dc41bc7fd14db7fb4a7de93c9bb3e2361df63dfbb057c6137f42cd632e93843"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-build.py",
+      "bytes": 1055,
+      "sha256": "708e692ea455429cf8c29d0bd4285ca76f1ba81bf3ce584d35fcff6aa9c9ff62"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/generate-status.json",
+      "bytes": 100,
+      "sha256": "46d1b5afaa239303b38f043c38fcf6425c84ac79fae236f5c438ccb6ae0a308a"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-generate.py",
+      "bytes": 1210,
+      "sha256": "75397fd7a4e8d34b271671a884e0642438327a37796e9fa704aeb4c75c854bf6"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/openapi-generate-final.log",
+      "bytes": 45,
+      "sha256": "2d180ee3d74290e7ad9d5e4fc87ddcc2a41aad0d1fa8dd5c9891503dd96c6d39"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/typescript-generate-final.log",
+      "bytes": 121,
+      "sha256": "55ff67682fa09dca0a8c2c1665b89657239b355cb5eb07194c615bdb82d98762"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/typescript-format-final.log",
+      "bytes": 45,
+      "sha256": "a83f9977e7bca5b47c9e0f010f21fef873da5e8c584991ebb6536f161979c497"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/make-web-fixture.py",
+      "bytes": 3638,
+      "sha256": "04eab4e083f7db8b4ec76375e9a3a34deb4bcb4ccfab6c16541b8ac4713558a4"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/make-web-fixture-final.log",
+      "bytes": 3336,
+      "sha256": "ba5a88d006debba67cb59fc645ac47ecd1cc710affa04cc8564c5ac45f28000c"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/web-format-final.log",
+      "bytes": 395,
+      "sha256": "c6ab02b9c6fa5abedceaf71a6eae670a44a096f7cefc103e5787b802896d9417"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/frozen-python-hashes.json",
+      "bytes": 629,
+      "sha256": "762424cd24189721ce44981556388de396b64260607a29eaadd400a167f434c8"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/frozen-web-hashes.json",
+      "bytes": 862,
+      "sha256": "495256ec4929a241f085502b700d04e359de263b66cd1b9249a37d01110095ab"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/prior-native-hashes.json",
+      "bytes": 2802,
+      "sha256": "01df40bcb5dd31d5018957ba0a2e793e2b94dd3a5ba72b433ae6552f3b619a0b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/m2-reverse-checks.json",
+      "bytes": 3141,
+      "sha256": "38a1631c63552f26b983209764e4f8a863f4dfabde9cab78ab9219ad7d74698d"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/core-code-pin.json",
+      "bytes": 7477,
+      "sha256": "bd7fc3112d3b349453985e098d517342eeee826d7a0bc4d41fe60042ab1f9fdc"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/core-code-manifest.json",
+      "bytes": 89762,
+      "sha256": "1d773923ce549adf2a5c065287bedad9c9846cc32027cdb22bf8c3dd4126b439"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/commit.py",
+      "bytes": 2189,
+      "sha256": "06ad7cf78fd73e6651f2f338be728ddebbb6ac7c0ee71dcdebddd151b8e6c419"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/postcommit.py",
+      "bytes": 2428,
+      "sha256": "edfc3416acaddde2f24a94e45d7554513fc439b6f0a2291818ef1fdff1bd3915"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/run-final-checks.py",
+      "bytes": 897,
+      "sha256": "853122531e7701c13596d5715222612973ebf9d28e7ebb8b6147eab64b03e4c5"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/build-gridcrew-api.log",
+      "bytes": 114,
+      "sha256": "eb3b21b0596a85a277577fe2912b2fbb9df345fdd72e3f603b39f57d166feac4"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/build-gridcrew-application.log",
+      "bytes": 122,
+      "sha256": "06d1f62729a79fe42f4353426d1a0efdca049b6341b31a72ae3ffa8764f10db5"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/build-gridcrew-contracts.log",
+      "bytes": 120,
+      "sha256": "cea4f6095d2cd2a112612c1fc3b709d2c7359a002d7a03542b37cd5bab7400b8"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/build-gridcrew-persistence.log",
+      "bytes": 122,
+      "sha256": "6258d34486af27bf6e05798217e0195256492cdac62c139bb0ae309392728a10"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "8ba7d529b5b6c5362cf9d9932111e0ff0f911e2693a956c33ee8211e2f1a598b"
+    },
+    {
+      "path": ".tools/m3-formal-task-ui-20261021/final-check-status.json",
+      "bytes": 37,
+      "sha256": "870ffbd5ef92129558c3b9015266b24fb50b893e89602e54a23cd916ebc35968"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-formal-task-ui-20261021/audit.py",
+    "bytes": 18172,
+    "sha256": "6b5c3bdd857e2eaac8ea67f2f0fcf1c32b91f7d12c83398e9e3bd20e75952bad"
+  },
+  "goal_status": "active_not_complete",
+  "restrictions_preserved": [
+    "Docker_PostgreSQL_paused",
+    "frontend_preview_paused",
+    "S8_separate_authorization",
+    "no_main_M2_merge_rebase_ref_changes",
+    "no_actual_model_credential_read_or_change"
+  ]
+}

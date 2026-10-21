@@ -33,6 +33,7 @@ import {
 } from "./api";
 
 import { TaskModelCalls } from "./TaskModelCalls";
+import { FormalTaskCreate } from "./FormalTaskCreate";
 
 const { Text, Title } = Typography;
 type Deliverable = TaskView["deliverables"][number];
@@ -218,6 +219,7 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
         </div>
         <Tag color="blue">真实员工快照与文件版本</Tag>
       </div>
+      <FormalTaskCreate principal={principal} onCreated={(created) => setTaskId(created.id)} />
       <div className="object-grid">
         <Card title="发起文件核验任务">
           <Space orientation="vertical" className="form-stack">
