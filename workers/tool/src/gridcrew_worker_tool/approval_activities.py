@@ -8,6 +8,7 @@ from gridcrew_contracts import (
     ApprovalWorkflowOutcome,
     CommandProcessingResult,
 )
+from gridcrew_contracts.model_execution import NativeObservationUnavailable
 from gridcrew_contracts.task_agent_approval_round import HumanApprovalInput
 from gridcrew_persistence import SqlApprovalActivityStore
 from gridcrew_temporal_workflows import (
@@ -63,7 +64,12 @@ def _child_identity() -> tuple[str, str]:
 
 
 def _activity_error(error: Exception) -> ApplicationError:
-    non_retryable = isinstance(error, (ValueError, PlatformApplicationError))
+    # Native read availability must not become a permanent business-fact failure.
+    # The original Temporal retry/heartbeat/total budgets still bound this path;
+    # no authority or durable decision is inferred from an unavailable observation.
+    non_retryable = not isinstance(error, NativeObservationUnavailable) and isinstance(
+        error, (ValueError, PlatformApplicationError)
+    )
     return ApplicationError(
         "Approval Activity failed",
         type="GridCrewInvalidTaskFact" if non_retryable else "GridCrewApprovalStoreUnavailable",

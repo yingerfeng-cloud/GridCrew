@@ -3,7 +3,10 @@
 import asyncio
 from datetime import UTC, timedelta
 
-from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.model_execution import (
+    ModelExecutionProofRejected,
+    NativeObservationUnavailable,
+)
 from gridcrew_contracts.task_agent_approval_round import (
     ApprovalRoundPhase,
     TaskAgentApprovalRoundAdmission,
@@ -15,7 +18,7 @@ from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import QueryRejectCondition
 from temporalio.exceptions import TemporalError
-from temporalio.service import RPCError
+from temporalio.service import RPCError, RPCStatusCode
 
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_BEGIN_ACTIVITY_NAME,
@@ -64,7 +67,17 @@ class TemporalTaskAgentApprovalRoundVerifier:
                 child_description = await self.client.get_workflow_handle(
                     request.child_workflow_id, run_id=info.workflow_run_id
                 ).describe(rpc_timeout=timedelta(seconds=2))
-        except (RPCError, TemporalError, TimeoutError, ValueError, TypeError):
+        except RPCError as error:
+            if error.status in {
+                RPCStatusCode.UNAVAILABLE,
+                RPCStatusCode.DEADLINE_EXCEEDED,
+                RPCStatusCode.RESOURCE_EXHAUSTED,
+            }:
+                raise NativeObservationUnavailable("approval.round.native_unavailable") from None
+            raise ModelExecutionProofRejected("approval.round.native_unavailable") from None
+        except TimeoutError:
+            raise NativeObservationUnavailable("approval.round.native_unavailable") from None
+        except (TemporalError, ValueError, TypeError):
             raise ModelExecutionProofRejected("approval.round.native_unavailable") from None
         if (
             state.request_checksum != agent_approval_round_checksum(request)

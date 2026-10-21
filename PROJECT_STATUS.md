@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+最新可靠性增量为[审批原生观察有界恢复](docs/tasks/GridCrew_M3_S6_审批原生观察有界恢复执行记录.md)：暂时只读查询故障不再变成永久任务事实／人工拒绝，仍受原五次／60 秒策略和每次当前来源检查约束；319 项相关软件／旧 History、14 项本机原生检查通过。另捕获并修正原生测试的 45 微秒输入时间边界，生产期限不放宽；上一轮偶发失败不倒推唯一原因，完整阶段与运行门禁继续。
+
 最新产品增量为[评测启动准入与界面](docs/tasks/GridCrew_M3_S5_评测启动准入与界面执行记录.md)：公开创建承接原三轮／180 指派，当前 Worker 库存、两家账户／价格与共享资金在新写入和提交前核对，最终再验授权／候选；独立人工指派、原键恢复及回执后查询接通。验证及保留失败见记录，当前精确计量／运行资产、真实生成／评测／浏览器和完整门禁仍待完成。
 
 最新准备为[浏览器装配验收入口](docs/tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md)：三岗位保存／续编、并发冲突和候选回读脚本、私有引用及真实会话加载已补齐，19 项配置软件检查及类型／lint／用例发现通过。实际浏览器执行为零，预览保持关闭，界面与完整运行验收仍待完成。

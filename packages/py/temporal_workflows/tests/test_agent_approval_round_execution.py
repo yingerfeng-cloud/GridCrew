@@ -6,7 +6,10 @@ from typing import Any, cast
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.model_execution import (
+    ModelExecutionProofRejected,
+    NativeObservationUnavailable,
+)
 from gridcrew_contracts.task_agent_approval_round import (
     ApprovalRoundPhase,
     TaskAgentApprovalRoundAdmission,
@@ -32,6 +35,7 @@ from temporalio.api.workflow.v1 import (
 )
 from temporalio.api.workflowservice.v1 import DescribeWorkflowExecutionResponse
 from temporalio.client import Client, WorkflowExecutionStatus
+from temporalio.service import RPCError, RPCStatusCode
 
 from tests.fixtures.m3_approval_round import ApprovalRoundFixture
 
@@ -148,6 +152,38 @@ async def test_unavailable_current_parent_is_a_rejection_without_substituted_met
         await verifier.verify(f.frame, "begin")
 
 
+@pytest.mark.parametrize("status", list(RPCStatusCode))
+async def test_only_bounded_transient_rpc_statuses_are_typed_as_observation_unavailability(
+    monkeypatch: pytest.MonkeyPatch,
+    status: RPCStatusCode,
+) -> None:
+    f, _, parent, _, _, verifier = await native_host(monkeypatch)
+    parent.query.side_effect = RPCError("synthetic private RPC detail", status, b"synthetic")
+    with pytest.raises(ModelExecutionProofRejected) as caught:
+        await verifier.verify(f.frame, "begin")
+    retryable = status in {
+        RPCStatusCode.UNAVAILABLE,
+        RPCStatusCode.DEADLINE_EXCEEDED,
+        RPCStatusCode.RESOURCE_EXHAUSTED,
+    }
+    assert (type(caught.value) is NativeObservationUnavailable) is retryable
+    assert str(caught.value) == "approval.round.native_unavailable"
+
+
+@pytest.mark.parametrize(
+    "error", [TimeoutError("synthetic"), ValueError("synthetic"), TypeError("synthetic")]
+)
+async def test_timeout_is_transient_but_malformed_native_frames_remain_permanent(
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+) -> None:
+    f, _, parent, _, _, verifier = await native_host(monkeypatch)
+    parent.query.side_effect = error
+    with pytest.raises(ModelExecutionProofRejected) as caught:
+        await verifier.verify(f.frame, "begin")
+    assert (type(caught.value) is NativeObservationUnavailable) is isinstance(error, TimeoutError)
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -172,6 +208,7 @@ async def test_unavailable_current_parent_is_a_rejection_without_substituted_met
         "unbounded",
         "post_cancel",
         "timeout_before_deadline",
+        "timeout_one_microsecond_early",
         "decision_after_deadline",
     ],
 )
@@ -225,9 +262,13 @@ async def test_stale_or_unrelated_round_never_admits_a_human_decision(
     else:
         from gridcrew_temporal_workflows.agent_approval_execution import _ACTIVITIES
 
-        phase = "timeout" if change == "timeout_before_deadline" else "decide"
+        phase = "timeout" if change.startswith("timeout_") else "decide"
         info.activity_type = _ACTIVITIES[phase]
         cd.raw_description.pending_activities[0].activity_type.name = info.activity_type
+        if change == "timeout_one_microsecond_early":
+            pending = cd.raw_description.pending_activities[0]
+            pending.scheduled_time.FromDatetime(f.frame.deadline_at - timedelta(microseconds=1))
+            pending.last_started_time.CopyFrom(pending.scheduled_time)
         if phase == "decide":
             cd.raw_description.pending_activities[0].last_started_time.FromDatetime(
                 f.frame.deadline_at

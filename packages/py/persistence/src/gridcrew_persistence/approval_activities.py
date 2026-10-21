@@ -25,6 +25,7 @@ from gridcrew_contracts import (
     SubmitApprovalDecisionRequest,
     approval_subject_digest,
 )
+from gridcrew_contracts.model_execution import NativeObservationUnavailable
 from gridcrew_contracts.task_agent_approval_round import (
     HumanApprovalInput,
     TaskAgentApprovalWorkflowInput,
@@ -309,6 +310,10 @@ class SqlApprovalActivityStore:
                         run_id=run_id,
                         phase="decide",
                     )
+                except NativeObservationUnavailable:
+                    # No subject-change fact can be inferred from an unavailable
+                    # read. Roll back and let the existing bounded Activity retry.
+                    raise
                 except (ValueError, PlatformApplicationError):
                     return await _reject(session, command, "approval_subject_changed", run_id)
             now = datetime.now(UTC)

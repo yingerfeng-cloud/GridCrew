@@ -1,5 +1,7 @@
 # 实施证据索引
 
+- [M3 S6 审批原生观察有界恢复](m3_s6_approval_observation_recovery_20261022.json) - 源码、错误分类和持久化回执反例、真实尝试／父子 Replay，以及保留的微秒时间边界失败；无完整部署或模型调用。
+
 - [M3 S5 评测实现固定与历史读取](m3_s5_observer_code_pins_20261021.json) - 核心源清单、规则/归档软件探针、JUnit、构建及冻结/M2 核查；真实三轮待验证。
 
 - [M3 S5 评测结果持久化](m3_s5_evaluation_result_persistence_20261020.json) - 逐文件、软件/事务端口、离线迁移、构建与冻结/M2 核查；真实运行及数据库待验证。

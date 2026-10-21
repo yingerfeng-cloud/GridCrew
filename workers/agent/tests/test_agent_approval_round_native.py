@@ -24,8 +24,10 @@ from gridcrew_contracts.task_agent_approval import (
     task_agent_approval_open_checksum,
 )
 from gridcrew_contracts.task_agent_approval_round import (
+    ApprovalRoundPhase,
     HumanApprovalInput,
     TaskAgentApprovalRoundAdmission,
+    TaskAgentApprovalWorkflowInput,
     agent_approval_child_input,
     agent_approval_workflow_input,
 )
@@ -171,7 +173,9 @@ class RecordingRoundProof(TemporalTaskAgentApprovalRoundVerifier):
 
     reason: str | None = None
 
-    async def verify(self, request, phase):  # type: ignore[no-untyped-def]
+    async def verify(
+        self, request: TaskAgentApprovalWorkflowInput, phase: ApprovalRoundPhase
+    ) -> None:
         try:
             await super().verify(request, phase)
         except ModelExecutionProofRejected as error:
@@ -196,6 +200,12 @@ async def test_original_human_child_consumes_real_subject_sources_and_strictly_r
     round_cache: str,
 ) -> None:
     f = await ApprovalRoundFixture.create(monkeypatch, prepare_subject=False)
+    # The time-skipping service returned a timer event 45 us before an unaligned
+    # fixture deadline. Choose an exactly representable synthetic input before
+    # preparing its immutable subject; production deadline checks stay strict.
+    f.request = f.request.model_copy(
+        update={"deadline_at": f.request.deadline_at.replace(microsecond=0)}
+    )
     if mode == "restart":
         from scripts.prepare_m3_temporal_cli import prepare
 

@@ -1,0 +1,1154 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-21T21:35:57.565446+00:00",
+  "input_commit": "fa4c2e30812e105a4ec4796651c3f767e35b6f2f",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "scope": "approval_read_only_native_observation_bounded_recovery",
+  "source_files": [
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_execution.py",
+      "bytes": 1361,
+      "sha256": "32772ea7209bd4fec1f8a74c57f493095fb2848b132ddf9754116dae6383079a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+      "bytes": 37098,
+      "sha256": "a55894c868af88b7a323c7038050b90119bdb9421bbc35e66ff7b46a324d195c"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/agent_approval_execution.py",
+      "bytes": 9045,
+      "sha256": "660d8c68413b927855b1ae054b2eb933ed35a0ec8d1db0ddea2f6176fbe315af"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/approval_activities.py",
+      "bytes": 3348,
+      "sha256": "28b48a0c4313231f72c00f70648739a3bb6f669179d65000ff19f217509bcea3"
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+      "bytes": 10939,
+      "sha256": "6df94af2c8f62452cf3286e467537985a2bccf768af4350844e5fdcfb6ebeb54"
+    },
+    {
+      "path": "workers/agent/tests/test_agent_approval_round_native.py",
+      "bytes": 13237,
+      "sha256": "9cf6ddaaec8a3cd69ff8ee046aa477c5d499af8478f57a9e2524e1dc41ecdc1b"
+    },
+    {
+      "path": "workers/agent/tests/test_approval_observation_recovery_native.py",
+      "bytes": 11310,
+      "sha256": "7a4d5411f83c80ef38f049fb6b3f0d4874353ed09a8249fbb81d6432998710ca"
+    },
+    {
+      "path": "tests/test_m3_approval_observation_errors.py",
+      "bytes": 3883,
+      "sha256": "fbf3532e8c1627bbfbe80a595fe8bf6c702f2384e0ec910841fe5283f6d3ab2a"
+    }
+  ],
+  "unchanged_workflow_and_retry_policy": [
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval.py",
+      "bytes": 5720,
+      "sha256": "b6f50dcb796db67b5440b2a3b7965b1f3ddf9dfc3c6d23216f4a09eee5499350"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_policy.py",
+      "bytes": 1960,
+      "sha256": "7f181f15d2beee4a435967ce752ad689d995c1e136969b9467bfc5a5660354ef"
+    }
+  ],
+  "checks": [
+    {
+      "label": "bounded-probe",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        ".tools/m3-approval-deadline-20261022/test_probe.py",
+        "-k",
+        "observation",
+        "--junitxml=.tools/m3-approval-deadline-20261022/bounded-probe.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:05:55.103336+00:00",
+      "duration_seconds": 15.646875125006773,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/bounded-probe-status.json",
+        "bytes": 323,
+        "sha256": "914da1046d6a654c89eaf58e23e839a46f3a677979861661f0981bfba4d0d590"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/bounded-probe.log",
+        "bytes": 223,
+        "sha256": "36c16acb0ed3f00a24ccc4a7b855d52efa957fd6b0b76ba8a37a3ef5c2f7e385"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/bounded-probe.xml",
+        "bytes": 1331,
+        "sha256": "ddcf380858b379c5bf1a2db1225fc09d0c916c181257910a833a2ca86ddb9077"
+      },
+      "result": {
+        "cases": 8,
+        "passed": 8,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "native-fault-reproduction",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "-m",
+        "integration",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "--basetemp=.tools/m3-approval-deadline-20261022/native-fault-reproduction",
+        "--junitxml=.tools/m3-approval-deadline-20261022/native-fault-reproduction.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T21:16:22.164498+00:00",
+      "duration_seconds": 7.664578374940902,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction-status.json",
+        "bytes": 429,
+        "sha256": "26863d10e0dee73d2b8487175ce6a21a2e4f10cab32516aa229e7d9c33b2dcf1"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction.log",
+        "bytes": 24255,
+        "sha256": "2820dfc691a9fd98e8a2aa492492c0ddf30563db7324cc37fec88f527c2bb80a"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction.xml",
+        "bytes": 19855,
+        "sha256": "0404e5446dd33dd3cf01241e58cbe8eb11e9cbca2f8711c5f0f862d5d0b4dfec"
+      },
+      "result": {
+        "cases": 5,
+        "passed": 2,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "format-first",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "packages/py/contracts/src/gridcrew_contracts/model_execution.py",
+        "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/agent_approval_execution.py",
+        "workers/tool/src/gridcrew_worker_tool/approval_activities.py",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "tests/test_m3_approval_observation_errors.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:22:11.583797+00:00",
+      "duration_seconds": 0.023532959050498903,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/format-first-status.json",
+        "bytes": 611,
+        "sha256": "e34df7cc63f43106dcd6f5f9fe195b25843fa0799d9d9c41e05718886b089316"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/format-first.log",
+        "bytes": 44,
+        "sha256": "dd23dba0a1210ce459fc11ef8e674159e543e8fbfa55f5cc5b1988b9ebb6f456"
+      }
+    },
+    {
+      "label": "lint-first",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "--fix",
+        "packages/py/contracts/src/gridcrew_contracts/model_execution.py",
+        "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/agent_approval_execution.py",
+        "workers/tool/src/gridcrew_worker_tool/approval_activities.py",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "tests/test_m3_approval_observation_errors.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:22:11.770875+00:00",
+      "duration_seconds": 0.022899791016243398,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/lint-first-status.json",
+        "bytes": 623,
+        "sha256": "302becde2deaab7d86920cc41812987fb00f67fce189ce8ce0d46a0746614db0"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/lint-first.log",
+        "bytes": 38,
+        "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+      }
+    },
+    {
+      "label": "native-fixed",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "-m",
+        "integration",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "--basetemp=.tools/m3-approval-deadline-20261022/native-fixed",
+        "--junitxml=.tools/m3-approval-deadline-20261022/native-fixed.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T21:22:16.233762+00:00",
+      "duration_seconds": 17.15986170794349,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fixed-status.json",
+        "bytes": 403,
+        "sha256": "c2677ee8fb77002a8abd93555df3be31cc42e4577c7dd0963ab062e302766c4f"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fixed.log",
+        "bytes": 4036,
+        "sha256": "875638281435691b6eb9a6a069f4a6b9adfb628787ed46c8c00497dca5ddb60d"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/native-fixed.xml",
+        "bytes": 5327,
+        "sha256": "b7417aa61b453f8e35511f3d62866546963a37857d2c1a79d68b4e6fb183f6a3"
+      },
+      "result": {
+        "cases": 8,
+        "passed": 7,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "unit-first",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "tests/test_m3_approval_observation_errors.py",
+        "--junitxml=.tools/m3-approval-deadline-20261022/unit-first.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:22:11.979288+00:00",
+      "duration_seconds": 4.824107208056375,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-first-status.json",
+        "bytes": 367,
+        "sha256": "c16a44b8bbbcea8b47a2c499f4ed526d3018750081ca2344d1a2ccafb5da735e"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-first.log",
+        "bytes": 206,
+        "sha256": "3e0a53dca288a14edb74a2cd02e5e0ff11eccc4d22d9fb76851eccd97d4e5528"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-first.xml",
+        "bytes": 10282,
+        "sha256": "e2faf022d7ac9aa98969cfe6ee4ddc916f62c91725afd4f1e83fb6f5038c0cb1"
+      },
+      "result": {
+        "cases": 52,
+        "passed": 52,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "mypy-first",
+      "command": [".venv/bin/mypy", "."],
+      "exit": 1,
+      "started_at": "2026-10-21T21:22:11.979288+00:00",
+      "duration_seconds": 2.5933552919887006,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-first-status.json",
+        "bytes": 160,
+        "sha256": "6e2d8e288d5721458a264c25a10dca50d84405031acd10abdca7fc279fb01ef9"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-first.log",
+        "bytes": 938,
+        "sha256": "68c4a5325cb3267e28e8323c959e5feeccb40fef21ed5a8d046e8fa9cce9e548"
+      }
+    },
+    {
+      "label": "format-corrected",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "--fix",
+        "tests/test_m3_approval_observation_errors.py",
+        "workers/agent/tests/test_agent_approval_round_native.py",
+        "packages/py/persistence/src/gridcrew_persistence/approval_activities.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:27:20.589499+00:00",
+      "duration_seconds": 0.02418145793490112,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/format-corrected-status.json",
+        "bytes": 372,
+        "sha256": "e36abcff34db728f131f7c7de98314dd21f429c64845256dc79457743e22023b"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/format-corrected.log",
+        "bytes": 38,
+        "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+      }
+    },
+    {
+      "label": "formatting-corrected",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "tests/test_m3_approval_observation_errors.py",
+        "workers/agent/tests/test_agent_approval_round_native.py",
+        "packages/py/persistence/src/gridcrew_persistence/approval_activities.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:27:20.771028+00:00",
+      "duration_seconds": 0.012200125027447939,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/formatting-corrected-status.json",
+        "bytes": 361,
+        "sha256": "8d210d1f17bc7abe030df49636440e8c74f26d9493b34f677058bdbb061a95aa"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/formatting-corrected.log",
+        "bytes": 23,
+        "sha256": "257e2056c07d2caeafd1fe2ade777c2fe7d25f1092cd23bdcf4cf6c416daac14"
+      }
+    },
+    {
+      "label": "native-corrected",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "-m",
+        "integration",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "--basetemp=.tools/m3-approval-deadline-20261022/native-corrected",
+        "--junitxml=.tools/m3-approval-deadline-20261022/native-corrected.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T21:27:40.325047+00:00",
+      "duration_seconds": 18.250108083011582,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/native-corrected-status.json",
+        "bytes": 412,
+        "sha256": "21d069944cb63e423eff104c628237545e610af133d9598e7ff2db9468cd5894"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/native-corrected.log",
+        "bytes": 11678,
+        "sha256": "e37154c4b4f385eda3850f5caeabf7d0c04a1bda3876dd4369c075ea03c1d0a0"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/native-corrected.xml",
+        "bytes": 11315,
+        "sha256": "7def9096c6205d9fe71b398238a5048f0e6193388c35ca92907c74ba1049451f"
+      },
+      "result": {
+        "cases": 8,
+        "passed": 7,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "unit-corrected",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "tests/test_m3_approval_observation_errors.py",
+        "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+        "--junitxml=.tools/m3-approval-deadline-20261022/unit-corrected.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:27:35.900159+00:00",
+      "duration_seconds": 6.67775787494611,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-corrected-status.json",
+        "bytes": 442,
+        "sha256": "6065f47b895099ac8733b7d7925c46a616f8bcf4d88e7721254a023f04284b35"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-corrected.log",
+        "bytes": 290,
+        "sha256": "b6d84ff9a0adc41d0107f2ead1b93159e2943a06b0891e54c77151bcb4c714a6"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/unit-corrected.xml",
+        "bytes": 15790,
+        "sha256": "aab4437eaede91751aa02a115a11b88caacf9599e4fc2ee6aa51044918171ae7"
+      },
+      "result": {
+        "cases": 81,
+        "passed": 81,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "mypy-corrected",
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T21:27:35.900211+00:00",
+      "duration_seconds": 0.9842934169573709,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-corrected-status.json",
+        "bytes": 160,
+        "sha256": "d475d0ac63f88280353871e3697c2474cfa56d3234574d2b54ab57aaba005650"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-corrected.log",
+        "bytes": 46,
+        "sha256": "3cb865205bc7f83195fccbce3bfdf1b9f4c504cd8621b9a926ebab957313f76c"
+      }
+    },
+    {
+      "label": "format-final",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "packages/py/contracts/src/gridcrew_contracts/model_execution.py",
+        "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/agent_approval_execution.py",
+        "workers/tool/src/gridcrew_worker_tool/approval_activities.py",
+        "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "workers/agent/tests/test_agent_approval_round_native.py",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "tests/test_m3_approval_observation_errors.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:10.748564+00:00",
+      "duration_seconds": 0.012074874946847558,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/format-final-status.json",
+        "bytes": 753,
+        "sha256": "10eef0e272159c351f64671fe357f23ea2d26c72239da11584c1a74bd38c2a4d"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/format-final.log",
+        "bytes": 23,
+        "sha256": "be7369e4b4e805fd8df1063874122ec7a29e906a52a28dede64bf684f9111678"
+      }
+    },
+    {
+      "label": "native-final",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "workers/agent/tests/test_approval_observation_recovery_native.py",
+        "workers/agent/tests/test_agent_approval_round_native.py",
+        "packages/py/temporal_workflows/tests/test_approval_workflow.py",
+        "-k",
+        "not restart",
+        "--basetemp=.tools/m3-approval-deadline-20261022/native-final",
+        "--junitxml=.tools/m3-approval-deadline-20261022/native-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:48.651768+00:00",
+      "duration_seconds": 30.022952749975957,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/native-final-status.json",
+        "bytes": 537,
+        "sha256": "3f7500611ca63fab41daedd326e232a582d0418f206a95ca8af85073911749c4"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/native-final.log",
+        "bytes": 223,
+        "sha256": "8f1dec0c84f4aeeea2677337778f2e9348980ed478424abec8c3003631884e46"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/native-final.xml",
+        "bytes": 2856,
+        "sha256": "253f7d3378c841bc39705b11abde675b4bba833e2ddaedd7033ae0b52d385750"
+      },
+      "result": {
+        "cases": 14,
+        "passed": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "regression-final",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+        "packages/py/persistence/tests/test_task_agent_approval_subject.py",
+        "packages/py/persistence/tests/test_approval_output_conditions.py",
+        "packages/py/persistence/tests/test_approval_cancellation.py",
+        "packages/py/persistence/tests/test_approval_escalation.py",
+        "packages/py/persistence/tests/test_approval_review_sources.py",
+        "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+        "packages/py/temporal_workflows/tests/test_approval_escalation_proof.py",
+        "packages/py/temporal_workflows/tests/test_approval_cancellation_proof.py",
+        "tests/test_m3_approval_observation_errors.py",
+        "tests/test_m3_evaluation_approvals.py",
+        "tests/test_m2_legacy_history_archive.py",
+        "workers/agent/tests/test_task_agent_legacy_replay.py",
+        "--junitxml=.tools/m3-approval-deadline-20261022/regression-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:44.215464+00:00",
+      "duration_seconds": 121.14031745796092,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/regression-final-status.json",
+        "bytes": 1102,
+        "sha256": "f11f154f5bfba7508ed82778a7ad363f9a9a69a7cdf79c77726cec616d4fc68c"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/regression-final.log",
+        "bytes": 1072,
+        "sha256": "ce87b273b1cb41780a01646b81052f16d9bab97cb9759fc59bc4dd9dc7afbb23"
+      },
+      "junit": {
+        "path": ".tools/m3-approval-deadline-20261022/regression-final.xml",
+        "bytes": 59356,
+        "sha256": "708f3f19932584d6d7cded953b189bbecaa409ca9fb72490194ffef1dfd4a2ca"
+      },
+      "result": {
+        "cases": 319,
+        "passed": 319,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "mypy-final",
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:44.209484+00:00",
+      "duration_seconds": 0.646716040908359,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-final-status.json",
+        "bytes": 159,
+        "sha256": "e991013d6557170b0aac4f11fc78f52056a629d391e56dd31f37dbbd65b56cb2"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/mypy-final.log",
+        "bytes": 46,
+        "sha256": "3cb865205bc7f83195fccbce3bfdf1b9f4c504cd8621b9a926ebab957313f76c"
+      }
+    },
+    {
+      "label": "lint-final",
+      "command": [".venv/bin/ruff", "check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:44.213556+00:00",
+      "duration_seconds": 0.0401584169594571,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/lint-final-status.json",
+        "bytes": 173,
+        "sha256": "79bd559d830b19c32c1fe773e21596f9030317fefc30b8b3f0335bea0b18d552"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/lint-final.log",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    {
+      "label": "format-check-final",
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T21:30:44.211937+00:00",
+      "duration_seconds": 0.04162570904009044,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/format-check-final-status.json",
+        "bytes": 190,
+        "sha256": "c72f8363b0b0ce1e26e30ff09fde2eaa5be955b422efbcb5abd04a449106b4bc"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/format-check-final.log",
+        "bytes": 29,
+        "sha256": "3eefcefaf9e9414c9ec634437acbe62e99321577d2bb5281ee1d1a31918de8b3"
+      }
+    },
+    {
+      "label": "contracts-final",
+      "command": [".venv/bin/python", "scripts/check_generated_contracts.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T21:31:47.416005+00:00",
+      "duration_seconds": 3.309908709023148,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/contracts-final-status.json",
+        "bytes": 196,
+        "sha256": "dcafcb0843c27051a0173d0d6541a2fdafefa3e0526b4959b75bd7b1e5286313"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/contracts-final.log",
+        "bytes": 504,
+        "sha256": "797271b4576e5b5e8208cc2c85e36c2ac72876f5ae6e011348f2ca8707943178"
+      }
+    },
+    {
+      "label": "s0-final",
+      "command": [".venv/bin/python", "scripts/verify_m3_s0_design_freeze.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T21:31:47.415905+00:00",
+      "duration_seconds": 3.4250182500109076,
+      "status": {
+        "path": ".tools/m3-approval-deadline-20261022/s0-final-status.json",
+        "bytes": 198,
+        "sha256": "ca1afe57a0c2906f128833edc200cfac24217b1b9fb09d3b01fcb1a913ee0a3b"
+      },
+      "log": {
+        "path": ".tools/m3-approval-deadline-20261022/s0-final.log",
+        "bytes": 74,
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+      }
+    }
+  ],
+  "clock_boundary": {
+    "deadline_at": "2026-10-22T20:27:51.834045Z",
+    "timer_fired_at": "2026-10-22T20:27:51.834Z",
+    "timeout_activity_scheduled_at": "2026-10-22T20:27:51.834Z",
+    "scheduled_early_microseconds": 45,
+    "injected_faults_before_rejection": 0,
+    "rejection": "approval.round.deadline",
+    "history": {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio4/after_flush-1-history.json",
+      "bytes": 26211,
+      "sha256": "6df6cba0ade16c7ba001aa655948036f50fe77dd04ac628908b4862f486277ac"
+    },
+    "observation": {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio4/after_flush-observation.json",
+      "bytes": 167,
+      "sha256": "b5d21bf0b7ba16b51d787b7c632a48ac421f10ebf88cda0306f65128cd9e48ec"
+    },
+    "original_previous_turn_failure_cause_proven": false
+  },
+  "private_refs": [
+    {
+      "path": ".tools/m3-approval-deadline-20261022/run.py",
+      "bytes": 547,
+      "sha256": "cd7e46c44ce4438aa6fafdfee9dff768ad06cc759ba31a3a9913a048f1330a4a"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/build_evidence.py",
+      "bytes": 8067,
+      "sha256": "ee950476c4d07e7d69a088a036b6160b711682aec133babf632481c1da264633"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/test_probe.py",
+      "bytes": 3875,
+      "sha256": "f558e42c25b544914cd9ddbc47c11559cf50a06997d3493fe867379ec0e3fffc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/source-snapshot.json",
+      "bytes": 1529,
+      "sha256": "088c19f843325566277afe6d14c119d672cbe32f0960eb6cf0348e6767f0fd1c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/clock-boundary-observation.json",
+      "bytes": 841,
+      "sha256": "0030078a7d18b77bf6c6087e0ebce6b993abd339497b407aa9e815fcb2abe278"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-0.json",
+      "bytes": 1011,
+      "sha256": "c717715c9e5655966e50437b8d5936fd30a6233d985f7531a4afe67ff0f39696"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-1.json",
+      "bytes": 1011,
+      "sha256": "64ed0b8a750b3f08a700bdc966d69878187c95e3f9190378163cdd5eecdb5b3f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-2.json",
+      "bytes": 1011,
+      "sha256": "6d8b19466633f53e49e0d7c3731ec2baf0265878963300156cb8dc89ba98e629"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-3.json",
+      "bytes": 1011,
+      "sha256": "3d0b8f368bd80421ae85ee38c2db0e85f27f9a10253035dfc9896fd8682cd127"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-4.json",
+      "bytes": 1011,
+      "sha256": "e241638685d7dcc8175dfb503d5ff69ec38cd6827e1cc9e767e76dc0ae05e063"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-5.json",
+      "bytes": 1011,
+      "sha256": "d32f936448227feca020c6536654d3b6d05a981b7a868d96171487b619527052"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-6.json",
+      "bytes": 1011,
+      "sha256": "e7a2fceded71294294a9584a389ac8a1d3df13a76f63065c9e56cb2eeaeaee9b"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/sample-7.json",
+      "bytes": 1011,
+      "sha256": "6c5eb81b7c6dad54209a0c42dbe100a5bbb919fb0e05dad2b19058b500d97af3"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio0/before_write-0-history.json",
+      "bytes": 26151,
+      "sha256": "81f407803d95d3dd13355f8ab0133f9033fc3ddb65b0534fec0023c8389471ad"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio0/before_write-1-history.json",
+      "bytes": 26211,
+      "sha256": "c734ad7436e03514cd7163d92fe4c4537ba68c442a2fec07a61672deb0ef1364"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio1/after_flush-0-history.json",
+      "bytes": 26151,
+      "sha256": "54ca94840a69d3e8cb2b201534cdfd6edd49ce1bb5cb2a5d36975a54f3f396f8"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio1/after_flush-1-history.json",
+      "bytes": 26211,
+      "sha256": "7a921574c6359df38bc6bb8ec239acc2a8a31174938cc6912ff0207bcc035667"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio2/exhausted-0-history.json",
+      "bytes": 26151,
+      "sha256": "29ae81e543b36621277fe32de23473fcfc2f4a7eaa5b4ef2290169112e03d379"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio2/exhausted-1-history.json",
+      "bytes": 26211,
+      "sha256": "30488b004e0f7b05ac47041e5f57235cca882de2fd356706a2d34e908894156a"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio3/denied-0-history.json",
+      "bytes": 26151,
+      "sha256": "d2269105ee606cdd207b6fc6123b65d168e6f1c793bc7f5f5ef809c08728a3a4"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio3/denied-1-history.json",
+      "bytes": 26211,
+      "sha256": "1bcb148ca7b9cb9a57b609e6b0e3538826220696527c9892712ebd2a3b9f523c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio4/malformed-0-history.json",
+      "bytes": 26151,
+      "sha256": "021a58d0d92f50f868acdadb8f39212776e8470c09c7052a6bcf5f79ae842362"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio4/malformed-1-history.json",
+      "bytes": 26211,
+      "sha256": "eaf10b0859aa17849a98704cb8f2d6d64f0e81a06602e66d5107dc34419e6e63"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio0/before_write-observation.json",
+      "bytes": 128,
+      "sha256": "fe32c02ad87dcdd4692064e3cf3e29779e6b5a4fb684ba6e1c52db87e915811c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio1/after_flush-observation.json",
+      "bytes": 142,
+      "sha256": "c2fd96bbfe64f54ccf1817e3c796d7299833bbcfc17f0b2e873338f493bed4cc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio2/exhausted-observation.json",
+      "bytes": 128,
+      "sha256": "fe32c02ad87dcdd4692064e3cf3e29779e6b5a4fb684ba6e1c52db87e915811c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio3/denied-observation.json",
+      "bytes": 128,
+      "sha256": "fe32c02ad87dcdd4692064e3cf3e29779e6b5a4fb684ba6e1c52db87e915811c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fault-reproduction/test_native_timeout_observatio4/malformed-observation.json",
+      "bytes": 128,
+      "sha256": "fe32c02ad87dcdd4692064e3cf3e29779e6b5a4fb684ba6e1c52db87e915811c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio0/begin-0-history.json",
+      "bytes": 23417,
+      "sha256": "bd1511cce8c2d2203c96dfac8cc17f8071d74bae253d04aef3f28c7dfe8c2ebc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio0/begin-1-history.json",
+      "bytes": 25217,
+      "sha256": "55ffbd57c9df2124bf96df04daf9f3748ec27ff19ae1a610adf9344df6e9e68f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio1/decide-0-history.json",
+      "bytes": 20187,
+      "sha256": "a0b189c7999d1ba123f4bc1a659e51e03dba7d6c8fee5be9292d5072c3729ee7"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio1/decide-1-history.json",
+      "bytes": 23194,
+      "sha256": "8b3f03b381e408584a59ed8152bdc4e922e447af587802d4abc5b234d068f6d5"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio2/decide_after_flush-0-history.json",
+      "bytes": 23417,
+      "sha256": "5f07efb31a383d87b6b44012393925e3940cdc8689110683d49dbaa18cc147e7"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio2/decide_after_flush-1-history.json",
+      "bytes": 25217,
+      "sha256": "9321be632f45750ce1f91ebf394d22086fb69c281ed24908f8164b615304d5a9"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio3/before_write-0-history.json",
+      "bytes": 23417,
+      "sha256": "a1b4eb7ea8be0b2a177e25c47f61c2d01a83f1e9fc4c953e7aeb410c5e50d2a5"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio3/before_write-1-history.json",
+      "bytes": 24509,
+      "sha256": "b74f50f6b2d86daa907b18e3f8461df85f716044f39d9fd9fb60a570a44fa26b"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio4/after_flush-0-history.json",
+      "bytes": 23417,
+      "sha256": "84ec85c33248bd151e48dae8d9be897108f0bc2d271a1a36133a2391e4cfb45e"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio4/after_flush-1-history.json",
+      "bytes": 24509,
+      "sha256": "464a98704e56fb3d2285eac54c20201e70cd753bfb932af2cb5d130e082095f9"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio5/exhausted-0-history.json",
+      "bytes": 26101,
+      "sha256": "59abaf8f2bbff372bc88306d892c88148f7f3adf01faf4c2b7ed6707f48a7c1f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio5/exhausted-1-history.json",
+      "bytes": 26165,
+      "sha256": "66edd29e0cfa0df565a140d9d2e38920c51dff58aa15a0c40940fdecb83e0326"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio6/denied-0-history.json",
+      "bytes": 26151,
+      "sha256": "491d5d10f4ff347ca0910bbecbc9d7a5f3336b945c2fa5a1e7d77e1a4407687f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio6/denied-1-history.json",
+      "bytes": 26211,
+      "sha256": "d40d645c7fbbb9a6fb590c96b965af771a68bee4ed52bbcbbdea7e1d14e7516a"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio7/malformed-0-history.json",
+      "bytes": 26151,
+      "sha256": "cca1b46694a865a5f1bb17ea2cb1b69d93904526bcfbfa7163bbaeaf06ed3f60"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio7/malformed-1-history.json",
+      "bytes": 26211,
+      "sha256": "660991fedeb2cd13fbd6a8d26c271a05b25313fe83560084873c8af08f397724"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio0/begin-observation.json",
+      "bytes": 220,
+      "sha256": "f47c9c3acec312ec3d9e66cbb66c1dc112ce3ed9173032bbae2bf9c08ccbc8f6"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio1/decide-observation.json",
+      "bytes": 176,
+      "sha256": "7e277a0f318cdc00c97fc9b05cfbcb98780dd8de8e140c31bb9c29cdd5b08497"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio2/decide_after_flush-observation.json",
+      "bytes": 257,
+      "sha256": "f5521abca3a40bb652202f1ac04cf5bfd274bee1d62575c8df1cdf046c63c815"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio3/before_write-observation.json",
+      "bytes": 234,
+      "sha256": "375c73f17ac2aeda9fc535347b3e9e4c16b9d0344beebc28da356eee83c10edc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio4/after_flush-observation.json",
+      "bytes": 266,
+      "sha256": "9a93fb9eca4fa56c033a693659ec2fedb1dbfbc5921d87a759e404f9db212363"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio5/exhausted-observation.json",
+      "bytes": 278,
+      "sha256": "e3d50fdbaf851e6a0cd5ff0e9657ed73204e63cd4cbe7420c548ecfcd12c2d60"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio6/denied-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-fixed/test_native_timeout_observatio7/malformed-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio0/begin-0-history.json",
+      "bytes": 23417,
+      "sha256": "865894933d6d9e2daa43f4ea8e61fba815fd503d8c363b269792db9c0f8ab83f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio0/begin-1-history.json",
+      "bytes": 25217,
+      "sha256": "1a3a4a6c1cd8056c2dc32b3a9ebafa067d264cc2b2691b4027dc840263d9eb54"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio1/decide-0-history.json",
+      "bytes": 23417,
+      "sha256": "82c8121e5580ba7b56e31d70c8f2ff87df6d2b846a199da7316aa1254e9972a9"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio1/decide-1-history.json",
+      "bytes": 25217,
+      "sha256": "611e384ec16a592b10cdde5d68958c8f6cbcbd1999a1ed327f5c579522885f3a"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio2/decide_after_flush-0-history.json",
+      "bytes": 23417,
+      "sha256": "9d43bdb83326928ee4230d8e447f5e4a5fdb79edffdfbc7c2e8829cbd757a254"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio2/decide_after_flush-1-history.json",
+      "bytes": 25217,
+      "sha256": "bcd3fcf50fdc3ba7520b34f2037b7e91542cc36fcd771588567238d521ceaede"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio3/before_write-0-history.json",
+      "bytes": 23417,
+      "sha256": "1a3dd7d52c24c8b7c00be6187cb483909f8415db0cd55efc4a4e2e62c3fd4695"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio3/before_write-1-history.json",
+      "bytes": 24501,
+      "sha256": "7679cc943a518f4e8bfc6d33fde3d829774857136447bdcccc53eaea80790e33"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio4/after_flush-0-history.json",
+      "bytes": 26151,
+      "sha256": "7a4e0dde405b03738cc8a291f044bb3064e838ce1c7b8697570e9a615dc6118e"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio4/after_flush-1-history.json",
+      "bytes": 26211,
+      "sha256": "6df6cba0ade16c7ba001aa655948036f50fe77dd04ac628908b4862f486277ac"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio5/exhausted-0-history.json",
+      "bytes": 26101,
+      "sha256": "aa880f25cd5e38f19c150a3e3e10eefea395da5cf1aab3c63c6d4eaf7dae6297"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio5/exhausted-1-history.json",
+      "bytes": 26165,
+      "sha256": "5d1ca1c14e156b37f0820c761d8330d63b67063a7e7c48e3bb36da36085b7799"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio6/denied-0-history.json",
+      "bytes": 26151,
+      "sha256": "0f48fd30f8d5bb3f9c83a08886148615dd58c45587bf4fe6f707713ed01a5f50"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio6/denied-1-history.json",
+      "bytes": 26211,
+      "sha256": "a7bce4798e07e0b34103e35e14a8a1aafad6bdd29f42a2e3dc3c2cc7b1f1a3a1"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio7/malformed-0-history.json",
+      "bytes": 26151,
+      "sha256": "957fed4787042e92d46cf5c3e66425a8c6d0e39d0a500a55755118fde44d2f2b"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio7/malformed-1-history.json",
+      "bytes": 26211,
+      "sha256": "782325b717ea86e685aafc7b68b7e1225c14c2a0a0c675d801405aba4061f931"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio0/begin-observation.json",
+      "bytes": 220,
+      "sha256": "f47c9c3acec312ec3d9e66cbb66c1dc112ce3ed9173032bbae2bf9c08ccbc8f6"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio1/decide-observation.json",
+      "bytes": 221,
+      "sha256": "24e9492e4616d3377d0c03912b6fe45e21b7d095412bc8a2d382d11cf52dde04"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio2/decide_after_flush-observation.json",
+      "bytes": 257,
+      "sha256": "f5521abca3a40bb652202f1ac04cf5bfd274bee1d62575c8df1cdf046c63c815"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio3/before_write-observation.json",
+      "bytes": 234,
+      "sha256": "375c73f17ac2aeda9fc535347b3e9e4c16b9d0344beebc28da356eee83c10edc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio4/after_flush-observation.json",
+      "bytes": 167,
+      "sha256": "b5d21bf0b7ba16b51d787b7c632a48ac421f10ebf88cda0306f65128cd9e48ec"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio5/exhausted-observation.json",
+      "bytes": 278,
+      "sha256": "e3d50fdbaf851e6a0cd5ff0e9657ed73204e63cd4cbe7420c548ecfcd12c2d60"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio6/denied-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-corrected/test_native_timeout_observatio7/malformed-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio0/begin-0-history.json",
+      "bytes": 23369,
+      "sha256": "eb5c066fef94b8a94def2fa2a3957a50802a40771b034ebb68a60eb8fedf378f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio0/begin-1-history.json",
+      "bytes": 25157,
+      "sha256": "e0941746b8a2c7066dee92d64cc292b0838700cf45f844c47eac182c10287f74"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio1/decide-0-history.json",
+      "bytes": 23369,
+      "sha256": "53501ad7784b7d3d255c2cc219e71a8da92d2ec850c1ead6721d58795fc502b3"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio1/decide-1-history.json",
+      "bytes": 25157,
+      "sha256": "93e3dfae4b3dc77311a4f3440386638c6d65099ada14da37fe786562ab0ef2a9"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio2/decide_after_flush-0-history.json",
+      "bytes": 23369,
+      "sha256": "1d253b6f1effcba6ae55d5be77b5ef6cc34447dd401e26f0bbbbf1fdab89716c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio2/decide_after_flush-1-history.json",
+      "bytes": 25157,
+      "sha256": "202a8105ed66ca0717df398c41c935aa149178c453497c78652375a78a682937"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio3/before_write-0-history.json",
+      "bytes": 23369,
+      "sha256": "c39b517bee7b79e95a51682463be5da037d32ec8066339a71c7b0f795481b9c4"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio3/before_write-1-history.json",
+      "bytes": 24429,
+      "sha256": "d69ec1da90a1946b4056aa882a746b683f421164d07d3f523cf320030ae411e3"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio4/after_flush-0-history.json",
+      "bytes": 23369,
+      "sha256": "79dd87c7943315c8b2722c260a30a0884bb4e233abfcd134ca9ccaed77452aad"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio4/after_flush-1-history.json",
+      "bytes": 24429,
+      "sha256": "c08adb1a0aa57d8f871c246ca271829425769b54229d895db43e111da1ae049a"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio5/exhausted-0-history.json",
+      "bytes": 26053,
+      "sha256": "79818c9fe509e58d3588460222f5365afd418096c4075c3464e8fdeef133b50f"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio5/exhausted-1-history.json",
+      "bytes": 26085,
+      "sha256": "634708281b0795cfebebf2b39b00b3a4cf7e559ac174a5bbe6938e7a6598609c"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio6/denied-0-history.json",
+      "bytes": 26103,
+      "sha256": "569754945ec49742abdb8e8a27a262417e44cdc5fe9071524117ce89f1b2b948"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio6/denied-1-history.json",
+      "bytes": 26131,
+      "sha256": "41a65b7329e3c4c5fefb505418a61b6bdae98283fbd88b3242eddfa28b278e92"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio7/malformed-0-history.json",
+      "bytes": 26103,
+      "sha256": "6053ab6339760addbb342ea5a599971e1fae04ebede0bbe83115638963684c81"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio7/malformed-1-history.json",
+      "bytes": 26131,
+      "sha256": "073c128e4cf8f57aeeb6b4ac574e6f3e5790ceb7dfb3f254ee50f4de49a7dc23"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio0/begin-observation.json",
+      "bytes": 220,
+      "sha256": "f47c9c3acec312ec3d9e66cbb66c1dc112ce3ed9173032bbae2bf9c08ccbc8f6"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio1/decide-observation.json",
+      "bytes": 221,
+      "sha256": "24e9492e4616d3377d0c03912b6fe45e21b7d095412bc8a2d382d11cf52dde04"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio2/decide_after_flush-observation.json",
+      "bytes": 257,
+      "sha256": "f5521abca3a40bb652202f1ac04cf5bfd274bee1d62575c8df1cdf046c63c815"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio3/before_write-observation.json",
+      "bytes": 234,
+      "sha256": "375c73f17ac2aeda9fc535347b3e9e4c16b9d0344beebc28da356eee83c10edc"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio4/after_flush-observation.json",
+      "bytes": 266,
+      "sha256": "9a93fb9eca4fa56c033a693659ec2fedb1dbfbc5921d87a759e404f9db212363"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio5/exhausted-observation.json",
+      "bytes": 278,
+      "sha256": "e3d50fdbaf851e6a0cd5ff0e9657ed73204e63cd4cbe7420c548ecfcd12c2d60"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio6/denied-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    },
+    {
+      "path": ".tools/m3-approval-deadline-20261022/native-final/test_native_timeout_observatio7/malformed-observation.json",
+      "bytes": 186,
+      "sha256": "8b7521ccc4c8ed35e82b931966b84747902332b96f13b9191bb2b6cc3d1149eb"
+    }
+  ],
+  "validation_limits": {
+    "software_and_historical_checks": 319,
+    "native_checks": 14,
+    "native_restart_scenario_deselected": 1,
+    "actual_new_fault_scenario_parent_child_histories": 16,
+    "old_m2_histories_strictly_replayed": 4,
+    "old_m3_histories_strictly_replayed": 2,
+    "native_faults": "explicit parent Query RPC exception / invalid response injection",
+    "database_iam_blob_model_sources": "declared test doubles",
+    "real_model_generation_calls": 0,
+    "real_postgresql_docker_s3_oidc_browser_preview_runs": 0,
+    "earlier_probe_counts_are_not_added_to_final_counts": true,
+    "full_m3_s6_gate_passed": false,
+    "calibration_exception_approved": false
+  },
+  "post_manifest_verification_paths": [
+    ".tools/m3-approval-deadline-20261022/baseline-final-status.json",
+    ".tools/m3-approval-deadline-20261022/security-final-status.json",
+    ".tools/m3-approval-deadline-20261022/evidence-final-status.json"
+  ]
+}

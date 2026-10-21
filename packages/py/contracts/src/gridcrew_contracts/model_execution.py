@@ -30,3 +30,11 @@ class ModelActivityAdmission(FrozenContract):
 
 class ModelExecutionProofRejected(ValueError):
     """Bounded local reason only; no native error details, payloads or credentials."""
+
+
+class NativeObservationUnavailable(ModelExecutionProofRejected):
+    """A typed transient refusal of read-only native observation, never an execution grant.
+
+    Consumers remain closed by default through the rejection base class. Only a
+    separately safe, idempotent Activity may retry under its existing bounded policy.
+    """
