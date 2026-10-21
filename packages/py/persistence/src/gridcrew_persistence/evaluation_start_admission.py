@@ -1,0 +1,148 @@
+"""Current enabled-worker account proofs and shared funds before new assignments.
+
+This is read-only availability, not a reservation, precise chat count or send grant.
+The ordinary Gateway must still count, reserve and reauthorize every actual request.
+"""
+
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal, localcontext
+from uuid import UUID
+
+from gridcrew_application import InvalidMutation, ResourceNotFound
+from gridcrew_application.evaluation_runs import EvaluationRunSource, EvaluationRunUnavailable
+from gridcrew_application.publication_funding import assess_funding
+from gridcrew_config.model_gateway import (
+    ARK_BEIJING_URL,
+    ARK_CREDENTIAL_REF,
+    BAILIAN_BEIJING_URL,
+    BAILIAN_CREDENTIAL_REF,
+)
+from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.model_targets import (
+    ModelAccountAccessDocument,
+    ModelAccountPriceDocument,
+    ModelTargetDescriptor,
+)
+from gridcrew_domain.model_prices import quote_reservation
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from gridcrew_persistence.model_budget_accounts import CALENDAR, policy_caps
+from gridcrew_persistence.model_targets import SqlModelTargetProof
+from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
+
+
+async def require_evaluation_model_funds(
+    session: AsyncSession, source: EvaluationRunSource, bindings: frozenset[UUID]
+) -> None:
+    """Every currently eligible cognition process must have both exact scoped proofs."""
+    try:
+        await _require(session, source, bindings)
+    except (InvalidMutation, ResourceNotFound, SQLAlchemyError, ValueError):
+        raise EvaluationRunUnavailable(
+            "Current model account, price or shared funding proof is unavailable"
+        ) from None
+
+
+async def _require(
+    session: AsyncSession, source: EvaluationRunSource, bindings: frozenset[UUID]
+) -> None:
+    if not bindings or len(bindings) > 32 or any(b.version != 4 for b in bindings):
+        raise InvalidMutation("Evaluation needs bounded current cognition inventory bindings")
+    suite = source.suite.snapshot
+    scope = AssetScopeContract(
+        tenant_id=suite.tenant_id,
+        organization_id=suite.organization_id,
+        workspace_id=suite.workspace_id,
+    )
+    policy = suite.model_settings
+    if (policy.primary_target, policy.fallback_target) != (
+        "bailian.cn.flash.20260715",
+        "ark.cn.lite.260915",
+    ):
+        raise InvalidMutation("Evaluation model pair differs from the approved targets")
+    deadline = datetime.now(UTC) + timedelta(seconds=suite.rules.automatic_case_hard_cap_seconds)
+    quotes = []
+    for binding in sorted(bindings, key=str):
+        for data in (
+            {
+                "target_key": policy.primary_target,
+                "provider_profile": "bailian_cn_chat_v1",
+                "model": "qwen3.7-flash-2026-07-15",
+                "base_url": BAILIAN_BEIJING_URL,
+                "price_version": policy.primary_price_version,
+                "credential_ref": BAILIAN_CREDENTIAL_REF,
+            },
+            {
+                "target_key": policy.fallback_target,
+                "provider_profile": "ark_cn_chat_v3",
+                "model": "doubao-seed-2-1-lite-260915",
+                "base_url": ARK_BEIJING_URL,
+                "price_version": policy.fallback_price_version,
+                "credential_ref": ARK_CREDENTIAL_REF,
+            },
+        ):
+            target = ModelTargetDescriptor.model_validate(
+                {**data, "credential_binding_id": binding}
+            )
+            access, _ = await SqlModelTargetProof.account_document(
+                session,
+                scope,
+                target,
+                "model_account_access_v1",
+                ModelAccountAccessDocument,
+                deadline=deadline,
+            )
+            _, price = await SqlModelTargetProof.account_document(
+                session,
+                scope,
+                target,
+                "model_account_price_v1",
+                ModelAccountPriceDocument,
+                deadline=deadline,
+            )
+            if (
+                price.access_evidence_checksum != access.checksum
+                or price.input_tokens_upper_inclusive < policy.max_input_tokens
+            ):
+                raise InvalidMutation("Evaluation quote differs from the current access proof")
+            quotes.append(
+                quote_reservation(
+                    input_tokens=policy.max_input_tokens,
+                    output_tokens=policy.max_output_tokens,
+                    attempts=policy.max_model_calls,
+                    input_rate=price.input_cny_per_million,
+                    output_rate=price.output_cny_per_million,
+                )
+            )
+    task = max(quotes)
+    caps = policy_caps(policy)
+    with localcontext() as precision:
+        precision.prec = 64
+        round_amount, run_amount = task * 60, task * 180
+    if task > caps["task"] or round_amount > caps["round"]:
+        raise InvalidMutation("Confirmed model quotes cannot fit the frozen Task/round limits")
+    facts = await SqlPublicationFundingReader.read_in_session(session, suite.tenant_id)
+    status, reasons = assess_funding(facts)
+    if (
+        facts is None
+        or status == "failed"
+        or set(reasons)
+        - {"funding_unused", "funding_accounts_missing", "funding_reservations_unresolved"}
+    ):
+        raise InvalidMutation("Current shared funding graph is unavailable")
+    if facts.tenant_id != suite.tenant_id:
+        raise InvalidMutation("Shared funding graph belongs to a different tenant")
+    # A newly enrolled, unused root legitimately has no allocated total/day accounts.
+    # Never interpret missing accounts as unused when any original reservation exists.
+    if facts.reservation_count and "funding_accounts_missing" in reasons:
+        raise InvalidMutation("Used shared funding root is missing its actual accounts")
+    day = f"daily:{facts.observed_at.astimezone(CALENDAR).date().isoformat()}"
+    for kind, bucket in (("total", "total"), ("daily", day)):
+        account = next((a for a in facts.accounts if (a.kind, a.bucket) == (kind, bucket)), None)
+        limit = min(caps[kind], account.limit) if account is not None else caps[kind]
+        used = account.recomputed_held + account.recomputed_settled if account else Decimal(0)
+        with localcontext() as precision:
+            precision.prec = 64
+            if run_amount > limit - used:
+                raise InvalidMutation("Shared funds cannot cover this fixed three-round forecast")

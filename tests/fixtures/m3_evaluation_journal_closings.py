@@ -208,7 +208,7 @@ class ClosingFixture(EvaluationQueryFixture):
     async def record_denial(self, **_: Any) -> None:
         pass
 
-    async def get(self, cls: type[Any], key: Any) -> Any:
+    async def get(self, cls: type[Any], key: Any, *, populate_existing: bool = False) -> Any:
         if hasattr(self, "m1"):
             if cls is Artifact and key in self.m1.artifacts:
                 a = self.m1.artifacts[key]
@@ -219,7 +219,7 @@ class ClosingFixture(EvaluationQueryFixture):
                 return ArtifactVersion(tenant_id=key[0], **asdict(self.m1.versions[key[1], key[2]]))
             if cls is Evidence and key in self.m1.evidence:
                 return Evidence(**asdict(self.m1.evidence[key]))
-        return await super().get(cls, key)
+        return await super().get(cls, key, populate_existing=populate_existing)
 
     @classmethod
     async def create(

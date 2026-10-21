@@ -10,7 +10,11 @@ from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.employee_assembly import AssemblyCandidateView
 from gridcrew_contracts.evaluation_candidate_plans import PreviewCandidateEvaluation
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
-from gridcrew_contracts.evaluation_runs import EvaluationCaseInputs, StartEvaluationRun
+from gridcrew_contracts.evaluation_runs import (
+    EvaluationCaseInputs,
+    EvaluationRunReceipt,
+    StartEvaluationRun,
+)
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteVersionView
 from gridcrew_contracts.task_agent_assignments import (
     CheckedEvaluationHumanAssignment,
@@ -27,6 +31,7 @@ from gridcrew_application import (
     AuthorizationService,
     AuthorizationSubject,
     InvalidMutation,
+    PlatformApplicationError,
     PlatformService,
     ResourceAttributes,
     ResourceScope,
@@ -41,6 +46,17 @@ from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.model_input_exports import case_input_payload
 from gridcrew_application.policy import Action
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
+
+
+class EvaluationRunUnavailable(PlatformApplicationError):
+    code = "GC-EVALUATION-NOT-READY"
+    status_code = 503
+
+
+class EvaluationRunCreator(Protocol):
+    async def create(
+        self, subject: AuthorizationSubject, request: StartEvaluationRun, key: str
+    ) -> EvaluationRunReceipt: ...
 
 
 class EvaluationCaseInputStore(Protocol):

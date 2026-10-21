@@ -10,6 +10,7 @@ from gridcrew_application import InvalidMutation, ResourceNotFound
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
 from gridcrew_contracts.model_targets import (
@@ -56,9 +57,31 @@ class SqlModelTargetProof:
         *,
         identity: UUID | None = None,
     ) -> tuple[Evidence, Doc]:
+        return await self.account_document(
+            session,
+            request.context.scope,
+            target,
+            kind,
+            cls,
+            deadline=request.deadline,
+            identity=identity,
+        )
+
+    @staticmethod
+    async def account_document(
+        session: AsyncSession,
+        scope: AssetScopeContract,
+        target: ModelTargetDescriptor,
+        kind: str,
+        cls: type[Doc],
+        *,
+        deadline: datetime,
+        identity: UUID | None = None,
+    ) -> tuple[Evidence, Doc]:
+        """Read the same proof for pre-dispatch availability; never grant a model send."""
         # Only server-verified evidence qualifies; the public Evidence create route is unverified.
         query = select(Evidence).where(
-            Evidence.tenant_id == request.context.scope.tenant_id,
+            Evidence.tenant_id == scope.tenant_id,
             Evidence.source_kind == kind,
             Evidence.verification_status == "verified",
             Evidence.service_or_model_version == target.model,
@@ -82,14 +105,14 @@ class SqlModelTargetProof:
             if (
                 row.schema_version != 1
                 or row.verification_status != "verified"
-                or row.tenant_id != request.context.scope.tenant_id
+                or row.tenant_id != scope.tenant_id
                 or row.source_kind != kind
                 or row.service_or_model_version != target.model
                 or not scope_allows(
                     AssetScope(
-                        request.context.scope.tenant_id,
-                        request.context.scope.organization_id,
-                        request.context.scope.workspace_id,
+                        scope.tenant_id,
+                        scope.organization_id,
+                        scope.workspace_id,
                     ),
                     evidence_scope,
                 )
@@ -104,7 +127,7 @@ class SqlModelTargetProof:
                 document.target != target
                 or row.checksum != payload_checksum(document.model_dump(mode="json"))
                 or document.observed_at > now
-                or document.expires_at < request.deadline
+                or document.expires_at < deadline
                 or row.data_time != document.observed_at
             ):
                 continue

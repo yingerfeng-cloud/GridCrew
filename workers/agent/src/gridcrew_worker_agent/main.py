@@ -74,7 +74,16 @@ async def run_worker(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
-            identity=runtime_worker_identity(settings.runtime_profile, "agent"),
+            # Only an enabled, explicitly composed cognition inventory advertises its
+            # binding. Read-only admission can match current account evidence to that
+            # actual process without loading model credentials in the API.
+            identity=(
+                f"gridcrew-m3-agent:{bindings.inventory.binding_id.hex}"
+                if settings.runtime_profile == "m3"
+                and bindings is not None
+                and bindings.inventory.calls_enabled
+                else runtime_worker_identity(settings.runtime_profile, "agent")
+            ),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,

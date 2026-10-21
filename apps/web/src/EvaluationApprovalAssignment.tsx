@@ -1,7 +1,7 @@
 import type { components, CurrentPrincipal } from "@gridcrew/contracts";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { Alert, Button, Card, Select, Space, Typography } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { listUsersPage, request } from "./api";
 
@@ -13,10 +13,14 @@ export function EvaluationApprovalAssignment({
   principal,
   candidate,
   actions,
+  disabled = false,
+  onCheckedChange,
 }: {
   principal: CurrentPrincipal;
   candidate: Schemas["AssemblyCandidateView"];
   actions: string[];
+  disabled?: boolean;
+  onCheckedChange?: (value: Checked | undefined) => void;
 }) {
   const [primary, setPrimary] = useState<string>();
   const [escalation, setEscalation] = useState<string>();
@@ -104,6 +108,9 @@ export function EvaluationApprovalAssignment({
     check.data.human_approval.escalation_principal_id === escalation
       ? check.data
       : undefined;
+  useEffect(() => {
+    onCheckedChange?.(readable ? current : undefined);
+  }, [onCheckedChange, readable, current]);
   if (!readable) return null;
   return (
     <Card title="评测任务的人工指派" size="small">
@@ -113,6 +120,7 @@ export function EvaluationApprovalAssignment({
         </Typography.Paragraph>
         {people.isError ? <Alert type="error" title="人员列表当前不可读" /> : null}
         <Button
+          disabled={disabled}
           loading={people.isFetching}
           onClick={() => {
             check.reset();
@@ -128,7 +136,7 @@ export function EvaluationApprovalAssignment({
               placeholder="选择主审批人"
               value={primary}
               loading={people.isFetching}
-              disabled={check.isPending}
+              disabled={disabled || check.isPending}
               options={users.map((person) => ({ value: person.id, label: person.display_name }))}
               onChange={(value) => {
                 check.reset();
@@ -141,7 +149,7 @@ export function EvaluationApprovalAssignment({
               placeholder="升级接手人（可选）"
               allowClear
               value={escalation}
-              disabled={check.isPending}
+              disabled={disabled || check.isPending}
               options={users
                 .filter((person) => person.id !== primary)
                 .map((person) => ({ value: person.id, label: person.display_name }))}
@@ -153,13 +161,17 @@ export function EvaluationApprovalAssignment({
           </>
         ) : null}
         {people.hasNextPage ? (
-          <Button loading={people.isFetchingNextPage} onClick={() => void people.fetchNextPage()}>
+          <Button
+            disabled={disabled}
+            loading={people.isFetchingNextPage}
+            onClick={() => void people.fetchNextPage()}
+          >
             加载更多人员
           </Button>
         ) : null}
         <Button
           loading={check.isPending}
-          disabled={!selected || !visible}
+          disabled={disabled || !selected || !visible}
           onClick={() => {
             if (primary)
               check.mutate({

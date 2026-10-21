@@ -508,7 +508,6 @@ function DraftEditor({
               </>
             ) : null}
             <Space>
-              <Button disabled>开始评测</Button>
               <Button href={`#employee-workspace-governance-${employee.id}`}>
                 查看入职与空间版本
               </Button>

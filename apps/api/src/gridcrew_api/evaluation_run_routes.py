@@ -1,14 +1,19 @@
-"""Read evaluation assignments/progress without enabling creation, scoring or publishing."""
+"""Governed creation and private assignment reads, never a scoring/publication claim."""
 
 from collections.abc import Awaitable, Callable
 from typing import cast
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Query, Request, Response
-from gridcrew_application import AuthorizationSubject
+from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from gridcrew_application import AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
-from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer
+from gridcrew_application.evaluation_runs import (
+    EvaluationRunAuthorizer,
+    EvaluationRunCreator,
+    EvaluationRunUnavailable,
+)
 from gridcrew_contracts.evaluation_run_views import EvaluationCaseProgressPage, EvaluationRunView
+from gridcrew_contracts.evaluation_runs import CreateEvaluationRunRequest, EvaluationRunReceipt
 from gridcrew_contracts.task_agent_assignments import (
     CheckedEvaluationHumanAssignment,
     CheckEvaluationHumanAssignment,
@@ -21,6 +26,36 @@ def register_evaluation_run_routes(
     app: FastAPI, subject_dependency: Callable[..., Awaitable[AuthorizationSubject]]
 ) -> None:
     marker = Depends(subject_dependency)
+
+    @app.post(
+        "/api/v1/employee-releases/{release_id}/evaluation-runs",
+        response_model=EvaluationRunReceipt,
+        status_code=202,
+        responses=ERRORS,
+        tags=["evaluation-runs"],
+        operation_id="start_candidate_evaluation_run",
+    )
+    async def start(
+        release_id: UUID,
+        payload: CreateEvaluationRunRequest,
+        request: Request,
+        response: Response,
+        subject: AuthorizationSubject = marker,
+        idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=128),
+    ) -> EvaluationRunReceipt:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Vary"] = "Cookie"
+        if release_id != payload.release_id:
+            raise InvalidMutation("Evaluation path differs from its exact candidate request")
+        creator = cast(
+            EvaluationRunCreator | None,
+            getattr(request.app.state.runtime, "evaluation_runs", None),
+        )
+        if creator is None:
+            raise EvaluationRunUnavailable("Governed evaluation creation is unavailable")
+        result = await creator.create(subject, payload, idempotency_key)
+        response.headers["Location"] = f"/api/v1/evaluation-runs/{result.run_id}"
+        return result
 
     @app.post(
         "/api/v1/employee-releases/{release_id}/approval-assignments/check",

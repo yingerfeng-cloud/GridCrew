@@ -2803,6 +2803,50 @@
         "title": "CreateEvaluationDataset",
         "type": "object"
       },
+      "CreateEvaluationRunRequest": {
+        "additionalProperties": false,
+        "description": "Public complete-suite creation requires explicit independent human handling.",
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "human_approval": {
+            "$ref": "#/components/schemas/TaskAgentHumanAssignment"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "suite_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Checksum",
+            "type": "string"
+          },
+          "suite_id": {
+            "format": "uuid",
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "suite_version": {
+            "minimum": 1.0,
+            "title": "Suite Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release_id",
+          "candidate_checksum",
+          "suite_id",
+          "suite_version",
+          "suite_checksum",
+          "human_approval"
+        ],
+        "title": "CreateEvaluationRunRequest",
+        "type": "object"
+      },
       "CreateEvaluationSuite": {
         "additionalProperties": false,
         "properties": {
@@ -7595,6 +7639,49 @@
           "next_offset"
         ],
         "title": "EvaluationRunPage",
+        "type": "object"
+      },
+      "EvaluationRunReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseTaskReference"
+            },
+            "maxItems": 180,
+            "minItems": 180,
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "checksum",
+          "created_by",
+          "created_at",
+          "tasks"
+        ],
+        "title": "EvaluationRunReceipt",
         "type": "object"
       },
       "EvaluationRunView": {
@@ -23861,6 +23948,118 @@
           }
         },
         "summary": "Runs",
+        "tags": [
+          "evaluation-runs"
+        ]
+      },
+      "post": {
+        "operationId": "start_candidate_evaluation_run",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEvaluationRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationRunReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Start",
         "tags": [
           "evaluation-runs"
         ]

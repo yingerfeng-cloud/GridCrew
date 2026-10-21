@@ -140,6 +140,7 @@ from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.evaluation_reads import evaluation_result_reader
+from gridcrew_api.evaluation_start_admission import require_evaluation_dispatch
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthority
@@ -397,8 +398,8 @@ class InfrastructureRuntime:
             self.artifacts,
             TaskHumanAssignmentValidator(self.authorization, self.identity),
         )
-        # Deliberately no public run creation route until native/model/worker readiness is
-        # composed. This prepares the actual dependencies without issuing commands.
+        # Public creation requires current native/model/funding admission inside the
+        # existing assignment transaction. Replays only recover their original receipt.
         self.evaluation_runs = SqlEvaluationRunStore.from_engine(
             self.engine,
             self.evaluation_run_authority,
@@ -409,6 +410,7 @@ class InfrastructureRuntime:
                 ),
                 self.artifacts,
             ),
+            admission=lambda session, source: require_evaluation_dispatch(self, session, source),
         )
         self.evaluation_run_queries = EvaluationRunQueryService(
             self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)

@@ -5,6 +5,7 @@ existing Temporal dispatcher and Task kernel own execution; later scoring must r
 actual native outcomes and governed receipts, never infer success from these rows.
 """
 
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid5
@@ -64,6 +65,7 @@ from gridcrew_persistence.models import (
 from gridcrew_persistence.tasks import _digest
 
 NAMESPACE = EVALUATION_RUN_NAMESPACE
+RunAdmission = Callable[[AsyncSession, EvaluationRunSource], Awaitable[None]]
 
 
 class SqlEvaluationRunStore:
@@ -72,9 +74,12 @@ class SqlEvaluationRunStore:
         sessions: async_sessionmaker[AsyncSession],
         authority: EvaluationRunAuthorizer,
         journals: EvaluationRunJournalOpenings | None = None,
+        *,
+        admission: RunAdmission | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journals = journals
+        self._admission = admission
 
     @classmethod
     def from_engine(
@@ -82,8 +87,15 @@ class SqlEvaluationRunStore:
         engine: AsyncEngine,
         authority: EvaluationRunAuthorizer,
         journals: EvaluationRunJournalOpenings | None = None,
+        *,
+        admission: RunAdmission | None = None,
     ) -> "SqlEvaluationRunStore":
-        return cls(async_sessionmaker(engine, expire_on_commit=False), authority, journals)
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False),
+            authority,
+            journals,
+            admission=admission,
+        )
 
     async def create(
         self, subject: AuthorizationSubject, request: StartEvaluationRun, key: str
@@ -147,6 +159,8 @@ class SqlEvaluationRunStore:
                 )
             if self._journals is None:
                 raise InvalidMutation("Evaluation journal collection is not configured")
+            if self._admission is not None:
+                await self._admission(session, source)
             opening = await self._journals.capture(
                 subject, snapshot, source.suite.snapshot.definition.environments
             )
@@ -309,6 +323,11 @@ class SqlEvaluationRunStore:
                 subject, snapshot, source.suite.snapshot.definition.environments
             )
             await require_opening_pin(session, snapshot, context.principal_id)
+            if self._admission is not None:
+                await self._admission(session, source)
+            # Readiness includes external/native reads. It must not move the last
+            # current source/IAM fence earlier than those reads.
+            await self._current_sources(session, source)
             await self._assignment_fence(subject, source)
             return receipt
 
@@ -355,14 +374,24 @@ class SqlEvaluationRunStore:
 
     async def _current_sources(self, session: AsyncSession, source: EvaluationRunSource) -> None:
         c, s, d = source.candidate, source.suite.snapshot, source.dataset.snapshot
-        release = await session.get(EmployeeRelease, c.release_id)
-        employee = await session.get(DigitalEmployee, c.snapshot.employee_id)
-        suite = await session.get(EvaluationSuite, s.suite_id)
-        sv = await session.get(SuiteVersion, (s.tenant_id, s.suite_id, s.version))
-        dataset = await session.get(EvaluationDataset, d.dataset_id)
-        dv = await session.get(DatasetVersion, (d.tenant_id, d.dataset_id, d.version))
-        context = await session.get(EmployeeEvaluationContext, c.evaluation_context_id)
-        binding = await session.get(EmployeeReleaseEvaluationBinding, (s.tenant_id, c.release_id))
+        release = await session.get(EmployeeRelease, c.release_id, populate_existing=True)
+        employee = await session.get(
+            DigitalEmployee, c.snapshot.employee_id, populate_existing=True
+        )
+        suite = await session.get(EvaluationSuite, s.suite_id, populate_existing=True)
+        sv = await session.get(
+            SuiteVersion, (s.tenant_id, s.suite_id, s.version), populate_existing=True
+        )
+        dataset = await session.get(EvaluationDataset, d.dataset_id, populate_existing=True)
+        dv = await session.get(
+            DatasetVersion, (d.tenant_id, d.dataset_id, d.version), populate_existing=True
+        )
+        context = await session.get(
+            EmployeeEvaluationContext, c.evaluation_context_id, populate_existing=True
+        )
+        binding = await session.get(
+            EmployeeReleaseEvaluationBinding, (s.tenant_id, c.release_id), populate_existing=True
+        )
         if (
             release is None
             or employee is None

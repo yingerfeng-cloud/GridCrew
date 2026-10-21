@@ -12,10 +12,12 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { request } from "./api";
 import { EvaluationApprovalAssignment } from "./EvaluationApprovalAssignment";
+import { EvaluationRunStart } from "./EvaluationRunStart";
+import type { CheckedAssignment, EvaluationStartAttempt } from "./evaluationStartApi";
 
 type Schemas = components["schemas"];
 type Plan = Schemas["CandidateEvaluationPlanView"];
@@ -56,6 +58,9 @@ export function CandidateEvaluationPreview({
     );
   const [suiteId, setSuiteId] = useState<string>();
   const [version, setVersion] = useState(1);
+  const [checkedAssignment, setCheckedAssignment] = useState<CheckedAssignment>();
+  const [locked, setLocked] = useState(false);
+  const original = useRef<EvaluationStartAttempt | null>(null);
   const cache = [
     principal.selected_tenant_id,
     principal.principal_id,
@@ -143,6 +148,8 @@ export function CandidateEvaluationPreview({
           principal={principal}
           candidate={candidate}
           actions={actions}
+          disabled={locked}
+          onCheckedChange={setCheckedAssignment}
         />
         {suites.isError ? (
           <Alert type="error" title="评测套件读取失败" description={suites.error.message} />
@@ -151,7 +158,7 @@ export function CandidateEvaluationPreview({
           aria-label="核对用评测套件"
           placeholder="选择已登记的套件"
           value={suiteId}
-          disabled={check.isPending}
+          disabled={locked || check.isPending}
           options={
             suites.isError
               ? []
@@ -173,7 +180,7 @@ export function CandidateEvaluationPreview({
           <Select
             aria-label="核对用套件版本"
             value={version}
-            disabled={check.isPending}
+            disabled={locked || check.isPending}
             options={Array.from({ length: Math.min(selected.current_version, 100) }, (_, i) => ({
               value: selected.current_version - i,
               label: `版本 ${selected.current_version - i}`,
@@ -190,20 +197,29 @@ export function CandidateEvaluationPreview({
         <Button
           onClick={() => check.mutate()}
           loading={check.isPending}
-          disabled={!fixed || suites.isError}
+          disabled={locked || !fixed || suites.isError}
         >
           核对评测配置
         </Button>
         {check.isError ? (
           <Alert type="error" title="评测配置核对未完成" description={check.error.message} />
         ) : null}
+        <EvaluationRunStart
+          principal={principal}
+          candidate={candidate}
+          plan={current?.configuration_status === "matches" ? current : undefined}
+          checked={checkedAssignment}
+          actions={actions}
+          original={original}
+          onLockChange={setLocked}
+        />
         {current ? (
           <>
             <Alert
               type={current.configuration_status === "matches" ? "info" : "warning"}
               title={
                 current.configuration_status === "matches"
-                  ? "固定配置一致，实际评测未开始"
+                  ? "固定配置一致，可提交运行检查"
                   : "配置存在差异，请先修正"
               }
               description="模型调用、预算与执行服务仍需完成实际运行验证；本次核对不替代执行时的权限和条件检查。"
@@ -216,7 +232,7 @@ export function CandidateEvaluationPreview({
               <Descriptions.Item label="数据集版本">
                 {current.dataset.version} · {current.dataset.checksum}
               </Descriptions.Item>
-              <Descriptions.Item label="运行状态">未开始</Descriptions.Item>
+              <Descriptions.Item label="运行状态">在评测记录中查询实际进展</Descriptions.Item>
               <Descriptions.Item label="发布资格">未授予</Descriptions.Item>
             </Descriptions>
             <List

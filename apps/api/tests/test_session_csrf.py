@@ -397,6 +397,7 @@ def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> No
         "/api/v1/evaluation-datasets/11111111-1111-4111-8111-111111111111/versions/1/case-input-registrations",
         "/api/v1/evaluation-suites",
         "/api/v1/employee-releases/00000000-0000-0000-0000-000000000001/evaluation-previews",
+        "/api/v1/employee-releases/00000000-0000-0000-0000-000000000001/evaluation-runs",
     ],
 )
 def test_document_source_mutation_requires_cookie_csrf_origin_and_authentication(path: str) -> None:
@@ -422,6 +423,10 @@ def test_document_source_mutation_requires_cookie_csrf_origin_and_authentication
         client.cookies.clear()
         anonymous = client.post(path, json={})
         assert anonymous.status_code == 401
+        if path.endswith("/evaluation-runs"):
+            for response in (missing, foreign, anonymous):
+                assert response.headers["cache-control"] == "no-store"
+                assert "Cookie" in response.headers["vary"]
 
 
 def test_allowed_browser_origin_schedule_delete_preflight_is_allowed() -> None:

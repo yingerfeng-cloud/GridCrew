@@ -58,9 +58,8 @@ class SqlPublicationFundingReader:
         except SQLAlchemyError:
             raise PublicationFundingUnavailable("Shared funding ledger is unavailable") from None
 
-    async def read_in_session(
-        self, session: AsyncSession, tenant: UUID
-    ) -> FundingLedgerFacts | None:
+    @staticmethod
+    async def read_in_session(session: AsyncSession, tenant: UUID) -> FundingLedgerFacts | None:
         """Read the same aggregates inside an already locked publication transaction."""
         pool = await session.scalar(
             select(ModelBudgetPool).where(ModelBudgetPool.profile_key == FUNDING_PROFILE)

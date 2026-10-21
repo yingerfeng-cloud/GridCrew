@@ -318,7 +318,8 @@ class EvaluationRunSqlFixture(EvaluationRunFixture):
     async def execute(self, *_: object) -> None:
         pass
 
-    async def get(self, cls: type[Any], key: Any) -> Any:
+    async def get(self, cls: type[Any], key: Any, *, populate_existing: bool = False) -> Any:
+        assert isinstance(populate_existing, bool)
         for row in (*self.rows.get(cls, []), *self.journals.rows.get(cls, [])):
             actual = tuple(getattr(row, c.key) for c in cls.__mapper__.primary_key)
             if actual == (key if isinstance(key, tuple) else (key,)):

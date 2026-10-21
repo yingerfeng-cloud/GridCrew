@@ -1036,7 +1036,8 @@ export interface paths {
     /** Runs */
     get: operations["list_candidate_evaluation_runs"];
     put?: never;
-    post?: never;
+    /** Start */
+    post: operations["start_candidate_evaluation_run"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4416,6 +4417,29 @@ export interface components {
        */
       workspace_id: string;
     };
+    /**
+     * CreateEvaluationRunRequest
+     * @description Public complete-suite creation requires explicit independent human handling.
+     */
+    CreateEvaluationRunRequest: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      human_approval: components["schemas"]["TaskAgentHumanAssignment"];
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Suite Id
+       * Format: uuid
+       */
+      suite_id: string;
+      /** Suite Version */
+      suite_version: number;
+    };
     /** CreateEvaluationSuite */
     CreateEvaluationSuite: {
       /** Business Key */
@@ -6437,6 +6461,28 @@ export interface components {
       items: components["schemas"]["EvaluationRunView"][];
       /** Next Offset */
       next_offset: number | null;
+    };
+    /** EvaluationRunReceipt */
+    EvaluationRunReceipt: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /** Tasks */
+      tasks: components["schemas"]["EvaluationCaseTaskReference"][];
     };
     /** EvaluationRunView */
     EvaluationRunView: {
@@ -15773,6 +15819,88 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EvaluationRunPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  start_candidate_evaluation_run: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateEvaluationRunRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvaluationRunReceipt"];
         };
       };
       /** @description Unauthorized */

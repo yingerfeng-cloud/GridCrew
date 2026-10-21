@@ -39,6 +39,12 @@ class StartEvaluationRun(FrozenContract):
         return self
 
 
+class CreateEvaluationRunRequest(StartEvaluationRun):
+    """Public complete-suite creation requires explicit independent human handling."""
+
+    human_approval: TaskAgentHumanAssignment
+
+
 class EvaluationCaseInputs(FrozenContract):
     case_id: CaseId
     goal_input: PayloadReference

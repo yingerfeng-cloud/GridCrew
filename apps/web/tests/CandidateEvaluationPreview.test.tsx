@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { CandidateEvaluationPreview } from "../src/CandidateEvaluationPreview";
 import candidateFixture from "./fixtures/candidate-history.json";
+import { startVectors } from "./evaluationStartVectors";
 
 type Schemas = components["schemas"];
 const candidate = candidateFixture.receipt as Schemas["AssemblyCandidateView"];
@@ -139,7 +140,7 @@ it("sends exact selected references and shows matching configuration as not star
   vi.stubGlobal("fetch", fetch);
   mount();
   await selectSuite();
-  await screen.findByText("固定配置一致，实际评测未开始");
+  await screen.findByText("固定配置一致，可提交运行检查");
   expect(screen.getByText(result.configuration_checksum)).toBeInTheDocument();
   expect(screen.getByText("完整案例计划（全部未运行）")).toBeInTheDocument();
   expect(screen.getByText("未授予")).toBeInTheDocument();
@@ -189,7 +190,7 @@ it("rejects a response for another candidate instead of displaying cached succes
   mount();
   await selectSuite();
   await screen.findByText("评测配置核对未完成");
-  expect(screen.queryByText("固定配置一致，实际评测未开始")).not.toBeInTheDocument();
+  expect(screen.queryByText("固定配置一致，可提交运行检查")).not.toBeInTheDocument();
 });
 
 it("hides a completed comparison when its suite is removed from the current readable list", async () => {
@@ -206,11 +207,11 @@ it("hides a completed comparison when its suite is removed from the current read
   );
   const client = mount();
   await selectSuite();
-  await screen.findByText("固定配置一致，实际评测未开始");
+  await screen.findByText("固定配置一致，可提交运行检查");
   withdrawn = true;
   await client.invalidateQueries({ queryKey: ["candidate-evaluation-suites"] });
   await waitFor(() =>
-    expect(screen.queryByText("固定配置一致，实际评测未开始")).not.toBeInTheDocument(),
+    expect(screen.queryByText("固定配置一致，可提交运行检查")).not.toBeInTheDocument(),
   );
 });
 
@@ -240,4 +241,102 @@ it("does not label missing historical position cases as a complete plan", async 
   await selectSuite();
   await screen.findByText("案例计划尚未生成");
   expect(screen.queryByText("完整案例计划（全部未运行）")).not.toBeInTheDocument();
+});
+
+it("carries the checked independent humans and fixed suite through the actual parent into start", async () => {
+  const f = startVectors();
+  const suiteValue = {
+    id: f.plan.suite_id,
+    tenant_id: f.principal.selected_tenant_id,
+    organization_id: f.candidate.snapshot.scope.organization_id,
+    workspace_id: f.candidate.evaluation_workspace_id,
+    name: "合成三轮套件",
+    current_version: f.plan.suite_version,
+  };
+  const fetch = vi.fn((url: string, init?: RequestInit) => {
+    if (url.includes("/users?"))
+      return json({
+        items: [
+          {
+            id: f.checked.human_approval.approver_principal_id,
+            display_name: "合成主审批人",
+            actor_type: "human",
+            status: "active",
+            membership_status: "active",
+          },
+          {
+            id: f.checked.human_approval.escalation_principal_id,
+            display_name: "合成升级接手人",
+            actor_type: "human",
+            status: "active",
+            membership_status: "active",
+          },
+        ],
+        next_cursor: null,
+      });
+    if (url.includes("approval-assignments/check")) return json(f.checked);
+    if (url.includes("/evaluation-suites?")) return json({ items: [suiteValue], has_more: false });
+    if (url.includes(`/evaluation-suites/${suiteValue.id}/versions/`))
+      return json({
+        suite: suiteValue,
+        snapshot: { tenant_id: f.principal.selected_tenant_id, version: f.plan.suite_version },
+        checksum: f.plan.suite_checksum,
+      });
+    if (url.endsWith("/evaluation-previews")) return json(f.plan);
+    if (url.endsWith("/evaluation-runs") && init?.method === "POST") {
+      expect(init.body).toBe(
+        JSON.stringify({
+          release_id: f.candidate.release_id,
+          candidate_checksum: f.candidate.checksum,
+          suite_id: f.plan.suite_id,
+          suite_version: f.plan.suite_version,
+          suite_checksum: f.plan.suite_checksum,
+          human_approval: f.checked.human_approval,
+        }),
+      );
+      return new Response(JSON.stringify(f.receipt), {
+        status: 202,
+        headers: { Location: `/api/v1/evaluation-runs/${f.run.run_id}` },
+      });
+    }
+    if (url.endsWith(`/evaluation-runs/${f.run.run_id}`)) return json(f.run);
+    throw new Error(`Unexpected declared software request ${url}`);
+  });
+  vi.stubGlobal("fetch", fetch);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <CandidateEvaluationPreview
+        principal={f.principal}
+        candidate={f.candidate}
+        actions={[...actions, "evaluation:run", "task:create", "identity:read"]}
+      />
+    </QueryClientProvider>,
+  );
+  async function choose(name: string, label: string) {
+    fireEvent.mouseDown(await screen.findByRole("combobox", { name }));
+    const option = (await screen.findAllByText(label)).at(-1);
+    if (!option) throw new Error("Missing software directory option");
+    fireEvent.click(option);
+  }
+  await choose("核对用评测套件", "合成三轮套件");
+  await waitFor(() => expect(screen.getByRole("button", { name: "核对评测配置" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "核对评测配置" }));
+  await screen.findByText("固定配置一致，可提交运行检查");
+  expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeDisabled();
+  await choose("主审批人", "合成主审批人");
+  await choose("升级接手人", "合成升级接手人");
+  fireEvent.click(screen.getByRole("button", { name: "检查人工指派" }));
+  await screen.findByText("人工指派范围检查通过");
+  await waitFor(() => expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
+  await screen.findByText("评测任务已登记，尚未评分");
+  expect(screen.getByRole("combobox", { name: "核对用评测套件" })).toBeDisabled();
+  expect(
+    fetch.mock.calls.filter(
+      ([url, init]) => url.endsWith("/evaluation-runs") && init?.method === "POST",
+    ),
+  ).toHaveLength(1);
 });

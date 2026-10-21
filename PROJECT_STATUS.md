@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+最新产品增量为[评测启动准入与界面](docs/tasks/GridCrew_M3_S5_评测启动准入与界面执行记录.md)：公开创建承接原三轮／180 指派，当前 Worker 库存、两家账户／价格与共享资金在新写入和提交前核对，最终再验授权／候选；独立人工指派、原键恢复及回执后查询接通。验证及保留失败见记录，当前精确计量／运行资产、真实生成／评测／浏览器和完整门禁仍待完成。
+
 最新准备为[浏览器装配验收入口](docs/tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md)：三岗位保存／续编、并发冲突和候选回读脚本、私有引用及真实会话加载已补齐，19 项配置软件检查及类型／lint／用例发现通过。实际浏览器执行为零，预览保持关闭，界面与完整运行验收仍待完成。
 
 最近产品增量为[模型物理交换观测](docs/tasks/GridCrew_M3_S3_模型物理交换观测执行记录.md)：原 Gateway 发送层采集实际尝试／耗时／协议结果和报告用量，未知费用保持未知；观测故障和恢复不会引发重发，默认租户诊断排除跨租户模型汇总。469 项相关软件、四项本机 Temporal 和五项旧 History 验证通过。完整 CLI／真实计量与预算／账单指标仍待落实。
