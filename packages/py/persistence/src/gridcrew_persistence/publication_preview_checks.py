@@ -180,14 +180,14 @@ class SqlPublicationPreviewChecks:
         subject: AuthorizationSubject,
     ) -> tuple[PublicationPermit, DocumentPublicationIntent]:
         c = opening.decision.inputs.context
-        if c.purpose not in {"sandbox", "evaluation"} or (
+        if c.purpose not in {"sandbox", "evaluation", "formal"} or (
             subject.tenant_id,
             subject.principal_id,
         ) != (
             c.scope.tenant_id,
             c.actor_principal_id,
         ):
-            raise InvalidMutation("Publication preview is limited to its isolated acceptance actor")
+            raise InvalidMutation("Publication preview requires its exact acceptance actor")
         task = await session.scalar(
             select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
         )
@@ -210,6 +210,23 @@ class SqlPublicationPreviewChecks:
             != ("assembly", "executable", c.release.version, c.release.checksum, c.release.checksum)
         ):
             raise InvalidMutation("Preview needs its unchanged active assembled release")
+        formal = (
+            isinstance(task.input_manifest, dict) and task.input_manifest.get("purpose") == "formal"
+        )
+        if formal or c.purpose == "formal":
+            from gridcrew_persistence.formal_task_sources import (
+                require_current_formal_task,
+                require_formal_requester,
+            )
+
+            if not formal or c.purpose != "formal":
+                raise InvalidMutation("Formal preview purpose differs from its original Task")
+            binding = await require_current_formal_task(session, task)
+            if binding.execution_principal_id != c.actor_principal_id:
+                raise InvalidMutation("Formal preview has another original execution identity")
+            await require_formal_requester(
+                session, task, self.authorization, str(c.correlation_id), c.correlation_id.hex
+            )
         body = AssembledReleaseSnapshot.model_validate(release.snapshot)
         if body.scope != c.release.scope or (
             task.organization_id,

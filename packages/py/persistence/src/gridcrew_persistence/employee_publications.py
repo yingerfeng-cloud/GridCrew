@@ -445,8 +445,9 @@ class SqlEmployeePublications:
         async with self.sessions() as session:
             return await self._latest(session, tenant, employee)
 
+    @staticmethod
     async def _receipt(
-        self, session: AsyncSession, tenant: UUID, identity: UUID
+        session: AsyncSession, tenant: UUID, identity: UUID
     ) -> EmployeePublicationReceipt | None:
         gate = await session.scalar(
             select(EvaluationGateDecision).where(

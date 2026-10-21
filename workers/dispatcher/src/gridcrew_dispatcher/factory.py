@@ -23,6 +23,10 @@ from gridcrew_persistence.employee_publication_factory import SqlPublicationComp
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
+from gridcrew_persistence.formal_task_start import (
+    SqlAssembledTaskStartQualification,
+    SqlFormalTaskStartQualification,
+)
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
@@ -78,15 +82,16 @@ def task_start_qualification(
         environment=settings.env.value,
         deployment_catalog=catalog,
     )
-    return SqlEvaluationTaskStartQualification(
+    humans = TaskHumanAssignmentValidator(
+        authorization,
+        IdentityService(authorization, SqlIdentityStore.from_engine(engine)),
+    )
+    evaluation = SqlEvaluationTaskStartQualification(
         sessions,
         authorization,
         execution,
         SqlEvaluationActorReader(sessions),
-        TaskHumanAssignmentValidator(
-            authorization,
-            IdentityService(authorization, SqlIdentityStore.from_engine(engine)),
-        ),
+        humans,
         GatewayEvaluationJournalReader(
             ReadOnlyJournalGateway(
                 RegistryDiagnosticAuthority(authorization, registry, environments)
@@ -94,4 +99,9 @@ def task_start_qualification(
             environments,
         ),
         current_rules=pinned_evaluation_rules,
+    )
+    return SqlAssembledTaskStartQualification(
+        sessions,
+        evaluation,
+        SqlFormalTaskStartQualification(sessions, authorization, execution, humans),
     )

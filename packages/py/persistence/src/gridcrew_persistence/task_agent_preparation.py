@@ -645,6 +645,7 @@ class SqlTaskAgentPreparer:
                 organization_id=task.organization_id,
                 workspace_id=task.workspace_id,
                 evaluation_context_id=manifest.evaluation_context_id,
+                task_id=task.id if manifest.purpose == "formal" else None,
             )
             if qualified.checksum != release.checksum:
                 raise InvalidMutation("Task release changed during current qualification")

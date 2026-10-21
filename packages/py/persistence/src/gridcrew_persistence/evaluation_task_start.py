@@ -50,6 +50,10 @@ async def assembled_task_start_source(
     session: AsyncSession, task: Task, release: EmployeeRelease
 ) -> TaskCreationSource:
     manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+    if manifest.purpose == "formal":
+        from gridcrew_persistence.formal_task_sources import formal_task_start_source
+
+        return await formal_task_start_source(session, task, release)
     assignment = await session.scalar(
         select(EvaluationCaseTask).where(
             EvaluationCaseTask.tenant_id == task.tenant_id, EvaluationCaseTask.task_id == task.id

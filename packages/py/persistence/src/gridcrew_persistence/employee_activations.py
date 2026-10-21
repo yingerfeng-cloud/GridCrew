@@ -173,8 +173,9 @@ class SqlEmployeeActivations:
                 raise InvalidMutation("Workspace membership has an invalid current status")
             return status
 
+    @staticmethod
     async def _receipt(
-        self, session: AsyncSession, tenant: UUID, operation: UUID
+        session: AsyncSession, tenant: UUID, operation: UUID
     ) -> EmployeeActivationReceipt | None:
         event = await session.scalar(
             select(OutboxEvent).where(

@@ -117,7 +117,12 @@ class QualifiedReleaseRecord:
 
 class ExecutionFactStore(Protocol):
     async def get_release_qualification(
-        self, tenant_id: UUID, release_id: UUID, *, workspace_id: UUID | None
+        self,
+        tenant_id: UUID,
+        release_id: UUID,
+        *,
+        workspace_id: UUID | None,
+        task_id: UUID | None = None,
     ) -> QualifiedReleaseRecord | None: ...
 
     async def list_employee_releases(
@@ -179,6 +184,7 @@ class ExecutionFactService:
         organization_id: UUID,
         workspace_id: UUID | None,
         evaluation_context_id: UUID | None,
+        task_id: UUID | None = None,
     ) -> EmployeeReleaseRecord:
         """Qualify an authorized read; callers must separately authorize Task/call actions."""
         record = await self._store.get_employee_release(subject.tenant_id, release_id)
@@ -197,8 +203,16 @@ class ExecutionFactService:
                 owner_principal_id=record.owner_principal_id, status=record.status
             ),
         )
-        qualified = await self._store.get_release_qualification(
-            subject.tenant_id, release_id, workspace_id=workspace_id
+        if task_id is not None and purpose is not ReleasePurpose.FORMAL:
+            raise InvalidMutation("Only a formal Task can use an original workspace binding")
+        qualified = (
+            await self._store.get_release_qualification(
+                subject.tenant_id, release_id, workspace_id=workspace_id, task_id=task_id
+            )
+            if task_id is not None
+            else await self._store.get_release_qualification(
+                subject.tenant_id, release_id, workspace_id=workspace_id
+            )
         )
         if qualified is None or qualified.record != record:
             raise InvalidMutation("release qualification is unavailable or changed")

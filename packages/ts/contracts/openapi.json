@@ -2914,6 +2914,132 @@
         "title": "CreateEvidenceRequest",
         "type": "object"
       },
+      "CreateFormalTaskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "activation_revision": {
+            "minimum": 1.0,
+            "title": "Activation Revision",
+            "type": "integer"
+          },
+          "approver_principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Principal Id"
+          },
+          "budget_round_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+            "title": "Budget Round Key",
+            "type": "string"
+          },
+          "business_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Business Key",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "employee_release_id": {
+            "format": "uuid",
+            "title": "Employee Release Id",
+            "type": "string"
+          },
+          "escalation_principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Principal Id"
+          },
+          "goal": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Goal",
+            "type": "string"
+          },
+          "goal_input": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "release_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Release Checksum",
+            "type": "string"
+          },
+          "require_approval": {
+            "default": false,
+            "title": "Require Approval",
+            "type": "boolean"
+          },
+          "risk_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PayloadReference"
+            },
+            "maxItems": 31,
+            "title": "Sources",
+            "type": "array"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "business_key",
+          "employee_id",
+          "workspace_id",
+          "employee_release_id",
+          "activation_revision",
+          "release_checksum",
+          "goal",
+          "risk_level",
+          "goal_input",
+          "budget_round_key",
+          "reason"
+        ],
+        "title": "CreateFormalTaskRequest",
+        "type": "object"
+      },
       "CreateKnowledgeSnapshotRequest": {
         "additionalProperties": false,
         "properties": {
@@ -34076,7 +34202,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTaskRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateTaskRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateFormalTaskRequest"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },
@@ -34142,6 +34276,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Create Task",

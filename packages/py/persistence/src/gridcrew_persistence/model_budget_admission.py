@@ -22,6 +22,7 @@ from gridcrew_application.model_egress_capture import record_model_policy
 from gridcrew_application.policy import Action, AuthorizationService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
@@ -147,7 +148,23 @@ class SqlTaskModelBudgetAdmission:
                 EmployeeEvaluationContext.workspace_id == task.workspace_id,
             )
         )
-        actor_id = evaluation.principal_id if evaluation is not None else employee.principal_id
+        try:
+            manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        except ValueError:
+            raise InvalidMutation("Model Task has no valid fixed execution purpose") from None
+        if manifest.employee_id != employee.id:
+            raise InvalidMutation("Model Task manifest belongs to another employee")
+        if manifest.purpose == "formal":
+            if evaluation is not None or manifest.execution_principal_id != employee.principal_id:
+                raise AuthorizationDenied("Formal Task cannot borrow an isolated execution context")
+            actor_id = employee.principal_id
+        else:
+            if evaluation is None or (
+                manifest.execution_principal_id,
+                manifest.evaluation_context_id,
+            ) != (evaluation.principal_id, evaluation.id):
+                raise AuthorizationDenied("Model Task has no exact original isolated context")
+            actor_id = evaluation.principal_id
         actor = await session.get(Principal, actor_id)
         if actor is None or actor.actor_type not in {"digital_employee", "service"}:
             raise AuthorizationDenied("Model actor has no supported server identity")
@@ -164,10 +181,13 @@ class SqlTaskModelBudgetAdmission:
             subject,
             release.id,
             employee_id=employee.id,
-            purpose=ReleasePurpose.EVALUATION if evaluation is not None else ReleasePurpose.FORMAL,
+            purpose=ReleasePurpose.FORMAL
+            if manifest.purpose == "formal"
+            else ReleasePurpose.EVALUATION,
             organization_id=task.organization_id,
             workspace_id=task.workspace_id,
             evaluation_context_id=evaluation.id if evaluation is not None else None,
+            task_id=task.id if manifest.purpose == "formal" else None,
         )
         # Qualification checks immutable bytes, current dependencies, context and purpose.
         from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot

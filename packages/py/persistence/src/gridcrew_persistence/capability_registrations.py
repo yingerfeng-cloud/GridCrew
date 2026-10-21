@@ -34,6 +34,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.formal_task_sources import (
+    require_current_formal_task,
+    require_formal_requester,
+)
 from gridcrew_persistence.models import ActivityOperation, Principal, Task, WorkflowExecutionChain
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 
@@ -75,6 +79,20 @@ class SqlCapabilityRegistrations:
             or actor.status != "active"
         ):
             raise AuthorizationDenied("Capability registration actor is unavailable")
+        formal = (
+            isinstance(task.input_manifest, dict) and task.input_manifest.get("purpose") == "formal"
+        )
+        if formal:
+            if c.purpose != "formal":
+                raise InvalidMutation("Formal Task cannot borrow another capability purpose")
+            binding = await require_current_formal_task(session, task)
+            if binding.execution_principal_id != actor.id:
+                raise AuthorizationDenied("Formal capability call has another execution principal")
+            await require_formal_requester(
+                session, task, self._authorization, str(c.correlation_id), c.correlation_id.hex
+            )
+        elif c.purpose == "formal":
+            raise InvalidMutation("Formal capability purpose has no original formal Task")
         context, decision = await self._authorization.authorize(
             principal_id=actor.id,
             actor_type=ActorType(actor.actor_type),

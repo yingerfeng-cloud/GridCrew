@@ -177,6 +177,7 @@ from gridcrew_contracts import (
     WorkspaceList,
     WorkspaceView,
 )
+from gridcrew_contracts.formal_tasks import CreateFormalTaskRequest
 from gridcrew_contracts.task_agent_approval_review import TaskAgentApprovalReview
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_contracts.task_publication_recovery import TaskPublicationRecoveryView
@@ -199,6 +200,7 @@ from gridcrew_api.evaluation_dataset_routes import register_evaluation_dataset_r
 from gridcrew_api.evaluation_query_routes import register_evaluation_query_routes
 from gridcrew_api.evaluation_run_routes import register_evaluation_run_routes
 from gridcrew_api.evaluation_suite_routes import register_evaluation_suite_routes
+from gridcrew_api.formal_tasks import formal_task_service
 from gridcrew_api.knowledge_routes import register_knowledge_routes
 from gridcrew_api.model_budget_routes import register_model_budget_routes
 from gridcrew_api.model_call_routes import register_model_call_routes
@@ -351,6 +353,7 @@ def _register_middleware(app: FastAPI) -> None:
                             "/api/v1/evaluation-runs/",
                             "/api/v1/employee-publication-operations/",
                             "/api/v1/employee-activation-operations/",
+                            "/api/v1/tasks",
                         )
                     )
                     or (
@@ -2257,15 +2260,21 @@ def _register_routes(app: FastAPI) -> None:
             404: ERROR_RESPONSE,
             409: ERROR_RESPONSE,
             422: ERROR_RESPONSE,
+            503: ERROR_RESPONSE,
         },
         tags=["tasks"],
     )
     async def create_task(
         request: Request,
-        payload: CreateTaskRequest,
+        payload: CreateTaskRequest | CreateFormalTaskRequest,
+        response: Response,
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
         idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     ) -> TaskView:
+        if isinstance(payload, CreateFormalTaskRequest):
+            record = await formal_task_service(request).create(subject, payload, idempotency_key)
+            response.headers["Location"] = f"/api/v1/tasks/{record.id}"
+            return _task_view(record)
         record = await _runtime(request).tasks.create_task(
             subject,
             business_key=payload.business_key,

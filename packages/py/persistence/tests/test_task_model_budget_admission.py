@@ -17,11 +17,13 @@ from gridcrew_application import (
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.policy import AuthorizationService
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
+from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.runtime_policies import (
     BudgetLimits,
     ModelPolicyDefinition,
     RuntimePolicySnapshot,
 )
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose
@@ -130,6 +132,13 @@ class Fixture:
         )
         self.employee = SimpleNamespace(id=self.release.digital_employee_id, principal_id=uuid4())
         self.evaluation = SimpleNamespace(id=uuid4(), principal_id=self.actor)
+        self.task.input_manifest = TaskAgentInputManifest(
+            purpose="evaluation",
+            employee_id=self.employee.id,
+            execution_principal_id=self.actor,
+            evaluation_context_id=self.evaluation.id,
+            goal_input=PayloadReference(artifact_id=uuid4(), artifact_version=1, checksum="e" * 64),
+        ).model_dump(mode="json")
         self.rows: Iterator[object] = iter(
             (self.task, self.release, self.employee, self.evaluation)
         )
@@ -163,7 +172,12 @@ class Fixture:
 
     async def get(self, _: object, identity: UUID) -> Principal:
         return Principal(
-            id=identity, actor_type="human" if identity == self.requester else "service"
+            id=identity,
+            actor_type="human"
+            if identity == self.requester
+            else "digital_employee"
+            if identity == self.employee.principal_id
+            else "service",
         )
 
     async def scalars(self, _: object) -> SimpleNamespace:
@@ -217,11 +231,35 @@ async def test_disabled_or_different_policy_never_allocates_budget() -> None:
 
 async def test_formal_task_forwards_formal_qualification_without_isolated_context() -> None:
     f = Fixture()
+    original = TaskAgentInputManifest.model_validate(f.task.input_manifest)
+    f.task.input_manifest = original.model_copy(
+        update={
+            "purpose": "formal",
+            "execution_principal_id": f.employee.principal_id,
+            "evaluation_context_id": None,
+        }
+    ).model_dump(mode="json")
     f.rows = iter((f.task, f.release, f.employee, None))
     grant = await f.admission.verify_operation(cast(AsyncSession, f), f.operation)
     assert grant.context.principal_id == f.employee.principal_id
     assert f.qualification_calls[0]["purpose"] is ReleasePurpose.FORMAL
     assert f.qualification_calls[0]["evaluation_context_id"] is None
+    assert f.qualification_calls[0]["task_id"] == f.task.id
+
+
+async def test_isolated_assignment_cannot_promote_a_formal_manifest() -> None:
+    f = Fixture()
+    original = TaskAgentInputManifest.model_validate(f.task.input_manifest)
+    f.task.input_manifest = original.model_copy(
+        update={
+            "purpose": "formal",
+            "execution_principal_id": f.employee.principal_id,
+            "evaluation_context_id": None,
+        }
+    ).model_dump(mode="json")
+    with pytest.raises(AuthorizationDenied, match="borrow"):
+        await f.admission.verify_operation(cast(AsyncSession, f), f.operation)
+    assert not f.qualification_calls and not f.allocation.calls
 
 
 async def test_different_policy_checksum_rejects_before_account_allocation() -> None:

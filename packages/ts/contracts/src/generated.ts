@@ -4412,6 +4412,62 @@ export interface components {
       /** Workspace Id */
       workspace_id?: string | null;
     };
+    /** CreateFormalTaskRequest */
+    CreateFormalTaskRequest: {
+      /** Activation Revision */
+      activation_revision: number;
+      /** Approver Principal Id */
+      approver_principal_id?: string | null;
+      /** Budget Round Key */
+      budget_round_key: string;
+      /** Business Key */
+      business_key: string;
+      /**
+       * Employee Id
+       * Format: uuid
+       */
+      employee_id: string;
+      /**
+       * Employee Release Id
+       * Format: uuid
+       */
+      employee_release_id: string;
+      /** Escalation Principal Id */
+      escalation_principal_id?: string | null;
+      /** Goal */
+      goal: string;
+      goal_input: components["schemas"]["PayloadReference"];
+      /** Reason */
+      reason: string;
+      /** Release Checksum */
+      release_checksum: string;
+      /**
+       * Require Approval
+       * @default false
+       */
+      require_approval: boolean;
+      /**
+       * Risk Level
+       * @enum {string}
+       */
+      risk_level: "low" | "medium" | "high" | "critical";
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      schema_version: 2;
+      /**
+       * Sources
+       * @default []
+       */
+      sources: components["schemas"]["PayloadReference"][];
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
     /** CreateKnowledgeSnapshotRequest */
     CreateKnowledgeSnapshotRequest: {
       metadata: components["schemas"]["CreateRegistryObjectRequest"];
@@ -23486,7 +23542,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateTaskRequest"];
+        "application/json":
+          | components["schemas"]["CreateTaskRequest"]
+          | components["schemas"]["CreateFormalTaskRequest"];
       };
     };
     responses: {
@@ -23537,6 +23595,15 @@ export interface operations {
       };
       /** @description Unprocessable Content */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };
