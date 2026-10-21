@@ -6,9 +6,7 @@ import asyncio
 import hashlib
 import json
 import os
-import re
 import shutil
-import subprocess
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,15 +19,19 @@ from asyncpg import PostgresError  # type: ignore[import-untyped]
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.registry_models import VERSION_TABLES
 from sqlalchemy import inspect, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
+from scripts.m3_database_support import (
+    inspect_owned_database,
+    local_docker_command,
+    migration_head,
+)
 from tests.integration.test_m2_task_delivery import _seed_task_source
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_HEAD = "0016_m2_worker_build_scope"
-M3_HEAD = "0046_m3_evaluation_workflow"
+M3_HEAD = migration_head(ROOT)
 
 
 @pytest.mark.integration
@@ -378,35 +380,20 @@ def owned_url() -> str:
         pytest.skip("explicit owned M3-S1 database URL required")
     run = os.environ.get("GRIDCREW_M3_S1_TEST_RUN_ID", "")
     container = os.environ.get("GRIDCREW_M3_S1_TEST_CONTAINER_ID", "")
-    if re.fullmatch("[0-9a-f]{12}", run) is None or re.fullmatch("[0-9a-f]{64}", container) is None:
-        pytest.fail("M3-S1 migration tests require an explicit owned container identity")
-    url = make_url(value)
-    if url.database != "gridcrew_test_m3_s1_" + run or url.host != "127.0.0.1":
-        pytest.fail("M3-S1 migration tests require their own loopback database")
     docker_path = shutil.which("docker")
     if docker_path is None:
         pytest.fail("Docker is required to verify the owned M3-S1 database")
-    inspected = json.loads(
-        subprocess.check_output(  # noqa: S603
-            [docker_path, "inspect", container],
-            text=True,
-            timeout=20,
+    try:
+        inspect_owned_database(
+            local_docker_command(
+                docker_path, os.environ.get("GRIDCREW_M3_DATABASE_DOCKER_ENDPOINT")
+            ),
+            value,
+            run,
+            container,
         )
-    )[0]
-    ports = inspected["NetworkSettings"]["Ports"]["5432/tcp"]
-    if (
-        inspected["Id"] != container
-        or inspected["Name"] != "/gridcrew-m3-s1-20261012-" + run
-        or inspected["Config"]["Labels"].get("gridcrew.m3.s1.run") != run
-        or inspected["Image"]
-        != "sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382"
-        or not inspected["State"]["Running"]
-        or inspected["State"]["Paused"]
-        or len(ports) != 1
-        or ports[0]["HostIp"] != "127.0.0.1"
-        or int(ports[0]["HostPort"]) != url.port
-    ):
-        pytest.fail("M3-S1 migration target is not the exact owned running PostgreSQL")
+    except (OSError, ValueError):
+        pytest.fail("M3 migration target is not the exact owned local PostgreSQL")
     return value
 
 

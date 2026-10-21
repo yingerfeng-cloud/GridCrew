@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 仅准备/审阅；实际执行需用户恢复暂停，前端与模型不启动。
+
 - [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)
 
 - [M3 独立合成资料服务](M3_SYNTHETIC_DOCUMENT_SERVICE.md)

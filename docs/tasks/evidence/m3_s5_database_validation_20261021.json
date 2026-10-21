@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "status": "database_validation_prepared_offline_not_runtime_acceptance",
+  "input_commit": "7e105a63286dcbc3c4641003136538213ebd0c64",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "modified_files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "bytes": 42489,
+      "sha256": "a307d42bf379867aebeee7ab9ba4bf5659903a7f28962124993af02ab5fdec58"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 16844,
+      "sha256": "61ab6f5c81882ac0461f2c675c81199753960b90e3d216ff3d9160a055b4242b"
+    },
+    {
+      "path": "docs/runbooks/M3_DATABASE_VALIDATION.md",
+      "bytes": 5162,
+      "sha256": "701c3665b5702a9a66f224363e1361497cd1144d52912d1127c83bf9ed4eaac2"
+    },
+    {
+      "path": "docs/runbooks/index.md",
+      "bytes": 1370,
+      "sha256": "3e00bf01b604902fec090ee506ae25e76c2e42c8274a287a8106949b88ad4d05"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_数据库复验入口准备记录.md",
+      "bytes": 3855,
+      "sha256": "77276842ab91d94ac7de385c0635b9be497cd340d9d7b6f5728737bcf459e0c4"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 60705,
+      "sha256": "6b4a53bcaa7fc8efee13fc485327540efb7fe7b61f19b7a9a27c0c5e1d6432a1"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 46506,
+      "sha256": "580357b474c3e7e0b162ad65dbf50ac0b8a03086a879175410b0a3cd95ed37ab"
+    },
+    {
+      "path": "scripts/m3_database_support.py",
+      "bytes": 10901,
+      "sha256": "323ffebdb349d96b77cacd0fe7fd91375f292facca8e19af54f70e7720a3605c"
+    },
+    {
+      "path": "scripts/prepare_m3_database_validation.py",
+      "bytes": 5319,
+      "sha256": "81f31d7720042053488613b98e5540ccba7d845167b7cc0bf855fba615b21296"
+    },
+    {
+      "path": "scripts/verify_m3_database.py",
+      "bytes": 19606,
+      "sha256": "8137bc7fc2eb3dc92c378bd3e2ed9931648d161302b1bda554e8ff0588a5360f"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 33455,
+      "sha256": "2b27797b1401bfa3f7cd770e9c7f78edb57e821f1a95872dfc4fd126f621094c"
+    },
+    {
+      "path": "tests/integration/test_m3_release_execution_schema.py",
+      "bytes": 5204,
+      "sha256": "913f35a1d8653324ef962c8c76a89f4d012241907e3ffd6bcbcdb5b6351fc207"
+    },
+    {
+      "path": "tests/test_m3_database_validation.py",
+      "bytes": 15608,
+      "sha256": "e21d91b240a67da6d7ea5425d875baaa803bca043ce8694131cdb3c5e8acf5e8"
+    }
+  ],
+  "offline_verification": {
+    "passed": 128,
+    "new_cases": 43,
+    "failed": 0,
+    "scope": "prepared gate, schema shape, result reader; not PostgreSQL runtime"
+  },
+  "database_verification": {
+    "modules": 18,
+    "collected": 129,
+    "executed": 0,
+    "status": "not_run_user_paused",
+    "migration_head": "0051_m3_schedule_occurrence",
+    "collection": {
+      "path": ".tools/m3-database-validation-20261021/database-collection.json",
+      "bytes": 17487,
+      "sha256": "3bc6e843cb0cfad85a03a847ea492a6d92b28b1d46282d7295259b76d073fc54"
+    }
+  },
+  "private_plan": {
+    "path": ".tools/m3-database-validation-20261021/pack/plan.json",
+    "bytes": 2101,
+    "sha256": "913be187aaa9ef3f0b1f97977d41f0eecbadada6e32ba150b011141a993f131d"
+  },
+  "planned_resources": {
+    "project": "gridcrew-m3-db-4bf8911e03da",
+    "container": "gridcrew-m3-db-4bf8911e03da-postgres",
+    "network": "gridcrew-m3-db-4bf8911e03da-net",
+    "volume": "gridcrew-m3-db-4bf8911e03da-data",
+    "database": "gridcrew_test_m3_s1_4bf8911e03da",
+    "port": 54139,
+    "image": "postgres:18.4-bookworm@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382"
+  },
+  "protections": {
+    "path": ".tools/m3-database-validation-20261021/protections.json",
+    "bytes": 884,
+    "sha256": "45528183c1485b9d812f7e710860e71a32bdd18efb191a398d42201ae2dbece4"
+  },
+  "prior_s0_lock_manifest_difference": {
+    "path": ".tools/m3-database-validation-20261021/s0-original-manifest-differences.json",
+    "bytes": 75,
+    "sha256": "093ca3ce6175dfbb061ca8caa47cd5eadb8e2915c0625e5d56a42e13a1bd8d32"
+  },
+  "private_environment_file_contents_exported_or_hashed": false,
+  "actual_model_credentials_read_or_hashed": false,
+  "docker_calls": 0,
+  "postgresql_connections": 0,
+  "migrations_executed": 0,
+  "model_generation_calls": 0,
+  "model_cost_cny": 0,
+  "browser_or_preview_started": false,
+  "remote_ci_run": false,
+  "s8_authorized": false,
+  "requires_user_resume_for_database_execution": true,
+  "remaining": [
+    "real PostgreSQL gate",
+    "real primary/fallback, metering and billing",
+    "complete three-round version evaluation",
+    "browser and S6-S7 unified verification",
+    "separately authorized S8"
+  ],
+  "raw_checks": [
+    {
+      "path": ".tools/m3-database-validation-20261021/baseline-complete-status.json",
+      "bytes": 255,
+      "sha256": "b993a9be263702e260814a8d7e8f1d637c9e74ae23c830cd76e1a11ef4a7a4e6"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/baseline-complete.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/docs-format-status.json",
+      "bytes": 471,
+      "sha256": "38e986e898b56071fdf8360d2025378d8556f6a4a8c40660b7053b24c79d5c56"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/docs-format.log",
+      "bytes": 35,
+      "sha256": "6c1d703decf54e08cacdc49717b0bd3ef80fb48a508d8a187dccddfaddd2ca75"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/docs-new-format-status.json",
+      "bytes": 349,
+      "sha256": "2693a30598115a23edc2675372a8a5dbef4a4e6e3d78ccd436810f56d423d386"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/docs-new-format.log",
+      "bytes": 124,
+      "sha256": "c49bc0ea4a6a8e7dcfa2e9b42599610445f3bca61ed3a9b252c8cc897157189c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/format-final-status.json",
+      "bytes": 168,
+      "sha256": "1789ae893ed9721df4c9d3fb77965012af7a6a475a56d65e7e3a262c2bb2d268"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/format-final.log",
+      "bytes": 29,
+      "sha256": "1cd45a317331f7e733cab6bf43743e1eec3db1d81aeb21b15025f641a161f915"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/integration-collection-status.json",
+      "bytes": 1248,
+      "sha256": "27317ff1856b9b400e8bd2f616147953db533d8ba7874a60817dca3e1f703338"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/integration-collection.log",
+      "bytes": 15505,
+      "sha256": "d7716b59f86d7502f712f7c81e0462d29f34c73cb8b1ca4577d97bb6a839b9ab"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-complete-status.json",
+      "bytes": 137,
+      "sha256": "242ba5a7a17deb6513cd698c94b0b38d5b70e7dd0055f7502a7a0c93678a704c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-complete.log",
+      "bytes": 46,
+      "sha256": "1aef39d0ed20d253945de6ecbb2548294da10d03a665a3f8d691c588d5eec050"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-final-status.json",
+      "bytes": 136,
+      "sha256": "62854af80ba71501a3df790690948eaf1cbe0ca4d281520e3dcc0894c62fa3b1"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-final.log",
+      "bytes": 46,
+      "sha256": "1aef39d0ed20d253945de6ecbb2548294da10d03a665a3f8d691c588d5eec050"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-first-status.json",
+      "bytes": 136,
+      "sha256": "2bd335e7a428a23a954344a5c8ddd243db0cb6ed80e318ad2b7aa3c9df3a4306"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/mypy-first.log",
+      "bytes": 802,
+      "sha256": "e2b7b1af7ce0f47b9739b344c951f1b41d136efb89b4ca829a8d0ba08682683c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-final-status.json",
+      "bytes": 495,
+      "sha256": "68c8f32ea9d32643cfedb0b5d4485b4cdb3520e618c844fe829414a3f8d10096"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-final.log",
+      "bytes": 180,
+      "sha256": "9564c9dc4bef1b1ced2ae45858a4f9c584825038e8ab74ddcbceb529aa717652"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-first-status.json",
+      "bytes": 247,
+      "sha256": "82bcefcd052678e1f6f31ebea6a9c7d29248c8bfbcb8e55354ea3c4c1a927b62"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-first.log",
+      "bytes": 3938,
+      "sha256": "d3207f8631b94fa75c53788bf041607ce2720d0d5a8e420603d8b9316b12d753"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-guard-final-status.json",
+      "bytes": 539,
+      "sha256": "1b0361a4e2ca277c1031ce6627071b5ec595b9046f5d86e0552996749f00301f"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/offline-guard-final.log",
+      "bytes": 180,
+      "sha256": "8d4caa789d350603e713e17e578cc36eb8bc619cace1191b36f25f9594c4f878"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/prepare-pack-status.json",
+      "bytes": 253,
+      "sha256": "1fc57055718e317aab4b419b38559e5b7d5a231ffb4c268c17c6eb566e897f93"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/prepare-pack.log",
+      "bytes": 143,
+      "sha256": "88c42b37e6ae939b33ba34c10ec85438c88c6e3f35ccb84f6472124057fc1feb"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/quality-final-status.json",
+      "bytes": 151,
+      "sha256": "b16e16a2e245596b999694caadb6919cbfc88f13b7b43b9750500086669b40af"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/quality-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/regression-final-status.json",
+      "bytes": 540,
+      "sha256": "dd7cc0ff780f60be6872e5c1ee780ce4799a87ee1fe3d06011035def1553698e"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/regression-final.log",
+      "bytes": 180,
+      "sha256": "12a50e6a4b911c1d903c5ba20ae4bf035334ffa0e3cd962d8c36f4f4c7ee02d8"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/review-pack-final-status.json",
+      "bytes": 247,
+      "sha256": "b7330a2fedf516ec42c0305032e3f4968ee7eaca69073fcec437281b7a370427"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/review-pack-final.log",
+      "bytes": 185,
+      "sha256": "ab71beeed576e0398d094b2f6688b501ffc0fb558f18fa36935fe00a61680088"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/review-pack-status.json",
+      "bytes": 249,
+      "sha256": "a30e84962ea03cdc791b4777473dde19cf5e9e5cfe0511e2f1449efc818f31e5"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/review-pack.log",
+      "bytes": 185,
+      "sha256": "ab71beeed576e0398d094b2f6688b501ffc0fb558f18fa36935fe00a61680088"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-complete-status.json",
+      "bytes": 150,
+      "sha256": "06b28e75e3d93127f6015c91e390d7f69e8e5b8e21efc87698ade8f8f9c583f8"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-complete.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-final-status.json",
+      "bytes": 427,
+      "sha256": "f4039a02fe725a61b3426d1f48ad2670c41835ab6576d4391d9c17a60972ec46"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-first-status.json",
+      "bytes": 427,
+      "sha256": "6f8588e13fd706a799baac7681222ce0f82db515362622765be0d1e1312b5ba3"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/ruff-first.log",
+      "bytes": 1930,
+      "sha256": "c19c64c5b10262970aaf3e3e1c6a43adf700d58466b09a336a585fa521083175"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/security-complete-status.json",
+      "bytes": 162,
+      "sha256": "e8d2c03f2c118a32d79c98a79f02a08df5bc952117ce631a394be890091971b8"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/security-complete.log",
+      "bytes": 41,
+      "sha256": "5b004312e5823d5b5f870683733e5f762c19c5a9f2486b7faa481de1a5583f9b"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/security-final-status.json",
+      "bytes": 161,
+      "sha256": "34a3bd037b7aa7b6f0a2a8056ccf106f5bd959d19f261174a56c7d8254392793"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/security-final.log",
+      "bytes": 41,
+      "sha256": "fc9869abfaf9af713185f87941d99ef58e11e42b5af9b7bb3ab99ff4b3e6e776"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/source-security-status.json",
+      "bytes": 161,
+      "sha256": "98cdb6baa0428b021f45f0bf9bb10e887fe466cdf957247f1cd65b015bdb669c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/source-security.log",
+      "bytes": 138,
+      "sha256": "3463e6cf32d6c15404e2cb9b7c03cf6ca74c67027e282bae43d482b6dc6fe165"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/types-guard-final-status.json",
+      "bytes": 137,
+      "sha256": "8e839d33cb8d59974f88b636f889ab7a74492462de510f7be1e54d235d139e5a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/types-guard-final.log",
+      "bytes": 46,
+      "sha256": "1aef39d0ed20d253945de6ecbb2548294da10d03a665a3f8d691c588d5eec050"
+    }
+  ],
+  "quality": {
+    "ruff": "passed",
+    "mypy_source_files": 1234,
+    "python_format_files": 1568,
+    "source_security_files": 2049,
+    "strict_baseline": "passed"
+  }
+}

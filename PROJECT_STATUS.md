@@ -1,21 +1,29 @@
 # GridCrew Project Status
 
+## 当前状态（2026-10-21）
+
+Current Release: R1
+Current Milestone: M3 S5 Implementation and Runtime Verification Preparation
+Active Branch: codex/m3-limited-parallel-20261004
+M0 / M1 / M2: Independently Accepted
+M3 S0: Design and Authorized Configuration Frozen (2026-10-12)
+M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passed
+M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
+M3 S8: Separate User Authorization Required
+
+最近产品增量为 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)。本次补齐[数据库复验入口准备](docs/tasks/GridCrew_M3_S5_数据库复验入口准备记录.md)：当前迁移头、精确归属校验、空库/M2 升级与数据库集成组入口已准备，离线检查与用例收集有记录；真实数据库测试未执行。
+
+当前待办是真实 PostgreSQL、主备模型/计量/账单、完整三轮及版本对比、浏览器闭环和 S6-S7 门禁。Docker/数据库复验与前端预览继续按用户要求暂缓；模型生成调用保持关闭。数据库执行范围及恢复条件见[运行手册](docs/runbooks/M3_DATABASE_VALIDATION.md)。
+
+实施细项以 [M3 实施计划](docs/tasks/GridCrew_M3_实施计划.md)和各次执行证据为准。以下为各日期的历史记录，不能作为当前阶段、凭据缺项或重复开工的判断依据。
+
+## 历史执行记录
+
 2026-10-17 M3 S4 最终交付发布器已实现：原生完整来源/实际聚合经 M1 上传与回读，专用 Evidence/TaskDeliverable/稳定操作/Audit/Outbox 原子发布；补审收紧原目标输入绑定，2703 软件、8 HTTP 通过，0044 只离线准备。成果 Worker、原 Task 结果/补偿和真实部署继续实施，Docker/数据库与前端预览仍暂缓。见[执行记录](docs/tasks/GridCrew_M3_S4_最终成果与交付事实发布执行记录.md)。
 
 2026-10-17 M3 S4 最终交付内容聚合已实现：完整实际结果图到四类有界事实/原回执/规范化字节；2673 软件、5 项真实本机 HTTP、类型/冻结/两包构建通过，保留沙箱失败。正式 Artifact/Evidence/TaskDeliverable、结果投影/补偿及实际部署继续实施；Docker/数据库与前端预览仍暂缓。见[执行记录](docs/tasks/GridCrew_M3_S4_最终交付内容聚合执行记录.md)。
 
 2026-10-16 M3 继续执行，M2 基线对应已明确：已验收产品通过 `e9304f5` 内容接入，M2 标签/历史保留；两份过程资料与权限矩阵从验收收口提交原字节补齐。见[基线对应记录](docs/baseline/M2_M3_BASELINE_HANDOFF.md)。不以 Git 合并为继续开发门槛；Docker/数据库与前端预览仍暂缓，M3 最终验收尚未完成。
-
-Current Release: R1
-Current Milestone: M3 S0; Formal Dependencies and Dedicated Model Configuration Adopted; Account Credentials Pending
-M-1: Completed
-M-1C: Completed
-M0: Independently Accepted (2026-09-20)
-M1: Independently Accepted (2026-09-22)
-M2: All M2-01—20 Independently Passed; Product fd7bd4e; Docs Closeout 15c3df7; Accepted Tag codex/m2-s8-accepted-20261008 (2026-10-09)
-M3: Formal Hash Lock/Frozen Install and Dedicated Beijing Model Configuration Implemented; S0 Not Frozen, Full S1—S8 Not Passed (2026-10-09)
-Git Baseline: b7688ca; Active Branch codex/m3-limited-parallel-20261004
-M3 S0-D02: Formal Adoption Explicitly Approved (2026-10-09); Original License Distribution Conditions Retained
 
 2026-10-09 用户明确批准正式依赖、合成非敏感验收外发和 CNY 500/100/30/1 元总/日/轮/任务上限。正式声明、哈希锁与 frozen 安装已落实，主备北京端点及专用凭据引用已配置；实际账号 Key、目标/价表核验与 D04 仍待完成，S0 未冻结。本次修改/实际回归/失败与剩余条件见[采用记录](docs/tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md)。下方各日期保留历史状态，原自动审批拒绝已由明确批准解除。
 
