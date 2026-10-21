@@ -13,6 +13,7 @@ from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_domain import ActorType
+from gridcrew_persistence.decision_reading import decision_collector
 from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
 from gridcrew_tool_gateway.document_connector import ConnectorReadError
@@ -211,7 +212,7 @@ def test_model_and_tool_collectors_can_be_distinct_without_granting_permissions(
     before = f.grants
     collector = replace(f.collector, principal_id=uuid4())
     bindings = CapabilityBindings(collector, f.producer, ConnectorTargetCatalog(()))
-    assert bindings.collector.principal_id != bindings.decisions._collector.principal_id
+    assert bindings.collector.principal_id != decision_collector(bindings.decisions).principal_id
     assert f.grants == before
 
 

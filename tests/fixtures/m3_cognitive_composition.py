@@ -7,8 +7,16 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
+from gridcrew_application.model_messages import ModelMessageTokenCounter
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.rejection import is_unaccepted_model_request
+from gridcrew_model_gateway.transport_receipt import (
+    ModelCandidateDecoder,
+    normalize_transport_receipt,
+)
+from gridcrew_persistence.decision_reading import DecisionReadAssets
 from gridcrew_persistence.model_budget_admission import BudgetChargeVerification
 from gridcrew_worker_agent import factory
 from gridcrew_worker_agent.cognition import CognitiveActivities
@@ -16,7 +24,20 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
 from scripts.generate_openapi import generated_settings
+from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
+
+
+def closed_read_assets(f: AgentEvidenceFixture | CognitiveInvocationFixture) -> DecisionReadAssets:
+    """Explicit software chat counter plus actual decoding/encoding adapters; no key loader."""
+    return DecisionReadAssets(
+        f.collector,
+        cast(ModelMessageTokenCounter, f),
+        encode_chat_payload,
+        normalize_transport_receipt,
+        ModelCandidateDecoder(),
+        is_unaccepted_model_request,
+    )
 
 
 def closed_bindings(f: CognitiveInvocationFixture) -> factory.CognitiveBindings:

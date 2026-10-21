@@ -33,6 +33,11 @@ from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.decision_reading import (
+    DecisionSource,
+    decision_collector,
+    decision_reader,
+)
 from gridcrew_persistence.document_fact_skill_results import SqlDocumentFactSkillResults
 from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
@@ -63,6 +68,7 @@ from gridcrew_temporal_workflows.agent_approval_execution import (
     TemporalTaskAgentApprovalRoundVerifier,
 )
 from gridcrew_temporal_workflows.approval_escalation import TemporalApprovalEscalationVerifier
+from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_temporal_workflows.publication_preview_execution import (
     TemporalTaskPublicationPreviewVerifier,
 )
@@ -120,7 +126,7 @@ from gridcrew_worker_tool.task_agent_review_inputs import TaskAgentReviewActivit
 @dataclass(frozen=True, slots=True, repr=False)
 class CapabilityBindings:
     collector: AuthorizationSubject
-    decisions: SqlAgentDecisionEvidence
+    decisions: DecisionSource
     connector_targets: ConnectorTargetCatalog
     credentials: ConnectorCredentialResolver | None = None
 
@@ -130,7 +136,7 @@ class CapabilityBindings:
             or self.collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
             or self.collector.principal_id.int == 0
             or self.collector.tenant_id.int == 0
-            or self.decisions._collector.tenant_id != self.collector.tenant_id
+            or decision_collector(self.decisions).tenant_id != self.collector.tenant_id
             or self.connector_targets is None
         ):
             raise ValueError(
@@ -156,7 +162,10 @@ class CapabilityComposition:
 def capability_activities(
     settings: Settings, engine: AsyncEngine, client: Client, bindings: CapabilityBindings
 ) -> CapabilityComposition:
-    if bindings.decisions._environment != settings.env.value:
+    if (
+        isinstance(bindings.decisions, SqlAgentDecisionEvidence)
+        and bindings.decisions._environment != settings.env.value
+    ):
         raise ValueError("Capability decision storage environment differs")
     credentials = (
         bindings.credentials
@@ -168,10 +177,11 @@ def capability_activities(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
     )
     deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    blobs = S3ObjectStore(settings)
     artifacts = ArtifactService(
         authorization,
         SqlArtifactStore.from_engine(engine),
-        S3ObjectStore(settings),
+        blobs,
         environment=settings.env.value,
         max_upload_bytes=settings.artifact_max_upload_bytes,
     )
@@ -183,9 +193,21 @@ def capability_activities(
         registry,
         bindings.connector_targets,
     )
-    plan_reader = SqlTaskAgentPlanReader(
-        sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)
+    contracts = deployed_agent_contracts()
+    decisions = decision_reader(
+        bindings.decisions,
+        engine,
+        authorization,
+        registry,
+        policies,
+        artifacts,
+        blobs,
+        TemporalModelExecutionVerifier(client),
+        contracts,
+        deployment,
+        environment=settings.env.value,
     )
+    plan_reader = SqlTaskAgentPlanReader(sessions, decisions, TemporalTaskAgentPlanVerifier(client))
     preview_store = SqlTaskPublicationPreviews(
         SqlPublicationPreviewChecks(
             sessions,
@@ -212,9 +234,8 @@ def capability_activities(
         preview_store, authorization, bindings.collector, artifacts
     )
     native = TemporalTaskAgentStepVerifier(client)
-    source = SqlTaskAgentStepReader(sessions, bindings.decisions, native, preview_evidence)
+    source = SqlTaskAgentStepReader(sessions, decisions, native, preview_evidence)
     registrations = SqlCapabilityRegistrations(sessions, source, authorization)
-    contracts = deployed_agent_contracts()
     publication_reader = SqlPublicationResultReader(
         sessions,
         authorization,
@@ -301,7 +322,7 @@ def capability_activities(
     )
     publication_store = SqlTaskPublicationDispatches(
         SqlPublicationWriteChecks(
-            bindings.decisions,
+            decisions,
             TemporalTaskPublicationWriteVerifier(client),
             preview_store.checks,
             preview_evidence,
@@ -356,7 +377,7 @@ def capability_activities(
             )
         ),
         SqlTaskAgentApprovalSubjects(
-            bindings.decisions,
+            decisions,
             authorization,
             TemporalTaskAgentApprovalRoundVerifier(client),
             preview_evidence,
@@ -364,18 +385,14 @@ def capability_activities(
         TaskAgentReviewActivities(
             SqlTaskAgentReviewInputs(
                 sessions,
-                SqlTaskAgentApprovalSubjects(
-                    bindings.decisions, authorization, None, preview_evidence
-                ),
+                SqlTaskAgentApprovalSubjects(decisions, authorization, None, preview_evidence),
                 TemporalTaskAgentReviewVerifier(client),
             )
         ),
         TaskAgentApprovalEscalationActivities(
             SqlTaskAgentApprovalEscalation(
                 sessions,
-                SqlTaskAgentApprovalSubjects(
-                    bindings.decisions, authorization, None, preview_evidence
-                ),
+                SqlTaskAgentApprovalSubjects(decisions, authorization, None, preview_evidence),
                 TemporalApprovalEscalationVerifier(client),
             )
         ),

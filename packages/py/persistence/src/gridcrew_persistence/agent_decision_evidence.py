@@ -129,6 +129,7 @@ class SqlAgentDecisionEvidence:
         blobs: ObservationBlobs,
         *,
         environment: str,
+        read_only: bool = False,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit decision storage environment required")
@@ -137,6 +138,7 @@ class SqlAgentDecisionEvidence:
         self._authorization, self._collector, self._checker = authorization, collector, checker
         self._observations, self._inputs, self._decoder = observations, inputs, decoder
         self._blobs, self._environment = blobs, environment
+        self._read_only = read_only
         self._repair_factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof] | None = None
         self._repairs: ModelRepairProof | None = None
         sources = {
@@ -199,6 +201,7 @@ class SqlAgentDecisionEvidence:
             self._decoder,
             self._blobs,
             environment=self._environment,
+            read_only=self._read_only,
         )
         if self._repair_factory is not None:
             result.configure_repairs(self._repair_factory)
@@ -311,6 +314,8 @@ class SqlAgentDecisionEvidence:
         *,
         expected: AgentDecisionEvidenceReference | None = None,
     ) -> RecordedAgentDecision:
+        if self._read_only and expected is None:
+            raise InvalidMutation("Decision reader requires an exact existing decision reference")
         if expected is not None and (
             expected.call_id != call_id
             or expected.receipt_id != receipt_id
@@ -356,6 +361,8 @@ class SqlAgentDecisionEvidence:
         expected: AgentDecisionEvidenceReference | None = None,
         historical: bool = False,
     ) -> RecordedAgentDecision:
+        if self._read_only and expected is None:
+            raise InvalidMutation("Decision reader cannot create new decision Evidence")
         tenant = request.context.scope.tenant_id
         row = await session.scalar(
             select(ModelCallStoredReceipt).where(

@@ -52,9 +52,11 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence import decision_reading
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
+from gridcrew_persistence.decision_reading import decision_reader
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
@@ -97,7 +99,7 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
 from tests.fixtures.m3_capability_registrations import RegistrationFixture
-from tests.fixtures.m3_cognitive_composition import closed_composition
+from tests.fixtures.m3_cognitive_composition import closed_composition, closed_read_assets
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
 BUILD = "gridcrew.software.actual-task-agent-v1"
@@ -428,6 +430,7 @@ def temporal_cache() -> str:
     "mode",
     [
         "success",
+        "read_assets",
         "multi",
         "prepared_scope",
         "capability",
@@ -456,6 +459,9 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
     temporal_cache: str,
     mode: str,
 ) -> None:
+    use_read_assets = mode == "read_assets"
+    if use_read_assets:
+        mode = "success"
     f = CognitiveInvocationFixture(monkeypatch)
     if mode == "missing_input":
         f.d.request_input("expected_size_bytes")
@@ -497,16 +503,36 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
         data_converter=DATA_CONVERTER, download_dest_dir=temporal_cache
     ) as env:
         models = TaskModels(env.client, f)
+        decisions = f.producer
+        if use_read_assets:
+            monkeypatch.setattr(decision_reading, "async_sessionmaker", lambda *args, **kw: f)
+            monkeypatch.setattr(decision_reading, "SqlTaskModelBudgetAdmission", lambda *args: f)
+            checker = f.producer._checker
+            decisions = decision_reader(
+                closed_read_assets(f),
+                cast(Any, None),
+                f.authorization,
+                checker._registry,
+                checker._policies,
+                checker._artifacts,
+                f.blobs,
+                TemporalModelExecutionVerifier(env.client),
+                tuple(checker._contracts.values()),
+                checker._deployment,
+                environment=f.producer._environment,
+            )
+            assert decisions._read_only and decisions is not f.producer
+            assert not hasattr(decisions._inputs, "record_input")
         controls.plan_control = TaskAgentPlanActivities(
             SqlTaskAgentPlanReader(
                 cast(async_sessionmaker[AsyncSession], f),
-                f.producer,
+                decisions,
                 TemporalTaskAgentPlanVerifier(env.client),
             )
         )
         controls.step_reader = SqlTaskAgentStepReader(
             cast(async_sessionmaker[AsyncSession], f),
-            f.producer,
+            decisions,
             TemporalTaskAgentStepVerifier(env.client),
         )
         controls.attempt_verifier = TemporalTaskAgentStepVerifier(env.client)

@@ -71,14 +71,13 @@ def _binding(document: ModelInputEnvelopeDocument, identity: UUID) -> ModelInput
     )
 
 
-class SqlModelInputEnvelopes:
+class SqlModelInputReader:
+    """Verify exact original input bytes and complete-chat counts without a send graph."""
+
     def __init__(
         self,
-        sessions: async_sessionmaker[AsyncSession],
-        authority: ModelCallAuthority,
         authorization: AuthorizationService,
         collector: AuthorizationSubject,
-        preparer: ModelSendPreparer,
         blobs: ObservationBlobs,
         encoder: Encoder,
         counter: ModelMessageTokenCounter,
@@ -87,8 +86,7 @@ class SqlModelInputEnvelopes:
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit input storage environment is required")
-        self._sessions, self._authority, self._authorization = sessions, authority, authorization
-        self._collector, self._preparer = collector, preparer
+        self._authorization, self._collector = authorization, collector
         self._blobs, self._encode, self._environment = blobs, encoder, environment
         self._counter = counter
 
@@ -179,6 +177,48 @@ class SqlModelInputEnvelopes:
                 "Captured model input does not match its exact encoding"
             ) from None
         return doc
+
+    async def verify_input(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        binding: ModelInputBinding,
+    ) -> None:
+        await self._load(session, request, claim, target, binding)
+
+    async def read_messages(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        binding: ModelInputBinding,
+    ) -> bytes:
+        doc = await self._load(session, request, claim, target, binding)
+        raw = await self._bytes(doc.object_key, doc.body_bytes, doc.body_checksum)
+        bundle = decode_json(raw, max_bytes=262144)
+        assert isinstance(bundle, dict) and isinstance(bundle["messages_b64"], str)
+        return base64.b64decode(bundle["messages_b64"], validate=True)
+
+
+class SqlModelInputEnvelopes(SqlModelInputReader):
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        authority: ModelCallAuthority,
+        authorization: AuthorizationService,
+        collector: AuthorizationSubject,
+        preparer: ModelSendPreparer,
+        blobs: ObservationBlobs,
+        encoder: Encoder,
+        counter: ModelMessageTokenCounter,
+        *,
+        environment: str,
+    ) -> None:
+        super().__init__(authorization, collector, blobs, encoder, counter, environment=environment)
+        self._sessions, self._authority, self._preparer = sessions, authority, preparer
 
     async def record_input(
         self, prepared: PreparedModelExchange, claim: ModelAttemptClaim
@@ -305,27 +345,3 @@ class SqlModelInputEnvelopes:
                 workspace_id=task.workspace_id,
             )
         return binding
-
-    async def verify_input(
-        self,
-        session: AsyncSession,
-        request: ModelCallRequest,
-        claim: ModelAttemptClaim,
-        target: ModelTargetDescriptor,
-        binding: ModelInputBinding,
-    ) -> None:
-        await self._load(session, request, claim, target, binding)
-
-    async def read_messages(
-        self,
-        session: AsyncSession,
-        request: ModelCallRequest,
-        claim: ModelAttemptClaim,
-        target: ModelTargetDescriptor,
-        binding: ModelInputBinding,
-    ) -> bytes:
-        doc = await self._load(session, request, claim, target, binding)
-        raw = await self._bytes(doc.object_key, doc.body_bytes, doc.body_checksum)
-        bundle = decode_json(raw, max_bytes=262144)
-        assert isinstance(bundle, dict) and isinstance(bundle["messages_b64"], str)
-        return base64.b64decode(bundle["messages_b64"], validate=True)

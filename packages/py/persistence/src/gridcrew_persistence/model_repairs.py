@@ -35,7 +35,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallSendBinding,
     ModelCallStoredReceipt,
 )
-from gridcrew_persistence.model_input_evidence import SqlModelInputEnvelopes, _binding
+from gridcrew_persistence.model_input_evidence import SqlModelInputReader, _binding
 from gridcrew_persistence.model_observations import bound_send, model_collector_context
 from gridcrew_persistence.models import Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -45,7 +45,7 @@ class SqlModelRepairs:
     def __init__(
         self,
         decisions: SqlAgentDecisionEvidence,
-        inputs: SqlModelInputEnvelopes,
+        inputs: SqlModelInputReader,
         authorization: AuthorizationService,
         collector: AuthorizationSubject,
     ) -> None:

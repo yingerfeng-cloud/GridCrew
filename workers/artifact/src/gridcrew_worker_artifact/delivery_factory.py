@@ -30,6 +30,11 @@ from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidenc
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.decision_reading import (
+    DecisionSource,
+    decision_collector,
+    decision_reader,
+)
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
@@ -42,6 +47,7 @@ from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDel
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_publication_previews import SqlTaskPublicationPreviews
+from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_temporal_workflows.publication_preview_execution import (
     TemporalTaskPublicationPreviewVerifier,
 )
@@ -62,7 +68,7 @@ from gridcrew_worker_artifact.task_delivery import TaskAgentDeliveryActivities
 @dataclass(frozen=True, slots=True, repr=False)
 class DeliveryBindings:
     collector: AuthorizationSubject
-    decisions: SqlAgentDecisionEvidence
+    decisions: DecisionSource
     connector_targets: ConnectorTargetCatalog
     capability_collector: AuthorizationSubject | None = None
 
@@ -72,7 +78,7 @@ class DeliveryBindings:
             or self.collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
             or self.collector.principal_id.int == 0
             or self.collector.tenant_id.int == 0
-            or self.decisions._collector.tenant_id != self.collector.tenant_id
+            or decision_collector(self.decisions).tenant_id != self.collector.tenant_id
             or self.connector_targets is None
         ):
             raise ValueError(
@@ -91,16 +97,20 @@ class DeliveryBindings:
 def delivery_activities(
     settings: Settings, engine: AsyncEngine, client: Client, bindings: DeliveryBindings
 ) -> TaskAgentDeliveryActivities:
-    if bindings.decisions._environment != settings.env.value:
+    if (
+        isinstance(bindings.decisions, SqlAgentDecisionEvidence)
+        and bindings.decisions._environment != settings.env.value
+    ):
         raise ValueError("Task delivery decision storage environment differs")
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
     )
+    blobs = S3ObjectStore(settings)
     artifacts = ArtifactService(
         authorization,
         SqlArtifactStore.from_engine(engine),
-        S3ObjectStore(settings),
+        blobs,
         environment=settings.env.value,
         max_upload_bytes=settings.artifact_max_upload_bytes,
     )
@@ -113,10 +123,24 @@ def delivery_activities(
         registry,
         bindings.connector_targets,
     )
+    contracts = deployed_agent_contracts()
+    decisions = decision_reader(
+        bindings.decisions,
+        engine,
+        authorization,
+        registry,
+        policies,
+        artifacts,
+        blobs,
+        TemporalModelExecutionVerifier(client),
+        contracts,
+        deployment,
+        environment=settings.env.value,
+    )
     platform = PlatformService(authorization, SqlPlatformStore.from_engine(engine))
     preview_checks = SqlPublicationPreviewChecks(
         sessions,
-        SqlTaskAgentPlanReader(sessions, bindings.decisions, TemporalTaskAgentPlanVerifier(client)),
+        SqlTaskAgentPlanReader(sessions, decisions, TemporalTaskAgentPlanVerifier(client)),
         TemporalTaskPublicationPreviewVerifier(client),
         authorization,
         registry,
@@ -137,15 +161,15 @@ def delivery_activities(
     previews = SqlPublicationPreviewEvidence(
         SqlTaskPublicationPreviews(preview_checks),
         authorization,
-        bindings.capability_collector or bindings.decisions._collector,
+        bindings.capability_collector or decision_collector(bindings.decisions),
         artifacts,
     )
     pending = SqlTaskAgentStepReader(
-        sessions, bindings.decisions, TemporalTaskAgentStepVerifier(client), previews
+        sessions, decisions, TemporalTaskAgentStepVerifier(client), previews
     )
     registrations = SqlCapabilityRegistrations(sessions, pending, authorization)
     delivery = SqlTaskAgentDeliveryReader(
-        sessions, bindings.decisions, TemporalTaskAgentDeliveryVerifier(client), previews
+        sessions, decisions, TemporalTaskAgentDeliveryVerifier(client), previews
     )
     outputs = SqlTaskCapabilityOutputs(
         sessions,
@@ -153,7 +177,7 @@ def delivery_activities(
         registry,
         policies,
         artifacts,
-        deployed_agent_contracts(),
+        contracts,
         environments=environments,
         delivery=delivery,
         publications=SqlPublicationResultReader(

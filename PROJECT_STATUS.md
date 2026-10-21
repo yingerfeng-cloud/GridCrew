@@ -11,7 +11,7 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
-最近产品增量为[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)：修复 Dispatcher 受保护日志读取缺凭据解析器，API、Agent 收口及 Tool 工厂使用同一精确目标／发送时凭据规则；333 个相关软件用例及 30 项真实环回 HTTP 有通过实证，完整运行资产仍待装配。此前 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
+最近产品增量为[原决策只读资产装配](docs/tasks/GridCrew_M3_S4_原决策只读资产装配执行记录.md)：Tool／Artifact 可以显式读取资产构造保留原件、完整计量、修复、当前授权及原生证明的重验链，不加载模型发送凭据；757 项相关软件和四项本机 Temporal／Replay 通过，完整 CLI 与真实计量资产仍待落实。此前[连接器运行凭据统一](docs/tasks/GridCrew_M3_S4_连接器运行凭据统一执行记录.md)及 [Schedule 未决控制安全停止](docs/tasks/GridCrew_M3_S5_Schedule未决控制安全停止执行记录.md)保持。用户已恢复本次独立数据库复验，[实际执行记录](docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md)确认：空库、M2 数据升级及 18 个模块的 129 个真实 PostgreSQL 用例全部通过，0 skip / 0 unexpected；本次专用容器、网络和卷已清理。
 
 默认 `bridge` 变化的本次原因已由 Docker 本机日志定位：休眠时返回盘点缓存，启动 PostgreSQL 唤醒 VM 后重新生成空默认网络。原失败记录保留，接续没有再次启动 Docker 资源；其余既有资源未变，唤醒后的严格盘点与清理后完全一致。详见[运行手册](docs/runbooks/M3_DATABASE_VALIDATION.md)。
 
