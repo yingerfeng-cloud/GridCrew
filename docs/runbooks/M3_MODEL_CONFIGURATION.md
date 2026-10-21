@@ -1,5 +1,25 @@
 # M3 国内模型与凭据配置
 
+## 当前运行缺口（2026-10-21 核对）
+
+配置字段齐备、目录可见和软件测试通过，尚不足以启动真实评测。当前仓库仍有以下实现/来源缺口；这些是需要继续完成的工作，不要求用户重新填写已提供的两家模型 Key。
+
+| 环节          | 当前事实                                                                                               | 进入真实运行前要完成的工作                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| 完整聊天计量  | `CognitiveBindings.counter` 必须显式注入；仓库只有计量端口及测试声明值，尚无两个固定目标的生产计量资产 | 落实固定模型、完整消息/聊天封装和可复核资产版本，覆盖初始、修复及人工修订；保持 8000/2000 Token 上限 |
+| 账户目标/报价 | 已有百炼目录可见性记录，不能据此签发完整账户价格证据                                                   | 核实实际目标、北京区域、CNY、计价档及来源，再绑定原策略；不伪造 `account_quote_confirmed`            |
+| 真实账单来源  | `SqlModelChargeVerification` 能读取核验规范化账单；供应商账单采集/导入生产者尚未实现                   | 采集受控原件并核实账户、模型、时间和原发送归属；不能将汇总账单直接改称逐请求费用                     |
+
+对生产源码的构造点检查未发现已打包的计量器或账单生产者组合；包内测试的声明值不构成生产实现。此检查不扫描仓库外资产，也不宣称厂商不存在可用方案。代码位置、公开来源和检查边界见[本轮复核证据](../tasks/evidence/m3_s3_model_source_audit_20261021.json)。
+
+官方资料确认，聊天模板的角色/边界标记也计入输入 Token，见[百炼文本生成说明](https://help.aliyun.com/zh/model-studio/text-generation)。官方 [DashScope 本地 tokenizer](https://github.com/dashscope/dashscope-sdk-python/blob/main/dashscope/tokenizers/tokenizer.py)按 Qwen 名称选用通用词表，这不能单独证明已覆盖本期固定模型的完整聊天封装。方舟[分词接口](https://docs.volcengine.com/docs/ark/tokenization-api?lang=zh)和[官方 SDK](https://github.com/volcengine/volcengine-python-sdk/blob/master/volcenginesdkarkruntime/resources/tokenization.py)接收文本，不是完整聊天计量回执。以上源码仅用于调查，没有安装 SDK、词表或新增依赖。
+
+本次直接读取的[百炼公开价格](https://help.aliyun.com/zh/model-studio/model-pricing)仍列出该 Flash 日期版北京第一档输入 0.20/输出 0.80 元/百万 Token，与冻结参考一致。方舟[官方价格索引](https://docs.volcengine.com/docs/ark/model-pricing?lang=en&redirect=1)仍可见 Lite 常规文本 0.80/2.70 元，但直接页面只返回 JavaScript 提示；保持“索引参考、账户未验证”，不更新冻结价表或将其提升为实时账户报价。
+
+[百炼账单说明](https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management)按 API Key、业务空间、模型、输入/输出等维度列示账单，并存在出账延迟。火山[当前费用中心接口概览](https://docs.volcengine.com/docs/BillingCenter/APIOverview-10?lang=en)区分账单与明细查询；旧 `OpenAPIinterfacelist` 页面已声明停止维护，不能据此新建采集器。账单查询自己的 RequestId 也不能当成被计费模型调用的 RequestId。正式接入须验证真实来源粒度和原调用映射，缺项继续 unknown，不按公开单价推定实际费用或释放预留。
+
+下一步先完成已准备的独立数据库复验；并继续落实完整计量和受控账单来源，再装配真实运行绑定，经 Gateway 验证主备及完整评测。本次仅检查代码和公开文档，未读取实际 Key、调用模型/分词/账单接口、启动 Docker 或预览。下面保留 10 月 17 日及更早的执行记录，不覆盖本段当前缺口。
+
 日期：2026-10-09；更新：2026-10-17。适用范围：模型配置与本地目录核对；真实生成仍须经过正式 Model Gateway 的执行准入。
 
 ## 当前进展（2026-10-17）

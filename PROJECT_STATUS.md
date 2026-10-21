@@ -15,6 +15,8 @@ M3 S8: Separate User Authorization Required
 
 当前待办是真实 PostgreSQL、主备模型/计量/账单、完整三轮及版本对比、浏览器闭环和 S6-S7 门禁。Docker/数据库复验与前端预览继续按用户要求暂缓；模型生成调用保持关闭。数据库执行范围及恢复条件见[运行手册](docs/runbooks/M3_DATABASE_VALIDATION.md)。
 
+模型运行还缺已打包的完整聊天计量资产与真实账单采集/导入生产者，不能仅靠恢复数据库就认定模型门禁通过。源码与官方资料核对、实际价格参考边界及下一步见[模型配置手册的当前缺口](docs/runbooks/M3_MODEL_CONFIGURATION.md#当前运行缺口2026-10-21-核对)。
+
 实施细项以 [M3 实施计划](docs/tasks/GridCrew_M3_实施计划.md)和各次执行证据为准。以下为各日期的历史记录，不能作为当前阶段、凭据缺项或重复开工的判断依据。
 
 ## 历史执行记录
