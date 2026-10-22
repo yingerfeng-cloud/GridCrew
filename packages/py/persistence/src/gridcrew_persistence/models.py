@@ -1345,7 +1345,7 @@ class TemporalDispatchRecord(Base):
         ),
         CheckConstraint(
             "kind IN ('start', 'update', 'signal', "
-            "'schedule_control', 'evaluation', 'publication')",
+            "'schedule_control', 'evaluation', 'publication', 'calibration')",
             name="ck_temporal_dispatch_kind",
         ),
         CheckConstraint(

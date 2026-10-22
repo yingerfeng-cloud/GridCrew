@@ -11,7 +11,7 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
-2026-10-22 用户已批准[首轮有界校准](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)仅设计与实现，并明确保持关闭；[ADR-013](docs/architecture/adr/ADR-013-m3-bounded-model-calibration.md)已记录 2 个 Task／8 次请求／预留 2 元计入原额度的边界。设计已记录，入口代码和验证待接续，实际模型、Docker 和前端启动未获本次授权，正式运行门禁不变。
+2026-10-22 用户已批准[首轮有界校准](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)仅设计与实现，并明确保持关闭；[默认关闭入口](docs/tasks/GridCrew_M3_S3_有界模型校准入口实现记录.md)已接通专用契约、共享预算、真实 Task 事实与原件、Model Gateway 和 Temporal。相关软件／本机原生验证见记录，0052 尚未在 PostgreSQL 执行；生产回执缺少聊天封装解释时仍停止为未核验。实际模型、Docker 和前端启动未获本次授权，正式运行门禁不变。
 
 最新[软件回归准备与原件保护](docs/tasks/GridCrew_M3_S7_软件回归检查与原件保护准备记录.md)修复格式工具与 13 份固定来源的冲突，并让停止发生的 Replay 使用生产转换器；506 项 TypeScript、44 项归档来源定向通过。完整 Python 6041 用例因包装器 1800 秒上限中止且无完整 JUnit，未签通过；需按原清单重新执行，S7 和完整运行门禁仍待完成。
 

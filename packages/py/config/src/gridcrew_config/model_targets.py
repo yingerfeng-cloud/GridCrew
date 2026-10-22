@@ -1,10 +1,12 @@
 """Tenant-bound, immutable target inventory; no secret reads, probes, prices or call enablement."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from pydantic import SecretStr
 
+from gridcrew_config.model_calibration import CalibrationSwitch
 from gridcrew_config.model_gateway import (
     ARK_CREDENTIAL_REF,
     BAILIAN_CREDENTIAL_REF,
@@ -79,3 +81,33 @@ class ModelTargetInventory:
                 "credential_binding_id": self.binding_id,
             }
         raise ValueError("model target key is outside the approved pair")
+
+    def resolve_calibration_credential(
+        self,
+        tenant_id: UUID,
+        target_key: str,
+        credential_binding_id: UUID,
+        *,
+        run_id: UUID,
+        plan_checksum: str,
+        created_at: datetime,
+        expires_at: datetime,
+        switch: CalibrationSwitch,
+    ) -> SecretStr:
+        """Approved diagnostic purpose over this real snapshot; normal enablement is unchanged."""
+        switch.require(run_id, plan_checksum, created_at, expires_at)
+        if (
+            tenant_id != self.tenant_id
+            or credential_binding_id != self.binding_id
+            or not self.authorized_configuration
+        ):
+            raise ValueError("calibration.exact_credential_snapshot_required")
+        self.descriptor_data(target_key)
+        secret = (
+            self._settings.bailian_api_key
+            if target_key == "bailian.cn.flash.20260715"
+            else self._settings.ark_api_key
+        )
+        if secret is None:
+            raise ValueError("calibration.bound_credential_unavailable")
+        return secret

@@ -20,7 +20,7 @@ GRIDCREW_RUNTIME_PROFILE=m3
 | Tool     | 显式 CapabilityBindings                                     | 在日志/追踪、数据库、Temporal 初始化前拒绝               |
 | Artifact | 显式 DeliveryBindings                                       | 在对象存储建桶、日志/追踪、数据库、Temporal 初始化前拒绝 |
 
-绑定仍须通过已有服务身份、租户和运行资产校验；构造配置不等于获得 IAM、模型发送、工具或发布权限。该配置也不会批准尚待决定的模型校准例外。
+绑定仍须通过已有服务身份、租户和运行资产校验；构造配置不等于获得 IAM、模型发送、工具或发布权限。[校准专用入口](M3_MODEL_CALIBRATION.md)已获准仅实现并默认关闭，普通 M3 Worker 配置不会注册或开启它。
 
 ## API 如何判断就绪
 

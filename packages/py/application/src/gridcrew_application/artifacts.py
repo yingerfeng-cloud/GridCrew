@@ -586,6 +586,8 @@ class ArtifactService:
     ) -> EvidenceRecord:
         normalized_source_kind = _bounded_text(source_kind, "source_kind", 64)
         if normalized_source_kind in {
+            "model_calibration_input_v1",
+            "model_calibration_output_v1",
             "model_input_envelope_v1",
             "model_send_authorization_v1",
             "model_transport_observation_v1",

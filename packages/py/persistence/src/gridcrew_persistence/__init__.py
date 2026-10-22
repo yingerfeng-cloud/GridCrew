@@ -44,6 +44,7 @@ from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.identity import SqlIdentityStore
 from gridcrew_persistence.input_activities import SqlInputActivityStore
 from gridcrew_persistence.model_budget_models import ModelBudgetPool
+from gridcrew_persistence.model_calibration_models import ModelCalibrationRun
 from gridcrew_persistence.model_call_models import ModelCall
 from gridcrew_persistence.models import (
     Base,
@@ -96,6 +97,7 @@ __all__ = [
     "FormalScheduleRevisionBinding",
     "FormalTaskBinding",
     "ModelBudgetPool",
+    "ModelCalibrationRun",
     "ModelCall",
     "Organization",
     "PlatformMetadata",

@@ -26,6 +26,7 @@ from gridcrew_application.model_budget_observation import (
 )
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.model_calibration import CALIBRATION_OPERATION
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
@@ -111,11 +112,10 @@ class SqlModelBudgetLedger:
         )
         if operation is None:
             raise ResourceNotFound("Model operation does not exist")
-        if (
-            operation.operation_type != "model_call"
-            or operation.target_type != "employee_release"
-            or operation.request_hash != request_hash
-        ):
+        if (operation.operation_type, operation.target_type) not in {
+            ("model_call", "employee_release"),
+            (CALIBRATION_OPERATION, "task"),
+        } or operation.request_hash != request_hash:
             raise IdempotencyConflict("Model operation identity or hash differs")
         grant = await self._admission.verify_operation(session, operation)
         if (
@@ -239,13 +239,23 @@ class SqlModelBudgetLedger:
     async def mark_sending(self, tenant: UUID, operation_id: UUID, request_hash: str) -> bool:
         """One durable transition before I/O; false means never send again through this claim."""
         async with self._sessions() as session, session.begin():
-            _, grant = await self._operation(session, tenant, operation_id, request_hash)
-            row = await _reservation(session, tenant, operation_id)
-            if row.state != "held" or row.sent_at is not None:
-                return False
-            row.sent_at = datetime.now(UTC)
-            await _event(session, grant, row, "sending")
-            return True
+            return await self.mark_sending_in_session(session, tenant, operation_id, request_hash)
+
+    async def mark_sending_in_session(
+        self,
+        session: AsyncSession,
+        tenant: UUID,
+        operation_id: UUID,
+        request_hash: str,
+    ) -> bool:
+        """Commit a first send and its purpose-specific journal in the same transaction."""
+        _, grant = await self._operation(session, tenant, operation_id, request_hash)
+        row = await _reservation(session, tenant, operation_id)
+        if row.state != "held" or row.sent_at is not None:
+            return False
+        row.sent_at = datetime.now(UTC)
+        await _event(session, grant, row, "sending")
+        return True
 
     async def mark_unknown(
         self, tenant: UUID, operation_id: UUID, request_hash: str
@@ -488,9 +498,13 @@ async def _scope(session: AsyncSession, operation: ActivityOperation, grant: Bud
     )
     if (
         task is None
-        or operation.operation_type != "model_call"
-        or operation.target_type != "employee_release"
-        or operation.target_id != task.employee_release_id
+        or (
+            (operation.operation_type, operation.target_type, operation.target_id)
+            not in {
+                ("model_call", "employee_release", task.employee_release_id),
+                (CALIBRATION_OPERATION, "task", task.id),
+            }
+        )
         or (grant.organization_id, grant.workspace_id) != (task.organization_id, task.workspace_id)
     ):
         raise InvalidMutation("Budget scope differs from its concrete Task and Release")

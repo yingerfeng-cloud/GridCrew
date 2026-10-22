@@ -3,6 +3,7 @@
 from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.model_calibration import CalibrationInputDocument, CalibrationOutputDocument
 from gridcrew_contracts.model_charges import ModelChargeDocument
 from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
@@ -14,6 +15,8 @@ from gridcrew_contracts.task_publication_recovery import TaskPublicationResoluti
 from gridcrew_contracts.task_publication_results import TaskPublicationResultDocument
 
 _DOCUMENTS: dict[str, type[FrozenContract]] = {
+    "model_calibration_input_v1": CalibrationInputDocument,
+    "model_calibration_output_v1": CalibrationOutputDocument,
     "model_transport_observation_v1": ModelObservationDocument,
     "model_input_envelope_v1": ModelInputEnvelopeDocument,
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
@@ -28,6 +31,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
 _PUBLIC_FIELDS = frozenset(
     {
         "profile",
+        "metering_status",
         "task_id",
         "call_id",
         "receipt_id",

@@ -495,7 +495,7 @@ async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
     dispatch = await session.scalar(
         select(TemporalDispatchRecord).where(
             TemporalDispatchRecord.tenant_id == task.tenant_id,
-            TemporalDispatchRecord.kind == "start",
+            TemporalDispatchRecord.kind.in_(("start", "calibration")),
             TemporalDispatchRecord.target_id == task.id,
         )
     )
