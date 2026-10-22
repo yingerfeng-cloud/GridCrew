@@ -62,7 +62,7 @@ RUNTIME_CONTAINER_FORMAT = (
     '{"id":{{json .Id}},"name":{{json .Name}},"image":{{json .Image}},'
     '"reference":{{json .Config.Image}},"labels":{{json .Config.Labels}},'
     '"running":{{json .State.Running}},"paused":{{json .State.Paused}},'
-    '"exit_code":{{json .State.ExitCode}},"health":{{json .State.Health}},'
+    '"exit_code":{{json .State.ExitCode}},"health":{{json (index .State "Health")}},'
     '"ports":{{json .HostConfig.PortBindings}},"network_mode":{{json .HostConfig.NetworkMode}},'
     '"mounts":{{json .Mounts}},"networks":{{json .NetworkSettings.Networks}},'
     '"restart":{{json .HostConfig.RestartPolicy.Name}}}'

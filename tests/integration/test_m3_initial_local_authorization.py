@@ -111,6 +111,8 @@ async def initial_database(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[Ini
             _env_file=None,  # type: ignore[call-arg]
             env=Environment.TEST,
             database_url=SecretStr(migration),
+            s3_access_key=SecretStr("synthetic-initializer-s3-access"),
+            s3_secret_key=SecretStr("synthetic-initializer-s3-secret"),
             oidc_enable_test_provider=True,
             oidc_provider_mode="test-start-dev",
             oidc_issuer="http://127.0.0.1:28181/realms/gridcrew-local",

@@ -136,11 +136,22 @@ def _container(
         "NetworkID"
     ) not in ({network_id} if row.get("running") else {network_id, ""}):
         raise RuntimeError("native service is attached outside its original dedicated network")
+    expected_mounts = _mounts(expected, pack)
     actual = set()
     for mount in row.get("mounts") or []:
         source = mount.get("Name") if mount.get("Type") == "volume" else mount.get("Source")
+        # Docker Desktop reports the VM's host mount namespace, not the macOS path.
+        # Accept only this exact prefix and an otherwise identical reviewed bind.
+        if (
+            mount.get("Type") == "bind"
+            and isinstance(source, str)
+            and source.startswith("/host_mnt/")
+        ):
+            candidate = source.removeprefix("/host_mnt")
+            if ("bind", candidate, mount.get("Destination"), mount.get("RW")) in expected_mounts:
+                source = candidate
         actual.add((mount.get("Type"), source, mount.get("Destination"), mount.get("RW")))
-    if actual != _mounts(expected, pack) or len(actual) != len(row.get("mounts") or []):
+    if actual != expected_mounts or len(actual) != len(row.get("mounts") or []):
         raise RuntimeError("native service mounts differ from the reviewed private resources")
     if ready:
         if service in LONG_SERVICES:

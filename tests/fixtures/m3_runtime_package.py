@@ -6,7 +6,7 @@ import copy
 import hashlib
 from typing import Any
 
-from scripts.m3_runtime_support import LONG_SERVICES, SERVICES, RuntimePack
+from scripts.m3_runtime_support import LONG_SERVICES, RuntimePack
 from scripts.verify_m3_database import Docker
 
 
@@ -21,6 +21,7 @@ class SyntheticDocker(Docker):
         self.calls: list[list[str]] = []
         self.started = False
         self.fail_up = False
+        self.job_wait_output = "0\n0\n"
         self.mutate_foreign_on_stop = False
         self.foreign_running = True
         self.foreign_network_member = False
@@ -99,11 +100,19 @@ class SyntheticDocker(Docker):
     ) -> str:
         self.calls.append(list(arguments))
         if arguments[0] == "compose":
-            assert arguments[-len(SERVICES) :] == list(SERVICES)
+            if "--wait" in arguments:
+                assert arguments[-4:] == ["postgres", "keycloak", "temporal", "seaweedfs"]
+            else:
+                assert arguments[-3:] == ["--no-deps", "keycloak-init", "temporal-namespace"]
             self.started = True
             if self.fail_up:
                 raise RuntimeError("explicit synthetic infrastructure health failure")
             return "synthetic-up"
+        if arguments[0] == "wait":
+            assert arguments[1:] == [
+                self.containers[name]["id"] for name in ("keycloak-init", "temporal-namespace")
+            ]
+            return self.job_wait_output
         if arguments[:2] == ["container", "stop"]:
             matches = [row for row in self.containers.values() if row["id"] == arguments[-1]]
             assert len(matches) == 1

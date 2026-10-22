@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [数据库复验与基础服务初始化](docs/tasks/GridCrew_M3_S3_数据库复验与基础服务初始化执行记录.md)已按本次单独授权完成：0052／147 项真实 PostgreSQL 全部通过、专用测试资源清理；原七项基础服务实际就绪，首次固定权限初始化和原 Audit／Outbox／身份回读通过。首次测试配置和 Compose／资源观察失败均保留，兼容修正后 165 项软件、mypy 1304 源文件及同一原生资源读取通过；全新两步启动尚未另建资源执行。当前四项长期服务健康、三个一次性任务退出 0，模型／校准、API／应用 Worker／前端保持关闭。下一步准备真实 OIDC、独立采集、原存储／Release／资金的受控应用资产；完整计量和 S6—S8 仍待完成。各来源与范围分别见记录，下方“启动待授权／147 项未执行”为当轮历史。
+
 2026-10-22 [基础运行包与首次初始化准备](docs/tasks/GridCrew_M3_S3_基础运行包与首次初始化准备执行记录.md)已接通独立数据库复验、七项基础服务、首次固定权限／原回执回读与保留卷的停止；当前具体私有包已离线核对。160 项相关软件、mypy 1304 源文件、Ruff／格式及 S0 冻结来源通过；当前 21 模块／147 项 PostgreSQL 仅发现，实际运行仍为零。准备工作已形成可审阅启动方案，真实复验和首次初始化待相应启动授权；模型／校准、Docker、API／应用 Worker／前端均未启动。以下记录保留各轮实际范围，不替代本段当前结论。
 
 2026-10-22 [原资金登记只读恢复](docs/tasks/GridCrew_M3_S3_原资金登记只读恢复执行记录.md)已接通私有 GET、当前租户范围权限和原 Pool／Outbox 核对，读取不重建登记或余额。184 项相关软件、mypy 1295 源文件、生成契约与 TypeScript 类型检查通过；新增 5 项 PostgreSQL 用例，当前 21 模块／142 项仅发现、未执行。继续实际身份、原持久资金、存储及受控运行包，模型、Docker、预览保持关闭；下方 137 项为上一轮准备范围。

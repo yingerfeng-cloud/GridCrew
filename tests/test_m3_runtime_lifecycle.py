@@ -60,6 +60,9 @@ def test_start_and_stop_preserve_ids_other_resources_and_every_volume(
     with manager.operation_lock(pack):
         result = manager.start(pack)
     assert result["status"] == "started" and result["model_calls_started"] is False
+    compose_calls = [command for command in docker.calls if command[0] == "compose"]
+    assert len(compose_calls) == 2
+    assert "--wait" in compose_calls[0] and "--wait" not in compose_calls[1]
     original = copy.deepcopy(result["resources"])
     stopped = manager.stop(pack)
     assert stopped["status"] == "stopped" and stopped["volumes_removed"] is False
@@ -72,6 +75,21 @@ def test_start_and_stop_preserve_ids_other_resources_and_every_volume(
     repeated = manager.stop(pack)
     assert repeated["status"] == "stopped"
     assert len([cmd for cmd in docker.calls if cmd[:2] == ["container", "stop"]]) == 4
+
+
+@pytest.mark.parametrize("exits", ["1\n0\n", "0\n", "0\n0\n0\n"])
+def test_one_shot_jobs_need_two_actual_zero_exits_and_are_never_restarted(
+    ports: tuple[RuntimePack, SyntheticDocker], monkeypatch: pytest.MonkeyPatch, exits: str
+) -> None:
+    pack, docker = ports
+    allow_database(monkeypatch)
+    docker.job_wait_output = exits
+    with pytest.raises(RuntimeError, match="both complete"):
+        manager.start(pack)
+    with pytest.raises(FileExistsError):
+        manager.start(pack)
+    assert len([command for command in docker.calls if command[0] == "compose"]) == 2
+    assert not any(command[0] in {"rm", "restart"} for command in docker.calls)
 
 
 def test_foreign_resource_change_during_stop_is_recorded_and_never_restarted(

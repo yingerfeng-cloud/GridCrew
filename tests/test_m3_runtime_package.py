@@ -247,6 +247,23 @@ def test_full_native_software_proof_retains_original_ids_and_persistent_volumes(
         require_absent(docker.inventory(), pack)
 
 
+@pytest.mark.parametrize("prefix", ["/host_mnt", "/unreviewed_vm_root"])
+def test_desktop_mount_namespace_requires_the_exact_reviewed_host_source(
+    pack: support.RuntimePack, prefix: str
+) -> None:
+    docker = SyntheticDocker(pack)
+    docker.started = True
+    for row in docker.containers.values():
+        for mount in row["mounts"]:
+            if mount["Type"] == "bind":
+                mount["Source"] = prefix + mount["Source"]
+    if prefix == "/host_mnt":
+        assert owned_resources(docker, pack, ready=True)["complete"] is True
+    else:
+        with pytest.raises(RuntimeError, match="mounts differ"):
+            owned_resources(docker, pack, ready=True)
+
+
 @pytest.mark.parametrize(
     "fault",
     [

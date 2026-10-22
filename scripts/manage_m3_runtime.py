@@ -33,7 +33,7 @@ from scripts.m3_runtime_resources import (
     verify_inventory,
     verify_stop_inventory,
 )
-from scripts.m3_runtime_support import SERVICES, RuntimePack, load_pack
+from scripts.m3_runtime_support import LONG_SERVICES, SERVICES, RuntimePack, load_pack
 from scripts.verify_m3_database import (
     Docker,
     run_check,
@@ -209,26 +209,42 @@ def start(pack: RuntimePack) -> dict[str, Any]:
         record(directory, "resources-before.json", before)
         require_absent(before, pack)
         load_pack(pack.directory / "plan.json")
+        compose = [
+            "compose",
+            "--env-file",
+            str(pack.directory / "private.env"),
+            "--project-directory",
+            str(ROOT),
+            "--project-name",
+            pack.plan["project"],
+            "-f",
+            str(pack.directory / "compose.runtime.yaml"),
+        ]
         docker.call(
             [
-                "compose",
-                "--env-file",
-                str(pack.directory / "private.env"),
-                "--project-directory",
-                str(ROOT),
-                "--project-name",
-                pack.plan["project"],
-                "-f",
-                str(pack.directory / "compose.runtime.yaml"),
+                *compose,
                 "up",
                 "-d",
                 "--wait",
                 "--wait-timeout",
                 "300",
-                *SERVICES,
+                *(service for service in SERVICES if service in LONG_SERVICES),
             ],
             timeout=420,
         )
+        verify_inventory(before, docker.inventory(), pack)
+        load_pack(pack.directory / "plan.json")
+        # These terminal jobs have no dependent service. Compose --wait can treat
+        # their successful exit as a failed service; wait on their original IDs.
+        jobs = ("keycloak-init", "temporal-namespace")
+        docker.call([*compose, "up", "-d", "--no-deps", *jobs], timeout=180)
+        verify_inventory(before, docker.inventory(), pack)
+        pending = owned_resources(docker, pack, ready=False)
+        exits = docker.call(
+            ["wait", *(pending["containers"][name]["id"] for name in jobs)], timeout=180
+        )
+        if exits.splitlines() != ["0", "0"]:
+            raise RuntimeError("one-shot infrastructure jobs did not both complete with exit 0")
         after = docker.inventory()
         record(directory, "resources-after.json", after)
         verify_inventory(before, after, pack)
