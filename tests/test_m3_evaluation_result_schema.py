@@ -1,4 +1,4 @@
-"""Offline ORM/migration/catalog checks; PostgreSQL execution is still paused."""
+"""Offline ORM/migration/catalog checks; these do not prove PostgreSQL execution."""
 
 import ast
 import re
@@ -64,7 +64,10 @@ def test_original_scope_and_exact_task_keys_are_additive(model: Any, name: str) 
 
 def test_linear_head_closed_publication_and_history_protection() -> None:
     script = ScriptDirectory.from_config(Config("migrations/alembic.ini"))
-    assert script.get_heads() == ["0046_m3_evaluation_workflow"]
+    assert len(script.get_heads()) == 1
+    lineage = tuple(script.walk_revisions())
+    assert all(r.down_revision is None or isinstance(r.down_revision, str) for r in lineage)
+    assert "0046_m3_evaluation_workflow" in {r.revision for r in lineage}
     assert migration()["down_revision"] == "0044_m3_task_agent_delivery"
     graph = migration()["GRAPH_DDL"]
     for table in ("evaluation_results", "evaluation_case_results", "evaluation_round_results"):

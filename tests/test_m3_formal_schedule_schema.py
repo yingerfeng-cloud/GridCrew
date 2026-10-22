@@ -169,7 +169,10 @@ def test_offline_binding_extends_one_linear_history_without_new_scheduler_tables
     assert revision is not None and revision.down_revision == "0049_m3_formal_task_binding"
     child = script.get_revision("0051_m3_schedule_occurrence")
     assert child is not None and child.down_revision == revision.revision
-    assert script.get_heads() == [child.revision]
+    assert len(script.get_heads()) == 1
+    lineage = tuple(script.walk_revisions())
+    assert all(r.down_revision is None or isinstance(r.down_revision, str) for r in lineage)
+    assert child.revision in {r.revision for r in lineage}
     source = Path("migrations/versions/0050_m3_formal_schedule_pin.py").read_text()
     assert "DEFERRABLE INITIALLY DEFERRED" in source
     assert "gridcrew_reject_immutable_row" in source

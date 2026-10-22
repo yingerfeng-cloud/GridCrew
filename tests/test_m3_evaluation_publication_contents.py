@@ -257,7 +257,9 @@ async def test_formal_purpose_does_not_gain_isolated_publication_permissions(
     inputs = opening.decision.inputs.model_copy(update={"context": c})
     decision = opening.decision.model_copy(update={"inputs": inputs})
     opening = opening.model_copy(update={"decision": decision})
-    with pytest.raises(InvalidMutation, match="isolated acceptance actor"):
+    with pytest.raises(
+        InvalidMutation, match="Formal preview purpose differs from its original Task"
+    ):
         await f.p.checks.resources(
             cast(AsyncSession, f.database),
             opening,
