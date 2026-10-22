@@ -11,6 +11,7 @@ import hashlib
 import os
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import pytest
@@ -298,3 +299,86 @@ async def test_source_change_before_commit_rolls_back_real_initialization(
     with pytest.raises(ValueError, match="source changed"):
         await boot.bootstrap(HUMANS, SERVICE_SUBJECT, initial_m3_profile=profile)
     assert checks == 2 and await fact_counts(db.engine) == (0,) * 10
+
+
+@pytest.mark.parametrize("fault", ["none", "disabled", "schema", "audit_bool", "outbox_bool"])
+async def test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope(
+    initial_database: InitialDatabase, tmp_path: Path, fault: str
+) -> None:
+    """Actual PG adapter with explicit package-field fixture; not a seven-service/OIDC run."""
+    from scripts.m3_runtime_identity import inspect_initialization
+    from scripts.m3_runtime_support import RuntimePack
+
+    db = initial_database
+    profile = db.profile()
+    await boot.bootstrap(HUMANS, SERVICE_SUBJECT, initial_m3_profile=profile)
+    if fault == "disabled":
+        async with db.engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "UPDATE role_assignments SET status='disabled' WHERE role_id="
+                    "(SELECT id FROM access_roles WHERE business_key=:key)"
+                ),
+                {"key": boot.M3_INITIAL_ROLE_KEY},
+            )
+    elif fault != "none":
+        # Explicit corruption injection only in the separately proven synthetic database.
+        # Production immutable-record triggers remain enabled and unchanged.
+        statements = {
+            "schema": (
+                "ALTER TABLE permission_policy_versions DISABLE TRIGGER "
+                "trg_permission_policy_versions_immutable",
+                "UPDATE permission_policy_versions SET schema_version=2 WHERE policy_id="
+                "(SELECT id FROM permission_policies WHERE business_key=:policy_key)",
+                "ALTER TABLE permission_policy_versions ENABLE TRIGGER "
+                "trg_permission_policy_versions_immutable",
+            ),
+            "audit_bool": (
+                "ALTER TABLE audit_events DISABLE TRIGGER trg_audit_events_immutable",
+                "UPDATE audit_events SET after_summary=jsonb_set(after_summary, "
+                "'{policy_version}', 'true'::jsonb) WHERE correlation_id=:request",
+                "ALTER TABLE audit_events ENABLE TRIGGER trg_audit_events_immutable",
+            ),
+            "outbox_bool": (
+                "ALTER TABLE outbox_events DISABLE TRIGGER trg_outbox_events_protect_envelope",
+                "UPDATE outbox_events SET payload=jsonb_set(payload, "
+                "'{aggregate_version}', 'true'::jsonb) WHERE correlation_id=:request",
+                "ALTER TABLE outbox_events ENABLE TRIGGER trg_outbox_events_protect_envelope",
+            ),
+        }
+        async with db.engine.begin() as connection:
+            for statement in statements[fault]:
+                await connection.execute(
+                    text(statement),
+                    {
+                        "policy_key": boot.M3_INITIAL_ROLE_KEY + "-baseline",
+                        "request": str(profile.request_id),
+                    },
+                )
+    pack = RuntimePack(
+        directory=tmp_path,
+        plan={
+            "project": "synthetic-pg-inspection-fields",
+            "source_sha256": profile.source_sha256,
+            "initialization_request_id": str(profile.request_id),
+        },
+        compose={},
+        private={},
+        host={
+            "GRIDCREW_DATABASE_URL": db.runtime_engine.url.render_as_string(hide_password=False),
+            "GRIDCREW_OIDC_ISSUER": "http://127.0.0.1:28181/realms/gridcrew-local",
+        },
+        checksum=profile.initialization_plan_sha256,
+    )
+    if fault in {"audit_bool", "outbox_bool"}:
+        with pytest.raises(ValueError, match="original initialization"):
+            await inspect_initialization(pack, SERVICE_SUBJECT)
+        return
+    actual = await inspect_initialization(pack, SERVICE_SUBJECT)
+    assert actual["tenant_id"] == str(boot.TENANT_ID)
+    assert actual["current_initial_scope_available"] is (fault == "none")
+    assert actual["status"] == (
+        "initialized" if fault == "none" else "initialized_current_scope_unavailable"
+    )
+    assert actual["model_run_ready"] is False and actual["oidc_login_verified"] is False
+    assert actual["service_identity_id"] != actual["service_principal_id"]
