@@ -1,6 +1,6 @@
 """Actual assignment/query/Task services; explicit SQL, native transport and IAM lookup doubles."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import cast
@@ -80,7 +80,15 @@ class NativeSourceFixture(EvaluationQueryFixture):
         f.source_service = EvaluationCaseNativeSourceService(f.query_service, f.task_service, f)
         return f
 
-    async def read_run(self, target: EvaluationNativeTarget) -> EvaluationNativeRun:
+    async def read_run(
+        self,
+        target: EvaluationNativeTarget,
+        *,
+        authorize_child: Callable[[UUID], Awaitable[None]] | None = None,
+        max_history_bytes: int = 8388608,
+        max_history_events: int = 8192,
+        max_descendant_seconds: float = 30,
+    ) -> EvaluationNativeRun:
         self.targets.append(target)
         if self.error is not None:
             raise self.error

@@ -3,8 +3,11 @@
 import asyncio
 import hashlib
 import re
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from math import isfinite
 from typing import TypeVar, cast
+from uuid import UUID
 
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.evaluation_native import (
@@ -65,6 +68,8 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.evaluation_history_boundary import observe_history_boundary
+from gridcrew_temporal_workflows.evaluation_history_descendants import observe_history_descendants
 from gridcrew_temporal_workflows.evaluation_revisions import EvaluationInputHistory
 from gridcrew_temporal_workflows.evaluation_timings import extract_native_timings
 from gridcrew_temporal_workflows.history import verify_worker_build_history
@@ -163,8 +168,26 @@ class TemporalEvaluationHistoryReader:
         values = await self._client.data_converter.decode(payloads.payloads, [cls])
         return cast(T, values[0])
 
-    async def read_run(self, target: EvaluationNativeTarget) -> EvaluationNativeRun:
+    async def read_run(
+        self,
+        target: EvaluationNativeTarget,
+        *,
+        authorize_child: Callable[[UUID], Awaitable[None]] | None = None,
+        max_history_bytes: int = 8388608,
+        max_history_events: int = 8192,
+        max_descendant_seconds: float = 30,
+    ) -> EvaluationNativeRun:
         target = EvaluationNativeTarget.model_validate(target.model_dump())
+        if (
+            type(max_history_bytes) is not int
+            or not 0 <= max_history_bytes <= 8388608
+            or type(max_history_events) is not int
+            or not 0 <= max_history_events <= 8192
+            or type(max_descendant_seconds) not in (int, float)
+            or not isfinite(max_descendant_seconds)
+            or not 0 <= max_descendant_seconds <= 30
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.case_history_bound")
         if self._client.namespace != target.namespace:
             raise EvaluationNativeUnavailable("evaluation.native.namespace_mismatch")
         try:
@@ -179,7 +202,11 @@ class TemporalEvaluationHistoryReader:
                 ):
                     raw = event.SerializeToString(deterministic=True)
                     size += len(raw)
-                    if len(events) >= 4096 or size > 8388608 or event.event_id != len(events) + 1:
+                    if (
+                        len(events) >= min(4096, max_history_events)
+                        or size > max_history_bytes
+                        or event.event_id != len(events) + 1
+                    ):
                         raise EvaluationNativeUnavailable("evaluation.native.history_bound_or_gap")
                     expected_field = (
                         EventType.Name(event.event_type).removeprefix("EVENT_TYPE_").lower()
@@ -194,11 +221,44 @@ class TemporalEvaluationHistoryReader:
                     raise EvaluationNativeUnavailable(
                         "evaluation.native.history_changed_or_incomplete"
                     )
-                return await self._extract(target, after, events, size, digest.hexdigest())
+                checksum = digest.hexdigest()
+                # Observe raw protobuf before projecting away failure/details or
+                # open summary dictionaries. Neither observation grants a score.
+                boundary = observe_history_boundary(events, history_checksum=checksum)
+                result = await self._extract(target, after, events, size, checksum)
+
         except EvaluationNativeUnavailable:
             raise
         except (ValueError, TypeError, RPCError, TimeoutError):
             raise EvaluationNativeUnavailable() from None
+        # Authorization callbacks stay outside source-error handling. A denied
+        # or unavailable current permission must prevent returning child data.
+        descendants = await observe_history_descendants(
+            self._client,
+            target,
+            events,
+            history_checksum=checksum,
+            authorize_child=authorize_child,
+            max_history_bytes=max_history_bytes - size,
+            max_history_events=max_history_events - len(events),
+            max_collection_seconds=max_descendant_seconds,
+        )
+        if descendants.expected_child_count:
+            try:
+                final = await handle.describe(rpc_timeout=timedelta(seconds=2))
+                if signature != _description(final, target):
+                    raise EvaluationNativeUnavailable(
+                        "evaluation.native.parent_changed_during_child_reads"
+                    )
+            except (RPCError, TimeoutError):
+                raise EvaluationNativeUnavailable() from None
+        return EvaluationNativeRun.model_validate(
+            {
+                **result.model_dump(),
+                "history_boundary": boundary,
+                "descendant_histories": descendants,
+            }
+        )
 
     def _inputs(self, target: EvaluationNativeTarget, inputs: ModelCallInputs) -> None:
         c = inputs.context

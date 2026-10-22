@@ -462,6 +462,7 @@ class InfrastructureRuntime:
                 self.evaluation_run_queries,
                 self.tasks,
                 TemporalEvaluationHistoryReader(client),
+                approvals=SqlTaskCommandStore.from_engine(self.engine),
             )
         except Exception:
             self.temporal_client = None

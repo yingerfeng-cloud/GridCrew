@@ -22,6 +22,7 @@ from gridcrew_application.evaluation_journal_reconciliation import (
 from gridcrew_application.evaluation_results import EvaluationResultService
 from gridcrew_config import Environment, Settings
 from gridcrew_observability import create_noop_observability
+from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
@@ -125,6 +126,7 @@ async def test_all_three_real_graphs_preserve_exact_inventory_and_unknown_semant
         assert api_results is not None
         services = (evaluation.service.results, publication_results, api_results)
         for service in services:
+            assert isinstance(service._adjudications._native._approvals, SqlTaskCommandStore)
             assert all(reader._counters is counters for reader in model_readers(service))
         # Construction cannot count, grant live access, or create model observations.
         assert not counter.calls
@@ -225,3 +227,20 @@ async def test_override_conflict_is_explicit_and_existing_override_lifecycle_is_
     async with app.router.lifespan_context(app):
         assert app.state.runtime is supplied
     cast(AsyncMock, supplied.close).assert_not_awaited()
+
+
+async def test_direct_api_native_reader_installs_the_actual_approval_store(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = api_runtime.InfrastructureRuntime(settings())
+    client = cast(Client, SimpleNamespace(namespace="composition-only"))
+    connect = AsyncMock(return_value=client)
+    monkeypatch.setattr(api_runtime, "Client", SimpleNamespace(connect=connect))
+    try:
+        await runtime._connect_temporal()
+        assert runtime.temporal_client is client
+        assert runtime.evaluation_case_sources is not None
+        assert isinstance(runtime.evaluation_case_sources._approvals, SqlTaskCommandStore)
+        connect.assert_awaited_once()
+    finally:
+        await runtime.close()

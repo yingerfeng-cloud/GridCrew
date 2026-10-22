@@ -30,6 +30,7 @@ from gridcrew_model_gateway.transport_receipt import (
     normalize_transport_receipt,
 )
 from gridcrew_object_store import S3ObjectStore
+from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
@@ -72,7 +73,10 @@ def evaluation_result_reader(
     r = runtime
     sessions = async_sessionmaker(r.engine, expire_on_commit=False)
     native = EvaluationCaseNativeSourceService(
-        r.evaluation_run_queries, r.tasks, TemporalEvaluationHistoryReader(client)
+        r.evaluation_run_queries,
+        r.tasks,
+        TemporalEvaluationHistoryReader(client),
+        approvals=SqlTaskCommandStore.from_engine(r.engine),
     )
     models = SqlEvaluationModelSources(
         sessions,

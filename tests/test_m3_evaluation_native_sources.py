@@ -33,7 +33,7 @@ async def test_next_run_uses_the_exact_actual_parent_agent_checkpoint(change: st
     )
     original = f.read_run
 
-    async def revised(target: EvaluationNativeTarget) -> EvaluationNativeRun:
+    async def revised(target: EvaluationNativeTarget, **_: object) -> EvaluationNativeRun:
         snapshot = await original(target)
         if target.run_generation == 1:
             return snapshot.model_copy(update={"continued_agent_continuation": reference})
@@ -199,7 +199,7 @@ async def test_continuation_cannot_change_first_run_carried_input_or_memo(field:
     f = await NativeSourceFixture.create(generations=2)
     original = f.read_run
 
-    async def altered(target: EvaluationNativeTarget) -> EvaluationNativeRun:
+    async def altered(target: EvaluationNativeTarget, **_: object) -> EvaluationNativeRun:
         result = await original(target)
         if target.run_generation == 2:
             result = result.model_copy(

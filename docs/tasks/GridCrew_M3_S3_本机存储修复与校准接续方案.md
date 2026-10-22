@@ -10,6 +10,8 @@
 
 后续同日新增[历史计量接线与下载最终授权](GridCrew_M3_S5_历史计量接线与下载最终授权执行记录.md)，383 项定向、1328 源类型及生成契约通过；当前执行来源为 `4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665`。未执行的原请求和范围不变，执行包仅离线重新绑定当前源码。原输入对象后来只读确认存在且匹配，不确定何时写入；原次运行仍无模型发送，详见实际记录。
 
+再后续的[原始 History 隐私观察与子链取证](GridCrew_M3_S5_原始History隐私观察与子链取证执行记录.md)已接通；当前来源为 `866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190`。492 项唯一用例经初批和测试夹具修正复验覆盖，生产代码两批相同，详细失败／复验边界见记录。此源码增量只刷新离线包来源，原待确认的请求、探针、次数及费用范围保持。
+
 ## 拟执行的具体范围
 
 1. 继续复用原七项基础服务与原 API。先真实只读核对原资源、0053、原身份／权限／Release、唯一资金来源，以及此前两份一元占款仍为 `held`、未发送；不修改 IAM、原 Task、原预算或原生历史。
@@ -21,11 +23,11 @@
 
 ## 可审阅执行包
 
-- 路径：`.tools/m3-calibration-package-20261022/storage-fix-continuation-verified/`。
+- 路径：`.tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/`。
 - 准备请求：`c4f121cd-0c2f-4b8f-9c52-d427cef7c13a`。
-- 校准准备计划 SHA：`274f851955a73bc7e27f7428af6d00fc89144396457b9138cb12867cc911c165`。
+- 校准准备计划 SHA：`c3fec62effc0176e3674599a31a478ddecfe04c47c5cd8dea87160acc39a610e`。
 - 存储探针键：`development/tenants/ad104a6e-62b5-5382-b8d9-68acd5bf958c/m3-storage-validation/c4f121cd-0c2f-4b8f-9c52-d427cef7c13a/probe.txt`。
-- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-continuation-verified/execute.py review`。
+- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/execute.py review`。
 - 获准后顺序为同一入口的 `storage`、`inspect`、`run`；每步要求前一步真实结果，旧原件及已执行目录拒绝覆盖。严格 RunPlan 和内存凭据仅在获准且预检完整的 `run` 中生成。
 
-新包已离线生成和加载；原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。
+新包已离线生成和加载，默认 review 仍要求原运行授权；之前的 `storage-fix-continuation-verified/` 和 `storage-fix-history-boundary-verified/` 保留且未执行。原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。

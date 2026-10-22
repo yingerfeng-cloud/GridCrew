@@ -9,6 +9,10 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_history_boundary import (
+    NativeHistoryBoundaryObservation,
+    NativeHistoryDescendantSources,
+)
 from gridcrew_contracts.evaluation_timings import NativeRunTiming
 from gridcrew_contracts.execution import PrepareTaskActivityResult, TaskWorkflowInput
 from gridcrew_contracts.gateways import ModelCallInputs
@@ -198,6 +202,12 @@ class EvaluationNativeRun(FrozenContract):
     event_count: Annotated[int, Field(strict=True, ge=1, le=4096)]
     history_bytes: Annotated[int, Field(strict=True, ge=1, le=8388608)]
     history_checksum: Checksum
+    history_boundary: NativeHistoryBoundaryObservation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    descendant_histories: NativeHistoryDescendantSources | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     timing: "NativeRunTiming | None" = Field(default=None, exclude_if=lambda v: v is None)
     worker_build_ids: tuple[NativeReference, ...] = Field(max_length=64)
     worker_build_observations: tuple[NativeWorkerBuildObservation, ...] = Field(
@@ -211,6 +221,21 @@ class EvaluationNativeRun(FrozenContract):
 
     @model_validator(mode="after")
     def native_shape(self) -> "EvaluationNativeRun":
+        boundary = self.history_boundary
+        if boundary is not None and (
+            boundary.event_count != self.event_count
+            or (
+                boundary.history_checksum is not None
+                and boundary.history_checksum != self.history_checksum
+            )
+            or (boundary.history_bytes is not None and boundary.history_bytes != self.history_bytes)
+        ):
+            raise ValueError("Raw History observation must bind the same complete original Run")
+        if (
+            self.descendant_histories is not None
+            and self.descendant_histories.parent_history_checksum != self.history_checksum
+        ):
+            raise ValueError("Descendant observations must bind this original parent History")
         ids = tuple(a.scheduled_event_id for a in self.activities)
         if (
             (self.status == "running") != (self.closed_at is None)

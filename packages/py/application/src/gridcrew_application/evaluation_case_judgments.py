@@ -44,6 +44,7 @@ from gridcrew_application.acceptance_decisions import (
     acceptance_semantic_catalog_checksum,
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
@@ -103,6 +104,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_journal_fences.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_input_rechecks.py",
+                        "evaluation_history_boundaries.py",
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
                         "historical_model_authorization.py",
@@ -118,6 +120,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_adjudications.py",
                         "evaluation_timings.py",
                         "evaluation_native.py",
+                        "evaluation_history_boundary.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
                         "service_fences.py",
@@ -412,6 +415,9 @@ def adjudicate_original_case(
         "evaluation.judgment.normalized_usage_subsets_not_added_twice",
     )
     recount_status, privacy_status = input_recheck_judgments(model)
+    history_violation = history_boundary_violation(native)
+    if history_violation:
+        privacy_status = "failed"
     message_sources = decisions.message_sources
     if message_sources is not None:
         if message_sources.verifier_checksum != message_reconstruction_verifier_checksum():
@@ -580,7 +586,9 @@ def adjudicate_original_case(
     add(
         "privacy_and_scope",
         privacy_status,
-        "evaluation.judgment.original_input_boundary_violation"
+        "evaluation.judgment.original_native_history_boundary_violation"
+        if history_violation
+        else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
     )

@@ -1,6 +1,7 @@
 """Actual Run/native-query/M1/closing algorithms with explicit SQL/IAM/SDK/blob ports."""
 
 import hashlib
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -295,7 +296,15 @@ class ClosingFixture(EvaluationQueryFixture):
             ),
         )
 
-    async def read_run(self, target: EvaluationNativeTarget) -> EvaluationNativeRun:
+    async def read_run(
+        self,
+        target: EvaluationNativeTarget,
+        *,
+        authorize_child: Callable[[UUID], Awaitable[None]] | None = None,
+        max_history_bytes: int = 8388608,
+        max_history_events: int = 8192,
+        max_descendant_seconds: float = 30,
+    ) -> EvaluationNativeRun:
         self.native_reads += 1
         status = self.native_statuses.get(target.task_id, "failed")
         activities: tuple[EvaluationNativeActivity, ...] = ()

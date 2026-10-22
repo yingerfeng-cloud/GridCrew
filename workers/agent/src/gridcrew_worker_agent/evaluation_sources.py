@@ -28,6 +28,7 @@ from gridcrew_persistence import (
     SqlArtifactStore,
     SqlAuthorizationReader,
     SqlSecurityAuditWriter,
+    SqlTaskCommandStore,
     SqlTaskStore,
 )
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
@@ -75,6 +76,7 @@ def evaluation_model_sources(
         EvaluationRunQueryService(authorization, tasks, SqlEvaluationRunQueries(sessions)),
         tasks,
         TemporalEvaluationHistoryReader(client),
+        approvals=SqlTaskCommandStore.from_engine(engine),
     )
     return EvaluationCaseModelSourceService(
         native,
