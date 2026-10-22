@@ -23,3 +23,5 @@ Web 的“当前范围”来自 `GET /api/v1/me/authorization-scope`，只表示
 - 可疑提权请求：保留 correlation/trace ID，从 SecurityAudit 和结构化日志检索；日志中不得复制 Token、Cookie 或完整身份声明。
 
 开发 fixture 只允许由 `scripts/bootstrap_local_identity.py` 在非生产测试 IdP 模式建立。脚本创建的组织和空间名称带 `Local Test`，不能作为客户数据或已发布资产使用。
+
+M3 可显式选择[本地初始权限](M3_LOCAL_INITIALIZATION.md)：只在已迁移空库中为原本地管理员建立固定 39 项的独立角色，身份／权限／Audit／Outbox 同事务。选项默认不启用，不能补权既有数据库或恢复停用权限；真实 PostgreSQL 用例尚未执行，当前没有实际初始化或启动授权。

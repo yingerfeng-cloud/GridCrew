@@ -423,5 +423,6 @@ def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> N
 
     assert M3_HEAD == support.migration_head() == "0052_m3_model_calibration"
     assert support.EMPTY_UPGRADE.split("::")[0] in support.DATABASE_MODULES
+    assert "tests/integration/test_m3_initial_local_authorization.py" in support.DATABASE_MODULES
     assert all((ROOT / path).is_file() for path in support.DATABASE_MODULES)
     assert len(support.DATABASE_MODULES) == len(set(support.DATABASE_MODULES))

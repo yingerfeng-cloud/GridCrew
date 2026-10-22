@@ -47,6 +47,7 @@ DATABASE_MODULES = tuple(
         "evaluation_suites",
         "task_delivery_constraints",
         "release_execution_schema",
+        "initial_local_authorization",
     )
 )
 EMPTY_UPGRADE = (

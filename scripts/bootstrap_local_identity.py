@@ -4,14 +4,20 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
+import re
 from dataclasses import dataclass
-from uuid import NAMESPACE_URL, UUID, uuid5
+from datetime import UTC, datetime
+from urllib.parse import urlsplit
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from gridcrew_application import BASELINE_ROLE_ACTIONS, policy_checksum
-from gridcrew_config import Environment, load_settings
+from gridcrew_config import Environment, Settings, load_settings
 from gridcrew_persistence import create_database_engine
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 
@@ -29,6 +35,247 @@ LOCAL_ORGANIZATION_ID = uuid5(NAMESPACE_URL, "gridcrew:local:test-organization")
 LOCAL_WORKSPACE_ID = uuid5(NAMESPACE_URL, "gridcrew:local:test-workspace")
 
 
+# Explicit first-install fixture for the existing controlled local initializer.
+M3_INITIAL_ROLE_KEY = "m3-acceptance-operator-initial-v1"
+M3_INITIAL_PROFILE = "gridcrew.local.m3-acceptance-operator.initial.v1"
+M3_INITIAL_ACTIONS = (
+    "autonomy_policy:manage",
+    "autonomy_policy:read",
+    "connector:manage",
+    "connector:publish",
+    "connector:read",
+    "connector:test",
+    "data_scope_policy:manage",
+    "data_scope_policy:read",
+    "employee_assembly:manage",
+    "employee_assembly:read",
+    "employee_release:activate",
+    "employee_release:publish",
+    "employee_release:revoke",
+    "employee_release:rollback",
+    "evaluation:manage",
+    "evaluation:read",
+    "evaluation:run",
+    "knowledge_snapshot:manage",
+    "knowledge_snapshot:read",
+    "memory_policy:manage",
+    "memory_policy:read",
+    "model_input:export",
+    "model_policy:manage",
+    "model_policy:read",
+    "prompt_template:manage",
+    "prompt_template:read",
+    "skill:manage",
+    "skill:publish",
+    "skill:read",
+    "skill:test",
+    "task:resolve_publication",
+    "tool:manage",
+    "tool:publish",
+    "tool:read",
+    "tool:test",
+    "workflow_definition:manage",
+    "workflow_definition:publish",
+    "workflow_definition:read",
+    "workflow_definition:test",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class M3AcceptanceBootstrap:
+    """Initial fixture provenance, not runtime approval or a model-send credential."""
+
+    source_sha256: str
+    initialization_plan_sha256: str
+    request_id: UUID
+    reason: str
+
+    def __post_init__(self) -> None:
+        for value in (self.source_sha256, self.initialization_plan_sha256):
+            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise ValueError("an explicit source and initialization plan checksum are required")
+        if not isinstance(self.request_id, UUID) or self.request_id.int == 0:
+            raise ValueError("an explicit non-nil initialization request is required")
+        if not isinstance(self.reason, str) or not self.reason.strip() or len(self.reason) > 512:
+            raise ValueError("a bounded explicit initialization reason is required")
+
+
+def _require_initial_m3_arguments(humans: list[HumanSeed], profile: M3AcceptanceBootstrap) -> None:
+    from gridcrew_application.access_control import NON_DELEGABLE_ACTIONS
+    from gridcrew_application.policy import M3_AUTHORING_ACTIONS
+
+    from scripts.m3_database_support import source_fingerprint
+
+    if not isinstance(profile, M3AcceptanceBootstrap):
+        raise ValueError("the explicit initial M3 acceptance profile is required")
+    subjects = [human.subject for human in humans]
+    if subjects.count(LOCAL_ADMIN_SUBJECT) != 1 or len(set(subjects)) != len(subjects):
+        raise ValueError("the initial local administrator must be explicitly present once")
+    if profile.source_sha256 != source_fingerprint():
+        raise ValueError("the initialization source changed; prepare a new source binding")
+    if not set(M3_INITIAL_ACTIONS) <= M3_AUTHORING_ACTIONS or set(M3_INITIAL_ACTIONS) & (
+        NON_DELEGABLE_ACTIONS | {"*"}
+    ):
+        raise ValueError("the explicit initial action profile is invalid")
+
+
+def _require_local_m3_settings(settings: Settings) -> None:
+    if (
+        settings.env not in {Environment.DEVELOPMENT, Environment.TEST}
+        or settings.oidc_enable_test_provider is not True
+        or settings.oidc_provider_mode != "test-start-dev"
+    ):
+        raise SystemExit("Initial M3 authorization requires the local development/test provider")
+    try:
+        database = make_url(settings.database_url.get_secret_value())
+        issuer = urlsplit(settings.oidc_issuer)
+        valid = (
+            database.drivername == "postgresql+asyncpg"
+            and database.host == "127.0.0.1"
+            and database.username in {"gridcrew", "gridcrew_migrator"}
+            and bool(database.password)
+            and isinstance(database.database, str)
+            and re.fullmatch(
+                r"gridcrew(?:_test(?:_[a-z0-9_]{1,48})?|_m3_[a-z0-9_]{1,48})?",
+                database.database,
+            )
+            is not None
+            and database.port is not None
+            and 1024 <= database.port <= 65535
+            and not database.query
+            and issuer.scheme == "http"
+            and issuer.hostname == "127.0.0.1"
+            and issuer.port is not None
+            and 1024 <= issuer.port <= 65535
+            and issuer.path == "/realms/gridcrew-local"
+            and issuer.username is None
+            and issuer.password is None
+            and not issuer.query
+            and not issuer.fragment
+        )
+    except (ArgumentError, TypeError, ValueError):
+        valid = False
+    if not valid:
+        # Never echo a connection URL, secret or external identity value.
+        raise SystemExit("Initial M3 authorization requires explicit local fixture endpoints")
+
+
+async def _require_fresh_m3_database(connection: AsyncConnection) -> None:
+    from scripts.m3_database_support import migration_head
+
+    version_rows = await connection.execute(text("SELECT version_num FROM alembic_version"))
+    if list(version_rows.scalars().all()) != [migration_head()]:
+        raise RuntimeError("initial M3 authorization requires the current migrated database")
+    existing = await connection.scalar(
+        text(
+            "SELECT EXISTS (SELECT 1 FROM tenants) "
+            "OR EXISTS (SELECT 1 FROM principals) "
+            "OR EXISTS (SELECT 1 FROM audit_events) "
+            "OR EXISTS (SELECT 1 FROM outbox_events)"
+        )
+    )
+    if existing is not False:
+        raise RuntimeError(
+            "initial M3 authorization requires an empty local database; "
+            "read the original initialization receipt instead of reseeding"
+        )
+
+
+async def _seed_initial_m3_profile(
+    connection: AsyncConnection,
+    human_principals: dict[str, UUID],
+    profile: M3AcceptanceBootstrap,
+) -> None:
+    from gridcrew_persistence.models import AuditEvent, OutboxEvent
+    from sqlalchemy import insert
+
+    principal_id = human_principals[LOCAL_ADMIN_SUBJECT]
+    role_id = await _seed_role_policy(connection, M3_INITIAL_ROLE_KEY, M3_INITIAL_ACTIONS)
+    await _seed_role_assignment(connection, principal_id, role_id, M3_INITIAL_ROLE_KEY)
+    policy_id = uuid5(NAMESPACE_URL, f"gridcrew:local:policy:{M3_INITIAL_ROLE_KEY}")
+    assignment_id = uuid5(
+        NAMESPACE_URL, f"gridcrew:local:role-assignment:{principal_id}:{M3_INITIAL_ROLE_KEY}"
+    )
+    policy_digest = policy_checksum(effect="allow", actions=M3_INITIAL_ACTIONS, conditions={})
+    # This is the first fixture installation by the actual bootstrap System principal,
+    # not a fabricated ActorContext or an existing user's self-assignment permission.
+    result: dict[str, object] = {
+        "profile": M3_INITIAL_PROFILE,
+        "tenant_id": str(TENANT_ID),
+        "principal_id": str(principal_id),
+        "role_id": str(role_id),
+        "policy_id": str(policy_id),
+        "policy_version": 1,
+        "policy_checksum": policy_digest,
+        "explicit_actions": list(M3_INITIAL_ACTIONS),
+        "source_sha256": profile.source_sha256,
+        "initialization_plan_sha256": profile.initialization_plan_sha256,
+        "request_id": str(profile.request_id),
+        "model_runtime_started": False,
+        "evaluation_or_publication_qualification_issued": False,
+    }
+    request_digest = hashlib.sha256(
+        json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    now = datetime.now(UTC)
+    reason = "Initial local M3 acceptance fixture: " + profile.reason
+    await connection.execute(
+        insert(AuditEvent).values(
+            id=uuid4(),
+            tenant_id=TENANT_ID,
+            organization_id=None,
+            workspace_id=None,
+            actor_id=SYSTEM_ID,
+            actor_type="system",
+            action="role_assignment:manage",
+            object_type="role_assignment",
+            object_id=assignment_id,
+            before_summary=None,
+            after_summary=result,
+            reason=reason,
+            result="success",
+            policy_versions=[],
+            schema_version=1,
+            correlation_id=str(profile.request_id),
+            trace_id=profile.request_id.hex,
+            occurred_at=now,
+        )
+    )
+    await connection.execute(
+        insert(OutboxEvent).values(
+            event_id=uuid4(),
+            event_type="gridcrew.role_assignment.manage.v1",
+            schema_version=1,
+            tenant_id=TENANT_ID,
+            organization_id=None,
+            workspace_id=None,
+            actor_id=SYSTEM_ID,
+            actor_type="system",
+            occurred_at=now,
+            producer="gridcrew-local-bootstrap",
+            correlation_id=str(profile.request_id),
+            causation_id=None,
+            trace_id=profile.request_id.hex,
+            idempotency_key=f"local:m3-initial-profile:{profile.request_id}",
+            aggregate_type="role_assignment",
+            aggregate_id=assignment_id,
+            aggregate_version=1,
+            payload={
+                "aggregate_id": str(assignment_id),
+                "aggregate_version": 1,
+                "request_digest": request_digest,
+                "result": result,
+            },
+            status="pending",
+            attempt_count=0,
+            available_at=now,
+            lease_owner=None,
+            lease_expires_at=None,
+            last_error_code=None,
+        )
+    )
+
+
 def parse_human(value: str) -> HumanSeed:
     parts = value.split("=", maxsplit=2)
     if len(parts) != 3 or not all(parts):
@@ -36,13 +283,28 @@ def parse_human(value: str) -> HumanSeed:
     return HumanSeed(subject=parts[0], display_name=parts[1], email=parts[2])
 
 
-async def bootstrap(humans: list[HumanSeed], service_subject: str) -> None:
+async def bootstrap(
+    humans: list[HumanSeed],
+    service_subject: str,
+    *,
+    initial_m3_profile: M3AcceptanceBootstrap | None = None,
+) -> None:
+    if initial_m3_profile is not None:
+        _require_initial_m3_arguments(humans, initial_m3_profile)
     settings = load_settings()
     if settings.env is Environment.PRODUCTION or not settings.oidc_enable_test_provider:
         raise SystemExit("Local identity bootstrap is disabled outside an enabled test provider")
+    if initial_m3_profile is not None:
+        _require_local_m3_settings(settings)
     engine = create_database_engine(settings)
     try:
         async with engine.begin() as connection:
+            await connection.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                {"key": "gridcrew:local:identity-bootstrap"},
+            )
+            if initial_m3_profile is not None:
+                await _require_fresh_m3_database(connection)
             await connection.execute(
                 text(
                     "INSERT INTO principals "
@@ -75,6 +337,9 @@ async def bootstrap(humans: list[HumanSeed], service_subject: str) -> None:
                 human_principals=human_principals,
                 service_principal=service_principal,
             )
+            if initial_m3_profile is not None:
+                await _seed_initial_m3_profile(connection, human_principals, initial_m3_profile)
+                _require_initial_m3_arguments(humans, initial_m3_profile)
     finally:
         await engine.dispose()
 
@@ -351,8 +616,29 @@ def main() -> int:
         help="repeatable SUBJECT=DISPLAY_NAME=EMAIL mapping",
     )
     parser.add_argument("--service-subject", required=True)
+    parser.add_argument("--initialize-m3-acceptance-operator", action="store_true")
+    parser.add_argument("--initialization-source-sha256")
+    parser.add_argument("--initialization-plan-sha256")
+    parser.add_argument("--initialization-request-id", type=UUID)
+    parser.add_argument("--initialization-reason")
     arguments = parser.parse_args()
-    asyncio.run(bootstrap(arguments.human, arguments.service_subject))
+    values = (
+        arguments.initialization_source_sha256,
+        arguments.initialization_plan_sha256,
+        arguments.initialization_request_id,
+        arguments.initialization_reason,
+    )
+    profile = None
+    if arguments.initialize_m3_acceptance_operator:
+        if not all(value is not None for value in values):
+            parser.error("initial M3 authorization needs source, plan, request and reason")
+        try:
+            profile = M3AcceptanceBootstrap(*values)
+        except ValueError as error:
+            parser.error(str(error))
+    elif any(value is not None for value in values):
+        parser.error("initialization references require explicit initial M3 profile selection")
+    asyncio.run(bootstrap(arguments.human, arguments.service_subject, initial_m3_profile=profile))
     print(f"Local tenant initialized: {TENANT_ID}")
     return 0
 

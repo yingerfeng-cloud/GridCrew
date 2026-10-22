@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [本地初始权限与数据库验证准备](docs/tasks/GridCrew_M3_S3_本地初始权限与数据库验证准备执行记录.md)已把首次空库的固定 M3 角色接入原初始化脚本，默认不启用，原自动权限基线不扩大。168 项软件检查及 mypy 1293 源文件通过；新增 6 项 PostgreSQL 用例纳入当前 20 模块／137 项必需范围，新计划离线核对通过。未执行数据库或实际赋权；继续实际执行／采集身份、既有 Release、原资金及存储运行包，模型、Docker、预览关闭。下方较早的“初始化候选仅私有准备”已由本记录接续。
+
 2026-10-22 用户已批准[首轮有界校准](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)仅设计与实现，并明确保持关闭；[默认关闭入口](docs/tasks/GridCrew_M3_S3_有界模型校准入口实现记录.md)已接通专用契约、共享预算、真实 Task 事实与原件、Model Gateway 和 Temporal。相关软件／本机原生验证见记录，0052 尚未在 PostgreSQL 执行；生产回执缺少聊天封装解释时仍停止为未核验。实际模型、Docker 和前端启动未获本次授权，正式运行门禁不变。
 
 最新[完整软件通过与报告核验](docs/tasks/GridCrew_M3_S7_完整软件通过与报告核验执行记录.md)确认提交 `0d65f9f` 的完整 6113 项 Python 软件范围全部通过，零失败／跳过／unexpected，pytest 退出 0；原包装器因报告超出 M2 的 5 MB 上限退出 1，原错误保留。独立审计已交叉核对全部原件，新增 M3 有界读取器实际核验通过，40 项新检查与原 M2 兼容检查合计 64 项通过，mypy 1291 个源文件通过。新增读取器后的源码没有再次作完整全量运行；此前[三项失败与断言修正](docs/tasks/GridCrew_M3_S7_完整软件复验与断言接续记录.md)、沙箱权限失败及[1800 秒中断](docs/tasks/GridCrew_M3_S7_软件回归检查与原件保护准备记录.md)保持历史。受控初始化候选仅私有准备、未授予实际权限；模型、Docker、预览保持关闭，S7 和完整运行门禁仍待完成。
