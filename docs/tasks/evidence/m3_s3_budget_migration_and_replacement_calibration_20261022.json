@@ -77,19 +77,69 @@
       "sent_at": null
     }
   ],
-  "calibration_stop_reasons": [
-    "unknown_send",
-    "unknown_send"
-  ],
+  "child_result_stop_reasons": ["unknown_send", "unknown_send"],
+  "persisted_run_stop_reason": "failed",
+  "persisted_run_stop_count": 1,
+  "stop_reason_provenance": {
+    "child_result_stop_reasons": {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/independent-readback/history-0.json",
+      "native_event_id": "23",
+      "decoded_result_field": "results[*].stop_reason"
+    },
+    "persisted_run_stop_reason": {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/independent-readback/database-readonly.json",
+      "json_pointer": "/stops/0/reason"
+    }
+  },
   "failure": {
     "type": "ProxyConnectionError",
     "stage": "stage_input.archive.put_bytes",
     "provider_transport_reached": false,
     "native_activity_id": "probe-1",
     "provider_attempts": 0,
-    "root_cause": "Local S3 request discovered macOS system proxy; the proxy disconnected before the input archive was saved.",
-    "proxy_environment_variables_present": false,
-    "proxy_settings_modified": false
+    "root_cause": "PUT raised ProxyConnectionError before begin_send and provider transport, leaving archival unconfirmed. A later read-only HEAD/GET observed the exact historical object with matching 285-byte content. Its successful write time is unknown; the object was preserved.",
+    "input_archive_status": "not_confirmed_during_original_run",
+    "old_input_object_existence": "observed_present_in_later_readback",
+    "proxy_configuration_diagnostic": {
+      "evidence_type": "historical_tool_observation_transcription",
+      "tool_chunk_reference_supplied_by_execution_agent": "de0a9b",
+      "provenance": "Transcribed from the execution agent historical message and supplied chunk identifier; the raw tool output was not available to this reviewer.",
+      "raw_tool_output_available_to_this_reviewer": false,
+      "is_original_native_history": false,
+      "is_original_tool_output": false,
+      "reobserved_by_this_review": false,
+      "reported_observations": {
+        "proxy_environment_variables_present": false,
+        "unsandboxed_urllib_getproxies_http_proxy": "http://127.0.0.1:15236",
+        "sandboxed_urllib_getproxies_result": "empty",
+        "system_proxy_settings_modified": false
+      },
+      "limits": "Native history proves the failed proxy endpoint, not the source of proxy settings. These reported observations were not independently re-observed or checked against a saved original tool-output file."
+    },
+    "historical_successful_write_time": "unknown",
+    "old_input_object_preserved": true,
+    "later_input_readback": {
+      "receipt": {
+        "path": ".tools/m3-full-software-post-calibration-20261022/old-input-readback/result.json",
+        "file_bytes_sha256": "2822358fabbdd1f2de6fd1d2b6405fc84bf44f276c4fa6255f46920ae744ae34"
+      },
+      "reader": {
+        "path": ".tools/m3-full-software-post-calibration-20261022/old_input_readback.py",
+        "file_bytes_sha256": "18c20ca8ebd72f86665b406bcc3b7355df9ae7958b668c41d8f4477c47e6758d"
+      },
+      "started_at": "2026-10-22T13:19:07.074830+00:00",
+      "finished_at": "2026-10-22T13:19:08.599778+00:00",
+      "history_file_bytes_sha256": "b20e5234f670a07645e4b286d4baf6a1c6a49c75572eeb94e1ed3490a62a2d78",
+      "history_event_id": "11",
+      "object_exists_at_readback": true,
+      "object_matches_original": true,
+      "actual_bytes": 285,
+      "actual_body_checksum": "82addf824acff98ef27c70faa7d2ea199177c41630d2abe7ec564272265029b9",
+      "historical_successful_write_time": "unknown",
+      "mutations": 0,
+      "model_requests": 0,
+      "original_run_sql_observation": "The preserved original-run SQL snapshot has zero input Evidence, model sends, and receipts; the later object readback did not query SQL again."
+    }
   },
   "qualification": {
     "actual_provider_cost": "unknown",
@@ -173,6 +223,22 @@
     {
       "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/independent-readback/history-2.json",
       "file_bytes_sha256": "4586becc25d22148242fb5c4faa07b3ccef2d856f42b11aeb3018b33169c87f7"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/calibration/preflight.json",
+      "file_bytes_sha256": "31ea605f7bd6accc8e5a26c37ba5f51d13022eeb5afb9d882045a49801b50667"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/calibration/execution-b53b348101ef400e9e7495ab83c493ac.json",
+      "file_bytes_sha256": "a376d201a60632bd319c4a043e1bf5d96720230184b51f89991fe31e844acb47"
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/old-input-readback/result.json",
+      "file_bytes_sha256": "2822358fabbdd1f2de6fd1d2b6405fc84bf44f276c4fa6255f46920ae744ae34"
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/old_input_readback.py",
+      "file_bytes_sha256": "18c20ca8ebd72f86665b406bcc3b7355df9ae7958b668c41d8f4477c47e6758d"
     }
   ],
   "subsequent_software_fix": {
@@ -186,5 +252,26 @@
     "real_storage_probe_executed": false,
     "test_record": ".tools/m3-calibration-package-20261022/storage-fix-next/s3-software-tests.json",
     "test_record_file_bytes_sha256": "636c94dab4f683852271f97421f3db320c8dfc17f672dcc7642469258030d3d3"
+  },
+  "funding_receipt_continuity": {
+    "before": {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/calibration/preflight.json",
+      "file_bytes_sha256": "31ea605f7bd6accc8e5a26c37ba5f51d13022eeb5afb9d882045a49801b50667",
+      "json_pointer": "/api_and_original_assets/funding/original_receipt"
+    },
+    "after": {
+      "path": ".tools/m3-calibration-package-20261022/budget-fix-verified/calibration/execution-b53b348101ef400e9e7495ab83c493ac.json",
+      "file_bytes_sha256": "a376d201a60632bd319c4a043e1bf5d96720230184b51f89991fe31e844acb47",
+      "json_pointer": "/prerequisites/api_and_original_assets/funding/original_receipt"
+    },
+    "original_receipts_equal": true,
+    "canonical_receipt_sha256": "1237167d163019da279333acad6af8602bb87a20395cdc7b7c3d7db7dfe01b8c",
+    "canonicalization": "UTF-8 json.dumps(receipt, sort_keys=True, separators=(',', ':'), ensure_ascii=False), without trailing newline",
+    "original_database_source_equal": true,
+    "pool_count_before": 1,
+    "pool_count_after": 1,
+    "budget_enrollment_outbox_count_before_and_after": 1,
+    "budget_enrollment_audit_count_before_and_after": 1,
+    "note": "The original budget receipt stays equal; task accounts and the two CNY holds were added by the authorized run and are not claimed unchanged."
   }
 }

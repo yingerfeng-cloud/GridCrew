@@ -908,6 +908,47 @@ class ArtifactService:
         checksum = hashlib.sha256(content).hexdigest()
         if len(content) != stored_version.size_bytes or checksum != stored_version.checksum:
             raise ArtifactStorageUnavailable("stored object integrity verification failed")
+        # Object I/O can outlive a permission, scope or version change. The
+        # original read grant is not permission to release those bytes now.
+        current_artifact = await self._artifact(subject, artifact_id)
+        if (
+            current_artifact.id,
+            current_artifact.tenant_id,
+            current_artifact.organization_id,
+            current_artifact.workspace_id,
+        ) != (
+            artifact.id,
+            artifact.tenant_id,
+            artifact.organization_id,
+            artifact.workspace_id,
+        ):
+            raise ArtifactStorageUnavailable("artifact scope changed during content read")
+        current_version = await self._store.get_version(subject.tenant_id, artifact_id, version)
+        if current_version is None or current_version.storage_status != "available":
+            raise ResourceNotFound("artifact version not found")
+        if current_version.scan_status in {"blocked", "failed"}:
+            raise ArtifactContentRejected("artifact version is not downloadable")
+        if (
+            current_version.artifact_id,
+            current_version.version,
+            current_version.object_key,
+            current_version.checksum,
+            current_version.size_bytes,
+            current_version.media_type,
+            current_version.created_by,
+        ) != (
+            stored_version.artifact_id,
+            stored_version.version,
+            stored_version.object_key,
+            stored_version.checksum,
+            stored_version.size_bytes,
+            stored_version.media_type,
+            stored_version.created_by,
+        ):
+            raise ArtifactStorageUnavailable("artifact version changed during content read")
+        # A newer current_version/title does not replace this requested version.
+        # Use today's status and grants, while retaining the existing scan policy.
+        await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, current_artifact)
         extension = ALLOWED_MEDIA_TYPES[stored_version.media_type]
         return ArtifactDownload(
             filename=f"artifact-{artifact.id}-v{version}{extension}",

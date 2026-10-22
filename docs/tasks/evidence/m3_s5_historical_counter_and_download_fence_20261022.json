@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "record_date": "2026-10-22",
+  "milestone": "M3",
+  "stage": "S5 software increment; no stage acceptance",
+  "status": "targeted_software_checks_passed_runtime_not_loaded",
+  "source": {
+    "head_before_increment": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+    "final_source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+    "fingerprint_kind": "existing M3 source snapshot fingerprint, not a Git commit SHA",
+    "new_full_suite_after_increment": false,
+    "previous_full_suite": {
+      "head": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+      "source_sha256": "241db7b32065de0ff99824d67688ad9131c7249eec83c3b5d082c8507404c845",
+      "passed": 6499,
+      "applies_to_current_increment": false,
+      "record": "docs/tasks/evidence/m3_s7_post_calibration_full_software_20261022.json"
+    }
+  },
+  "changed_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "sha256": "384ad149fa3c402f2c9a4e721f506b5b3f274036cb47050991c63597a3f32e99",
+      "size_bytes": 143662,
+      "role": "production",
+      "change": "历史计量资产注入 API 生命周期；拒绝与 runtime_override 同时配置"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "sha256": "adc03aa015ab44ddc803078e2a5197dda0717e5e4b54aff16dfcc4b7f590e03b",
+      "size_bytes": 28650,
+      "role": "production",
+      "change": "同一 HistoricalChatCounters 传入实际历史评测读取工厂"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "sha256": "3d8496d60cc3a4532b6f7eee728af0d08dd0c909c98cad48114a844bd7c27200",
+      "size_bytes": 9518,
+      "role": "production",
+      "change": "同一历史计量资产传入评测和员工发布两条实际装配路径"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/employee_publication.py",
+      "sha256": "d9b250f1ab7b5bf3baa7d6d79a58f038fed9617b5546072f21b20e25c086bae0",
+      "size_bytes": 5733,
+      "role": "production",
+      "change": "发布工厂转交历史计量资产"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "sha256": "534cf42c228fa87db8418b45e30318e4d64273f5a851dc865515d46a3bc25eab",
+      "size_bytes": 43794,
+      "role": "production",
+      "change": "对象读取后重新读取对象和精确版本并执行最终下载授权"
+    },
+    {
+      "path": "tests/test_m2_worker_startup_cleanup.py",
+      "sha256": "f19730b2f4bcf00790cb5e58064891bf5d28af2a07f231dbad0041de1a7434eb",
+      "size_bytes": 8271,
+      "role": "existing_test_adapter",
+      "change": "既有工厂替身接受新增关键字参数"
+    },
+    {
+      "path": "tests/test_m3_budget_observation.py",
+      "sha256": "3e0dff37e03cbff24e070c1dd30e16cbaf940ec602573438e7cf2a98c13716f9",
+      "size_bytes": 16369,
+      "role": "existing_test_adapter",
+      "change": "既有工厂替身接受新增关键字参数"
+    },
+    {
+      "path": "tests/test_m3_historical_counter_composition.py",
+      "sha256": "691b9d154a13046ecfa7e0b31bd93d757ad25d7ef1992f031228512333c66855",
+      "size_bytes": 11134,
+      "role": "new_test",
+      "change": "10 项历史计量装配用例"
+    },
+    {
+      "path": "tests/fixtures/artifact_download_race.py",
+      "sha256": "ed36070873def7bac6fcca7aead52cf298072c01e9cdfc141ed1b1a8c96bbc32",
+      "size_bytes": 8856,
+      "role": "new_fixture",
+      "change": "下载期间状态变化的合成软件端口；显式 replace 分支修复静态类型"
+    },
+    {
+      "path": "tests/test_artifact_download_fence.py",
+      "sha256": "5208b87febfb392daa396e2968f9aed862683ffb3d7be8043f3c02c99eef998e",
+      "size_bytes": 2848,
+      "role": "new_test",
+      "change": "52 项下载服务用例"
+    },
+    {
+      "path": "apps/api/tests/test_artifact_download_fence_http.py",
+      "sha256": "5a114825cff832e85d2cac5afe45097281d5cff8fbb82b478829a79b0b06b9d0",
+      "size_bytes": 2941,
+      "role": "new_test",
+      "change": "20 项实际 ASGI 路由软件用例"
+    }
+  ],
+  "behavior": {
+    "historical_counters": {
+      "real_composition_paths": [
+        "API evaluation_read_queries",
+        "Agent evaluation activities",
+        "Agent employee publication activities"
+      ],
+      "same_injected_inventory": true,
+      "absent_or_mismatched_inventory": "unknown; no fabricated recount",
+      "privacy_completeness": "unknown",
+      "creates_send_permission": false,
+      "creates_formal_token_assets_or_loader": false
+    },
+    "artifact_download": {
+      "final_recheck_after_object_io": true,
+      "rechecks": [
+        "artifact identity and tenant/organization/workspace",
+        "requested version identity, object key, checksum, size, media type, creator",
+        "storage availability",
+        "scan blocked/failed state",
+        "current ARTIFACT_DOWNLOAD authority"
+      ],
+      "ordinary_metadata_update_does_not_substitute_requested_version": true,
+      "preexisting_not_scanned_policy_unchanged": true
+    }
+  },
+  "targeted_summary": {
+    "selected_files": 19,
+    "collected": 383,
+    "passed": 383,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "new_cases": 82,
+    "other_regression_cases": 301,
+    "new_historical_composition_cases": 10,
+    "new_download_service_cases": 52,
+    "new_download_http_cases": 20,
+    "per_file_counts": {
+      "tests/test_m3_historical_counter_composition.py": 10,
+      "apps/api/tests/test_evaluation_read_composition.py": 1,
+      "workers/agent/tests/test_evaluation_host.py": 17,
+      "tests/test_m3_cognitive_factory.py": 21,
+      "tests/test_m3_budget_observation.py": 28,
+      "tests/test_m2_worker_startup_cleanup.py": 11,
+      "tests/test_m3_historical_input_rechecks.py": 14,
+      "tests/test_m3_evaluation_input_rechecks.py": 23,
+      "tests/test_m3_input_recheck_judgments.py": 6,
+      "tests/test_m3_reported_input_bound.py": 16,
+      "tests/test_artifact_download_fence.py": 52,
+      "apps/api/tests/test_artifact_download_fence_http.py": 20,
+      "tests/test_m3_bounded_artifact_results.py": 10,
+      "packages/py/application/tests/test_artifact_validation.py": 12,
+      "packages/py/persistence/tests/test_sql_model_input_exports.py": 32,
+      "packages/py/persistence/tests/test_model_input_evidence.py": 25,
+      "tests/test_m3_model_authorizations.py": 30,
+      "apps/api/tests/test_private_model_evidence.py": 14,
+      "apps/api/tests/test_app.py": 41
+    },
+    "raw_json_cases_and_collection_agree": true,
+    "junit_testcase_count": 383,
+    "junit_failures_errors_skips": 0,
+    "validation_scope": "actual software services/factories and ASGI route, with synthetic SQL/native/blob/counter ports; not live integration"
+  },
+  "checks": {
+    "targeted-v1": {
+      "exit_code": 0,
+      "source_sha256": "58099d36e25f66c76c1ad6cfa9f112a73f9f0b77b9e7b2e118cd762909dde75b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 52.051,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/start.json",
+          "sha256": "e55ea67012fae6b4c4dedd6ac087ccb9f7030ac606984fd59bd5d115d9a5a557",
+          "size_bytes": 1690
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/process.json",
+          "sha256": "06376256217cbdfef47bcacd74c40f9e868e6a0115986e1ea76afbd516bf9090",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/result.json",
+          "sha256": "5e43ab5ef6240275ea5e4876260627ca7f362ffc604a84124c83c80758b745b1",
+          "size_bytes": 1728
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/stdout.log",
+          "sha256": "84727f4997919c793bcb03b7a7a00b8ddf946db389b1073c1268ab70c16ffadc",
+          "size_bytes": 1179
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/actual-results.json",
+          "sha256": "f2e5a4e5d9e61ff21afbb30cb86659f107c060d11894ae07e7396c044e3033ed",
+          "size_bytes": 120751
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-v1/actual-junit.xml",
+          "sha256": "bb71960925da0193ca5498735cc3970bdaa18309bfc4a57c11464ab8b34d499d",
+          "size_bytes": 63520
+        }
+      ]
+    },
+    "mypy-v1": {
+      "exit_code": 1,
+      "source_sha256": "58099d36e25f66c76c1ad6cfa9f112a73f9f0b77b9e7b2e118cd762909dde75b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.17,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-v1/start.json",
+          "sha256": "a250b70ea8c3fdfe7ad6efd9007a5620a3b428242efbe2a389ffab0b1b2e81a9",
+          "size_bytes": 195
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-v1/process.json",
+          "sha256": "cebbb0df31efee81a110d407f50ec5959155901598658bf4f3cd11d4fdf0f8eb",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-v1/result.json",
+          "sha256": "e8573e44d3631ff04c065bddf0d212260034fe0175f50696e5c43be587318bc6",
+          "size_bytes": 231
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-v1/stdout.log",
+          "sha256": "0446cc77176abdebb31b61d97b8e977522e46187e4b06ecfa26139f26f8ca493",
+          "size_bytes": 561
+        }
+      ]
+    },
+    "targeted-final": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 51.684,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/start.json",
+          "sha256": "85bd50fb29bf2bf092b129e9867fd12f05e00458ea1121ed6cb598543107fa88",
+          "size_bytes": 1699
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/process.json",
+          "sha256": "cac9a36ba42114b25cce4f9b43e1d89bd7ba423df9b298bd5e5c9264cc19a8aa",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/result.json",
+          "sha256": "00c133d62c31d9b32c3b5b40d457edf0433ca9a4ba48e5f37e0c78d21eb25c7e",
+          "size_bytes": 1737
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/stdout.log",
+          "sha256": "afa37ed294e9914610c4c93ece7f2a8faae13273875ae64aec807d7f546be1db",
+          "size_bytes": 1182
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/actual-results.json",
+          "sha256": "f2e5a4e5d9e61ff21afbb30cb86659f107c060d11894ae07e7396c044e3033ed",
+          "size_bytes": 120751
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/targeted-final/actual-junit.xml",
+          "sha256": "1f399f9f1b77745a1c563319bf508d26e34117cb6ffd76ecaa17a26072b83aa6",
+          "size_bytes": 63520
+        }
+      ]
+    },
+    "mypy-final": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.967,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-final/start.json",
+          "sha256": "34de665b1ab09af014674c5ade6356d58747434086b9fceb646a6618a50c0ec6",
+          "size_bytes": 195
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-final/process.json",
+          "sha256": "a601853ea905dd3e23e7f1361bf7f1e142997cbc530557505761cc66069b5c72",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-final/result.json",
+          "sha256": "3f405fd0874f0a6c067ca11c5fc3c0d713e513c74a26e729f256d1c066429d70",
+          "size_bytes": 232
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/mypy-final/stdout.log",
+          "sha256": "5dae184ef02b30f35783e57a13cc479a181b8c0e1587dca9f6f9a6c44f58a3da",
+          "size_bytes": 46
+        }
+      ]
+    },
+    "contracts": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.197,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/contracts/start.json",
+          "sha256": "2a1b697df8027851f9f52735360c234a1304156c98b865524e4035d006e88a1d",
+          "size_bytes": 232
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/contracts/process.json",
+          "sha256": "5ad752028126f2d6e08c5366f6f093ce9bfe82946dd35d458f80f1621f31a38d",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/contracts/result.json",
+          "sha256": "7f1701a77d6e9fcd647459ed928fef69b8c11747ed451806a4a5f143cb0d25a3",
+          "size_bytes": 269
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/contracts/stdout.log",
+          "sha256": "9f43c254c32a04cb07eb8fbcbf04fb18e2ca214e617208fa829ae1e7edf899ed",
+          "size_bytes": 506
+        }
+      ]
+    },
+    "ruff-check": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.15,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-check/start.json",
+          "sha256": "fabd3ca6be28aa8886305092b481cb7506554ddc449bae3a4275e140a6052b7b",
+          "size_bytes": 775
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-check/process.json",
+          "sha256": "857aedb85083040584a7e39a13f26e874f6be347cd3272321a543e7e858e5a4b",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-check/result.json",
+          "sha256": "55db3e1edada4f5f89d94a1525aa543a3a5305ac8f27f359f22a0ee9a5c20aa8",
+          "size_bytes": 811
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-check/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "size_bytes": 19
+        }
+      ]
+    },
+    "ruff-format": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.15,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-format/start.json",
+          "sha256": "0c954fd337732bbce5ba84e1f27b8eade973b62fb0feeebe45a5c84a5a1050ae",
+          "size_bytes": 791
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-format/process.json",
+          "sha256": "a71836d6367479b7f378974298addc908ab585f5b129fe7c1cb9bfefaee55fa7",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-format/result.json",
+          "sha256": "e2f1565fc9b36a537cb6b49e95dc9402b04b7aca3ce4d24f0f05dc2077aff68c",
+          "size_bytes": 827
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/ruff-format/stdout.log",
+          "sha256": "75b7030be9d7de96bf4e76e79b1f03f14af8899d169fd8d79564d59167d1ab80",
+          "size_bytes": 27
+        }
+      ]
+    },
+    "s0-freeze": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.032,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/s0-freeze/start.json",
+          "sha256": "7c23c5af032f562f31757dce970f67edb3811b9ef03d904da54e529bea16e389",
+          "size_bytes": 233
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/s0-freeze/process.json",
+          "sha256": "cbbfe81c14bdd3d5875d84b55b48cbed241ff8b1b8bd9931d45d22627398cad9",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/s0-freeze/result.json",
+          "sha256": "fc8734bf41a116cad0794fe0ee97ee4d7d5f50227359694aeea17ab414695889",
+          "size_bytes": 270
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/s0-freeze/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "size_bytes": 74
+        }
+      ]
+    },
+    "offline-package-refresh": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.15,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-refresh/start.json",
+          "sha256": "304036d4e9d766390567cb7f3e9352bd5e0890c98a74a6cda6cf98e97ca41558",
+          "size_bytes": 393
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-refresh/process.json",
+          "sha256": "3304c102af64d80f20363d6f623dfe56dcd481719c3d4d7fd57e3a04f4406c16",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-refresh/result.json",
+          "sha256": "67ea96e0ba37a2e7986f9931981be4291a8b8b5495ce8bc1cc62bd5f89b15cd5",
+          "size_bytes": 429
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-refresh/stdout.log",
+          "sha256": "4d403e1569dd8a9e5a8b6a76f3fa14d42f2290ef288a2a511b61e5f2473b6220",
+          "size_bytes": 619
+        }
+      ]
+    },
+    "offline-package-review": {
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.256,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-review/start.json",
+          "sha256": "3e2813c8b9f30c1f32e237fcdba30352c5466b88344c035cb20d9b9516fe2820",
+          "size_bytes": 293
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-review/process.json",
+          "sha256": "82e2f8012c4763a1823588a21267bc4c1a3b310dd301543e8be8a773b088fefa",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-review/result.json",
+          "sha256": "7b43dea26f101874e9afc8b0408c5ab5eed9963aa0d8018a91ae32b603f7e3bd",
+          "size_bytes": 330
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/offline-package-review/stdout.log",
+          "sha256": "016aeccb8c70b9ece93b82e7e4ec5c7049aae64cc0cb2354bfaef4dee9646884",
+          "size_bytes": 182
+        }
+      ]
+    }
+  },
+  "failure_retention": {
+    "initial_source_sha256": "58099d36e25f66c76c1ad6cfa9f112a73f9f0b77b9e7b2e118cd762909dde75b",
+    "mypy_v1_exit_code": 1,
+    "error_count": 3,
+    "affected_file": "tests/fixtures/artifact_download_race.py",
+    "diagnosis": "fixture dynamic replace keyword mapping could not be proven against typed ArtifactRecord fields",
+    "repair": "explicit typed branches for id, tenant_id, organization_id and workspace_id",
+    "production_behavior_defect": false,
+    "original_logs_retained": true
+  },
+  "reported_tool_terminal_references": {
+    "provenance": "controller tool terminal references supplied by root; durable command/exit evidence is independently indexed in checks",
+    "targeted-final": {
+      "session_id": 61500,
+      "chunk_id": "372109",
+      "exit_code": 0
+    },
+    "mypy-final": {
+      "session_id": 12222,
+      "chunk_id": "393829",
+      "exit_code": 0
+    },
+    "contracts": {
+      "session_id": 86536,
+      "chunk_id": "3bdd3e",
+      "exit_code": 0
+    },
+    "offline-package-refresh": {
+      "session_id": 81296,
+      "chunk_id": "7220b2",
+      "exit_code": 0
+    },
+    "offline-package-review": {
+      "session_id": 57503,
+      "chunk_id": "8b31f0",
+      "exit_code": 0
+    }
+  },
+  "offline_continuation_package": {
+    "preparation_only": true,
+    "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "calibration_plan_sha256": "274f851955a73bc7e27f7428af6d00fc89144396457b9138cb12867cc911c165",
+    "review_status": "prepared_offline_requires_new_user_authorization",
+    "model_or_storage_operations": 0,
+    "request_canary_identities_and_limits_preserved": true,
+    "reservation_limit_cny": {
+      "existing_held": 2,
+      "next_bounded_run_maximum": 2,
+      "combined_maximum": 4
+    },
+    "runtime_execution_authorized_by_this_record": false
+  },
+  "limitations": [
+    "Complete privacy remains unknown.",
+    "Formal token-counting assets and a controlled loader remain missing.",
+    "The original running API was not restarted and has not loaded this increment.",
+    "No model call, Docker operation, live database access or live object-store operation was performed for this software increment and offline package preparation.",
+    "The previous 6499-case full software pass applies only to source 241db7b32065de0ff99824d67688ad9131c7249eec83c3b5d082c8507404c845.",
+    "This record does not accept S5, S7, complete integration, real model calibration or M3 final acceptance.",
+    "The next storage probe and calibration remain subject to the pending concrete execution authorization."
+  ],
+  "record_validation": {
+    "kind": "read-only static checks, not a test rerun",
+    "json_parsed": true,
+    "indexed_file_bytes_and_sha256_recomputed": true,
+    "source_files_read_only": true,
+    "no_raw_test_parameters_or_credentials_copied": true
+  },
+  "final_checks": {
+    "baseline-strict": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 32.63,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/baseline-strict/start.json",
+          "sha256": "61501214cae52826611d264d8d8dbaf6b5f6355e93bbea3f9227f3b82e2ed801",
+          "size_bytes": 314
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/baseline-strict/process.json",
+          "sha256": "ed9ef5274ce1ac9f740e5133eb5e89009ccff9ce75cb02eee4c5239273aa2606",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/baseline-strict/result.json",
+          "sha256": "d0538001c63819b046f0ae4b8460424346a72ed20e7bd08cc3a41c13ce984920",
+          "size_bytes": 351
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/baseline-strict/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "size_bytes": 145
+        }
+      ]
+    },
+    "secret-scan-final": {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.591,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/secret-scan-final/start.json",
+          "sha256": "0afdc0a103d9149c40039463e64bf3bced658589bb2fbe0088d4d5dc48f9c6b4",
+          "size_bytes": 220
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/secret-scan-final/process.json",
+          "sha256": "2af3b9b7eba72899ef1166d68c71ffc4d097e3f649118d6ef353bd7f32863471",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/secret-scan-final/result.json",
+          "sha256": "478aacf3df17768b79273be503c126255a83b63e5aa58ac8e3e62251f5058c5d",
+          "size_bytes": 257
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/secret-scan-final/stdout.log",
+          "sha256": "d6de817c172b9ab71e9c84659ead75175e87b55e8f7723c11131fca2425b34cf",
+          "size_bytes": 41
+        }
+      ]
+    },
+    "documentation-sources": {
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-full-software-post-calibration-20261022/verify_increment_documentation.py"
+      ],
+      "exit_code": 1,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.133,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources/start.json",
+          "sha256": "a23284447119f0551d41cffe34509c6469c16785844a221b96e4dda8409dacdf",
+          "size_bytes": 279
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources/process.json",
+          "sha256": "19759ca1dc74e334f1503801cfcead7da84d2c1642ab3b0fbebe9c6ad478ed21",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources/result.json",
+          "sha256": "9aef3c85305c6963a88036e9b8ec278def8f7acf6d80aacfeca033c5d33b94fd",
+          "size_bytes": 316
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources/stdout.log",
+          "sha256": "ef961bf0a1a1041d3dab339e4fc9c342cfc043c1597d1403045398e8c1dd059c",
+          "size_bytes": 272
+        }
+      ]
+    },
+    "documentation-sources-final": {
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-full-software-post-calibration-20261022/verify_increment_documentation.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.131,
+      "artifacts": [
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources-final/start.json",
+          "sha256": "a23284447119f0551d41cffe34509c6469c16785844a221b96e4dda8409dacdf",
+          "size_bytes": 279
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources-final/process.json",
+          "sha256": "827f7ab103774aca76f7e2a849892868a3f2a0e7920c0646f15b085f8566bd04",
+          "size_bytes": 42
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources-final/result.json",
+          "sha256": "5305c508196a673d3752facc8e6e2201698309b2396c85f231414cdaac221a79",
+          "size_bytes": 316
+        },
+        {
+          "path": ".tools/m3-full-software-post-calibration-20261022/increment-checks/documentation-sources-final/stdout.log",
+          "sha256": "c010bb4f3aa21a8f6763602382edcbf84ea1d2294f6acd8768179b957353ccd2",
+          "size_bytes": 115
+        }
+      ]
+    }
+  },
+  "documentation_reader_correction": "Initial private documentation reader assumed a top-level artifacts array; new evidence schema groups artifacts by checks. Reader corrected to inspect both declared schemas and changed source files; failed original kept. Not a product or indexed artifact failure."
+}

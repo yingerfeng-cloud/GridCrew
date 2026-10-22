@@ -8,6 +8,7 @@ from importlib.resources import files
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
 from gridcrew_application.employee_publication_dispatch import PublicationWorkflowIntents
 from gridcrew_application.employee_publications import EmployeePublicationService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_config import Settings
 from gridcrew_contracts.employee_publications import (
     PUBLICATION_COMMIT,
@@ -114,9 +115,13 @@ class EmployeePublicationActivities:
 
 
 def employee_publication_activities(
-    settings: Settings, engine: AsyncEngine, client: Client
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
 ) -> EmployeePublicationActivities:
-    results = evaluation_results(settings, engine, client)
+    results = evaluation_results(settings, engine, client, counters=counters)
     composition = SqlPublicationComposition(
         engine,
         results._access.authorization,

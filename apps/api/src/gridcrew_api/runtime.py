@@ -26,6 +26,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_journals import EvaluationJournalOpeningService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
@@ -201,8 +202,15 @@ class ApiRuntime(Protocol):
 
 
 class InfrastructureRuntime:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        historical_counters: HistoricalChatCounters | None = None,
+    ) -> None:
         self.settings = settings
+        # Private, server-owned local assets. No credentials or execution permit.
+        self._historical_counters = historical_counters
         connector_targets = load_connector_targets(settings.connector_target_manifest_path)
         source_credentials = SyntheticConnectorCredentials(connector_targets)
         self.observability = configure_observability(settings)
@@ -471,7 +479,9 @@ class InfrastructureRuntime:
         return EvaluationQueryService(
             self.evaluation_run_queries,
             self.assembly_drafts,
-            evaluation_result_reader(self, client) if client is not None else None,
+            evaluation_result_reader(self, client, counters=self._historical_counters)
+            if client is not None
+            else None,
             SqlEvaluationReadCatalog.from_engine(self.engine),
             TemporalEvaluationCollectionObserver(client) if client is not None else None,
         )
@@ -645,8 +655,10 @@ class InfrastructureRuntime:
         self.observability.shutdown()
 
 
-async def create_runtime(settings: Settings) -> InfrastructureRuntime:
-    runtime = InfrastructureRuntime(settings)
+async def create_runtime(
+    settings: Settings, *, historical_counters: HistoricalChatCounters | None = None
+) -> InfrastructureRuntime:
+    runtime = InfrastructureRuntime(settings, historical_counters=historical_counters)
     await runtime.initialize()
     return runtime
 

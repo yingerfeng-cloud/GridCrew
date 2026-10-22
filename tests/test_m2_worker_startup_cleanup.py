@@ -112,10 +112,12 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     monkeypatch.setattr(
         agent,
         "evaluation_activities",
-        lambda *a: SimpleNamespace(observe=AsyncMock(), close=AsyncMock(), save=AsyncMock()),
+        lambda *a, **kw: SimpleNamespace(observe=AsyncMock(), close=AsyncMock(), save=AsyncMock()),
     )
     monkeypatch.setattr(
-        agent, "employee_publication_activities", lambda *a: SimpleNamespace(publish=AsyncMock())
+        agent,
+        "employee_publication_activities",
+        lambda *a, **kw: SimpleNamespace(publish=AsyncMock()),
     )
     monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
     registrations: list[dict[str, Any]] = []

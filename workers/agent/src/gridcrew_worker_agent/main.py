@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_config import Settings, load_settings
 from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
@@ -52,6 +53,7 @@ async def run_worker(
     cognition: CognitiveActivities | None = None,
     *,
     bindings: CognitiveBindings | None = None,
+    historical_counters: HistoricalChatCounters | None = None,
 ) -> None:
     if cognition is not None and bindings is not None:
         raise ValueError("Provide one server-owned cognition composition")
@@ -100,8 +102,12 @@ async def run_worker(
         if engine is None:
             engine = create_database_engine(settings)
         database_probe = DatabaseProbe(engine)
-        evaluation = evaluation_activities(settings, engine, client)
-        publication = employee_publication_activities(settings, engine, client)
+        # Read-only exact historical assets are distinct from live sending bindings.
+        # Absence stays unknown; never derive an old profile from the current counter.
+        evaluation = evaluation_activities(settings, engine, client, counters=historical_counters)
+        publication = employee_publication_activities(
+            settings, engine, client, counters=historical_counters
+        )
         if bindings is not None:
             cognition = cognitive_activities(
                 settings,

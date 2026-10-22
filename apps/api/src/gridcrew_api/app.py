@@ -53,6 +53,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkspaceRecord,
 )
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
     AccessRoleList,
@@ -226,12 +227,17 @@ def create_app(
     settings: Settings | None = None,
     *,
     runtime_override: ApiRuntime | None = None,
+    historical_counters: HistoricalChatCounters | None = None,
 ) -> FastAPI:
+    if runtime_override is not None and historical_counters is not None:
+        raise ValueError("Provide historical counters through one runtime composition")
     resolved_settings = settings or load_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = runtime_override or await create_runtime(resolved_settings)
+        runtime = runtime_override or await create_runtime(
+            resolved_settings, historical_counters=historical_counters
+        )
         app.state.runtime = runtime
         try:
             yield

@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "status": "complete_python_software_scope_passed_for_frozen_storage_fix_baseline",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_base_commit": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+  "source_fingerprint": "241db7b32065de0ff99824d67688ad9131c7249eec83c3b5d082c8507404c845",
+  "selection_expression": "not integration and not e2e",
+  "scope": {
+    "discovered": 7049,
+    "selected": 6499,
+    "deselected": 550,
+    "passed": 6499,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0
+  },
+  "deselection_basis": "Original integration/e2e markers; no new filters or raw-case trimming",
+  "execution": {
+    "duration_seconds": 4109.231,
+    "pytest_exit_code": 0,
+    "wrapper_exit_code": 0,
+    "controller_tool_exit_code": 0,
+    "controller_session_id": 71723,
+    "controller_terminal_chunk_id": "9d2175",
+    "controller_terminal_saved_before_independent_audit": true,
+    "wrapper_complete_pass": true,
+    "post_run_wrapper_audit_failed": false,
+    "timed_out": false,
+    "signals_sent": [],
+    "source_and_harness_unchanged_during_run": true,
+    "clean_worktree_and_original_source_verified_at_independent_audit": true
+  },
+  "report_crosschecks": {
+    "independent_collection_verified": true,
+    "actual_execution_collection_verified": true,
+    "all_case_setup_call_teardown_verified": true,
+    "verified_phase_count": 19497,
+    "collect_event_count": 4,
+    "run_event_count": 26000,
+    "json_case_identity_and_order_verified": true,
+    "junit_case_identity_and_order_verified": true,
+    "json_report_bytes": 5410726,
+    "junit_report_bytes": 2753364,
+    "raw_artifacts_modified": false,
+    "raw_parameters_disclosed": false
+  },
+  "scope_reconciliation": {
+    "exact_raw_nodeids": 6493,
+    "reviewed_uuid_parameter_differences": 6,
+    "reviewed_source_file_count": 5,
+    "reviewed_source_file_sha256": {
+      "packages/py/contracts/tests/test_document_transport.py": "e448cdbf52e7542829a16d976e7f683ac7a387b6f8959a522e28dfc380bf1698",
+      "packages/py/contracts/tests/test_m3_document_connector.py": "579472c9b7aba2ff599100fe08be70c4102381d87cd34e3f570a6cd23747ec39",
+      "packages/py/contracts/tests/test_m3_knowledge.py": "c2d7a1a89122499c6b3dc52c149acd177604321b95b6589fed1f03a24ab9a68e",
+      "tests/test_m3_evaluation_decisions.py": "40a3af14410ed4142dbaa1ad8901605715aa21d8eb012f274c62e9bd9543986e",
+      "tests/test_m3_schedule_receipt_history.py": "4c864aa871dea2b35a8cc6794bde9556309d3d8ab77277c4b01578fa7a7b45d5"
+    },
+    "scope_added_cases": 0,
+    "scope_dropped_cases": 0,
+    "allowed_difference": "Only the six fixed module-level UUIDv4 parameter slots; exact source SHA, function, prefix, ordinal and canonical case checked"
+  },
+  "code_provenance": {
+    "frozen_harness_sha256": {
+      "run_full.py": "163c2ff11d596c0b9727741b6c5d9a78da83d217087265ef419d87afdc8ec0d8",
+      "full_journal.py": "9b8406afe4320a1ed165e8357b76abe0b3e093a5f356c2ca8b43fc50bbfc6ead",
+      "reconcile_scope.py": "c0c60b4942689172f1c533e1c85dfbecf80675a0250df49b0bd3eaf98b38589f",
+      "reviewed-volatile-source-pins.json": "ca17b9410ca3ed0fd1a9e0854e21bc8074509aad1328f5b79060a720cb3bfc9a",
+      "loopback_preflight.py": "8a2aff52d1701c1a154372815db22d5a55e4d6dfed124c5187dbe8c03d110a21"
+    },
+    "report_readers": [
+      {
+        "path": "scripts/m3_software_results.py",
+        "source_commit": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+        "file_bytes_sha256": "a678058848d9150cbfecc3ea962f92322920e2560f99aaf444dd957d2b4f46bd"
+      },
+      {
+        "path": "scripts/pytest_m2_results.py",
+        "source_commit": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+        "file_bytes_sha256": "ae971f47e70be31c1fbfbd82a173a381c654436277b91a27efb0b1283f47e0a7"
+      }
+    ],
+    "independent_audit_sha256": "b60f14d4df4a091c7dd5802d409ae2d7bb2ad0d8871d7645ad85170f7f860244"
+  },
+  "post_run_source_changes": {
+    "applied_after_independent_terminal_audit": true,
+    "included_in_this_full_software_pass": false,
+    "separate_source_bound_validation_required": true,
+    "note": "Two later implementation increments and their targeted checks are outside this frozen full-run result."
+  },
+  "qualification": {
+    "full_s7_accepted": false,
+    "full_m3_accepted": false,
+    "integration_or_e2e_pass_claimed": false,
+    "real_model_qualification_claimed": false,
+    "new_clone_or_empty_volumes_verified": false,
+    "remote_ci_run_claimed": false,
+    "full_real_business_browser_pass_claimed": false
+  },
+  "historical_results": {
+    "prior_6113_run_preserved": true,
+    "prior_failures_and_original_wrapper_error_preserved": true,
+    "current_wrapper_failure_assumed_from_history": false,
+    "records": [
+      "docs/tasks/GridCrew_M3_S7_完整软件通过与报告核验执行记录.md",
+      "docs/tasks/evidence/m3_s7_full_software_pass_20261022.json",
+      "docs/tasks/GridCrew_M3_S7_完整软件复验与断言接续记录.md",
+      "docs/tasks/evidence/m3_s7_full_software_followup_20261022.json"
+    ]
+  },
+  "artifact_hash_convention": "SHA-256 of exact saved file bytes, including any trailing newline; original reports remain unmodified",
+  "artifacts": [
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/frozen-source.json",
+      "file_bytes_sha256": "70a8cbbf9875e142759ea18b2166f2be60f57c90c60a1a5b9d2845964aaf45f9",
+      "bytes": 668
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect-start.json",
+      "file_bytes_sha256": "96af1ccb2ef39b2fc4f6557640f1ea924168c9a338e00ee12326d40536dcf694",
+      "bytes": 1402
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect-child-result.json",
+      "file_bytes_sha256": "93ebd6a49a9b2699e07b54c9ce6789a15fc20c0cceae28ddf56ab25b14f9a255",
+      "bytes": 173
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect-result.json",
+      "file_bytes_sha256": "046a57a94840e1f5a9470a890c5fff2f44baf7a672a80488ba26a2e4cbb34314",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect/collection.json",
+      "file_bytes_sha256": "7d44e5c68b0246b91c93ac4eb3f514ffde3f97c5a47aecd0236c836c1a446ecf",
+      "bytes": 2539638
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect/events.jsonl",
+      "file_bytes_sha256": "8889495abd82ca61eca37b049107831ab9bd48fc0631a026fe0ca59ac107acd5",
+      "bytes": 78897
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect/process.json",
+      "file_bytes_sha256": "91c02beaf310da9a5e6474d2b40ad68b20f14a48992a4c9660191286a633e898",
+      "bytes": 48
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/collect/stdout.log",
+      "file_bytes_sha256": "59361cdd6a4f20b7c8dad228469656d808e1db0632f456c38b757aef2f660f3b",
+      "bytes": 2491202
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run-start.json",
+      "file_bytes_sha256": "fad8f89dc60ae0a2ad3274621ba27f276488545569d6ba48e26f5dc763a2ed97",
+      "bytes": 1668
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run-child-result.json",
+      "file_bytes_sha256": "6ead6443bd0832be0a796c367879db5a451aa4c37a89c3505f6ed837d02a4358",
+      "bytes": 172
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run-result.json",
+      "file_bytes_sha256": "5c83b6e92487a2990121b03fe669c3b60a23f7623c09b11cc492e8c9b8797b89",
+      "bytes": 322
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/controller-tool-terminal.json",
+      "file_bytes_sha256": "c807c7fd0d66b226f598c74968c53e01b128bffd8841d82703ecff00158f3829",
+      "bytes": 508
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/local-capability.json",
+      "file_bytes_sha256": "064f6a21f5ea3f103a8bd347d3120d84c33d8b178d0d15cb2c357521d1dbf583",
+      "bytes": 143
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/process.json",
+      "file_bytes_sha256": "bb2f89c65665084f1ad3b978c3e4e84ddc034eea9a59a102ae7991989d899f75",
+      "bytes": 48
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/collection.json",
+      "file_bytes_sha256": "f77b75681a26aaf8628098d4ca41fe221adcdc4e6e41fb4ee80327ff24e54396",
+      "bytes": 2539638
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/events.jsonl",
+      "file_bytes_sha256": "b7bea489b9170985e361337fa1e30216fc7855529298f9fc2f5ec162b69480e1",
+      "bytes": 13616441
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/actual-results.json",
+      "file_bytes_sha256": "188edd00e49ae78ef99ac6641eaba6df881422be82c35a536a47013f078ba6d3",
+      "bytes": 5410726
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/actual-junit.xml",
+      "file_bytes_sha256": "70d7a833a52f2b49299d0fb1b26c3efb22b8ddd63b903c26dc37e49e7311ebf4",
+      "bytes": 2753364
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/stdout.log",
+      "file_bytes_sha256": "b0506a7a5511eaa5f026562905d1f490ca9ea94669c0032a4c5f5f81abe8fdb7",
+      "bytes": 7983
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run/scope-reconciliation.json",
+      "file_bytes_sha256": "65e4135109084e2ec67774378601c808c39e5ae2593531a3ba51f2876912b9ba",
+      "bytes": 4186
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/independent-terminal-assessment.json",
+      "file_bytes_sha256": "13754ff8b786304c1558b8bc7f774d6faad9060d8d0ca71b9c9fd9d89e0aab50",
+      "bytes": 6314
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/assess_completed_scope.py",
+      "file_bytes_sha256": "b60f14d4df4a091c7dd5802d409ae2d7bb2ad0d8871d7645ad85170f7f860244",
+      "bytes": 17718
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/run_full.py",
+      "file_bytes_sha256": "163c2ff11d596c0b9727741b6c5d9a78da83d217087265ef419d87afdc8ec0d8",
+      "bytes": 6518
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/full_journal.py",
+      "file_bytes_sha256": "9b8406afe4320a1ed165e8357b76abe0b3e093a5f356c2ca8b43fc50bbfc6ead",
+      "bytes": 2087
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/reconcile_scope.py",
+      "file_bytes_sha256": "c0c60b4942689172f1c533e1c85dfbecf80675a0250df49b0bd3eaf98b38589f",
+      "bytes": 3792
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/reviewed-volatile-source-pins.json",
+      "file_bytes_sha256": "ca17b9410ca3ed0fd1a9e0854e21bc8074509aad1328f5b79060a720cb3bfc9a",
+      "bytes": 610
+    },
+    {
+      "path": ".tools/m3-full-software-post-calibration-20261022/loopback_preflight.py",
+      "file_bytes_sha256": "8a2aff52d1701c1a154372815db22d5a55e4d6dfed124c5187dbe8c03d110a21",
+      "bytes": 1273
+    }
+  ]
+}
