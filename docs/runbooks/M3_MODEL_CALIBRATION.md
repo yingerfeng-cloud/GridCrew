@@ -1,6 +1,6 @@
 # M3 有界模型校准入口
 
-2026-10-22：用户已批准校准仅设计与实现，保持关闭。依据为 [ADR-013](../architecture/adr/ADR-013-m3-bounded-model-calibration.md)及[校准提案](../tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)。随后单独批准的[147 项数据库复验／基础服务首次初始化](../tasks/GridCrew_M3_S3_数据库复验与基础服务初始化执行记录.md)已完成；未执行真实模型、校准、应用或前端，本文件不构成模型运行授权。
+2026-10-22：用户已批准校准仅设计与实现，保持关闭。依据为 [ADR-013](../architecture/adr/ADR-013-m3-bounded-model-calibration.md)及[校准提案](../tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)。随后单独批准的 147 项数据库／基础初始化、单 API 真实登录及[七项采集／关联资产登记](../tasks/GridCrew_M3_S3_采集权限与校准关联资产登记执行记录.md)已完成；真实模型／校准、应用 Worker 和前端仍关闭，本文件不构成模型运行授权。
 
 ## 已实现的入口
 
@@ -27,6 +27,8 @@
 普通 `ModelInputTokenCount` 仍要求真实完整聊天计量，未接受校准对象，也没有填入假的 `includes_chat_framing=True`。校准没有 Agent 决策、Skill／Tool、员工发布或评测评分出口。
 
 ## 运行前还需完成
+
+原采集服务 v1、原组织内当前读取及 M2 关联 Release `4ab2bf3f-7650-47de-ad36-30c617a33cd4` 已真实登记／核对。具体私有清单 `.tools/m3-api-assets-20261022/calibration-prerequisites.json` 固定原来源和实际引用，只是前置资产清单，不是 CalibrationPlan。不得把它当作三轮评测／M3 发布资格，也不得用原采集 Principal 同时填写 executor；三个 Principal 必须不同。独立真实执行服务、唯一原资金来源和具体运行包仍须落实，不能以占位值使严格 Plan 通过。
 
 迁移 `0052_m3_model_calibration` 及新增两个数据库集成用例，已在单独获准的 147 项 PostgreSQL 复验中通过，原持久基础库也已迁移到 0052；来源见上述执行记录。真实模型、完整运行时 IAM／存储／原预算和未知／重启闭环仍待验证，不能把数据库通过当作校准已执行。
 

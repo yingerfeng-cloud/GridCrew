@@ -2,7 +2,7 @@
 
 # GridCrew 运行手册索引
 
-- [M3 本地应用准备入口](M3_APPLICATION_PREPARATION.md) - 复用原七项服务和持久数据；单 API 已单独获准启动，真实登录／私有桶与原采集引用通过，新增持久资产仍待具体批准。
+- [M3 本地应用准备入口](M3_APPLICATION_PREPARATION.md) - 原单 API 真实登录／私有桶和七项另获准资产登记通过；独立执行身份与原资金继续，模型／Worker／前端关闭。
 
 - [M3 本地基础运行包](M3_LOCAL_RUNTIME.md) - 已按本次单独授权完成原七项基础服务和首次初始化；原包装器失败保留，后续来源／新启动与模型边界分开。
 
@@ -18,7 +18,7 @@
 
 - [M3 模型物理交换观测](M3_MODEL_TELEMETRY.md) - 发送／协议指标、用量未知语义、私有读取与默认租户界面边界。
 
-- [M3 Worker 采集身份引用](M3_WORKER_COLLECTORS.md) - 显式私有清单、已有服务 ID／版本和逐用途启动核验；不读取凭据。
+- [M3 Worker 采集身份引用](M3_WORKER_COLLECTORS.md) - 真实三用途原服务 v1 清单、四项组织读取与绑定核验通过；不读取模型凭据，不提供执行权限。
 
 - [M3 原决策读取资产](M3_DECISION_READ_ASSETS.md) - Tool／Artifact 的显式采集身份、完整计量和协议资产；不加载模型发送凭据。
 

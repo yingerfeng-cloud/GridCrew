@@ -1,5 +1,7 @@
 # M3 Worker 采集身份引用
 
+2026-10-22 的[实际登记](../tasks/GridCrew_M3_S3_采集权限与校准关联资产登记执行记录.md)已完成原服务的四项组织读取及 M2 关联资产。私有 `.tools/m3-api-assets-20261022/worker-collectors.json` 真实引用原 ServiceIdentity `73007709-baa4-590f-9687-b37da9b591d2` v1，三用途原解析器／绑定经真实 PostgreSQL 核验。新增权限不提供模型外发、资金或执行操作资格；完整 Worker 没有启动，后续具体运行包与独立执行身份继续准备。
+
 服务配置 `GRIDCREW_WORKER_COLLECTORS_PATH` 可明确指向 M3 Worker 的私有身份引用 JSON。它属于平台服务配置，和两家模型 Key 的 `.env.m3` 分开。仅在 `GRIDCREW_RUNTIME_PROFILE=m3` 时读取；没有路径时保持已有显式绑定方式。
 
 ## 清单内容
@@ -21,4 +23,4 @@ Agent 需要 model 引用；Tool 需要 model 和 capability；Artifact 需要 m
 
 当前校验不是外部服务登录，也不会读取 ServiceIdentity 的凭据。它只用于受控服务器装配，不能代替逐资源 IAM、原生 Task、预算、审批或 Gateway。身份在检查后变化仍由实际操作的当前授权检查处理，启动通过不授予业务资格。
 
-默认 CLI 的完整计量／实现／身份资产装配仍待完成，不能只设置此路径就启动完整 M3。真实数据库应用配置须使用实际环境；本次没有创建用户的运行清单或修改 `.env`／`.env.m3`。验证见[执行记录](../tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)。
+默认 CLI 的完整计量／实现／身份资产装配仍待完成，不能只设置此路径就启动完整 M3。真实数据库应用配置须使用实际环境；原实现轮没有创建运行清单，后续真实清单见上述登记记录，没有修改 `.env`／`.env.m3`。原软件验证见[执行记录](../tasks/GridCrew_M3_S4_Worker采集身份引用执行记录.md)。
