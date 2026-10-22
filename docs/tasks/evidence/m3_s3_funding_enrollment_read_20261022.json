@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "milestone": "M3",
+  "kind": "original_funding_enrollment_read_without_money_mutation",
+  "input_commit": "071123bc857f7ebee00e355373f94d30b3f68c80",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_fingerprint": "56a2f3fba9520a72cff7ee404a565a6f44b3ec8bf1069c9acc366af8ad656d7b",
+  "generated_contracts": {
+    "packages/ts/contracts/openapi.json": "681b20f34604a35edabe0c7532575d2fabdabd8260fde2d5e40ad307028bc692",
+    "packages/ts/contracts/src/generated.ts": "af531dff12daa8b217dd572f2cc06fdb88ab7f921f1e9a4b88944618db7c7203"
+  },
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/v1/model-budget-pools/m3-acceptance-v1/enrollment",
+    "operation_id": "get_m3_model_budget_pool_enrollment",
+    "action": "model_policy:read",
+    "scope": "tenant_with_fixed_object_id",
+    "authorization_before_and_after_storage": true,
+    "read_enrolls_or_allocates_funding": false,
+    "balance_or_send_permission_returned": false,
+    "source_verification": "original pool, outbox, deterministic identity, request digest and strict receipt",
+    "responses": [
+      200,
+      403,
+      404,
+      422,
+      503
+    ],
+    "whole_original_canonical_database_proven_by_response": false
+  },
+  "software": {
+    "passed": 184,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "exit_code": 0,
+    "new_reader_tests": 19,
+    "per_file_counts": {
+      "tests/test_m3_funding_enrollment_read.py": 19,
+      "packages/py/persistence/tests/test_model_budget_enrollment.py": 18,
+      "apps/api/tests/test_model_budget_routes.py": 10,
+      "tests/test_m3_publication_funding.py": 30,
+      "tests/test_m3_database_validation.py": 50,
+      "apps/api/tests/test_app.py": 41,
+      "apps/api/tests/test_m3_preparation_factory.py": 2,
+      "apps/api/tests/test_session_csrf.py": 14
+    },
+    "mypy_sources": 1295,
+    "checks": {
+      "generate": {
+        "label": "generate",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "-m",
+              "scripts.generate_openapi"
+            ],
+            "exit_code": 0
+          },
+          {
+            "command": [
+              "pnpm",
+              "exec",
+              "openapi-typescript",
+              "packages/ts/contracts/openapi.json",
+              "-o",
+              "packages/ts/contracts/src/generated.ts"
+            ],
+            "exit_code": 0
+          },
+          {
+            "command": [
+              "pnpm",
+              "exec",
+              "prettier",
+              "--write",
+              "packages/ts/contracts/src/generated.ts"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.215745249995962
+      },
+      "unit": {
+        "label": "unit",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "-m",
+              "pytest",
+              "tests/test_m3_funding_enrollment_read.py",
+              "packages/py/persistence/tests/test_model_budget_enrollment.py",
+              "apps/api/tests/test_model_budget_routes.py",
+              "tests/test_m3_publication_funding.py",
+              "tests/test_m3_database_validation.py",
+              "apps/api/tests/test_app.py",
+              "apps/api/tests/test_m3_preparation_factory.py",
+              "apps/api/tests/test_session_csrf.py",
+              "-q",
+              "-m",
+              "not integration and not e2e",
+              "-p",
+              "scripts.pytest_m2_results",
+              "--m2-result-file",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/actual-results.json",
+              "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/actual-junit.xml",
+              "--basetemp",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/temporary"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 19.73690208408516
+      },
+      "collect": {
+        "label": "collect",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/collect_database_scope.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.987491499981843
+      },
+      "mypy": {
+        "label": "mypy",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/mypy",
+              "."
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.24071533291135
+      },
+      "lint": {
+        "label": "lint",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "check",
+              "packages/py/contracts/src/gridcrew_contracts/model_budget_enrollment.py",
+              "packages/py/application/src/gridcrew_application/model_budget_enrollment.py",
+              "packages/py/persistence/src/gridcrew_persistence/model_budget_enrollment.py",
+              "apps/api/src/gridcrew_api/model_budget_routes.py",
+              "apps/api/tests/test_model_budget_routes.py",
+              "tests/test_m3_funding_enrollment_read.py",
+              "tests/integration/test_m3_model_budget_enrollment_read.py",
+              "scripts/m3_database_support.py",
+              "tests/test_m3_database_validation.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.020655125030316412
+      },
+      "format": {
+        "label": "format",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "format",
+              "--check",
+              "packages/py/contracts/src/gridcrew_contracts/model_budget_enrollment.py",
+              "packages/py/application/src/gridcrew_application/model_budget_enrollment.py",
+              "packages/py/persistence/src/gridcrew_persistence/model_budget_enrollment.py",
+              "apps/api/src/gridcrew_api/model_budget_routes.py",
+              "apps/api/tests/test_model_budget_routes.py",
+              "tests/test_m3_funding_enrollment_read.py",
+              "tests/integration/test_m3_model_budget_enrollment_read.py",
+              "scripts/m3_database_support.py",
+              "tests/test_m3_database_validation.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.020821082987822592
+      },
+      "contracts": {
+        "label": "contracts",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/check_generated_contracts.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 4.406942458008416
+      },
+      "ts-types": {
+        "label": "ts-types",
+        "parts": [
+          {
+            "command": [
+              "pnpm",
+              "--filter",
+              "@gridcrew/contracts",
+              "typecheck"
+            ],
+            "exit_code": 0
+          },
+          {
+            "command": [
+              "pnpm",
+              "--filter",
+              "@gridcrew/web",
+              "typecheck"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 4.010500582982786
+      },
+      "freeze": {
+        "label": "freeze",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/verify_m3_s0_design_freeze.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.8188147080363706
+      }
+    },
+    "source_unchanged_between_start_and_assessment": true,
+    "preliminary_182_results_preserved": true,
+    "full_python_scope_rerun_claimed": false,
+    "iam_and_sql_ports_are_doubles": true
+  },
+  "database": {
+    "head": "0052_m3_model_calibration",
+    "modules": [
+      "tests/integration/test_m3_registry_migrations.py",
+      "tests/integration/test_m3_registry_api.py",
+      "tests/integration/test_m3_assembly_migrations.py",
+      "tests/integration/test_m3_assembly_draft_api.py",
+      "tests/integration/test_m3_assembly_candidate_api.py",
+      "tests/integration/test_m3_position_blueprints.py",
+      "tests/integration/test_m3_runtime_policy_api.py",
+      "tests/integration/test_m3_knowledge_api.py",
+      "tests/integration/test_m3_environment_api.py",
+      "tests/integration/test_m3_platform_handlers.py",
+      "tests/integration/test_m3_model_call_schema.py",
+      "tests/integration/test_m3_model_budget.py",
+      "tests/integration/test_m3_model_budget_admission.py",
+      "tests/integration/test_m3_model_calibration.py",
+      "tests/integration/test_m3_budget_task_binding.py",
+      "tests/integration/test_m3_evaluation_datasets.py",
+      "tests/integration/test_m3_evaluation_suites.py",
+      "tests/integration/test_m3_task_delivery_constraints.py",
+      "tests/integration/test_m3_release_execution_schema.py",
+      "tests/integration/test_m3_initial_local_authorization.py",
+      "tests/integration/test_m3_model_budget_enrollment_read.py"
+    ],
+    "module_count": 21,
+    "discovered": 142,
+    "new_real_postgres_cases_discovered": 5,
+    "actual_executed_this_turn": 0,
+    "plan_prepared_and_offline_reviewed": true,
+    "execution_directory_created": false,
+    "specific_execution_approval_present": false,
+    "previous_129_pass_applies_only_to_0051": true
+  },
+  "preservation": {
+    "historical_archives_unchanged": 13,
+    "dependency_locks_unchanged": 2,
+    "s0_sources_verified": 20,
+    "new_dependencies_or_migrations": false,
+    "user_environment_files_read_or_hashed": false,
+    "model_calls_started": false,
+    "docker_contacted": false,
+    "database_contacted": false,
+    "frontend_started": false,
+    "remote_ci_run": false
+  },
+  "full_m3_gate_passed": false,
+  "remaining": [
+    "reviewed isolated environment startup and stop package",
+    "actual executor and independent collector identities, existing Release, original canonical funding and private storage",
+    "0052 and full real PostgreSQL gate",
+    "fixed-model complete chat metering, account/billing, primary/fallback and 720 case-runs",
+    "business browser, S6 recovery, S7 new-clone/empty-volume and separately authorized S8"
+  ],
+  "private_artifacts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/source-before-checks.json",
+      "sha256": "a59816d1b7b2ff1f68e1662d6bc3a15bcd629a4ef05cada31bfb4f872f340de0",
+      "bytes": 411
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/run_check.py",
+      "sha256": "c3e6df4dee51177c1917566d5facd56acf7758c2ddae1ab16df1ba720f414f5b",
+      "bytes": 3647
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/collect_database_scope.py",
+      "sha256": "211a20d641540eee105569891bc9068c825f533a610c04fecb3c0494a08bab83",
+      "bytes": 643
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/actual-results.json",
+      "sha256": "b3cb1a7006fe19d6ceed47cedfbe360201c3cd81a3925a21ad9199267be4d35c",
+      "bytes": 54578
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/actual-junit.xml",
+      "sha256": "beb8ec548e875602b013e56b17e7ca5ebeeb44fcfb0b4a15204205c7a6cd572c",
+      "bytes": 28853
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/database-collection.json",
+      "sha256": "9f3691de3216d6cb246720417c88c238189f540b56f928bdfa4ff7a78f4f9b58",
+      "bytes": 18243
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/generate-result.json",
+      "sha256": "106d9f54a1c79f4c24e7a7bbc63c957216d53a666b3e351acd93d8b6261a284e",
+      "bytes": 687
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/generate.log",
+      "sha256": "8d04d33990d6b8d5441018cefe98dbd154bb065411205bb4365addc495526b04",
+      "bytes": 213
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/unit-result.json",
+      "sha256": "330c5c8b38b73d8dba6e975483acd7c089c92f56b53c28903139bd51be771079",
+      "bytes": 1142
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/unit.log",
+      "sha256": "f6bc133ae2aa66a43fa9184caabb46a51adf3999ba898de140b9c456526526d7",
+      "bytes": 901
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/collect-result.json",
+      "sha256": "4ecaee505324c055f8ebe3703eaaddb77abd67a98cdfc3b53512cf5e3b3b843c",
+      "bytes": 330
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/collect.log",
+      "sha256": "c5e80952872c450623039a457aa3b1e7787ba07c63e41d62a8e39d86195c363a",
+      "bytes": 17202
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/mypy-result.json",
+      "sha256": "6eb6c1e0296e85a155496175b3772d40441d0106bf56cf2346750179ab917cca",
+      "bytes": 228
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/mypy.log",
+      "sha256": "0d55b8c46f20ff026c481ff37aaa604c799ce832cc6688cbcb78d0258144ed39",
+      "bytes": 46
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/lint-result.json",
+      "sha256": "adbef6d26a153b384f14657981b6020ec683b1d39527dcaa8817f495db936d3f",
+      "bytes": 818
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/lint.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/format-result.json",
+      "sha256": "7d658f7917061c89861a28fe444605a33142c49c0607645e2443b6a23f9801af",
+      "bytes": 840
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/format.log",
+      "sha256": "2ce9758b9f8abd876ec3e76c589e099e8b05377b1e7ea2331e81ee80f07bdff8",
+      "bytes": 26
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/contracts-result.json",
+      "sha256": "efc4e28a85b01fafed2a203b112379d605e83a3f85483b667d51172c3b09a644",
+      "bytes": 271
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/contracts.log",
+      "sha256": "37a73459a18120fe7b5d927fabe15775abcef2e53bc756d34c398bc55a91b26a",
+      "bytes": 506
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/ts-types-result.json",
+      "sha256": "859b8ed3c048606e246f01da48468051203e6e79829cbf61feb8aa4540d195d1",
+      "bytes": 394
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/ts-types.log",
+      "sha256": "3cf3ddd5792d4b3066d05a6d72d06868b482741b35cda84d54d137e946182976",
+      "bytes": 46
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/freeze-result.json",
+      "sha256": "7c2686afa86ec05eaadba8dd039ff8ef308b39c2325154bd72126136a655f546",
+      "bytes": 270
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/verified/freeze.log",
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "bytes": 74
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/unit-result.json",
+      "sha256": "078e7e43ffd548e1f533b4cb68781ef66f368325d6f02d8e490796a01ba16c21",
+      "bytes": 1116
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/actual-results.json",
+      "sha256": "d7e0030cf6b6b300daf80d37e83ca3f1f789c66da0897ffce375d5904069a41f",
+      "bytes": 53990
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/actual-junit.xml",
+      "sha256": "e6ac0ca92e94aef7dc7f0bbad94bca998f60b387ffae0c7902e262f62809dfd8",
+      "bytes": 28544
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/database-plan-offline-review.json",
+      "sha256": "2b7088f17383b213d0e8f98e539b89de92de45c2619216e6e01ed31266a2a086",
+      "bytes": 323
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/database-plan/plan.json",
+      "sha256": "5981df7b909298a5c78cd36f08f0bfc701e46d37604c1a85a0c10296691ddad7",
+      "bytes": 2282
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/database-plan/compose.database.yaml",
+      "sha256": "497cdac2e775f8c84776cdba16121b8e8f1c2ddd78a887dc43e43f6277387601",
+      "bytes": 1508
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/database-plan/002-m3-database.sql",
+      "sha256": "84cf3ceda76fdb4c9c91a9c0c20327a1755726e0020eb31404cb0e840105a0b7",
+      "bytes": 486
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/preservation.json",
+      "sha256": "db43b5c7db43d383043f26f58b5ea1b36c0531d657652fc3aa70562cd65a194a",
+      "bytes": 3287
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/baseline-result.json",
+      "sha256": "4ce0c438f363a833d3ceac2fe747e24f676b49d21227b1062f3658662056a615",
+      "bytes": 369
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/baseline.log",
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "bytes": 145
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/secrets-result.json",
+      "sha256": "d0e864373e1fded909b26ecdb5487e3b00b26eb6dbe7e85d5ffeed613728d608",
+      "bytes": 258
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/secrets.log",
+      "sha256": "2877814e2141a401fe77ee50b3c42446034f2e4b2d1e74e2e4387dc460bdc788",
+      "bytes": 41
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/doc-format-result.json",
+      "sha256": "560c5365594f1b48353722ef48bcba6a7980738f3abec39632109adca9addcdd",
+      "bytes": 362
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/doc-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "bytes": 66
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/freeze-result.json",
+      "sha256": "9e1616e96b52eb18466f501e6d6b29185e88b362c933ec19c3b474bb8d7699ce",
+      "bytes": 270
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-funding-read-20261022/final-document-checks/freeze.log",
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "bytes": 74
+    }
+  ],
+  "final_checks": {
+    "baseline": {
+      "label": "baseline",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/verify_project_baseline.py",
+            "--strict",
+            "--check-docx",
+            "--check-prototype",
+            "--check-archive"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 26.324673458002508
+    },
+    "secrets": {
+      "label": "secrets",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/security_scan.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.4751116669503972
+    },
+    "doc-format": {
+      "label": "doc-format",
+      "parts": [
+        {
+          "command": [
+            "pnpm",
+            "exec",
+            "prettier",
+            "--check",
+            "PROJECT_STATUS.md",
+            "packages/ts/contracts/openapi.json",
+            "packages/ts/contracts/src/generated.ts"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.8588595419423655
+    },
+    "freeze": {
+      "label": "freeze",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/verify_m3_s0_design_freeze.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.0413421250414103
+    }
+  }
+}

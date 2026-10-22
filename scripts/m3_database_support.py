@@ -48,6 +48,7 @@ DATABASE_MODULES = tuple(
         "task_delivery_constraints",
         "release_execution_schema",
         "initial_local_authorization",
+        "model_budget_enrollment_read",
     )
 )
 EMPTY_UPGRADE = (

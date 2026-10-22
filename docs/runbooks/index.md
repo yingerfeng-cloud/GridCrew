@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 原资金登记回执读取](M3_FUNDING_ENROLLMENT_READ.md) - 当前租户授权与原来源核对，只读恢复，不生成余额／额度；真实数据库待验。
+
 - [M3 本地初始权限](M3_LOCAL_INITIALIZATION.md) - 显式首次空库 profile、固定动作与原子审计；已实现，真实数据库与实际赋权未执行。
 
 - [M3 有界模型校准入口](M3_MODEL_CALIBRATION.md) - 仅实现并保持关闭；专用取证、原共享资金与原生 Task，真实运行另行准备。

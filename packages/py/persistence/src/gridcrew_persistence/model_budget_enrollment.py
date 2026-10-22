@@ -1,7 +1,6 @@
 """Atomic fixed pool enrollment and audit; never reset accounts or reserve model spend."""
 
 from datetime import UTC, datetime
-from uuid import NAMESPACE_URL, uuid5
 
 from gridcrew_application import (
     ActorContext,
@@ -9,17 +8,23 @@ from gridcrew_application import (
     IdempotencyConflict,
     InvalidMutation,
     MutationMetadata,
+    ResourceNotFound,
 )
+from gridcrew_application.model_budget_enrollment import FundingEnrollmentUnavailable
 from gridcrew_contracts.model_budget_enrollment import (
     FUNDING_PROFILE,
     ModelBudgetPoolEnrollment,
+    funding_enrollment_object_id,
+    funding_enrollment_request_digest,
 )
+from pydantic import ValidationError
 from sqlalchemy import select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change, replay_result
 from gridcrew_persistence.model_budget_models import ModelBudgetPool
-from gridcrew_persistence.models import Principal, Tenant, TenantMembership
+from gridcrew_persistence.models import OutboxEvent, Principal, Tenant, TenantMembership
 
 
 class SqlModelBudgetEnrollmentStore:
@@ -29,6 +34,56 @@ class SqlModelBudgetEnrollmentStore:
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> "SqlModelBudgetEnrollmentStore":
         return cls(async_sessionmaker(engine, expire_on_commit=False))
+
+    async def read(self, context: ActorContext) -> ModelBudgetPoolEnrollment:
+        try:
+            return await self._read_original(context)
+        except SQLAlchemyError:
+            raise FundingEnrollmentUnavailable("Funding enrollment source is unavailable") from None
+
+    async def _read_original(self, context: ActorContext) -> ModelBudgetPoolEnrollment:
+        async with self._sessions() as session:
+            pool = await session.get(ModelBudgetPool, FUNDING_PROFILE)
+            if pool is None or pool.tenant_id != context.tenant_id:
+                # Do not reveal another tenant's global enrollment or imply it is free to create.
+                raise ResourceNotFound("Funding enrollment is unavailable")
+            event = await session.scalar(
+                select(OutboxEvent).where(
+                    OutboxEvent.tenant_id == context.tenant_id,
+                    OutboxEvent.idempotency_key == "m3-funding-pool:enroll:v1",
+                )
+            )
+            identity = funding_enrollment_object_id(context.tenant_id)
+            if (
+                event is None
+                or event.aggregate_type != "model_budget_pool"
+                or event.aggregate_id != identity
+                or event.aggregate_version != 1
+                or event.actor_id != pool.created_by
+                or event.event_type != "gridcrew.model_policy.manage.v1"
+                or event.schema_version != 1
+                or event.producer != "gridcrew-api"
+                or not isinstance(event.payload, dict)
+                or set(event.payload)
+                != {"aggregate_id", "aggregate_version", "request_digest", "result"}
+                or event.payload["aggregate_id"] != str(identity)
+                or type(event.payload["aggregate_version"]) is not int
+                or event.payload["aggregate_version"] != 1
+                or event.payload["request_digest"]
+                != funding_enrollment_request_digest(context.tenant_id)
+            ):
+                raise InvalidMutation("Funding enrollment history differs from its pool")
+            try:
+                receipt = ModelBudgetPoolEnrollment.model_validate(event.payload["result"])
+            except ValidationError:
+                raise InvalidMutation("Funding enrollment history differs from its pool") from None
+            if (receipt.profile_key, receipt.tenant_id, receipt.created_by) != (
+                pool.profile_key,
+                pool.tenant_id,
+                pool.created_by,
+            ):
+                raise InvalidMutation("Funding enrollment history differs from its pool")
+            return receipt
 
     async def enroll(
         self, context: ActorContext, metadata: MutationMetadata
@@ -92,7 +147,7 @@ class SqlModelBudgetEnrollmentStore:
                 context=context,
                 metadata=metadata,
                 object_type="model_budget_pool",
-                object_id=uuid5(NAMESPACE_URL, f"gridcrew:{context.tenant_id}:{FUNDING_PROFILE}"),
+                object_id=funding_enrollment_object_id(context.tenant_id),
                 object_version=1,
                 result=receipt.model_dump(mode="json"),
                 before=None,

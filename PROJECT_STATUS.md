@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [原资金登记只读恢复](docs/tasks/GridCrew_M3_S3_原资金登记只读恢复执行记录.md)已接通私有 GET、当前租户范围权限和原 Pool／Outbox 核对，读取不重建登记或余额。184 项相关软件、mypy 1295 源文件、生成契约与 TypeScript 类型检查通过；新增 5 项 PostgreSQL 用例，当前 21 模块／142 项仅发现、未执行。继续实际身份、原持久资金、存储及受控运行包，模型、Docker、预览保持关闭；下方 137 项为上一轮准备范围。
+
 2026-10-22 [本地初始权限与数据库验证准备](docs/tasks/GridCrew_M3_S3_本地初始权限与数据库验证准备执行记录.md)已把首次空库的固定 M3 角色接入原初始化脚本，默认不启用，原自动权限基线不扩大。168 项软件检查及 mypy 1293 源文件通过；新增 6 项 PostgreSQL 用例纳入当前 20 模块／137 项必需范围，新计划离线核对通过。未执行数据库或实际赋权；继续实际执行／采集身份、既有 Release、原资金及存储运行包，模型、Docker、预览关闭。下方较早的“初始化候选仅私有准备”已由本记录接续。
 
 2026-10-22 用户已批准[首轮有界校准](docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md)仅设计与实现，并明确保持关闭；[默认关闭入口](docs/tasks/GridCrew_M3_S3_有界模型校准入口实现记录.md)已接通专用契约、共享预算、真实 Task 事实与原件、Model Gateway 和 Temporal。相关软件／本机原生验证见记录，0052 尚未在 PostgreSQL 执行；生产回执缺少聊天封装解释时仍停止为未核验。实际模型、Docker 和前端启动未获本次授权，正式运行门禁不变。
