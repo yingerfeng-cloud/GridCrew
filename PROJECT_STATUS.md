@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [原资金来源与登记接续准备](docs/tasks/GridCrew_M3_S3_原资金来源与登记接续准备执行记录.md)已实现默认离线／只读及关闭的明确登记／原键恢复；150 项相关软件、mypy 1318 源和 Ruff／格式通过。真实只读核对原数据库身份、Pool／账户／预留／绑定／登记 Audit／Outbox 前后全为空，GET 404，未绑定来源或登记。原五项范围／请求及关闭项保持，当前来源计划已离线接续，仍等待原确认；模型／校准、Worker、前端和资金登记关闭。
+
 2026-10-22 [独立执行身份登记与原请求恢复准备](docs/tasks/GridCrew_M3_S3_独立执行身份登记与原请求恢复准备执行记录.md)已实现默认离线、固定五项登记及显式原键恢复；114 项相关软件、mypy 1315 源及 Ruff／格式通过。原 API／IdP／资源真实只读核对通过，执行客户端仍不存在；原资金 GET 404，原持久库预算池／账户／预留／绑定／登记回执均为 0。五项具体计划已离线审阅，实际写入待本次许可；原七项资产不重复登记，模型／校准、Worker、前端和资金登记保持关闭。
 
 2026-10-22 [独立执行身份与原资金只读准备](docs/tasks/GridCrew_M3_S3_独立执行身份与原资金只读准备执行记录.md)已实现两项默认离线入口及 32 项新软件检查，连同原应用准备共 70 项通过，mypy 1311 源文件通过。真实预检确认原资源／身份／关联 Release 和实际 API 契约匹配，拟建 IdP 执行客户端不存在、原资金 GET 仍为 404；真实认证会话已退出，没有身份／IAM／资金写入。原 API 沿历史来源运行，当前源码新计划仅预检、未重启。继续受控身份登记实现及原资金来源核对，模型／校准、Worker、前端与资金登记关闭。

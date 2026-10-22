@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 原资金来源与登记接续](M3_FUNDING_CONTINUITY.md) - 原库／API／Audit／Outbox、单一来源与原键恢复；默认离线，实际登记和运行继续关闭。
+
 - [M3 独立执行身份登记与原请求恢复](M3_EXECUTOR_PROVISIONING.md) - 五项固定配置、实际返回身份、原请求恢复和 114 项软件；默认离线、实际登记待许可，模型／资金／Worker／前端关闭。
 
 - [M3 独立执行身份与原资金准备](M3_EXECUTOR_PREPARATION.md) - 当前／历史来源分开、默认离线和显式只读 API／IdP 观察；拟建客户端不存在、资金 404，不包含登记写入模式。
