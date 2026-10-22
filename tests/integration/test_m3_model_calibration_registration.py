@@ -10,6 +10,7 @@ from typing import Any, cast
 from uuid import uuid4
 
 import pytest
+from asyncpg import PostgresError  # type: ignore[import-untyped]
 from gridcrew_application import (
     ActorContext,
     AuthenticationMethod,
@@ -166,7 +167,9 @@ async def test_original_0052_reproduces_failure_and_0053_registers_two_tasks_ato
             ]
         await store.register_plan(p)
         assert await counts(engine) == after
-        with pytest.raises(DBAPIError, match="calibration budget history prevents downgrade"):
+        with pytest.raises(
+            (DBAPIError, PostgresError), match="calibration budget history prevents downgrade"
+        ):
             await asyncio.to_thread(_downgrade, owned_url())
 
 
@@ -345,7 +348,11 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
                 "model": p.tasks[0].target.model,
                 "usage": {"prompt_tokens": 31, "completion_tokens": 5, "total_tokens": 36},
                 "choices": [
-                    {"finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": "ok"},
+                    }
                 ],
             }
         ).encode()

@@ -1,8 +1,21 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
+import os
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
+from threading import Thread
 from typing import Any
+from unittest.mock import Mock
+from urllib.parse import urlsplit
+from urllib.request import getproxies_environment
 
+import boto3  # type: ignore[import-untyped]
+import botocore.utils  # type: ignore[import-untyped]
 import pytest
 from gridcrew_config import Settings
 from gridcrew_object_store import S3ObjectStore, build_object_key
@@ -145,3 +158,194 @@ def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str) -> Non
 def test_invalid_bounded_read_never_queries_storage(bound: int) -> None:
     with pytest.raises(ValueError, match="invalid_bounded"):
         S3ObjectStore(settings(), client=FakeS3Client()).get_bytes_bounded("not-present", bound)
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "direct"),
+    [
+        ("http://127.0.0.1:8333", True),
+        ("http://127.0.0.2:8333", True),
+        ("https://[::1]:8333", True),
+        ("http://localhost:8333", True),
+        ("https://LOCALHOST:8333", True),
+        ("https://objects.example.invalid", False),
+        ("http://10.0.0.1:8333", False),
+        ("http://172.16.0.1:8333", False),
+        ("http://192.168.0.1:8333", False),
+        ("http://localhost.example.invalid:8333", False),
+        ("http://127.0.0.1.example.invalid:8333", False),
+        ("http://objects.localhost:8333", False),
+        ("http://[2001:db8::1]:8333", False),
+    ],
+)
+def test_only_explicit_loopback_endpoints_disable_proxy_discovery(
+    monkeypatch: pytest.MonkeyPatch, endpoint: str, direct: bool
+) -> None:
+    create_client = Mock()
+    monkeypatch.setattr(boto3, "client", create_client)
+    configuration = settings().model_copy(update={"s3_endpoint": endpoint})
+
+    S3ObjectStore(configuration)
+
+    config = create_client.call_args.kwargs["config"]
+    assert config.proxies == ({} if direct else None)
+    assert config.signature_version == "s3v4"
+    assert config.connect_timeout == 2
+    assert config.read_timeout == 5
+    assert config.retries == {"mode": "standard", "max_attempts": 3}
+
+
+@dataclass(frozen=True)
+class CapturedPut:
+    path: str
+    headers: dict[str, str]
+    body: bytes
+
+
+@contextmanager
+def synthetic_http_store() -> Iterator[tuple[str, list[CapturedPut]]]:
+    requests: list[CapturedPut] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_PUT(self) -> None:
+            self.connection.settimeout(5)
+            requests.append(
+                CapturedPut(
+                    path=self.path,
+                    headers={name.lower(): value for name, value in self.headers.items()},
+                    body=self.rfile.read(int(self.headers["Content-Length"])),
+                )
+            )
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}", requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+        assert not thread.is_alive()
+
+
+def assert_synthetic_s3_signature(request: CapturedPut) -> None:
+    authorization = request.headers["authorization"]
+    assert authorization.startswith("AWS4-HMAC-SHA256 ")
+    fields = dict(
+        part.split("=", 1) for part in authorization.removeprefix("AWS4-HMAC-SHA256 ").split(", ")
+    )
+    access_key, scope = fields["Credential"].split("/", 1)
+    assert access_key == "access"
+    date, region, service, terminator = scope.split("/")
+    assert (region, service, terminator) == ("us-east-1", "s3", "aws4_request")
+    signed_headers = fields["SignedHeaders"]
+    canonical_headers = "".join(
+        f"{name}:{' '.join(request.headers[name].split())}\n" for name in signed_headers.split(";")
+    )
+    parsed = urlsplit(request.path)
+    payload_hash = hashlib.sha256(request.body).hexdigest()
+    assert request.headers["x-amz-content-sha256"] == payload_hash
+    canonical_request = "\n".join(
+        ["PUT", parsed.path, parsed.query, canonical_headers, signed_headers, payload_hash]
+    )
+    string_to_sign = "\n".join(
+        [
+            "AWS4-HMAC-SHA256",
+            request.headers["x-amz-date"],
+            scope,
+            hashlib.sha256(canonical_request.encode()).hexdigest(),
+        ]
+    )
+    signing_key = b"AWS4secret"
+    for part in (date, region, service, terminator):
+        signing_key = hmac.digest(signing_key, part.encode(), "sha256")
+    assert (
+        hmac.new(signing_key, string_to_sign.encode(), "sha256").hexdigest() == fields["Signature"]
+    )
+
+
+@pytest.mark.parametrize("proxy_source", ["environment", "system"])
+def test_signed_loopback_put_bypasses_proxies_without_changing_them(
+    monkeypatch: pytest.MonkeyPatch, proxy_source: str
+) -> None:
+    with (
+        synthetic_http_store() as (endpoint, requests),
+        synthetic_http_store() as (
+            proxy_endpoint,
+            proxy_requests,
+        ),
+    ):
+        proxy_settings = {"http": proxy_endpoint, "https": proxy_endpoint}
+        if proxy_source == "environment":
+            monkeypatch.setenv("http_proxy", proxy_endpoint)
+            monkeypatch.setenv("https_proxy", proxy_endpoint)
+            discover = Mock(side_effect=getproxies_environment)
+        else:
+            discover = Mock(return_value=proxy_settings)
+        monkeypatch.setattr(botocore.utils, "getproxies", discover)
+        monkeypatch.setattr(botocore.utils, "proxy_bypass", lambda _: False)
+        environment_before = dict(os.environ)
+        configuration = settings().model_copy(
+            update={"s3_endpoint": endpoint, "s3_bucket": "synthetic-bucket"}
+        )
+        store = S3ObjectStore(configuration)
+        payload = b"synthetic non-sensitive calibration input"
+        checksum = hashlib.sha256(payload).hexdigest()
+
+        try:
+            store.put_bytes(
+                "synthetic/input.txt", payload, media_type="text/plain", checksum=checksum
+            )
+        finally:
+            store._client.close()  # type: ignore[attr-defined]
+
+        assert len(requests) == 1
+        request = requests[0]
+        assert request.path == "/synthetic-bucket/synthetic/input.txt"
+        assert request.body == payload
+        assert request.headers["content-type"] == "text/plain"
+        assert request.headers["x-amz-meta-sha256"] == checksum
+        assert_synthetic_s3_signature(request)
+        assert proxy_requests == []
+        discover.assert_not_called()
+        assert proxy_settings == {"http": proxy_endpoint, "https": proxy_endpoint}
+        assert bool(dict(os.environ) == environment_before), "S3 changed the process environment"
+
+
+def test_remote_endpoint_retains_discovered_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    with synthetic_http_store() as (proxy_endpoint, proxy_requests):
+        proxy_settings = {"http": proxy_endpoint}
+        discover = Mock(return_value=proxy_settings)
+        monkeypatch.setattr(botocore.utils, "getproxies", discover)
+        monkeypatch.setattr(botocore.utils, "proxy_bypass", lambda _: False)
+        environment_before = dict(os.environ)
+        configuration = settings().model_copy(
+            update={
+                "s3_endpoint": "http://objects.example.invalid",
+                "s3_bucket": "synthetic-bucket",
+            }
+        )
+        store = S3ObjectStore(configuration)
+
+        try:
+            store.put_bytes("synthetic/input.txt", b"synthetic", media_type="text/plain")
+        finally:
+            store._client.close()  # type: ignore[attr-defined]
+
+        discover.assert_called_once_with()
+        assert len(proxy_requests) == 1
+        assert proxy_requests[0].path == (
+            "http://objects.example.invalid/synthetic-bucket/synthetic/input.txt"
+        )
+        assert_synthetic_s3_signature(proxy_requests[0])
+        assert proxy_settings == {"http": proxy_endpoint}
+        assert bool(dict(os.environ) == environment_before), "S3 changed the process environment"

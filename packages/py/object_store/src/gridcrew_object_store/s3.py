@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from ipaddress import ip_address
 from time import perf_counter
 from typing import Any, Protocol, cast
+from urllib.parse import urlsplit
 
 import boto3  # type: ignore[import-untyped]
 from botocore.config import Config  # type: ignore[import-untyped]
@@ -47,6 +49,22 @@ def build_object_key(
     return "/".join((*scope, *parts))
 
 
+def _is_loopback_endpoint(endpoint: str) -> bool:
+    try:
+        parsed = urlsplit(endpoint)
+        hostname = parsed.hostname
+    except ValueError:
+        return False
+    if parsed.scheme not in {"http", "https"} or hostname is None:
+        return False
+    if hostname == "localhost":
+        return True
+    try:
+        return ip_address(hostname).is_loopback
+    except ValueError:
+        return False
+
+
 class S3ObjectStore:
     def __init__(self, settings: Settings, client: S3Client | None = None) -> None:
         self.bucket = settings.s3_bucket
@@ -63,6 +81,8 @@ class S3ObjectStore:
                     connect_timeout=2,
                     read_timeout=5,
                     retries={"mode": "standard", "max_attempts": 3},
+                    # Keep local object bytes off environment and system proxies.
+                    proxies={} if _is_loopback_endpoint(settings.s3_endpoint) else None,
                 ),
             ),
         )
