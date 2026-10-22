@@ -35,7 +35,7 @@ python scripts/bootstrap_local_identity.py \
 
 ## 3. 登录与验证
 
-M3 创作权限不属于上述自动基线。[M3 本地初始权限](M3_LOCAL_INITIALIZATION.md)提供显式首次空库选项，普通脚本重跑不会补授该角色。本次专用基础服务已按单独授权完成首次赋权和实际回读，当前非空持久库不能再次初始化。后续使用[本地应用准备入口](M3_APPLICATION_PREPARATION.md)承接原数据与当前来源；API 仍待本次启动确认，模型、Worker 和前端预览保持关闭。
+M3 创作权限不属于上述自动基线。[M3 本地初始权限](M3_LOCAL_INITIALIZATION.md)提供显式首次空库选项，普通脚本重跑不会补授该角色。本次专用基础服务已按单独授权完成首次赋权和实际回读，当前非空持久库不能再次初始化。后续使用[本地应用准备入口](M3_APPLICATION_PREPARATION.md)承接原数据与当前来源；单 API 后来已单独获准启动，真实人类／服务登录与未映射拒绝见[执行记录](../tasks/GridCrew_M3_S3_单API真实登录与受保护资产核对执行记录.md)。模型、校准、Worker 和前端预览保持关闭。
 
 根 README 的普通开发栈使用 <http://127.0.0.1:5173/account>，以 `.env` 中的本地管理员用户名和密码完成登录。本次 M3 具体环境按应用计划的独立地址与原受控开发凭据运行，前端尚未启动。登录后应看到 `GridCrew Local` 当前租户；退出会先撤销 GridCrew 服务端 Session，再跳转到 IdP 退出。
 
