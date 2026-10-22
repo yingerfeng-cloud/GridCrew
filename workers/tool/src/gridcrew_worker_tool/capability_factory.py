@@ -43,6 +43,7 @@ from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatc
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.file_skill_results import SqlFileSkillResults
+from gridcrew_persistence.file_tool_authorizations import SqlFileToolReadAuthorizations
 from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
@@ -269,7 +270,14 @@ def capability_activities(
     attempts = SqlCapabilityAttempts(sessions, registrations, native, nested)
     deployed = {b.binding_id: b for b in platform_bindings()}
     file_dispatches = SqlFileToolDispatches(
-        sessions, checks, attempts, native, deployed[FILE_TOOL_BINDING]
+        sessions,
+        checks,
+        attempts,
+        native,
+        deployed[FILE_TOOL_BINDING],
+        authorizations=SqlFileToolReadAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )
     doc_dispatches = SqlDocumentToolDispatches(
         sessions,

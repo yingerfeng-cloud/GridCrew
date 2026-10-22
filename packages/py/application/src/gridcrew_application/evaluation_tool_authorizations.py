@@ -7,6 +7,9 @@ from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilityS
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.authorization_capture import authorization_evaluator_checksum
+from gridcrew_application.historical_file_tool_authorization import (
+    original_file_tool_authorization_verifier_checksum,
+)
 from gridcrew_application.historical_tool_authorization import (
     original_tool_authorization_verifier_checksum,
 )
@@ -31,7 +34,7 @@ def tool_authorization_violation(source: EvaluationCaseCapabilitySources) -> boo
             and uuid5(attempt.attempt_id, "dispatch") == dispatch.dispatch_id
         ]
         if (
-            dispatch.kind != "document"
+            dispatch.kind not in {"file", "document"}
             or len(origins) != 1
             or origins[0][0].kind != "tool_call"
             or origins[0][1].native != dispatch.native
@@ -40,7 +43,12 @@ def tool_authorization_violation(source: EvaluationCaseCapabilitySources) -> boo
             or authorization.evidence_id != uuid5(dispatch.dispatch_id, "send-authorization")
             or authorization.evidence_id in evidence_ids
             or not dispatch.authorized_at <= authorization.confirmed_at <= datetime.now(UTC)
-            or authorization.verifier_checksum != original_tool_authorization_verifier_checksum()
+            or authorization.verifier_checksum
+            != (
+                original_file_tool_authorization_verifier_checksum()
+                if dispatch.kind == "file"
+                else original_tool_authorization_verifier_checksum()
+            )
             or (authorization.verification == "original_checks_replayed")
             != (authorization.evaluator_checksum == authorization_evaluator_checksum())
         ):

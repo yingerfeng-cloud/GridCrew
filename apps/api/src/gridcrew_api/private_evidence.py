@@ -3,6 +3,7 @@
 from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.file_tool_authorizations import FileToolAuthorizationDocument
 from gridcrew_contracts.model_authorizations import ModelAuthorizationDocument
 from gridcrew_contracts.model_calibration import CalibrationInputDocument, CalibrationOutputDocument
 from gridcrew_contracts.model_charges import ModelChargeDocument
@@ -23,6 +24,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_input_envelope_v1": ModelInputEnvelopeDocument,
     "model_send_authorization_v1": ModelAuthorizationDocument,
     "tool_send_authorization_v1": DocumentToolAuthorizationDocument,
+    "file_tool_read_authorization_v1": FileToolAuthorizationDocument,
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
     "model_usage_estimate_v1": ModelUsageEstimateDocument,
     "model_account_charge_v1": ModelChargeDocument,

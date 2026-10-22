@@ -373,7 +373,7 @@ class EvaluationCapabilityFixture:
                 and (
                     r.id in params["id_1"]
                     or (
-                        r.source_kind == params["source_kind_1"]
+                        r.source_kind in params["source_kind_1"]
                         and r.verification_details.get("task_id") == str(self.task.id)
                     )
                 )

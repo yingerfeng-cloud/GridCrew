@@ -23,24 +23,28 @@ from tests.fixtures.m3_evaluation_capabilities import EvaluationCapabilityFixtur
 from tests.test_m3_evaluation_model_service import NativeDouble
 
 
+@pytest.mark.parametrize("kind", ["tool_send_authorization_v1", "file_tool_read_authorization_v1"])
 async def test_tool_authorization_sidecar_cannot_be_orphaned_from_dispatch_inventory(
     monkeypatch: pytest.MonkeyPatch,
+    kind: str,
 ) -> None:
     f = await EvaluationCapabilityFixture.create(monkeypatch, document=True)
     f.rows[Evidence] = [
         Evidence(
             id=uuid4(),
             tenant_id=f.task.tenant_id,
-            source_kind="tool_send_authorization_v1",
+            source_kind=kind,
             verification_details={"task_id": str(f.task.id)},
         )
     ]
-    with pytest.raises(InvalidMutation, match="no original document dispatch"):
+    with pytest.raises(InvalidMutation, match="no original file or document dispatch"):
         await f.reader.read(f.base.collector, f.native)
 
 
+@pytest.mark.parametrize("document", [False, True])
 async def test_authorization_inventory_includes_dispatch_with_no_recorded_result(
     monkeypatch: pytest.MonkeyPatch,
+    document: bool,
 ) -> None:
     from unittest.mock import AsyncMock
     from uuid import uuid5
@@ -50,10 +54,10 @@ async def test_authorization_inventory_includes_dispatch_with_no_recorded_result
     from gridcrew_persistence.model_observation_documents import ModelSourceBlobs
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    f = await EvaluationCapabilityFixture.create(monkeypatch, document=True)
+    f = await EvaluationCapabilityFixture.create(monkeypatch, document=document)
     original = await f.reader.read(f.base.collector, f.native)
     rows = await _rows(cast(AsyncSession, f), f.task.tenant_id, f.task.id)
-    doc = rows.documents[0]
+    doc = (rows.documents if document else rows.files)[0]
     sidecar = Evidence(id=uuid5(doc.id, "send-authorization"))
     rows = replace(rows, authorizations=(sidecar,), transports=(), tool_results=())
     registrations = {
@@ -63,7 +67,12 @@ async def test_authorization_inventory_includes_dispatch_with_no_recorded_result
     # writer/reader tests establish authorization semantics. No permit is fabricated.
     observed = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "gridcrew_persistence.evaluation_capability_sources.historical_document_tool_authorization",
+        "gridcrew_persistence.evaluation_capability_sources."
+        + (
+            "historical_document_tool_authorization"
+            if document
+            else "historical_file_tool_authorization"
+        ),
         observed,
     )
     f.reader._authorization_blobs = cast(ModelSourceBlobs, object())

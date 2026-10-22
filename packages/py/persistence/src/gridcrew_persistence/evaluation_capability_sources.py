@@ -53,6 +53,7 @@ from gridcrew_contracts.evaluation_native import (
     NativePublicationPreviewFact,
     NativeStepFact,
 )
+from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
@@ -82,6 +83,9 @@ from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispa
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _value
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
+from gridcrew_persistence.historical_file_tool_authorizations import (
+    historical_file_tool_authorization,
+)
 from gridcrew_persistence.historical_tool_authorizations import (
     historical_document_tool_authorization,
 )
@@ -161,7 +165,9 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
         return rows
 
     documents = await take(DocumentToolDispatchRecord, 192)
+    files = await take(FileToolDispatchRecord, 192)
     authorization_ids = [tool_authorization_identity(row.id) for row in documents]
+    authorization_ids.extend(tool_authorization_identity(row.id) for row in files)
     # Include orphans for this Task and any wrong-kind/wrong-scope row occupying an
     # expected sidecar identity. A successful-result filter would hide failed sends.
     authorizations = tuple(
@@ -170,7 +176,9 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
             .where(
                 Evidence.tenant_id == tenant,
                 or_(
-                    (Evidence.source_kind == TOOL_AUTHORIZATION_KIND)
+                    Evidence.source_kind.in_(
+                        (TOOL_AUTHORIZATION_KIND, FILE_TOOL_AUTHORIZATION_KIND)
+                    )
                     & (Evidence.verification_details["task_id"].as_string() == str(task)),
                     Evidence.id.in_(authorization_ids),
                 ),
@@ -183,7 +191,7 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
     if len(authorizations) > 192 or any(r.tenant_id != tenant for r in authorizations):
         raise InvalidMutation("Tool authorization inventory exceeds its Task scope or bound")
     if any(r.id not in authorization_ids for r in authorizations):
-        raise InvalidMutation("Tool authorization has no original document dispatch")
+        raise InvalidMutation("Tool authorization has no original file or document dispatch")
     return _Rows(
         await take(SkillRun, 64),
         await take(ToolCall, 64),
@@ -191,7 +199,7 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
         await take(ToolCallAttempt, 192),
         await take(SkillRunResult, 192),
         await take(ToolCallResult, 192),
-        await take(FileToolDispatchRecord, 192),
+        files,
         documents,
         await take(DocumentTransportRecord, 192),
         await take(ActivityOperation, 512),
@@ -803,24 +811,33 @@ class SqlEvaluationCapabilitySources:
                 None,
             )
             if sidecar is not None:
-                if not isinstance(doc, DocumentToolDispatchDocument):
-                    raise InvalidMutation("Document authorization belongs to another Tool kind")
                 if self._authorization_blobs is None:
                     raise InvalidMutation("Tool authorization private source reader is unavailable")
                 root = next(r for r in rows.tools if r.id == row.registration_id)
                 operation = next(r for r in rows.operations if r.operation_id == root.operation_id)
                 request = self._request(root, operation)[0]
                 if isinstance(request, TaskPublicationPreviewRequest):
-                    raise InvalidMutation("Document authorization cannot belong to a preview")
-                authorization = await historical_document_tool_authorization(
-                    reads,
-                    subject,
-                    self._authorization_blobs,
-                    request,
-                    doc,
-                    sidecar,
-                    self._environment,
-                )
+                    raise InvalidMutation("Tool authorization cannot belong to a preview")
+                if isinstance(doc, DocumentToolDispatchDocument):
+                    authorization = await historical_document_tool_authorization(
+                        reads,
+                        subject,
+                        self._authorization_blobs,
+                        request,
+                        doc,
+                        sidecar,
+                        self._environment,
+                    )
+                else:
+                    authorization = await historical_file_tool_authorization(
+                        reads,
+                        subject,
+                        self._authorization_blobs,
+                        request,
+                        doc,
+                        sidecar,
+                        self._environment,
+                    )
             results.append(
                 HistoricalToolDispatch(
                     dispatch_id=row.id,

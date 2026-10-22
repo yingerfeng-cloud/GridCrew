@@ -11,6 +11,7 @@ from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_application.task_file_tools import FileToolDispatchPending, FileToolObservation
 from gridcrew_contracts.capability_results import CAPABILITY_RESULT_KIND, CapabilityResultDocument
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentReceipt
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
@@ -39,8 +40,12 @@ async def test_actual_file_observation_uploads_and_publishes_reusable_scoped_res
     assert hashlib.sha256(raw).hexdigest() == doc.output.checksum
     value = await f.outputs.read_result(f.request, receipt)
     assert raw == assembly_bytes(value.model_dump(mode="json"))
-    assert len(rows[Evidence]) == len(rows[ArtifactEvidenceLink]) == len(rows[ToolCallResult]) == 1
-    assert rows[Evidence][0].source_kind == CAPABILITY_RESULT_KIND
+    assert len(rows[ArtifactEvidenceLink]) == len(rows[ToolCallResult]) == 1
+    assert len(rows[Evidence]) == 2
+    assert {row.source_kind for row in rows[Evidence]} == {
+        CAPABILITY_RESULT_KIND,
+        FILE_TOOL_AUTHORIZATION_KIND,
+    }
     assert rows[ArtifactEvidenceLink][0].status == "active"
     assert rows[AuditEvent][-1].object_id == receipt.evidence_id
     assert rows[OutboxEvent][-1].aggregate_id == receipt.evidence_id
@@ -97,11 +102,8 @@ async def test_publication_failure_keeps_only_ordinary_upload_and_rolls_back_res
     with pytest.raises(RuntimeError, match=r"synthetic\.transaction"):
         await f.publisher.capture(observation)
     assert len(f.store.uploads) == 1
-    assert (
-        not f.f.f.rows.get(Evidence)
-        and not f.f.f.rows.get(ArtifactEvidenceLink)
-        and not f.f.f.rows.get(ToolCallResult)
-    )
+    assert not f.f.f.rows.get(ArtifactEvidenceLink) and not f.f.f.rows.get(ToolCallResult)
+    assert [row.source_kind for row in f.f.f.rows[Evidence]] == [FILE_TOOL_AUTHORIZATION_KIND]
     assert (
         len(f.f.f.rows[AuditEvent]) == before_audit
         and len(f.f.f.rows[OutboxEvent]) == before_outbox
@@ -161,7 +163,8 @@ async def test_corrupt_or_unreadable_uploaded_bytes_do_not_create_result_facts(
     f.blobs.fail = "read"
     with pytest.raises(ArtifactStorageUnavailable):
         await f.publisher.capture(observation)
-    assert f.store.uploads and not f.f.f.rows.get(Evidence) and not f.f.f.rows.get(ToolCallResult)
+    assert f.store.uploads and not f.f.f.rows.get(ToolCallResult)
+    assert [row.source_kind for row in f.f.f.rows[Evidence]] == [FILE_TOOL_AUTHORIZATION_KIND]
     f.blobs.fail = None
     await f.publisher.capture(observation)
     assert len(f.store.uploads) == 1
@@ -185,7 +188,8 @@ async def test_revoked_collector_during_output_read_cannot_commit_result(
     monkeypatch.setattr(f.publisher, "_bytes", revoke)
     with pytest.raises(AuthorizationDenied):
         await f.publisher.capture(observation)
-    assert not f.f.f.rows.get(ToolCallResult) and not f.f.f.rows.get(Evidence)
+    assert not f.f.f.rows.get(ToolCallResult)
+    assert [row.source_kind for row in f.f.f.rows[Evidence]] == [FILE_TOOL_AUTHORIZATION_KIND]
 
 
 @pytest.mark.parametrize(
@@ -198,7 +202,9 @@ async def test_known_result_requires_current_full_proof_and_does_not_fall_back_t
     receipt = await f.gateway.execute_and_publish(f.request, f.publisher)
     reads = [r for r in f.blobs.reads if r[0].startswith("input/")]
     if change == "evidence":
-        f.f.f.rows[Evidence][0].checksum = "f" * 64
+        next(row for row in f.f.f.rows[Evidence] if row.id == receipt.evidence_id).checksum = (
+            "f" * 64
+        )
     elif change == "link":
         f.f.f.rows[ArtifactEvidenceLink][0].status = "revoked"
     elif change == "bytes":
@@ -251,7 +257,9 @@ async def test_capture_retry_cannot_repair_changed_evidence_or_revoked_associati
     observation = await f.gateway.execute(f.request)
     await f.publisher.capture(observation)
     if change == "evidence":
-        f.f.f.rows[Evidence][0].verification_status = "unverified"
+        next(
+            row for row in f.f.f.rows[Evidence] if row.source_kind == CAPABILITY_RESULT_KIND
+        ).verification_status = "unverified"
     else:
         f.f.f.rows[ArtifactEvidenceLink][0].status = "revoked"
     with pytest.raises(IdempotencyConflict, match="Evidence or active"):

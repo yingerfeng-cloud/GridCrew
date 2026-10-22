@@ -1,0 +1,383 @@
+"""Single-use File Tool read admission: private original IAM bytes and scoped Evidence."""
+
+import asyncio
+import hashlib
+from dataclasses import asdict, dataclass, fields
+from datetime import UTC, datetime
+from uuid import UUID, uuid5
+
+from gridcrew_application import (
+    ActorContext,
+    AuthenticationMethod,
+    AuthorizationDenied,
+    AuthorizationRequest,
+    AuthorizationService,
+    AuthorizationSubject,
+    IdempotencyConflict,
+    InvalidMutation,
+    MutationMetadata,
+    ResourceAttributes,
+    ResourceScope,
+)
+from gridcrew_application.artifacts import ArtifactReadSource
+from gridcrew_application.assembly import asset_reference_from_contract
+from gridcrew_application.historical_file_tool_authorization import (
+    original_file_tool_authorization_violations,
+)
+from gridcrew_application.policy import Action
+from gridcrew_application.task_file_tools import FileToolDispatch
+from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.file_tool_authorizations import (
+    FILE_TOOL_AUTHORIZATION_KIND,
+    CapturedFileArtifact,
+    CapturedFileArtifactVersion,
+    FileToolAuthorizationDocument,
+    FileToolAuthorizationEnvelope,
+    file_tool_authorization_identity,
+    file_tool_authorization_key,
+)
+from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
+from gridcrew_contracts.runtime_policies import RuntimePolicySnapshot
+from gridcrew_contracts.tool_authorizations import CapturedToolResource
+from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import AssetKind, payload_checksum
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
+from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.model_observations import ObservationBlobs
+from gridcrew_persistence.models import EmployeeRelease, Evidence, Task
+from gridcrew_persistence.pending_tool_checks import tool_request_identity
+from gridcrew_persistence.selected_permissions import require_current_actions
+from gridcrew_persistence.tool_authorizations import read_tool_authorization_bytes
+
+KIND = FILE_TOOL_AUTHORIZATION_KIND
+SOURCE = "gridcrew.file-tool-gateway.authorization.v1"
+__all__ = [
+    "KIND",
+    "SOURCE",
+    "SqlFileToolReadAuthorizations",
+    "file_tool_authorization_identity",
+    "file_tool_authorization_key",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class FileAuthorizationSources:
+    release: AssembledReleaseSnapshot
+    data_scope_policy: RuntimePolicySnapshot
+    task_owner_principal_id: UUID | None
+    requester_principal_id: UUID
+    workspace_status: str
+    release_status: str
+    data_scope_policy_owner_principal_id: UUID | None
+    data_scope_policy_status: str
+    resources: tuple[CapturedToolResource, ...]
+
+    def envelope(
+        self, iam: ModelAuthorizationEnvelope, source: ArtifactReadSource
+    ) -> FileToolAuthorizationEnvelope:
+        return FileToolAuthorizationEnvelope.model_validate(
+            {
+                "iam": iam,
+                "read_check_index": len(iam.checks) - 1,
+                "artifact": CapturedFileArtifact(
+                    id=source.artifact.id,
+                    tenant_id=source.artifact.tenant_id,
+                    organization_id=source.artifact.organization_id,
+                    workspace_id=source.artifact.workspace_id,
+                    status=source.artifact.status,
+                ),
+                "version": CapturedFileArtifactVersion.model_validate(asdict(source.version)),
+                **{field.name: getattr(self, field.name) for field in fields(self)},
+            }
+        )
+
+
+class SqlFileToolReadAuthorizations:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        authorization: AuthorizationService,
+        collector: AuthorizationSubject,
+        blobs: ObservationBlobs,
+        *,
+        environment: str,
+    ) -> None:
+        if environment not in {"local", "test", "development", "staging", "production"}:
+            raise ValueError("Explicit Tool authorization storage environment is required")
+        if (
+            collector.actor_type is not ActorType.SERVICE
+            or collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
+        ):
+            raise ValueError("Tool authorization requires a trusted independent collector")
+        self._sessions, self._authorization, self._collector = sessions, authorization, collector
+        self._blobs, self._environment = blobs, environment
+
+    async def require_unused(self, session: AsyncSession, dispatch: FileToolDispatch) -> None:
+        identity = file_tool_authorization_identity(uuid5(dispatch.document.attempt_id, "dispatch"))
+        if await session.get(Evidence, identity) is not None:
+            raise IdempotencyConflict("File read authorization has already been consumed")
+
+    async def collector_context(
+        self, session: AsyncSession, dispatch: FileToolDispatch
+    ) -> tuple[ActorContext, Task]:
+        parent, _, _ = tool_request_identity(dispatch.request)
+        c, subject = parent.decision.inputs.context, self._collector
+        if subject.tenant_id != c.scope.tenant_id or subject.principal_id == c.actor_principal_id:
+            raise AuthorizationDenied("Tool authorization needs an independent scoped collector")
+        task = await session.scalar(
+            select(Task)
+            .where(Task.tenant_id == subject.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
+        )
+        if task is None or (task.organization_id, task.workspace_id, task.employee_release_id) != (
+            c.scope.organization_id,
+            c.scope.workspace_id,
+            c.release.object_id,
+        ):
+            raise InvalidMutation("Tool authorization Task differs from its original scope")
+        scope = ResourceScope(task.tenant_id, task.organization_id, task.workspace_id)
+        identity = file_tool_authorization_identity(uuid5(dispatch.document.attempt_id, "dispatch"))
+        context = await require_current_actions(
+            self._authorization,
+            subject,
+            (
+                (
+                    AuthorizationRequest(
+                        Action.EXECUTION_READ.value, "workflow_execution", task.id, scope
+                    ),
+                    ResourceAttributes(task.owner_principal_id),
+                ),
+                (
+                    AuthorizationRequest(Action.EVIDENCE_CREATE.value, "evidence", None, scope),
+                    ResourceAttributes(subject.principal_id),
+                ),
+                (
+                    AuthorizationRequest(Action.EVIDENCE_READ.value, "evidence", identity, scope),
+                    ResourceAttributes(subject.principal_id, "active"),
+                ),
+            ),
+        )
+        if (
+            context.tenant_id,
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+        ) != (
+            subject.tenant_id,
+            subject.principal_id,
+            subject.actor_type,
+            subject.authentication_method,
+        ):
+            raise AuthorizationDenied("Tool collector authority differs from its actual identity")
+        return context, task
+
+    async def sources(
+        self, session: AsyncSession, dispatch: FileToolDispatch, checks: SqlCapabilityCallChecks
+    ) -> FileAuthorizationSources:
+        """Load actual source facts, never infer required resources from captured checks."""
+        parent, _, _ = tool_request_identity(dispatch.request)
+        c, subject = parent.decision.inputs.context, dispatch.subject
+        task = await session.scalar(
+            select(Task)
+            .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
+        )
+        release = await session.scalar(
+            select(EmployeeRelease)
+            .where(
+                EmployeeRelease.tenant_id == c.scope.tenant_id,
+                EmployeeRelease.id == c.release.object_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+        if (
+            task is None
+            or release is None
+            or (
+                task.organization_id,
+                task.workspace_id,
+                task.employee_release_id,
+                release.checksum,
+                payload_checksum(release.snapshot),
+                release.release_version,
+                release.status,
+                release.source_kind,
+            )
+            != (
+                c.scope.organization_id,
+                c.scope.workspace_id,
+                c.release.object_id,
+                c.release.checksum,
+                c.release.checksum,
+                c.release.version,
+                "executable",
+                "assembly",
+            )
+        ):
+            raise InvalidMutation("Tool authorization sources differ from the original Task")
+        snapshot = AssembledReleaseSnapshot.model_validate(release.snapshot)
+        policy_ref = snapshot.content.data_scope_policy
+        if policy_ref is None:
+            raise InvalidMutation("Tool authorization needs its original data scope policy")
+        policy_owner = await checks._policies.get_object(
+            subject, AssetKind.DATA_SCOPE_POLICY, policy_ref.object_id
+        )
+        policy = await checks._policies.get_version(
+            subject, AssetKind.DATA_SCOPE_POLICY, policy_ref.object_id, policy_ref.version
+        )
+        workspace = await checks._platform.get_workspace(subject, task.workspace_id)
+        nodes = {node.descriptor.reference: node for node in snapshot.dependency_manifest.nodes}
+        pending = [parent.step.capability]
+        seen: set[AssetVersionContract] = set()
+        resources = []
+        while pending:
+            ref = pending.pop()
+            if ref in seen:
+                continue
+            if len(seen) >= 128 or ref not in nodes or ref.kind not in {"skill", "tool"}:
+                raise InvalidMutation("Tool authorization dependency closure is invalid")
+            seen.add(ref)
+            obj = await checks._registry.get_object(subject, AssetKind(ref.kind), ref.object_id)
+            version = await checks._registry.get_version(
+                subject, AssetKind(ref.kind), ref.object_id, ref.version
+            )
+            if version.reference != asset_reference_from_contract(
+                ref
+            ) or version.descriptor().to_payload() != nodes[ref].descriptor.model_dump(mode="json"):
+                raise InvalidMutation("Tool authorization capability source changed")
+            resources.append(
+                CapturedToolResource(
+                    reference=ref, owner_principal_id=obj.owner_principal_id, status=obj.status
+                )
+            )
+            pending.extend(dependency.reference for dependency in nodes[ref].dependencies)
+        return FileAuthorizationSources(
+            snapshot,
+            policy.snapshot,
+            task.owner_principal_id,
+            task.requester_principal_id,
+            workspace.status,
+            release.status,
+            policy_owner.owner_principal_id,
+            policy_owner.status,
+            tuple(sorted(resources, key=lambda resource: resource.reference.model_dump_json())),
+        )
+
+    async def prepare(
+        self, dispatch: FileToolDispatch, envelope: FileToolAuthorizationEnvelope
+    ) -> FileToolAuthorizationDocument:
+        async with self._sessions() as session:
+            await self.require_unused(session, dispatch)
+            await self.collector_context(session, dispatch)
+        if (
+            original_file_tool_authorization_violations(
+                envelope, dispatch.document, dispatch.request
+            )
+            != ()
+        ):
+            raise InvalidMutation("File read needs complete allowed original authorization")
+        raw = envelope.model_dump_json().encode()
+        try:
+            FileToolAuthorizationEnvelope.model_validate(
+                decode_json(raw, max_bytes=2097152, max_depth=40, max_nodes=262144)
+            )
+        except ValueError:
+            raise InvalidMutation("Tool authorization exceeds its private shape limit") from None
+        doc = self._document(dispatch, envelope, raw)
+        doc = doc.model_copy(
+            update={"object_key": file_tool_authorization_key(self._environment, doc)}
+        )
+        await asyncio.to_thread(
+            self._blobs.put_bytes,
+            doc.object_key,
+            raw,
+            media_type="application/octet-stream",
+            checksum=doc.body_checksum,
+        )
+        await read_tool_authorization_bytes(
+            self._blobs, doc.object_key, doc.body_checksum, doc.body_bytes, max_bytes=2097152
+        )
+        async with self._sessions() as session:
+            await self.collector_context(session, dispatch)
+        return doc
+
+    async def commit(
+        self,
+        session: AsyncSession,
+        dispatch: FileToolDispatch,
+        prepared: FileToolAuthorizationDocument,
+        collector: ActorContext,
+        task: Task,
+    ) -> None:
+        await self.require_unused(session, dispatch)
+        doc = prepared.model_copy(update={"confirmed_at": datetime.now(UTC)})
+        parent, _, _ = tool_request_identity(dispatch.request)
+        if doc.confirmed_at >= parent.execution_deadline:
+            raise InvalidMutation("File read expired before authorization commit")
+        identity = file_tool_authorization_identity(doc.dispatch_id)
+        checksum = payload_checksum(doc.model_dump(mode="json"))
+        session.add(
+            Evidence(
+                id=identity,
+                tenant_id=doc.tenant_id,
+                organization_id=task.organization_id,
+                workspace_id=task.workspace_id,
+                source_kind=KIND,
+                source=SOURCE,
+                request_id=str(identity),
+                service_or_model_version=dispatch.document.binding_id,
+                data_time=doc.confirmed_at,
+                checksum=checksum,
+                verification_status="verified",
+                verification_details=doc.model_dump(mode="json"),
+                schema_version=1,
+                actor_id=collector.principal_id,
+                correlation_id=collector.correlation_id,
+                trace_id=collector.trace_id,
+            )
+        )
+        await append_change(
+            session,
+            context=collector,
+            metadata=MutationMetadata(
+                action="tool_call:file_read_authorization_captured",
+                idempotency_key=f"file-tool-authorization:{identity}",
+                request_digest=checksum,
+                policy_versions=collector.policy_versions,
+            ),
+            object_type="evidence",
+            object_id=identity,
+            object_version=1,
+            before=None,
+            organization_id=task.organization_id,
+            workspace_id=task.workspace_id,
+            result={"id": str(identity), "dispatch_id": str(doc.dispatch_id)},
+        )
+
+    def _document(
+        self, dispatch: FileToolDispatch, envelope: FileToolAuthorizationEnvelope, raw: bytes
+    ) -> FileToolAuthorizationDocument:
+        parent, _, request_checksum = tool_request_identity(dispatch.request)
+        context, original = parent.decision.inputs.context, dispatch.document
+        return FileToolAuthorizationDocument(
+            tenant_id=context.scope.tenant_id,
+            organization_id=context.scope.organization_id,
+            workspace_id=context.scope.workspace_id,
+            task_id=context.owner_id,
+            dispatch_id=uuid5(original.attempt_id, "dispatch"),
+            dispatch_checksum=payload_checksum(original.model_dump(mode="json")),
+            request_checksum=request_checksum,
+            attempt_id=original.attempt_id,
+            actor_principal_id=original.actor_principal_id,
+            confirmed_at=datetime.now(UTC),
+            evaluator_checksum=envelope.iam.evaluator_checksum,
+            check_count=len(envelope.iam.checks),
+            object_key="pending",
+            body_checksum=hashlib.sha256(raw).hexdigest(),
+            body_bytes=len(raw),
+        )

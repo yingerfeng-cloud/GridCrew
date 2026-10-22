@@ -8,11 +8,10 @@ import asyncio
 from dataclasses import replace
 from typing import cast
 from unittest.mock import AsyncMock
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 from gridcrew_application import (
-    ArtifactService,
     AuthorizationDenied,
     IdempotencyConflict,
     InvalidMutation,
@@ -26,7 +25,6 @@ from gridcrew_application.task_file_tools import (
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
-    TaskAgentNestedToolRequest,
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import AssetKind
@@ -45,40 +43,19 @@ from gridcrew_tool_gateway.platform_tools import (
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_capability_calls import CallFixture, call_fixture
+from tests.fixtures.m3_file_results import file_result_fixture
 
 
 async def setup(
     monkeypatch: pytest.MonkeyPatch, *, nested: bool = False
 ) -> tuple[CallFixture, FileToolRequest, SqlFileToolDispatches, TaskFileInspectionGateway]:
-    f = await call_fixture(monkeypatch, tool=not nested)
-    store, data = f.f, f.f.f.d
-    attempts = SqlCapabilityAttempts(
-        cast(async_sessionmaker[AsyncSession], store), store.writer, store, f.nested
-    )
-    request: FileToolRequest = store.request
-    if nested:
-        await store.writer.register(store.request)
-        await attempts.admit(store.request)
-        request = TaskAgentNestedToolRequest(parent=store.request, tool=data.tool)
-    binding = next(b for b in platform_bindings() if b.binding_id == FILE_TOOL_BINDING)
-    authority = SqlFileToolDispatches(
-        cast(async_sessionmaker[AsyncSession], store), f.checks, attempts, store, binding
-    )
-
-    async def bounded(
-        subject: object, identity: UUID, version: int, *, max_bytes: int
-    ) -> ArtifactDownload:
-        value = cast(ArtifactDownload, await data.download(subject, identity, version))
-        assert len(value.content) <= max_bytes
-        return value
-
-    data.artifacts.download_bounded = AsyncMock(side_effect=bounded)
-    return (
-        f,
-        request,
-        authority,
-        TaskFileInspectionGateway(authority, cast(ArtifactService, data.artifacts)),
-    )
+    result = await file_result_fixture(monkeypatch, nested=nested)
+    # Spy only the real entry point; its ArtifactService/AuthorizationService and
+    # physical read hook execute unchanged, with explicit in-memory SQL/blob ports.
+    bounded = AsyncMock(side_effect=result.artifacts.download_bounded)
+    monkeypatch.setattr(result.artifacts, "download_bounded", bounded)
+    result.f.f.f.d.artifacts.download_bounded = bounded
+    return result.f, result.request, result.dispatches, result.gateway
 
 
 @pytest.mark.parametrize("nested", [False, True])

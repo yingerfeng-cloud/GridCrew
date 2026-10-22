@@ -2,12 +2,14 @@
 
 import asyncio
 import time
+from collections import Counter
 from typing import cast
 from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
-from gridcrew_contracts.capability_results import CapabilityResultDocument
+from gridcrew_contracts.capability_results import CAPABILITY_RESULT_KIND, CapabilityResultDocument
+from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import (
     FILE_SKILL_BINDING,
@@ -63,7 +65,11 @@ async def test_file_skill_uses_one_real_child_then_publishes_its_independent_res
     assert doc.native_attempt == child.native_attempt
     assert doc.output.artifact_id != child.output.artifact_id
     assert len(rows[SkillAttempt]) == len(rows[ToolCallAttempt]) == 1
-    assert len(rows[Evidence]) == len(rows[ArtifactEvidenceLink]) == len(f.store.uploads) == 2
+    assert len(rows[ArtifactEvidenceLink]) == len(f.store.uploads) == 2
+    assert Counter(row.source_kind for row in rows[Evidence]) == {
+        CAPABILITY_RESULT_KIND: 2,
+        FILE_TOOL_AUTHORIZATION_KIND: 1,
+    }
     value = await f.outputs.read_result(request, result)
     assert isinstance(value, FileVerificationOutput) and value.result == "verified"
     checked = await f.f.checks.check(request)
@@ -145,13 +151,12 @@ async def test_skill_publication_failure_cannot_lose_real_tool_fact_or_create_pa
     f.f.f.fail_on = model
     with pytest.raises(RuntimeError, match=r"synthetic\.transaction"):
         await skills.capture(request, child)
-    assert (
-        len(f.f.f.rows[ToolCallResult])
-        == len(f.f.f.rows[Evidence])
-        == len(f.f.f.rows[ArtifactEvidenceLink])
-        == 1
-    )
+    assert len(f.f.f.rows[ToolCallResult]) == len(f.f.f.rows[ArtifactEvidenceLink]) == 1
     assert not f.f.f.rows.get(SkillRunResult)
+    assert Counter(row.source_kind for row in f.f.f.rows[Evidence]) == {
+        CAPABILITY_RESULT_KIND: 1,
+        FILE_TOOL_AUTHORIZATION_KIND: 1,
+    }
     f.f.f.fail_on = None
     f.f.f.native_number = 2
     await executor.execute(request)

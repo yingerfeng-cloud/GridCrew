@@ -7,7 +7,7 @@ M1 persistence and object storage are in-memory test boundaries, not native acce
 import hashlib
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4, uuid5
 
 import pytest
@@ -15,7 +15,10 @@ from gridcrew_application import (
     ActorContext,
     ArtifactRecord,
     ArtifactService,
+    AuthorizationRequest,
     MutationMetadata,
+    ResourceAttributes,
+    ResourceScope,
     policy_checksum,
 )
 from gridcrew_application.artifacts import (
@@ -28,11 +31,14 @@ from gridcrew_application.artifacts import (
 )
 from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
+from gridcrew_domain.assembly import AssetKind
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.file_tool_authorizations import SqlFileToolReadAuthorizations
 from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.selected_permissions import require_current_action
 from gridcrew_tool_gateway.platform_tools import (
     FILE_TOOL_BINDING,
     TaskFileInspectionGateway,
@@ -260,6 +266,40 @@ class MemoryArtifacts:
         return value
 
 
+def authorize_file_policy_reads(f: CallFixture) -> None:
+    """Retain policy storage doubles but execute their real current IAM checks."""
+    policies = f.f.f.d.policies
+    policy_object = policies.get_object.return_value
+    original_version = policies.get_version.side_effect
+
+    async def authorized_object(subject: Any, kind: AssetKind, identity: Any) -> Any:
+        assert kind is AssetKind.DATA_SCOPE_POLICY and identity == policy_object.id
+        await require_current_action(
+            f.f.f.authorization,
+            subject,
+            AuthorizationRequest(
+                "data_scope_policy:read",
+                "data_scope_policy",
+                identity,
+                ResourceScope(
+                    policy_object.tenant_id,
+                    policy_object.organization_id,
+                    policy_object.workspace_id,
+                ),
+            ),
+            ResourceAttributes(policy_object.owner_principal_id, policy_object.status),
+        )
+        return policy_object
+
+    async def authorized_version(*args: Any) -> Any:
+        if args[1] is AssetKind.DATA_SCOPE_POLICY:
+            await authorized_object(*args[:3])
+        return await original_version(*args)
+
+    policies.get_object.side_effect = authorized_object
+    policies.get_version.side_effect = authorized_version
+
+
 class FileResultFixture:
     def __init__(self, f: CallFixture) -> None:
         self.f = f
@@ -287,7 +327,16 @@ class FileResultFixture:
         f.checks._outputs = self.outputs
         self.attempts = SqlCapabilityAttempts(sessions, f.f.writer, f.f, f.nested)
         binding = next(b for b in platform_bindings() if b.binding_id == FILE_TOOL_BINDING)
-        self.dispatches = SqlFileToolDispatches(sessions, f.checks, self.attempts, f.f, binding)
+        self.dispatches = SqlFileToolDispatches(
+            sessions,
+            f.checks,
+            self.attempts,
+            f.f,
+            binding,
+            authorizations=SqlFileToolReadAuthorizations(
+                sessions, f.f.f.authorization, f.f.f.collector, self.blobs, environment="test"
+            ),
+        )
         self.publisher = SqlFileToolResults(
             sessions,
             self.dispatches,
@@ -315,6 +364,8 @@ async def file_result_fixture(
         timeout_seconds=timeout_seconds,
         dependent=dependent,
     )
+    f.f.f.task.requester_principal_id = f.f.f.original_actor.principal_id
+    authorize_file_policy_reads(f)
     # Explicit current collector role fixture, never a production role grant.
     actions = (
         "artifact:create",

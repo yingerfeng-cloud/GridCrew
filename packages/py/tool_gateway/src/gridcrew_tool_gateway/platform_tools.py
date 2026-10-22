@@ -10,6 +10,7 @@ from importlib.resources import files
 from typing import Protocol
 
 from gridcrew_application import ActorContext, ArtifactService, AuthorizationSubject
+from gridcrew_application.artifacts import ArtifactReadBoundary, ArtifactReadCheck
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.connector_targets import DOCUMENT_CONNECTOR_BINDING
 from gridcrew_application.platform_skills import cite_document, verify_file
@@ -217,8 +218,16 @@ class TaskFileInspectionGateway:
         async with asyncio.timeout(document.timeout_seconds):
             # Recheck current source, native attempt and all selected permissions after commit.
             await self._authority.validate(dispatch)
+
+            async def before_read(check: ArtifactReadCheck) -> None:
+                await self._authority.authorize_read(dispatch, check)
+
             output = await _inspect_file(
-                self._artifacts, dispatch.subject, document.parameters, bounded=True
+                self._artifacts,
+                dispatch.subject,
+                document.parameters,
+                bounded=True,
+                before_read=before_read,
             )
         return FileToolObservation(dispatch, output, datetime.now(UTC))
 
@@ -243,6 +252,7 @@ async def _inspect_file(
     request: FileInspectionInput,
     *,
     bounded: bool,
+    before_read: ArtifactReadBoundary | None = None,
 ) -> FileInspectionOutput:
     artifact = await artifacts.get_artifact(subject, request.artifact.artifact_id)
     if artifact.status != "active":
@@ -260,7 +270,11 @@ async def _inspect_file(
         raise PlatformToolError("artifact_reference_mismatch")
     downloaded = (
         await artifacts.download_bounded(
-            subject, artifact.id, version.version, max_bytes=request.expected_size_bytes
+            subject,
+            artifact.id,
+            version.version,
+            max_bytes=request.expected_size_bytes,
+            before_read=before_read,
         )
         if bounded
         else await artifacts.download(subject, artifact.id, version.version)

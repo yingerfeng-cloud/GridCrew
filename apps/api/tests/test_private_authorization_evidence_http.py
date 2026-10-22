@@ -17,6 +17,7 @@ from gridcrew_api.app import _platform_subject
 from gridcrew_application import ActorContext, ArtifactService, EvidenceRecord, MutationMetadata
 from gridcrew_application.artifacts import ArtifactObjectStore, ArtifactStore
 from gridcrew_application.policy import policy_checksum
+from gridcrew_contracts.file_tool_authorizations import FileToolAuthorizationDocument
 from gridcrew_contracts.model_authorizations import ModelAuthorizationDocument
 from gridcrew_contracts.tool_authorizations import DocumentToolAuthorizationDocument
 from test_app import FakeRuntime, settings
@@ -69,8 +70,13 @@ class EvidenceStore:
         )
         self.creations = 0
 
-    def use_tool_authorization(self) -> DocumentToolAuthorizationDocument:
-        doc = DocumentToolAuthorizationDocument(
+    def use_tool_authorization(
+        self, *, file_tool: bool = False
+    ) -> DocumentToolAuthorizationDocument | FileToolAuthorizationDocument:
+        document_type = (
+            FileToolAuthorizationDocument if file_tool else DocumentToolAuthorizationDocument
+        )
+        doc = document_type(
             tenant_id=self.record.tenant_id,
             organization_id=self.record.organization_id,
             workspace_id=self.record.workspace_id,
@@ -89,9 +95,19 @@ class EvidenceStore:
         )
         self.record = replace(
             self.record,
-            source_kind="tool_send_authorization_v1",
-            source="gridcrew.tool-gateway.authorization.v1",
-            service_or_model_version="gridcrew.m3.document.read.tool.v1",
+            source_kind=(
+                "file_tool_read_authorization_v1" if file_tool else "tool_send_authorization_v1"
+            ),
+            source=(
+                "gridcrew.file-tool-gateway.authorization.v1"
+                if file_tool
+                else "gridcrew.tool-gateway.authorization.v1"
+            ),
+            service_or_model_version=(
+                "gridcrew.m3.artifact.inspect.tool.v1"
+                if file_tool
+                else "gridcrew.m3.document.read.tool.v1"
+            ),
             verification_details=doc.model_dump(mode="json"),
         )
         return doc
@@ -234,7 +250,12 @@ async def test_authorization_evidence_serializes_only_typed_safe_facts(
 
 @pytest.mark.parametrize("listing", [False, True])
 @pytest.mark.parametrize(
-    "source_kind", ["model_send_authorization_v1", "tool_send_authorization_v1"]
+    "source_kind",
+    [
+        "model_send_authorization_v1",
+        "tool_send_authorization_v1",
+        "file_tool_read_authorization_v1",
+    ],
 )
 async def test_authorization_evidence_projection_keeps_current_read_permission(
     evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],
@@ -242,8 +263,8 @@ async def test_authorization_evidence_projection_keeps_current_read_permission(
     source_kind: str,
 ) -> None:
     store, iam, client = evidence_http
-    if source_kind == "tool_send_authorization_v1":
-        store.use_tool_authorization()
+    if source_kind != "model_send_authorization_v1":
+        store.use_tool_authorization(file_tool=source_kind == "file_tool_read_authorization_v1")
     iam.enabled = False
     response = await client.get(
         "/api/v1/evidence" if listing else f"/api/v1/evidence/{store.record.id}"
@@ -255,13 +276,15 @@ async def test_authorization_evidence_projection_keeps_current_read_permission(
 
 @pytest.mark.parametrize("listing", [False, True])
 @pytest.mark.parametrize("damage", [None, "extra_field", "missing_field", "wrong_profile"])
+@pytest.mark.parametrize("file_tool", [False, True])
 async def test_tool_authorization_evidence_serializes_only_typed_safe_facts(
     evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],
     listing: bool,
     damage: str | None,
+    file_tool: bool,
 ) -> None:
     store, _, client = evidence_http
-    document = store.use_tool_authorization()
+    document = store.use_tool_authorization(file_tool=file_tool)
     details = dict(store.record.verification_details)
     if damage == "extra_field":
         details["iam"] = {"private_original": "synthetic-private-iam-must-not-escape"}
@@ -302,7 +325,12 @@ async def test_tool_authorization_evidence_serializes_only_typed_safe_facts(
 
 @pytest.mark.parametrize("padding", ["", " "])
 @pytest.mark.parametrize(
-    "source_kind", ["model_send_authorization_v1", "tool_send_authorization_v1"]
+    "source_kind",
+    [
+        "model_send_authorization_v1",
+        "tool_send_authorization_v1",
+        "file_tool_read_authorization_v1",
+    ],
 )
 async def test_public_evidence_api_cannot_create_reserved_authorization_source(
     evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],

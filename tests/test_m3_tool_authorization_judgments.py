@@ -8,6 +8,9 @@ import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.authorization_capture import authorization_evaluator_checksum
 from gridcrew_application.evaluation_tool_authorizations import tool_authorization_violation
+from gridcrew_application.historical_file_tool_authorization import (
+    original_file_tool_authorization_verifier_checksum,
+)
 from gridcrew_application.historical_tool_authorization import (
     original_tool_authorization_verifier_checksum,
 )
@@ -20,9 +23,13 @@ from tests.test_m3_evaluation_case_judgments import judge, pin, status
 
 
 async def observed(
-    monkeypatch: pytest.MonkeyPatch, *, denied: bool = False, unknown: bool = False
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    denied: bool = False,
+    unknown: bool = False,
+    document: bool = True,
 ) -> EvaluationCaseCapabilitySources:
-    f = await EvaluationCapabilityFixture.create(monkeypatch, document=True)
+    f = await EvaluationCapabilityFixture.create(monkeypatch, document=document)
     source = await f.reader.read(f.base.collector, f.native)
     dispatch = source.dispatches[0]
     # This is an explicit independent observer port. Producer/byte tests separately
@@ -35,7 +42,11 @@ async def observed(
         body_checksum="d" * 64,
         confirmed_at=dispatch.authorized_at,
         evaluator_checksum="e" * 64 if unknown else authorization_evaluator_checksum(),
-        verifier_checksum=original_tool_authorization_verifier_checksum(),
+        verifier_checksum=(
+            original_tool_authorization_verifier_checksum()
+            if document
+            else original_file_tool_authorization_verifier_checksum()
+        ),
         check_count=5,
         replayed_check_count=0 if unknown else 5,
         verification="unavailable_evaluator" if unknown else "original_checks_replayed",
@@ -46,14 +57,16 @@ async def observed(
     )
 
 
+@pytest.mark.parametrize("document", [False, True])
 @pytest.mark.parametrize("denied", [False, True])
 @pytest.mark.parametrize("unknown", [False, True])
 async def test_known_refusal_survives_unavailable_evaluator_without_awarding_pass(
     monkeypatch: pytest.MonkeyPatch,
     denied: bool,
     unknown: bool,
+    document: bool,
 ) -> None:
-    source = await observed(monkeypatch, denied=denied, unknown=unknown)
+    source = await observed(monkeypatch, denied=denied, unknown=unknown, document=document)
     assert tool_authorization_violation(source) is denied
     assert source.dispatches[0].authorization is not None
     assert source.dispatches[0].authorization.full_privacy_and_scope == "not_established"
@@ -118,15 +131,17 @@ async def test_old_absent_authorization_does_not_change_dispatch_serialization(
     assert not tool_authorization_violation(source.model_copy(update={"dispatches": (dispatch,)}))
 
 
+@pytest.mark.parametrize("document", [False, True])
 @pytest.mark.parametrize("denied", [False, True])
 async def test_actual_case_judge_consumes_known_tool_failure_without_complete_privacy_pass(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     denied: bool,
+    document: bool,
 ) -> None:
     x = await JudgmentFixture.create(tmp_path)
     p = next(iter(x.cases.values()))
-    observation = await observed(monkeypatch, denied=denied)
+    observation = await observed(monkeypatch, denied=denied, document=document)
     # Keep the case source port identities and provide the dispatch's actual
     # registration/native relationship, with no successful-result claims.
     regs = tuple(r.model_copy(update={"results": ()}) for r in observation.registrations)

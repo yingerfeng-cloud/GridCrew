@@ -13,6 +13,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 
+from gridcrew_application.artifacts import ArtifactReadCheck
 from gridcrew_application.platform import AuthorizationSubject, InvalidMutation
 
 FileToolRequest = TaskAgentStepRequest | TaskAgentNestedToolRequest
@@ -43,6 +44,10 @@ class TaskFileToolAuthority(Protocol):
     async def claim(self, request: FileToolRequest) -> FileToolDispatch: ...
 
     async def validate(self, dispatch: FileToolDispatch) -> None: ...
+
+    async def authorize_read(
+        self, dispatch: FileToolDispatch, check: ArtifactReadCheck
+    ) -> None: ...
 
 
 class TaskFileToolResults(Protocol):

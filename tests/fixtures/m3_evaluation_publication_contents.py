@@ -420,7 +420,7 @@ class EvaluationPublicationFixture:
                 and (
                     r.id in p["id_1"]
                     or (
-                        r.source_kind == p["source_kind_1"]
+                        r.source_kind in p["source_kind_1"]
                         and r.verification_details.get("task_id") == str(f.base.task.id)
                     )
                 )

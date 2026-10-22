@@ -30,6 +30,9 @@ class FileToolDispatchDocument(FrozenContract):
     actor_principal_id: UUID
     timeout_seconds: Annotated[int, Field(strict=True, ge=1, le=300)]
     dispatched_at: AwareDatetime
+    read_authorization_protocol: Literal["gridcrew.file_tool.read.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def concrete_tool(self) -> Self:

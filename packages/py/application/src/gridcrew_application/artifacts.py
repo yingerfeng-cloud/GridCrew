@@ -7,7 +7,7 @@ import base64
 import hashlib
 import json
 import logging
-from collections.abc import AsyncIterable, Callable
+from collections.abc import AsyncIterable, Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
@@ -100,6 +100,18 @@ class ArtifactVersionRecord:
     storage_status: str
     scan_status: str
     created_by: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class ArtifactReadSource:
+    """Actual metadata at an internal read boundary; never a portable read grant."""
+
+    artifact: ArtifactRecord
+    version: ArtifactVersionRecord
+
+
+ArtifactReadCheck = Callable[[], Awaitable[ArtifactReadSource]]
+ArtifactReadBoundary = Callable[[ArtifactReadCheck], Awaitable[None]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -591,6 +603,7 @@ class ArtifactService:
             "model_input_envelope_v1",
             "model_send_authorization_v1",
             "tool_send_authorization_v1",
+            "file_tool_read_authorization_v1",
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
             "capability_execution_result_v1",
@@ -875,14 +888,25 @@ class ArtifactService:
         return await self._download(subject, artifact_id, version, None)
 
     async def download_bounded(
-        self, subject: AuthorizationSubject, artifact_id: UUID, version: int, *, max_bytes: int
+        self,
+        subject: AuthorizationSubject,
+        artifact_id: UUID,
+        version: int,
+        *,
+        max_bytes: int,
+        before_read: ArtifactReadBoundary | None = None,
     ) -> ArtifactDownload:
         if type(max_bytes) is not int or not 1 <= max_bytes <= 262144:
             raise InvalidMutation("Bounded Artifact download requires a supported positive limit")
-        return await self._download(subject, artifact_id, version, max_bytes)
+        return await self._download(subject, artifact_id, version, max_bytes, before_read)
 
     async def _download(
-        self, subject: AuthorizationSubject, artifact_id: UUID, version: int, max_bytes: int | None
+        self,
+        subject: AuthorizationSubject,
+        artifact_id: UUID,
+        version: int,
+        max_bytes: int | None,
+        before_read: ArtifactReadBoundary | None = None,
     ) -> ArtifactDownload:
         artifact = await self._artifact(subject, artifact_id)
         await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, artifact)
@@ -893,6 +917,49 @@ class ArtifactService:
             raise ArtifactContentRejected("artifact version is not downloadable")
         if max_bytes is not None and stored_version.size_bytes > max_bytes:
             raise ArtifactTooLarge("artifact version exceeds the bounded download limit")
+        if before_read is not None:
+            # Private authorization archival can itself perform slow I/O. The
+            # internal producer must capture these *actual* checks again after
+            # archival; the first lookup is not a transferable permission token.
+            boundary_open = True
+            initial_source = ArtifactReadSource(artifact, stored_version)
+            boundary_failed = False
+            checking = False
+            latest_source: ArtifactReadSource | None = None
+
+            async def check_current_source() -> ArtifactReadSource:
+                nonlocal latest_source, checking, boundary_failed
+                if not boundary_open or boundary_failed or checking:
+                    boundary_failed = True
+                    latest_source = None
+                    raise InvalidMutation("Artifact read boundary has already closed")
+                latest_source, checking = None, True
+                try:
+                    current = await self._artifact(subject, artifact_id)
+                    pinned = await self._store.get_version(subject.tenant_id, artifact_id, version)
+                    self._same_download_source(
+                        initial_source.artifact, initial_source.version, current, pinned
+                    )
+                    assert pinned is not None
+                    await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, current)
+                    # A retained or concurrent check cannot finish outside its boundary.
+                    if not boundary_open or boundary_failed:
+                        raise InvalidMutation("Artifact read boundary has already closed")
+                    latest_source = ArtifactReadSource(current, pinned)
+                    return latest_source
+                except BaseException:
+                    boundary_failed = True
+                    raise
+                finally:
+                    checking = False
+
+            try:
+                await before_read(check_current_source)
+            finally:
+                boundary_open = False
+            if latest_source is None or checking or boundary_failed:
+                raise InvalidMutation("Artifact read boundary did not verify its current source")
+            artifact, stored_version = latest_source.artifact, latest_source.version
         try:
             if max_bytes is None:
                 content = await asyncio.to_thread(
@@ -912,6 +979,27 @@ class ArtifactService:
         # Object I/O can outlive a permission, scope or version change. The
         # original read grant is not permission to release those bytes now.
         current_artifact = await self._artifact(subject, artifact_id)
+        current_version = await self._store.get_version(subject.tenant_id, artifact_id, version)
+        self._same_download_source(artifact, stored_version, current_artifact, current_version)
+        # A newer current_version/title does not replace this requested version.
+        # Use today's status and grants, while retaining the existing scan policy.
+        await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, current_artifact)
+        extension = ALLOWED_MEDIA_TYPES[stored_version.media_type]
+        return ArtifactDownload(
+            filename=f"artifact-{artifact.id}-v{version}{extension}",
+            media_type=stored_version.media_type,
+            checksum=stored_version.checksum,
+            size_bytes=stored_version.size_bytes,
+            content=content,
+        )
+
+    @staticmethod
+    def _same_download_source(
+        artifact: ArtifactRecord,
+        stored_version: ArtifactVersionRecord,
+        current_artifact: ArtifactRecord,
+        current_version: ArtifactVersionRecord | None,
+    ) -> None:
         if (
             current_artifact.id,
             current_artifact.tenant_id,
@@ -924,7 +1012,6 @@ class ArtifactService:
             artifact.workspace_id,
         ):
             raise ArtifactStorageUnavailable("artifact scope changed during content read")
-        current_version = await self._store.get_version(subject.tenant_id, artifact_id, version)
         if current_version is None or current_version.storage_status != "available":
             raise ResourceNotFound("artifact version not found")
         if current_version.scan_status in {"blocked", "failed"}:
@@ -947,17 +1034,6 @@ class ArtifactService:
             stored_version.created_by,
         ):
             raise ArtifactStorageUnavailable("artifact version changed during content read")
-        # A newer current_version/title does not replace this requested version.
-        # Use today's status and grants, while retaining the existing scan policy.
-        await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, current_artifact)
-        extension = ALLOWED_MEDIA_TYPES[stored_version.media_type]
-        return ArtifactDownload(
-            filename=f"artifact-{artifact.id}-v{version}{extension}",
-            media_type=stored_version.media_type,
-            checksum=stored_version.checksum,
-            size_bytes=stored_version.size_bytes,
-            content=content,
-        )
 
     async def _artifact(self, subject: AuthorizationSubject, artifact_id: UUID) -> ArtifactRecord:
         artifact = await self._store.get_artifact(subject.tenant_id, artifact_id)

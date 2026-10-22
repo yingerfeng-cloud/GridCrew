@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 from dataclasses import dataclass, fields
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
@@ -69,11 +70,19 @@ __all__ = [
 ]
 
 
+def _explicit_byte_limit(value: object, choices: tuple[int, int]) -> bool:
+    return type(value) is int and value in choices
+
+
 def tool_authorization_capture_envelope(
     capture: AuthorizationCapture,
+    *,
+    max_bytes: Literal[524288, 1048576] = 524288,
 ) -> ModelAuthorizationEnvelope:
     """Keep every actual Tool check within its dedicated bound; model limits are unchanged."""
     try:
+        if not _explicit_byte_limit(max_bytes, (524288, 1048576)):
+            raise ValueError
         if capture.unavailable:
             raise ValueError
         result = ModelAuthorizationEnvelope(
@@ -81,7 +90,7 @@ def tool_authorization_capture_envelope(
             snapshots=dict(capture.snapshots),
             checks=tuple(capture.checks),
         )
-        if len(result.model_dump_json().encode()) > 524288:
+        if len(result.model_dump_json().encode()) > max_bytes:
             raise ValueError
         return result
     except ValueError:
@@ -91,16 +100,23 @@ def tool_authorization_capture_envelope(
 
 
 async def read_tool_authorization_bytes(
-    blobs: ModelSourceBlobs, key: str, checksum: str, size: int
+    blobs: ModelSourceBlobs,
+    key: str,
+    checksum: str,
+    size: int,
+    *,
+    max_bytes: Literal[1048576, 2097152] = 1048576,
 ) -> bytes:
+    if not _explicit_byte_limit(max_bytes, (1048576, 2097152)):
+        raise InvalidMutation("Unsupported Tool authorization byte limit")
     metadata = await asyncio.to_thread(blobs.head, key)
-    if not 1 <= size <= 1048576 or (
+    if not 1 <= size <= max_bytes or (
         metadata.size_bytes,
         metadata.checksum,
         metadata.media_type,
     ) != (size, checksum, "application/octet-stream"):
         raise InvalidMutation("Stored Tool authorization metadata differs")
-    raw = await asyncio.to_thread(blobs.get_bytes_bounded, key, 1048576)
+    raw = await asyncio.to_thread(blobs.get_bytes_bounded, key, max_bytes)
     if len(raw) != size or hashlib.sha256(raw).hexdigest() != checksum:
         raise InvalidMutation("Stored Tool authorization bytes differ")
     return raw

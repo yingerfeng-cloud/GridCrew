@@ -12,7 +12,10 @@ from uuid import UUID, uuid5
 
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
-from gridcrew_contracts.model_authorizations import CapturedAuthorizationCheck
+from gridcrew_contracts.model_authorizations import (
+    CapturedAuthorizationCheck,
+    ModelAuthorizationEnvelope,
+)
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent import (
     TaskAgentNestedToolRequest,
@@ -335,9 +338,9 @@ def _required_targets(
     return primary, secondary, requester
 
 
-def _snapshots(envelope: ToolAuthorizationEnvelope) -> dict[str, AuthorizationSnapshot]:
+def _snapshots(iam: ModelAuthorizationEnvelope) -> dict[str, AuthorizationSnapshot]:
     result = {}
-    for checksum, stored in envelope.iam.snapshots.items():
+    for checksum, stored in iam.snapshots.items():
         if checksum != payload_checksum(stored.model_dump(mode="json")):
             raise InvalidMutation("Original Tool authorization snapshot checksum differs")
         actor = stored.actor
@@ -420,40 +423,65 @@ def original_document_tool_authorization_violations(
     envelope = ToolAuthorizationEnvelope.model_validate(envelope.model_dump())
     dispatch = DocumentToolDispatchDocument.model_validate(dispatch.model_dump())
     request = type(request).model_validate(request.model_dump())
-    snapshots = _snapshots(envelope)
-    violations: set[ToolAuthorizationViolation] = set()
-    if any(not check.allowed for check in envelope.iam.checks):
-        violations.add("original_action_denied")
     parent = request.parent if isinstance(request, TaskAgentNestedToolRequest) else request
     c = parent.decision.inputs.context
     required = _required_targets(envelope, dispatch, request)
+    definition = envelope.data_scope_policy.definition
+    assert isinstance(definition, DataScopePolicyDefinition)
+    return _replay_original_tool_checks(
+        envelope.iam,
+        executor=c.actor_principal_id,
+        requester=envelope.requester_principal_id,
+        formal=c.purpose == "formal",
+        scope=c.scope,
+        required=required,
+        groups=(envelope.release.content.permission_policies, definition.permission_policies),
+    )
+
+
+def _replay_original_tool_checks(
+    iam: ModelAuthorizationEnvelope,
+    *,
+    executor: UUID,
+    requester: UUID,
+    formal: bool,
+    scope: AssetScopeContract,
+    required: tuple[list[_Target], list[_Target], list[_Target]] | None,
+    groups: tuple[tuple[AssetVersionContract, ...], tuple[AssetVersionContract, ...]],
+    final_snapshot_checksum: str | None = None,
+) -> tuple[ToolAuthorizationViolation, ...] | None:
+    """Internal replay; each concrete caller independently derives its entire source set."""
+    snapshots = _snapshots(iam)
+    violations: set[ToolAuthorizationViolation] = set()
+    if any(not check.allowed for check in iam.checks):
+        violations.add("original_action_denied")
     actor_or_scope_differs = any(
-        snapshot.context.tenant_id != c.scope.tenant_id
+        snapshot.context.tenant_id != scope.tenant_id
         or (
-            snapshot.context.principal_id == c.actor_principal_id
+            snapshot.context.principal_id == executor
             and (
                 snapshot.context.actor_type not in {ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE}
                 or snapshot.context.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
             )
         )
         or (
-            c.purpose == "formal"
-            and snapshot.context.principal_id == envelope.requester_principal_id
+            formal
+            and snapshot.context.principal_id == requester
             and (
                 snapshot.context.actor_type not in {ActorType.HUMAN, ActorType.SERVICE}
                 or snapshot.context.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
             )
         )
         for snapshot in snapshots.values()
-    ) or any(check.tenant_id != c.scope.tenant_id for check in envelope.iam.checks)
-    if envelope.iam.evaluator_checksum != authorization_evaluator_checksum():
+    ) or any(check.tenant_id != scope.tenant_id for check in iam.checks)
+    if iam.evaluator_checksum != authorization_evaluator_checksum():
         if required is None or actor_or_scope_differs:
             raise InvalidMutation("Unavailable Tool evaluator has an unbound original source")
         return tuple(sorted(violations)) if violations else None
     if actor_or_scope_differs:
         violations.add("original_actor_or_scope_differs")
     coverage: dict[_Target, list[tuple[int, CapturedAuthorizationCheck]]] = {}
-    for index, check in enumerate(envelope.iam.checks):
+    for index, check in enumerate(iam.checks):
         snapshot = snapshots[check.snapshot_checksum]
         actual = evaluate(
             snapshot,
@@ -481,16 +509,13 @@ def original_document_tool_authorization_violations(
     if required is None:
         violations.add("original_source_differs")
         return tuple(sorted(violations))
-    primary, secondary, requester = required
-    definition = envelope.data_scope_policy.definition
-    assert isinstance(definition, DataScopePolicyDefinition)
-    groups = (envelope.release.content.permission_policies, definition.permission_policies)
+    primary, secondary, requester_targets = required
     final_snapshots: set[str] | None = None
-    for target in (*primary, *secondary, *requester):
+    for target in (*primary, *secondary, *requester_targets):
         checks = coverage.get(target, [])
         if not any(check.origin == "iam" for _, check in checks):
             violations.add("required_action_missing")
-        if target in requester:
+        if target in requester_targets:
             continue
         final = {check.snapshot_checksum for _, check in checks if check.origin == "final_action"}
         final_snapshots = final if final_snapshots is None else final_snapshots & final
@@ -506,6 +531,8 @@ def original_document_tool_authorization_violations(
             ]
             if not matches[0] or not matches[1] or len(matches[0] | matches[1]) < 2:
                 violations.add("required_action_missing")
-    if not final_snapshots:
+    if not final_snapshots or (
+        final_snapshot_checksum is not None and final_snapshot_checksum not in final_snapshots
+    ):
         violations.add("required_action_missing")
     return tuple(sorted(violations))
