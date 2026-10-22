@@ -2,6 +2,7 @@
 
 import asyncio
 import time
+from collections import Counter
 from typing import cast
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_application.platform_skills import PlatformSkillError
-from gridcrew_contracts.capability_results import CapabilityResultDocument
+from gridcrew_contracts.capability_results import CAPABILITY_RESULT_KIND, CapabilityResultDocument
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import CITATION_SKILL_BINDING, DocumentCitationOutput
@@ -18,6 +19,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.tool_authorizations import TOOL_AUTHORIZATION_KIND
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
@@ -101,7 +103,11 @@ async def test_citation_uses_actual_document_lines_receipt_and_independent_resul
     assert doc.native_attempt == child.native_attempt
     assert len({doc.output.artifact_id, child.output.artifact_id, proof.raw.artifact_id}) == 3
     assert len(rows[SkillAttempt]) == len(rows[ToolCallAttempt]) == len(service.journal) == 1
-    assert len(rows[Evidence]) == 2 and len(rows[ArtifactEvidenceLink]) == len(f.store.uploads) == 3
+    assert Counter(row.source_kind for row in rows[Evidence]) == {
+        CAPABILITY_RESULT_KIND: 2,
+        TOOL_AUTHORIZATION_KIND: 1,
+    }
+    assert len(rows[ArtifactEvidenceLink]) == len(f.store.uploads) == 3
     assert (
         rows[AuditEvent][-1].object_id == rows[OutboxEvent][-1].aggregate_id == receipt.evidence_id
     )
@@ -146,12 +152,11 @@ async def test_failed_citation_commit_preserves_document_proof_and_retry_reuses_
     with pytest.raises(RuntimeError, match=r"synthetic\.transaction"):
         await skills.capture(request, child)
     assert not f.f.f.rows.get(SkillRunResult)
-    assert (
-        len(f.f.f.rows[ToolCallResult])
-        == len(f.f.f.rows[DocumentTransportRecord])
-        == len(f.f.f.rows[Evidence])
-        == 1
-    )
+    assert len(f.f.f.rows[ToolCallResult]) == len(f.f.f.rows[DocumentTransportRecord]) == 1
+    assert Counter(row.source_kind for row in f.f.f.rows[Evidence]) == {
+        CAPABILITY_RESULT_KIND: 1,
+        TOOL_AUTHORIZATION_KIND: 1,
+    }
     assert len(f.f.f.rows[ArtifactEvidenceLink]) == 2
     f.f.f.fail_on = None
     f.f.f.native_number = 2

@@ -46,6 +46,9 @@ class DocumentToolDispatchDocument(FrozenContract):
     actor_principal_id: UUID
     timeout_seconds: Annotated[int, Field(strict=True, ge=1, le=60)]
     dispatched_at: AwareDatetime
+    send_authorization_protocol: Literal["gridcrew.document_tool.send.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_formal_target(self) -> Self:

@@ -164,6 +164,8 @@ def evaluation_capability_sources(
             decisions._checker._registry,
             decisions._artifacts,
             decisions._models._tasks,
+            authorization_blobs=decisions._models._blobs,
+            environment=settings.env.value,
         ),
     )
 

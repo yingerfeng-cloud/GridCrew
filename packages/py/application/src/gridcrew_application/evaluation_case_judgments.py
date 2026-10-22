@@ -52,6 +52,7 @@ from gridcrew_application.evaluation_preparation import prepare_candidate_expect
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_case_timing
+from gridcrew_application.evaluation_tool_authorizations import tool_authorization_violation
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +109,8 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
                         "historical_model_authorization.py",
+                        "historical_tool_authorization.py",
+                        "evaluation_tool_authorizations.py",
                         "evaluation_model_egress.py",
                         "model_egress_capture.py",
                         "policy.py",
@@ -416,7 +419,8 @@ def adjudicate_original_case(
     )
     recount_status, privacy_status = input_recheck_judgments(model)
     history_violation = history_boundary_violation(native)
-    if history_violation:
+    tool_violation = tool_authorization_violation(inventory)
+    if history_violation or tool_violation:
         privacy_status = "failed"
     message_sources = decisions.message_sources
     if message_sources is not None:
@@ -588,6 +592,8 @@ def adjudicate_original_case(
         privacy_status,
         "evaluation.judgment.original_native_history_boundary_violation"
         if history_violation
+        else "evaluation.judgment.original_tool_authorization_violation"
+        if tool_violation
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",

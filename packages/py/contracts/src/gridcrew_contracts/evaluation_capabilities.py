@@ -16,6 +16,7 @@ from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSource
 from gridcrew_contracts.evaluation_native import NativeActivityState
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent import TaskAgentNativeAttempt
+from gridcrew_contracts.tool_authorizations import HistoricalToolAuthorization
 
 
 class HistoricalCapabilityAttempt(FrozenContract):
@@ -74,6 +75,9 @@ class HistoricalToolDispatch(FrozenContract):
     # A durable authorization can be followed by a crash before I/O. Service-side
     # journal/actual byte verification is independent, never inferred from this row.
     service_journal_verification: Literal["not_verified"] = "not_verified"
+    authorization: HistoricalToolAuthorization | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class HistoricalCapabilityActivity(FrozenContract):

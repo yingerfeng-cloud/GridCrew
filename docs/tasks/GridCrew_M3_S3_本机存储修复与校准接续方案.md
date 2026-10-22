@@ -8,9 +8,11 @@
 
 原库已是 0053，最初存储修复的生产修改只涉及对象存储适配器；不新增迁移或数据库模型，不重做已经完成的资金／身份登记。最初存储修复来源 `241db7b32065de0ff99824d67688ad9131c7249eec83c3b5d082c8507404c845`；完整类型检查 1324 个源文件、密钥扫描和 S0 20 份冻结来源通过，另 42 项有界成果／校准回执／运行包回归通过，共 72 项软件验证，结果见实际记录。
 
-后续同日新增[历史计量接线与下载最终授权](GridCrew_M3_S5_历史计量接线与下载最终授权执行记录.md)，383 项定向、1328 源类型及生成契约通过；当前执行来源为 `4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665`。未执行的原请求和范围不变，执行包仅离线重新绑定当前源码。原输入对象后来只读确认存在且匹配，不确定何时写入；原次运行仍无模型发送，详见实际记录。
+后续同日新增[历史计量接线与下载最终授权](GridCrew_M3_S5_历史计量接线与下载最终授权执行记录.md)，383 项定向、1328 源类型及生成契约通过；当时执行来源为 `4dd158b527146b06b3d63ff5e495f0505804091306c996af13abe40b8465a665`。未执行的原请求和范围不变，执行包仅离线重新绑定当前源码。原输入对象后来只读确认存在且匹配，不确定何时写入；原次运行仍无模型发送，详见实际记录。
 
-再后续的[原始 History 隐私观察与子链取证](GridCrew_M3_S5_原始History隐私观察与子链取证执行记录.md)已接通；当前来源为 `866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190`。492 项唯一用例经初批和测试夹具修正复验覆盖，生产代码两批相同，详细失败／复验边界见记录。此源码增量只刷新离线包来源，原待确认的请求、探针、次数及费用范围保持。
+再后续的[原始 History 隐私观察与子链取证](GridCrew_M3_S5_原始History隐私观察与子链取证执行记录.md)已接通；当时来源为 `866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190`。492 项唯一用例经初批和测试夹具修正复验覆盖，生产代码两批相同，详细失败／复验边界见记录。此源码增量只刷新离线包来源，原待确认的请求、探针、次数及费用范围保持。
+
+2026-10-23 的[文档工具原始授权与安全展示](GridCrew_M3_S5_文档工具原始授权与安全展示执行记录.md)完成 343 项软件与 77 项临时回环验证；当前来源为 `c9faa03e9bbfd445c108b71b274afac39f0556aeda3a41c6081143284e028a21`。同一待确认请求和预算范围再次离线绑定，未执行存储或模型操作。
 
 ## 拟执行的具体范围
 
@@ -23,11 +25,11 @@
 
 ## 可审阅执行包
 
-- 路径：`.tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/`。
+- 路径：`.tools/m3-calibration-package-20261022/storage-fix-document-authorization-final/`。
 - 准备请求：`c4f121cd-0c2f-4b8f-9c52-d427cef7c13a`。
-- 校准准备计划 SHA：`c3fec62effc0176e3674599a31a478ddecfe04c47c5cd8dea87160acc39a610e`。
+- 校准准备计划 SHA：`55839fb550bb918a5f12dfbdcfbff5edb6d287c02397947b2c1e5cba24d93157`。
 - 存储探针键：`development/tenants/ad104a6e-62b5-5382-b8d9-68acd5bf958c/m3-storage-validation/c4f121cd-0c2f-4b8f-9c52-d427cef7c13a/probe.txt`。
-- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/execute.py review`。
+- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-document-authorization-final/execute.py review`。
 - 获准后顺序为同一入口的 `storage`、`inspect`、`run`；每步要求前一步真实结果，旧原件及已执行目录拒绝覆盖。严格 RunPlan 和内存凭据仅在获准且预检完整的 `run` 中生成。
 
-新包已离线生成和加载，默认 review 仍要求原运行授权；之前的 `storage-fix-continuation-verified/` 和 `storage-fix-history-boundary-verified/` 保留且未执行。原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。
+新包已离线生成和加载，默认 review 仍要求原运行授权；之前的 `storage-fix-history-boundary-final/`、`storage-fix-continuation-verified/` 和 `storage-fix-history-boundary-verified/` 保留且未执行。原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。

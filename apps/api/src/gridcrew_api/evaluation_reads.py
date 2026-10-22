@@ -125,7 +125,14 @@ def evaluation_result_reader(
         ),
     )
     inventory = SqlEvaluationCapabilitySources(
-        sessions, decisions, r.authorization, r.registry, r.artifacts, r.tasks
+        sessions,
+        decisions,
+        r.authorization,
+        r.registry,
+        r.artifacts,
+        r.tasks,
+        authorization_blobs=r.object_store,
+        environment=r.settings.env.value,
     )
     environments = ConnectorEnvironmentService(
         r.authorization,

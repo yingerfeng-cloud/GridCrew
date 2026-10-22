@@ -64,6 +64,7 @@ from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_persistence.task_publication_dispatches import SqlTaskPublicationDispatches
 from gridcrew_persistence.task_publication_previews import SqlTaskPublicationPreviews
+from gridcrew_persistence.tool_authorizations import SqlDocumentToolSendAuthorizations
 from gridcrew_temporal_workflows.agent_approval_execution import (
     TemporalTaskAgentApprovalRoundVerifier,
 )
@@ -278,6 +279,9 @@ def capability_activities(
         deployed[DOCUMENT_TOOL_BINDING],
         document_connector_binding(),
         bindings.connector_targets,
+        authorizations=SqlDocumentToolSendAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )
     file_results = SqlFileToolResults(
         sessions, file_dispatches, authorization, bindings.collector, artifacts, outputs

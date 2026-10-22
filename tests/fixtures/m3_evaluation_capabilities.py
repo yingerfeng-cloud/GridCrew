@@ -53,7 +53,7 @@ from gridcrew_persistence.capability_models import SkillRun
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
-from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink
+from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink, Evidence
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
@@ -365,6 +365,19 @@ class EvaluationCapabilityFixture:
         params = query.compile().params
         if model is ArtifactEvidenceLink:
             return [r for r in rows if r.id == params["id_1"]]
+        if model is Evidence:
+            rows = [
+                r
+                for r in rows
+                if r.tenant_id == params["tenant_id_1"]
+                and (
+                    r.id in params["id_1"]
+                    or (
+                        r.source_kind == params["source_kind_1"]
+                        and r.verification_details.get("task_id") == str(self.task.id)
+                    )
+                )
+            ]
         # The actual SQL statement is retained for scope/order/bound assertions.
         return sorted(rows, key=lambda r: r.operation_id if model is ActivityOperation else r.id)
 

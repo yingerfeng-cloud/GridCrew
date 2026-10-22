@@ -17,9 +17,66 @@ from gridcrew_persistence.capability_models import SkillRun
 from gridcrew_persistence.capability_result_models import ToolCallResult
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
+from gridcrew_persistence.models import Evidence
 
 from tests.fixtures.m3_evaluation_capabilities import EvaluationCapabilityFixture
 from tests.test_m3_evaluation_model_service import NativeDouble
+
+
+async def test_tool_authorization_sidecar_cannot_be_orphaned_from_dispatch_inventory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await EvaluationCapabilityFixture.create(monkeypatch, document=True)
+    f.rows[Evidence] = [
+        Evidence(
+            id=uuid4(),
+            tenant_id=f.task.tenant_id,
+            source_kind="tool_send_authorization_v1",
+            verification_details={"task_id": str(f.task.id)},
+        )
+    ]
+    with pytest.raises(InvalidMutation, match="no original document dispatch"):
+        await f.reader.read(f.base.collector, f.native)
+
+
+async def test_authorization_inventory_includes_dispatch_with_no_recorded_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import AsyncMock
+    from uuid import uuid5
+
+    from gridcrew_persistence.evaluation_capability_sources import _rows
+    from gridcrew_persistence.evaluation_model_sources import _EvidenceReads
+    from gridcrew_persistence.model_observation_documents import ModelSourceBlobs
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    f = await EvaluationCapabilityFixture.create(monkeypatch, document=True)
+    original = await f.reader.read(f.base.collector, f.native)
+    rows = await _rows(cast(AsyncSession, f), f.task.tenant_id, f.task.id)
+    doc = rows.documents[0]
+    sidecar = Evidence(id=uuid5(doc.id, "send-authorization"))
+    rows = replace(rows, authorizations=(sidecar,), transports=(), tool_results=())
+    registrations = {
+        r.registration_id: r.model_copy(update={"results": ()}) for r in original.registrations
+    }
+    # Explicit byte-reader spy tests inventory coverage only; separate production
+    # writer/reader tests establish authorization semantics. No permit is fabricated.
+    observed = AsyncMock(return_value=None)
+    monkeypatch.setattr(
+        "gridcrew_persistence.evaluation_capability_sources.historical_document_tool_authorization",
+        observed,
+    )
+    f.reader._authorization_blobs = cast(ModelSourceBlobs, object())
+    result = await f.reader._dispatches(
+        f.native,
+        rows,
+        registrations,
+        _EvidenceReads(f.artifacts, f.base.collector),
+        f.base.collector,
+    )
+    observed.assert_awaited_once()
+    assert observed.call_args.args[5] is sidecar
+    assert result[0].observation == "not_recorded" and result[0].authorization is None
 
 
 @pytest.mark.parametrize("document", [False, True])

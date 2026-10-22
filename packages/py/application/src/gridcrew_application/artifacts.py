@@ -590,6 +590,7 @@ class ArtifactService:
             "model_calibration_output_v1",
             "model_input_envelope_v1",
             "model_send_authorization_v1",
+            "tool_send_authorization_v1",
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
             "capability_execution_result_v1",

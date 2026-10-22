@@ -13,6 +13,7 @@ from gridcrew_application import (
     InvalidMutation,
     MutationMetadata,
 )
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.connector_targets import (
     DOCUMENT_CONNECTOR_BINDING,
     ConnectorTargetCatalog,
@@ -51,6 +52,10 @@ from gridcrew_persistence.capability_call_checks import (
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.pending_tool_checks import SqlPendingToolChecks, tool_request_identity
+from gridcrew_persistence.tool_authorizations import (
+    SqlDocumentToolSendAuthorizations,
+    tool_authorization_capture_envelope,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +88,8 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         binding: DeploymentBinding,
         connector_binding: DeploymentBinding,
         targets: ConnectorTargetCatalog,
+        *,
+        authorizations: SqlDocumentToolSendAuthorizations | None = None,
     ) -> None:
         shape = (
             payload_checksum(DocumentReadInput.model_json_schema()),
@@ -109,6 +116,7 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
             native,
         )
         self._binding, self._connector_binding, self._targets = binding, connector_binding, targets
+        self._authorizations = authorizations
 
     async def _check(self, request: FileToolRequest) -> _CheckedDocument:
         call = (
@@ -227,6 +235,7 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
                 actor_principal_id=checked.call.context.principal_id,
                 timeout_seconds=checked.call.timeout_seconds,
                 dispatched_at=datetime.now(UTC),
+                send_authorization_protocol="gridcrew.document_tool.send.v1",
             )
             body = doc.model_dump(mode="json")
             if len(assembly_bytes(body)) > 16384:
@@ -352,7 +361,64 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         )
         return doc
 
+    async def _send_lock(self, session: AsyncSession, dispatch: DocumentToolDispatch) -> None:
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {
+                "key": (
+                    f"capability-attempt-task:{dispatch.subject.tenant_id}:"
+                    f"{dispatch.document.task_id}"
+                )
+            },
+        )
+
     async def validate(self, dispatch: DocumentToolDispatch) -> ActorContext:
+        async with self._sessions() as session, session.begin():
+            await self._send_lock(session, dispatch)
+            return await self._validate_current(session, dispatch)
+
+    async def authorize_send(self, dispatch: DocumentToolDispatch) -> ActorContext:
+        writer = self._authorizations
+        if (
+            writer is None
+            or dispatch.document.send_authorization_protocol != "gridcrew.document_tool.send.v1"
+        ):
+            raise InvalidMutation(
+                "Document send requires its current controlled authorization producer"
+            )
+        async with self._sessions() as session:
+            await writer.require_unused(session, dispatch)
+        with capture_authorizations() as first:
+            async with self._sessions() as session:
+                sources = await writer.sources(session, dispatch, self._checks)
+            context = await self.validate(dispatch)
+        envelope = sources.envelope(tool_authorization_capture_envelope(first))
+        prepared = await writer.prepare(dispatch, envelope)
+        async with self._sessions() as session, session.begin():
+            await self._send_lock(session, dispatch)
+            await writer.require_unused(session, dispatch)
+            with capture_authorizations() as final:
+                latest = await writer.sources(session, dispatch, self._checks)
+                current = await self._validate_current(session, dispatch)
+            if (
+                current != context
+                or latest.envelope(tool_authorization_capture_envelope(final)) != envelope
+            ):
+                raise InvalidMutation(
+                    "Document send authority or source changed during private storage"
+                )
+            collector, task = await writer.collector_context(session, dispatch)
+            if (task.owner_principal_id, task.requester_principal_id) != (
+                latest.task_owner_principal_id,
+                latest.requester_principal_id,
+            ):
+                raise InvalidMutation("Tool authorization Task ownership changed before commit")
+            await writer.commit(session, dispatch, prepared, collector, task)
+        return current
+
+    async def _validate_current(
+        self, session: AsyncSession, dispatch: DocumentToolDispatch
+    ) -> ActorContext:
         request = _request(dispatch.request)
         checked = await self._check(request)
         doc = DocumentToolDispatchDocument.model_validate(dispatch.document.model_dump())
@@ -392,58 +458,49 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
             raise IdempotencyConflict(
                 "Document dispatch differs from its exact current source or target"
             )
-        async with self._sessions() as session, session.begin():
-            await session.execute(
-                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
-                {"key": f"capability-attempt-task:{c.scope.tenant_id}:{c.owner_id}"},
+        row = await session.scalar(
+            select(DocumentToolDispatchRecord).where(
+                DocumentToolDispatchRecord.tenant_id == c.scope.tenant_id,
+                DocumentToolDispatchRecord.id == uuid5(doc.attempt_id, "dispatch"),
             )
-            row = await session.scalar(
-                select(DocumentToolDispatchRecord).where(
-                    DocumentToolDispatchRecord.tenant_id == c.scope.tenant_id,
-                    DocumentToolDispatchRecord.id == uuid5(doc.attempt_id, "dispatch"),
-                )
+        )
+        if (
+            row is None
+            or row.body != doc.model_dump(mode="json")
+            or row.checksum != payload_checksum(row.body)
+            or (
+                row.registration_id,
+                row.attempt_id,
+                row.task_id,
+                row.created_by,
+                row.created_at,
             )
-            if (
-                row is None
-                or row.body != doc.model_dump(mode="json")
-                or row.checksum != payload_checksum(row.body)
-                or (
-                    row.registration_id,
-                    row.attempt_id,
-                    row.task_id,
-                    row.created_by,
-                    row.created_at,
-                )
-                != (
-                    doc.registration_id,
-                    doc.attempt_id,
-                    c.owner_id,
-                    doc.actor_principal_id,
-                    doc.dispatched_at,
-                )
-                or not hmac.compare_digest(
-                    row.owner_token_digest, hashlib.sha256(dispatch.owner_token.bytes).hexdigest()
-                )
-            ):
-                raise IdempotencyConflict(
-                    "Document dispatch is not its actual persisted owner witness"
-                )
-            attempt = await session.scalar(
-                select(ToolCallAttempt).where(
-                    ToolCallAttempt.tenant_id == c.scope.tenant_id,
-                    ToolCallAttempt.id == doc.attempt_id,
-                )
+            != (
+                doc.registration_id,
+                doc.attempt_id,
+                c.owner_id,
+                doc.actor_principal_id,
+                doc.dispatched_at,
             )
-            if attempt is None:
-                raise InvalidMutation("Document dispatch lost its admitted attempt")
-            native = await self._current(
-                session,
-                request,
-                CapabilityAttemptAdmission(
-                    doc.registration_id, doc.attempt_id, attempt.number, True
-                ),
-                checked.call,
+            or not hmac.compare_digest(
+                row.owner_token_digest, hashlib.sha256(dispatch.owner_token.bytes).hexdigest()
             )
-            if native != doc.native_attempt:
-                raise IdempotencyConflict("Document dispatch native identity changed before HTTP")
+        ):
+            raise IdempotencyConflict("Document dispatch is not its actual persisted owner witness")
+        attempt = await session.scalar(
+            select(ToolCallAttempt).where(
+                ToolCallAttempt.tenant_id == c.scope.tenant_id,
+                ToolCallAttempt.id == doc.attempt_id,
+            )
+        )
+        if attempt is None:
+            raise InvalidMutation("Document dispatch lost its admitted attempt")
+        native = await self._current(
+            session,
+            request,
+            CapabilityAttemptAdmission(doc.registration_id, doc.attempt_id, attempt.number, True),
+            checked.call,
+        )
+        if native != doc.native_attempt:
+            raise IdempotencyConflict("Document dispatch native identity changed before HTTP")
         return checked.call.context

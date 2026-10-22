@@ -58,6 +58,7 @@ from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from gridcrew_persistence.task_publication_dispatches import SqlTaskPublicationDispatches
+from gridcrew_persistence.tool_authorizations import SqlDocumentToolSendAuthorizations
 from gridcrew_tool_gateway.document_connector import document_connector_binding
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
@@ -268,6 +269,9 @@ class PublicationExecutionFixture:
             bindings[DOCUMENT_TOOL_BINDING],
             document_connector_binding(),
             p.targets,
+            authorizations=SqlDocumentToolSendAuthorizations(
+                s, p.authorization, b.collector, p.blobs, environment="test"
+            ),
         )
         self.file_results = SqlFileToolResults(
             s, file_dispatch, p.authorization, b.collector, p.artifacts, self.outputs

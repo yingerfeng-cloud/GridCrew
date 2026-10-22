@@ -8,11 +8,12 @@ import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactStorageUnavailable
 from gridcrew_application.task_document_tools import DocumentToolDispatchPending
-from gridcrew_contracts.capability_results import CapabilityResultDocument
+from gridcrew_contracts.capability_results import CAPABILITY_RESULT_KIND, CapabilityResultDocument
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
+from gridcrew_contracts.tool_authorizations import TOOL_AUTHORIZATION_KIND
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_result_models import ToolCallResult
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
@@ -44,7 +45,12 @@ async def test_real_http_publication_preserves_wire_and_reuses_completed_origina
     )
     assert proof.raw != result.output and proof.server_receipt_id is not None
     assert len(f.store.uploads) == len(rows[ArtifactEvidenceLink]) == 2
-    assert len(rows[Evidence]) == len(rows[DocumentTransportRecord]) == 1
+    assert len(rows[DocumentTransportRecord]) == 1
+    assert len(rows[Evidence]) == 2
+    assert {row.source_kind for row in rows[Evidence]} == {
+        TOOL_AUTHORIZATION_KIND,
+        CAPABILITY_RESULT_KIND,
+    }
     assert rows[AuditEvent][-1].object_id == receipt.evidence_id
     assert rows[OutboxEvent][-1].aggregate_id == receipt.evidence_id
     assert all(limit is not None for _, limit in f.blobs.reads)
@@ -93,9 +99,9 @@ async def test_failed_final_transaction_has_no_partial_result_or_http_proof(
         await publisher.capture(observation)
     assert len(f.store.uploads) == 2
     assert not any(
-        f.f.f.rows.get(m)
-        for m in (Evidence, ArtifactEvidenceLink, ToolCallResult, DocumentTransportRecord)
+        f.f.f.rows.get(m) for m in (ArtifactEvidenceLink, ToolCallResult, DocumentTransportRecord)
     )
+    assert [row.source_kind for row in f.f.f.rows[Evidence]] == [TOOL_AUTHORIZATION_KIND]
     assert len(f.f.f.rows[AuditEvent]) == audit and len(f.f.f.rows[OutboxEvent]) == outbox
     f.f.f.fail_on = None
     with pytest.raises(DocumentToolDispatchPending):
@@ -255,9 +261,9 @@ async def test_final_collector_recheck_covers_raw_proof_written_in_same_transact
     with pytest.raises(AuthorizationDenied):
         await publisher.capture(observation)
     assert not any(
-        f.f.f.rows.get(m)
-        for m in (Evidence, ArtifactEvidenceLink, ToolCallResult, DocumentTransportRecord)
+        f.f.f.rows.get(m) for m in (ArtifactEvidenceLink, ToolCallResult, DocumentTransportRecord)
     )
+    assert [row.source_kind for row in f.f.f.rows[Evidence]] == [TOOL_AUTHORIZATION_KIND]
 
 
 async def test_current_source_is_rechecked_after_new_publication_before_receipt_return(

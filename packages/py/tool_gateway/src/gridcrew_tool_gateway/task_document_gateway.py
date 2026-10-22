@@ -157,7 +157,7 @@ class TaskDocumentReadGateway:
                 else None
             )
             # Credential lookup can suspend: it never extends a previous authorization.
-            latest = await self._authority.validate(dispatch)
+            latest = await self._authority.authorize_send(dispatch)
             if (
                 latest.tenant_id,
                 latest.principal_id,

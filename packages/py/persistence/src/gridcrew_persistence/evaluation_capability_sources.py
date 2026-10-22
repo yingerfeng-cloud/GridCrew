@@ -72,7 +72,7 @@ from gridcrew_contracts.task_publication_previews import (
 )
 from gridcrew_contracts.task_publication_results import TaskPublicationResultDocument
 from gridcrew_domain.assembly import AssetKind, payload_checksum
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
@@ -82,10 +82,16 @@ from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispa
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _value
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
-from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink, Base
+from gridcrew_persistence.historical_tool_authorizations import (
+    historical_document_tool_authorization,
+)
+from gridcrew_persistence.model_observation_documents import ModelSourceBlobs
+from gridcrew_persistence.models import ActivityOperation, ArtifactEvidenceLink, Base, Evidence
 from gridcrew_persistence.publication_facts import PublicationFacts
 from gridcrew_persistence.selected_permissions import require_current_actions
 from gridcrew_persistence.task_publication_previews import SqlTaskPublicationPreviews
+from gridcrew_persistence.tool_authorizations import KIND as TOOL_AUTHORIZATION_KIND
+from gridcrew_persistence.tool_authorizations import tool_authorization_identity
 
 T = TypeVar("T", bound=Base)
 _KINDS = (
@@ -109,6 +115,7 @@ class _Rows:
     documents: tuple[DocumentToolDispatchRecord, ...]
     transports: tuple[DocumentTransportRecord, ...]
     operations: tuple[ActivityOperation, ...]
+    authorizations: tuple[Evidence, ...] = ()
 
     def stamp(self) -> str:
         return payload_checksum(
@@ -128,6 +135,7 @@ class _Rows:
                     self.documents,
                     self.transports,
                     self.operations,
+                    self.authorizations,
                 )
             ]
         )
@@ -152,6 +160,30 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
             raise InvalidMutation("Historical capability rows belong to another Task scope")
         return rows
 
+    documents = await take(DocumentToolDispatchRecord, 192)
+    authorization_ids = [tool_authorization_identity(row.id) for row in documents]
+    # Include orphans for this Task and any wrong-kind/wrong-scope row occupying an
+    # expected sidecar identity. A successful-result filter would hide failed sends.
+    authorizations = tuple(
+        await session.scalars(
+            select(Evidence)
+            .where(
+                Evidence.tenant_id == tenant,
+                or_(
+                    (Evidence.source_kind == TOOL_AUTHORIZATION_KIND)
+                    & (Evidence.verification_details["task_id"].as_string() == str(task)),
+                    Evidence.id.in_(authorization_ids),
+                ),
+            )
+            .order_by(Evidence.id)
+            .limit(193)
+            .execution_options(populate_existing=True)
+        )
+    )
+    if len(authorizations) > 192 or any(r.tenant_id != tenant for r in authorizations):
+        raise InvalidMutation("Tool authorization inventory exceeds its Task scope or bound")
+    if any(r.id not in authorization_ids for r in authorizations):
+        raise InvalidMutation("Tool authorization has no original document dispatch")
     return _Rows(
         await take(SkillRun, 64),
         await take(ToolCall, 64),
@@ -160,9 +192,10 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
         await take(SkillRunResult, 192),
         await take(ToolCallResult, 192),
         await take(FileToolDispatchRecord, 192),
-        await take(DocumentToolDispatchRecord, 192),
+        documents,
         await take(DocumentTransportRecord, 192),
         await take(ActivityOperation, 512),
+        authorizations,
     )
 
 
@@ -175,10 +208,16 @@ class SqlEvaluationCapabilitySources:
         registry: RegistryService,
         artifacts: ArtifactService,
         tasks: TaskReadAuthority,
+        *,
+        authorization_blobs: ModelSourceBlobs | None = None,
+        environment: str = "test",
     ) -> None:
         self._sessions, self._decisions = sessions, decisions
         self._authorization, self._registry, self._artifacts = authorization, registry, artifacts
         self._tasks = tasks
+        if environment not in {"local", "test", "development", "staging", "production"}:
+            raise ValueError("Tool authorization reads require an explicit storage environment")
+        self._authorization_blobs, self._environment = authorization_blobs, environment
 
     @staticmethod
     def _native(
@@ -641,11 +680,13 @@ class SqlEvaluationCapabilitySources:
             recorded_at=doc.recorded_at,
         )
 
-    def _dispatches(
+    async def _dispatches(
         self,
         source: EvaluationCaseNativeSources,
         rows: _Rows,
         registrations: dict[UUID, HistoricalCapabilityRegistration],
+        reads: _EvidenceReads,
+        subject: AuthorizationSubject,
     ) -> list[HistoricalToolDispatch]:
         results = []
         attempts = {a.attempt_id: (r, a) for r in registrations.values() for a in r.attempts}
@@ -756,6 +797,30 @@ class SqlEvaluationCapabilitySources:
                 ):
                     raise InvalidMutation("Document transport metadata differs from its dispatch")
                 checksum, size = proof.raw.checksum, proof.raw_size_bytes
+            authorization = None
+            sidecar = next(
+                (r for r in rows.authorizations if r.id == tool_authorization_identity(row.id)),
+                None,
+            )
+            if sidecar is not None:
+                if not isinstance(doc, DocumentToolDispatchDocument):
+                    raise InvalidMutation("Document authorization belongs to another Tool kind")
+                if self._authorization_blobs is None:
+                    raise InvalidMutation("Tool authorization private source reader is unavailable")
+                root = next(r for r in rows.tools if r.id == row.registration_id)
+                operation = next(r for r in rows.operations if r.operation_id == root.operation_id)
+                request = self._request(root, operation)[0]
+                if isinstance(request, TaskPublicationPreviewRequest):
+                    raise InvalidMutation("Document authorization cannot belong to a preview")
+                authorization = await historical_document_tool_authorization(
+                    reads,
+                    subject,
+                    self._authorization_blobs,
+                    request,
+                    doc,
+                    sidecar,
+                    self._environment,
+                )
             results.append(
                 HistoricalToolDispatch(
                     dispatch_id=row.id,
@@ -769,6 +834,7 @@ class SqlEvaluationCapabilitySources:
                     else "not_recorded",
                     response_checksum=checksum,
                     response_bytes=size,
+                    authorization=authorization,
                 )
             )
         if len({r.dispatch_id for r in results}) != len(results):
@@ -969,7 +1035,7 @@ class SqlEvaluationCapabilitySources:
                         raise InvalidMutation(
                             "Historical Skill result has absent or unrelated Tool children"
                         )
-            dispatches = self._dispatches(source, rows, registrations)
+            dispatches = await self._dispatches(source, rows, registrations, reads, subject)
             dispatches.extend(await self._publications(session, source, rows, registrations))
             by_native_request: dict[str, list[UUID]] = {}
             for raw_root in cast(tuple[SkillRun | ToolCall, ...], (*rows.skills, *rows.tools)):

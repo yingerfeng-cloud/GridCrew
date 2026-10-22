@@ -324,6 +324,8 @@ class EvaluationPublicationFixture:
             f.p.registry,
             f.p.artifacts,
             x,
+            authorization_blobs=f.p.blobs,
+            environment="test",
         )
         x.reader = SqlEvaluationContentSources(
             inventory,
@@ -410,6 +412,20 @@ class EvaluationPublicationFixture:
         else:
             rows = list(f.database.rows.get(model, ()))
         p = dict(query.compile().params)
+        if model is Evidence and "verification_details_1" in p:
+            rows = [
+                r
+                for r in rows
+                if r.tenant_id == p["tenant_id_1"]
+                and (
+                    r.id in p["id_1"]
+                    or (
+                        r.source_kind == p["source_kind_1"]
+                        and r.verification_details.get("task_id") == str(f.base.task.id)
+                    )
+                )
+            ]
+            return sorted(rows, key=lambda r: r.id)[: query._limit_clause.value]
         limit = p.pop("param_1", None)
 
         def match(row: Any, key: str, value: Any) -> bool:
