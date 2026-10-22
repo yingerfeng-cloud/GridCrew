@@ -19,9 +19,11 @@ from uuid import UUID, uuid4
 from pydantic import SecretStr
 
 from scripts.m3_application_support import canonical, checksum, private_json
+from scripts.m3_application_support import metadata as application_metadata
 from scripts.m3_database_support import ROOT, source_fingerprint, write_private
 from scripts.m3_executor_preparation import ExecutorPreparation
 from scripts.m3_executor_preparation import load as load_intent
+from scripts.m3_executor_preparation import metadata as intent_metadata
 
 REASON = "M3 独立执行身份准备；模型、校准、Worker、前端和资金登记保持关闭"
 STEPS = frozenset({"client", "identity", "policy", "role", "assignment"})
@@ -86,9 +88,10 @@ class ProvisioningPack:
     plan: dict[str, Any]
     checksum: str
     intent: ExecutorPreparation = field(repr=False)
+    recovery_intent: Path | None = None
 
 
-def load(path: Path, *, root: Path = ROOT) -> ProvisioningPack:
+def load(path: Path, *, root: Path = ROOT, recovery_intent: Path | None = None) -> ProvisioningPack:
     directory = path.absolute().parent
     info = directory.stat()
     if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
@@ -97,10 +100,79 @@ def load(path: Path, *, root: Path = ROOT) -> ProvisioningPack:
     intent_path = Path(plan["intent_plan"])
     if not intent_path.is_absolute():
         raise ValueError("provisioning must explicitly reference its original intent")
+    if recovery_intent is not None:
+        return load_recovery(path, plan, recovery_intent, root=root)
     expected = metadata(directory, intent_path, UUID(plan["request_id"]), root=root)
     if canonical(plan) != canonical(expected):
         raise ValueError("provisioning source, scope or original intent changed")
     return ProvisioningPack(directory, plan, checksum(path), load_intent(intent_path, root=root))
+
+
+def load_recovery(
+    path: Path, plan: dict[str, Any], current_intent: Path, *, root: Path = ROOT
+) -> ProvisioningPack:
+    """Bind current code to the unchanged original request, never replace its provenance."""
+    if not current_intent.is_absolute():
+        raise ValueError("explicit current-source recovery intent required")
+    intent = load_intent(current_intent, root=root)
+    original_path = Path(plan["intent_plan"])
+    original = private_json(original_path)
+    historical_source = plan["source_sha256"]
+    if (
+        not isinstance(historical_source, str)
+        or re.fullmatch(r"[a-f0-9]{64}", historical_source) is None
+        or checksum(original_path) != plan["intent_plan_sha256"]
+        or original["preparation_source_sha256"] != historical_source
+        or original["directory"] != str(original_path.parent)
+    ):
+        raise ValueError("original recovery intent provenance changed")
+    application_path = Path(original["application_plan"])
+    application = private_json(application_path)
+    expected_application = application_metadata(
+        application_path.parent,
+        Path(application["infrastructure_plan"]),
+        Path(application["original_resources"]),
+        root=root,
+    )
+    expected_application["application_source_sha256"] = historical_source
+    if (
+        checksum(application_path) != original["application_plan_sha256"]
+        or canonical(application) != canonical(expected_application)
+        or application["infrastructure_plan_sha256"] != intent.application.infrastructure.checksum
+    ):
+        raise ValueError("original recovery application provenance changed")
+    expected_original = intent_metadata(
+        original_path.parent,
+        Path(intent.plan["application_plan"]),
+        Path(intent.plan["actual_prerequisite_references"]),
+        root=root,
+    )
+    expected_original.update(
+        preparation_source_sha256=historical_source,
+        application_plan=str(application_path),
+        application_plan_sha256=checksum(application_path),
+    )
+    if canonical(original) != canonical(expected_original):
+        raise ValueError("original recovery intent scope differs from current intent")
+    expected_plan = metadata(path.parent, current_intent, UUID(plan["request_id"]), root=root)
+    expected_plan.update(
+        source_sha256=historical_source,
+        intent_plan=str(original_path),
+        intent_plan_sha256=checksum(original_path),
+        executor_profile=original["proposed_executor"],
+    )
+    if canonical(plan) != canonical(expected_plan):
+        raise ValueError("original recovery request, credential path or scope changed")
+    pack = ProvisioningPack(path.parent, plan, checksum(path), intent, current_intent)
+    if not any(Journal(pack).started(step) for step in STEPS):
+        raise ValueError("cross-source recovery requires an original sending attempt")
+    return pack
+
+
+def revalidate(pack: ProvisioningPack) -> None:
+    current = load(pack.directory / "plan.json", recovery_intent=pack.recovery_intent)
+    if current.checksum != pack.checksum:
+        raise ProvisioningStopped("original_provisioning_plan_changed")
 
 
 def prepare(intent: Path, output: Path, *, root: Path = ROOT) -> dict[str, Any]:

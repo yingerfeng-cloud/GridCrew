@@ -16,11 +16,14 @@ import pytest
 from gridcrew_application.policy import policy_checksum
 from pydantic import SecretStr
 
+from scripts import m3_application_support as application_support
+from scripts import m3_executor_preparation as preparation
 from scripts import m3_executor_provisioning as provisioning
 from scripts import m3_executor_provisioning_support as support
 from scripts.m3_application_support import canonical, private_json
 from scripts.m3_executor_preparation import CLIENT_ID, EXECUTOR_ACTIONS, ExecutorPreparation
 from scripts.m3_executor_sessions import human_session, idp_session
+from scripts.prepare_m3_application import prepare as prepare_application
 from tests.test_m3_executor_preparation import SyntheticHttp, forbidden
 from tests.test_m3_executor_preparation import executor as executor
 from tests.test_m3_executor_preparation import prepared as prepared
@@ -366,6 +369,106 @@ async def test_idp_response_lost_recovers_only_owned_original_client(
     assert port.client_effects == 1 and port.api_effects == 4 and len(business_posts(port)) == 5
 
 
+async def test_keycloak_disabled_userinfo_default_recovers_without_recreating_client(
+    pack: support.ProvisioningPack,
+) -> None:
+    port = ProvisioningHttp(pack.intent, lose_client_response=True)
+    with pytest.raises(support.ProvisioningStopped, match="client_creation_outcome_unknown"):
+        await provisioning.provision(pack, recover=False, transport=transport(port))
+    assert port.client_value is not None
+    port.client_value["protocolMappers"][0]["config"]["userinfo.token.claim"] = "false"
+    port.lose_client_response = False
+    recovered = await provisioning.provision(pack, recover=True, transport=transport(port))
+    assert recovered["reference"]["client_uuid"] == port.client_id
+    assert port.client_effects == 1 and port.api_effects == 4
+    assert len(support.Journal(pack).events("client", "attempt")) == 1
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {"userinfo.token.claim": "true"},
+        {"userinfo.token.claim": False},
+        {"userinfo.token.claim": "false", "unreviewed.claim": "false"},
+        {"userinfo.token.claim": "false", "included.client.audience": "another-api"},
+    ],
+)
+def test_mapper_compatibility_still_rejects_changed_or_unknown_claims(
+    pack: support.ProvisioningPack, config: dict[str, Any]
+) -> None:
+    value = support.client_payload(pack)
+    value["id"] = str(uuid4())
+    value["protocolMappers"][0]["config"].update(config)
+    with pytest.raises(support.ProvisioningStopped, match="client_profile_or_ownership_changed"):
+        provisioning.owned_client(pack, value)
+
+
+def current_recovery_intent(
+    pack: support.ProvisioningPack, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    for module in (support, preparation, application_support):
+        monkeypatch.setattr(module, "source_fingerprint", lambda root: "2" * 64)
+    original = pack.intent.application
+    application = tmp_path / "current-application"
+    prepare_application(
+        original.infrastructure.directory / "plan.json",
+        Path(original.plan["original_resources"]),
+        application,
+    )
+    intent = tmp_path / "current-intent"
+    preparation.prepare(
+        application / "plan.json",
+        Path(pack.intent.plan["actual_prerequisite_references"]),
+        intent,
+    )
+    return intent / "plan.json"
+
+
+async def test_cross_source_explicit_recovery_keeps_original_plan_client_body_and_keys(
+    pack: support.ProvisioningPack, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    port = ProvisioningHttp(pack.intent, lose_client_response=True)
+    with pytest.raises(support.ProvisioningStopped):
+        await provisioning.provision(pack, recover=False, transport=transport(port))
+    originals = {p: p.read_bytes() for p in pack.directory.rglob("*.json")}
+    current = current_recovery_intent(pack, tmp_path, monkeypatch)
+    with pytest.raises(ValueError):
+        support.load(pack.directory / "plan.json")
+    recovered = support.load(pack.directory / "plan.json", recovery_intent=current)
+    assert recovered.checksum == pack.checksum and recovered.plan == pack.plan
+    port.lose_client_response = False
+    assert port.client_value is not None
+    port.client_value["protocolMappers"][0]["config"]["userinfo.token.claim"] = "false"
+    result = await provisioning.provision(recovered, recover=True, transport=transport(port))
+    assert result["reference"]["plan_checksum"] == pack.checksum
+    assert result["reference"]["credential_reference"] == pack.plan["credential_reference"]
+    assert port.client_effects == 1 and port.api_effects == 4
+    assert all(p.read_bytes() == value for p, value in originals.items())
+    assert all(key.startswith(pack.plan["operation_key_prefix"]) for key in port.api_intents)
+
+
+def test_cross_source_recovery_requires_a_real_original_sending_marker(
+    pack: support.ProvisioningPack, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    current = current_recovery_intent(pack, tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="original sending attempt"):
+        support.load(pack.directory / "plan.json", recovery_intent=current)
+
+
+@pytest.mark.parametrize("field", ["tenant_id", "credential_reference", "operation_key_prefix"])
+def test_cross_source_recovery_rejects_changed_original_scope_or_request(
+    pack: support.ProvisioningPack, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    support.Journal(pack).attempt("client")
+    current = current_recovery_intent(pack, tmp_path, monkeypatch)
+    path = pack.directory / "plan.json"
+    value = private_json(path)
+    value[field] = "unreviewed"
+    path.write_text(json.dumps(value))
+    with pytest.raises(ValueError):
+        support.load(path, recovery_intent=current)
+
+
 async def test_absent_unknown_client_is_never_blindly_recreated(
     pack: support.ProvisioningPack,
 ) -> None:
@@ -560,8 +663,8 @@ async def test_changed_source_is_rejected_before_idp_creation(
     pack: support.ProvisioningPack, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     port = ProvisioningHttp(pack.intent)
-    monkeypatch.setattr(provisioning, "load", forbidden)
-    with pytest.raises(AssertionError, match="offline intent"):
+    monkeypatch.setattr(support, "source_fingerprint", lambda root: "0" * 64)
+    with pytest.raises(ValueError, match="source, scope or original intent changed"):
         await provisioning.provision(pack, recover=False, transport=transport(port))
     assert not business_posts(port)
 

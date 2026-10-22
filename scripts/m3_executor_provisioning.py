@@ -35,6 +35,7 @@ from scripts.m3_executor_provisioning_support import (
     load,
     operation_lock,
     prepare,
+    revalidate,
 )
 from scripts.m3_executor_sessions import (
     HumanSession,
@@ -81,7 +82,10 @@ def owned_client(pack: ProvisioningPack, value: dict[str, Any]) -> str:
                 or len(actual) != len(expected_value)
                 or any(
                     not isinstance(row, dict)
-                    or any(canonical(row.get(k)) != canonical(v) for k, v in selected.items())
+                    or any(
+                        canonical(mapper_value(row, k, v)) != canonical(v)
+                        for k, v in selected.items()
+                    )
                     for row, selected in zip(actual, expected_value, strict=True)
                 )
             ):
@@ -95,6 +99,17 @@ def owned_client(pack: ProvisioningPack, value: dict[str, Any]) -> str:
         elif canonical(value.get(key)) != canonical(expected_value):
             raise ProvisioningStopped("client_profile_or_ownership_changed", step="client")
     return canonical_uuid(value.get("id"))
+
+
+def mapper_value(row: dict[str, Any], key: str, expected: Any) -> Any:
+    value = row.get(key)
+    # Keycloak persists this disabled default for an audience mapper on creation.
+    # Only that exact false addition is equivalent; all other differences still stop.
+    if key == "config" and isinstance(value, dict) and isinstance(expected, dict):
+        value = dict(value)
+        if "userinfo.token.claim" not in expected and value.get("userinfo.token.claim") == "false":
+            value.pop("userinfo.token.claim")
+    return value
 
 
 async def provision_client(
@@ -113,7 +128,7 @@ async def provision_client(
     else:
         if recover or journal.started("client"):
             raise ProvisioningStopped("original_client_outcome_still_unknown", step="client")
-        load(pack.directory / "plan.json")
+        revalidate(pack)
         journal.attempt("client")
         try:
             response = await admin.request(
@@ -183,7 +198,7 @@ async def api_operation(
         return prior
     if journal.started(step) and not recover:
         raise ProvisioningStopped("explicit_recovery_required", step=step)
-    load(pack.directory / "plan.json")
+    revalidate(pack)
     token = journal.attempt(step)
     try:
         response = await human.request("POST", path, json=body, idempotency_key=key)
@@ -488,12 +503,15 @@ def execute(pack: ProvisioningPack, *, recover: bool) -> dict[str, Any]:
             "funding_enrolled": False,
             "models_started": False,
             "workers_started": False,
+            "original_source_sha256": pack.plan["source_sha256"],
+            "current_source_sha256": pack.intent.plan["preparation_source_sha256"],
+            "recovery_intent_plan": str(pack.recovery_intent) if pack.recovery_intent else None,
         }
         try:
             observe_infrastructure(pack.intent.application)
             # Real original source/identity/Release checks remain mandatory before writes.
             asyncio.run(inspect_api(pack.intent))
-            load(pack.directory / "plan.json")
+            revalidate(pack)
             result["executor"] = asyncio.run(provision(pack, recover=recover))
             result["status"] = "executor_registered_runtime_still_closed"
         except Exception as error:
@@ -512,11 +530,14 @@ def main() -> None:
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--intent-plan", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--recovery-intent-plan", type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--apply", action="store_true")
     modes.add_argument("--recover", action="store_true")
     args = parser.parse_args()
     try:
+        if args.recovery_intent_plan and not args.recover:
+            parser.error("--recovery-intent-plan requires explicit --recover")
         if (
             args.intent_plan
             and args.output
@@ -529,7 +550,7 @@ def main() -> None:
             return
         if not args.plan or args.intent_plan or args.output:
             parser.error("use --intent-plan/--output to prepare, or --plan to review/apply/recover")
-        pack = load(args.plan)
+        pack = load(args.plan, recovery_intent=args.recovery_intent_plan)
         if args.apply or args.recover:
             execute(pack, recover=args.recover)
             print("Original executor registered; model, funding and worker runtime remain closed.")

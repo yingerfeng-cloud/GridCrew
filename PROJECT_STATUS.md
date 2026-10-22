@@ -11,6 +11,10 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [独立执行身份真实登记与权限核验](docs/tasks/GridCrew_M3_S3_独立执行身份真实登记与权限核验执行记录.md)已按明确许可完成五项：原客户端仅创建一次，修正 Keycloak 关闭默认项回读后沿原计划和请求键接续；四份 Audit／Outbox、实际四动作／组织空间与 SQL 身份映射通过。当前 253 项软件、mypy 1322 源及格式通过，原失败保留。最新校准只读预检已识别真实执行身份，仅缺原预算登记和单一来源；原资金 GET 404、Task／模型／预算各表为 0。五项不再待确认，资金、模型／校准、Worker、前端继续关闭；下方待确认描述保留历史时点。
+
+2026-10-22 [校准运行包与真实前置核对准备](docs/tasks/GridCrew_M3_S3_校准运行包与真实前置核对准备执行记录.md)已接通默认离线、原身份／资金／私有桶预检及关闭的显式诊断运行入口；129 项软件、6 项临时本机 Temporal 软件／Replay、mypy 1322 源及格式通过。真实预检私有桶认证／匿名边界通过，独立执行回执、原预算和单一来源仍缺；无模型 Key 读取、严格 RunPlan、Task 或应用 Worker 启动。原五项范围／请求不变，原确认待回复；模型／校准、Worker、前端和资金登记继续关闭。
+
 2026-10-22 [原资金来源与登记接续准备](docs/tasks/GridCrew_M3_S3_原资金来源与登记接续准备执行记录.md)已实现默认离线／只读及关闭的明确登记／原键恢复；150 项相关软件、mypy 1318 源和 Ruff／格式通过。真实只读核对原数据库身份、Pool／账户／预留／绑定／登记 Audit／Outbox 前后全为空，GET 404，未绑定来源或登记。原五项范围／请求及关闭项保持，当前来源计划已离线接续，仍等待原确认；模型／校准、Worker、前端和资金登记关闭。
 
 2026-10-22 [独立执行身份登记与原请求恢复准备](docs/tasks/GridCrew_M3_S3_独立执行身份登记与原请求恢复准备执行记录.md)已实现默认离线、固定五项登记及显式原键恢复；114 项相关软件、mypy 1315 源及 Ruff／格式通过。原 API／IdP／资源真实只读核对通过，执行客户端仍不存在；原资金 GET 404，原持久库预算池／账户／预留／绑定／登记回执均为 0。五项具体计划已离线审阅，实际写入待本次许可；原七项资产不重复登记，模型／校准、Worker、前端和资金登记保持关闭。

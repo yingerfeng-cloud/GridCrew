@@ -4,6 +4,8 @@
 
 ## 已实现的入口
 
+后续[校准运行包入口](M3_CALIBRATION_PACKAGE.md)已补齐默认离线准备、真实前置只读核对和显式单进程装配。[独立执行身份已获准实际登记](../tasks/GridCrew_M3_S3_独立执行身份真实登记与权限核验执行记录.md)，最新预检仅缺原资金登记／单一来源，未读取模型 Key 或运行校准；当前 253 项相关软件及准备阶段 6 项临时本机 Temporal 软件通过不构成实际运行授权。
+
 受信任进程可通过 `gridcrew_worker_agent.model_calibration.calibration_runtime` 组合独立诊断 Worker，再使用其 `worker`／`launch` 方法。普通 Agent Worker 主入口没有注册校准 Workflow。`CalibrationSwitch` 默认关闭；必须同时匹配明确运行包的 run ID、完整 plan checksum 和有效期，才允许构造运行组件或登记 Task。仓库内的批准文字不能替代运行时 IAM 或运行包授权。
 
 组合函数只接受显式依赖，不读取环境文件、不加载凭据文件、不修改普通 `calls_enabled`。配置绑定复用租户绑定、自动生成 binding ID 的 `ModelTargetInventory`，不能手填旧 ID 来借用轮换后的快照；密钥只由网关的传输校验与实际发送代码取值，不进入清单、摘要、日志或 History。现有 `.env.m3` 和其中两家 Key 保持原状。
