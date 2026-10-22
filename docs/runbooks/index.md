@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 独立执行身份登记与原请求恢复](M3_EXECUTOR_PROVISIONING.md) - 五项固定配置、实际返回身份、原请求恢复和 114 项软件；默认离线、实际登记待许可，模型／资金／Worker／前端关闭。
+
 - [M3 独立执行身份与原资金准备](M3_EXECUTOR_PREPARATION.md) - 当前／历史来源分开、默认离线和显式只读 API／IdP 观察；拟建客户端不存在、资金 404，不包含登记写入模式。
 
 - [M3 本地应用准备入口](M3_APPLICATION_PREPARATION.md) - 原单 API 真实登录／私有桶和七项另获准资产登记通过；独立执行身份与原资金继续，模型／Worker／前端关闭。
