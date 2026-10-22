@@ -11,6 +11,8 @@ M3 S1-S5: Implementation Progress Recorded; Complete Runtime Gates Not Yet Passe
 M3 S6-S7: Full Reliability, Recovery and Unified Acceptance Pending
 M3 S8: Separate User Authorization Required
 
+2026-10-22 [独立执行身份与原资金只读准备](docs/tasks/GridCrew_M3_S3_独立执行身份与原资金只读准备执行记录.md)已实现两项默认离线入口及 32 项新软件检查，连同原应用准备共 70 项通过，mypy 1311 源文件通过。真实预检确认原资源／身份／关联 Release 和实际 API 契约匹配，拟建 IdP 执行客户端不存在、原资金 GET 仍为 404；真实认证会话已退出，没有身份／IAM／资金写入。原 API 沿历史来源运行，当前源码新计划仅预检、未重启。继续受控身份登记实现及原资金来源核对，模型／校准、Worker、前端与资金登记关闭。
+
 2026-10-22 [采集权限与校准关联资产登记](docs/tasks/GridCrew_M3_S3_采集权限与校准关联资产登记执行记录.md)已按用户明确许可执行：七项 API 均返回 201，七份 Audit／七份主体绑定 Outbox 与原响应独立只读核对通过；真实服务可读新 M2 关联 Release，组织内四项读取生效、租户范围及模型／执行／发布权限拒绝。原脚本最终按明文前缀查 Outbox 的断言失败已保留，没有重复登记；原七项基础资源与源码保持。真实采集／关联引用已固定，后续准备独立执行身份和唯一原预算；资金、模型／校准、Worker、前端继续关闭。下方七项“待批准／未执行”是上一轮时点。
 
 2026-10-22 [单 API 真实登录与受保护资产核对](docs/tasks/GridCrew_M3_S3_单API真实登录与受保护资产核对执行记录.md)已按本次许可执行：原单 API 在 `127.0.0.1:36556` 运行，真实人类 OIDC／退出、服务映射／未映射拒绝、私有桶及现有采集引用的真实 SQL 解析通过；原基础资源保持。健康为 HTTP 200／degraded，三类 Worker 不可用。原资金 GET 为 404、Release 为 0，未登记新资金或新增资产。自动审批拒绝四项组织读取权限及校准关联对象的持久化登记，七项具体变更已形成[待批准方案](docs/tasks/GridCrew_M3_S3_受保护采集与校准关联资产登记方案.md)；其后只读核验通过，没有绕过。模型／校准、Worker、前端保持关闭；下一步获准后登记资产，并继续核对唯一原预算和独立执行身份。下方“API 未启动／待确认”为各准备轮历史。
