@@ -1,5 +1,6 @@
 """Offline schema and ledger purpose probes; no PostgreSQL execution claimed."""
 
+import ast
 import io
 import re
 from collections.abc import Callable
@@ -27,6 +28,44 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.schema import CreateTable
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def migration_literal(name: str, variable: str) -> str:
+    tree = ast.parse((ROOT / "migrations/versions" / name).read_text())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == variable for target in node.targets
+        ):
+            value = ast.literal_eval(node.value)
+            assert isinstance(value, str)
+            return value
+    raise AssertionError("migration SQL literal absent")
+
+
+def test_calibration_migration_preserves_original_counter_and_settlement_guards() -> None:
+    original = migration_literal("0023_m3_model_budget.py", "GUARDS")
+    upgrade = migration_literal("0053_m3_calibration_budget.py", "UPGRADE")
+    downgrade = migration_literal("0053_m3_calibration_budget.py", "DOWNGRADE")
+    start = original.index("CREATE FUNCTION gridcrew_budget_consistency()")
+    end = original.index("\nEND $$;", start) + len("\nEND $$;")
+    old_function = original[start:end].replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
+    # Only the operation-purpose clause changes. Every four-account, counter and
+    # settlement-history predicate remains byte-for-byte the reviewed SQL.
+    tail = "           OR o.request_hash <> r.request_hash"
+    assert upgrade[upgrade.index(tail) :].rstrip() == old_function[old_function.index(tail) :]
+    assert downgrade.rstrip().endswith(old_function)
+    assert "calibration budget history prevents downgrade" in downgrade
+    for relation in (
+        "model_calibration_runs",
+        "model_calibration_tasks",
+        "model_budget_task_bindings",
+        "model_budget_reservation_accounts",
+    ):
+        assert relation in upgrade
+    assert "o.operation_type = 'model_call'" in upgrade
+    assert "o.operation_type = 'model_calibration'" in upgrade
+    assert "cp.checksum = o.request_hash" in upgrade
+    assert "r.amount = 1" in upgrade
 
 
 class ScopeSession:

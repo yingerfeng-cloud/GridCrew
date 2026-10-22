@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "status": "funding_enrolled_first_calibration_failed_fix_prepared",
+  "input_commit": "f9e3b71e6290e5ffb9372be3a32f129b2ceb6806",
+  "implementation_source_sha256": "415facaa660d4983449868184613f32d6da723b065f8bd976995a9a6731afc7f",
+  "original_run_source_sha256": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+  "user_authorized_original_funding_and_one_run": true,
+  "funding": {
+    "enrolled": true,
+    "profile": "m3-acceptance-v1",
+    "limits_cny": {
+      "total": 500,
+      "daily": 100,
+      "round": 30,
+      "task": 1
+    },
+    "enrollment_audit_count": 1,
+    "enrollment_outbox_count": 1,
+    "second_enrollment": false
+  },
+  "original_calibration": {
+    "run_id": "3f3548c3-17e2-43e8-8af7-96b85d29b3d1",
+    "result": "IntegrityError",
+    "database_transaction_rolled_back": true,
+    "diagnostic_worker_entered_then_exited": true,
+    "provider_request_count": 0,
+    "provider_keys_loaded_by_original_run": true,
+    "retry_attempts": 0,
+    "original_artifacts_preserved": true
+  },
+  "reconciliation": {
+    "observed_at": "2026-10-22T11:55:32.189313+00:00",
+    "database_name": "gridcrew",
+    "database_oid": 16388,
+    "counts": {
+      "model_budget_pools": 1,
+      "model_budget_accounts": 0,
+      "model_budget_reservations": 0,
+      "model_budget_reservation_accounts": 0,
+      "model_budget_settlements": 0,
+      "model_budget_task_bindings": 0,
+      "model_calls": 0,
+      "model_call_attempts": 0,
+      "model_calibration_runs": 0,
+      "model_calibration_tasks": 0,
+      "model_calibration_sends": 0,
+      "model_calibration_receipts": 0,
+      "model_calibration_stops": 0,
+      "tasks": 0,
+      "activity_operations": 0,
+      "temporal_dispatch_records": 0,
+      "workflow_execution_chains": 0,
+      "workflow_execution_runs": 0,
+      "execution_projections": 0,
+      "execution_timeline_events": 0
+    },
+    "native": {
+      "workflow_id": "gridcrew-calibration-ad104a6e62b55382b8d968acd5bf958c-3f3548c317e243e88af796b85d29b3d1",
+      "state": "not_found",
+      "rpc_status": "NOT_FOUND",
+      "namespace": "gridcrew-m3-04e90872ff46"
+    },
+    "read_only": true,
+    "provider_credentials_read": false
+  },
+  "failure": {
+    "database_trigger": "gridcrew_budget_consistency",
+    "message": "budget graph, counters or receipt history differs",
+    "cause": "0023 accepted only model_call/employee_release while 0052 calibration registered model_calibration/task; guard was not extended",
+    "old_database_test_gap": "schema and invalid-graph tests, no successful production-store registration"
+  },
+  "fix": {
+    "migration": "0053_m3_calibration_budget",
+    "applied_to_original_database": false,
+    "old_migrations_unchanged": true,
+    "independent_database_cases_added": 9,
+    "database_cases_collected": 156,
+    "database_cases_executed": 0
+  },
+  "software": {
+    "passed": 218,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "mypy_source_files": 1324,
+    "raw_results": {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/actual-results.json",
+      "sha256": "781639d875e97b59800cc97ef95921dba5ff426d8f43ae46dbbefc00c3220192"
+    },
+    "junit": {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/actual-junit.xml",
+      "sha256": "35a35cbe82a83bc2ef72c9ba58ea8afe81f6997f54ca727ed02813d76bd18d85"
+    },
+    "command_receipt": {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/unit-result.json",
+      "sha256": "53dacafafaaa25d32e6d38db973a0263e9590c1a2fef353c6fb43bc7e7df3564"
+    },
+    "prior_failed_test": {
+      "passed": 217,
+      "failed": 1,
+      "cause": "preservation assertion stripped leading whitespace from only one side; changed to rstrip",
+      "raw": {
+        "path": ".tools/m3-calibration-package-20261022/failure-fix-checks/actual-results.json",
+        "sha256": "8ede2613b886801114a83d605c34eb1fddc990d7d7c43f0a99126028aa1acef9"
+      }
+    }
+  },
+  "checks": [
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/mypy-result.json",
+      "sha256": "444420790fc0d81f302a64f660f5ef49251e9df15755bb2fc1c8a2e750db659e"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/lint-result.json",
+      "sha256": "deef1ba64782093391a8b790c33eb5c605676216426978bc34e7c6bd2c042301"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/format-result.json",
+      "sha256": "852676f00406ee43c3c48eb50822538be5d7cc21a6a95b46deb45813055b2811"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-final/collect-result.json",
+      "sha256": "602fb3f3ace449381dc13c13ef44c35d3d1bc9f45de858c95ce17ac92b9234dd"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-checks/freeze-result.json",
+      "sha256": "959de37c0fc507187e788bf58c37e5f14f70ca8cd88ff6b7a476a941edd1094b"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-checks/baseline-result.json",
+      "sha256": "d952831f46c656b6c42966ecb913ac6431c920834476f3d899dca631457104ac"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-checks/secrets-result.json",
+      "sha256": "099a5c65a6fc78763e3c9742f0d0e325228a95827c1241f628a5fbb859b4797a"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/failure-fix-checks/doc-format-result.json",
+      "sha256": "7803638cdf86f31dfe73e78e70066152a15b92927f1539a28cb126a13c266ae6"
+    }
+  ],
+  "prepared_replacement": {
+    "status": "prepared_not_executed",
+    "source_sha256": "415facaa660d4983449868184613f32d6da723b065f8bd976995a9a6731afc7f",
+    "old_failed_run_id": "3f3548c3-17e2-43e8-8af7-96b85d29b3d1",
+    "new_run_request_id": "42491e6b-477b-40c9-8e71-d417b3aaf4aa",
+    "new_calibration_plan_sha256": "cdd42328ea138b1f9c40247d6403be3e31169a2cb7139eff7d0761f9bf2cd2e7",
+    "database_plan_sha256": "8680fb33beaba26d05bb0c0ade5fef0bda3213fd01652f9f3f4255e047892e8f",
+    "database_project": "gridcrew-m3-db-89fd8cfefd3f",
+    "database_migration_head": "0053_m3_calibration_budget",
+    "original_database_oid": 16388,
+    "original_schema_from": "0052_m3_model_calibration",
+    "original_schema_to": "0053_m3_calibration_budget",
+    "migration_file_sha256": "b5ad2737c57f0b5034bc73e26cb183e6199e1369c04a8bc565317ce31ce8f77e",
+    "original_funding_anchor_sha256": "7560d7b67ee846e63f1ba9163165a681d5fbed49fc6be87ef386b0d3c4eb70a3",
+    "provider_credentials_read": false,
+    "new_strict_run_plan_created": false,
+    "old_run_modified": false,
+    "original_funding_enrolled_again": false,
+    "runtime_started": false,
+    "preparation_note": "Final source after whitespace-only test comparison correction. Same replacement request retained; no strict materialization or execution."
+  },
+  "preservation": {
+    "archived_source_count": 13,
+    "locks_and_old_migrations_unchanged": true
+  },
+  "raw_evidence": [
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-first-run/funding-enroll-result.json",
+      "sha256": "ef79b23c01c4321dfdffb67d6705df672bdca360dd5026c984edd06957b5cd5e"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-first-run/funding-inspect-result.json",
+      "sha256": "47c8754de704b24e012e6ba866a261572ba0c92c9c57179dbc51a0cf045d6781"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-first-run/runtime-inspect-result.json",
+      "sha256": "95c995aa9372b0b83c96b439835530b308fcca0ddb11ada5aca16dd85c0aa72e"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-first-run/runtime-run-result.json",
+      "sha256": "a516518a144726a417cf5a5f65049dac76dfb1e47c792792aec4fcd732e6e249"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/recovery-final/funding/execution-d8c9d65a4d004b93a4e14dd64b981f6b.json",
+      "sha256": "8f367229b9b667042b50ea27fa9238d3ed0aa686f536c0fefe9172ef5cb26263"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/recovery-final/calibration/execution-71fa855f93d24624a49d4e22863fe982.json",
+      "sha256": "2c7abc9d9557cd6e5a839c973d6697727ff117cd3468ed27cab759aa8a4d7f23"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/first-run-reconciliation/result.json",
+      "sha256": "693114c31a203f3c00012ec570729ecf4afb68db2825c66d0fea58f105fda461"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/first-run-reconciliation-local-read/result.json",
+      "sha256": "7a443b9f4d8976fe3e27f2262383b367a7b09c370c97c39a810a80f612200176"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/first-run-reconciliation-local-read/trigger-error.json",
+      "sha256": "9d083c7b76e49e6a6a1ef103ef2ba7cbf31addc90c51b7067f354206cbf6aa61"
+    }
+  ],
+  "pending": [
+    "isolated PostgreSQL execution",
+    "apply 0053 to original database after validation",
+    "one explicitly approved replacement calibration",
+    "complete metering/billing/main-backup/evaluations/browser/M3 acceptance"
+  ],
+  "m3_accepted": false
+}
