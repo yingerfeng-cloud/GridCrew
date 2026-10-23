@@ -346,7 +346,7 @@ class _Original:
     value: Any
     family: MemberSourceFamily
     checksum: str
-    profile: Literal["business", "patch", "patch_list", "trace"] = "business"
+    profile: Literal["business", "patch", "patch_list", "trace", "startup_memo"] = "business"
     native_references: tuple[tuple[str, str], ...] = ()
 
 
@@ -581,8 +581,10 @@ def _payload_claims(
                     if original.profile in {"patch", "patch_list"}
                     else "typed_owned_reference",
                 )
-    if not isinstance(value, (dict, list)):
-        expected[()] = ("json_scalar", member_canonical_bytes(value), "typed_owned_reference")
+    if value is None and original.profile == "business":
+        # An independently recorded empty return is a protocol fact. Other
+        # business scalars need their own outlet semantics, even when equal.
+        expected[()] = ("json_scalar", member_canonical_bytes(value), "fixed_business_literal")
     prefix = _path(payload)
     children = [
         member
@@ -729,7 +731,10 @@ def _carrier(
             key = next((name for name in memo if _key(name) == part.key_checksum), None)
             if key is not None:
                 return _Original(
-                    memo[key], "sdk_fixed", payload_checksum(run.target.model_dump(mode="json"))
+                    memo[key],
+                    "sdk_fixed",
+                    payload_checksum(run.target.model_dump(mode="json")),
+                    "startup_memo",
                 )
     # SDK patch markers/search attributes may contain only literal identities
     # from the exact installed workflow source, never a shape-compatible code.

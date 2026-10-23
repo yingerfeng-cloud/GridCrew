@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "a82ff90144f32f91e55e599c5bd787df48156bb3",
+  "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+  "python_unique_passed": 123,
+  "new_parameterized_cases": 16,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "scope": "synthetic protobufs, exact originals and existing authorized software ports; not full privacy acceptance",
+  "baseline_reproduction_path": ".tools/m3-history-scalar-20261024/baseline-reproduction.json",
+  "baseline_reproduction_sha256": "702b81fe113f3cde393d193d8e5c97e4bc131cf8aaa0da7273433d8abc947a5b",
+  "checks": [
+    {
+      "label": "history-scalar-target",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-target/result.json",
+      "result_sha256": "fead2a5c09dc88b103ffbdc76af5429ade509abbcd932c6b3d1134425a15f6fd",
+      "stdout_sha256": "1f60062a4958c18203672a305126722e6303bc6d4dcbdc1cad5df6f00d09a9a2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_history_member_claims.py",
+        "tests/test_m3_history_member_sources.py",
+        "tests/test_m3_history_members.py",
+        "tests/test_m3_privacy_source_compiler.py",
+        "tests/test_m3_history_boundary_judgments.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-target/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-target/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-target/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 27.022,
+      "actual_results_sha256": "eda15b3b43e387821000be0eceaf0d19dc36abefa21ae13e2931dfcc52e51dc0",
+      "actual_junit_sha256": "0e7bd6102e8dbc05ed6e0e3e3eaac3a65051b258894977fe6a8646d90a34e3b4"
+    },
+    {
+      "label": "history-scalar-types",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-types/result.json",
+      "result_sha256": "acd94da1c31348ea4dc69930ade21bea3497adc392726ded6a8a3efc15f76294",
+      "stdout_sha256": "ee48a0b165487f99070ae59ebdf07fe9b3655c5e6bbae2f41ec3c0a79a84bd73",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.638
+    },
+    {
+      "label": "history-scalar-lint",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-lint/result.json",
+      "result_sha256": "446443ae9083cde421e61a54d083602eb15205093ede4123d7203eb3c2d2457e",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.165
+    },
+    {
+      "label": "history-scalar-format",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-format/result.json",
+      "result_sha256": "574f2f4ee7f92fd328ce10f1647232478676bc1c89485e9949c0d5e596c09998",
+      "stdout_sha256": "69bfc44e50c3e4928a559c4f17332899844639002b64ea5ca39ad10b26eaf549",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.176
+    },
+    {
+      "label": "history-scalar-freeze",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-freeze/result.json",
+      "result_sha256": "adec169b5b35572217ee166906afcdf9dc50864a42b9f843894b2d00a117a4f0",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.08
+    },
+    {
+      "label": "history-scalar-baseline",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-baseline/result.json",
+      "result_sha256": "ac802bcb54d2b0a31c51ccb9be1f5cc3422f9c5b548b1e1cbd854f742ecc806e",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 34.158
+    },
+    {
+      "label": "history-scalar-security",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/history-scalar-security/result.json",
+      "result_sha256": "3deb168996e8edeab8a1445126d6cca4bdf982ad4ca1264858611d7fb311495c",
+      "stdout_sha256": "0eca57a1901f72fa55915755990ee0be2d77554e872e74b8db2fac9152619359",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "6a53c6301ca7002e3f8f3cf5700d834bfa6e4e9bf86d9a6264299543b4dbd88b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.756
+    }
+  ],
+  "changed_executable_files": {
+    "packages/py/application/src/gridcrew_application/evaluation_history_member_claims.py": "5dfbd3bacbc9aa71fe98093161a9ea013d9dd942601d0ce04b29af4b2642e8e4",
+    "tests/test_m3_history_member_claims.py": "fa5dc6fc87f924617a0b20f2d136b1aa49c158b474732fb2fa4e26aca2277fd0"
+  },
+  "new_real_model_calls": 0,
+  "new_database_runs": 0,
+  "new_docker_runs": 0,
+  "new_native_server_runs": 0,
+  "frontend_tests_run": 0,
+  "full_privacy_acceptance_claimed": false,
+  "full_m3_acceptance_claimed": false,
+  "phase": "S5 implementation; minimal model rule proposal remains unapproved"
+}

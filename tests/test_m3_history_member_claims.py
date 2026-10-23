@@ -33,7 +33,7 @@ from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_temporal_workflows.evaluation_history_members import observe_history_members
 from pydantic import ValidationError
-from temporalio.api.common.v1 import Header, Payload, Payloads
+from temporalio.api.common.v1 import Header, Memo, Payload, Payloads
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.history.v1 import HistoryEvent, MarkerRecordedEventAttributes
 
@@ -159,6 +159,82 @@ def test_equal_free_text_and_unapproved_keys_leave_raw_payload_unclaimed() -> No
         if member.kind == "scalar" and member.descriptor.endswith("Payload.data")
     )
     assert data.member_id not in {claim.member_id for claim in claims}
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "synthetic-private-business-note",
+        "00000000-0000-0000-0000-000000000001",
+        "a" * 64,
+        17,
+        False,
+        0.25,
+    ],
+)
+def test_equal_business_scalar_is_not_an_independently_owned_reference(value: Any) -> None:
+    inventory = observe([start(value)])
+    payload = next(member for member in inventory.members if member.kind == "payload")
+    claims = _payload_claims(payload, inventory.members, _Original(value, "plan", "a" * 64))
+    assert payload.member_id not in {claim.member_id for claim in claims}
+    assert not any(claim.semantic == "typed_owned_reference" for claim in claims)
+
+
+@pytest.mark.parametrize("encoding", ["json/plain", "binary/null"])
+def test_independent_empty_return_still_has_explicit_allowed_semantics(encoding: str) -> None:
+    event = start(None)
+    event.workflow_execution_started_event_attributes.input.payloads[0].CopyFrom(
+        Payload(
+            metadata={"encoding": encoding.encode()},
+            data=b"null" if encoding == "json/plain" else b"",
+        )
+    )
+    inventory = observe([event])
+    payload = next(member for member in inventory.members if member.kind == "payload")
+    claims = _payload_claims(payload, inventory.members, _Original(None, "registration", "a" * 64))
+    assert payload.member_id in {claim.member_id for claim in claims}
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "gridcrew_tenant_id",
+        "gridcrew_task_id",
+        "gridcrew_release_checksum",
+        "gridcrew_input_digest",
+    ],
+)
+@pytest.mark.parametrize("changed", [False, True])
+def test_startup_memo_scalar_requires_the_exact_independent_target(key: str, changed: bool) -> None:
+    _, run, original = protocol_example()
+    expected = {
+        "gridcrew_tenant_id": str(run.target.tenant_id),
+        "gridcrew_task_id": str(run.target.task_id),
+        "gridcrew_release_checksum": run.target.release_checksum,
+        "gridcrew_input_digest": run.target.input_digest,
+    }[key]
+    event = start(original.model_dump(mode="json"))
+    event.workflow_execution_started_event_attributes.memo.CopyFrom(
+        Memo(
+            fields={
+                key: Payload(
+                    metadata={"encoding": b"json/plain"},
+                    data=json.dumps("synthetic-wrong-scope" if changed else expected).encode(),
+                )
+            }
+        )
+    )
+    inventory = observe([event])
+    payload = next(
+        member
+        for member in inventory.members
+        if member.kind == "payload"
+        and any((part.field_descriptor or "").endswith("Memo.fields") for part in member.path)
+    )
+    source = _carrier(run, inventory, payload, {})
+    assert source is not None
+    claims = _payload_claims(payload, inventory.members, source)
+    assert (payload.member_id in {claim.member_id for claim in claims}) is not changed
 
 
 def test_raw_worker_identity_needs_independent_owned_process_source() -> None:
