@@ -43,7 +43,7 @@ from gridcrew_contracts.execution import (
     TaskWorkflowInput,
     TaskWorkflowResult,
 )
-from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import (
     TaskAgentBootstrap,
@@ -427,10 +427,21 @@ class TemporalEvaluationHistoryReader:
                 else None,
             )
         if name == COGNITIVE_ACTIVITY_NAME:
-            model = await self._decode(inputs, ModelCallInputs)
+            raw = await self._decode(inputs, dict)
+            cognitive_request = (
+                ModelCallRequest.model_validate(raw)
+                if {"call_key", "request_hash", "budget_reservation_id"}.intersection(raw)
+                else ModelCallInputs.model_validate(raw)
+            )
+            model = ModelCallInputs.model_validate(
+                cognitive_request.model_dump(
+                    exclude={"call_key", "request_hash", "budget_reservation_id"}
+                )
+            )
             self._inputs(target, model)
             return NativeCognitionFact(
                 inputs=model,
+                request=cognitive_request,
                 result=await self._decode(result, CognitiveStepResult)
                 if result is not None
                 else None,

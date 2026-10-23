@@ -55,6 +55,10 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
     assert len(plans) == 180 and all(
         item is not None and item.status != "verified" for item in plans
     )
+    cognitions = [case.history_cognition_contents for case in result.judgment.cases]
+    assert len(cognitions) == 180 and all(
+        item is not None and item.status != "verified" for item in cognitions
+    )
     bodies = [row.body for row in f.x.f.rows[EvaluationCaseResult]]
     assert len(bodies) == 180
     for body in bodies:
@@ -69,6 +73,10 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
         assert {"request", "result", "document", "registration"}.isdisjoint(registration)
         control = body["history_control_contents"]
         assert isinstance(control, dict) and {"request", "result", "document"}.isdisjoint(control)
+        cognition = body["history_cognition_contents"]
+        assert isinstance(cognition, dict)
+        assert {"request", "result", "document", "funded_request"}.isdisjoint(cognition)
+        assert cognition["case_privacy"] == "not_established"
         plan = body["history_plan_contents"]
         assert isinstance(plan, dict) and {"request", "result", "document"}.isdisjoint(plan)
     previous = port.reads

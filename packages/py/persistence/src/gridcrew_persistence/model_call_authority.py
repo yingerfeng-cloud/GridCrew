@@ -92,6 +92,50 @@ class SqlModelCallAuthority:
                 raise InvalidMutation("Receipt observation needs an actual typed receipt")
             # A cancelled Task cannot erase known supplier facts or their eventual charge.
             return await self._observations.verify_observation(session, request, receipt)
+        grant = await self._authorize_context(session, request, stage)
+        if stage == "reuse":
+            # Current permission to read an existing outcome never grants another send.
+            call = await session.scalar(
+                select(ModelCall).where(
+                    ModelCall.tenant_id == request.context.scope.tenant_id,
+                    ModelCall.operation_id == model_operation_id(request),
+                    ModelCall.call_key == request.call_key,
+                )
+            )
+            if (
+                call is None
+                or call.state not in {"sending", "unknown", "received"}
+                or _request(call) != request
+            ):
+                raise InvalidMutation("Model reuse requires its exact already-sent call")
+            return replace(grant, verified_targets=())
+        # Credential readiness, actual model/price/region and data policy belong to this proof.
+        verified_targets = await self._targets.verify_targets(session, request, grant, stage)
+        if stage == "retry":
+            if receipt is None:
+                raise InvalidMutation("Retry preflight requires the verified original receipt")
+            await self._observations.verify_retry(session, request, receipt)
+        if stage == "send":
+            await self._budget.verify_sending_day(session, grant)
+        return replace(grant, verified_targets=verified_targets)
+
+    async def authorize_cognition_return(
+        self, session: AsyncSession, request: ModelCallRequest
+    ) -> BudgetGrant:
+        """Recheck original read/native/source rights without target readiness or another send.
+
+        A busy or unknown local return may already differ from mutable call state. This
+        grants no model claim, target, retry or budget transition and does not rebuild
+        the recorded result from that state.
+        """
+        return await self._authorize_context(session, request, "reuse")
+
+    async def _authorize_context(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        stage: Literal["register", "claim", "send", "retry", "reuse"],
+    ) -> BudgetGrant:
         if request.context.owner_type != "task":
             raise InvalidMutation("Model preflight requires a concrete Task owner")
         operation = await session.scalar(
@@ -171,28 +215,4 @@ class SqlModelCallAuthority:
                 raise InvalidMutation("Model input does not match its real artifact version")
             await self._export.verify_export(session, subject, request, reference, source)
         await read_input_revisions(self._revisions, session, subject, request)
-        if stage == "reuse":
-            # Current permission to read an existing outcome never grants another send.
-            call = await session.scalar(
-                select(ModelCall).where(
-                    ModelCall.tenant_id == request.context.scope.tenant_id,
-                    ModelCall.operation_id == model_operation_id(request),
-                    ModelCall.call_key == request.call_key,
-                )
-            )
-            if (
-                call is None
-                or call.state not in {"sending", "unknown", "received"}
-                or _request(call) != request
-            ):
-                raise InvalidMutation("Model reuse requires its exact already-sent call")
-            return replace(grant, verified_targets=())
-        # Credential readiness, actual model/price/region and data policy belong to this proof.
-        verified_targets = await self._targets.verify_targets(session, request, grant, stage)
-        if stage == "retry":
-            if receipt is None:
-                raise InvalidMutation("Retry preflight requires the verified original receipt")
-            await self._observations.verify_retry(session, request, receipt)
-        if stage == "send":
-            await self._budget.verify_sending_day(session, grant)
-        return replace(grant, verified_targets=verified_targets)
+        return grant

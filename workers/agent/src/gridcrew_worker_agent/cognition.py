@@ -1,10 +1,10 @@
 """SDK Activity host; no Workflow lifecycle, provider SDK, model text or blind retry."""
 
 import asyncio
-from contextlib import suppress
 from datetime import timedelta
 
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
+from gridcrew_application.cognitive_returns import CognitiveReturnJournal
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_application.model_preparation import ModelCallPreparer
 from gridcrew_application.platform import PlatformApplicationError
@@ -15,14 +15,24 @@ from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
 )
 from temporalio import activity
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
+
+from gridcrew_worker_agent.activity_boundary import (
+    activity_heartbeats,
+    unconfirmed_activity_failure,
+)
 
 
 class CognitiveActivities:
     def __init__(
-        self, runtime: BoundedCognitiveRuntime, preparer: ModelCallPreparer | None = None
+        self,
+        runtime: BoundedCognitiveRuntime,
+        preparer: ModelCallPreparer | None = None,
+        *,
+        journal: CognitiveReturnJournal,
     ) -> None:
         self._runtime, self._preparer = runtime, preparer
+        self._journal = journal
 
     @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
     async def step(self, request: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:
@@ -52,33 +62,40 @@ class CognitiveActivities:
                 non_retryable=True,
             )
 
-        async def heartbeat() -> None:
-            while True:
-                activity.heartbeat({"phase": "bounded_cognition", "attempt": info.attempt})
-                await asyncio.sleep(2)
-
-        pulse = asyncio.create_task(heartbeat())
         try:
-            if isinstance(request, ModelCallInputs):
-                if self._preparer is None:
-                    raise ValueError("Controlled model preparation is unavailable")
-                original = request
-                request = ModelCallRequest.model_validate(
-                    (await self._preparer.prepare(original)).model_dump()
-                )
-                semantic = ModelCallInputs.model_validate(
-                    request.model_dump(
-                        exclude={"call_key", "request_hash", "budget_reservation_id"}
+            async with activity_heartbeats("cognition"):
+                original_request = request
+                if isinstance(request, ModelCallInputs):
+                    if self._preparer is None:
+                        raise ValueError("Controlled model preparation is unavailable")
+                    original = request
+                    request = ModelCallRequest.model_validate(
+                        (await self._preparer.prepare(original)).model_dump()
                     )
+                    semantic = ModelCallInputs.model_validate(
+                        request.model_dump(
+                            exclude={"call_key", "request_hash", "budget_reservation_id"}
+                        )
+                    )
+                    if (
+                        semantic != original
+                        or request.request_hash != model_request_hash(original)
+                        or request.call_key != model_call_key(original)
+                    ):
+                        raise ValueError("Prepared model semantic inputs differ")
+                result = await self._runtime.run(request)
+                # Capture this actual composite return, including busy/unknown
+                # and repair outcomes. Re-querying a mutable ModelCall here
+                # would describe a different moment and could lose the return.
+                await self._journal.record(
+                    original_request,
+                    request,
+                    result,
+                    activity_id=info.activity_id,
+                    activity_attempt=info.attempt,
                 )
-                if (
-                    semantic != original
-                    or request.request_hash != model_request_hash(original)
-                    or request.call_key != model_call_key(original)
-                ):
-                    raise ValueError("Prepared model semantic inputs differ")
-            return await self._runtime.run(request)
-        except asyncio.CancelledError:
+                return result
+        except (asyncio.CancelledError, CancelledError):
             raise
         except (ValueError, TimeoutError):
             raise ApplicationError(
@@ -92,14 +109,7 @@ class CognitiveActivities:
                 type="GridCrewCognitiveDependency",
                 non_retryable=400 <= error.status_code < 500,
             ) from None
-        except Exception:
+        except Exception as error:
             # One native retry may recover committed facts. The Gateway must inspect its
             # original call before any send; sending/unknown can never be reclaimed.
-            raise ApplicationError(
-                "Cognitive dependency did not complete; inspect persisted call facts",
-                type="GridCrewCognitiveDependency",
-            ) from None
-        finally:
-            pulse.cancel()
-            with suppress(asyncio.CancelledError):
-                await pulse
+            raise unconfirmed_activity_failure(error, "cognition") from None

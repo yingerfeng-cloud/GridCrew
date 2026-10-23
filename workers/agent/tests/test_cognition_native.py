@@ -30,6 +30,7 @@ with workflow.unsafe.imports_passed_through():
     )
     from gridcrew_worker_agent.cognition import CognitiveActivities
 
+    from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
     from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
     from tests.fixtures.m3_model_repairs import RepairFixture
 
@@ -162,7 +163,11 @@ async def test_native_cognitive_retry_reuses_response_and_replay_performs_no_gat
         models = NativeModels(env.client, f)
         models.retry_once = True
         preparation = NativePreparation(env.client, f)
-        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer), preparation)
+        host = CognitiveActivities(
+            BoundedCognitiveRuntime(models, f.producer),
+            preparation,
+            journal=SoftwareCognitionJournal(),
+        )
         async with (
             Worker(
                 env.client,
@@ -227,7 +232,9 @@ async def test_native_worker_replacement_reuses_response_with_no_current_model_c
     ) as env:
         first = NativeModels(env.client, f)
         first.retry_once = True
-        original = CognitiveActivities(BoundedCognitiveRuntime(first, f.producer))
+        original = CognitiveActivities(
+            BoundedCognitiveRuntime(first, f.producer), journal=SoftwareCognitionJournal()
+        )
         async with (
             Worker(
                 env.client,
@@ -248,7 +255,9 @@ async def test_native_worker_replacement_reuses_response_with_no_current_model_c
         # facts intentionally remain in explicit SQL/blob doubles, not a native PG claim.
         replacement = NativeModels(env.client, f)
         replacement.reconstruct = True
-        restarted = CognitiveActivities(BoundedCognitiveRuntime(replacement, f.producer))
+        restarted = CognitiveActivities(
+            BoundedCognitiveRuntime(replacement, f.producer), journal=SoftwareCognitionJournal()
+        )
         async with (
             Worker(
                 env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
@@ -291,7 +300,9 @@ async def test_native_cancellation_retains_unknown_send_without_decision_or_seco
         download_dest_dir=temporal_test_server_cache,
     ) as env:
         models = NativeModels(env.client, f)
-        host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer))
+        host = CognitiveActivities(
+            BoundedCognitiveRuntime(models, f.producer), journal=SoftwareCognitionJournal()
+        )
         async with (
             Worker(
                 env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
@@ -356,7 +367,10 @@ async def test_native_structured_repair_retry_and_replay_keep_original_lineage(
             download_dest_dir=temporal_test_server_cache,
         ) as env:
             models = NativeRepairModels(env.client, f, fail_after_repair)
-            host = CognitiveActivities(BoundedCognitiveRuntime(models, f.producer, repairs=models))
+            host = CognitiveActivities(
+                BoundedCognitiveRuntime(models, f.producer, repairs=models),
+                journal=SoftwareCognitionJournal(),
+            )
             async with (
                 Worker(
                     env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD

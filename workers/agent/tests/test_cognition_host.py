@@ -21,10 +21,12 @@ from temporalio.exceptions import ApplicationError
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
 
 
 def host(monkeypatch: pytest.MonkeyPatch) -> tuple[CognitiveActivities, AsyncMock, SimpleNamespace]:
     info = SimpleNamespace(
+        activity_id="cognitive-host-software-step",
         is_local=False,
         attempt=1,
         activity_type=COGNITIVE_ACTIVITY_NAME,
@@ -41,13 +43,14 @@ def host(monkeypatch: pytest.MonkeyPatch) -> tuple[CognitiveActivities, AsyncMoc
     runtime = BoundedCognitiveRuntime(
         SimpleNamespace(invoke=invoke), SimpleNamespace(validate=AsyncMock())
     )
-    return CognitiveActivities(runtime), invoke, info
+    return CognitiveActivities(runtime, journal=SoftwareCognitionJournal()), invoke, info
 
 
 async def test_without_native_activity_never_invokes_gateway() -> None:
     invoke = AsyncMock()
     activity = CognitiveActivities(
-        BoundedCognitiveRuntime(SimpleNamespace(invoke=invoke), SimpleNamespace())
+        BoundedCognitiveRuntime(SimpleNamespace(invoke=invoke), SimpleNamespace()),
+        journal=SoftwareCognitionJournal(),
     )
     with pytest.raises(ApplicationError) as caught:
         await activity.step(DecisionFixture().m.request)

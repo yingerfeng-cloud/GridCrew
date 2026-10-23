@@ -123,6 +123,7 @@ it.each([
   ["registration", "结果登记请求或回执"],
   ["control", "补偿请求或回执"],
   ["plan", "计划请求或返回"],
+  ["cognition", "认知请求或返回"],
 ])(
   "explains a native %s mismatch without exposing an internal reason code",
   async (surface, label) => {

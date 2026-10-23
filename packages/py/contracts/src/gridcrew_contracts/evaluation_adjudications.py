@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+from gridcrew_contracts.evaluation_history_cognition import HistoryCognitionContentObservation
 from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
 from gridcrew_contracts.evaluation_history_plans import HistoryPlanContentObservation
@@ -115,6 +116,9 @@ class EvaluationCaseJudgment(FrozenContract):
         default=None, exclude_if=lambda value: value is None
     )
     history_plan_contents: HistoryPlanContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    history_cognition_contents: HistoryCognitionContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     normal_routing_case: Annotated[bool, Field(strict=True)]
@@ -298,6 +302,30 @@ class EvaluationCaseJudgment(FrozenContract):
                 != "failed"
             ):
                 raise ValueError("Known original plan differences must remain failed")
+        cognition = self.history_cognition_contents
+        if cognition is not None:
+            if (
+                cognition.run_id,
+                cognition.run_checksum,
+                cognition.round_number,
+                cognition.case_id,
+                cognition.task_id,
+                cognition.native_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+            ):
+                raise ValueError("History cognition contents belong to another original case")
+            if (
+                cognition.status == "differs_original"
+                and next(item for item in self.assertions if item.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original cognition differences must remain failed")
         return self
 
 

@@ -9,6 +9,8 @@ from gridcrew_contracts.model_execution import (
     ModelExecutionBinding,
     ModelExecutionProofRejected,
 )
+from gridcrew_contracts.task_agent_cognition import TaskAgentNativeAttempt
+from gridcrew_domain.assembly import payload_checksum
 from temporalio import activity
 from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
@@ -70,6 +72,20 @@ class TemporalModelExecutionVerifier:
 
     async def verify_inputs(self, binding: ModelExecutionBinding, inputs: ModelCallInputs) -> None:
         await self._verify(binding, inputs)
+
+    async def native_attempt(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> TaskAgentNativeAttempt:
+        # The same query/describe proof used by model admission must still hold
+        # when the host captures its return. Metadata alone is never authority.
+        await self._verify(binding, request)
+        info = _require_activity(binding, self._client)
+        return TaskAgentNativeAttempt(
+            binding=binding,
+            activity_id=info.activity_id,
+            attempt=info.attempt,
+            request_checksum=payload_checksum(request.model_dump(mode="json")),
+        )
 
     async def _verify(
         self, binding: ModelExecutionBinding, request: ModelCallInputs | ModelCallRequest

@@ -38,6 +38,7 @@ from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationRef
 from gridcrew_contracts.evaluation_native import (
     EvaluationNativeTarget,
     EvaluationNativeUnavailable,
+    NativeCognitionFact,
     NativeCompensationFact,
 )
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
@@ -56,6 +57,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_cognition import TaskAgentCognition
 from gridcrew_contracts.task_agent_plan_read import TaskAgentPlanRead
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability.activity import ActivityTelemetry
@@ -68,6 +70,7 @@ from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrat
 from gridcrew_persistence.decision_reading import decision_reader
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.task_agent_cognition import SqlTaskAgentCognitionJournal
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
@@ -83,6 +86,7 @@ from gridcrew_temporal_workflows.activity_observation import ActivityObservation
 from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.model_execution import (
+    COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
 )
@@ -117,6 +121,7 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
 from tests.fixtures.m3_capability_registrations import RegistrationFixture
+from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
 from tests.fixtures.m3_cognitive_composition import closed_composition, closed_read_assets
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
@@ -164,6 +169,26 @@ class TaskModels:
         verifier, binding = self.binding()
         await verifier.verify(binding, request)
         return await self.f.gateway.invoke(request)
+
+
+class LostCognitionReturn:
+    """Explicit response-loss injector after the actual host's journal commit."""
+
+    def __init__(self, host: CognitiveActivities) -> None:
+        self.host = host
+        self.returns: list[tuple[str, int, CognitiveStepResult]] = []
+
+    @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
+    async def step(self, inputs: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:
+        result = await self.host.step(inputs)
+        info = activity.info()
+        self.returns.append((info.activity_id, info.attempt, result))
+        if info.attempt == 1:
+            raise ApplicationError(
+                "Synthetic response loss after the original cognition return was stored",
+                type="SoftwareCognitionReturnLost",
+            )
+        return result
 
 
 class TaskControlDouble:
@@ -510,6 +535,7 @@ def observed_activities() -> Iterator[NativeObservation]:
         "plan_closed",
         "factory_unknown",
         "factory_closed",
+        "factory_return_lost",
         "step_revoke",
         "step_generation",
         "step_mismatch",
@@ -611,14 +637,40 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
         )
         controls.attempt_verifier = TemporalTaskAgentStepVerifier(env.client)
         controls.delivery_verifier = TemporalTaskAgentDeliveryVerifier(env.client)
-        cognition = CognitiveActivities(BoundedCognitiveRuntime(models, controls), models)
-        if mode in {"factory_unknown", "factory_closed"}:
-            if mode == "factory_unknown":
+        software_journal = SoftwareCognitionJournal()
+        cognition = CognitiveActivities(
+            BoundedCognitiveRuntime(models, controls), models, journal=software_journal
+        )
+        loss_probe: LostCognitionReturn | None = None
+        if mode in {"factory_unknown", "factory_closed", "factory_return_lost"}:
+            if mode in {"factory_unknown", "factory_return_lost"}:
                 f.call.state = "unknown"
             cognition = closed_composition(monkeypatch, f, env.client, native_double=False)
             # Funding/SQL preparation remains an explicit double. The resulting Gateway,
             # journal, target gate, native verifier and Activity are the composed classes.
             cognition._preparer = models
+            assert isinstance(cognition._journal, SqlTaskAgentCognitionJournal)
+            if mode == "factory_return_lost":
+                original_run = cognition._runtime.run
+
+                async def varied_retry_return(request: ModelCallRequest) -> CognitiveStepResult:
+                    actual = await original_run(request)
+                    assert actual.invocation.state == "unknown"
+                    if activity.info().attempt == 2:
+                        # Explicit return-port fault injection: retain the entire
+                        # factory read-only graph and capture a different actual
+                        # host return. This is not a provider response claim.
+                        return actual.model_copy(
+                            update={
+                                "invocation": actual.invocation.model_copy(
+                                    update={"state": "busy", "reason_code": "model.call_busy"}
+                                )
+                            }
+                        )
+                    return actual
+
+                monkeypatch.setattr(cognition._runtime, "run", varied_retry_return)
+                loss_probe = LostCognitionReturn(cognition)
         async with (
             Worker(
                 env.client,
@@ -629,7 +681,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             Worker(
                 env.client,
                 task_queue=COGNITIVE_TASK_QUEUE,
-                activities=[cognition.step],
+                activities=[loss_probe.step if loss_probe is not None else cognition.step],
                 interceptors=[observation] if observe else [],
                 max_heartbeat_throttle_interval=timedelta(milliseconds=20),
             ),
@@ -717,10 +769,13 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     assert controls.events[-1] == "compensate"
                     assert (await handle.describe()).status == WorkflowExecutionStatus.CANCELED
             assert f.posts == (
-                0 if mode in {"prepared_scope", "factory_unknown", "factory_closed"} else 1
+                0
+                if mode
+                in {"prepared_scope", "factory_unknown", "factory_closed", "factory_return_lost"}
+                else 1
             )
             history = await handle.fetch_history()
-            if mode == "factory_unknown":
+            if mode in {"factory_unknown", "factory_return_lost"}:
                 completed = [
                     e.activity_task_completed_event_attributes
                     for e in history.events
@@ -738,10 +793,42 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 decoded = await DATA_CONVERTER.decode(
                     cognitive_results[0].result.payloads, [CognitiveStepResult]
                 )
-                assert decoded[0].invocation.state == "unknown" and decoded[0].decision is None
-            if mode in {"factory_unknown", "factory_closed"}:
+                assert decoded[0].invocation.state == (
+                    "busy" if mode == "factory_return_lost" else "unknown"
+                )
+                assert decoded[0].decision is None
+                originals = sorted(
+                    [
+                        TaskAgentCognition.model_validate(row.external_receipt)
+                        for row in f.cognitions.values()
+                    ],
+                    key=lambda doc: doc.activity_attempt,
+                )
+                assert len(originals) == (2 if mode == "factory_return_lost" else 1)
+                scheduled_cognition = next(
+                    e.activity_task_scheduled_event_attributes
+                    for e in history.events
+                    if e.event_id in cognitive_ids
+                )
+                for index, original in enumerate(originals, start=1):
+                    assert original.activity_id == scheduled_cognition.activity_id
+                    assert original.activity_attempt == index
+                    assert original.binding.run_id == handle.first_execution_run_id
+                    assert original.request == controls.inputs
+                    assert original.funded_request == f.prepared.request
+                assert originals[-1].result == decoded[0]
+                if mode == "factory_return_lost":
+                    assert loss_probe is not None
+                    assert [doc.result.invocation.state for doc in originals] == ["unknown", "busy"]
+                    assert [
+                        (doc.activity_id, doc.activity_attempt, doc.result) for doc in originals
+                    ] == loss_probe.returns
+                    assert f.call.state == "unknown"
+            if mode in {"factory_unknown", "factory_closed", "factory_return_lost"}:
                 assert controls.events == ["prepare"]
                 assert not f.evidence and not f.receipts
+                if mode == "factory_closed":
+                    assert not f.cognitions
             if mode in {"success", "multi", "attempt_once", "attempt_retry"}:
                 scheduled = [
                     e.activity_task_scheduled_event_attributes
@@ -848,6 +935,22 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 assert any((a.last_started_attempt or 0) >= 2 for a in snapshot.activities)
             for activity_source in snapshot.activities:
                 cleanup = activity_source.fact
+                if isinstance(cleanup, NativeCognitionFact):
+                    assert cleanup.request == controls.inputs
+                    if activity_source.state == "completed":
+                        assert cleanup.result is not None
+                        if mode in {"factory_unknown", "factory_return_lost"}:
+                            originals = [
+                                TaskAgentCognition.model_validate(row.external_receipt)
+                                for row in f.cognitions.values()
+                            ]
+                            final = next(
+                                doc
+                                for doc in originals
+                                if doc.activity_id == activity_source.activity_id
+                                and doc.activity_attempt == activity_source.last_started_attempt
+                            )
+                            assert final.result == cleanup.result
                 if isinstance(cleanup, NativeCompensationFact):
                     assert cleanup.request.tenant_id == native_target.tenant_id
                     assert cleanup.request.task_id == native_target.task_id
@@ -863,11 +966,19 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             else {model: len(rows) for model, rows in controls.registration_store.rows.items()}
         )
         before_replay_spans = len(exporter.get_finished_spans())
+        before_cognitions = {
+            key: payload_checksum(row.external_receipt) for key, row in f.cognitions.items()
+        }
+        before_software_cognitions = tuple(software_journal.records)
         await Replayer(
             workflows=[DigitalEmployeeTaskWorkflow], data_converter=DATA_CONVERTER
         ).replay_workflow(history)
         assert len(exporter.get_finished_spans()) == before_replay_spans
         assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
+        assert {
+            key: payload_checksum(row.external_receipt) for key, row in f.cognitions.items()
+        } == before_cognitions
+        assert tuple(software_journal.records) == before_software_cognitions
         if controls.registration_store is not None:
             assert {
                 model: len(rows) for model, rows in controls.registration_store.rows.items()

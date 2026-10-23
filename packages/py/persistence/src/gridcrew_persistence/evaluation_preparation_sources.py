@@ -33,6 +33,7 @@ from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_cognition import read_cognitions
 from gridcrew_persistence.evaluation_control_completions import read_control_completions
 from gridcrew_persistence.evaluation_model_sources import _value
 from gridcrew_persistence.evaluation_plan_reads import read_plan_reads
@@ -198,6 +199,7 @@ class SqlEvaluationPreparationSources:
             registration, registration_stamps = await read_task_registration(session, task, source)
             controls, control_stamps = await read_control_completions(session, task, source)
             plan_reads, plan_stamps = await read_plan_reads(session, task, source)
+            cognitions, cognition_stamps = await read_cognitions(session, task, source)
             rows = await _operations(session, subject.tenant_id, source.task_id, ids)
             stamps = tuple(_stamp(row) for row in rows)
             for row in rows:
@@ -236,6 +238,9 @@ class SqlEvaluationPreparationSources:
                 session, task, source
             )
             current_plan_reads, current_plan_stamps = await read_plan_reads(session, task, source)
+            current_cognitions, current_cognition_stamps = await read_cognitions(
+                session, task, source
+            )
             task = await session.get(
                 Task, (subject.tenant_id, source.task_id), populate_existing=True
             )
@@ -249,6 +254,8 @@ class SqlEvaluationPreparationSources:
                 or current_controls != controls
                 or current_plan_stamps != plan_stamps
                 or current_plan_reads != plan_reads
+                or current_cognition_stamps != cognition_stamps
+                or current_cognitions != cognitions
                 or task is None
                 or _stamp(task) != task_stamp
             ):
@@ -270,6 +277,7 @@ class SqlEvaluationPreparationSources:
                     **({"registration": registration_stamps} if registration_stamps else {}),
                     **({"controls": control_stamps} if control_stamps else {}),
                     **({"plan_reads": plan_stamps} if plan_stamps else {}),
+                    **({"cognitions": cognition_stamps} if cognition_stamps else {}),
                 }
             ),
             preparations=tuple(prepared),
@@ -277,4 +285,5 @@ class SqlEvaluationPreparationSources:
             registration=registration,
             controls=controls,
             plan_reads=plan_reads,
+            cognitions=cognitions,
         )

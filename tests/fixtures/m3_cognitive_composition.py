@@ -10,6 +10,10 @@ from gridcrew_application.connector_target_discovery import DiscoverableConnecto
 from gridcrew_application.model_messages import ModelMessageTokenCounter
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.task_agent_cognition import TaskAgentNativeAttempt
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.http_transport import encode_chat_payload
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
@@ -76,10 +80,26 @@ def closed_composition(
         lambda *a, **k: SimpleNamespace(read=AsyncMock(return_value=None)),
     )
     if native_double:
+
+        async def native_attempt(
+            binding: ModelExecutionBinding, request: ModelCallRequest
+        ) -> TaskAgentNativeAttempt:
+            # Independent explicit software metadata, not a value copied from
+            # the host journal arguments or a guessed live SDK context.
+            await f.native(binding, request)
+            return TaskAgentNativeAttempt(
+                binding=binding,
+                activity_id=f.cognition_activity_id,
+                attempt=f.cognition_activity_attempt,
+                request_checksum=payload_checksum(request.model_dump(mode="json")),
+            )
+
         monkeypatch.setattr(
             factory,
             "TemporalModelExecutionVerifier",
-            lambda *a, **k: SimpleNamespace(verify=f.native, verify_inputs=AsyncMock()),
+            lambda *a, **k: SimpleNamespace(
+                verify=f.native, verify_inputs=AsyncMock(), native_attempt=native_attempt
+            ),
         )
     return factory.cognitive_activities(
         generated_settings(), cast(AsyncEngine, None), client, closed_bindings(f)

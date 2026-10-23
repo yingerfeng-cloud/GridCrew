@@ -81,3 +81,74 @@ def test_linear_head_closed_publication_and_history_protection() -> None:
         CreateTable(cast(Table, EvaluationGateDecision.__table__)).compile(dialect=PG_DIALECT)
     )
     assert "decision = 'pending'" in compiled or "decision='pending'" in compiled
+
+
+@pytest.mark.parametrize("field", ["task_id", "run_id", "native_source_checksum", "run_checksum"])
+def test_cognition_observation_rejects_another_case_owner_or_digest(field: str) -> None:
+    from uuid import uuid4
+
+    from gridcrew_contracts.evaluation_adjudications import ASSERTION_KEYS, EvaluationCaseJudgment
+    from gridcrew_contracts.evaluation_history_cognition import (
+        HistoryCognitionCarrierCounts,
+        HistoryCognitionContentObservation,
+    )
+    from pydantic import ValidationError
+
+    run_id, task_id = uuid4(), uuid4()
+    observation = HistoryCognitionContentObservation(
+        run_id=run_id,
+        task_id=task_id,
+        run_checksum="a" * 64,
+        round_number=1,
+        case_id="source_cite-N01",
+        native_source_checksum="b" * 64,
+        cognition_source_checksum="c" * 64,
+        verifier_checksum="d" * 64,
+        carriers=(
+            HistoryCognitionCarrierCounts(
+                carrier="cognition_request", expected=0, observed=0, matched=0
+            ),
+            HistoryCognitionCarrierCounts(
+                carrier="cognition_result", expected=0, observed=0, matched=0
+            ),
+        ),
+        status="not_applicable",
+    )
+    values = {
+        "run_id": run_id,
+        "task_id": task_id,
+        "run_checksum": "a" * 64,
+        "round_number": 1,
+        "case_id": "source_cite-N01",
+        "position_key": "source_cite",
+        "native_source_checksum": "b" * 64,
+        "content_source_checksum": "c" * 64,
+        "cost_source_checksum": "d" * 64,
+        "journal_source_checksum": "e" * 64,
+        "expectation_checksum": "f" * 64,
+        "verifier_checksum": "0" * 64,
+        "history_cognition_contents": observation,
+        "normal_routing_case": False,
+        "routing_correct": None,
+        "decisions": {
+            "before_repair_valid": 0,
+            "before_repair_invalid": 0,
+            "after_repair_valid": 0,
+            "after_repair_invalid": 0,
+            "unresolved": 0,
+        },
+        "model_send_count": 0,
+        "registered_tool_operations": 0,
+        "assertions": tuple(
+            {"key": key, "status": "unknown", "reason": "evaluation.unknown"}
+            for key in ASSERTION_KEYS
+        ),
+        "status": "unknown",
+    }
+    good = EvaluationCaseJudgment.model_validate(values)
+    assert EvaluationCaseJudgment.model_validate_json(good.model_dump_json()) == good
+    values["history_cognition_contents"] = observation.model_copy(
+        update={field: uuid4() if field.endswith("_id") else "9" * 64}
+    )
+    with pytest.raises(ValidationError, match="another original case"):
+        EvaluationCaseJudgment.model_validate(values)

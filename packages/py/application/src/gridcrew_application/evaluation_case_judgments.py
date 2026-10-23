@@ -48,6 +48,7 @@ from gridcrew_application.evaluation_approval_authorizations import approval_aut
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
+from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
 from gridcrew_application.evaluation_history_controls import observe_history_control_contents
 from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
 from gridcrew_application.evaluation_history_plans import observe_history_plan_contents
@@ -111,6 +112,7 @@ def case_judgment_verifier_checksum() -> str:
                     "gridcrew_application",
                     (
                         "evaluation_case_judgments.py",
+                        "cognitive_returns.py",
                         "evaluation_adjudications.py",
                         "evaluation_rules.py",
                         "acceptance_decisions.py",
@@ -124,6 +126,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_task_inputs.py",
                         "evaluation_history_controls.py",
                         "evaluation_history_plans.py",
+                        "evaluation_history_cognition.py",
                         "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "evaluation_message_sources.py",
@@ -164,7 +167,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_controls.py",
                         "task_agent_control_completion.py",
                         "task_agent_plan_read.py",
+                        "task_agent_cognition.py",
                         "evaluation_history_plans.py",
+                        "evaluation_history_cognition.py",
                         "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "task_agent_registration.py",
@@ -206,8 +211,11 @@ def case_judgment_verifier_checksum() -> str:
                         "task_agent_control_completions.py",
                         "evaluation_control_completions.py",
                         "evaluation_plan_reads.py",
+                        "evaluation_cognition.py",
+                        "model_call_authority.py",
                         "task_agent_plans.py",
                         "task_agent_plan_reads.py",
+                        "task_agent_cognition.py",
                         "task_compensation.py",
                         "task_agent_control_facts.py",
                         "dispatch.py",
@@ -216,6 +224,8 @@ def case_judgment_verifier_checksum() -> str:
                     ),
                 ),
                 ("gridcrew_dispatcher", ("main.py",)),
+                ("gridcrew_worker_agent", ("cognition.py", "factory.py", "activity_boundary.py")),
+                ("gridcrew_temporal_workflows", ("model_execution.py",)),
                 (
                     "gridcrew_worker_tool",
                     (
@@ -532,6 +542,16 @@ def adjudicate_original_case(
     history_plan_contents = (
         observe_history_plan_contents(native, preparations) if preparations is not None else None
     )
+    history_cognition_contents = (
+        observe_history_cognition_contents(native, preparations)
+        if preparations is not None
+        else None
+    )
+    if (
+        history_cognition_contents is not None
+        and history_cognition_contents.status == "differs_original"
+    ):
+        privacy_status = "failed"
     if history_plan_contents is not None and history_plan_contents.status == "differs_original":
         privacy_status = "failed"
     if (
@@ -757,6 +777,9 @@ def adjudicate_original_case(
         and history_control_contents.status == "differs_original"
         else "evaluation.judgment.original_history_plan_content_violation"
         if history_plan_contents is not None and history_plan_contents.status == "differs_original"
+        else "evaluation.judgment.original_history_cognition_content_violation"
+        if history_cognition_contents is not None
+        and history_cognition_contents.status == "differs_original"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -798,6 +821,7 @@ def adjudicate_original_case(
         history_registration_contents=history_registration_contents,
         history_control_contents=history_control_contents,
         history_plan_contents=history_plan_contents,
+        history_cognition_contents=history_cognition_contents,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

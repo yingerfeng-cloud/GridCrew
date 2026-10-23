@@ -5781,6 +5781,16 @@
             "title": "Expectation Checksum",
             "type": "string"
           },
+          "history_cognition_contents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryCognitionContentObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "history_control_contents": {
             "anyOf": [
               {
@@ -8941,6 +8951,171 @@
           "request_id"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HistoryCognitionCarrierCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier": {
+            "enum": [
+              "cognition_request",
+              "cognition_result"
+            ],
+            "title": "Carrier",
+            "type": "string"
+          },
+          "expected": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "matched": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Matched",
+            "type": "integer"
+          },
+          "observed": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Observed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "carrier",
+          "expected",
+          "observed",
+          "matched"
+        ],
+        "title": "HistoryCognitionCarrierCounts",
+        "type": "object"
+      },
+      "HistoryCognitionContentObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "carriers": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryCognitionCarrierCounts"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Carriers",
+            "type": "array"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Case Privacy",
+            "type": "string"
+          },
+          "cognition_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Cognition Source Checksum",
+            "type": "string"
+          },
+          "full_history_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Full History Privacy",
+            "type": "string"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-cognition-contents.v1",
+            "default": "gridcrew.evaluation.history-cognition-contents.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_applicable",
+              "differs_original",
+              "not_recheckable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "enum": [
+                "cognition_request_native_unavailable",
+                "cognition_request_original_unavailable",
+                "cognition_result_native_unavailable",
+                "cognition_result_original_unavailable",
+                "cognition_original_inventory_unmatched"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "enum": [
+                "cognition_request_differs_original",
+                "cognition_result_differs_original"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "native_source_checksum",
+          "cognition_source_checksum",
+          "verifier_checksum",
+          "carriers",
+          "status"
+        ],
+        "title": "HistoryCognitionContentObservation",
         "type": "object"
       },
       "HistoryControlCarrierCounts": {

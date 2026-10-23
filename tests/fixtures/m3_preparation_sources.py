@@ -39,6 +39,7 @@ from gridcrew_contracts.task_agent_checkpoint import (
     TaskAgentRestoreDocument,
     task_agent_restore_checksum,
 )
+from gridcrew_contracts.task_agent_cognition import COGNITION_OPERATION
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_control_completion import CONTROL_COMPLETION_OPERATION
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
@@ -142,6 +143,9 @@ class PreparationSourcesFixture:
         self.control_reads = 0
         self.on_control: Callable[[int], None] | None = None
         self.control_queries: list[Any] = []
+        self.cognition_reads = 0
+        self.on_cognition: Callable[[int], None] | None = None
+        self.cognition_queries: list[Any] = []
         self.plan_reads = 0
         self.on_plan: Callable[[int], None] | None = None
         self.plan_queries: list[Any] = []
@@ -490,6 +494,14 @@ class PreparationSourcesFixture:
             if self.on_timeline:
                 self.on_timeline(self.timeline_reads)
             rows = self.timeline[:]
+        elif COGNITION_OPERATION in [
+            value for value in query.compile().params.values() if isinstance(value, str)
+        ]:
+            self.cognition_reads += 1
+            self.cognition_queries.append(query)
+            if self.on_cognition:
+                self.on_cognition(self.cognition_reads)
+            rows = self.operations[:]
         elif PLAN_READ_OPERATION in [
             value for value in query.compile().params.values() if isinstance(value, str)
         ]:

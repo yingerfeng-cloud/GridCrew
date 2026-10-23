@@ -13,6 +13,7 @@ from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentRestoreDocument
+from gridcrew_contracts.task_agent_cognition import TaskAgentCognition
 from gridcrew_contracts.task_agent_control_completion import TaskAgentControlCompletion
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_contracts.task_agent_plan_read import TaskAgentPlanRead
@@ -278,6 +279,55 @@ class HistoricalTaskPlanRead(FrozenContract):
             raise ValueError("Original plan read belongs to another native Task Run")
 
 
+class HistoricalTaskCognition(FrozenContract):
+    operation_id: UUID
+    receipt_checksum: Checksum
+    row_checksum: Checksum
+    document: TaskAgentCognition = Field(repr=False)
+
+    @model_validator(mode="after")
+    def original_receipt(self) -> Self:
+        if self.operation_id != self.document.operation_id or (
+            hashlib.sha256(assembly_bytes(self.document.model_dump(mode="json"))).hexdigest()
+            != self.receipt_checksum
+        ):
+            raise ValueError("Historical cognition completion differs from its original receipt")
+        return self
+
+    def validate_target(self, target: EvaluationNativeTarget) -> None:
+        doc = self.document
+        c, b = doc.request.context, doc.binding
+        if (
+            c.scope.tenant_id,
+            c.scope.organization_id,
+            c.scope.workspace_id,
+            c.owner_id,
+            c.actor_principal_id,
+            c.release.checksum,
+            b.namespace,
+            b.workflow_id,
+            b.run_id,
+            b.run_generation,
+            b.workflow_build_id,
+        ) != (
+            target.tenant_id,
+            target.organization_id,
+            target.workspace_id,
+            target.task_id,
+            target.execution_principal_id,
+            target.release_checksum,
+            target.namespace,
+            target.workflow_id,
+            target.run_id,
+            target.run_generation,
+            target.workflow_build_id,
+        ) or (b.workflow_type, b.workflow_task_queue) != (
+            "DigitalEmployeeTaskWorkflow",
+            "gridcrew.execution.workflow.v1",
+        ):
+            raise ValueError("Original cognition completion belongs to another native Task Run")
+
+
 class EvaluationCasePreparationSources(FrozenContract):
     profile: Literal["gridcrew.evaluation.case-preparation-sources.v1"] = (
         "gridcrew.evaluation.case-preparation-sources.v1"
@@ -303,6 +353,10 @@ class EvaluationCasePreparationSources(FrozenContract):
         default=(), max_length=64, exclude_if=lambda value: not value, repr=False
     )
 
+    cognitions: tuple[HistoricalTaskCognition, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda value: not value, repr=False
+    )
+
     @model_validator(mode="after")
     def one_original_owner(self) -> Self:
         if len({row.operation_id for row in self.preparations}) != len(self.preparations) or any(
@@ -324,4 +378,8 @@ class EvaluationCasePreparationSources(FrozenContract):
             item.document.request.task_id != self.task_id for item in self.plan_reads
         ):
             raise ValueError("Plan reads require unique originals of the same Task")
+        if len({item.operation_id for item in self.cognitions}) != len(self.cognitions) or any(
+            item.document.request.context.owner_id != self.task_id for item in self.cognitions
+        ):
+            raise ValueError("Cognition completions require unique originals of the same Task")
         return self

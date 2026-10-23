@@ -34,6 +34,7 @@ from gridcrew_persistence.models import (
     WorkflowExecutionRun,
 )
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.sql.operators import eq
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.fixtures.m3_model_input_store import InputStoreFixture
@@ -133,6 +134,10 @@ class AgentEvidenceFixture(InputStoreFixture):
             target_id=c.release.object_id,
         )
         self.plan_reads: dict[UUID, ActivityOperation] = {}
+        self.cognitions: dict[UUID, ActivityOperation] = {}
+        # Explicit native-attempt facts used only by closed software composition.
+        self.cognition_activity_id = "software-cognitive"
+        self.cognition_activity_attempt = 1
         self.chain = WorkflowExecutionChain(
             tenant_id=tenant,
             task_id=c.owner_id,
@@ -201,11 +206,12 @@ class AgentEvidenceFixture(InputStoreFixture):
         if entity is EmployeeRelease:
             return self.release
         if entity is ActivityOperation:
-            rows = [self.operation, *self.plan_reads.values()]
+            rows = [self.operation, *self.plan_reads.values(), *self.cognitions.values()]
             for clause in query._where_criteria:
                 key = getattr(clause.left, "key", None)
-                if key is not None and hasattr(clause.right, "value"):
-                    rows = [row for row in rows if getattr(row, key) == clause.right.value]
+                if clause.operator is not eq or key is None or not hasattr(clause.right, "value"):
+                    raise AssertionError("Unsupported software ActivityOperation predicate")
+                rows = [row for row in rows if getattr(row, key) == clause.right.value]
             if len(rows) > 1:
                 raise AssertionError("Ambiguous software ActivityOperation query")
             return rows[0] if rows else None
@@ -218,23 +224,37 @@ class AgentEvidenceFixture(InputStoreFixture):
     def add(self, row: Any) -> None:
         if isinstance(row, ActivityOperation) and row.operation_type == "task_agent_plan_read":
             self.plan_reads[row.operation_id] = row
+        elif isinstance(row, ActivityOperation) and row.operation_type == "task_agent_cognition":
+            self.cognitions[row.operation_id] = row
         else:
             super().add(row)
 
     @asynccontextmanager
     async def begin(self):  # type: ignore[no-untyped-def]
         before = self.plan_reads.copy()
+        before_cognitions = self.cognitions.copy()
         try:
             yield self
         except BaseException:
             # The declared SQL port models rollback only for these new return rows.
             self.plan_reads = before
+            self.cognitions = before_cognitions
             raise
 
     async def get(self, cls: type[Any], identity: object) -> object:
         if cls is ActivityOperation:
-            assert identity == (self.operation.tenant_id, self.operation.operation_id)
-            return self.operation
+            return next(
+                (
+                    row
+                    for row in [
+                        self.operation,
+                        *self.plan_reads.values(),
+                        *self.cognitions.values(),
+                    ]
+                    if identity == (row.tenant_id, row.operation_id)
+                ),
+                None,
+            )
         if cls is WorkflowExecutionChain:
             return self.chain
         if cls is WorkflowExecutionRun:

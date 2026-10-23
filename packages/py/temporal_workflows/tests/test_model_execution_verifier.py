@@ -12,6 +12,7 @@ from gridcrew_contracts.model_execution import (
     ModelExecutionBinding,
     ModelExecutionProofRejected,
 )
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -115,6 +116,41 @@ async def test_fixed_run_is_queried_then_described_each_time_without_cache(
     for _ in range(2):
         await f.proof.verify(f.binding, f.request)
     assert f.events == ["query", "describe", "query", "describe"]
+
+
+@pytest.mark.parametrize("attempt", [1, 2])
+async def test_return_capture_proof_binds_actual_pending_sdk_attempt_and_full_request(
+    monkeypatch: pytest.MonkeyPatch, attempt: int
+) -> None:
+    f = Fixture(monkeypatch)
+    f.info.attempt = f.pending.attempt = attempt
+    original = await f.proof.native_attempt(f.binding, f.request)
+    assert (original.binding, original.activity_id, original.attempt) == (
+        f.binding,
+        "cognitive-step",
+        attempt,
+    )
+    assert original.request_checksum == payload_checksum(f.request.model_dump(mode="json"))
+    changed = f.request.model_copy(update={"budget_reservation_id": uuid4()})
+    assert original.request_checksum != payload_checksum(changed.model_dump(mode="json"))
+    assert f.events == ["query", "describe"]
+
+
+async def test_return_capture_checks_cancellation_again_after_native_proof(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch)
+    checks = 0
+
+    def cancelled() -> bool:
+        nonlocal checks
+        checks += 1
+        return checks == 3
+
+    monkeypatch.setattr(activity, "is_cancelled", cancelled)
+    with pytest.raises(ModelExecutionProofRejected):
+        await f.proof.native_attempt(f.binding, f.request)
+    assert checks == 3 and f.events == ["query", "describe"]
 
 
 @pytest.mark.parametrize(

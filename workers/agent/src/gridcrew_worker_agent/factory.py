@@ -74,6 +74,7 @@ from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
+from gridcrew_persistence.task_agent_cognition import SqlTaskAgentCognitionJournal
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSource
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
@@ -286,5 +287,7 @@ def cognitive_activities(
         ),
     )
     return CognitiveActivities(
-        BoundedCognitiveRuntime(gateway, decisions, repairs=gateway), preparation
+        BoundedCognitiveRuntime(gateway, decisions, repairs=gateway),
+        preparation,
+        journal=SqlTaskAgentCognitionJournal(sessions, authority, native),
     )

@@ -1,7 +1,7 @@
 """Private native-history facts for evaluation; these are neither scores nor execution permits."""
 
 import re
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
@@ -26,7 +26,7 @@ from gridcrew_contracts.execution import (
     TaskWorkflowInput,
     TaskWorkflowResult,
 )
-from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent import (
     TaskAgentBootstrap,
@@ -117,6 +117,19 @@ class NativeCognitionFact(FrozenContract):
     kind: Literal["cognition"] = "cognition"
     inputs: ModelCallInputs
     result: CognitiveStepResult | None
+    # Preserve the complete original wire contract, including funded identity.
+    # Old projected sources omit this and remain explicitly unverified.
+    request: ModelCallInputs | ModelCallRequest | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    @model_validator(mode="after")
+    def original_semantics(self) -> Self:
+        if self.request is not None and self.inputs != ModelCallInputs.model_validate(
+            self.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+        ):
+            raise ValueError("Native cognition input projection differs from its full request")
+        return self
 
 
 class NativeResumeFact(FrozenContract):

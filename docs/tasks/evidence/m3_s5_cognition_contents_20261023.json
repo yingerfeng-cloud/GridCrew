@@ -1,0 +1,1342 @@
+{
+  "profile": "gridcrew.m3.cognition-contents-verification.v1",
+  "date": "2026-10-23",
+  "status": "selected_software_passed_not_m3_accepted",
+  "base_commit": "882449567c3ec883dd833ca2741e29d8ca57c295",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+  "source_profile": "Python/runtime fingerprint; documentation, generated contracts and web files separately hashed",
+  "coverage": {
+    "unique_python_cases_passed": 992,
+    "case_counts_by_check": {
+      "final-core": 512,
+      "final-models": 355,
+      "final-native": 75,
+      "final-service": 50
+    },
+    "web_evaluation_result_cases_passed": 13,
+    "actual_host_original_union_funded_request_and_composite_return": true,
+    "production_factory_journal_required": true,
+    "physical_run_activity_and_sdk_attempt_binding": true,
+    "same_attempt_changed_return_conflicts": true,
+    "earlier_lost_response_attempt_originals_retained": true,
+    "mutable_call_state_reconstructs_original": false,
+    "legacy_originals_backfilled": false,
+    "capture_selects_model_target_registers_or_sends": false,
+    "applied_snapshot_is_model_or_task_success": false,
+    "actual_sdk_native_fault_probe_cases": 2,
+    "native_return_loss_factory_probe_cases": 1,
+    "native_originals_sql_port": "explicit_software_SQL_IAM_storage_provider_ports",
+    "actual_model_requests": 0,
+    "original_database_integration_executed": false,
+    "owned_loopback_temporal": true,
+    "full_repository_suite": false,
+    "storage_canary_executed": false,
+    "original_runtime_package_refreshed_or_executed": false,
+    "existing_services_modified": false,
+    "frontend_preview_started": false,
+    "complete_history_privacy_proven": false,
+    "complete_case_privacy_qualification_issued": false
+  },
+  "checks": [
+    {
+      "label": "development-proof",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "packages/py/temporal_workflows/tests/test_model_execution_verifier.py",
+          "workers/agent/tests/test_cognition_host.py",
+          "tests/test_m3_cognition_host_boundaries.py",
+          "-q",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "fada59712665448d9c377afcd6f32e5aff2b74c5a9990c05492ce2791e6b46e0",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.453
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/actual-junit.xml",
+          "sha256": "353eaadce453d6d263fbd590b619a05c8d8868e820dbcb6fd42448a8a91e8c25",
+          "bytes": 15937
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/actual-results.json",
+          "sha256": "d363ddec2be54d9ec7cfb7022721baa47a5da4c9d041aeaeb4c2a2a1893ac360",
+          "bytes": 30204
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/process.json",
+          "sha256": "f1f93b15b2f903e81915802d349866fdf93a9ce82f6ca13d3dc5a3c71614ad1a",
+          "bytes": 38
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/result.json",
+          "sha256": "c48fd43be5f639429233d7097e0e68247556d7b0c54d866912faa9ada4719f17",
+          "bytes": 948
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/start.json",
+          "sha256": "7598e856e23ae1131dc896fcc0e8a4bcee80b7e37cd661c63ddcd9371969a135",
+          "bytes": 911
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-proof/stdout.log",
+          "sha256": "80b40ec4d63ba636dffb936c056a6f37a92afd029bddd2ca5247bb2438d10efb",
+          "bytes": 336
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 87,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "development-ruff",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "2814bbc5be977025e0eef3e6ff676b11a8bba893becfa660783d95fa28457300",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.117
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-ruff/process.json",
+          "sha256": "c00c7f7811ed43552e0d073ae0ac12f3339ce95041399e39b7c2e52c9198e5c7",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-ruff/result.json",
+          "sha256": "3e0c6cfaa381f20130a646345911b4c17a78e9c7d4c3e85c69e3c49c5f525814",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-ruff/start.json",
+          "sha256": "1d21bd2c5efb7c062a5c0a0a851e7662adf5cb8a6374997a0826a97be0f313a0",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-ruff/stdout.log",
+          "sha256": "8d1cd1a00259820895f5b805a302ed0cfb109a70e31d009d4670546949ddd3bb",
+          "bytes": 7936
+        }
+      ]
+    },
+    {
+      "label": "development-types",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "2814bbc5be977025e0eef3e6ff676b11a8bba893becfa660783d95fa28457300",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.737
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types/process.json",
+          "sha256": "e0bc3664d7b5f15560b9fee6be215030677155cdd205bead6d8fa2c7747c4f3a",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types/result.json",
+          "sha256": "e1e098b4c91cdfe606148422198ce22151ecf29a5d4dd7da4ee3c231dc183140",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types/start.json",
+          "sha256": "3a7013ef773f26b0b98a550547129242bd3a04eeb462d23f58810f81f9133a87",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types/stdout.log",
+          "sha256": "e5dd97d1e950a97f8a3236b799ef27eccb6d8a4ca966a9aee9039fdd3790eb49",
+          "bytes": 837
+        }
+      ]
+    },
+    {
+      "label": "development-types-updated",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "06a2b5fa68ec1423c2f7ea742797629acf2e1169a90f23ca9518451dbaf8279e",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 11.503
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types-updated/process.json",
+          "sha256": "302f911356fe99d1c6e819d12bbd4254bc024c56c1488414daedf7e32de5d1ed",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types-updated/result.json",
+          "sha256": "2d8b4a9618514aaceb103a41932d62a0a802fd5f469898b057846282458626d2",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types-updated/start.json",
+          "sha256": "583b96fcf2e909f1635b59ee16b16260d40eb977814ebba533f526fe7583c6c3",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/development-types-updated/stdout.log",
+          "sha256": "3f5f19e4d0370bbe2ae2cb797db5147031a244d59d9e0e2487f3ac7454f0d92f",
+          "bytes": 314
+        }
+      ]
+    },
+    {
+      "label": "final-baseline",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 34.934
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-baseline/process.json",
+          "sha256": "7153dbf9c8db457ee401110dff47ebd5df75bfaf1aa51de5c61877c6b07d469f",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-baseline/result.json",
+          "sha256": "af5753baf2b1ef84afe14789893eed2a5dcf0f1bd8190153ce5ba8ec35f960e3",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-baseline/start.json",
+          "sha256": "a2dfa4c95b75c06d35fc68c7820673b237a58e197f2376b2471265caffd69eb8",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-baseline/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "final-contracts",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 7.562
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-contracts/process.json",
+          "sha256": "321cc6460af7f7baee6e9d9ba5e50178d03f0c5374928d3531e02115b2a8bc53",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-contracts/result.json",
+          "sha256": "ef8df4b1deb89267a36371535d0b7a997d396ce2e7a183a0fd6ea37978fa77ea",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-contracts/start.json",
+          "sha256": "153c3c950a5293747e965d3a88b001db9304d3ea1dc3258f8ee1224698c207cd",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-contracts/stdout.log",
+          "sha256": "7ca4c9cca354eb0e8a75fe4c30408bbcbb42492ac558e5872285204c16fcf465",
+          "bytes": 504
+        }
+      ]
+    },
+    {
+      "label": "final-core",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_history_cognition_contents.py",
+          "tests/test_m3_cognition_return_journal.py",
+          "tests/test_m3_cognition_host_boundaries.py",
+          "tests/test_m3_cognitive_factory.py",
+          "packages/py/temporal_workflows/tests/test_model_execution_verifier.py",
+          "workers/agent/tests/test_cognition_host.py",
+          "workers/agent/tests/test_activity_failure_boundary.py",
+          "workers/agent/tests/test_evaluation_host.py",
+          "packages/py/agent_runtime/tests/test_cognition.py",
+          "tests/test_m3_history_plan_contents.py",
+          "tests/test_m3_preparation_sources.py",
+          "tests/test_m3_history_preparation_contents.py",
+          "tests/test_m3_evaluation_history.py",
+          "tests/test_m3_evaluation_native_sources.py",
+          "tests/test_m3_history_boundary_judgments.py",
+          "tests/architecture/test_import_boundaries.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-core/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-core/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 143.34
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "sha256": "ce81ebb9078a04f0d5f0d44ff8b1a56d02cff9970874394bcf0071708e77390e",
+          "bytes": 84585
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/actual-results.json",
+          "sha256": "c50d832e63733c2863853a0ddf54291f3640061a0e681ee8e160c26eb20e441c",
+          "bytes": 161120
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/process.json",
+          "sha256": "3ddf5022aa4d5b396961ed0201c21c549daab35cefeb7633274ba706f37d8995",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/result.json",
+          "sha256": "ea51a384034c124b915cd6854b0bfb0fc4720c3d8825aa6c18fc4f75a3c067cf",
+          "bytes": 1578
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/start.json",
+          "sha256": "4c5b76d10fafd8e2f18a4e4d2b8b71fe076a99804376a207030ad34059b7a61a",
+          "bytes": 1540
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-core/stdout.log",
+          "sha256": "bab1e8683a8bf3da038d0ffeab93496f908ff1cde4015f8cc57b7c9a8813cace",
+          "bytes": 822
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 512,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-format",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.393
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-format/process.json",
+          "sha256": "f87b20219209fa64c2a00ab8350777b5404c120ccc810d7b321d743a626b03ee",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-format/result.json",
+          "sha256": "e906694c0ca9e6a0db9d9ba778dbd50e05cda8e3c9b442ddec157ee87cead53e",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-format/start.json",
+          "sha256": "8896c664e34cb591b7a07597dfc33233185a7050005c3bc72a4074a55c798b29",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-format/stdout.log",
+          "sha256": "973d8cc0e598a111552ad12af19d5b834143c5a3811ce2d19636143d5605c2c0",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "final-freeze",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_freeze.py"
+        ],
+        "exit_code": 2,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.294
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze/process.json",
+          "sha256": "3bad4f6fe2152c17ead8545cfc62e1a4a2e7906a1a155679911c817b5a1ef910",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze/result.json",
+          "sha256": "d7a3e1866c5c3917535a78b3340e2791905b40690b2124cd87a815ec6cad0b1a",
+          "bytes": 263
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze/start.json",
+          "sha256": "26ff8a404e4222c028f8561042af586b0a8cb9acabdcb41216d693008511630c",
+          "bytes": 226
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze/stdout.log",
+          "sha256": "96062c0468f62a453554e72ca8ca12624166ed3130d1b3f711f49565678e9a06",
+          "bytes": 135
+        }
+      ]
+    },
+    {
+      "label": "final-freeze-source",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.334
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze-source/process.json",
+          "sha256": "7bc2fdbbc2e7e3a1f924ba8f78694ef06a4b1b84f77b1fc9433f98e3c7cb37d4",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze-source/result.json",
+          "sha256": "c55c391007253255f7a760c216c645d18376310b8dfb4a2fb016a13e02437ddb",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze-source/start.json",
+          "sha256": "11655fe7bbc2d1cdad447e4066bcbf3bf4797bd7dc78e94516658f0815d995b5",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-freeze-source/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "final-models",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "packages/py/persistence/tests/test_model_call_authority.py",
+          "packages/py/persistence/tests/test_model_call_fencing.py",
+          "packages/py/persistence/tests/test_model_invocation.py",
+          "packages/py/persistence/tests/test_model_preparation.py",
+          "packages/py/persistence/tests/test_agent_decision_evidence.py",
+          "packages/py/persistence/tests/test_task_agent_steps.py",
+          "tests/test_m3_reported_input_bound.py",
+          "tests/test_m3_connector_credentials.py",
+          "tests/test_m3_decision_read_assets.py",
+          "tests/test_m3_evaluation_models.py",
+          "tests/test_m3_evaluation_decisions.py",
+          "tests/test_m3_evaluation_capabilities.py",
+          "tests/test_m3_delivery_authorizations.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-models/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-models/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-models/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 70.052
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/actual-junit.xml",
+          "sha256": "3d42a1d19e6311e9d4e5532011a10481498d937c954d7009318c47511f033775",
+          "bytes": 66332
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/actual-results.json",
+          "sha256": "777eb3eb6a52c0cd002a45cc8148ce6f1322cfddd397d08fb1c1856017c2ed77",
+          "bytes": 126923
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/process.json",
+          "sha256": "e056edb5fbcd5c6934995cdbf4819c206cc95312ede7121702d57a701d371253",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/result.json",
+          "sha256": "50f414ddbdffbeb12882865fe350081d02e292aac5a0d85d8f87227f1cddd6be",
+          "bytes": 1462
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/start.json",
+          "sha256": "39b71a0125b004a5f6f56374c5e1b0d8eb28f857e36dbc3dc8995ffb28948dba",
+          "bytes": 1424
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-models/stdout.log",
+          "sha256": "1e660a83ce2f27924698cdd7ea9a6a679a1ca7c1b287cd5ddea90f19f4a9f174",
+          "bytes": 1110
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 355,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-native",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "workers/agent/tests/test_cognition_failure_native.py",
+          "workers/agent/tests/test_cognition_native.py",
+          "packages/py/temporal_workflows/tests/test_model_execution_native.py",
+          "workers/agent/tests/test_task_agent_native.py",
+          "workers/agent/tests/test_task_agent_handoff_native.py",
+          "workers/agent/tests/test_task_agent_continuation_replay.py",
+          "workers/agent/tests/test_task_agent_legacy_replay.py",
+          "workers/agent/tests/test_activity_failure_native.py",
+          "tests/test_m2_legacy_history_archive.py",
+          "tests/test_m2_history_archive.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-native/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-native/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 123.377
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "sha256": "99a89592f68facdf7e4ca657fa4cdea724d574403ca809f4602f4702e7efc0d4",
+          "bytes": 13203
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/actual-results.json",
+          "sha256": "4c9dbea6beb441dec021069c82b8efe392f0ae346ea8e8f6d054bec9d4fb90b6",
+          "bytes": 24906
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/process.json",
+          "sha256": "c2b69d8a3e1fc4f1c90ea8d03920d7240e12bd61b79d147f3e91d4b2bab11072",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/result.json",
+          "sha256": "4615dd023c936e521c8cacbbb29711a62170c17477f7382832ae54ade723bbec",
+          "bytes": 1331
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/start.json",
+          "sha256": "cca36c60d4b11c5d4be1d760a5f7ac5bc448cc305287a1a8cde836f28dd03331",
+          "bytes": 1292
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/stdout.log",
+          "sha256": "32295e94896541e1937e90ecd8d18ee7871bcfb2696e35c60e61c9f190f50d97",
+          "bytes": 343
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-ruff",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.317
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-ruff/process.json",
+          "sha256": "1a1d85c4ea2b9e3366ddb78244b85381bcdd7a92886d9fed0f5e599c9cde91dd",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-ruff/result.json",
+          "sha256": "5a229ab877f05749f2e89ce416903f8d002a8319b4934cc5a347a608cd40c04c",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-ruff/start.json",
+          "sha256": "c47a328b1836156a65adec502ced3dab2787a9b7ea601f98f36909b0bf94a797",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-ruff/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "final-security",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.71
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-security/process.json",
+          "sha256": "8857d583a58471402e744022224b0703e9e3ad9c29764d9fa6891b2bee195724",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-security/result.json",
+          "sha256": "b03478100c1e0483bcfbbf2b7e8671ba45c602076677cbbf92d34200a88c6ec7",
+          "bytes": 256
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-security/start.json",
+          "sha256": "8bf594b0976aa0de67a5de43f18bed3ace1176546b36d6f447f4ffa3087d5360",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-security/stdout.log",
+          "sha256": "5d35441113714abcfceef54ad8ed867dd9c35dd86b5eb69332acae5fb66641ff",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "final-service",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_evaluation_adjudication_service.py",
+          "tests/test_m3_evaluation_results.py",
+          "tests/test_m3_evaluation_result_schema.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-service/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-service/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/final-service/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 751.55
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/actual-junit.xml",
+          "sha256": "54f3da9cf932a6992632289c3ae60d712c0fcb090cc032d505e7eb977f002875",
+          "bytes": 7991
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/actual-results.json",
+          "sha256": "a62ab99c03777728f726969ec8dfa4621885e7563acea8b7f79971989623e713",
+          "bytes": 14813
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/process.json",
+          "sha256": "6d5b027545bd28e79dd24fae885cc82d2afb7c7dce73d2fc19508336cfe9b1db",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/result.json",
+          "sha256": "4617834ef10a9833af66b89473a318e8815cfc8e58778d8a518bb1bd1a1aa9be",
+          "bytes": 908
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/start.json",
+          "sha256": "0ed3bc9a7706da9e14b65c309d307c4676f938741aeeb1a133db1ae30ac6298e",
+          "bytes": 870
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-service/stdout.log",
+          "sha256": "db0c9f8d87f5a793299dc0b58d666ff7955e1f3da0c05b23b97243b40a082957",
+          "bytes": 264
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-types",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.31
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-types/process.json",
+          "sha256": "5aef8647e3c4a7e07985e6af474e6b7ddc86b1847351f43129e4b5e509d0695d",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-types/result.json",
+          "sha256": "1671006ad9da847fc2f808dae563993343643fa43c82d5e41c4c3b438c8ccf27",
+          "bytes": 231
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-types/start.json",
+          "sha256": "57b4a373932b99f1a0a00f8b082d7babc7ae90f8ec8ba37e213faf46b9a703c5",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-types/stdout.log",
+          "sha256": "38d411a29cf53b7dce72b43399b859e777d4f0a8c1cf3a6eb1d1bf85a15f5b53",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "final-web",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "--filter",
+          "@gridcrew/web",
+          "test",
+          "tests/EvaluationRuns.test.tsx",
+          "--maxWorkers=2"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 10.425
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web/process.json",
+          "sha256": "02b7fe784faeb05670930e23e6ddf909454ba03ccfc8ce495d1488bc7a0999b2",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web/result.json",
+          "sha256": "96eae363dd9326102b90c0b37d0d8dbb5bd2ecac986b834d821ddd2e877bdea0",
+          "bytes": 322
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web/start.json",
+          "sha256": "b11e98fbdd59702f1a10980c6c55d9fbba0e53ee3ead7c07d49964a5c2f1b57b",
+          "bytes": 284
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web/stdout.log",
+          "sha256": "084197b07dbf0e37e46d37fbd1f53648869dfeea2d55ba1cf2b062dab4887dba",
+          "bytes": 26666
+        }
+      ]
+    },
+    {
+      "label": "final-web-format",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "exec",
+          "prettier",
+          "--check",
+          "apps/web/src/evaluationAssertionLabels.ts",
+          "apps/web/tests/EvaluationRuns.test.tsx",
+          "packages/ts/contracts/src/generated.ts"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.078
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-format/process.json",
+          "sha256": "779a3a58a5d26cc554c10fa4f656740140c8c1f62d701c70f0f269c5294a5224",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-format/result.json",
+          "sha256": "dacee4122f785925ab45790801fd06f849065e4aafb50142b304205916342816",
+          "bytes": 397
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-format/start.json",
+          "sha256": "aa95b93f249de6bb0613bbbfce06f303bfb461d2e094c7e7c7164f9c70bd4524",
+          "bytes": 360
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-format/stdout.log",
+          "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+          "bytes": 66
+        }
+      ]
+    },
+    {
+      "label": "final-web-lint",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "lint"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 10.684
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-lint/process.json",
+          "sha256": "fa42565546411f0d9c41207e345f8f1ea3d1795551a0b6d22d1ebab81daf4458",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-lint/result.json",
+          "sha256": "b61eeba412d5293eadcb9b3b7b2204b8f176e52c246975c6b61e67a3b3b069f4",
+          "bytes": 226
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-lint/start.json",
+          "sha256": "9c1b51109f2c584016d5985c5c58fe29a435c95dcee2619f439745009082e0ab",
+          "bytes": 188
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-lint/stdout.log",
+          "sha256": "be734c70ee28736f4b41c3f76b7b2dca76eeb8aa42b865bf70fb2470eb4ac490",
+          "bytes": 274
+        }
+      ]
+    },
+    {
+      "label": "final-web-types",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "typecheck"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 7.208
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-types/process.json",
+          "sha256": "50118c1ee2e8c70780af5c874ee278b6c2a71a77db5ab7759755dbcbc9fdf7c6",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-types/result.json",
+          "sha256": "f42780d390dd507accbf348d25e0413bb0d8c3403c0c4d6129560d7a605792f0",
+          "bytes": 230
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-types/start.json",
+          "sha256": "3974892687581377ed13044222a517384562869583d91e6172a7518c462177b4",
+          "bytes": 193
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-web-types/stdout.log",
+          "sha256": "84f6499962abd72fbfaec4cc384701a24afc35057fd723acda897f1fbf945d4c",
+          "bytes": 289
+        }
+      ]
+    },
+    {
+      "label": "service-collection",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "--collect-only",
+          "-q",
+          "tests/test_m3_evaluation_adjudication_service.py",
+          "tests/test_m3_evaluation_results.py",
+          "tests/test_m3_evaluation_result_schema.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "c3520d8fee098a0f3cd71f6af7877379fb26bc04b289fdaee241d23c467c5398",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.232
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/actual-junit.xml",
+          "sha256": "1f9e486e5b747c7f87eb179459336ff39566dada86ddcc6dcd741f6f2f7fbbff",
+          "bytes": 248
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/actual-results.json",
+          "sha256": "2d858a59e88b6a6304b6f2f02d68aa95dbbb76d0e8b79d44160200d65988a057",
+          "bytes": 14813
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/process.json",
+          "sha256": "f71009635f42e464e7d1aeba8bff8505b89f12feacbc24b0f112677860413e93",
+          "bytes": 40
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/result.json",
+          "sha256": "86e5ddf445cf4161b40b3cc5e3001b068c532d3e8e566c98409e5375cfc38ef7",
+          "bytes": 944
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/start.json",
+          "sha256": "8954c9881602b6f11c06a86e32e23f636cc52c292668be231be0e8d3a243bdaf",
+          "bytes": 907
+        },
+        {
+          "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/service-collection/stdout.log",
+          "sha256": "7ddd928599c3f1547a90d18843a20198553a3d23e8e7c986df07436682fc807d",
+          "bytes": 5892
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 0,
+        "failed": 50,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      }
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "48e711096e2e3a19342208aa0b0e4b779567ca746c0a79f08c07747aedd32096",
+      "bytes": 62861
+    },
+    {
+      "path": "apps/web/src/evaluationAssertionLabels.ts",
+      "sha256": "3f3367646338b4bddcb20d05d2b966d30ddacebcf105d98927f9cc61678b5b1c",
+      "bytes": 2281
+    },
+    {
+      "path": "apps/web/tests/EvaluationRuns.test.tsx",
+      "sha256": "271aac69f7fac83371067889e4cde67a28f8327e6940e5472365444d9533cb5a",
+      "bytes": 8072
+    },
+    {
+      "path": "docs/architecture/M3_完整隐私取证闭合链实施计划_20261023.md",
+      "sha256": "cde8a725b4200797515aca42d510a9cb3986bbd50837fccab160246492bfabe2",
+      "bytes": 22788
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "dc76fc1057fde7c4a873a52ddff55a9f9643c8320d4ac9ad0a324b8608485ff1",
+      "bytes": 41230
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "sha256": "9b2e8e7004f63d34ae2614bc8e97bf71ada39b632e964a85ec76072ebb0f7d87",
+      "bytes": 24544
+    },
+    {
+      "path": "docs/index.md",
+      "sha256": "6c121239d3a21fc434b3508597193e553336bf2936bcd28b547b54644f4537f2",
+      "bytes": 34798
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_认知请求与返回原件核验执行记录.md",
+      "sha256": "95e8e64a2cbf07bf95a439c83b220663ee0fadaa07e54d5c45f16461f675c5fb",
+      "bytes": 8019
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_当前阶段与剩余门禁_20261023.md",
+      "sha256": "d359cdc3d3384e5eab8cf0f8ed6b362bbb5bd94c8cd37caf9140b9f04202d714",
+      "bytes": 5521
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "485c1a107caf98fa1a0ce2ea457806cc6ec3743638137d78a8321b65f174f9ae",
+      "bytes": 61405
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/cognitive_returns.py",
+      "sha256": "e48602498c1bd8debf5977e7f29a48107233f747e9eade6e05bd5b62a606dba0",
+      "bytes": 544
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "sha256": "79cd8e4f69071fb483a84916d39986caef1494b0c4db9b7d8768c344a9daa36c",
+      "bytes": 38051
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_history_cognition.py",
+      "sha256": "02f06bd47f6434d7c76f570a179134534e2b7e071195057958c7c9e06b005fcb",
+      "bytes": 7972
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_adjudications.py",
+      "sha256": "f07557a55eaf1d07837f1d8b7d5a3ce057e764e6fc82cbbf2697cd323d8d8949",
+      "bytes": 16596
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_history_cognition.py",
+      "sha256": "b7b306051ffc9eb64a1980f92e4a5b7af1ed0754057f0cb723a429b7166119a9",
+      "bytes": 3062
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "sha256": "87e97daba694b3141b9139dadbebe0e25630dfa96b5c618681c885d44755b33c",
+      "bytes": 19203
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_preparations.py",
+      "sha256": "c3855d29ad92c6b57113fb4f1fb989ed0265131c8b8a7eac63fc8dab3ec8c38a",
+      "bytes": 15065
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_cognition.py",
+      "sha256": "01dae1e06602caab92308b7b4d901e4e3cf906f4b733b9b72bedbf8a865e3a6e",
+      "bytes": 3109
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_cognition.py",
+      "sha256": "bc8e087789fc1a6440102d36126d5cb7a9c3459e6801b7058a2e76eaeb64ec52",
+      "bytes": 2729
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_preparation_sources.py",
+      "sha256": "3ab949914b81f573f74f8f9476599416e70c53484f6d308c7c1e427f112fc3f0",
+      "bytes": 12874
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+      "sha256": "bc5cc0e9cc3dc7ff1d422a9fd978e58aae2598cb591da08a9698a0461afc9bc0",
+      "bytes": 9953
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_cognition.py",
+      "sha256": "1ef1c725dc73b4b4ffbe94fdf74d9bbe78bd6d96c40bc9752f433861e9f694cc",
+      "bytes": 9305
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+      "sha256": "9c03afe679061f39c0b8f7f10526ad83cd4ec1c5d5259421f8c038267c04a8c4",
+      "bytes": 32994
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/model_execution.py",
+      "sha256": "a70b8116895f43982077a2acc080bfa010be0f553423d9a9ef335a33960480ed",
+      "bytes": 6952
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_model_execution_verifier.py",
+      "sha256": "3c9c32cf44dda278e584663a6a1762a628a40256c254c70fae77ce4f2b60bafb",
+      "bytes": 10087
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "9fd39b059e0b081e6295dca91e2e52e83a1d59ffb7398ecf627e81f59649e92b",
+      "bytes": 1100240
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "aee72c5c59976d32ff65f2cd8a05876cbd7d414176941da575a66b4e01dcf78d",
+      "bytes": 690857
+    },
+    {
+      "path": "tests/fixtures/m3_agent_evidence_store.py",
+      "sha256": "8ca57909d6027477bf931e15c24802548b82f3693346eb39fe058a14a57d271a",
+      "bytes": 12096
+    },
+    {
+      "path": "tests/fixtures/m3_cognition_journal.py",
+      "sha256": "4e9bfec3718a536a0a8dad5949ae773bf677828ffb98e6374e28edb9b70a108d",
+      "bytes": 810
+    },
+    {
+      "path": "tests/fixtures/m3_cognitive_composition.py",
+      "sha256": "20bc9e9787faf49cba546f9ea5e9f839f50d1b7b2cc75d1e1b697b3bec007db4",
+      "bytes": 4573
+    },
+    {
+      "path": "tests/fixtures/m3_preparation_sources.py",
+      "sha256": "d386925b1b07697f1e20d881d105e1461f4386de574a41935facd345546a8300",
+      "bytes": 22860
+    },
+    {
+      "path": "tests/test_m3_cognition_host_boundaries.py",
+      "sha256": "93b407081795fe196d7a7a281d35ef082e6222da0402650dee1bb26cb33af998",
+      "bytes": 14884
+    },
+    {
+      "path": "tests/test_m3_cognition_return_journal.py",
+      "sha256": "28b8a52c8006b142c51cc4e6c6e50bff8849d768523e24601570a7d508936fd0",
+      "bytes": 16654
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "sha256": "3e762d38f67f9ceade92befdad5731372465d0cd1740afecb27d3299e2f17356",
+      "bytes": 15518
+    },
+    {
+      "path": "tests/test_m3_evaluation_result_schema.py",
+      "sha256": "aef3b823706f32f8c357c9bf5db32608b8ad1c0571e48ca6bd34ecff2c078382",
+      "bytes": 6160
+    },
+    {
+      "path": "tests/test_m3_evaluation_results.py",
+      "sha256": "4dd8cb499fb13f158582302c4cb5f4ae7b7317ff0b9596c66a51b7972ad361f1",
+      "bytes": 14676
+    },
+    {
+      "path": "tests/test_m3_history_cognition_contents.py",
+      "sha256": "e1f5384d6c4934447f6d29a2b10c3deac34ab000d793816ec97d30c5cd8467ab",
+      "bytes": 23004
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/activity_boundary.py",
+      "sha256": "f0e28dd3f7b5d674326b5e9c749427f297db98c4b7d86beebec6e63106f96532",
+      "bytes": 3291
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/cognition.py",
+      "sha256": "a984b023d13f7b39080d4a7630584757470afddc31b1ad0c3e5f7a0d7dbeecc2",
+      "bytes": 5216
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "sha256": "d21610d686767023b589afabcab340cafea19b803b877fea0ca6667a23e6b739",
+      "bytes": 11680
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_failure_native.py",
+      "sha256": "23b130a0139d24ba3646e7d5c2af613a6c26760f59487b76bf625c30c0bd508f",
+      "bytes": 8176
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_host.py",
+      "sha256": "09ac422381dc0068e26e5d201236e2c83f27e8ec6ce6c8233fa21d7a03857499",
+      "bytes": 7532
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_native.py",
+      "sha256": "5d76e7e2d1fe3fd5b6180cd38b7c1dbb8330930526e35c3a764f4fedcdee6847",
+      "bytes": 18008
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "sha256": "03e34b1e5a941d21a23b37da345ea27c2f7183d3ce0b08345f82cbf36dffa961",
+      "bytes": 48841
+    }
+  ],
+  "native_fault_history_json": [
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/temporary/test_real_cognition_pulse_fail0/cognition-failure-False.json",
+      "sha256": "2b3a3165808979b8e923b3a05e217ea64ffcac69bf0e543df831cadd6cb68e21",
+      "bytes": 13870,
+      "permanent": false,
+      "private_marker_absent_from_actual_protobuf": true,
+      "activity_failure_cause_absent": true,
+      "normal_sdk_workflow_failure_wrappers_retained": true
+    },
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/increment-checks/final-native/temporary/test_real_cognition_pulse_fail1/cognition-failure-True.json",
+      "sha256": "d49740b66b9cbff76c64cf70bbfc2aee8e90e738909e0cdfe09a907faf16d1a4",
+      "bytes": 13914,
+      "permanent": true,
+      "private_marker_absent_from_actual_protobuf": true,
+      "activity_failure_cause_absent": true,
+      "normal_sdk_workflow_failure_wrappers_retained": true
+    }
+  ],
+  "before_after_actual_sdk_converter_diagnostic": {
+    "path": ".tools/m3-cognition-content-verification-20261023/cognition-host-diagnostic.json",
+    "sha256": "ef22e06961636c55f4f69036cb30b6d5208fe9c0477f4e80464d606b0585ab34",
+    "bytes": 860
+  },
+  "private_verification_tools": [
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/check.py",
+      "sha256": "729afb249c29d9af17106109bd34299aca95c9a1c4600a45789d9c1902387a2e",
+      "bytes": 2648
+    },
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/collect_evidence.py",
+      "sha256": "6ddfd45beb6eea99bd626395c190a0c061ac0d292e8219a3b32c87a1011b73b9",
+      "bytes": 11611
+    },
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/diagnose_host.py",
+      "sha256": "ffea578c85d590bece9b36d7991e1dda34419a973bdc4eb2b2ef34c5a48787a8",
+      "bytes": 4032
+    },
+    {
+      "path": ".tools/m3-cognition-content-verification-20261023/reviewed-files.json",
+      "sha256": "ddf7ec04a6159def48c621a916109c9b8b220f6952e5976f010c264b9e75ff67",
+      "bytes": 2625
+    }
+  ],
+  "preserved_failures": [
+    "Initial host tool receipt: 18 collected, 8 passed, 10 failed. It demonstrated Temporal cancellation remapping, heartbeat overriding primary rejections/cancellations and raw pulse error escape. The retained original/current actual converter diagnostic independently reproduces both prior message exits and verifies fixed outputs.",
+    "Development mypy/import/format diagnostics were corrected with concrete test types and explicit shared native-object checks; no type policy or production gate was weakened.",
+    "The first freeze check used a nonexistent shortened script name and exited 2. The retained final-freeze-source receipt runs the repository's actual verify_m3_s0_design_freeze.py and verifies the original 20 sources.",
+    "A collect-only discovery was run through the strict execution-results plugin: it listed 50 service nodes but exited 1 because none executed. It is retained as discovery only, not counted as a passed execution; final-service independently executes those 50 nodes.",
+    "Development checks are not accumulated into the unique final cohort. Antd List, jsdom and Starlette/AnyIO warnings remain retained in successful logs."
+  ],
+  "prior_pending_runtime_package": {
+    "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "status": "retained_prior_source_not_refreshed_or_executed_this_turn",
+    "requires_source_refresh_and_existing_pending_authorization_before_runtime": true
+  },
+  "limitations": [
+    "A cognition original is the actual local composite return, not acknowledgement by the SDK, confirmed model billing, Task completion, tool approval or employee publication.",
+    "Capture-only admission repeats original IAM/source/revision/native checks and exact immutable call identity without selecting targets, claiming or sending. It does not compare the returned state to a later mutable call state.",
+    "Inventory is bounded to 64 entries, 256 KiB each and 8 MiB total with complete rereads and current before/during/after-session read fences. Historical readers never backfill missing old originals.",
+    "Terminal result comparison uses the last actually started SDK attempt. Earlier committed originals from lost responses remain separate; missing or unmatched sources remain unknown and known content differences remain failed.",
+    "Fault probes exercise actual SDK/host retries and strict Replay, with explicit runtime/journal ports. The factory return-loss Task probe keeps real journal/native proof while explicitly injecting the second return. SQL/IAM/storage/providers remain software ports, not real-environment acceptance.",
+    "Complete original History protobuf is checked for the specified synthetic private markers and retained unchanged by Replay. The terminal Activity Failure has no private cause; normal SDK Workflow wrapper cause chains are preserved. This is not an all-content privacy proof.",
+    "The actual converter diagnostic uses the base-commit host and current host with explicit context/runtime ports, proving both old pulse escapes and both fixed classifications without using real credentials.",
+    "Complete process/OTLP/History field provenance, capture/export authorization and the full privacy success conjunction remain unfinished. Current observations cannot issue whole-case privacy or publication qualification.",
+    "Production model asset loading/full chat metering/account quotations and billing, business browser completion, M3 recovery/backup and a unified acceptance entry still require implementation and real evidence.",
+    "Actual primary/backup models, billing, full three rounds, version comparison and S6-S7 remain incomplete. S8 requires separate authorization."
+  ]
+}

@@ -5734,6 +5734,9 @@ export interface components {
       delivery_source_checksum?: string | null;
       /** Expectation Checksum */
       expectation_checksum: string;
+      history_cognition_contents?:
+        | components["schemas"]["HistoryCognitionContentObservation"]
+        | null;
       history_control_contents?: components["schemas"]["HistoryControlContentObservation"] | null;
       history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
       history_plan_contents?: components["schemas"]["HistoryPlanContentObservation"] | null;
@@ -7084,6 +7087,89 @@ export interface components {
       trace_id: string;
       /** Version */
       version: string;
+    };
+    /** HistoryCognitionCarrierCounts */
+    HistoryCognitionCarrierCounts: {
+      /**
+       * Carrier
+       * @enum {string}
+       */
+      carrier: "cognition_request" | "cognition_result";
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryCognitionContentObservation */
+    HistoryCognitionContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryCognitionCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /** Cognition Source Checksum */
+      cognition_source_checksum: string;
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-cognition-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-cognition-contents.v1";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "not_applicable" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: (
+        | "cognition_request_native_unavailable"
+        | "cognition_request_original_unavailable"
+        | "cognition_result_native_unavailable"
+        | "cognition_result_original_unavailable"
+        | "cognition_original_inventory_unmatched"
+      )[];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: (
+        | "cognition_request_differs_original"
+        | "cognition_result_differs_original"
+      )[];
     };
     /** HistoryControlCarrierCounts */
     HistoryControlCarrierCounts: {

@@ -1,4 +1,4 @@
-"""Explicit evaluation/publication boundaries, not a global SDK failure converter."""
+"""Explicit Agent Activity boundaries, not a global SDK failure converter."""
 
 import asyncio
 from collections.abc import AsyncIterator
@@ -8,9 +8,13 @@ from typing import Literal
 from temporalio import activity
 from temporalio.exceptions import ApplicationError, ApplicationErrorCategory, CancelledError
 
-type Component = Literal["evaluation", "publication"]
+type Component = Literal["cognition", "evaluation", "publication"]
 
 _FAILURES = {
+    "cognition": (
+        "Cognitive dependency did not complete; inspect persisted call facts",
+        "GridCrewCognitiveDependency",
+    ),
     "evaluation": (
         "Evaluation Activity result was not confirmed; inspect original execution facts",
         "GridCrewEvaluationActivityFailed",
@@ -43,11 +47,16 @@ def unconfirmed_activity_failure(error: Exception, component: Component) -> Appl
 
 @asynccontextmanager
 async def activity_heartbeats(component: Component) -> AsyncIterator[None]:
-    """Keep the original five-second pulse and preserve a primary rejection/cancel."""
+    """Keep each host's bounded pulse and preserve its primary rejection/cancel."""
 
     def once() -> None:
         try:
-            activity.heartbeat()
+            if component == "cognition":
+                activity.heartbeat(
+                    {"phase": "bounded_cognition", "attempt": activity.info().attempt}
+                )
+            else:
+                activity.heartbeat()
         except CancelledError:
             raise
         except Exception as error:
@@ -61,7 +70,7 @@ async def activity_heartbeats(component: Component) -> AsyncIterator[None]:
     async def beat() -> None:
         while True:
             once()
-            await asyncio.sleep(5)
+            await asyncio.sleep(2 if component == "cognition" else 5)
 
     pulse = asyncio.create_task(beat())
     primary_failure = False

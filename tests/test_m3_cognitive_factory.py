@@ -15,13 +15,16 @@ from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
 from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
+from gridcrew_contracts.task_agent_cognition import TaskAgentCognition
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_observability.model import ModelTelemetry
 from gridcrew_observability.model_budget import ModelBudgetTelemetry
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
+from gridcrew_persistence.task_agent_cognition import SqlTaskAgentCognitionJournal
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from gridcrew_temporal_workflows import AGENT_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
@@ -78,6 +81,11 @@ async def test_concrete_factory_can_build_with_closed_inventory_without_external
         reader = result._preparer._revisions
         assert isinstance(reader, SqlTaskInputRevisionReader)
         gateway = cast(Any, result._runtime._models)
+        assert isinstance(result._journal, SqlTaskAgentCognitionJournal)
+        assert result._journal._authority is gateway._store._authority
+        assert result._journal._sessions is gateway._store._sessions
+        assert isinstance(result._journal._authority._execution, SqlTaskExecutionProof)
+        assert id(result._journal._native) == id(result._journal._authority._execution._native)
         assert gateway._store._authority._revisions is reader
         assert gateway._sender._preparer._revisions is reader
         from gridcrew_persistence.model_authorizations import SqlModelSendAuthorizations
@@ -91,6 +99,40 @@ async def test_concrete_factory_can_build_with_closed_inventory_without_external
         assert not closed_bindings(f).inventory.calls_enabled
         exchange.assert_not_awaited()
         assert f.posts == 0 and not f.evidence
+    finally:
+        await f.http.aclose()
+
+
+async def test_closed_factory_keeps_actual_return_writer_and_independent_software_native_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = CognitiveInvocationFixture(monkeypatch)
+    try:
+        f.call.state = "unknown"
+        composed = closed_composition(monkeypatch, f, cast(Client, None), native_double=True)
+        assert isinstance(composed._journal, SqlTaskAgentCognitionJournal)
+        request = f.prepared.request
+        actual = await composed._runtime.run(request)
+        assert actual.invocation.state == "unknown"
+        before = (f.posts, len(f.evidence), len(f.receipts), len(f.audit))
+        await composed._journal.record(
+            request,
+            request,
+            actual,
+            activity_id=f.cognition_activity_id,
+            activity_attempt=f.cognition_activity_attempt,
+        )
+        assert len(f.cognitions) == 1
+        original = TaskAgentCognition.model_validate(
+            next(iter(f.cognitions.values())).external_receipt
+        )
+        assert original.request == request and original.funded_request == request
+        assert original.result == actual
+        assert (original.activity_id, original.activity_attempt) == (
+            f.cognition_activity_id,
+            f.cognition_activity_attempt,
+        )
+        assert (f.posts, len(f.evidence), len(f.receipts), len(f.audit)) == before
     finally:
         await f.http.aclose()
 
