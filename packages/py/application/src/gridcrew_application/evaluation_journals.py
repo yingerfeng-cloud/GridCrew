@@ -24,7 +24,9 @@ from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidM
 
 
 def opening_snapshot_checksum(snapshot: EvaluationRunSnapshot) -> str:
-    return payload_checksum(snapshot.model_dump(mode="json", exclude={"journal_opening"}))
+    return payload_checksum(
+        snapshot.model_dump(mode="json", exclude={"journal_opening", "privacy_opening"})
+    )
 
 
 class EvaluationJournalReader(Protocol):

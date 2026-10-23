@@ -15,6 +15,7 @@ from gridcrew_contracts.assembly import (
 )
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_journals import EvaluationJournalOpening
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyOpening
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
@@ -100,6 +101,9 @@ class EvaluationRunSnapshot(FrozenContract):
     journal_opening: EvaluationJournalOpening | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    privacy_opening: EvaluationPrivacyOpening | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def fixed_configuration(self) -> Self:
@@ -120,6 +124,11 @@ class EvaluationRunSnapshot(FrozenContract):
             or self.candidate.scope.workspace_id not in {None, self.scope.workspace_id}
             or len({v.case_id for v in self.cases}) != 60
             or (self.journal_opening is not None and self.journal_opening.run_id != self.run_id)
+            or (
+                self.privacy_opening is not None
+                and (self.privacy_opening.run_id, self.privacy_opening.scope)
+                != (self.run_id, self.scope)
+            )
             or (
                 self.human_approval is not None
                 and self.execution_principal_id

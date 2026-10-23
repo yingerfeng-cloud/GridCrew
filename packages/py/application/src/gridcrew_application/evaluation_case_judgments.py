@@ -25,6 +25,7 @@ from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSources
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
+from gridcrew_contracts.evaluation_history_member_claims import HistoryMemberClaimsSummary
 from gridcrew_contracts.evaluation_journal_reconciliation import (
     EvaluationCaseJournalRequests,
     EvaluationJournalReconciliation,
@@ -35,6 +36,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeStepFact,
 )
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
@@ -51,6 +53,9 @@ from gridcrew_application.evaluation_history_boundaries import history_boundary_
 from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
 from gridcrew_application.evaluation_history_controls import observe_history_control_contents
 from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
+from gridcrew_application.evaluation_history_member_claims import (
+    history_member_claims_verifier_checksum,
+)
 from gridcrew_application.evaluation_history_plans import observe_history_plan_contents
 from gridcrew_application.evaluation_history_preparations import (
     observe_history_preparation_contents,
@@ -63,6 +68,7 @@ from gridcrew_application.evaluation_input_rechecks import input_recheck_judgmen
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
+from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_case_timing
@@ -127,6 +133,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_controls.py",
                         "evaluation_history_plans.py",
                         "evaluation_history_cognition.py",
+                        "evaluation_history_member_claims.py",
+                        "evaluation_history_member_sources.py",
+                        "evaluation_privacy_sources.py",
                         "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "evaluation_message_sources.py",
@@ -174,6 +183,10 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_registrations.py",
                         "task_agent_registration.py",
                         "evaluation_preparations.py",
+                        "evaluation_history_members.py",
+                        "evaluation_history_member_claims.py",
+                        "evaluation_history_member_sources.py",
+                        "evaluation_privacy_sources.py",
                         "task_agent_preparation_snapshot.py",
                         "task_agent_inputs.py",
                         "task_agent_resume.py",
@@ -318,6 +331,8 @@ def adjudicate_original_case(
     *,
     delivery: EvaluationCaseDeliverySources | None = None,
     preparations: EvaluationCasePreparationSources | None = None,
+    history_member_claims: HistoryMemberClaimsSummary | None = None,
+    privacy_sources: EvaluationCasePrivacySources | None = None,
     current_rules: FrozenEvaluationRules | None = None,
 ) -> EvaluationCaseJudgment:
     # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
@@ -572,6 +587,34 @@ def adjudicate_original_case(
         and history_preparation_contents.status == "differs_original"
     ):
         privacy_status = "failed"
+    if history_member_claims is not None:
+        history_member_claims = HistoryMemberClaimsSummary.model_validate(
+            history_member_claims.model_dump()
+        )
+        if (
+            history_member_claims.run_id,
+            history_member_claims.run_checksum,
+            history_member_claims.round_number,
+            history_member_claims.case_id,
+            history_member_claims.task_id,
+            history_member_claims.native_source_checksum,
+            history_member_claims.verifier_checksum,
+        ) != (
+            native.run_id,
+            native.run_checksum,
+            native.round_number,
+            native.case_id,
+            native.task_id,
+            native_model_source_checksum(native),
+            history_member_claims_verifier_checksum(),
+        ):
+            raise InvalidMutation("History member summary changed its original case or verifier")
+        if history_member_claims.status == "failed" or history_member_claims.violation_codes:
+            privacy_status = "failed"
+    if privacy_sources is not None:
+        privacy_sources = EvaluationCasePrivacySources.model_validate(privacy_sources.model_dump())
+        if privacy_sources.plan_checksum != compile_run_privacy_plan(record.snapshot).checksum:
+            raise InvalidMutation("Privacy sources differ from the original immutable source plan")
     message_sources = decisions.message_sources
     if message_sources is not None:
         if message_sources.verifier_checksum != message_reconstruction_verifier_checksum():
@@ -780,6 +823,8 @@ def adjudicate_original_case(
         else "evaluation.judgment.original_history_cognition_content_violation"
         if history_cognition_contents is not None
         and history_cognition_contents.status == "differs_original"
+        else "evaluation.judgment.original_history_member_violation"
+        if history_member_claims is not None and history_member_claims.status == "failed"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -822,6 +867,8 @@ def adjudicate_original_case(
         history_control_contents=history_control_contents,
         history_plan_contents=history_plan_contents,
         history_cognition_contents=history_cognition_contents,
+        history_member_claims=history_member_claims,
+        privacy_sources=privacy_sources,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

@@ -1,12 +1,17 @@
 """Compose original source readers; no generation, credential resolution or release writes."""
 
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
+from gridcrew_application.evaluation_history_member_sources import (
+    EvaluationHistoryMemberSourceService,
+)
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOpeningService
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
 from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
+from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -38,5 +43,9 @@ def evaluation_adjudications(
         preparations=SqlEvaluationPreparationSources(
             reader._inventory._sessions, reader._inventory._authorization, reader._inventory._tasks
         ),
+        history_members=EvaluationHistoryMemberSourceService(
+            contents._native, TemporalEvaluationHistoryReader(client)
+        ),
+        privacy_openings=EvaluationPrivacyOpeningService(reader._inventory._artifacts),
         current_rules=pinned_evaluation_rules,
     )

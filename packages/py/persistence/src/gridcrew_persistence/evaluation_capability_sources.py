@@ -9,7 +9,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
-from typing import Literal, TypeVar, cast
+from typing import Any, Literal, TypeVar, cast
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
@@ -37,7 +37,10 @@ from gridcrew_contracts.capability_results import (
     CAPABILITY_RESULT_SOURCE,
     CapabilityResultDocument,
 )
-from gridcrew_contracts.document_publications import DocumentPublicationIntent
+from gridcrew_contracts.document_publications import (
+    DocumentPublicationIntent,
+    publication_checksum,
+)
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.evaluation_capabilities import (
@@ -63,21 +66,29 @@ from gridcrew_contracts.publication_authorizations import (
 from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
     TaskAgentNestedToolRequest,
+    TaskAgentReceipt,
     TaskAgentStepRequest,
     task_step_request_checksum,
 )
+from gridcrew_contracts.task_agent_approval import TaskAgentApprovalPreviewReference
 from gridcrew_contracts.task_publication_dispatches import (
     PUBLICATION_OPERATION,
     PUBLICATION_SEND_OPERATION,
     TaskPublicationSendDocument,
 )
 from gridcrew_contracts.task_publication_previews import (
+    PREVIEW_EVIDENCE_KIND,
+    PREVIEW_EVIDENCE_SOURCE,
     PREVIEW_OPERATION,
     TaskPublicationPreviewDispatch,
     TaskPublicationPreviewEvidence,
     TaskPublicationPreviewRequest,
 )
-from gridcrew_contracts.task_publication_results import TaskPublicationResultDocument
+from gridcrew_contracts.task_publication_results import (
+    PUBLICATION_RESULT_KIND,
+    PUBLICATION_RESULT_SOURCE,
+    TaskPublicationResultDocument,
+)
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -882,6 +893,103 @@ class SqlEvaluationCapabilitySources:
             raise InvalidMutation("Historical document transport has no collected dispatch")
         return results
 
+    @staticmethod
+    async def _captured_result_evidence(
+        reads: _EvidenceReads,
+        subject: AuthorizationSubject,
+        scope: ResourceScope,
+        targets: list[tuple[AuthorizationRequest, ResourceAttributes]],
+        identity: UUID,
+        *,
+        kind: str,
+        source: str,
+        request_id: str,
+        version: str,
+        at: datetime,
+        checksum: str,
+        body: dict[str, Any],
+        collector: UUID,
+    ) -> None:
+        evidence = await reads.get_evidence(subject, identity)
+        if (
+            evidence.tenant_id,
+            evidence.organization_id,
+            evidence.workspace_id,
+            evidence.source_kind,
+            evidence.source,
+            evidence.request_id,
+            evidence.service_or_model_version,
+            evidence.data_time,
+            evidence.checksum,
+            evidence.verification_status,
+            evidence.verification_details,
+            evidence.schema_version,
+            evidence.actor_id,
+        ) != (
+            scope.tenant_id,
+            scope.organization_id,
+            scope.workspace_id,
+            kind,
+            source,
+            request_id,
+            version,
+            at,
+            checksum,
+            "verified",
+            body,
+            1,
+            collector,
+        ):
+            raise InvalidMutation("Historical captured result Evidence differs from its original")
+        targets.append(
+            (
+                AuthorizationRequest(Action.EVIDENCE_READ.value, "evidence", identity, scope),
+                ResourceAttributes(status="active"),
+            )
+        )
+
+    async def _original_preview_result(
+        self,
+        operation: ActivityOperation,
+        request: TaskPublicationPreviewRequest,
+        reads: _EvidenceReads,
+        subject: AuthorizationSubject,
+        scope: ResourceScope,
+        targets: list[tuple[AuthorizationRequest, ResourceAttributes]],
+    ) -> TaskAgentApprovalPreviewReference | None:
+        saved = operation.external_receipt or {}
+        if saved.get("capture") is None:
+            return None
+        doc = TaskPublicationPreviewEvidence.model_validate(saved["capture"])
+        if (
+            doc.dispatch.request != request
+            or (operation.state, operation.completed_run_id, operation.result_digest)
+            != (
+                "applied",
+                doc.dispatch.native.binding.run_id,
+                payload_checksum(doc.model_dump(mode="json")),
+            )
+            or operation.outcome_verified_at is None
+        ):
+            raise InvalidMutation("Historical preview result differs from its captured operation")
+        reference = doc.reference(uuid5(request.operation_id, "evidence"))
+        await self._captured_result_evidence(
+            reads,
+            subject,
+            scope,
+            targets,
+            reference.evidence_id,
+            kind=PREVIEW_EVIDENCE_KIND,
+            source=PREVIEW_EVIDENCE_SOURCE,
+            request_id=str(request.operation_id),
+            version=doc.preview.service_version,
+            at=doc.preview.observed_at,
+            checksum=publication_checksum(doc.preview),
+            body=doc.model_dump(mode="json"),
+            collector=doc.collector_principal_id,
+        )
+        return reference
+
     async def _publications(
         self,
         session: AsyncSession,
@@ -1182,6 +1290,7 @@ class SqlEvaluationCapabilitySources:
                 )
             )
             by_native_request: dict[str, list[UUID]] = {}
+            original_requests: dict[str, TaskAgentStepRequest | TaskPublicationPreviewRequest] = {}
             for raw_root in cast(tuple[SkillRun | ToolCall, ...], (*rows.skills, *rows.tools)):
                 operation = next(
                     o for o in rows.operations if o.operation_id == raw_root.operation_id
@@ -1194,6 +1303,9 @@ class SqlEvaluationCapabilitySources:
                     else task_step_request_checksum(parent)
                 )
                 by_native_request.setdefault(digest, []).append(raw_root.id)
+                if digest in original_requests and original_requests[digest] != parent:
+                    raise InvalidMutation("Capability sources disagree on the complete request")
+                original_requests[digest] = parent
             native_activities = []
             for run in source.runs:
                 for activity in run.activities:
@@ -1215,6 +1327,7 @@ class SqlEvaluationCapabilitySources:
                                 state=activity.state,
                                 failure_code=activity.failure_code,
                                 registration_ids=tuple(sorted(by_native_request.get(digest, []))),
+                                original_request=original_requests.get(digest),
                             )
                         )
             dispatch_ids = {d.dispatch_id for d in dispatches}
@@ -1239,6 +1352,9 @@ class SqlEvaluationCapabilitySources:
                         )
                     }
                 )
+            original_results: dict[
+                tuple[str, str], TaskAgentReceipt | TaskAgentApprovalPreviewReference
+            ] = {}
             for run in source.runs:
                 for activity in run.activities:
                     fact = activity.fact
@@ -1266,38 +1382,76 @@ class SqlEvaluationCapabilitySources:
                                 if o.operation_id == publication.operation_id
                             )
                             saved_result = (operation.external_receipt or {}).get("result")
-                            if (
-                                saved_result is None
-                                or TaskPublicationResultDocument.model_validate(
-                                    saved_result
-                                ).task_receipt()
-                                != fact.result
-                            ):
+                            if saved_result is None:
                                 raise InvalidMutation(
                                     "Native publication result differs from its captured metadata"
                                 )
-                        elif (
-                            item[0].capability,
-                            item[1].output,
-                            item[1].evidence_id,
-                            item[1].checksum,
-                        ) != (
-                            fact.result.capability,
-                            fact.result.output,
-                            fact.result.evidence_id,
-                            fact.result.evidence_checksum,
-                        ) or (
-                            item is not None
-                            and (
-                                item[0].step_key != fact.result.step_key
-                                or fact.result.tool_operations
-                                != len(item[1].child_result_ids)
-                                + (1 if item[0].kind == "tool_call" else 0)
+                            publication_result = TaskPublicationResultDocument.model_validate(
+                                saved_result
                             )
-                        ):
+                            receipt = publication_result.task_receipt()
+                            await self._captured_result_evidence(
+                                reads,
+                                subject,
+                                scope,
+                                targets,
+                                publication_result.evidence_id,
+                                kind=PUBLICATION_RESULT_KIND,
+                                source=PUBLICATION_RESULT_SOURCE,
+                                request_id=str(publication_result.registration_id),
+                                version=publication_result.receipt.service_version,
+                                at=publication_result.receipt.committed_at,
+                                checksum=publication_checksum(publication_result),
+                                body=publication_result.model_dump(mode="json"),
+                                collector=publication_result.collector_principal_id,
+                            )
+                        else:
+                            registration, original = item
+                            receipt = TaskAgentReceipt(
+                                execution_id=original.result_id,
+                                step_key=registration.step_key,
+                                capability=registration.capability,
+                                output=original.output,
+                                evidence_id=original.evidence_id,
+                                evidence_checksum=original.checksum,
+                                tool_operations=len(original.child_result_ids)
+                                + (1 if registration.kind == "tool_call" else 0),
+                            )
+                        if receipt != fact.result:
                             raise InvalidMutation(
                                 "Native capability receipt differs from its original result"
                             )
+                        original_results[(run.target.run_id, activity.activity_id)] = receipt
+                    elif isinstance(fact, NativePublicationPreviewFact):
+                        original_request = original_requests.get(fact.request.checksum)
+                        if not isinstance(original_request, TaskPublicationPreviewRequest):
+                            continue
+                        operation = next(
+                            o
+                            for o in rows.operations
+                            if o.operation_id == original_request.operation_id
+                        )
+                        preview_result = await self._original_preview_result(
+                            operation, original_request, reads, subject, scope, targets
+                        )
+                        if preview_result is not None:
+                            if fact.result is not None and preview_result != fact.result:
+                                raise InvalidMutation(
+                                    "Native preview receipt differs from its original result"
+                                )
+                            original_results[(run.target.run_id, activity.activity_id)] = (
+                                preview_result
+                            )
+            native_activities = [
+                activity.model_copy(
+                    update={
+                        "original_result": original_results.get(
+                            (activity.run_id, activity.activity_id)
+                        )
+                    }
+                )
+                for activity in native_activities
+            ]
             if (await _rows(session, subject.tenant_id, source.task_id)).stamp() != stamp:
                 raise InvalidMutation("Historical capability rows changed during source reads")
         if (

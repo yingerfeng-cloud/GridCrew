@@ -9,6 +9,9 @@ from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
+from gridcrew_application.evaluation_history_member_sources import (
+    EvaluationHistoryMemberSourceService,
+)
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
@@ -18,6 +21,7 @@ from gridcrew_application.evaluation_journal_reconciliation import (
 from gridcrew_application.evaluation_journal_sources import EvaluationJournalCapturedSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOpeningService
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
@@ -44,6 +48,7 @@ from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJourna
 from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournalSources
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
+from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
 from gridcrew_persistence.evaluation_results import SqlEvaluationResults
 from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
@@ -177,6 +182,11 @@ def evaluation_result_reader(
         journals,
         r.authorization,
         deliveries=SqlEvaluationDeliverySources(contents),
+        preparations=SqlEvaluationPreparationSources(sessions, r.authorization, r.tasks),
+        history_members=EvaluationHistoryMemberSourceService(
+            native, TemporalEvaluationHistoryReader(client)
+        ),
+        privacy_openings=EvaluationPrivacyOpeningService(r.artifacts),
         current_rules=pinned_evaluation_rules,
     )
     return EvaluationResultService(

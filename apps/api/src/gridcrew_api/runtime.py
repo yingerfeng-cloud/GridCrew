@@ -30,6 +30,7 @@ from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounter
 from gridcrew_application.evaluation_journals import EvaluationJournalOpeningService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOpeningService
 from gridcrew_application.evaluation_queries import EvaluationQueryService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
@@ -419,6 +420,7 @@ class InfrastructureRuntime:
                 self.artifacts,
             ),
             admission=lambda session, source: require_evaluation_dispatch(self, session, source),
+            privacy_openings=EvaluationPrivacyOpeningService(self.artifacts),
         )
         self.evaluation_run_queries = EvaluationRunQueryService(
             self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)

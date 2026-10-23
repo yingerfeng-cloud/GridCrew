@@ -5739,6 +5739,7 @@ export interface components {
         | null;
       history_control_contents?: components["schemas"]["HistoryControlContentObservation"] | null;
       history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
+      history_member_claims?: components["schemas"]["HistoryMemberClaimsSummary"] | null;
       history_plan_contents?: components["schemas"]["HistoryPlanContentObservation"] | null;
       history_preparation_contents?:
         | components["schemas"]["HistoryPreparationContentObservation"]
@@ -5762,6 +5763,7 @@ export interface components {
        * @enum {string}
        */
       position_key: "source_cite" | "file_verify" | "delivery_review";
+      privacy_sources?: components["schemas"]["EvaluationCasePrivacySources"] | null;
       /**
        * Profile
        * @default gridcrew.evaluation.case-judgment.v1
@@ -5800,6 +5802,37 @@ export interface components {
       timing?: components["schemas"]["EvaluationCaseTiming"] | null;
       /** Verifier Checksum */
       verifier_checksum: string;
+    };
+    /** EvaluationCasePrivacySources */
+    EvaluationCasePrivacySources: {
+      /** Case Id */
+      case_id: string;
+      /** Faces */
+      faces: components["schemas"]["PrivacySourceFaceInventory"][];
+      /** Plan Checksum */
+      plan_checksum: string;
+      /**
+       * Privacy
+       * @default not_established
+       * @constant
+       */
+      privacy: "not_established";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /** Source Checksum */
+      source_checksum: string;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
     };
     /** EvaluationCaseProgress */
     EvaluationCaseProgress: {
@@ -7340,6 +7373,74 @@ export interface components {
       | "delivery_result_differs_original"
       | "record_result_input_differs_original"
       | "workflow_result_differs_original";
+    /** HistoryMemberClaimsSummary */
+    HistoryMemberClaimsSummary: {
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /** Claimed Members */
+      claimed_members: number;
+      /** Duplicate Members */
+      duplicate_members: number;
+      /** Expected Members */
+      expected_members: number;
+      /** Mismatched Members */
+      mismatched_members: number;
+      /** Missing Members */
+      missing_members: number;
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Original Source Checksum */
+      original_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-member-claims-summary.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-member-claims-summary.v1";
+      /** Report Checksum */
+      report_checksum: string;
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /** Run Count */
+      run_count: number;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "covered" | "not_recheckable" | "failed";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /** Unexpected Members */
+      unexpected_members: number;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["MemberUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["MemberViolation"][];
+    };
     /** HistoryPlanCarrierCounts */
     HistoryPlanCarrierCounts: {
       /**
@@ -7881,6 +7982,22 @@ export interface components {
        */
       revoked: boolean;
     };
+    /** @enum {string} */
+    MemberUnverified:
+      | "member_inventory_incomplete"
+      | "members_without_allowed_source"
+      | "member_claim_inventory_differs"
+      | "native_run_member_inventory_differs"
+      | "native_member_inventory_invalid"
+      | "native_member_verifier_unavailable";
+    /** @enum {string} */
+    MemberViolation:
+      | "native_member_violation"
+      | "private_key_material"
+      | "bearer_credential_material"
+      | "credential_field_material"
+      | "independent_original_content_differs"
+      | "private_business_text_in_history";
     /** MemoryPolicyDefinition */
     MemoryPolicyDefinition: {
       /**
@@ -8477,6 +8594,79 @@ export interface components {
       status: "active" | "disabled";
       /** Version */
       version: number;
+    };
+    /** @enum {string} */
+    PrivacySourceFace:
+      | "native_histories"
+      | "raw_history_members"
+      | "model_calls"
+      | "model_attempts"
+      | "model_sends"
+      | "model_receipts"
+      | "capability_registrations"
+      | "capability_dispatches"
+      | "capability_results"
+      | "delivery"
+      | "journal"
+      | "original_objects"
+      | "historical_authorization"
+      | "process_roster"
+      | "process_outputs"
+      | "telemetry"
+      | "read_exports";
+    /** PrivacySourceFaceInventory */
+    PrivacySourceFaceInventory: {
+      /**
+       * Differing Member Ids
+       * @default []
+       */
+      differing_member_ids: string[];
+      /** Expected */
+      expected: components["schemas"]["PrivacySourceMember"][] | null;
+      face: components["schemas"]["PrivacySourceFace"];
+      /**
+       * Missing Member Ids
+       * @default []
+       */
+      missing_member_ids: string[];
+      /**
+       * Observed
+       * @default []
+       */
+      observed: components["schemas"]["PrivacySourceMember"][];
+      /**
+       * Privacy
+       * @default not_established
+       * @constant
+       */
+      privacy: "not_established";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "inventory_observed" | "zero_members_proven" | "unavailable";
+      /**
+       * Unavailable Codes
+       * @default []
+       */
+      unavailable_codes: string[];
+      /**
+       * Unexpected Member Ids
+       * @default []
+       */
+      unexpected_member_ids: string[];
+      /**
+       * Zero Basis Checksums
+       * @default []
+       */
+      zero_basis_checksums: string[];
+    };
+    /** PrivacySourceMember */
+    PrivacySourceMember: {
+      /** Member Id */
+      member_id: string;
+      /** Source Checksum */
+      source_checksum: string | null;
     };
     /** PromptTemplateDefinition */
     PromptTemplateDefinition: {

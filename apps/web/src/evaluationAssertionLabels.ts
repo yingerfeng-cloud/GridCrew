@@ -18,6 +18,9 @@ export const evaluationAssertionLabels = {
 } as const;
 
 export function evaluationAssertionReason(reason: string): string {
+  if (reason === "evaluation.judgment.original_history_member_violation") {
+    return "任务历史包含不允许的内容或与原始来源不符的字段，需要核查后重新评测。";
+  }
   if (reason === "evaluation.judgment.original_history_cognition_content_violation") {
     return "任务历史中的认知请求或返回与独立保存的原件不一致，需要核查后重新评测。";
   }

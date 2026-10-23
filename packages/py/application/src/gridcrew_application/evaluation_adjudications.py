@@ -21,6 +21,7 @@ from gridcrew_contracts.evaluation_adjudications import (
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
+from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
@@ -41,9 +42,18 @@ from gridcrew_application.evaluation_case_judgments import (
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_content_sources import EvaluationContentSourceReader
 from gridcrew_application.evaluation_cost_sources import EvaluationCostReader, rollup_cost_cases
+from gridcrew_application.evaluation_history_member_sources import (
+    EvaluationHistoryMemberSourceService,
+)
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import EvaluationRuleReader
+from gridcrew_application.evaluation_privacy_openings import EvaluationRunPrivacyOpenings
+from gridcrew_application.evaluation_privacy_sources import (
+    PrivacyCaseSourceFacts,
+    compile_case_privacy_sources,
+    compile_run_privacy_plan,
+)
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_round_latency
@@ -199,6 +209,7 @@ class OriginalCaseSources:
     costs: EvaluationCaseCostSources
     delivery: EvaluationCaseDeliverySources | None
     preparations: EvaluationCasePreparationSources | None = None
+    history_members: EvaluationCaseHistoryMemberSources | None = None
 
 
 class EvaluationAdjudicationService:
@@ -212,13 +223,41 @@ class EvaluationAdjudicationService:
         *,
         deliveries: EvaluationDeliveryReader | None = None,
         preparations: EvaluationPreparationReader | None = None,
+        history_members: EvaluationHistoryMemberSourceService | None = None,
+        privacy_openings: EvaluationRunPrivacyOpenings | None = None,
         current_rules: EvaluationRuleReader,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
         self._deliveries = deliveries
         self._preparations = preparations
+        self._history_members = history_members
+        self._privacy_openings = privacy_openings
+        if history_members is not None and preparations is None:
+            raise InvalidMutation(
+                "History member collection requires independent preparation sources"
+            )
         self._current_rules = current_rules
+
+    async def _opening(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        *,
+        archived: bool = False,
+    ) -> None:
+        opening = record.snapshot.privacy_opening
+        if opening is not None:
+            if self._privacy_openings is None:
+                raise InvalidMutation(
+                    "Original privacy opening requires its current authorized reader"
+                )
+            if archived:
+                await self._privacy_openings.verify_archived(subject, record.snapshot, opening)
+            else:
+                await self._privacy_openings.verify(
+                    subject, record.snapshot, compile_run_privacy_plan(record.snapshot), opening
+                )
 
     def _rules(self, record: EvaluationRunReadRecord) -> FrozenEvaluationRules:
         # Historical unpinned observations remain partial observations; new
@@ -300,12 +339,23 @@ class EvaluationAdjudicationService:
                 if self._preparations is not None
                 else None
             )
+            members = (
+                await self._history_members.read(
+                    subject,
+                    native,
+                    preparations,
+                    delivery=delivery,
+                    capabilities=contents.capabilities,
+                )
+                if self._history_members is not None and preparations is not None
+                else None
+            )
             current = await self._native.read_case(
                 subject, record.snapshot.run_id, round_number, case_id
             )
             if native_model_source_checksum(current) != stamp:
                 raise InvalidMutation("Original native case changed during judgment reads")
-            return OriginalCaseSources(native, contents, costs, delivery, preparations)
+            return OriginalCaseSources(native, contents, costs, delivery, preparations, members)
 
     async def _case(
         self,
@@ -326,12 +376,32 @@ class EvaluationAdjudicationService:
                 journal,
                 delivery=source.delivery,
                 preparations=source.preparations,
+                history_member_claims=source.history_members.claims
+                if source.history_members
+                else None,
+                privacy_sources=compile_case_privacy_sources(
+                    record.snapshot,
+                    record.receipt,
+                    PrivacyCaseSourceFacts(
+                        source.native,
+                        source.contents,
+                        source.delivery,
+                        source.preparations,
+                        source.history_members.inventories,
+                    ),
+                    journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
+                )
+                if source.history_members is not None
+                else None,
                 current_rules=rules,
             )
             return result, source.costs
 
     async def _source_cohort(
-        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        journal: EvaluationJournalReconciliation | None = None,
     ) -> tuple[str, ...]:
         checksums = []
         size = 0
@@ -347,6 +417,20 @@ class EvaluationAdjudicationService:
             }
             if source.preparations is not None:
                 body["preparations"] = source.preparations.model_dump(mode="json")
+            if source.history_members is not None:
+                body["history_members"] = source.history_members.model_dump(mode="json")
+                body["privacy_sources"] = compile_case_privacy_sources(
+                    record.snapshot,
+                    record.receipt,
+                    PrivacyCaseSourceFacts(
+                        source.native,
+                        source.contents,
+                        source.delivery,
+                        source.preparations,
+                        source.history_members.inventories,
+                    ),
+                    journal=journal,
+                ).model_dump(mode="json")
             # A frozen checksum, rather than aliasing the original mutable lookup
             # objects, detects changes during the second complete source read.
             length = len(source.native.model_dump_json().encode()) + len(
@@ -366,15 +450,17 @@ class EvaluationAdjudicationService:
             async with asyncio.timeout(4800):
                 permissions = await self._permissions(subject)
                 record = await self._native._queries._read(subject, run_id)
+                await self._opening(subject, record, archived=True)
                 current = self._installed_rules()
                 journal = await self._journals.reconcile(subject, run_id, collection_id)
-                before = await self._source_cohort(subject, record)
-                if await self._source_cohort(subject, record) != before:
+                before = await self._source_cohort(subject, record, journal)
+                if await self._source_cohort(subject, record, journal) != before:
                     raise InvalidMutation("Original sources changed during archived result recheck")
                 if await self._journals.reconcile(subject, run_id, collection_id) != journal:
                     raise InvalidMutation("Original journal changed during archived result recheck")
                 if await self._native._queries._read(subject, run_id) != record:
                     raise InvalidMutation("Original Run changed during archived result recheck")
+                await self._opening(subject, record, archived=True)
                 if await self._permissions(subject) != permissions:
                     raise AuthorizationDenied("Current IAM changed during archived result recheck")
                 if self._installed_rules() != current:
@@ -398,6 +484,7 @@ class EvaluationAdjudicationService:
             async with asyncio.timeout(3000):
                 permissions = await self._permissions(subject)
                 record = await self._native._queries._read(subject, run_id)
+                await self._opening(subject, record)
                 rules = self._rules(record)
                 journal = await self._journals.reconcile(subject, run_id, collection_id)
                 view = JudgmentJournal(journal)
@@ -441,6 +528,7 @@ class EvaluationAdjudicationService:
     ) -> None:
         if await self._native._queries._read(subject, run_id) != record:
             raise InvalidMutation("Original Run changed during judgment")
+        await self._opening(subject, record)
         if await self._permissions(subject) != permissions:
             raise AuthorizationDenied("Current IAM changed during judgment")
         self._rules(record)
@@ -455,6 +543,7 @@ class EvaluationAdjudicationService:
             async with asyncio.timeout(4800):
                 permissions = await self._permissions(subject)
                 record = await self._native._queries._read(subject, run_id)
+                await self._opening(subject, record)
                 rules = self._rules(record)
                 journal = await self._journals.reconcile(subject, run_id, collection_id)
                 cases = await self._cohort(subject, record, journal, rules)

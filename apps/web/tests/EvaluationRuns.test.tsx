@@ -124,6 +124,7 @@ it.each([
   ["control", "补偿请求或回执"],
   ["plan", "计划请求或返回"],
   ["cognition", "认知请求或返回"],
+  ["member", "不允许的内容或与原始来源不符的字段"],
 ])(
   "explains a native %s mismatch without exposing an internal reason code",
   async (surface, label) => {
@@ -131,7 +132,10 @@ it.each([
     const selected = result.judgment.cases[0]!;
     const privacy = selected.assertions.find((entry) => entry.key === "privacy_and_scope")!;
     privacy.status = "failed";
-    privacy.reason = `evaluation.judgment.original_history_${surface}_content_violation`;
+    privacy.reason =
+      surface === "member"
+        ? "evaluation.judgment.original_history_member_violation"
+        : `evaluation.judgment.original_history_${surface}_content_violation`;
     selected.status = result.judgment.status = result.receipt.document.status = "failed";
     const round = result.judgment.rounds[0]!;
     round.status = "failed";
@@ -145,7 +149,11 @@ it.each([
     fireEvent.click(screen.getAllByRole("button", { name: "查看断言" })[0]!);
     expect(await screen.findByText("隐私与数据范围：失败")).toBeInTheDocument();
     expect(
-      screen.getByText(`任务历史中的${label}与独立保存的原件不一致，需要核查后重新评测。`),
+      screen.getByText(
+        surface === "member"
+          ? `任务历史包含${label}，需要核查后重新评测。`
+          : `任务历史中的${label}与独立保存的原件不一致，需要核查后重新评测。`,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(privacy.reason)).not.toBeInTheDocument();
   },

@@ -5811,6 +5811,16 @@
               }
             ]
           },
+          "history_member_claims": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryMemberClaimsSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "history_plan_contents": {
             "anyOf": [
               {
@@ -5879,6 +5889,16 @@
             ],
             "title": "Position Key",
             "type": "string"
+          },
+          "privacy_sources": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationCasePrivacySources"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "profile": {
             "const": "gridcrew.evaluation.case-judgment.v1",
@@ -5977,6 +5997,74 @@
           "status"
         ],
         "title": "EvaluationCaseJudgment",
+        "type": "object"
+      },
+      "EvaluationCasePrivacySources": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacySourceFaceInventory"
+            },
+            "maxItems": 17,
+            "minItems": 17,
+            "title": "Faces",
+            "type": "array"
+          },
+          "plan_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Checksum",
+            "type": "string"
+          },
+          "privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Privacy",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Checksum",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "plan_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "faces",
+          "source_checksum"
+        ],
+        "title": "EvaluationCasePrivacySources",
         "type": "object"
       },
       "EvaluationCaseProgress": {
@@ -9474,6 +9562,159 @@
         ],
         "type": "string"
       },
+      "HistoryMemberClaimsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Case Privacy",
+            "type": "string"
+          },
+          "claimed_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Claimed Members",
+            "type": "integer"
+          },
+          "duplicate_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Duplicate Members",
+            "type": "integer"
+          },
+          "expected_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Expected Members",
+            "type": "integer"
+          },
+          "mismatched_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Mismatched Members",
+            "type": "integer"
+          },
+          "missing_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Missing Members",
+            "type": "integer"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "original_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-member-claims-summary.v1",
+            "default": "gridcrew.evaluation.history-member-claims-summary.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "report_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Report Checksum",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_count": {
+            "maximum": 1056.0,
+            "minimum": 0.0,
+            "title": "Run Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "not_recheckable",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "unexpected_members": {
+            "maximum": 1107296256.0,
+            "minimum": 0.0,
+            "title": "Unexpected Members",
+            "type": "integer"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemberUnverified"
+            },
+            "maxItems": 32,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemberViolation"
+            },
+            "maxItems": 32,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "native_source_checksum",
+          "original_source_checksum",
+          "verifier_checksum",
+          "report_checksum",
+          "run_count",
+          "expected_members",
+          "claimed_members",
+          "missing_members",
+          "duplicate_members",
+          "unexpected_members",
+          "mismatched_members",
+          "status"
+        ],
+        "title": "HistoryMemberClaimsSummary",
+        "type": "object"
+      },
       "HistoryPlanCarrierCounts": {
         "additionalProperties": false,
         "properties": {
@@ -10713,6 +10954,28 @@
         },
         "title": "LogoutResult",
         "type": "object"
+      },
+      "MemberUnverified": {
+        "enum": [
+          "member_inventory_incomplete",
+          "members_without_allowed_source",
+          "member_claim_inventory_differs",
+          "native_run_member_inventory_differs",
+          "native_member_inventory_invalid",
+          "native_member_verifier_unavailable"
+        ],
+        "type": "string"
+      },
+      "MemberViolation": {
+        "enum": [
+          "native_member_violation",
+          "private_key_material",
+          "bearer_credential_material",
+          "credential_field_material",
+          "independent_original_content_differs",
+          "private_business_text_in_history"
+        ],
+        "type": "string"
       },
       "MemoryPolicyDefinition": {
         "additionalProperties": false,
@@ -11981,6 +12244,160 @@
           "membership_version"
         ],
         "title": "PrincipalView",
+        "type": "object"
+      },
+      "PrivacySourceFace": {
+        "enum": [
+          "native_histories",
+          "raw_history_members",
+          "model_calls",
+          "model_attempts",
+          "model_sends",
+          "model_receipts",
+          "capability_registrations",
+          "capability_dispatches",
+          "capability_results",
+          "delivery",
+          "journal",
+          "original_objects",
+          "historical_authorization",
+          "process_roster",
+          "process_outputs",
+          "telemetry",
+          "read_exports"
+        ],
+        "type": "string"
+      },
+      "PrivacySourceFaceInventory": {
+        "additionalProperties": false,
+        "properties": {
+          "differing_member_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 65536,
+            "title": "Differing Member Ids",
+            "type": "array"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PrivacySourceMember"
+                },
+                "maxItems": 65536,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "face": {
+            "$ref": "#/components/schemas/PrivacySourceFace"
+          },
+          "missing_member_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 65536,
+            "title": "Missing Member Ids",
+            "type": "array"
+          },
+          "observed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PrivacySourceMember"
+            },
+            "maxItems": 65536,
+            "title": "Observed",
+            "type": "array"
+          },
+          "privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Privacy",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "inventory_observed",
+              "zero_members_proven",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unavailable_codes": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Unavailable Codes",
+            "type": "array"
+          },
+          "unexpected_member_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 65536,
+            "title": "Unexpected Member Ids",
+            "type": "array"
+          },
+          "zero_basis_checksums": {
+            "default": [],
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Zero Basis Checksums",
+            "type": "array"
+          }
+        },
+        "required": [
+          "face",
+          "expected",
+          "status"
+        ],
+        "title": "PrivacySourceFaceInventory",
+        "type": "object"
+      },
+      "PrivacySourceMember": {
+        "additionalProperties": false,
+        "properties": {
+          "member_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "source_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Checksum"
+          }
+        },
+        "required": [
+          "member_id",
+          "source_checksum"
+        ],
+        "title": "PrivacySourceMember",
         "type": "object"
       },
       "PromptTemplateDefinition": {

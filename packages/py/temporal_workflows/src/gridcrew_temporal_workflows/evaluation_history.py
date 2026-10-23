@@ -10,6 +10,7 @@ from typing import TypeVar, cast
 from uuid import UUID
 
 from gridcrew_contracts.cognition import CognitiveStepResult
+from gridcrew_contracts.evaluation_history_members import NativeHistoryMemberInventory
 from gridcrew_contracts.evaluation_native import (
     EvaluationNativeActivity,
     EvaluationNativeRun,
@@ -71,6 +72,7 @@ from temporalio.client import (
 from temporalio.service import RPCError
 
 from gridcrew_temporal_workflows.constants import (
+    APPROVAL_WORKFLOW_NAME,
     TASK_COMPENSATE_ACTIVITY_NAME,
     TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
     TASK_PREPARE_ACTIVITY_NAME,
@@ -80,6 +82,7 @@ from gridcrew_temporal_workflows.constants import (
 )
 from gridcrew_temporal_workflows.evaluation_history_boundary import observe_history_boundary
 from gridcrew_temporal_workflows.evaluation_history_descendants import observe_history_descendants
+from gridcrew_temporal_workflows.evaluation_history_members import observe_history_members
 from gridcrew_temporal_workflows.evaluation_revisions import EvaluationInputHistory
 from gridcrew_temporal_workflows.evaluation_timings import extract_native_timings
 from gridcrew_temporal_workflows.history import verify_worker_build_history
@@ -209,6 +212,96 @@ class TemporalEvaluationHistoryReader:
         decode_json(payload.data, max_bytes=262144, max_depth=24, max_nodes=32768)
         values = await self._client.data_converter.decode(payloads.payloads, [cls])
         return cast(T, values[0])
+
+    async def read_members(
+        self,
+        target: EvaluationNativeTarget,
+        *,
+        expected_history_checksum: str,
+        workflow_type: str = TASK_WORKFLOW_NAME,
+    ) -> NativeHistoryMemberInventory:
+        """Read the complete original again for field-level source claims.
+
+        The caller owns current Task/approval read fences and compares this
+        result to the already collected case. This reader never writes an
+        archive or embeds its large private inventory into a public view.
+        """
+        target = EvaluationNativeTarget.model_validate(target.model_dump())
+        if (
+            self._client.namespace != target.namespace
+            or workflow_type not in {TASK_WORKFLOW_NAME, APPROVAL_WORKFLOW_NAME}
+            or re.fullmatch(r"[0-9a-f]{64}", expected_history_checksum) is None
+        ):
+            raise EvaluationNativeUnavailable("evaluation.native.member_target_mismatch")
+
+        def signature(value: WorkflowExecutionDescription) -> tuple[object, ...]:
+            if (
+                (value.namespace, value.id, value.run_id, value.workflow_type, value.task_queue)
+                != (
+                    target.namespace,
+                    target.workflow_id,
+                    target.run_id,
+                    workflow_type,
+                    TASK_WORKFLOW_TASK_QUEUE,
+                )
+                or not 1 <= value.history_length <= 4096
+                or value.status not in _CLOSE
+                or value.start_time is None
+                or value.start_time.tzinfo is None
+                or value.close_time is None
+                or value.close_time.tzinfo is None
+                or value.close_time < value.start_time
+            ):
+                raise EvaluationNativeUnavailable("evaluation.native.member_execution_mismatch")
+            return (value.status, value.history_length, value.start_time, value.close_time)
+
+        try:
+            async with asyncio.timeout(10):
+                handle = self._client.get_workflow_handle(target.workflow_id, run_id=target.run_id)
+                description = await handle.describe(rpc_timeout=timedelta(seconds=2))
+                before = signature(description)
+                events: list[HistoryEvent] = []
+                digest, size = hashlib.sha256(b"gridcrew.native.events.v1\0"), 0
+                async for event in handle.fetch_history_events(
+                    page_size=128, wait_new_event=False, rpc_timeout=timedelta(seconds=2)
+                ):
+                    raw = event.SerializeToString(deterministic=True)
+                    size += len(raw)
+                    if len(events) >= 4096 or size > 8388608 or event.event_id != len(events) + 1:
+                        raise EvaluationNativeUnavailable("evaluation.native.member_history_bound")
+                    digest.update(len(raw).to_bytes(4, "big") + raw)
+                    events.append(event)
+                after = signature(await handle.describe(rpc_timeout=timedelta(seconds=2)))
+                if (
+                    before != after
+                    or len(events) != before[1]
+                    or digest.hexdigest() != expected_history_checksum
+                ):
+                    raise EvaluationNativeUnavailable("evaluation.native.member_history_changed")
+                assert description.status is not None  # Validated by signature before I/O.
+                close_field = _CLOSE[description.status][1]
+                closes = {field for _, field in _CLOSE.values()}
+                if (
+                    not events[0].HasField("workflow_execution_started_event_attributes")
+                    or events[-1].WhichOneof("attributes") != close_field
+                    or any(e.WhichOneof("attributes") in closes for e in events[:-1])
+                    or any(
+                        e.HasField("workflow_execution_started_event_attributes")
+                        for e in events[1:]
+                    )
+                    or events[0].event_time.ToDatetime(tzinfo=UTC) != description.start_time
+                    or events[-1].event_time.ToDatetime(tzinfo=UTC) != description.close_time
+                ):
+                    raise EvaluationNativeUnavailable("evaluation.native.member_execution_boundary")
+                return observe_history_members(
+                    events, target=target, history_checksum=expected_history_checksum
+                )
+        except EvaluationNativeUnavailable:
+            raise
+        except (ValueError, TypeError, RPCError, TimeoutError):
+            raise EvaluationNativeUnavailable(
+                "evaluation.native.member_source_unavailable"
+            ) from None
 
     async def read_run(
         self,

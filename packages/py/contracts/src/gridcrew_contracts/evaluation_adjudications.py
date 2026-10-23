@@ -11,12 +11,14 @@ from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
 from gridcrew_contracts.evaluation_history_cognition import HistoryCognitionContentObservation
 from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
+from gridcrew_contracts.evaluation_history_member_claims import HistoryMemberClaimsSummary
 from gridcrew_contracts.evaluation_history_plans import HistoryPlanContentObservation
 from gridcrew_contracts.evaluation_history_preparations import HistoryPreparationContentObservation
 from gridcrew_contracts.evaluation_history_registrations import (
     HistoryRegistrationContentObservation,
 )
 from gridcrew_contracts.evaluation_history_task_inputs import HistoryTaskInputContentObservation
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
 JudgmentStatus = Literal["passed", "failed", "unknown"]
@@ -121,6 +123,12 @@ class EvaluationCaseJudgment(FrozenContract):
     history_cognition_contents: HistoryCognitionContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    history_member_claims: HistoryMemberClaimsSummary | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    privacy_sources: EvaluationCasePrivacySources | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None
@@ -156,6 +164,28 @@ class EvaluationCaseJudgment(FrozenContract):
             and self.timing.native_source_checksum != self.native_source_checksum
         ):
             raise ValueError("Case timing belongs to a different native source")
+        owner = (self.run_id, self.run_checksum, self.round_number, self.case_id, self.task_id)
+        for source in (self.history_member_claims, self.privacy_sources):
+            if (
+                source is not None
+                and (
+                    source.run_id,
+                    source.run_checksum,
+                    source.round_number,
+                    source.case_id,
+                    source.task_id,
+                )
+                != owner
+            ):
+                raise ValueError("Privacy source inventory belongs to another original case")
+        members = self.history_member_claims
+        if members is not None:
+            if members.native_source_checksum != self.native_source_checksum:
+                raise ValueError("History members belong to another original native source")
+            if (members.status == "failed" or members.violation_codes) and next(
+                v for v in self.assertions if v.key == "privacy_and_scope"
+            ).status != "failed":
+                raise ValueError("Known History member violations must remain failed")
         contents = self.history_delivery_contents
         if contents is not None:
             if (

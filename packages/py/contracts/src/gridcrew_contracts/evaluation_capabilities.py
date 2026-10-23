@@ -16,7 +16,13 @@ from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSource
 from gridcrew_contracts.evaluation_native import NativeActivityState
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.publication_authorizations import HistoricalPublicationAuthorization
-from gridcrew_contracts.task_agent import TaskAgentNativeAttempt
+from gridcrew_contracts.task_agent import (
+    TaskAgentNativeAttempt,
+    TaskAgentReceipt,
+    TaskAgentStepRequest,
+)
+from gridcrew_contracts.task_agent_approval import TaskAgentApprovalPreviewReference
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 from gridcrew_contracts.tool_authorizations import HistoricalToolAuthorization
 
 
@@ -100,6 +106,12 @@ class HistoricalCapabilityActivity(FrozenContract):
     state: NativeActivityState
     failure_code: LogicalKey | None
     registration_ids: tuple[UUID, ...] = Field(max_length=128)
+    original_request: TaskAgentStepRequest | TaskPublicationPreviewRequest | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+    original_result: TaskAgentReceipt | TaskAgentApprovalPreviewReference | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
 
 class EvaluationCaseCapabilitySources(FrozenContract):

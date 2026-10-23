@@ -20,9 +20,12 @@ from gridcrew_application import (
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_journals import EvaluationRunJournalOpenings
+from gridcrew_application.evaluation_privacy_openings import EvaluationRunPrivacyOpenings
+from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, EvaluationRunSource
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyOpening
 from gridcrew_contracts.evaluation_runs import (
     EVALUATION_RUN_NAMESPACE,
     EvaluationCaseTaskReference,
@@ -42,6 +45,7 @@ from gridcrew_persistence.assembly_models import (
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
 from gridcrew_persistence.evaluation_journals import require_opening_pin
+from gridcrew_persistence.evaluation_privacy_openings import require_privacy_opening_pin
 from gridcrew_persistence.evaluation_run_models import (
     EvaluationCaseTask,
     EvaluationRound,
@@ -76,10 +80,12 @@ class SqlEvaluationRunStore:
         journals: EvaluationRunJournalOpenings | None = None,
         *,
         admission: RunAdmission | None = None,
+        privacy_openings: EvaluationRunPrivacyOpenings | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journals = journals
         self._admission = admission
+        self._privacy_openings = privacy_openings
 
     @classmethod
     def from_engine(
@@ -89,12 +95,14 @@ class SqlEvaluationRunStore:
         journals: EvaluationRunJournalOpenings | None = None,
         *,
         admission: RunAdmission | None = None,
+        privacy_openings: EvaluationRunPrivacyOpenings | None = None,
     ) -> "SqlEvaluationRunStore":
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
             authority,
             journals,
             admission=admission,
+            privacy_openings=privacy_openings,
         )
 
     async def create(
@@ -131,9 +139,11 @@ class SqlEvaluationRunStore:
                     or existing.request_key != key
                     or existing.request_hash != request_hash
                     or EvaluationRunSnapshot.model_validate(existing.snapshot).model_dump(
-                        mode="json", exclude={"journal_opening"}
+                        mode="json", exclude={"journal_opening", "privacy_opening"}
                     )
-                    != snapshot.model_dump(mode="json", exclude={"journal_opening"})
+                    != snapshot.model_dump(
+                        mode="json", exclude={"journal_opening", "privacy_opening"}
+                    )
                     or existing.checksum != payload_checksum(existing.snapshot)
                 ):
                     raise IdempotencyConflict(
@@ -146,6 +156,7 @@ class SqlEvaluationRunStore:
                     subject, original, source.suite.snapshot.definition.environments
                 )
                 await require_opening_pin(session, original, context.principal_id)
+                await self._verify_privacy_opening(session, subject, original)
                 await self._assignment_fence(subject, source)
                 return await self._receipt(session, existing)
             pool = await session.scalar(
@@ -170,6 +181,16 @@ class SqlEvaluationRunStore:
                     "journal_opening": opening.model_dump(mode="json"),
                 }
             )
+            if self._privacy_openings is not None:
+                privacy = EvaluationPrivacyOpening.model_validate(
+                    await self._privacy_openings.capture(
+                        subject, snapshot, compile_run_privacy_plan(snapshot)
+                    )
+                )
+                snapshot = EvaluationRunSnapshot.model_validate(
+                    {**snapshot.model_dump(), "privacy_opening": privacy}
+                )
+                await self._verify_privacy_opening(session, subject, snapshot)
             # No Task, funding account or dispatch intent exists until the actual
             # independent boundary and M1 bytes have been fixed and re-authorized.
             await require_opening_pin(session, snapshot, context.principal_id)
@@ -323,6 +344,7 @@ class SqlEvaluationRunStore:
                 subject, snapshot, source.suite.snapshot.definition.environments
             )
             await require_opening_pin(session, snapshot, context.principal_id)
+            await self._verify_privacy_opening(session, subject, snapshot)
             if self._admission is not None:
                 await self._admission(session, source)
             # Readiness includes external/native reads. It must not move the last
@@ -330,6 +352,26 @@ class SqlEvaluationRunStore:
             await self._current_sources(session, source)
             await self._assignment_fence(subject, source)
             return receipt
+
+    async def _verify_privacy_opening(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        snapshot: EvaluationRunSnapshot,
+    ) -> None:
+        if snapshot.privacy_opening is None:
+            # Old runs remain explicitly without this origin. Never create a
+            # new opening while recovering an already assigned run.
+            return
+        if self._privacy_openings is None:
+            raise InvalidMutation("Evaluation privacy opening reader is not configured")
+        await self._privacy_openings.verify(
+            subject,
+            snapshot,
+            compile_run_privacy_plan(snapshot),
+            snapshot.privacy_opening,
+        )
+        await require_privacy_opening_pin(session, snapshot, subject.principal_id)
 
     async def _assignment_fence(
         self,
