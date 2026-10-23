@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, PayloadReference, non_nil_uuid
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 
 
 class TaskAgentInputManifest(FrozenContract):
@@ -60,6 +61,9 @@ class TaskAgentPreparationDocument(FrozenContract):
     workflow_build_id: NativeReference
     prepared_at: AwareDatetime
     bootstrap: TaskAgentBootstrap
+    native_snapshot: TaskAgentPreparationSnapshot | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @model_validator(mode="after")
     def fixed_initial_step(self) -> Self:
@@ -67,6 +71,13 @@ class TaskAgentPreparationDocument(FrozenContract):
         non_nil_uuid(self.task_id, "task_id")
         inputs = self.bootstrap.inputs
         c = inputs.context
+        if self.native_snapshot is not None and (
+            self.native_snapshot.result.agent != self.bootstrap
+            or self.native_snapshot.request.continuation is not None
+            or self.native_snapshot.request.agent_continuation is not None
+            or self.native_snapshot.request.run_generation != 1
+        ):
+            raise ValueError("Initial preparation snapshot differs from its original bootstrap")
         if (
             (c.scope.tenant_id, c.owner_id) != (self.tenant_id, self.task_id)
             or c.owner_type != "task"

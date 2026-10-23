@@ -1,3 +1,5 @@
+- [M3 准备载荷与独立原件核验](../tasks/GridCrew_M3_S5_准备输入与结果原件核验执行记录.md) - 同一准备事务私有快照、当前读取与六类载荷比较；保留旧原件，未新增执行或授权内核。
+
 - [M3 评测发布 Activity 异常边界](../tasks/GridCrew_M3_S5_评测发布异常与原生历史边界修复执行记录.md) - 明确宿主边界、固定未确认错误与原 SDK 重试 metadata，心跳不能覆盖原拒绝／取消；不改变 Workflow、converter 或旧 History。
 
 - [M3 预留追踪头边界修复](../tasks/GridCrew_M3_S5_Temporal追踪头边界修复执行记录.md) - 依 SDK 双类扩展限制有界 traceparent、保留其他业务头与原始 History；不新增执行／授权内核，完整隐私继续取证。

@@ -4,12 +4,70 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_adjudications import aggregate_case_judgments
+from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
+
+
+class PreparationPort:
+    """Empty original envelopes only; no claim that preparation has been verified."""
+
+    def __init__(self, *, change: bool = False) -> None:
+        self.reads = 0
+        self.change = change
+
+    async def read(
+        self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
+    ) -> EvaluationCasePreparationSources:
+        self.reads += 1
+        return EvaluationCasePreparationSources(
+            run_id=source.run_id,
+            run_checksum=source.run_checksum,
+            round_number=source.round_number,
+            case_id=source.case_id,
+            task_id=source.task_id,
+            native_source_checksum=native_model_source_checksum(source),
+            source_checksum=("c" if self.change and self.reads > 180 else "b") * 64,
+            preparations=(),
+        )
+
+
+async def test_case_consumer_reads_preparation_sources_and_preserves_unknown(
+    tmp_path: Path,
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+    port = PreparationPort()
+    x.service._preparations = port
+    p = next(iter(x.cases.values()))
+    result = await x.service.read_case(
+        x.f.subject,
+        x.f.identity,
+        p.native.round_number,
+        p.native.case_id,
+        x.journal.closing.collection_id,
+    )
+    assert port.reads == 2
+    assert result.history_preparation_contents is not None
+    assert result.history_preparation_contents.status == "not_recheckable"
+    assert result.publication_qualification == "not_issued"
+
+
+async def test_archived_source_fences_include_complete_preparation_source_cohort(
+    tmp_path: Path,
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+    port = PreparationPort(change=True)
+    x.service._preparations = port
+    with pytest.raises(InvalidMutation, match="changed during archived"):
+        await x.service.authorize_archived_sources(
+            x.f.subject, x.f.identity, x.journal.closing.collection_id
+        )
+    assert port.reads == 360
 
 
 async def test_full_original_cohort_reads_every_case_twice_and_never_issues_release_permission(
@@ -133,6 +191,7 @@ async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() 
     from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
     from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
     from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
+    from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
     from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
     from pydantic import SecretStr
     from sqlalchemy.ext.asyncio import create_async_engine
@@ -153,6 +212,7 @@ async def test_worker_factory_uses_actual_original_sql_native_and_m1_adapters() 
         )
         assert isinstance(result._contents, SqlEvaluationContentSources)
         assert isinstance(result._costs, SqlEvaluationCostSources)
+        assert isinstance(result._preparations, SqlEvaluationPreparationSources)
         assert isinstance(result._journals, EvaluationJournalReconciliationService)
         decisions = result._contents._inventory._decisions
         requests = result._journals._requests

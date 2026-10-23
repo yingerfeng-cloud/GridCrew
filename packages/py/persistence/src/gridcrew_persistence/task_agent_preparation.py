@@ -50,6 +50,7 @@ from gridcrew_contracts.task_agent_inputs import (
     TaskAgentInputManifest,
     TaskAgentPreparationDocument,
 )
+from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 from gridcrew_contracts.task_agent_resume import (
     TaskAgentResumeDocument,
     TaskAgentResumeRequest,
@@ -101,6 +102,35 @@ from gridcrew_persistence.task_agent_preparation_facts import (
     resume_preparation_operation_id as resume_preparation_operation_id,
 )
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
+
+
+def _prepared_result(
+    task: Task, release: EmployeeRelease, bootstrap: TaskAgentBootstrap, input_count: int
+) -> PrepareTaskActivityResult:
+    return PrepareTaskActivityResult(
+        task_id=task.id,
+        input_digest=bootstrap.inputs.context.input_digest,
+        employee_release_checksum=release.checksum,
+        input_count=input_count,
+        requester_principal_id=task.requester_principal_id,
+        approval_required=bootstrap.require_approval,
+        risk_level=cast(TaskRiskLevel, task.risk_level),
+        agent=bootstrap,
+    )
+
+
+def _capture_snapshot(
+    operation: ActivityOperation | None,
+    request: TaskWorkflowInput,
+    result: PrepareTaskActivityResult,
+) -> TaskAgentPreparationSnapshot | None:
+    # Retrying an old applied operation must not rewrite its original receipt.
+    if operation is not None and (
+        not isinstance(operation.external_receipt, dict)
+        or operation.external_receipt.get("native_snapshot") is None
+    ):
+        return None
+    return TaskAgentPreparationSnapshot(request=request, result=result)
 
 
 class SqlTaskAgentPreparer:
@@ -287,8 +317,12 @@ class SqlTaskAgentPreparer:
                 "max_automatic_seconds": (resume.remaining_microseconds + 999_999) // 1_000_000,
             }
         )
+        result = _prepared_result(task, release, bootstrap, len(refs))
         document = TaskAgentResumeDocument(
-            request=resume, previous_preparation_checksum=old_sha, bootstrap=bootstrap
+            request=resume,
+            previous_preparation_checksum=old_sha,
+            bootstrap=bootstrap,
+            native_snapshot=_capture_snapshot(operation, request, result),
         )
         digest, request_sha = (
             payload_checksum(document.model_dump(mode="json")),
@@ -356,16 +390,7 @@ class SqlTaskAgentPreparer:
             detail_code=None,
             run_sequence=request.projection_sequence,
         )
-        return PrepareTaskActivityResult(
-            task_id=task.id,
-            input_digest=inputs.context.input_digest,
-            employee_release_checksum=release.checksum,
-            input_count=len(refs),
-            requester_principal_id=task.requester_principal_id,
-            approval_required=bootstrap.require_approval,
-            risk_level=cast(TaskRiskLevel, task.risk_level),
-            agent=bootstrap,
-        )
+        return result
 
     async def _restore(
         self,
@@ -411,8 +436,12 @@ class SqlTaskAgentPreparer:
             if not isinstance(previous, TaskAgentRestoreDocument):
                 raise IdempotencyConflict("Restoration identity names a different preparation")
             started = previous.restored_at
+        result = _prepared_result(task, release, bootstrap, len(inputs.input_references))
         restored = TaskAgentRestoreDocument(
-            request=request, bootstrap=bootstrap, restored_at=started
+            request=request,
+            bootstrap=bootstrap,
+            restored_at=started,
+            native_snapshot=_capture_snapshot(operation, request, result),
         )
         digest, request_sha = (
             payload_checksum(restored.model_dump(mode="json")),
@@ -466,16 +495,7 @@ class SqlTaskAgentPreparer:
             detail_code=None,
             run_sequence=request.projection_sequence,
         )
-        return PrepareTaskActivityResult(
-            task_id=task.id,
-            input_digest=c.input_digest,
-            employee_release_checksum=release.checksum,
-            input_count=len(inputs.input_references),
-            requester_principal_id=task.requester_principal_id,
-            approval_required=bootstrap.require_approval,
-            risk_level=cast(TaskRiskLevel, task.risk_level),
-            agent=bootstrap,
-        )
+        return result
 
     async def _prepare(
         self,
@@ -752,7 +772,14 @@ class SqlTaskAgentPreparer:
                     run_id,
                 ) or operation.external_receipt is None:
                     raise IdempotencyConflict("Original Task preparation is unavailable or differs")
-                previous = TaskAgentPreparationDocument.model_validate(operation.external_receipt)
+                try:
+                    previous = TaskAgentPreparationDocument.model_validate(
+                        operation.external_receipt
+                    )
+                except ValueError:
+                    raise IdempotencyConflict(
+                        "Original Task preparation document is invalid"
+                    ) from None
                 if operation.result_digest != payload_checksum(previous.model_dump(mode="json")):
                     raise IdempotencyConflict("Original Task preparation checksum differs")
             started = previous.prepared_at if previous is not None else now
@@ -821,6 +848,7 @@ class SqlTaskAgentPreparer:
                     else None
                 ),
             )
+            result = _prepared_result(task, release, bootstrap, len(expected))
             document = TaskAgentPreparationDocument(
                 tenant_id=task.tenant_id,
                 task_id=task.id,
@@ -830,6 +858,7 @@ class SqlTaskAgentPreparer:
                 workflow_build_id=chain.worker_build_id,
                 prepared_at=started,
                 bootstrap=bootstrap,
+                native_snapshot=_capture_snapshot(operation, request, result),
             )
             if now < started or now >= inputs.deadline:
                 raise InvalidMutation("Original Task preparation automatic deadline expired")
@@ -874,16 +903,7 @@ class SqlTaskAgentPreparer:
                 detail_code=None,
                 run_sequence=request.projection_sequence,
             )
-            return PrepareTaskActivityResult(
-                task_id=task.id,
-                input_digest=task.input_digest,
-                employee_release_checksum=release.checksum,
-                input_count=len(expected),
-                requester_principal_id=task.requester_principal_id,
-                approval_required=bootstrap.require_approval,
-                risk_level=cast(TaskRiskLevel, task.risk_level),
-                agent=bootstrap,
-            )
+            return result
 
     async def _policy(
         self,

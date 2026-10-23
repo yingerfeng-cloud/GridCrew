@@ -10,6 +10,7 @@ from gridcrew_contracts.assembly import Checksum, FrozenContract
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.task_agent import TaskAgentBootstrap, TaskAgentPlanAdmission
+from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 from gridcrew_contracts.task_commands import InputRevisionOutcome
 
 
@@ -98,8 +99,16 @@ class TaskAgentResumeDocument(FrozenContract):
     request: TaskAgentResumeRequest
     previous_preparation_checksum: Checksum
     bootstrap: TaskAgentBootstrap
+    native_snapshot: TaskAgentPreparationSnapshot | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @model_validator(mode="after")
     def no_reset(self) -> Self:
         self.request.validate_bootstrap(self.bootstrap)
+        if self.native_snapshot is not None and (
+            self.native_snapshot.request != self.request.request
+            or self.native_snapshot.result.agent != self.bootstrap
+        ):
+            raise ValueError("Resume preparation snapshot differs from its original request")
         return self

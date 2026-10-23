@@ -34,6 +34,7 @@ from gridcrew_contracts.evaluation_native import (
     NativePlanFact,
     NativeStepFact,
 )
+from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
@@ -48,6 +49,9 @@ from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
+from gridcrew_application.evaluation_history_preparations import (
+    observe_history_preparation_contents,
+)
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
@@ -110,6 +114,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_input_rechecks.py",
                         "evaluation_history_boundaries.py",
                         "evaluation_history_deliveries.py",
+                        "evaluation_history_preparations.py",
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
                         "historical_model_authorization.py",
@@ -143,6 +148,12 @@ def case_judgment_verifier_checksum() -> str:
                         "task_delivery_authorizations.py",
                         "evaluation_history_boundary.py",
                         "evaluation_history_deliveries.py",
+                        "evaluation_history_preparations.py",
+                        "evaluation_preparations.py",
+                        "task_agent_preparation_snapshot.py",
+                        "task_agent_inputs.py",
+                        "task_agent_resume.py",
+                        "task_agent_checkpoint.py",
                         "execution.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
@@ -166,6 +177,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_delivery_sources.py",
                         "evaluation_delivery_reads.py",
                         "task_agent_delivery_publication.py",
+                        "task_agent_preparation.py",
+                        "task_agent_preparation_facts.py",
+                        "evaluation_preparation_sources.py",
                     ),
                 ),
             )
@@ -250,6 +264,7 @@ def adjudicate_original_case(
     journal: EvaluationJournalReconciliation | JudgmentJournal,
     *,
     delivery: EvaluationCaseDeliverySources | None = None,
+    preparations: EvaluationCasePreparationSources | None = None,
     current_rules: FrozenEvaluationRules | None = None,
 ) -> EvaluationCaseJudgment:
     # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
@@ -453,6 +468,16 @@ def adjudicate_original_case(
     approval_violation = approval_authorization_violation(native)
     if history_violation or tool_violation or approval_violation:
         privacy_status = "failed"
+    history_preparation_contents = (
+        observe_history_preparation_contents(native, preparations)
+        if preparations is not None
+        else None
+    )
+    if (
+        history_preparation_contents is not None
+        and history_preparation_contents.status == "differs_original"
+    ):
+        privacy_status = "failed"
     message_sources = decisions.message_sources
     if message_sources is not None:
         if message_sources.verifier_checksum != message_reconstruction_verifier_checksum():
@@ -644,6 +669,9 @@ def adjudicate_original_case(
         else "evaluation.judgment.original_history_delivery_content_violation"
         if history_delivery_contents is not None
         and history_delivery_contents.status == "differs_original"
+        else "evaluation.judgment.original_history_preparation_content_violation"
+        if history_preparation_contents is not None
+        and history_preparation_contents.status == "differs_original"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -680,6 +708,7 @@ def adjudicate_original_case(
         verifier_checksum=case_judgment_verifier_checksum(),
         timing=timing,
         history_delivery_contents=history_delivery_contents,
+        history_preparation_contents=history_preparation_contents,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

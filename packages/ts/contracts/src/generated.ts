@@ -5712,6 +5712,9 @@ export interface components {
       /** Expectation Checksum */
       expectation_checksum: string;
       history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
+      history_preparation_contents?:
+        | components["schemas"]["HistoryPreparationContentObservation"]
+        | null;
       /** Journal Source Checksum */
       journal_source_checksum: string;
       /** Model Send Count */
@@ -7150,6 +7153,76 @@ export interface components {
       | "delivery_result_differs_original"
       | "record_result_input_differs_original"
       | "workflow_result_differs_original";
+    /** HistoryPreparationCarrierCounts */
+    HistoryPreparationCarrierCounts: {
+      carrier: components["schemas"]["PreparationCarrier"];
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryPreparationContentObservation */
+    HistoryPreparationContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryPreparationCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Preparation Source Checksum */
+      preparation_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-preparation-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-preparation-contents.v1";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["PreparationUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["PreparationViolation"][];
+    };
     /** ImportAcceptanceEmployeeReleaseRequest */
     ImportAcceptanceEmployeeReleaseRequest: {
       /**
@@ -7870,6 +7943,38 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** @enum {string} */
+    PreparationCarrier:
+      | "initial_request"
+      | "initial_result"
+      | "resume_request"
+      | "resume_result"
+      | "restore_request"
+      | "restore_result";
+    /** @enum {string} */
+    PreparationUnverified:
+      | "initial_request_native_unavailable"
+      | "initial_request_original_unavailable"
+      | "initial_result_native_unavailable"
+      | "initial_result_original_unavailable"
+      | "resume_request_native_unavailable"
+      | "resume_request_original_unavailable"
+      | "resume_result_native_unavailable"
+      | "resume_result_original_unavailable"
+      | "restore_request_native_unavailable"
+      | "restore_request_original_unavailable"
+      | "restore_result_native_unavailable"
+      | "restore_result_original_unavailable"
+      | "preparation_inventory_empty"
+      | "preparation_original_inventory_unmatched";
+    /** @enum {string} */
+    PreparationViolation:
+      | "initial_request_differs_original"
+      | "initial_result_differs_original"
+      | "resume_request_differs_original"
+      | "resume_result_differs_original"
+      | "restore_request_differs_original"
+      | "restore_result_differs_original";
     /** PreviewCandidateEvaluation */
     PreviewCandidateEvaluation: {
       /** Candidate Checksum */

@@ -81,6 +81,7 @@ async def test_fixed_human_assignment_is_projected_only_for_new_preparations(
         op = next(iter(f.operations.values()))
         old = deepcopy(op.external_receipt)
         assert old is not None
+        old.pop("native_snapshot", None)
         bootstrap = old["bootstrap"]
         assert isinstance(bootstrap, dict)
         bootstrap.pop("human_approval")

@@ -224,7 +224,7 @@ async def test_legacy_preparation_without_metadata_id_is_reused_without_rewritin
     legacy_bootstrap = op.external_receipt["bootstrap"]
     assert isinstance(legacy_bootstrap, dict)
     op.external_receipt = {
-        **op.external_receipt,
+        **{k: v for k, v in op.external_receipt.items() if k != "native_snapshot"},
         "bootstrap": {k: v for k, v in legacy_bootstrap.items() if k != "preparation_operation_id"},
     }
     op.result_digest = payload_checksum(op.external_receipt)

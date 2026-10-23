@@ -6,6 +6,7 @@ from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
+from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -34,5 +35,8 @@ def evaluation_adjudications(
         evaluation_journal_reconciliation(settings, engine, client, counters=counters),
         reader._inventory._authorization,
         deliveries=SqlEvaluationDeliverySources(reader),
+        preparations=SqlEvaluationPreparationSources(
+            reader._inventory._sessions, reader._inventory._authorization, reader._inventory._tasks
+        ),
         current_rules=pinned_evaluation_rules,
     )

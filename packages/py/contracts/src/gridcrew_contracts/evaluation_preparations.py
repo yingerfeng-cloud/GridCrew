@@ -1,0 +1,117 @@
+"""Private original SQL preparation sources; no live execution or qualification."""
+
+import hashlib
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import Field, model_validator
+
+from gridcrew_contracts.assembly import Checksum, FrozenContract
+from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
+from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.task_agent_checkpoint import TaskAgentRestoreDocument
+from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
+from gridcrew_contracts.task_agent_resume import TaskAgentResumeDocument
+
+type PreparationDocument = Annotated[
+    TaskAgentPreparationDocument | TaskAgentResumeDocument | TaskAgentRestoreDocument,
+    Field(discriminator="profile"),
+]
+
+
+class HistoricalTaskPreparation(FrozenContract):
+    operation_id: UUID
+    native_run_id: NativeReference
+    receipt_checksum: Checksum
+    row_checksum: Checksum
+    document: PreparationDocument = Field(repr=False)
+
+    @model_validator(mode="after")
+    def original_receipt(self) -> Self:
+        if self.document.bootstrap.preparation_operation_id not in {None, self.operation_id} or (
+            hashlib.sha256(assembly_bytes(self.document.model_dump(mode="json"))).hexdigest()
+            != self.receipt_checksum
+        ):
+            raise ValueError("Historical preparation differs from its original operation receipt")
+        return self
+
+    def validate_target(self, target: EvaluationNativeTarget) -> None:
+        """Check the immutable owner, preserving multiple revisions within one Run."""
+        doc = self.document
+        c = doc.bootstrap.inputs.context
+        if (
+            self.native_run_id,
+            c.scope.tenant_id,
+            c.scope.organization_id,
+            c.scope.workspace_id,
+            c.owner_type,
+            c.owner_id,
+            c.actor_principal_id,
+            c.run_generation,
+            c.release.checksum,
+        ) != (
+            target.run_id,
+            target.tenant_id,
+            target.organization_id,
+            target.workspace_id,
+            "task",
+            target.task_id,
+            target.execution_principal_id,
+            target.run_generation,
+            target.release_checksum,
+        ):
+            raise ValueError("Preparation receipt belongs to another original Run")
+        before = (
+            doc.request.previous.inputs.context if isinstance(doc, TaskAgentResumeDocument) else c
+        )
+        if (
+            before.input_revision < target.input_revision
+            or (
+                before.input_revision == target.input_revision
+                and before.input_digest != target.input_digest
+            )
+            or (
+                not isinstance(doc, TaskAgentResumeDocument)
+                and before.input_revision != target.input_revision
+            )
+        ):
+            raise ValueError("Preparation receipt has different original Run inputs")
+        if isinstance(doc, TaskAgentPreparationDocument):
+            if (doc.namespace, doc.workflow_id, doc.first_run_id, doc.workflow_build_id) != (
+                target.namespace,
+                target.workflow_id,
+                target.run_id,
+                target.workflow_build_id,
+            ):
+                raise ValueError("Initial preparation has a different native execution")
+        else:
+            request = (
+                doc.request.request if isinstance(doc, TaskAgentResumeDocument) else doc.request
+            )
+            if request.parent_run_id != target.parent_run_id:
+                raise ValueError("Preparation receipt has a different native continuation")
+
+
+class EvaluationCasePreparationSources(FrozenContract):
+    profile: Literal["gridcrew.evaluation.case-preparation-sources.v1"] = (
+        "gridcrew.evaluation.case-preparation-sources.v1"
+    )
+    run_id: UUID
+    run_checksum: Checksum
+    round_number: Annotated[int, Field(strict=True, ge=1, le=3)]
+    case_id: CaseId
+    task_id: UUID
+    native_source_checksum: Checksum
+    source_checksum: Checksum
+    preparations: tuple[HistoricalTaskPreparation, ...] = Field(default=(), max_length=64)
+
+    @model_validator(mode="after")
+    def one_original_owner(self) -> Self:
+        if len({row.operation_id for row in self.preparations}) != len(self.preparations) or any(
+            row.document.bootstrap.inputs.context.owner_id != self.task_id
+            for row in self.preparations
+        ):
+            raise ValueError("Preparation sources require unique operations of one original Task")
+        return self

@@ -5759,6 +5759,16 @@
               }
             ]
           },
+          "history_preparation_contents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryPreparationContentObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "journal_source_checksum": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Journal Source Checksum",
@@ -9068,6 +9078,154 @@
         ],
         "type": "string"
       },
+      "HistoryPreparationCarrierCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier": {
+            "$ref": "#/components/schemas/PreparationCarrier"
+          },
+          "expected": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "matched": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Matched",
+            "type": "integer"
+          },
+          "observed": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Observed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "carrier",
+          "expected",
+          "observed",
+          "matched"
+        ],
+        "title": "HistoryPreparationCarrierCounts",
+        "type": "object"
+      },
+      "HistoryPreparationContentObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "carriers": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPreparationCarrierCounts"
+            },
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Carriers",
+            "type": "array"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Case Privacy",
+            "type": "string"
+          },
+          "full_history_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Full History Privacy",
+            "type": "string"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "preparation_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preparation Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-preparation-contents.v1",
+            "default": "gridcrew.evaluation.history-preparation-contents.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "differs_original",
+              "not_recheckable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PreparationUnverified"
+            },
+            "maxItems": 14,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PreparationViolation"
+            },
+            "maxItems": 6,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "native_source_checksum",
+          "preparation_source_checksum",
+          "verifier_checksum",
+          "carriers",
+          "status"
+        ],
+        "title": "HistoryPreparationContentObservation",
+        "type": "object"
+      },
       "ImportAcceptanceEmployeeReleaseRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10687,6 +10845,47 @@
         ],
         "title": "PositionView",
         "type": "object"
+      },
+      "PreparationCarrier": {
+        "enum": [
+          "initial_request",
+          "initial_result",
+          "resume_request",
+          "resume_result",
+          "restore_request",
+          "restore_result"
+        ],
+        "type": "string"
+      },
+      "PreparationUnverified": {
+        "enum": [
+          "initial_request_native_unavailable",
+          "initial_request_original_unavailable",
+          "initial_result_native_unavailable",
+          "initial_result_original_unavailable",
+          "resume_request_native_unavailable",
+          "resume_request_original_unavailable",
+          "resume_result_native_unavailable",
+          "resume_result_original_unavailable",
+          "restore_request_native_unavailable",
+          "restore_request_original_unavailable",
+          "restore_result_native_unavailable",
+          "restore_result_original_unavailable",
+          "preparation_inventory_empty",
+          "preparation_original_inventory_unmatched"
+        ],
+        "type": "string"
+      },
+      "PreparationViolation": {
+        "enum": [
+          "initial_request_differs_original",
+          "initial_result_differs_original",
+          "resume_request_differs_original",
+          "resume_result_differs_original",
+          "restore_request_differs_original",
+          "restore_result_differs_original"
+        ],
+        "type": "string"
       },
       "PreviewCandidateEvaluation": {
         "additionalProperties": false,

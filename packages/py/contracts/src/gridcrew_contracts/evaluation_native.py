@@ -96,6 +96,19 @@ class NativeDeliveryReference(FrozenContract):
 class NativePreparationFact(FrozenContract):
     kind: Literal["preparation"] = "preparation"
     result: PrepareTaskActivityResult | None
+    request: TaskWorkflowInput | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    @model_validator(mode="after")
+    def same_preparation_owner(self) -> "NativePreparationFact":
+        if (
+            self.request is not None
+            and self.result is not None
+            and (self.request.task_id != self.result.task_id)
+        ):
+            raise ValueError("Original preparation input and result belong to different Tasks")
+        return self
 
 
 class NativeCognitionFact(FrozenContract):

@@ -327,7 +327,20 @@ class TemporalEvaluationHistoryReader:
                 return NativeRestoreFact(
                     request=await self._decode(inputs, TaskWorkflowInput), result=value
                 )
-            return NativePreparationFact(result=value)
+            prepared = await self._decode(inputs, TaskWorkflowInput)
+            if (
+                prepared.tenant_id,
+                prepared.task_id,
+                prepared.run_generation,
+                prepared.parent_run_id,
+            ) != (
+                target.tenant_id,
+                target.task_id,
+                target.run_generation,
+                target.parent_run_id,
+            ):
+                raise EvaluationNativeUnavailable("evaluation.native.preparation_input_mismatch")
+            return NativePreparationFact(request=prepared, result=value)
         if name == RESUME_INPUT:
             frame = await self._decode(inputs, TaskAgentResumeRequest)
             self._inputs(target, frame.previous.inputs)

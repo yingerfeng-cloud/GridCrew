@@ -23,6 +23,7 @@ from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
@@ -63,6 +64,12 @@ class EvaluationDeliveryReader(Protocol):
         native: EvaluationCaseNativeSources,
         contents: EvaluationCaseContentSources,
     ) -> EvaluationCaseDeliverySources: ...
+
+
+class EvaluationPreparationReader(Protocol):
+    async def read(
+        self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
+    ) -> EvaluationCasePreparationSources: ...
 
 
 def _budget(actual: Decimal | None, subtotal: Decimal | None, ceiling: Decimal) -> JudgmentStatus:
@@ -191,6 +198,7 @@ class OriginalCaseSources:
     contents: EvaluationCaseContentSources
     costs: EvaluationCaseCostSources
     delivery: EvaluationCaseDeliverySources | None
+    preparations: EvaluationCasePreparationSources | None = None
 
 
 class EvaluationAdjudicationService:
@@ -203,11 +211,13 @@ class EvaluationAdjudicationService:
         authorization: AuthorizationService,
         *,
         deliveries: EvaluationDeliveryReader | None = None,
+        preparations: EvaluationPreparationReader | None = None,
         current_rules: EvaluationRuleReader,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
         self._deliveries = deliveries
+        self._preparations = preparations
         self._current_rules = current_rules
 
     def _rules(self, record: EvaluationRunReadRecord) -> FrozenEvaluationRules:
@@ -285,12 +295,17 @@ class EvaluationAdjudicationService:
                 if self._deliveries is not None
                 else None
             )
+            preparations = (
+                await self._preparations.read(subject, native)
+                if self._preparations is not None
+                else None
+            )
             current = await self._native.read_case(
                 subject, record.snapshot.run_id, round_number, case_id
             )
             if native_model_source_checksum(current) != stamp:
                 raise InvalidMutation("Original native case changed during judgment reads")
-            return OriginalCaseSources(native, contents, costs, delivery)
+            return OriginalCaseSources(native, contents, costs, delivery, preparations)
 
     async def _case(
         self,
@@ -310,6 +325,7 @@ class EvaluationAdjudicationService:
                 source.costs,
                 journal,
                 delivery=source.delivery,
+                preparations=source.preparations,
                 current_rules=rules,
             )
             return result, source.costs
@@ -329,6 +345,8 @@ class EvaluationAdjudicationService:
                 if source.delivery is not None
                 else None,
             }
+            if source.preparations is not None:
+                body["preparations"] = source.preparations.model_dump(mode="json")
             # A frozen checksum, rather than aliasing the original mutable lookup
             # objects, detects changes during the second complete source read.
             length = len(source.native.model_dump_json().encode()) + len(

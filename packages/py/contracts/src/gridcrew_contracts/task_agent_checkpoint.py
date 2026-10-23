@@ -3,12 +3,13 @@
 import hashlib
 from typing import Literal, Self
 
-from pydantic import AwareDatetime, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
+from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 
 
 class TaskAgentCheckpointRequest(FrozenContract):
@@ -43,9 +44,17 @@ class TaskAgentRestoreDocument(FrozenContract):
     request: TaskWorkflowInput
     bootstrap: TaskAgentBootstrap
     restored_at: AwareDatetime
+    native_snapshot: TaskAgentPreparationSnapshot | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @model_validator(mode="after")
     def fixed_restoration(self) -> Self:
+        if self.native_snapshot is not None and (
+            self.native_snapshot.request != self.request
+            or self.native_snapshot.result.agent != self.bootstrap
+        ):
+            raise ValueError("Restored preparation snapshot differs from its original request")
         ref, c = self.request.agent_continuation, self.bootstrap.inputs.context
         if (
             ref is None
