@@ -25,6 +25,8 @@ from scripts.verify_m3_s0_design_freeze import (
     TRANSPORT_LOCK_EXTENSION,
     WORKER_LOCK_ARCHIVE,
     WORKER_LOCK_EXTENSION,
+    WORKER_READ_CODEC_LOCK_ARCHIVE,
+    WORKER_READ_CODEC_LOCK_EXTENSION,
     verify,
 )
 
@@ -55,6 +57,8 @@ def frozen_copy(tmp_path: Path) -> Path:
         DELIVERY_LOCK_EXTENSION,
         READER_LOCK_ARCHIVE,
         READER_LOCK_EXTENSION,
+        WORKER_READ_CODEC_LOCK_ARCHIVE,
+        WORKER_READ_CODEC_LOCK_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)

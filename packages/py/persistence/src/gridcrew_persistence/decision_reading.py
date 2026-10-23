@@ -11,6 +11,7 @@ from gridcrew_application import (
     ExecutionFactService,
 )
 from gridcrew_application.agent_decisions import AgentCapabilityContract, AgentDecisionChecker
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
 from gridcrew_application.model_messages import ModelMessageTokenCounter
 from gridcrew_application.registry import RegistryService
@@ -43,6 +44,7 @@ class DecisionReadAssets:
     normalizer: Normalizer
     decoder: CandidateDecoder
     rejection_classifier: Callable[[ModelWireContext, bytes], bool]
+    historical_counters: HistoricalChatCounters | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -120,6 +122,7 @@ def decision_reader(
         source.encoder,
         source.counter,
         environment=environment,
+        historical_counters=source.historical_counters,
     )
     result = SqlAgentDecisionEvidence(
         sessions,

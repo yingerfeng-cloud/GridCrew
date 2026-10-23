@@ -42,6 +42,7 @@ from gridcrew_worker_tool.approval_activities import ApprovalControlActivities
 from gridcrew_worker_tool.capability_factory import CapabilityBindings, capability_activities
 from gridcrew_worker_tool.factory import schedule_control_activities, task_control_activities
 from gridcrew_worker_tool.input_activities import InputControlActivities
+from gridcrew_worker_tool.startup import load_capability_bindings
 from gridcrew_worker_tool.task_lifecycle import TaskLifecycleActivities
 from gridcrew_worker_tool.task_runs import TaskRunActivities
 
@@ -206,5 +207,13 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             observability.shutdown()
 
 
+async def run_configured_worker(settings: Settings) -> None:
+    if settings.runtime_profile == "core":
+        await run_worker(settings)
+        return
+    bindings = await load_capability_bindings(settings)
+    await run_worker(settings, bindings=bindings)
+
+
 def run() -> None:
-    asyncio.run(run_worker(load_settings()))
+    asyncio.run(run_configured_worker(load_settings()))

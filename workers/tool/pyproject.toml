@@ -7,6 +7,7 @@ dependencies = [
   "gridcrew-application",
   "gridcrew-config",
   "gridcrew-contracts",
+  "gridcrew-model-gateway",
   "gridcrew-observability",
   "gridcrew-object-store",
   "gridcrew-persistence",
@@ -19,6 +20,7 @@ dependencies = [
 gridcrew-application = { workspace = true }
 gridcrew-config = { workspace = true }
 gridcrew-contracts = { workspace = true }
+gridcrew-model-gateway = { workspace = true }
 gridcrew-observability = { workspace = true }
 gridcrew-object-store = { workspace = true }
 gridcrew-persistence = { workspace = true }

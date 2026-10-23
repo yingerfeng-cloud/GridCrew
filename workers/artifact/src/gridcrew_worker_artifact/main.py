@@ -34,6 +34,7 @@ from temporalio.worker import Worker
 
 from gridcrew_worker_artifact.activities import ArtifactActivities
 from gridcrew_worker_artifact.delivery_factory import DeliveryBindings, delivery_activities
+from gridcrew_worker_artifact.startup import load_delivery_bindings
 
 
 async def run_worker(
@@ -159,5 +160,13 @@ async def run_worker(
             observability.shutdown()
 
 
+async def run_configured_worker(settings: Settings) -> None:
+    if settings.runtime_profile == "core":
+        await run_worker(settings)
+        return
+    bindings = await load_delivery_bindings(settings)
+    await run_worker(settings, delivery_bindings=bindings)
+
+
 def run() -> None:
-    asyncio.run(run_worker(load_settings()))
+    asyncio.run(run_configured_worker(load_settings()))

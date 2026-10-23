@@ -15,6 +15,7 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_messages import ModelMessageTokenCounter
 from gridcrew_application.model_sending import ModelSendPreparer
 from gridcrew_application.platform import MutationMetadata
@@ -83,12 +84,14 @@ class SqlModelInputReader:
         counter: ModelMessageTokenCounter,
         *,
         environment: str,
+        historical_counters: HistoricalChatCounters | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit input storage environment is required")
         self._authorization, self._collector = authorization, collector
         self._blobs, self._encode, self._environment = blobs, encoder, environment
         self._counter = counter
+        self._historical_counters = historical_counters
 
     def _key(self, claim: ModelAttemptClaim, checksum: str) -> str:
         return (
@@ -169,8 +172,17 @@ class SqlModelInputReader:
                 or hashlib.sha256(messages).hexdigest() != doc.token_count.messages_checksum
                 or hashlib.sha256(payload).hexdigest() != doc.payload_checksum
                 or self._encode(request, target, messages, doc.token_count) != payload
-                or self._counter.count(request, target, messages) != doc.token_count
             ):
+                raise ValueError
+            counted: ModelInputTokenCount | None
+            if self._historical_counters is None:
+                counted = self._counter.count(request, target, messages)
+            else:
+                # An installed registry is authoritative for original assets. Missing
+                # profiles must not silently use the process's current send counter.
+                recount = self._historical_counters.recount(request, messages, doc.token_count)
+                counted = None if recount is None else recount.recounted
+            if counted != doc.token_count:
                 raise ValueError
         except (ValueError, TypeError, binascii.Error):
             raise InvalidMutation(
@@ -216,8 +228,17 @@ class SqlModelInputEnvelopes(SqlModelInputReader):
         counter: ModelMessageTokenCounter,
         *,
         environment: str,
+        historical_counters: HistoricalChatCounters | None = None,
     ) -> None:
-        super().__init__(authorization, collector, blobs, encoder, counter, environment=environment)
+        super().__init__(
+            authorization,
+            collector,
+            blobs,
+            encoder,
+            counter,
+            environment=environment,
+            historical_counters=historical_counters,
+        )
         self._sessions, self._authority, self._preparer = sessions, authority, preparer
 
     async def record_input(

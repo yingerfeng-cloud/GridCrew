@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     api_maintenance_mode: bool = False
     connector_target_manifest_path: Path | None = Field(default=None, repr=False)
     worker_collectors_path: Path | None = Field(default=None, repr=False)
+    worker_runtime_path: Path | None = Field(default=None, repr=False)
     oidc_issuer: str = "http://127.0.0.1:8081/realms/gridcrew-local"
     oidc_authorization_endpoint: str = (
         "http://127.0.0.1:8081/realms/gridcrew-local/protocol/openid-connect/auth"

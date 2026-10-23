@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "planned_first_party_worker_read_codec_only",
+  "base_path": "docs/tasks/evidence/m3_s5_before_worker_read_codec_20261024.lock",
+  "base_bytes": 192896,
+  "base_sha256": "350467cc750f7bbca54d9b9004c9096f6a094e42eb07952cfa611f922cf2eed6",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 193140,
+  "implementation_sha256": "728c8f04d79813b42a33271b9beb8c203e8ffbeebe31bd510cdb7062e9c296dd"
+}

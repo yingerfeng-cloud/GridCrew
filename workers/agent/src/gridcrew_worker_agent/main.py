@@ -46,6 +46,7 @@ from gridcrew_worker_agent.cognition import CognitiveActivities
 from gridcrew_worker_agent.employee_publication import employee_publication_activities
 from gridcrew_worker_agent.evaluation import evaluation_activities
 from gridcrew_worker_agent.factory import CognitiveBindings, cognitive_activities
+from gridcrew_worker_agent.startup import load_agent_bindings
 
 
 async def run_worker(
@@ -205,5 +206,17 @@ async def run_worker(
             observability.shutdown()
 
 
+async def run_configured_worker(settings: Settings) -> None:
+    if settings.runtime_profile == "core":
+        await run_worker(settings)
+        return
+    configured = await load_agent_bindings(settings)
+    await run_worker(
+        settings,
+        bindings=configured.cognition,
+        historical_counters=configured.historical_counters,
+    )
+
+
 def run() -> None:
-    asyncio.run(run_worker(load_settings()))
+    asyncio.run(run_configured_worker(load_settings()))

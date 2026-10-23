@@ -38,6 +38,12 @@ READER_LOCK_ARCHIVE = Path("docs/tasks/evidence/m3_s5_before_evaluation_reader_2
 READER_LOCK_EXTENSION = Path(
     "docs/tasks/evidence/m3_s5_evaluation_reader_lock_extension_20261021.json"
 )
+WORKER_READ_CODEC_LOCK_ARCHIVE = Path(
+    "docs/tasks/evidence/m3_s5_before_worker_read_codec_20261024.lock"
+)
+WORKER_READ_CODEC_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s5_worker_read_codec_lock_extension_20261024.json"
+)
 
 
 def _owned_file(root: Path, path: Path) -> bool:
@@ -489,6 +495,74 @@ def _reader_lock_extension(root: Path, original: dict[str, object], current: byt
         return False
 
 
+def _unique_receipt_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError("duplicate lock extension receipt field")
+        result[name] = value
+    return result
+
+
+def _worker_read_codec_lock_extension(
+    root: Path, original: dict[str, object], current: bytes
+) -> bool:
+    """Only Tool/Artifact references to the already locked first-party read codec.
+
+    This does not adopt any external dependency or establish model/runtime gates.
+    Its base must first satisfy every previous exact extension from the S0 lock.
+    """
+    if _reader_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, WORKER_READ_CODEC_LOCK_ARCHIVE) or not _owned_file(
+        root, WORKER_READ_CODEC_LOCK_EXTENSION
+    ):
+        return False
+    try:
+        before = (root / WORKER_READ_CODEC_LOCK_ARCHIVE).read_bytes()
+        if not _reader_lock_extension(root, original, before):
+            return False
+        expected_receipt = {
+            "schema_version": 1,
+            "scope": "planned_first_party_worker_read_codec_only",
+            "base_path": str(WORKER_READ_CODEC_LOCK_ARCHIVE),
+            "base_bytes": len(before),
+            "base_sha256": hashlib.sha256(before).hexdigest(),
+            "implementation_path": "uv.lock",
+            "implementation_bytes": len(current),
+            "implementation_sha256": hashlib.sha256(current).hexdigest(),
+        }
+        receipt = json.loads(
+            (root / WORKER_READ_CODEC_LOCK_EXTENSION).read_text(),
+            object_pairs_hook=_unique_receipt_fields,
+        )
+        if not _same_json(receipt, expected_receipt):
+            return False
+        expected = tomllib.loads(before.decode())
+        targets = {"gridcrew-worker-tool", "gridcrew-worker-artifact"}
+        packages = [package for package in expected["package"] if package["name"] in targets]
+        if len(packages) != 2 or {package["name"] for package in packages} != targets:
+            return False
+        name, path = "gridcrew-model-gateway", "packages/py/model_gateway"
+        for package in packages:
+            if any(item["name"] == name for item in package["dependencies"]) or any(
+                item["name"] == name for item in package["metadata"]["requires-dist"]
+            ):
+                return False
+            package["dependencies"] = sorted(
+                [*package["dependencies"], {"name": name}], key=lambda item: item["name"]
+            )
+            package["metadata"]["requires-dist"] = sorted(
+                [*package["metadata"]["requires-dist"], {"name": name, "editable": path}],
+                key=lambda item: item["name"],
+            )
+        # Whole-document equality retains all external artifacts/sources/hashes,
+        # every other package and header, and the original TOML scalar types.
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -553,7 +627,9 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _reader_lock_extension(root, entry, content):
+            if path != Path("uv.lock") or not _worker_read_codec_lock_extension(
+                root, entry, content
+            ):
                 errors.append(f"frozen source changed: {path}")
     return errors
 

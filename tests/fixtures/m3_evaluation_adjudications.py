@@ -15,12 +15,14 @@ from uuid import UUID, uuid4, uuid5
 
 import pytest
 from gridcrew_application import AuthorizationSubject
+from gridcrew_application.capability_identity import nested_tool_request_hash
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
 from gridcrew_application.evaluation_journal_reconciliation import (
     EvaluationJournalReconciliationService,
 )
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_rules import evaluation_rules
+from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilitySources
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
@@ -36,6 +38,12 @@ from gridcrew_contracts.evaluation_journal_reconciliation import (
 from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
+from gridcrew_contracts.gateways import ModelCallInputs
+from gridcrew_contracts.task_agent import (
+    TaskAgentNestedToolRequest,
+    TaskAgentStepRequest,
+    task_step_request_checksum,
+)
 from gridcrew_domain.assembly import payload_checksum
 
 from tests.fixtures.m3_evaluation_contents import EvaluationContentFixture
@@ -237,14 +245,60 @@ class JudgmentFixture:
                 "execution_principal_id",
             )
         }
+        input_replacements: list[tuple[dict[str, Any], dict[str, Any]]] = []
 
         def rewrite(value: Any) -> Any:
             if isinstance(value, dict):
+                for source, replacement in input_replacements:
+                    if value == source:
+                        return replacement
                 return {k: rewrite(v) for k, v in value.items()}
             if isinstance(value, list):
                 return [rewrite(v) for v in value]
             return mapping.get(value, value) if isinstance(value, str) else value
 
+        record = await self.f.query_service._read(self.f.subject, self.f.identity)
+        for call in m.calls:
+            source = call.inputs.model_dump(mode="json")
+            rebound = rewrite(source)
+            rebound["context"]["release"] = record.snapshot.candidate.model_dump(mode="json")
+            inputs = ModelCallInputs.model_validate(rebound)
+            input_replacements.append((source, inputs.model_dump(mode="json")))
+            mapping.update(
+                {
+                    payload_checksum(source["context"]): payload_checksum(rebound["context"]),
+                    call.inputs.context.release.checksum: inputs.context.release.checksum,
+                    call.request_hash: model_request_hash(inputs),
+                    str(call.operation_id): str(model_operation_id(inputs)),
+                }
+            )
+        # The template now retains complete original capability requests. Rebind
+        # their inputs and candidate identity together, then update every copy of
+        # their derived request digest (including nested Tool registrations).
+        # These remain declared source envelopes, never newly executed receipts.
+        for activity in content.capabilities.native_activities:
+            request = activity.original_request
+            assert isinstance(request, TaskAgentStepRequest)
+            rebound_request = TaskAgentStepRequest.model_validate(
+                rewrite(request.model_dump(mode="json"))
+            )
+            mapping[task_step_request_checksum(request)] = task_step_request_checksum(
+                rebound_request
+            )
+            for registration in content.capabilities.registrations:
+                if (
+                    registration.registration_id in activity.registration_ids
+                    and registration.parent_skill_run_id is not None
+                ):
+                    nested = TaskAgentNestedToolRequest(
+                        parent=request, tool=registration.capability
+                    )
+                    rebound_nested = TaskAgentNestedToolRequest.model_validate(
+                        rewrite(nested.model_dump(mode="json"))
+                    )
+                    mapping[nested_tool_request_hash(nested)] = nested_tool_request_hash(
+                        rebound_nested
+                    )
         value = rewrite(content.model_dump(mode="json"))
         model = value["capabilities"]["decisions"]["models"]
         model.update(
@@ -255,9 +309,6 @@ class JudgmentFixture:
             task_id=str(n.task_id),
             native_source_checksum=native_model_source_checksum(n),
         )
-        record = await self.f.query_service._read(self.f.subject, self.f.identity)
-        for call in model["calls"]:
-            call["inputs"]["context"]["release"] = record.snapshot.candidate.model_dump(mode="json")
         destination.contents = EvaluationCaseContentSources.model_validate(value)
         model_source = destination.contents.capabilities.decisions.models
         assert len(m.calls) == 1 and len(model_source.calls) == 1

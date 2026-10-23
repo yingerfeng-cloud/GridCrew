@@ -19,6 +19,7 @@ from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_application.authorization import AuthenticationMethod
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.model_budget_observation import ModelBudgetObservation
 from gridcrew_application.model_invocation import JournaledModelGateway
@@ -101,6 +102,7 @@ class CognitiveBindings:
     # None selects the built-in confirmed-account-statement verifier, never an estimate.
     charges: BudgetChargeVerification | None = field(repr=False)
     connector_targets: ConnectorTargetCatalog = field(repr=False)
+    historical_counters: HistoricalChatCounters | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if (
@@ -245,6 +247,7 @@ def cognitive_activities(
         encode_chat_payload,
         bindings.counter,
         environment=settings.env.value,
+        historical_counters=bindings.historical_counters,
     )
     decisions = SqlAgentDecisionEvidence(
         sessions,
