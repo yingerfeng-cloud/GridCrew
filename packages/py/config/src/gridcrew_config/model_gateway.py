@@ -18,6 +18,7 @@ BAILIAN_CREDENTIAL_REF = "env:GRIDCREW_M3_BAILIAN_API_KEY"
 ARK_CREDENTIAL_REF = "env:GRIDCREW_M3_ARK_API_KEY"
 BAILIAN_BEIJING_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 ARK_BEIJING_URL = "https://ark.cn-beijing.volces.com/api/v3"
+MAX_MODEL_ENV_BYTES = 32768
 
 
 class ModelGatewaySettings(BaseSettings):
@@ -157,6 +158,43 @@ class ModelGatewaySettings(BaseSettings):
         }
 
 
+def _read_model_environment(env_file: Path) -> str:
+    # Opening a FIFO must not block the event loop before its type can be checked.
+    descriptor = os.open(env_file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_mode & 0o077
+            or before.st_uid != os.getuid()
+            or before.st_size > MAX_MODEL_ENV_BYTES
+        ):
+            raise ValueError("model environment file must be a small owner-only regular file")
+        raw = os.read(descriptor, MAX_MODEL_ENV_BYTES + 1)
+        after = os.fstat(descriptor)
+        if (
+            len(raw) > MAX_MODEL_ENV_BYTES
+            or len(raw) != before.st_size
+            or any(
+                getattr(before, field) != getattr(after, field)
+                for field in (
+                    "st_dev",
+                    "st_ino",
+                    "st_uid",
+                    "st_mode",
+                    "st_nlink",
+                    "st_size",
+                    "st_mtime_ns",
+                    "st_ctime_ns",
+                )
+            )
+        ):
+            raise ValueError("model environment file changed or exceeded its byte bound")
+        return raw.decode("utf-8")
+    finally:
+        os.close(descriptor)
+
+
 def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySettings:
     """Load an explicitly selected private file; process variables take priority.
 
@@ -166,17 +204,9 @@ def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySet
 
     values: dict[str, str | None] = {}
     if env_file is not None:
-        descriptor = os.open(env_file, os.O_RDONLY | os.O_NOFOLLOW)
-        with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
-            info = os.fstat(stream.fileno())
-            if (
-                not stat.S_ISREG(info.st_mode)
-                or info.st_mode & 0o077
-                or info.st_uid != os.getuid()
-                or info.st_size > 32768
-            ):
-                raise ValueError("model environment file must be a small owner-only regular file")
-            values = dict(dotenv_values(stream=StringIO(stream.read()), interpolate=False))
+        values = dict(
+            dotenv_values(stream=StringIO(_read_model_environment(env_file)), interpolate=False)
+        )
     configured: dict[str, str | None] = {}
     for name in ModelGatewaySettings.model_fields:
         variable = "GRIDCREW_M3_" + name.upper()

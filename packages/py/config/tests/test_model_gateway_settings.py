@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
-from gridcrew_config import ModelGatewaySettings, load_model_gateway_settings
+from gridcrew_config import ModelGatewaySettings, load_model_gateway_settings, model_gateway
 from pydantic import ValidationError
 
 MARKER = "m3-unit-only-credential"
@@ -172,3 +176,83 @@ def test_no_implicit_dotenv_file_is_read(tmp_path: Path, monkeypatch: pytest.Mon
     private_file(tmp_path / ".env", "GRIDCREW_M3_PAID_CALLS_AUTHORIZED=true\n")
     monkeypatch.chdir(tmp_path)
     assert load_model_gateway_settings().paid_calls_authorized is False
+
+
+def test_fifo_environment_is_rejected_without_waiting_for_a_writer(tmp_path: Path) -> None:
+    path = tmp_path / "synthetic-fifo.env"
+    os.mkfifo(path, mode=0o600)
+    # A separate bounded child makes a regression fail without hanging pytest.
+    # It imports this exact source file, so draft/installed tests exercise the same loader.
+    code = """
+import importlib.util
+import sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("model_environment_fifo_probe", sys.argv[1])
+assert spec is not None and spec.loader is not None
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+try:
+    module.load_model_gateway_settings(Path(sys.argv[2]))
+except ValueError:
+    print("rejected")
+else:
+    raise AssertionError("FIFO must not be accepted")
+"""
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code, str(model_gateway.__file__), str(path)],
+        capture_output=True,
+        text=True,
+        timeout=5,
+        env={"PATH": os.defpath},
+        check=False,
+    )
+    assert result.returncode == 0 and result.stdout.strip() == "rejected"
+    assert result.stderr == ""
+
+
+@pytest.mark.parametrize("change", ["growth", "same_size_rewrite"])
+def test_environment_changed_during_read_is_bounded_rejected_and_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    content = "GRIDCREW_M3_TOTAL_BUDGET=500\n"
+    path = private_file(tmp_path / "synthetic-changing.env", content)
+    original = os.read
+    before = path.stat()
+    reads: list[tuple[int, int]] = []
+
+    def changed_read(descriptor: int, bound: int) -> bytes:
+        reads.append((descriptor, bound))
+        if change == "growth":
+            path.write_bytes(content.encode() + b"x" * (model_gateway.MAX_MODEL_ENV_BYTES + 1))
+        raw = original(descriptor, bound)
+        if change == "same_size_rewrite":
+            path.write_text(content.replace("500", "400"))
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 1_000_000_000))
+        return raw
+
+    parse = Mock(side_effect=AssertionError("Unstable private bytes must not reach dotenv"))
+    monkeypatch.setattr(os, "read", changed_read)
+    monkeypatch.setattr(model_gateway, "dotenv_values", parse)
+    with pytest.raises(ValueError, match="changed or exceeded"):
+        load_model_gateway_settings(path)
+    assert len(reads) == 1 and reads[0][1] == model_gateway.MAX_MODEL_ENV_BYTES + 1
+    parse.assert_not_called()
+    with pytest.raises(OSError):
+        os.fstat(reads[0][0])
+
+
+def test_private_environment_accepts_the_byte_bound_and_rejects_one_more(
+    tmp_path: Path,
+) -> None:
+    prefix = "GRIDCREW_M3_TOTAL_BUDGET=400\n#"
+    path = private_file(
+        tmp_path / "synthetic-bound.env",
+        prefix + "x" * (model_gateway.MAX_MODEL_ENV_BYTES - len(prefix)),
+    )
+    assert path.stat().st_size == model_gateway.MAX_MODEL_ENV_BYTES
+    assert load_model_gateway_settings(path).total_budget == 400
+    with path.open("a") as stream:
+        stream.write("x")
+    with pytest.raises(ValueError, match="small owner-only"):
+        load_model_gateway_settings(path)
