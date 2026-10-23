@@ -49,6 +49,7 @@ from gridcrew_persistence.models import InputRequest, InputRevision
 from gridcrew_temporal_workflows import DATA_CONVERTER
 from gridcrew_temporal_workflows.constants import (
     TASK_PREPARE_ACTIVITY_NAME,
+    TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -278,6 +279,7 @@ async def example(
             )
             status = WorkflowExecutionStatus.CONTINUED_AS_NEW
         else:
+            await activity(TASK_REGISTER_RUN_ACTIVITY_NAME, start_request, None)
             await activity(RESTORE, restore_input, restored)
             event(
                 "WORKFLOW_EXECUTION_FAILED",

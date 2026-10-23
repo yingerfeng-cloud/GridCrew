@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract
 from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_run_registrations import HistoryRunRegistrationObservation
 
 type TaskInputCarrier = Literal[
     "workflow_start_input", "continue_as_new_input", "checkpoint_request", "checkpoint_result"
@@ -68,6 +69,9 @@ class HistoryTaskInputContentObservation(FrozenContract):
     unverified_codes: tuple[TaskInputUnverified, ...] = Field(default=(), max_length=9)
     full_history_privacy: Literal["not_established"] = "not_established"
     case_privacy: Literal["not_established"] = "not_established"
+    run_registrations: HistoryRunRegistrationObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -82,11 +86,14 @@ class HistoryTaskInputContentObservation(FrozenContract):
         ):
             raise ValueError("Task input observation codes must be unique and ordered")
         count = sum(row.expected for row in self.carriers)
+        registrations = self.run_registrations
         if self.status != (
             "differs_original"
             if self.violation_codes
+            or (registrations is not None and registrations.status == "differs_original")
             else "not_recheckable"
             if self.unverified_codes
+            or (registrations is not None and registrations.status == "not_recheckable")
             or count == 0
             or any(row.matched != row.expected for row in self.carriers)
             else "verified"

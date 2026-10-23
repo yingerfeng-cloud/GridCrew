@@ -9358,7 +9358,7 @@
           "unverified_codes": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/RegistrationUnverified"
+              "$ref": "#/components/schemas/gridcrew_contracts__evaluation_history_registrations__RegistrationUnverified"
             },
             "maxItems": 6,
             "title": "Unverified Codes",
@@ -9372,7 +9372,7 @@
           "violation_codes": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/RegistrationViolation"
+              "$ref": "#/components/schemas/gridcrew_contracts__evaluation_history_registrations__RegistrationViolation"
             },
             "maxItems": 2,
             "title": "Violation Codes",
@@ -9392,6 +9392,112 @@
           "status"
         ],
         "title": "HistoryRegistrationContentObservation",
+        "type": "object"
+      },
+      "HistoryRunRegistrationObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Activity Count",
+            "type": "integer"
+          },
+          "completed_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Completed Count",
+            "type": "integer"
+          },
+          "full_history_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Full History Privacy",
+            "type": "string"
+          },
+          "null_result_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Null Result Count",
+            "type": "integer"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-run-registration.v1",
+            "default": "gridcrew.evaluation.history-run-registration.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "request_matched_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Request Matched Count",
+            "type": "integer"
+          },
+          "request_observed_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Request Observed Count",
+            "type": "integer"
+          },
+          "required_run_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Required Run Count",
+            "type": "integer"
+          },
+          "result_observed_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Result Observed Count",
+            "type": "integer"
+          },
+          "satisfied_run_count": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Satisfied Run Count",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_applicable",
+              "differs_original",
+              "not_recheckable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/gridcrew_contracts__evaluation_run_registrations__RegistrationUnverified"
+            },
+            "maxItems": 4,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/gridcrew_contracts__evaluation_run_registrations__RegistrationViolation"
+            },
+            "maxItems": 3,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "required_run_count",
+          "satisfied_run_count",
+          "activity_count",
+          "request_observed_count",
+          "request_matched_count",
+          "completed_count",
+          "result_observed_count",
+          "null_result_count",
+          "status"
+        ],
+        "title": "HistoryRunRegistrationObservation",
         "type": "object"
       },
       "HistoryTaskInputCarrierCounts": {
@@ -9488,6 +9594,16 @@
             "format": "uuid",
             "title": "Run Id",
             "type": "string"
+          },
+          "run_registrations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryRunRegistrationObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "enum": [
@@ -11553,24 +11669,6 @@
         "enum": [
           "registration_request",
           "registration_result"
-        ],
-        "type": "string"
-      },
-      "RegistrationUnverified": {
-        "enum": [
-          "registration_request_native_unavailable",
-          "registration_request_original_unavailable",
-          "registration_result_native_unavailable",
-          "registration_result_original_unavailable",
-          "registration_inventory_empty",
-          "registration_original_inventory_unmatched"
-        ],
-        "type": "string"
-      },
-      "RegistrationViolation": {
-        "enum": [
-          "registration_request_differs_original",
-          "registration_result_differs_original"
         ],
         "type": "string"
       },
@@ -16761,6 +16859,41 @@
         ],
         "title": "WorkspaceView",
         "type": "object"
+      },
+      "gridcrew_contracts__evaluation_history_registrations__RegistrationUnverified": {
+        "enum": [
+          "registration_request_native_unavailable",
+          "registration_request_original_unavailable",
+          "registration_result_native_unavailable",
+          "registration_result_original_unavailable",
+          "registration_inventory_empty",
+          "registration_original_inventory_unmatched"
+        ],
+        "type": "string"
+      },
+      "gridcrew_contracts__evaluation_history_registrations__RegistrationViolation": {
+        "enum": [
+          "registration_request_differs_original",
+          "registration_result_differs_original"
+        ],
+        "type": "string"
+      },
+      "gridcrew_contracts__evaluation_run_registrations__RegistrationUnverified": {
+        "enum": [
+          "run_registration_request_native_unavailable",
+          "run_registration_request_original_unavailable",
+          "run_registration_result_native_unavailable",
+          "run_registration_completion_unavailable"
+        ],
+        "type": "string"
+      },
+      "gridcrew_contracts__evaluation_run_registrations__RegistrationViolation": {
+        "enum": [
+          "run_registration_request_differs_original",
+          "run_registration_result_not_null",
+          "run_registration_on_initial_run"
+        ],
+        "type": "string"
       }
     }
   },

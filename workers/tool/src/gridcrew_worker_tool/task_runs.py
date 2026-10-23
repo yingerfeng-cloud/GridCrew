@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 
 from gridcrew_application import OpenWorkflowExecution, WorkflowCloseReceipt, WorkflowStartReceipt
@@ -15,9 +16,22 @@ from gridcrew_temporal_workflows import (
 from gridcrew_temporal_workflows.history import verify_continuation_histories
 from temporalio import activity
 from temporalio.client import Client
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
 from gridcrew_worker_tool.task_activities import _activity_error, _execution_identity
+
+
+def _registration_error(error: Exception) -> ApplicationError:
+    mapped = _activity_error(error)
+    if isinstance(error, ApplicationError):
+        return ApplicationError(
+            mapped.message,
+            type=mapped.type,
+            non_retryable=error.non_retryable,
+            next_retry_delay=error.next_retry_delay,
+            category=error.category,
+        )
+    return mapped
 
 
 class TaskRunActivities:
@@ -35,13 +49,18 @@ class TaskRunActivities:
                 type="GridCrewInvalidTaskFact",
                 non_retryable=True,
             )
-        activity.heartbeat({"phase": "verify-continued-run"})
-        parent = await self._client.get_workflow_handle(
-            workflow_id, run_id=continuation.parent_run_id
-        ).fetch_history(rpc_timeout=timedelta(seconds=10))
-        current = await self._client.get_workflow_handle(workflow_id, run_id=run_id).fetch_history(
-            rpc_timeout=timedelta(seconds=10)
-        )
+        try:
+            activity.heartbeat({"phase": "verify-continued-run"})
+            parent = await self._client.get_workflow_handle(
+                workflow_id, run_id=continuation.parent_run_id
+            ).fetch_history(rpc_timeout=timedelta(seconds=10))
+            current = await self._client.get_workflow_handle(
+                workflow_id, run_id=run_id
+            ).fetch_history(rpc_timeout=timedelta(seconds=10))
+        except (asyncio.CancelledError, CancelledError):
+            raise
+        except Exception as error:
+            raise _registration_error(error) from None
         try:
             verified = await verify_continuation_histories(
                 parent,
@@ -80,11 +99,13 @@ class TaskRunActivities:
                 ),
                 request=request,
             )
-        except ValueError as error:
+        except (asyncio.CancelledError, CancelledError):
+            raise
+        except ValueError:
             raise ApplicationError(
                 "Native continuation proof is invalid",
                 type="GridCrewInvalidTaskFact",
                 non_retryable=True,
-            ) from error
+            ) from None
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _registration_error(error) from None

@@ -27,6 +27,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeRecordResultFact,
     NativeRestoreFact,
     NativeResumeFact,
+    NativeRunRegistrationFact,
     NativeRunStatus,
     NativeStepFact,
     NativeWorkerBuildObservation,
@@ -67,6 +68,7 @@ from temporalio.service import RPCError
 
 from gridcrew_temporal_workflows.constants import (
     TASK_PREPARE_ACTIVITY_NAME,
+    TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -112,6 +114,25 @@ _CLOSE: dict[WorkflowExecutionStatus, tuple[NativeRunStatus, str | None]] = {
 
 def _hash(payloads: Payloads) -> str:
     return hashlib.sha256(payloads.SerializeToString(deterministic=True)).hexdigest()
+
+
+def _null_return(payloads: Payloads) -> bool:
+    """Recognize only empty/strict null returns; never expose an unexpected value."""
+    if not payloads.payloads:
+        return True
+    if len(payloads.payloads) != 1:
+        return False
+    payload = payloads.payloads[0]
+    if set(payload.metadata) != {"encoding"}:
+        return False
+    if payload.metadata["encoding"] == b"binary/null":
+        return payload.data == b""
+    if payload.metadata["encoding"] != b"json/plain":
+        return False
+    try:
+        return decode_json(payload.data, max_bytes=262144, max_depth=24, max_nodes=32768) is None
+    except (ValueError, RecursionError):
+        return False
 
 
 def _failure(failure: Failure) -> str:
@@ -293,6 +314,19 @@ class TemporalEvaluationHistoryReader:
     async def _fact(
         self, name: str, inputs: Payloads, result: Payloads | None, target: EvaluationNativeTarget
     ) -> NativeActivityFact | None:
+        if name == TASK_REGISTER_RUN_ACTIVITY_NAME:
+            registration = await self._decode(inputs, TaskWorkflowInput)
+            if (
+                registration.tenant_id,
+                registration.task_id,
+                registration.run_generation,
+                registration.parent_run_id,
+            ) != (target.tenant_id, target.task_id, target.run_generation, target.parent_run_id):
+                raise EvaluationNativeUnavailable("evaluation.native.run_registration_mismatch")
+            return NativeRunRegistrationFact(
+                request=registration,
+                result_is_none=_null_return(result) if result is not None else None,
+            )
         if name in {TASK_PREPARE_ACTIVITY_NAME, RESTORE, RECORD_RESULT}:
             value = (
                 await self._decode(result, PrepareTaskActivityResult)

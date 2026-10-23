@@ -14,6 +14,7 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_contracts.evaluation_native import NativePreparationFact
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_domain.assembly import payload_checksum
@@ -103,7 +104,7 @@ async def test_native_reference_inventory_also_has_complete_sixty_four_limit() -
     x = PreparationSourcesFixture(snapshot=False)
     run = x.native.runs[0]
     activity = run.activities[0]
-    assert activity.fact is not None and activity.fact.result is not None
+    assert isinstance(activity.fact, NativePreparationFact) and activity.fact.result is not None
     facts = []
     for number in range(65):
         result = activity.fact.result.model_copy(

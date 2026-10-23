@@ -21,17 +21,21 @@ from gridcrew_application.evaluation_history_preparations import (
     observe_history_preparation_contents,
 )
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_run_registrations import RunRegistrationObserver
 
 _CHECKPOINT = "gridcrew.task.agent.checkpoint.v1"
 _BASE_FIELDS = {"schema_version", "tenant_id", "task_id", "correlation_id", "trace_id"}
 _RESOURCES = (
     ("gridcrew_application", "evaluation_history_task_inputs.py"),
     ("gridcrew_application", "evaluation_history_preparations.py"),
+    ("gridcrew_application", "evaluation_run_registrations.py"),
     ("gridcrew_application", "dispatch.py"),
     ("gridcrew_contracts", "evaluation_history_task_inputs.py"),
+    ("gridcrew_contracts", "evaluation_run_registrations.py"),
     ("gridcrew_contracts", "evaluation_preparations.py"),
     ("gridcrew_contracts", "evaluation_native.py"),
     ("gridcrew_contracts", "execution.py"),
+    ("gridcrew_contracts", "json_values.py"),
     ("gridcrew_contracts", "task_agent_checkpoint.py"),
     ("gridcrew_contracts", "task_agent_continuation.py"),
     ("gridcrew_persistence", "evaluation_preparation_sources.py"),
@@ -43,6 +47,7 @@ _RESOURCES = (
     ("gridcrew_temporal_workflows", "task.py"),
     ("gridcrew_temporal_workflows", "constants.py"),
     ("gridcrew_temporal_workflows", "converter.py"),
+    ("gridcrew_worker_tool", "task_runs.py"),
 )
 
 
@@ -118,8 +123,10 @@ def observe_history_task_input_contents(
         by_run[original.native_run_id].append(original)
     expected = start.request if start is not None else None
     base = expected
+    registrations = RunRegistrationObserver()
     for run in native.runs:
         target = run.target
+        registrations.observe(run, expected, base)
         compare("workflow_start_input", run.original_start_input, expected, base)
         originals = sorted(
             by_run[target.run_id],
@@ -178,6 +185,7 @@ def observe_history_task_input_contents(
             )
             compare("continue_as_new_input", run.original_continued_input, carried, base)
             expected = carried
+    registration_observation = registrations.result()
     return HistoryTaskInputContentObservation.model_validate(
         {
             "run_id": native.run_id,
@@ -198,11 +206,12 @@ def observe_history_task_input_contents(
                 for carrier in CARRIERS
             ),
             "status": "differs_original"
-            if violations
+            if violations or registration_observation.status == "differs_original"
             else "not_recheckable"
-            if missing
+            if missing or registration_observation.status == "not_recheckable"
             else "verified",
             "violation_codes": tuple(sorted(violations)),
             "unverified_codes": tuple(sorted(missing)),
+            "run_registrations": registration_observation,
         }
     )

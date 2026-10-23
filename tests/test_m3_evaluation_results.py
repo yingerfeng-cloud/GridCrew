@@ -53,6 +53,9 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
         observed = body["history_task_input_contents"]
         assert isinstance(observed, dict)
         assert {"request", "start", "payload", "original_start_input"}.isdisjoint(observed)
+        registrations = observed["run_registrations"]
+        assert isinstance(registrations, dict) and registrations["status"] == "not_applicable"
+        assert {"request", "result", "payload"}.isdisjoint(registrations)
         registration = body["history_registration_contents"]
         assert isinstance(registration, dict)
         assert {"request", "result", "document", "registration"}.isdisjoint(registration)

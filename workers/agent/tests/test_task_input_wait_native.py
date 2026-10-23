@@ -26,7 +26,7 @@ from gridcrew_contracts import (
     TaskWorkflowInput,
 )
 from gridcrew_contracts.cognition import CognitiveStepResult
-from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
+from gridcrew_contracts.evaluation_native import EvaluationNativeTarget, NativeRunRegistrationFact
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.task_agent import (
@@ -552,6 +552,18 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
             assert native_child.original_start_input is not None
             assert native_child.original_start_input.agent_continuation == reference
             assert native_child.original_start_input.projection_sequence is None
+            registrations = [
+                a
+                for a in native_child.activities
+                if a.activity_type == TASK_REGISTER_RUN_ACTIVITY_NAME
+            ]
+            assert registrations
+            for registration in registrations:
+                assert isinstance(registration.fact, NativeRunRegistrationFact)
+                assert registration.fact.request == native_child.original_start_input
+                assert registration.fact.result_is_none is (
+                    True if registration.state == "completed" else None
+                )
             assert (
                 await env.client.get_workflow_handle(handle.id, run_id=parent_id).describe()
             ).status == WorkflowExecutionStatus.CONTINUED_AS_NEW

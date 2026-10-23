@@ -7290,14 +7290,60 @@ export interface components {
        * Unverified Codes
        * @default []
        */
-      unverified_codes: components["schemas"]["RegistrationUnverified"][];
+      unverified_codes: components["schemas"]["gridcrew_contracts__evaluation_history_registrations__RegistrationUnverified"][];
       /** Verifier Checksum */
       verifier_checksum: string;
       /**
        * Violation Codes
        * @default []
        */
-      violation_codes: components["schemas"]["RegistrationViolation"][];
+      violation_codes: components["schemas"]["gridcrew_contracts__evaluation_history_registrations__RegistrationViolation"][];
+    };
+    /** HistoryRunRegistrationObservation */
+    HistoryRunRegistrationObservation: {
+      /** Activity Count */
+      activity_count: number;
+      /** Completed Count */
+      completed_count: number;
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Null Result Count */
+      null_result_count: number;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-run-registration.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-run-registration.v1";
+      /** Request Matched Count */
+      request_matched_count: number;
+      /** Request Observed Count */
+      request_observed_count: number;
+      /** Required Run Count */
+      required_run_count: number;
+      /** Result Observed Count */
+      result_observed_count: number;
+      /** Satisfied Run Count */
+      satisfied_run_count: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "not_applicable" | "differs_original" | "not_recheckable";
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["gridcrew_contracts__evaluation_run_registrations__RegistrationUnverified"][];
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["gridcrew_contracts__evaluation_run_registrations__RegistrationViolation"][];
     };
     /** HistoryTaskInputCarrierCounts */
     HistoryTaskInputCarrierCounts: {
@@ -7346,6 +7392,7 @@ export interface components {
        * Format: uuid
        */
       run_id: string;
+      run_registrations?: components["schemas"]["HistoryRunRegistrationObservation"] | null;
       /**
        * Status
        * @enum {string}
@@ -8302,18 +8349,6 @@ export interface components {
     };
     /** @enum {string} */
     RegistrationCarrier: "registration_request" | "registration_result";
-    /** @enum {string} */
-    RegistrationUnverified:
-      | "registration_request_native_unavailable"
-      | "registration_request_original_unavailable"
-      | "registration_result_native_unavailable"
-      | "registration_result_original_unavailable"
-      | "registration_inventory_empty"
-      | "registration_original_inventory_unmatched";
-    /** @enum {string} */
-    RegistrationViolation:
-      | "registration_request_differs_original"
-      | "registration_result_differs_original";
     /** RegistryBindingRequirement */
     RegistryBindingRequirement: {
       /** Binding Id */
@@ -10438,6 +10473,29 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** @enum {string} */
+    gridcrew_contracts__evaluation_history_registrations__RegistrationUnverified:
+      | "registration_request_native_unavailable"
+      | "registration_request_original_unavailable"
+      | "registration_result_native_unavailable"
+      | "registration_result_original_unavailable"
+      | "registration_inventory_empty"
+      | "registration_original_inventory_unmatched";
+    /** @enum {string} */
+    gridcrew_contracts__evaluation_history_registrations__RegistrationViolation:
+      | "registration_request_differs_original"
+      | "registration_result_differs_original";
+    /** @enum {string} */
+    gridcrew_contracts__evaluation_run_registrations__RegistrationUnverified:
+      | "run_registration_request_native_unavailable"
+      | "run_registration_request_original_unavailable"
+      | "run_registration_result_native_unavailable"
+      | "run_registration_completion_unavailable";
+    /** @enum {string} */
+    gridcrew_contracts__evaluation_run_registrations__RegistrationViolation:
+      | "run_registration_request_differs_original"
+      | "run_registration_result_not_null"
+      | "run_registration_on_initial_run";
   };
   responses: never;
   parameters: never;

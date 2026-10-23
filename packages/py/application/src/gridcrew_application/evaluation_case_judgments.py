@@ -120,6 +120,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
                         "evaluation_history_task_inputs.py",
+                        "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
@@ -156,6 +157,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
                         "evaluation_history_task_inputs.py",
+                        "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "task_agent_registration.py",
                         "evaluation_preparations.py",
@@ -164,6 +166,7 @@ def case_judgment_verifier_checksum() -> str:
                         "task_agent_resume.py",
                         "task_agent_checkpoint.py",
                         "execution.py",
+                        "json_values.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
                         "service_fences.py",
@@ -199,7 +202,7 @@ def case_judgment_verifier_checksum() -> str:
                     ),
                 ),
                 ("gridcrew_dispatcher", ("main.py",)),
-                ("gridcrew_worker_tool", ("task_agent_controls.py",)),
+                ("gridcrew_worker_tool", ("task_agent_controls.py", "task_runs.py")),
             )
             for name in names
         }

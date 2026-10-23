@@ -191,6 +191,14 @@ class NativeRecordResultFact(FrozenContract):
         return self
 
 
+class NativeRunRegistrationFact(FrozenContract):
+    kind: Literal["run_registration"] = "run_registration"
+    request: TaskWorkflowInput = Field(repr=False)
+    # None means the Activity did not complete. False retains a known unexpected
+    # return without copying that private value into a display or error message.
+    result_is_none: Annotated[bool, Field(strict=True)] | None
+
+
 type NativeActivityFact = Annotated[
     NativePreparationFact
     | NativeCognitionFact
@@ -201,7 +209,8 @@ type NativeActivityFact = Annotated[
     | NativeStepFact
     | NativePublicationPreviewFact
     | NativeDeliveryFact
-    | NativeRecordResultFact,
+    | NativeRecordResultFact
+    | NativeRunRegistrationFact,
     Field(discriminator="kind"),
 ]
 
