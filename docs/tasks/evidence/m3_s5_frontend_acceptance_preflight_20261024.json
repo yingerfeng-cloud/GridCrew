@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "e70ba899d1035776d49894ac4ff25fc17dd8cca5",
+  "scope": "all web, UI and TypeScript contract software tests; build, lint, typecheck and generated API contracts",
+  "verification_source_inventory_sha256": "01771981cc816776ef1ee9d4e85b4bfe14460d20494c229164007ba5007af4f6",
+  "changed_executable_file": {
+    "path": "apps/web/vitest.config.ts",
+    "sha256": "8458ed1791fc7ff1433ea8604186ddd7ad79c4db299a4dd006fac491aeaabb59"
+  },
+  "groups": [
+    {
+      "workspace": "packages/ts/contracts",
+      "reported_assertions_passed": 2,
+      "reported_unique_names": 2,
+      "required_test_files": 1,
+      "report": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-bounded/contracts-results.json",
+        "sha256": "268509d45b38cbf2357acc821ca4e8ef1fa3abcf490139f690216ddc8a5f19d7"
+      }
+    },
+    {
+      "workspace": "packages/ts/ui",
+      "reported_assertions_passed": 1,
+      "reported_unique_names": 1,
+      "required_test_files": 1,
+      "report": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-bounded/ui-results.json",
+        "sha256": "7586e2dc5640e9171329b06e7b8cf1b4f9d4a9ca1919690aa269bfde0bce980b"
+      }
+    },
+    {
+      "workspace": "apps/web",
+      "reported_assertions_passed": 511,
+      "reported_unique_names": 497,
+      "required_test_files": 50,
+      "report": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-bounded/web-results.json",
+        "sha256": "b414ef288b1a04b80f61a8c89b86b6e510fa243330dd36671377a01abf6d23e0"
+      }
+    }
+  ],
+  "reported_assertions_passed": 514,
+  "assertion_count_basis": "Vitest actual assertion records; repeated reported names are preserved, partial reruns are not added",
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "checks": [
+    {
+      "label": "tests-bounded",
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-bounded/result.json",
+        "sha256": "041cb3996eba0a0087c86a18683cad945103690396e811067f5cd604503171a0"
+      },
+      "source": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-bounded/source.json",
+        "sha256": "499847084267d5455d8b540d741aebd104cb87af5ed3ae02e000256a1eff4b5e"
+      },
+      "stdout": [
+        {
+          "path": ".tools/m3-acceptance-software-20261024/tests-bounded/0-stdout.log",
+          "sha256": "805eff3d924befac72ae1119b684a0f425b43d818d5d66116d4aa486bbb1619a"
+        },
+        {
+          "path": ".tools/m3-acceptance-software-20261024/tests-bounded/1-stdout.log",
+          "sha256": "ea867a2603ab43eb25dc6d9ae2d13b42d3d0f710260abfa8fb6b64a2dd3aff46"
+        },
+        {
+          "path": ".tools/m3-acceptance-software-20261024/tests-bounded/2-stdout.log",
+          "sha256": "8c50c7172363f30e35abd383ad04c41b4194bda6224ee4ad57422ee8947d9f24"
+        }
+      ]
+    },
+    {
+      "label": "lint-bounded",
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/lint-bounded/result.json",
+        "sha256": "abeb26dd2ed02cc2026a77c749fbf22456859f11bdff8179a453cd0dfba18dd3"
+      },
+      "source": {
+        "path": ".tools/m3-acceptance-software-20261024/lint-bounded/source.json",
+        "sha256": "499847084267d5455d8b540d741aebd104cb87af5ed3ae02e000256a1eff4b5e"
+      },
+      "stdout": [
+        {
+          "path": ".tools/m3-acceptance-software-20261024/lint-bounded/0-stdout.log",
+          "sha256": "d11dc61628a4ad2f9a7115b81b116fe5f618e534b06172fc72a1c9ec845efc7b"
+        }
+      ]
+    },
+    {
+      "label": "types-bounded",
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/types-bounded/result.json",
+        "sha256": "b660a6c95be3bb6d5674c73b584429c344ec59e77d8a36ef96b4748dea94d4a3"
+      },
+      "source": {
+        "path": ".tools/m3-acceptance-software-20261024/types-bounded/source.json",
+        "sha256": "499847084267d5455d8b540d741aebd104cb87af5ed3ae02e000256a1eff4b5e"
+      },
+      "stdout": [
+        {
+          "path": ".tools/m3-acceptance-software-20261024/types-bounded/0-stdout.log",
+          "sha256": "815e450a6172a40f1ef1479d0b62292e6d01fb1d921d6db1eba4bbbaf01d3dee"
+        }
+      ]
+    },
+    {
+      "label": "build-bounded",
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/build-bounded/result.json",
+        "sha256": "ff5f5066b9b3444206f304820b97ef32ce8d307742c481b3a251f62eedea13e7"
+      },
+      "source": {
+        "path": ".tools/m3-acceptance-software-20261024/build-bounded/source.json",
+        "sha256": "499847084267d5455d8b540d741aebd104cb87af5ed3ae02e000256a1eff4b5e"
+      },
+      "stdout": [
+        {
+          "path": ".tools/m3-acceptance-software-20261024/build-bounded/0-stdout.log",
+          "sha256": "c7abc5a471a0b1d00a112fb0bb8f2f4c604aa64b8a0ff23393d87c2449b552c9"
+        }
+      ]
+    },
+    {
+      "label": "contracts-bounded",
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/contracts-bounded/result.json",
+        "sha256": "b6df95544fe132dbc3fa700a879a70d7aa2aaa8e21b73d9a2164ad5bfbc38b62"
+      },
+      "source": {
+        "path": ".tools/m3-acceptance-software-20261024/contracts-bounded/source.json",
+        "sha256": "499847084267d5455d8b540d741aebd104cb87af5ed3ae02e000256a1eff4b5e"
+      },
+      "stdout": [
+        {
+          "path": ".tools/m3-acceptance-software-20261024/contracts-bounded/0-stdout.log",
+          "sha256": "4d8c2a738b0c80478d978e4e93c3220726ac1004725c31202cfcedc6ca2e1594"
+        }
+      ]
+    }
+  ],
+  "earlier_attempts": [
+    {
+      "label": "lint",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/lint/result.json",
+        "sha256": "69d7bf7f6407f6b5ca5eebfa03d047f3da15665879aa5aa4c91049cc14097e4c"
+      }
+    },
+    {
+      "label": "types",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/types/result.json",
+        "sha256": "996a6c890d73599353fc45f2cadc6611b324d95f9ff20d277da1f8d21274b013"
+      }
+    },
+    {
+      "label": "contracts",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/contracts/result.json",
+        "sha256": "7a948e1f2cbabcd6a7ad8bdc3b90690aabf457b67d25b5990133aaffd97e1709"
+      }
+    },
+    {
+      "label": "install",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/install/result.json",
+        "sha256": "d2b518cae14e9da46686b613599cf01524fe0c07346ce81ecd304d393dd47c97"
+      }
+    },
+    {
+      "label": "install-verified",
+      "passed": true,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/install-verified/result.json",
+        "sha256": "e937c76cf2a93a0fde0aa301cab23e60db6367aa72246b7304423393d4fd1ac0"
+      }
+    },
+    {
+      "label": "tests",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/tests/result.json",
+        "sha256": "171e5620b9497d8a93d903bd3db77c173d4af2cd359cd7cc28a1a6aa48386aca"
+      }
+    },
+    {
+      "label": "schedule",
+      "passed": true,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/schedule/result.json",
+        "sha256": "3130b27df18364e5c599abc82f9a6334347d6521e85003061173fbacb24e66ed"
+      }
+    },
+    {
+      "label": "tests-verified",
+      "passed": false,
+      "result": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-verified/result.json",
+        "sha256": "4823cae4a221b0d43d064ea001400f19014db168070abdfc614d525c9a8d0079"
+      }
+    },
+    {
+      "label": "tests-web-report",
+      "passed": false,
+      "report": {
+        "path": ".tools/m3-acceptance-software-20261024/tests/web-results.json",
+        "sha256": "851412af8a8172006f7ecb7c0bb98c3c6467bb8aa6013c5d028f117fed21353a"
+      }
+    },
+    {
+      "label": "tests-verified-web-report",
+      "passed": false,
+      "report": {
+        "path": ".tools/m3-acceptance-software-20261024/tests-verified/web-results.json",
+        "sha256": "e8a40c6305f599428b69ed38247ad46f33fc2849f69ac882324dff3ebaf6d2f7"
+      }
+    }
+  ],
+  "real_browser_acceptance_run": false,
+  "real_model_calls": 0,
+  "application_started": false,
+  "database_or_docker_changes": false,
+  "full_m3_acceptance_claimed": false,
+  "phase": "S5 implementation; proposed minimal runtime rules remain unapproved"
+}
