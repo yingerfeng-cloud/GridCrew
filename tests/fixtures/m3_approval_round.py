@@ -1,9 +1,10 @@
 """Actual subject/source/approval stores with explicit SQL, IAM, blob and native doubles."""
 
 import copy
+import hashlib
+import json
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from types import SimpleNamespace
 from typing import Any, cast
 from uuid import UUID, uuid4
 
@@ -17,6 +18,7 @@ from gridcrew_contracts.task_agent_approval_round import (
     agent_approval_workflow_input,
 )
 from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
+from gridcrew_persistence.approval_authorizations import SqlApprovalDecisionAuthorizations
 from gridcrew_persistence.models import (
     Approval,
     ApprovalDecision,
@@ -33,16 +35,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fixtures.m3_approval_subject import ApprovalSubjectFixture
 
 
-class RoundAuthorization:
+class RoundAuthorization(AuthorizationService):
     def __init__(self, f: "ApprovalRoundFixture") -> None:
-        self.f = f
-
-    async def authorize(self, **kw: Any) -> Any:
-        return await self.f.control_authorization.authorize(**kw)
-
-    async def authorize_with_snapshot(self, **kw: Any) -> Any:
-        context, decision = await self.authorize(**kw)
-        return SimpleNamespace(context=context), decision
+        super().__init__(f.control_authorization.iam, f.control_authorization.iam)
 
 
 class RoundNative:
@@ -91,6 +86,8 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
             ),
         )
         self.approvals, self.rounds, self.commands = {}, {}, {}
+        # Software SQL ports do not run the table's INSERT defaults.
+        self.task.version = 1
         self.decisions, self.command_receipts = [], []
         self.round_native_calls, self.round_native_denied = 0, False
         self.timeout_actor = uuid4()
@@ -108,7 +105,16 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
             self.producer, authorization, RoundNative(self)
         )
         self.approval_store = SqlApprovalActivityStore(
-            cast(async_sessionmaker[AsyncSession], self), authorization, self.round_reader
+            cast(async_sessionmaker[AsyncSession], self),
+            authorization,
+            self.round_reader,
+            SqlApprovalDecisionAuthorizations(
+                cast(async_sessionmaker[AsyncSession], self),
+                authorization,
+                self.collector,
+                self.blobs,
+                environment="test",
+            ),
         )
         return self
 
@@ -119,7 +125,13 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
         assert isinstance(opened, TaskAgentApprovalWorkflowInput)
         return opened
 
-    def command(self, decision: str = "approved") -> TaskCommand:
+    def command(
+        self,
+        decision: str = "approved",
+        *,
+        conditions: dict[str, object] | None = None,
+        reason: str = "Synthetic protected subject review",
+    ) -> TaskCommand:
         now = datetime.now(UTC)
         row = TaskCommand(
             tenant_id=self.task.tenant_id,
@@ -137,20 +149,39 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
                 "approval_id": str(self.frame.approval_id),
                 "subject_digest": self.frame.subject_digest,
                 "decision": decision,
-                "conditions": {
+                "conditions": conditions
+                if conditions is not None
+                else {
                     "require_source_checksum": self.decision_request.inputs.input_references[
                         0
                     ].checksum
                 }
                 if decision == "conditionally_approved"
                 else None,
-                "reason": "Synthetic protected subject review",
+                "reason": reason,
             },
             payload_hash="a" * 64,
             correlation_id="synthetic-round-command",
             trace_id="a" * 32,
             expires_at=now + timedelta(hours=1),
         )
+        row.payload_hash = hashlib.sha256(
+            json.dumps(
+                {
+                    "task_id": str(row.task_id),
+                    "organization_id": str(row.organization_id),
+                    "workspace_id": str(row.workspace_id),
+                    "approval_id": row.payload["approval_id"],
+                    "round": row.target_approval_round,
+                    "command_id": str(row.command_id),
+                    "actor_id": str(row.actor_id),
+                    "payload": row.payload,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+                default=str,
+            ).encode()
+        ).hexdigest()
         self.commands[row.command_id] = row
         return row
 
@@ -221,7 +252,7 @@ class ApprovalRoundFixture(ApprovalSubjectFixture):
 
     @asynccontextmanager
     async def begin(self):  # type: ignore[no-untyped-def]
-        names = ("approvals", "rounds", "commands", "decisions", "command_receipts")
+        names = ("approvals", "rounds", "commands", "decisions", "command_receipts", "evidence")
         before = {name: copy.deepcopy(getattr(self, name, None)) for name in names}
         try:
             async with super().begin():

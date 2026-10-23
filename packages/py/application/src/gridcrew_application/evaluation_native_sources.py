@@ -22,6 +22,9 @@ from gridcrew_application import (
     ResourceScope,
     task_workflow_id,
 )
+from gridcrew_application.evaluation_approval_authorizations import (
+    EvaluationApprovalAuthorizationReader,
+)
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW
 from gridcrew_application.policy import Action
@@ -61,9 +64,11 @@ class EvaluationCaseNativeSourceService:
         native: EvaluationNativeReader,
         *,
         approvals: EvaluationApprovalRecords | None = None,
+        approval_authorizations: EvaluationApprovalAuthorizationReader | None = None,
     ) -> None:
         self._queries, self._executions, self._native = queries, executions, native
         self._approvals = approvals
+        self._approval_authorizations = approval_authorizations
 
     async def read_case(
         self, subject: AuthorizationSubject, run_id: UUID, round_number: int, case_id: str
@@ -348,7 +353,7 @@ class EvaluationCaseNativeSourceService:
             raise EvaluationNativeUnavailable("evaluation.native.task_inputs_changed")
         for approval_id in tuple(approval_reads):
             await authorize_child(approval_id)
-        return EvaluationCaseNativeSources(
+        result = EvaluationCaseNativeSources(
             run_id=run_id,
             run_checksum=original.receipt.checksum,
             round_number=round_number,
@@ -356,3 +361,16 @@ class EvaluationCaseNativeSourceService:
             task_id=assignment.task_id,
             runs=tuple(snapshots),
         )
+        if self._approval_authorizations is not None:
+            observed = await self._approval_authorizations.read(subject, result)
+            if await self._executions.get_execution(subject, assignment.task_id) != execution:
+                raise EvaluationNativeUnavailable("evaluation.native.task_chain_changed")
+            page = await self._queries.cases(
+                subject, run_id, round_number=round_number, offset=case_offset, limit=1
+            )
+            if page.items[0].assignment != assignment or not page.items[0].input_matches_assignment:
+                raise EvaluationNativeUnavailable("evaluation.native.task_inputs_changed")
+            for approval_id in tuple(approval_reads):
+                await authorize_child(approval_id)
+            result = result.model_copy(update={"approval_authorizations": observed})
+        return result

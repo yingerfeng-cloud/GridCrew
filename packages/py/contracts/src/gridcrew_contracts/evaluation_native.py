@@ -9,6 +9,9 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
 from gridcrew_contracts.cognition import CognitiveStepResult
 from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation_approval_authorizations import (
+    HistoricalApprovalAuthorizationSources,
+)
 from gridcrew_contracts.evaluation_history_boundary import (
     NativeHistoryBoundaryObservation,
     NativeHistoryDescendantSources,
@@ -317,4 +320,7 @@ class EvaluationCaseNativeSources(FrozenContract):
     case_id: CaseId
     task_id: UUID
     runs: tuple[EvaluationNativeRun, ...] = Field(min_length=1, max_length=32)
+    approval_authorizations: HistoricalApprovalAuthorizationSources | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assessment: Literal["not_scored"] = "not_scored"

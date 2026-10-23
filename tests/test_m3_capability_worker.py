@@ -13,6 +13,7 @@ from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_domain import ActorType
+from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
 from gridcrew_persistence.decision_reading import decision_collector
 from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
@@ -145,6 +146,11 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert graph.publication_results.reader is checks._outputs._publications
     assert graph.publication_results.reader.previews is preview.evidence
     assert graph.publication_results._collector is bindings.collector
+    assert graph.approval_authorizations is not None
+    assert graph.approval_authorizations.collector is bindings.collector
+    assert graph.approval_authorizations.authorization is graph.approval_subjects.authorization
+    assert preview.store.authorizations is not None
+    assert graph.approval_authorizations.blobs is preview.store.authorizations.blobs
 
 
 async def test_legacy_control_queue_step_is_refused_without_executing_tools(
@@ -230,6 +236,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         input_opening=SimpleNamespace(open_input=Mock()),
         approval_opening=SimpleNamespace(prepare_approval=Mock()),
         approval_subjects=None,
+        approval_authorizations=Mock(),
         review_inputs=SimpleNamespace(review_input=Mock()),
         approval_escalation=SimpleNamespace(prepare_escalation=Mock()),
         publication_previews=SimpleNamespace(preview=Mock()),
@@ -240,6 +247,15 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
     monkeypatch.setattr(main, "task_control_activities", lambda *a: Mock())
     create = Mock(return_value=graph)
     monkeypatch.setattr(main, "capability_activities", create)
+    approval_stores = []
+    original_approval_store = SqlApprovalActivityStore.from_engine
+
+    def approval_store(*args: Any, **kwargs: Any) -> Any:
+        result = original_approval_store(*args, **kwargs)
+        approval_stores.append(result)
+        return result
+
+    monkeypatch.setattr(SqlApprovalActivityStore, "from_engine", approval_store)
     registrations: list[dict[str, Any]] = []
 
     def worker(*args: object, **kwargs: Any) -> Mock:
@@ -253,6 +269,10 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         generated_settings(), bindings=cast(CapabilityBindings, object()) if enabled else None
     )
     assert len(registrations) == (3 if enabled else 2)
+    assert len(approval_stores) == 1
+    assert approval_stores[0]._authorizations is (
+        graph.approval_authorizations if enabled else None
+    )
     control = next(r for r in registrations if r["task_queue"] == TASK_CONTROL_TASK_QUEUE)
     if enabled:
         create.assert_called_once()

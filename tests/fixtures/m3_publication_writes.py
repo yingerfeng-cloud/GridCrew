@@ -29,6 +29,7 @@ from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalEx
 from gridcrew_contracts.task_agent_approval_round import agent_approval_workflow_input
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
+from gridcrew_persistence.approval_authorizations import SqlApprovalDecisionAuthorizations
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_write_checks import (
@@ -114,7 +115,16 @@ class PublicationWriteFixture:
             self.base.producer, self.p.authorization, RoundNative(self.base), self.p.evidence
         )
         self.base.approval_store = SqlApprovalActivityStore(
-            sessions, self.p.authorization, self.base.round_reader
+            sessions,
+            self.p.authorization,
+            self.base.round_reader,
+            SqlApprovalDecisionAuthorizations(
+                sessions,
+                self.p.authorization,
+                self.base.collector,
+                self.p.blobs,
+                environment="test",
+            ),
         )
         self.native = PublicationStepNativeDouble()
         c = self.base.decision_request.inputs.context
@@ -146,12 +156,10 @@ class PublicationWriteFixture:
             workflow_id=self.base.frame.child_workflow_id,
             run_id="synthetic-publication-human-child",
         )
-        command = self.base.command("conditionally_approved" if condition_limit else decision)
-        if condition_limit:
-            command.payload = {
-                **command.payload,
-                "conditions": {"max_output_bytes": condition_limit},
-            }
+        command = self.base.command(
+            "conditionally_approved" if condition_limit else decision,
+            conditions={"max_output_bytes": condition_limit} if condition_limit else None,
+        )
         result = await self.base.approval_store.decide(
             ApprovalCommandMessage(
                 tenant_id=self.base.task.tenant_id,

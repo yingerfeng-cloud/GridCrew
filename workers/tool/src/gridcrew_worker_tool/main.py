@@ -86,7 +86,9 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
         capability = capability_activities(settings, engine, client, bindings) if bindings else None
         approval_activities = ApprovalControlActivities(
             SqlApprovalActivityStore.from_engine(
-                engine, agent_subjects=capability.approval_subjects if capability else None
+                engine,
+                agent_subjects=capability.approval_subjects if capability else None,
+                authorizations=capability.approval_authorizations if capability else None,
             )
         )
         input_activities = InputControlActivities(

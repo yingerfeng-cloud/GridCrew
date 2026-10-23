@@ -17,6 +17,7 @@ from gridcrew_api.app import _platform_subject
 from gridcrew_application import ActorContext, ArtifactService, EvidenceRecord, MutationMetadata
 from gridcrew_application.artifacts import ArtifactObjectStore, ArtifactStore
 from gridcrew_application.policy import policy_checksum
+from gridcrew_contracts.approval_authorizations import ApprovalDecisionAuthorizationDocument
 from gridcrew_contracts.file_tool_authorizations import FileToolAuthorizationDocument
 from gridcrew_contracts.model_authorizations import ModelAuthorizationDocument
 from gridcrew_contracts.publication_authorizations import (
@@ -144,6 +145,40 @@ class EvidenceStore:
             source_kind="publication_send_authorization_v1",
             source="gridcrew.publication-gateway.authorization.v1",
             service_or_model_version="gridcrew.m3.document.publish.tool.v1",
+            verification_details=document.model_dump(mode="json"),
+        )
+        return document
+
+    def use_approval_authorization(self) -> ApprovalDecisionAuthorizationDocument:
+        document = ApprovalDecisionAuthorizationDocument(
+            tenant_id=self.record.tenant_id,
+            organization_id=self.record.organization_id,
+            workspace_id=self.record.workspace_id,
+            task_id=uuid4(),
+            approval_id=uuid4(),
+            round=1,
+            command_id=uuid4(),
+            decision_id=uuid4(),
+            actor_principal_id=uuid4(),
+            decision="approved",
+            subject_digest="a" * 64,
+            command_checksum="b" * 64,
+            outcome_checksum="c" * 64,
+            source_checksum="d" * 64,
+            workflow_id="synthetic-private-approval-workflow",
+            run_id="synthetic-private-approval-run",
+            confirmed_at=self.document.confirmed_at,
+            evaluator_checksum="e" * 64,
+            check_count=3,
+            object_key="test/private-decision-authorization-original-sentinel",
+            body_checksum="f" * 64,
+            body_bytes=4096,
+        )
+        self.record = replace(
+            self.record,
+            source_kind="approval_decision_authorization_v1",
+            source="gridcrew.approval.authorization.v1",
+            service_or_model_version=None,
             verification_details=document.model_dump(mode="json"),
         )
         return document
@@ -292,6 +327,7 @@ async def test_authorization_evidence_serializes_only_typed_safe_facts(
         "tool_send_authorization_v1",
         "file_tool_read_authorization_v1",
         "publication_send_authorization_v1",
+        "approval_decision_authorization_v1",
     ],
 )
 async def test_authorization_evidence_projection_keeps_current_read_permission(
@@ -300,7 +336,9 @@ async def test_authorization_evidence_projection_keeps_current_read_permission(
     source_kind: str,
 ) -> None:
     store, iam, client = evidence_http
-    if source_kind == "publication_send_authorization_v1":
+    if source_kind == "approval_decision_authorization_v1":
+        store.use_approval_authorization()
+    elif source_kind == "publication_send_authorization_v1":
         store.use_publication_authorization()
     elif source_kind != "model_send_authorization_v1":
         store.use_tool_authorization(file_tool=source_kind == "file_tool_read_authorization_v1")
@@ -370,6 +408,7 @@ async def test_tool_authorization_evidence_serializes_only_typed_safe_facts(
         "tool_send_authorization_v1",
         "file_tool_read_authorization_v1",
         "publication_send_authorization_v1",
+        "approval_decision_authorization_v1",
     ],
 )
 async def test_public_evidence_api_cannot_create_reserved_authorization_source(
@@ -465,6 +504,54 @@ async def test_publication_authorization_evidence_has_no_private_approval_or_tar
         "object_key",
         "approval_document",
         "credential_ref",
+    ):
+        assert private not in response.text
+    assert json.dumps(store.record.verification_details, sort_keys=True) == original
+
+
+@pytest.mark.parametrize("listing", [False, True])
+@pytest.mark.parametrize("damage", [None, "extra_field", "missing_field", "wrong_profile"])
+async def test_approval_authorization_evidence_exposes_only_safe_summary(
+    evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],
+    listing: bool,
+    damage: str | None,
+) -> None:
+    store, _, client = evidence_http
+    document = store.use_approval_authorization()
+    details = dict(store.record.verification_details)
+    if damage == "extra_field":
+        details["iam"] = {"conditions": "synthetic-private-approval-iam"}
+    elif damage == "missing_field":
+        details.pop("command_checksum")
+    elif damage == "wrong_profile":
+        details["profile"] = "synthetic-private-profile"
+    store.record = replace(store.record, verification_details=details)
+    original = json.dumps(details, sort_keys=True)
+    response = await client.get(
+        "/api/v1/evidence" if listing else f"/api/v1/evidence/{store.record.id}"
+    )
+    assert response.status_code == 200
+    result = response.json()["items"][0] if listing else response.json()
+    assert result["verification_details"] == (
+        {"details_status": "unavailable"}
+        if damage
+        else {
+            key: document.model_dump(mode="json")[key]
+            for key in ("profile", "task_id", "confirmed_at", "body_checksum", "body_bytes")
+        }
+    )
+    for private in (
+        document.object_key,
+        document.workflow_id,
+        document.run_id,
+        str(document.actor_principal_id),
+        str(document.approval_id),
+        str(document.command_id),
+        str(document.decision_id),
+        "command_checksum",
+        "subject_digest",
+        "synthetic-private-approval-iam",
+        "synthetic-private-profile",
     ):
         assert private not in response.text
     assert json.dumps(store.record.verification_details, sort_keys=True) == original

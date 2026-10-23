@@ -11,11 +11,16 @@ from uuid import UUID, uuid4, uuid5
 from gridcrew_application import (
     Action,
     AuthenticationMethod,
+    AuthorizationDecision,
+    AuthorizationDenied,
     AuthorizationRequest,
     AuthorizationService,
+    AuthorizationSnapshot,
+    InvalidMutation,
     ResourceAttributes,
     ResourceScope,
 )
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts import (
     ApprovalCommandMessage,
@@ -25,6 +30,8 @@ from gridcrew_contracts import (
     SubmitApprovalDecisionRequest,
     approval_subject_digest,
 )
+from gridcrew_contracts.approval_authorizations import ApprovalDecisionAuthorizationEnvelope
+from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
 from gridcrew_contracts.model_execution import NativeObservationUnavailable
 from gridcrew_contracts.task_agent_approval_round import (
     HumanApprovalInput,
@@ -34,6 +41,11 @@ from gridcrew_domain import ActorType
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.approval_authorizations import (
+    SqlApprovalDecisionAuthorizations,
+    approval_decision_sources,
+    captured_approval_command,
+)
 from gridcrew_persistence.approval_facts import APPROVAL_TIMEOUT_NAMESPACE
 from gridcrew_persistence.approval_facts import _outcome_from_decision as _outcome_from_decision
 from gridcrew_persistence.authorization import SqlAuthorizationReader, SqlSecurityAuditWriter
@@ -64,14 +76,19 @@ class SqlApprovalActivityStore:
         session_factory: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
         agent_subjects: SqlTaskAgentApprovalSubjects | None = None,
+        authorizations: SqlApprovalDecisionAuthorizations | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._authorization = authorization
         self._agent_subjects = agent_subjects
+        self._authorizations = authorizations
 
     @classmethod
     def from_engine(
-        cls, engine: AsyncEngine, agent_subjects: SqlTaskAgentApprovalSubjects | None = None
+        cls,
+        engine: AsyncEngine,
+        agent_subjects: SqlTaskAgentApprovalSubjects | None = None,
+        authorizations: SqlApprovalDecisionAuthorizations | None = None,
     ) -> SqlApprovalActivityStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
@@ -80,6 +97,7 @@ class SqlApprovalActivityStore:
                 SqlSecurityAuditWriter.from_engine(engine),
             ),
             agent_subjects,
+            authorizations,
         )
 
     async def begin(
@@ -210,33 +228,19 @@ class SqlApprovalActivityStore:
         run_id: str,
     ) -> CommandProcessingResult:
         command = await self._command(message)
-        snapshot, decision = await self._authorization.authorize_with_snapshot(
-            principal_id=command.actor_id,
-            actor_type=ActorType.HUMAN,
-            authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
-            tenant_id=message.tenant_id,
-            request=AuthorizationRequest(
-                action=Action.APPROVAL_DECIDE.value,
-                resource_type="approval",
-                resource_id=message.approval_id,
-                scope=ResourceScope(
-                    message.tenant_id,
-                    organization_id=command.organization_id,
-                    workspace_id=command.workspace_id,
-                ),
-            ),
-            resource=ResourceAttributes(),
-            source_fingerprint="internal:approval-activity",
-            correlation_id=command.correlation_id,
-            trace_id=command.trace_id,
-        )
+        writer = self._authorizations
+        original_command = captured_approval_command(command) if writer is not None else None
+        with capture_authorizations() as initial_capture:
+            snapshot, decision = await self._authorize_command(command, message.approval_id)
         async with self._session_factory() as session, session.begin():
             await lock_command(session, message.tenant_id, message.command_id)
             persisted_command = await session.scalar(
-                select(TaskCommand).where(
+                select(TaskCommand)
+                .where(
                     TaskCommand.tenant_id == message.tenant_id,
                     TaskCommand.command_id == message.command_id,
                 )
+                .execution_options(populate_existing=True)
             )
             if persisted_command is None:
                 raise ValueError("approval command disappeared")
@@ -244,8 +248,10 @@ class SqlApprovalActivityStore:
             existing = await _terminal_receipt(session, command)
             if existing is not None:
                 return existing
+            if writer is not None and captured_approval_command(command) != original_command:
+                raise InvalidMutation("Approval command changed before its original IAM was bound")
             task, approval, round_record = await _round(
-                session, message.tenant_id, message.approval_id, message.round
+                session, message.tenant_id, message.approval_id, message.round, lock_task=True
             )
             if (
                 task.id != message.task_id
@@ -266,6 +272,8 @@ class SqlApprovalActivityStore:
                 return await _reject(session, command, "approval_round_closed", run_id)
             if approval.approval_type not in {"deliver_result", "agent_plan"}:
                 return await _reject(session, command, "approval_subject_unavailable", run_id)
+            if approval.approval_type == "agent_plan" and writer is None:
+                return await _reject(session, command, "approval_authorization_unavailable", run_id)
             if round_record.deadline_at <= datetime.now(UTC):
                 return await _reject(session, command, "approval_round_expired", run_id)
             if snapshot is None or not decision.allowed:
@@ -274,6 +282,7 @@ class SqlApprovalActivityStore:
                 select(Principal)
                 .where(Principal.id == command.actor_id, Principal.status == "active")
                 .with_for_update()
+                .execution_options(populate_existing=True)
             )
             if principal is None or principal.actor_type != "human":
                 return await _reject(session, command, "approver_inactive", run_id)
@@ -327,9 +336,71 @@ class SqlApprovalActivityStore:
                 conditions=payload.conditions,
                 decided_at=now,
             )
+            decision_id = uuid4()
+            prepared_authorization = None
+            authorization_reference = None
+
+            async def final_capture() -> ModelAuthorizationEnvelope:
+                with capture_authorizations() as captured:
+                    if agent_request is not None:
+                        assert self._agent_subjects is not None
+                        await self._agent_subjects.revalidate(
+                            session, task, agent_request, "decide"
+                        )
+                    else:
+                        current_snapshot, current_decision = await self._authorize_command(
+                            command, message.approval_id
+                        )
+                        if current_snapshot is None or not current_decision.allowed:
+                            raise AuthorizationDenied("Original human permission was revoked")
+                return captured.envelope()
+
+            if writer is not None:
+                saved_command, sources = await approval_decision_sources(
+                    session,
+                    message,
+                    workflow_id=workflow_id,
+                    run_id=run_id,
+                    expected_status="pending",
+                )
+                if saved_command != original_command:
+                    raise InvalidMutation("Approval command changed during source validation")
+                final_iam = await final_capture()
+                envelope = ApprovalDecisionAuthorizationEnvelope(
+                    initial=initial_capture.envelope(),
+                    final=final_iam,
+                    message=message,
+                    command=saved_command,
+                    sources=sources,
+                    decision_id=decision_id,
+                    outcome=outcome,
+                )
+                prepared_authorization = await writer.prepare(envelope)
+                with capture_authorizations() as rechecked_initial:
+                    fresh_snapshot, fresh_decision = await self._authorize_command(
+                        command, message.approval_id
+                    )
+                    if fresh_snapshot is None or not fresh_decision.allowed:
+                        raise AuthorizationDenied("Original human permission was revoked")
+                rechecked_final = await final_capture()
+                latest_command, latest_sources = await approval_decision_sources(
+                    session,
+                    message,
+                    workflow_id=workflow_id,
+                    run_id=run_id,
+                    expected_status="pending",
+                )
+                if (
+                    rechecked_initial.envelope() != envelope.initial
+                    or rechecked_final != envelope.final
+                    or latest_command != envelope.command
+                    or latest_sources != envelope.sources
+                ):
+                    raise InvalidMutation("Approval IAM or sources changed during private storage")
+                authorization_reference = await writer.commit(session, prepared_authorization)
             session.add(
                 ApprovalDecision(
-                    id=uuid4(),
+                    id=decision_id,
                     tenant_id=message.tenant_id,
                     approval_id=approval.id,
                     round=message.round,
@@ -344,6 +415,15 @@ class SqlApprovalActivityStore:
                         "membership_id": str(snapshot.context.membership_id),
                         "checked_at": now.isoformat(),
                         "subject_digest": round_record.subject_digest,
+                        **(
+                            {
+                                "original_authorization": authorization_reference.model_dump(
+                                    mode="json"
+                                )
+                            }
+                            if authorization_reference is not None
+                            else {}
+                        ),
                     },
                     policy_versions=list(decision.policy_versions),
                     decided_at=now,
@@ -375,7 +455,26 @@ class SqlApprovalActivityStore:
                 actor_type="human",
                 reason=payload.reason,
             )
-            if agent_request is not None:
+            if prepared_authorization is not None:
+                assert writer is not None
+                latest_command, latest_sources = await approval_decision_sources(
+                    session,
+                    message,
+                    workflow_id=workflow_id,
+                    run_id=run_id,
+                    expected_status=payload.decision,
+                )
+                if (
+                    latest_command != prepared_authorization.envelope.command
+                    or latest_sources != prepared_authorization.envelope.sources
+                ):
+                    raise InvalidMutation("Approval sources changed after decision fact I/O")
+                await writer.collector_context(session, prepared_authorization.envelope)
+                if await final_capture() != prepared_authorization.envelope.final:
+                    raise InvalidMutation("Approval final IAM changed after decision fact I/O")
+                if datetime.now(UTC) >= min(round_record.deadline_at, command.expires_at):
+                    raise InvalidMutation("Human decision expired before atomic commit")
+            elif agent_request is not None:
                 assert self._agent_subjects is not None
                 await self._agent_subjects.revalidate(session, task, agent_request, "decide")
             await session.flush()
@@ -521,13 +620,39 @@ class SqlApprovalActivityStore:
             await session.flush()
             return outcome
 
+    async def _authorize_command(
+        self, command: TaskCommand, approval_id: UUID
+    ) -> tuple[AuthorizationSnapshot | None, AuthorizationDecision]:
+        return await self._authorization.authorize_with_snapshot(
+            principal_id=command.actor_id,
+            actor_type=ActorType.HUMAN,
+            authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+            tenant_id=command.tenant_id,
+            request=AuthorizationRequest(
+                action=Action.APPROVAL_DECIDE.value,
+                resource_type="approval",
+                resource_id=approval_id,
+                scope=ResourceScope(
+                    command.tenant_id,
+                    organization_id=command.organization_id,
+                    workspace_id=command.workspace_id,
+                ),
+            ),
+            resource=ResourceAttributes(),
+            source_fingerprint="internal:approval-activity",
+            correlation_id=command.correlation_id,
+            trace_id=command.trace_id,
+        )
+
     async def _command(self, message: ApprovalCommandMessage) -> TaskCommand:
         async with self._session_factory() as session:
             command = await session.scalar(
-                select(TaskCommand).where(
+                select(TaskCommand)
+                .where(
                     TaskCommand.tenant_id == message.tenant_id,
                     TaskCommand.command_id == message.command_id,
                 )
+                .execution_options(populate_existing=True)
             )
             if command is None:
                 raise ValueError("approval command is not persisted")
@@ -537,7 +662,11 @@ class SqlApprovalActivityStore:
 async def _task(
     session: AsyncSession, tenant_id: UUID, task_id: UUID, *, lock: bool = False
 ) -> Task:
-    query = select(Task).where(Task.tenant_id == tenant_id, Task.id == task_id)
+    query = (
+        select(Task)
+        .where(Task.tenant_id == tenant_id, Task.id == task_id)
+        .execution_options(populate_existing=True)
+    )
     if lock:
         query = query.with_for_update()
     task = await session.scalar(query)
@@ -624,14 +753,21 @@ async def _require_parent_chain(session: AsyncSession, task: Task, child_workflo
 
 
 async def _round(
-    session: AsyncSession, tenant_id: UUID, approval_id: UUID, round: int
+    session: AsyncSession,
+    tenant_id: UUID,
+    approval_id: UUID,
+    round: int,
+    *,
+    lock_task: bool = False,
 ) -> tuple[Task, Approval, ApprovalRound]:
     approval = await session.scalar(
-        select(Approval).where(Approval.tenant_id == tenant_id, Approval.id == approval_id)
+        select(Approval)
+        .where(Approval.tenant_id == tenant_id, Approval.id == approval_id)
+        .execution_options(populate_existing=True)
     )
     if approval is None:
         raise ValueError("approval is not present")
-    task = await _task(session, tenant_id, approval.task_id)
+    task = await _task(session, tenant_id, approval.task_id, lock=lock_task)
     round_record = await session.scalar(
         select(ApprovalRound)
         .where(
@@ -640,6 +776,7 @@ async def _round(
             ApprovalRound.round == round,
         )
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if round_record is None:
         raise ValueError("approval round is not present")

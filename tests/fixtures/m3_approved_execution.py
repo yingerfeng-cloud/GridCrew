@@ -19,15 +19,17 @@ from tests.fixtures.m3_approval_round import ApprovalRoundFixture, RoundAuthoriz
 async def approved_step(monkeypatch: pytest.MonkeyPatch, *, limit: int | None = None):  # type: ignore[no-untyped-def]
     f = await ApprovalRoundFixture.create(monkeypatch)
     await f.open_round()
-    command = f.command("conditionally_approved" if limit else "approved")
-    if limit:
-        command.payload = {
-            **command.payload,
-            "conditions": {
+    command = f.command(
+        "conditionally_approved" if limit else "approved",
+        conditions=(
+            {
                 "max_output_bytes": limit,
                 "require_source_checksum": f.decision_request.inputs.input_references[0].checksum,
-            },
-        }
+            }
+            if limit
+            else None
+        ),
+    )
     result = await f.approval_store.decide(
         ApprovalCommandMessage(
             tenant_id=f.task.tenant_id,

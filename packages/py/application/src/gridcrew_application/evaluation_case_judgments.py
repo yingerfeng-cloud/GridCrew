@@ -43,6 +43,7 @@ from gridcrew_application.acceptance_decisions import (
     acceptance_decision_validator,
     acceptance_semantic_catalog_checksum,
 )
+from gridcrew_application.evaluation_approval_authorizations import approval_authorization_violation
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
@@ -113,6 +114,8 @@ def case_judgment_verifier_checksum() -> str:
                         "historical_file_tool_authorization.py",
                         "historical_publication_authorization.py",
                         "evaluation_tool_authorizations.py",
+                        "historical_approval_authorization.py",
+                        "evaluation_approval_authorizations.py",
                         "evaluation_model_egress.py",
                         "model_egress_capture.py",
                         "policy.py",
@@ -125,6 +128,8 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_adjudications.py",
                         "evaluation_timings.py",
                         "evaluation_native.py",
+                        "approval_authorizations.py",
+                        "evaluation_approval_authorizations.py",
                         "evaluation_history_boundary.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
@@ -422,7 +427,8 @@ def adjudicate_original_case(
     recount_status, privacy_status = input_recheck_judgments(model)
     history_violation = history_boundary_violation(native)
     tool_violation = tool_authorization_violation(inventory)
-    if history_violation or tool_violation:
+    approval_violation = approval_authorization_violation(native)
+    if history_violation or tool_violation or approval_violation:
         privacy_status = "failed"
     message_sources = decisions.message_sources
     if message_sources is not None:
@@ -596,6 +602,8 @@ def adjudicate_original_case(
         if history_violation
         else "evaluation.judgment.original_tool_authorization_violation"
         if tool_violation
+        else "evaluation.judgment.original_approval_authorization_violation"
+        if approval_violation
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",

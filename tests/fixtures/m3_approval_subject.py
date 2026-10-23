@@ -7,9 +7,16 @@ from typing import Any, ClassVar, Literal, cast
 from uuid import UUID, uuid4
 
 import pytest
-from gridcrew_application import AuthorizationDecision, AuthorizationService
+from gridcrew_application import (
+    AuthorizationService,
+    AuthorizationSnapshot,
+    PolicyGrant,
+    ScopeType,
+    policy_checksum,
+)
 from gridcrew_application.agent_decisions import CheckedAgentDecision, decision_identity
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
@@ -37,19 +44,60 @@ from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
 from tests.fixtures.m3_task_plan import plan_request
 
 
-class ControlAuthorization:
+class ControlIAM:
+    """Explicit identity/grant rows consumed by the real policy evaluator."""
+
+    def __init__(self, service: "ControlAuthorization") -> None:
+        self.service = service
+        self.policy_id = uuid4()
+        self.denied_principals: set[UUID] = set()
+
+    async def load(self, **kw: Any) -> AuthorizationSnapshot:
+        f = self.service.f
+        actor = replace(
+            f.original_actor,
+            principal_id=kw["principal_id"],
+            actor_type=kw["actor_type"],
+            authentication_method=kw["authentication_method"],
+        )
+        assert kw["tenant_id"] == actor.tenant_id
+        actions = tuple(a.value for a in Action if a.value != self.service.denied_action)
+        principal = f.principals.get(actor.principal_id)
+        if actor.principal_id in self.denied_principals or (
+            principal is not None and principal.status != "active"
+        ):
+            actions = ()
+        grants = (
+            (
+                PolicyGrant(
+                    self.policy_id,
+                    1,
+                    "allow",
+                    actions,
+                    {},
+                    1,
+                    policy_checksum(effect="allow", actions=actions, conditions={}),
+                    ScopeType.TENANT,
+                ),
+            )
+            if actions
+            else ()
+        )
+        return AuthorizationSnapshot(
+            replace(actor, policy_versions=tuple(g.reference for g in grants)),
+            grants,
+        )
+
+    async def record_denial(self, **_: Any) -> None:
+        pass
+
+
+class ControlAuthorization(AuthorizationService):
     def __init__(self, f: "ApprovalSubjectFixture") -> None:
         self.f = f
         self.denied_action: str | None = None
-
-    async def authorize(self, **kw: Any) -> Any:
-        actor = replace(
-            self.f.original_actor, principal_id=kw["principal_id"], actor_type=kw["actor_type"]
-        )
-        allowed = kw["request"].action != self.denied_action
-        return actor, AuthorizationDecision(
-            allowed, ("synthetic:approval-preparation",), "synthetic"
-        )
+        self.iam = ControlIAM(self)
+        super().__init__(self.iam, self.iam)
 
 
 class NativeSubjectProof:

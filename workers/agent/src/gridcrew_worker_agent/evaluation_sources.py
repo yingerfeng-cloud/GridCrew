@@ -32,6 +32,9 @@ from gridcrew_persistence import (
     SqlTaskStore,
 )
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.evaluation_approval_authorizations import (
+    SqlEvaluationApprovalAuthorizations,
+)
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
@@ -77,6 +80,9 @@ def evaluation_model_sources(
         tasks,
         TemporalEvaluationHistoryReader(client),
         approvals=SqlTaskCommandStore.from_engine(engine),
+        approval_authorizations=SqlEvaluationApprovalAuthorizations(
+            sessions, authorization, tasks, artifacts, blobs, environment=settings.env.value
+        ),
     )
     return EvaluationCaseModelSourceService(
         native,

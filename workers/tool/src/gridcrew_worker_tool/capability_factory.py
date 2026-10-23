@@ -27,6 +27,7 @@ from gridcrew_persistence import (
     SqlSecurityAuditWriter,
 )
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.approval_authorizations import SqlApprovalDecisionAuthorizations
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
@@ -160,6 +161,7 @@ class CapabilityComposition:
     publication_previews: TaskPublicationPreviewActivities | None = None
     publication_dispatches: SqlTaskPublicationDispatches | None = None
     publication_results: SqlPublicationResults | None = None
+    approval_authorizations: SqlApprovalDecisionAuthorizations | None = None
 
 
 def capability_activities(
@@ -422,4 +424,7 @@ def capability_activities(
         ),
         publication_store,
         publication_results,
+        SqlApprovalDecisionAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )

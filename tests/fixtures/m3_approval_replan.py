@@ -144,8 +144,7 @@ class ReviewFixture(CancellationFixture):
     async def returned(self, reason: str = SYNTHETIC_REVIEW_FEEDBACK[0]) -> TaskAgentReviewRequest:
         await self.open_round()
         paused = datetime.now(UTC)
-        command = self.command("changes_requested")
-        command.payload["reason"] = reason
+        command = self.command("changes_requested", reason=reason)
         accepted = await self.approval_store.decide(
             ApprovalCommandMessage(
                 tenant_id=self.task.tenant_id,

@@ -32,6 +32,9 @@ from gridcrew_model_gateway.transport_receipt import (
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
+from gridcrew_persistence.evaluation_approval_authorizations import (
+    SqlEvaluationApprovalAuthorizations,
+)
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
@@ -77,6 +80,14 @@ def evaluation_result_reader(
         r.tasks,
         TemporalEvaluationHistoryReader(client),
         approvals=SqlTaskCommandStore.from_engine(r.engine),
+        approval_authorizations=SqlEvaluationApprovalAuthorizations(
+            sessions,
+            r.authorization,
+            r.tasks,
+            r.artifacts,
+            r.object_store,
+            environment=r.settings.env.value,
+        ),
     )
     models = SqlEvaluationModelSources(
         sessions,

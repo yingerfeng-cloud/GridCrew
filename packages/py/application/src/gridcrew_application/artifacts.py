@@ -605,6 +605,7 @@ class ArtifactService:
             "tool_send_authorization_v1",
             "file_tool_read_authorization_v1",
             "publication_send_authorization_v1",
+            "approval_decision_authorization_v1",
             "model_transport_observation_v1",
             "agent_decision_validation_v1",
             "capability_execution_result_v1",

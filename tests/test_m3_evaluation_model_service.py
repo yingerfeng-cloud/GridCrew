@@ -90,6 +90,9 @@ def test_worker_composes_actual_historical_readers_without_live_gateway_bindings
     from gridcrew_application.tasks import TaskService
     from gridcrew_model_gateway.http_transport import encode_chat_payload
     from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
+    from gridcrew_persistence.evaluation_approval_authorizations import (
+        SqlEvaluationApprovalAuthorizations,
+    )
     from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
     from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
     from gridcrew_worker_agent import evaluation_sources
@@ -110,3 +113,9 @@ def test_worker_composes_actual_historical_readers_without_live_gateway_bindings
     assert isinstance(service._native._native, TemporalEvaluationHistoryReader)
     assert service._models._normalize is normalize_transport_receipt
     assert service._models._encode is encode_chat_payload
+    approval_reader = service._native._approval_authorizations
+    assert isinstance(approval_reader, SqlEvaluationApprovalAuthorizations)
+    assert approval_reader._authorization is service._models._authorization
+    assert approval_reader._tasks is service._models._tasks
+    assert approval_reader._artifacts is service._models._artifacts
+    assert approval_reader._blobs is service._models._blobs
