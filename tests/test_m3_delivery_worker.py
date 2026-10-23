@@ -186,6 +186,10 @@ def test_actual_factories_share_original_controls_and_gateways(
         cast(SqlTaskCapabilityOutputs, publisher._assembler._outputs)._delivery is publisher._reader
     )
     assert publisher._reader._decisions is f.producer
+    assert publisher._authorizations is not None
+    assert publisher._authorizations.collector is f.collector
+    assert publisher._authorizations.authorization is publisher._authorization
+    assert publisher._authorizations.environment == "test"
     outputs = cast(SqlTaskCapabilityOutputs, publisher._assembler._outputs)
     assert outputs._publications is not None
     assert outputs._publications.previews is publisher._reader._previews

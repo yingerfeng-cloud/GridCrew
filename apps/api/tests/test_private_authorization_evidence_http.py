@@ -409,6 +409,7 @@ async def test_tool_authorization_evidence_serializes_only_typed_safe_facts(
         "file_tool_read_authorization_v1",
         "publication_send_authorization_v1",
         "approval_decision_authorization_v1",
+        "task_delivery_authorization_v1",
     ],
 )
 async def test_public_evidence_api_cannot_create_reserved_authorization_source(
@@ -555,3 +556,94 @@ async def test_approval_authorization_evidence_exposes_only_safe_summary(
     ):
         assert private not in response.text
     assert json.dumps(store.record.verification_details, sort_keys=True) == original
+
+
+async def use_actual_delivery_evidence(
+    store: EvidenceStore, monkeypatch: pytest.MonkeyPatch, source_kind: str
+) -> dict[str, object]:
+    from gridcrew_persistence.models import Evidence
+
+    from tests.fixtures.m3_task_delivery_publication import publication_fixture
+
+    fixture, publisher = await publication_fixture(monkeypatch)
+    await publisher.deliver(fixture.request)
+    evidence = next(e for e in fixture.f.f.f.rows[Evidence] if e.source_kind == source_kind)
+    store.record = replace(
+        store.record,
+        source_kind=evidence.source_kind,
+        source=evidence.source,
+        checksum=evidence.checksum,
+        verification_details=dict(evidence.verification_details),
+    )
+    return dict(evidence.verification_details)
+
+
+@pytest.mark.parametrize("listing", [False, True])
+@pytest.mark.parametrize(
+    "source_kind", ["task_agent_delivery_v1", "task_delivery_authorization_v1"]
+)
+@pytest.mark.parametrize("damage", [None, "extra_field", "missing_field", "wrong_profile"])
+async def test_actual_delivery_evidence_uses_typed_safe_projection(
+    evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],
+    monkeypatch: pytest.MonkeyPatch,
+    listing: bool,
+    source_kind: str,
+    damage: str | None,
+) -> None:
+    store, _, client = evidence_http
+    original = await use_actual_delivery_evidence(store, monkeypatch, source_kind)
+    details = dict(original)
+    if damage == "extra_field":
+        details["iam"] = {"conditions": "synthetic-private-delivery-iam"}
+    elif damage == "missing_field":
+        details.pop("task_id")
+    elif damage == "wrong_profile":
+        details["profile"] = "synthetic-private-delivery-profile"
+    store.record = replace(store.record, verification_details=details)
+    before = json.dumps(details, sort_keys=True)
+    response = await client.get(
+        "/api/v1/evidence" if listing else f"/api/v1/evidence/{store.record.id}"
+    )
+    assert response.status_code == 200
+    result = response.json()["items"][0] if listing else response.json()
+    assert result["verification_details"] == (
+        {"details_status": "unavailable"}
+        if damage
+        else {
+            key: original[key]
+            for key in ("profile", "task_id", "confirmed_at", "body_checksum", "body_bytes")
+            if key in original
+        }
+    )
+    for private in (
+        "object_key",
+        "snapshots",
+        "grants",
+        "original_authorization",
+        "collector_principal_id",
+        "requester_principal_id",
+        "synthetic-private-delivery-iam",
+        "synthetic-private-delivery-profile",
+    ):
+        assert private not in response.text
+    assert json.dumps(store.record.verification_details, sort_keys=True) == before
+
+
+@pytest.mark.parametrize("listing", [False, True])
+@pytest.mark.parametrize(
+    "source_kind", ["task_agent_delivery_v1", "task_delivery_authorization_v1"]
+)
+async def test_actual_delivery_private_projection_requires_current_read_permission(
+    evidence_http: tuple[EvidenceStore, DownloadRace, httpx.AsyncClient],
+    monkeypatch: pytest.MonkeyPatch,
+    listing: bool,
+    source_kind: str,
+) -> None:
+    store, iam, client = evidence_http
+    await use_actual_delivery_evidence(store, monkeypatch, source_kind)
+    iam.enabled = False
+    response = await client.get(
+        "/api/v1/evidence" if listing else f"/api/v1/evidence/{store.record.id}"
+    )
+    assert response.status_code == 403
+    assert "verification_details" not in response.text

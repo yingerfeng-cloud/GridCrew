@@ -27,7 +27,10 @@ from tests.fixtures.m3_delivery import DeliveryFixture, attach_delivery
 from tests.fixtures.m3_document_decision import citation_graph
 from tests.fixtures.m3_document_results import document_result_fixture
 from tests.fixtures.m3_file_results import FileResultFixture
-from tests.fixtures.m3_task_delivery_publication import attach_publication
+from tests.fixtures.m3_task_delivery_publication import (
+    attach_publication,
+    install_delivery_input_sources,
+)
 from tests.integration.m3_document_service import Service
 
 
@@ -105,8 +108,10 @@ async def document_fact_publication_fixture(
     *,
     locators: tuple[str, ...] = ("$sha256", "$byte_length", "$record_count", "records.0.name"),
 ) -> tuple[DeliveryFixture, SqlTaskAgentDeliveryPublisher]:
+    retain = install_delivery_input_sources(monkeypatch)
     x = await fact_skill_fixture(monkeypatch, service, locators=locators)
     f, request = x.f, x.request
+    retain(f.f.f.f.task)
     receipt = await x.executor.execute(request)
     source = await f.f.f.writer._source.read(request)
     assert request.decision.cognition.decision is not None

@@ -2,13 +2,11 @@
 
 from dataclasses import dataclass, replace
 from typing import Any, cast
-from uuid import uuid4
 
 import pytest
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW
 from gridcrew_contracts import InspectTaskArtifactResult, TaskWorkflowInput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_persistence.models import (
     Artifact,
     ArtifactVersion,
@@ -56,14 +54,6 @@ async def control_fixture(
     c = d.request.decision.inputs.context
     snapshot = AssembledReleaseSnapshot.model_validate(inner.release.snapshot)
     inner.release.digital_employee_id = snapshot.employee_id
-    inner.task.input_manifest = TaskAgentInputManifest(
-        purpose=c.purpose,
-        employee_id=snapshot.employee_id,
-        execution_principal_id=c.actor_principal_id,
-        evaluation_context_id=uuid4(),
-        goal_input=d.request.decision.inputs.input_references[0],
-        sources=d.request.decision.inputs.input_references[1:],
-    ).model_dump(mode="json")
     inner.task.input_digest, inner.task.owner_principal_id = c.input_digest, c.actor_principal_id
     inner.chain.workflow_type = snapshot.workflow.type
     inner.chain.worker_build_id = inner.run.worker_build_id = snapshot.workflow.build_id

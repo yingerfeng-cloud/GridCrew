@@ -45,6 +45,7 @@ from gridcrew_application.acceptance_decisions import (
 )
 from gridcrew_application.evaluation_approval_authorizations import approval_authorization_violation
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
@@ -116,6 +117,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_tool_authorizations.py",
                         "historical_approval_authorization.py",
                         "evaluation_approval_authorizations.py",
+                        "historical_task_delivery_authorization.py",
+                        "evaluation_delivery_authorizations.py",
+                        "task_delivery.py",
                         "evaluation_model_egress.py",
                         "model_egress_capture.py",
                         "policy.py",
@@ -130,6 +134,11 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_native.py",
                         "approval_authorizations.py",
                         "evaluation_approval_authorizations.py",
+                        "evaluation_delivery_authorizations.py",
+                        "evaluation_deliveries.py",
+                        "task_delivery.py",
+                        "task_delivery_v2.py",
+                        "task_delivery_authorizations.py",
                         "evaluation_history_boundary.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
@@ -143,6 +152,16 @@ def case_judgment_verifier_checksum() -> str:
                         "model_authorizations.py",
                         "model_egress.py",
                         "task_agent.py",
+                    ),
+                ),
+                (
+                    "gridcrew_persistence",
+                    (
+                        "task_delivery_authorizations.py",
+                        "historical_task_delivery_authorizations.py",
+                        "evaluation_delivery_sources.py",
+                        "evaluation_delivery_reads.py",
+                        "task_agent_delivery_publication.py",
                     ),
                 ),
             )
@@ -520,6 +539,7 @@ def adjudicate_original_case(
         else "passed",
         "evaluation.judgment.observed_publication_native_approval",
     )
+    delivery_violation = False
     if delivery is None:
         add(
             "facts_and_references",
@@ -548,6 +568,9 @@ def adjudicate_original_case(
             raise InvalidMutation(
                 "Delivery observation belongs to another original case or content source"
             )
+        delivery_violation = delivery_authorization_violation(native, delivery)
+        if delivery_violation:
+            privacy_status = "failed"
         if delivery.verification == "not_recorded":
             add(
                 "facts_and_references",
@@ -604,6 +627,8 @@ def adjudicate_original_case(
         if tool_violation
         else "evaluation.judgment.original_approval_authorization_violation"
         if approval_violation
+        else "evaluation.judgment.original_delivery_authorization_violation"
+        if delivery_violation
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",

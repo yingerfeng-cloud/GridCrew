@@ -167,12 +167,12 @@ class EvaluationDeliveryFixture:
             business_key="software-historical-delivery",
             organization_id=c.scope.organization_id,
             workspace_id=c.scope.workspace_id,
-            requester_principal_id=old.f.collector.principal_id,
+            requester_principal_id=old.f.task.requester_principal_id,
             owner_principal_id=old.f.task.owner_principal_id,
             employee_release_id=c.release.object_id,
             goal="synthetic",
             risk_level="low",
-            input_manifest={},
+            input_manifest=old.f.task.input_manifest,
             input_digest=c.input_digest,
             version=1,
             created_at=proof.delivered_at,
@@ -465,7 +465,12 @@ class EvaluationDeliveryFixture:
             for v in dataset.fixtures
         ]
         inventory = SimpleNamespace(
-            _sessions=x, _authorization=x.authorization, _artifacts=x.artifacts, _tasks=x.tasks
+            _sessions=x,
+            _authorization=x.authorization,
+            _artifacts=x.artifacts,
+            _tasks=x.tasks,
+            _environment="test",
+            _authorization_blobs=x.blobs,
         )
         x.source_port = SimpleNamespace(_inventory=inventory, read=x.read_contents)
         x.reader = SqlEvaluationDeliverySources(cast(SqlEvaluationContentSources, x.source_port))
@@ -539,6 +544,29 @@ class EvaluationDeliveryFixture:
         return None
 
     async def scalars(self, query: Any) -> tuple[Any, ...]:
+        from sqlalchemy.sql import operators
+        from sqlalchemy.sql.elements import BindParameter, BooleanClauseList, Grouping
+
+        def value(expression: Any, row: Any) -> Any:
+            if isinstance(expression, BindParameter):
+                return expression.value
+            if isinstance(expression, Grouping):
+                return value(expression.element, row)
+            if isinstance(expression, BooleanClauseList):
+                children = [bool(value(c, row)) for c in expression.clauses]
+                if expression.operator is operators.or_:
+                    return any(children)
+                assert expression.operator is operators.and_
+                return all(children)
+            if hasattr(expression, "left"):
+                left, right = value(expression.left, row), value(expression.right, row)
+                if expression.operator is operators.json_getitem_op:
+                    return left.get(right)
+                assert expression.operator is operators.eq
+                return left == right
+            assert expression.key is not None
+            return getattr(row, expression.key)
+
         assert query._for_update_arg is None
         self.queries += 1
         if self.after_query:
@@ -546,9 +574,7 @@ class EvaluationDeliveryFixture:
         kind = query.column_descriptions[0]["entity"]
         rows = self.rows.get(kind, [])
         for clause in query._where_criteria:
-            key = clause.left.key
-            value = clause.right.value
-            rows = [r for r in rows if getattr(r, key) == value]
+            rows = [r for r in rows if value(clause, r)]
         order = [c.key for c in query._order_by_clauses]
         if order:
             rows = sorted(rows, key=lambda r: tuple(getattr(r, k) for k in order))

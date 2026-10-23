@@ -7,6 +7,9 @@ from pydantic import Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, PayloadReference
 from gridcrew_contracts.evaluation import CaseId, ObservedFact, SyntheticFixtureReference
+from gridcrew_contracts.evaluation_delivery_authorizations import (
+    HistoricalDeliveryAuthorizationInventory,
+)
 
 
 class ObservedDeliveryResult(FrozenContract):
@@ -48,6 +51,9 @@ class EvaluationCaseDeliverySources(FrozenContract):
     unobservable_fact_keys: tuple[str, ...] = Field(default=(), max_length=16)
     assessment: Literal["independent_delivery_observations_only"] = (
         "independent_delivery_observations_only"
+    )
+    original_authorizations: HistoricalDeliveryAuthorizationInventory | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
     @model_validator(mode="after")

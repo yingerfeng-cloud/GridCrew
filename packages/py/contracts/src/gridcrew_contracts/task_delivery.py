@@ -31,6 +31,15 @@ TASK_DELIVERY_KIND = "task_agent_delivery_v1"
 TASK_DELIVERY_SOURCE = "gridcrew.task.agent.delivery.v1"
 
 
+class TaskDeliveryAuthorizationReference(FrozenContract):
+    profile: Literal["gridcrew.task.delivery.authorization-reference.v1"] = (
+        "gridcrew.task.delivery.authorization-reference.v1"
+    )
+    stage: Literal["temporal_delivery_acceptance"] = "temporal_delivery_acceptance"
+    evidence_id: UUID
+    evidence_checksum: Checksum
+
+
 class DeliveredFileInspection(FrozenContract):
     kind: Literal["file_inspection"] = "file_inspection"
     facts: FileInspectionOutput
@@ -77,6 +86,9 @@ class TaskAgentDeliveryEvidence(FrozenContract):
     collector_principal_id: UUID
     delivered_at: AwareDatetime
     approval: TaskAgentApprovalExecution | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    original_authorization: TaskDeliveryAuthorizationReference | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
 

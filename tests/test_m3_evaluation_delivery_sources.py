@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_contracts.evaluation_native import NativeDeliveryFact
+from gridcrew_contracts.task_delivery_authorizations import task_delivery_authorization_identity
 from gridcrew_persistence.evaluation_dataset_models import DatasetFixture, DatasetVersion
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -224,7 +225,9 @@ async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
     x.rows[ActivityOperation] = [
         r for r in x.rows[ActivityOperation] if r.operation_type != "agent_delivery"
     ]
-    x.rows[Evidence] = [r for r in x.rows[Evidence] if r.id != x.result.evidence_id]
+    # No final publication means neither its delivery Evidence nor its atomic sidecar exists.
+    absent = {x.result.evidence_id, task_delivery_authorization_identity(x.result.operation_id)}
+    x.rows[Evidence] = [r for r in x.rows[Evidence] if r.id not in absent]
     x.rows[TaskDeliverable] = []
     run = x.native.runs[0]
     a = run.activities[0]

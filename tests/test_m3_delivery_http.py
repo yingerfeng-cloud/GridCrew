@@ -25,7 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_delivery import attach_delivery
 from tests.fixtures.m3_document_results import document_result_fixture
-from tests.fixtures.m3_task_delivery_publication import attach_publication
+from tests.fixtures.m3_task_delivery_publication import (
+    attach_publication,
+    install_delivery_input_sources,
+)
 from tests.integration.m3_document_service import CONTENT, SHA, Service
 from tests.integration.m3_document_service import service as service
 
@@ -40,9 +43,11 @@ async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_
     revoke: bool,
     phase: str,
 ) -> None:
+    retain = install_delivery_input_sources(monkeypatch)
     f, tools, gateway = await document_result_fixture(
         monkeypatch, service.origin, SHA, nested=True, prepare_parent=False
     )
+    retain(f.f.f.f.task)
     assert isinstance(f.request, TaskAgentNestedToolRequest)
     request = f.request.parent
     skills = SqlCitationSkillResults(
@@ -119,7 +124,9 @@ async def test_complete_delivery_uses_actual_citation_and_rechecks_original_raw_
 async def test_document_delivery_keeps_actual_service_facts_and_references_source_bytes(
     monkeypatch: pytest.MonkeyPatch, service: Service, publish: bool
 ) -> None:
+    retain = install_delivery_input_sources(monkeypatch)
     f, tools, gateway = await document_result_fixture(monkeypatch, service.origin, SHA)
+    retain(f.f.f.f.task)
     assert isinstance(f.request, TaskAgentStepRequest)
     request = f.request
     checked = await f.f.f.writer._source.read(request)

@@ -61,6 +61,7 @@ from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
+from gridcrew_persistence.task_delivery_authorizations import SqlTaskDeliveryAuthorizations
 from gridcrew_persistence.task_publication_dispatches import SqlTaskPublicationDispatches
 from gridcrew_persistence.tool_authorizations import SqlDocumentToolSendAuthorizations
 from gridcrew_tool_gateway.document_connector import document_connector_binding
@@ -408,6 +409,13 @@ class PublicationExecutionFixture:
             self.p.authorization,
             self.base.collector,
             self.p.artifacts,
+            authorizations=SqlTaskDeliveryAuthorizations(
+                self.sessions,
+                self.p.authorization,
+                self.base.collector,
+                self.p.blobs,
+                environment="test",
+            ),
         )
 
     def mirror_m1(self) -> None:

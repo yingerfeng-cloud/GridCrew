@@ -90,9 +90,32 @@ def test_exact_capture_bound_preserves_every_check_without_expanding_model_contr
         assert subsequent.max_checks == 2048 and not subsequent.checks
 
 
-@pytest.mark.parametrize("value", [True, False, 4096.0, "4096", 0, 2049, 8192, None])
+@pytest.mark.parametrize(
+    "value", [True, False, 4096.0, "4096", 8192.0, "8192", 0, 2049, 8193, None]
+)
 def test_only_explicit_integer_capture_limits_are_admitted(value: object) -> None:
     with pytest.raises(InvalidMutation), capture_authorizations(max_checks=cast(Any, value)):
         pytest.fail("invalid capture limit entered")
     with capture_authorizations() as capture:
         assert capture.max_checks == 2048
+
+
+def test_delivery_capture_preserves_full_checks_without_expanding_other_decoders() -> None:
+    snapshot, request, attributes = original()
+    decision = evaluate(snapshot, request, attributes)
+    with capture_authorizations(max_checks=8192) as capture:
+        for _ in range(8192):
+            record_authorization(snapshot, request, attributes, decision)
+        assert len(capture.checks) == 8192 and len(capture.snapshots) == 1
+        with pytest.raises(InvalidMutation):
+            record_authorization(snapshot, request, attributes, decision)
+    values = {
+        "evaluator_checksum": authorization_evaluator_checksum(),
+        "snapshots": capture.snapshots,
+        "checks": capture.checks,
+    }
+    for decoder in (ModelAuthorizationEnvelope, PublicationAuthorizationInputs):
+        with pytest.raises(ValueError):
+            decoder.model_validate(values)
+    with capture_authorizations() as subsequent:
+        assert subsequent.max_checks == 2048 and not subsequent.checks

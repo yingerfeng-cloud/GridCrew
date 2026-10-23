@@ -68,6 +68,9 @@ from gridcrew_persistence.evaluation_dataset_models import (
     EvaluationDataset,
 )
 from gridcrew_persistence.evaluation_delivery_reads import DeliveryReads
+from gridcrew_persistence.historical_task_delivery_authorizations import (
+    read_delivery_authorizations,
+)
 from gridcrew_persistence.models import (
     ActivityOperation,
     Artifact,
@@ -391,6 +394,9 @@ class SqlEvaluationDeliverySources:
                 observed = await self._graph(
                     session, reads, record, native, contents, operation, delivered
                 )
+            original_authorizations = await read_delivery_authorizations(
+                session, reads, task, native
+            )
             await reads.recheck(session)
         if await self._contents.read(subject, native) != contents:
             raise InvalidMutation("Delivery capability sources changed after output reads")
@@ -439,6 +445,7 @@ class SqlEvaluationDeliverySources:
                 if observed is None
                 else "recorded_graph_verified",
                 "effective_final_delivery": False,
+                "original_authorizations": original_authorizations,
                 **(observed or {}),
             }
         )

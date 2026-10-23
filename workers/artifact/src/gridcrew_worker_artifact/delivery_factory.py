@@ -47,6 +47,7 @@ from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
+from gridcrew_persistence.task_delivery_authorizations import SqlTaskDeliveryAuthorizations
 from gridcrew_persistence.task_publication_previews import SqlTaskPublicationPreviews
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_temporal_workflows.publication_preview_execution import (
@@ -195,6 +196,14 @@ def delivery_activities(
         ),
     )
     publisher = SqlTaskAgentDeliveryPublisher(
-        sessions, delivery, outputs, authorization, bindings.collector, artifacts
+        sessions,
+        delivery,
+        outputs,
+        authorization,
+        bindings.collector,
+        artifacts,
+        authorizations=SqlTaskDeliveryAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )
     return TaskAgentDeliveryActivities(publisher)

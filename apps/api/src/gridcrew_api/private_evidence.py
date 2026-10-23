@@ -14,6 +14,8 @@ from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
 from gridcrew_contracts.publication_authorizations import PublicationAuthorizationDocument
 from gridcrew_contracts.task_agent_compensation import TaskAgentCompensationEvidence
+from gridcrew_contracts.task_delivery import TaskAgentDeliveryEvidence
+from gridcrew_contracts.task_delivery_authorizations import TaskDeliveryAuthorizationDocument
 from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewEvidence
 from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionDocument
 from gridcrew_contracts.task_publication_results import TaskPublicationResultDocument
@@ -37,6 +39,8 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "task_publication_result_v1": TaskPublicationResultDocument,
     "task_publication_resolution_v1": TaskPublicationResolutionDocument,
     "task_agent_compensation_v1": TaskAgentCompensationEvidence,
+    "task_agent_delivery_v1": TaskAgentDeliveryEvidence,
+    "task_delivery_authorization_v1": TaskDeliveryAuthorizationDocument,
 }
 _PUBLIC_FIELDS = frozenset(
     {

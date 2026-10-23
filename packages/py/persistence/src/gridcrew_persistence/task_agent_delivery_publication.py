@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
+    ActorContext,
     ArtifactService,
     AuthorizationService,
     AuthorizationSubject,
@@ -14,11 +15,13 @@ from gridcrew_application import (
     InvalidMutation,
     MutationMetadata,
 )
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.task_delivery import (
     TaskAgentDeliveryAssembler,
     task_delivery_operation_id,
     task_delivery_request_hash,
 )
+from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts import InspectTaskArtifactResult
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.model_execution import ModelExecutionBinding
@@ -28,6 +31,7 @@ from gridcrew_contracts.task_delivery import (
     TASK_DELIVERY_SOURCE,
     TaskAgentDeliveryEvidence,
 )
+from gridcrew_contracts.task_delivery_authorizations import TaskDeliveryAuthorizationEnvelope
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
 from sqlalchemy import select, text
@@ -41,10 +45,15 @@ from gridcrew_persistence.models import (
     ArtifactEvidenceLink,
     ArtifactVersion,
     Evidence,
+    Task,
     TaskDeliverable,
     TaskInputArtifact,
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
+from gridcrew_persistence.task_delivery_authorizations import (
+    SqlTaskDeliveryAuthorizations,
+    task_delivery_capture_envelope,
+)
 
 
 async def lock_delivery_operation(session: AsyncSession, operation_id: UUID) -> None:
@@ -62,6 +71,8 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
         authorization: AuthorizationService,
         collector: AuthorizationSubject,
         artifacts: ArtifactService,
+        *,
+        authorizations: SqlTaskDeliveryAuthorizations | None = None,
     ) -> None:
         if outputs._delivery is not reader:
             raise ValueError("Task publication must use the same complete native delivery reader")
@@ -75,28 +86,63 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
             output_filename="task-delivery.json",
         )
         self._reader, self._assembler = reader, TaskAgentDeliveryAssembler(outputs)
+        self._outputs, self._authorizations = outputs, authorizations
+
+    async def _collector_context(
+        self,
+        session: AsyncSession,
+        request: FileToolRequest | TaskAgentDeliveryRequest,
+        result_id: UUID,
+        artifact_id: UUID | None = None,
+        *,
+        extra_artifact_ids: tuple[UUID, ...] = (),
+    ) -> tuple[ActorContext, Task]:
+        if not isinstance(request, TaskAgentDeliveryRequest):
+            raise InvalidMutation("Delivery collector requires a delivery request")
+        c = request.decision.inputs.context
+        await session.scalar(
+            select(Task)
+            .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
+        )
+        actor, task = await super()._collector_context(
+            session, request, result_id, artifact_id, extra_artifact_ids=extra_artifact_ids
+        )
+        subject = self._collector
+        if (actor.tenant_id, actor.principal_id, actor.actor_type, actor.authentication_method) != (
+            subject.tenant_id,
+            subject.principal_id,
+            subject.actor_type,
+            subject.authentication_method,
+        ):
+            raise InvalidMutation("Delivery collector authority differs from its actual identity")
+        return actor, task
 
     async def _primary(
         self, session: AsyncSession, request: TaskAgentDeliveryRequest
     ) -> tuple[PayloadReference, int]:
         c = request.decision.inputs.context
         primary = await session.scalar(
-            select(TaskInputArtifact).where(
+            select(TaskInputArtifact)
+            .where(
                 TaskInputArtifact.tenant_id == c.scope.tenant_id,
                 TaskInputArtifact.task_id == c.owner_id,
                 TaskInputArtifact.input_role == "primary",
             )
+            .execution_options(populate_existing=True)
         )
         if primary is None:
             raise InvalidMutation("Task delivery requires its actual primary input")
         version = await session.scalar(
-            select(ArtifactVersion).where(
+            select(ArtifactVersion)
+            .where(
                 ArtifactVersion.tenant_id == c.scope.tenant_id,
                 ArtifactVersion.artifact_id == primary.artifact_id,
                 ArtifactVersion.version == primary.artifact_version,
                 ArtifactVersion.scan_status == "clean",
                 ArtifactVersion.storage_status == "available",
             )
+            .execution_options(populate_existing=True)
         )
         if version is None or version.size_bytes < 1:
             raise InvalidMutation("Task delivery primary version is unavailable")
@@ -126,6 +172,7 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                 ActivityOperation.operation_id == identity,
             )
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         if previous is not None and (
             (
@@ -162,7 +209,11 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
         async with self._sessions() as session:
             _, task = await self._collector_context(session, request, operation_id)
             primary = await self._primary(session, request)
-            await self._operation(session, request, binding)
+            prior = await self._operation(session, request, binding)
+            if prior is None and self._authorizations is None:
+                raise InvalidMutation(
+                    "New Task delivery requires its original authorization writer"
+                )
         if (
             request.approval is not None
             and request.approval.max_output_bytes is not None
@@ -223,6 +274,12 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
         receipt = result.model_dump(mode="json")
         async with self._sessions() as session, session.begin():
             await lock_delivery_operation(session, operation_id)
+            await session.scalar(
+                select(Task)
+                .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
             operation = await self._operation(session, request, binding)
             evidence = await session.scalar(
                 select(Evidence).where(
@@ -242,23 +299,32 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                     TaskDeliverable.relation_type == "agent_result",
                 )
             )
-            if (await self._reader.read_execution(request))[2] != binding:
-                raise InvalidMutation("Task delivery execution source changed during upload")
-            if await self._primary(session, request) != primary:
-                raise InvalidMutation("Task delivery primary input changed during upload")
-            await self._bytes(pin, material.content, request)
-            # Read every original source/result/link and final actor IAM after the upload.
-            if await self._assembler.prepare(request) != material:
-                raise InvalidMutation("Task delivery facts changed during upload")
-            context, task = await self._collector_context(
-                session, request, operation_id, artifact.id
-            )
+
+            async def current_execution() -> None:
+                if (await self._reader.read_execution(request))[2] != binding:
+                    raise InvalidMutation("Task delivery execution source changed during upload")
+                if await self._primary(session, request) != primary:
+                    raise InvalidMutation("Task delivery primary input changed during upload")
+                await self._bytes(pin, material.content, request)
+                if await self._assembler.prepare(request) != material:
+                    raise InvalidMutation("Task delivery facts changed during upload")
+
+            async def current() -> tuple[ActorContext, Task]:
+                context, task = await self._collector_context(
+                    session, request, operation_id, artifact.id
+                )
+                await current_execution()
+                return context, task
+
+            original_reference = None
             now = datetime.now(UTC)
             if evidence is not None:
                 try:
-                    now = TaskAgentDeliveryEvidence.model_validate_json(
+                    previous_document = TaskAgentDeliveryEvidence.model_validate_json(
                         json.dumps(evidence.verification_details), strict=True
-                    ).delivered_at
+                    )
+                    now = previous_document.delivered_at
+                    original_reference = previous_document.original_authorization
                 except ValidationError:
                     raise IdempotencyConflict(
                         "Existing Task delivery evidence is invalid"
@@ -275,10 +341,57 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                 output=pin,
                 output_bytes=len(material.content),
                 actor_principal_id=c.actor_principal_id,
-                collector_principal_id=context.principal_id,
+                collector_principal_id=self._collector.principal_id,
                 delivered_at=now,
                 approval=request.approval,
             )
+            original_doc = doc
+            writer, prepared = self._authorizations, None
+
+            async def capture_current() -> tuple[
+                TaskDeliveryAuthorizationEnvelope, ActorContext, Task
+            ]:
+                assert writer is not None
+                with capture_authorizations(max_checks=8192) as captured:
+                    current_context, current_task = await self._collector_context(
+                        session, request, operation_id, artifact.id
+                    )
+                    sources = await writer.sources(session, request, original_doc, self._outputs)
+                    await current_execution()
+                envelope = TaskDeliveryAuthorizationEnvelope.model_validate(
+                    dict(
+                        iam=task_delivery_capture_envelope(captured),
+                        request=request,
+                        delivery=original_doc,
+                        **sources,
+                    )
+                )
+                return envelope, current_context, current_task
+
+            if operation is None:
+                if writer is None:
+                    raise InvalidMutation(
+                        "New Task delivery requires its original authorization writer"
+                    )
+                first, context, task = await capture_current()
+                prepared = await writer.prepare(first)
+                second, context, task = await capture_current()
+                if second != first:
+                    raise InvalidMutation(
+                        "Delivery original IAM or sources changed during private storage"
+                    )
+                original_reference = await writer.commit(session, prepared)
+            else:
+                context, task = await current()
+                if original_reference is not None:
+                    if writer is None:
+                        raise InvalidMutation(
+                            "Recorded delivery authorization reader is unavailable"
+                        )
+                    await writer.verify_existing(session, request, original_doc, original_reference)
+                    context, task = await current()
+            if original_reference is not None:
+                doc = doc.model_copy(update={"original_authorization": original_reference})
             body = doc.model_dump(mode="json")
             checksum = payload_checksum(body)
             if operation is not None:
@@ -438,4 +551,19 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                     workspace_id=task.workspace_id,
                 )
                 await session.flush()
+            if prepared is not None:
+                assert writer is not None
+                await writer.collector_context(session, request, original_doc)
+                final, _, _ = await capture_current()
+                if final != prepared.envelope:
+                    raise InvalidMutation(
+                        "Delivery source or IAM changed during atomic fact writes"
+                    )
+                deadline = (
+                    request.approval.deadline
+                    if request.approval
+                    else request.decision.inputs.deadline
+                )
+                if datetime.now(UTC) >= deadline:
+                    raise InvalidMutation("Delivery expired before atomic acceptance")
         return result

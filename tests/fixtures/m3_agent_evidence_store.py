@@ -80,6 +80,7 @@ class AgentEvidenceFixture(InputStoreFixture):
             c.scope.workspace_id,
         )
         self.task.employee_release_id = c.release.object_id
+        self.task.input_digest = c.input_digest
         self.reservation.tenant_id, self.reservation.id = tenant, request.budget_reservation_id
         self.reservation.operation_id, self.reservation.request_hash = (
             self.call.operation_id,
