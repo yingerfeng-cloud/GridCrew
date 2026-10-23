@@ -51,6 +51,10 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
     assert len(controls) == 180 and all(
         item is not None and item.status == "not_applicable" for item in controls
     )
+    plans = [case.history_plan_contents for case in result.judgment.cases]
+    assert len(plans) == 180 and all(
+        item is not None and item.status != "verified" for item in plans
+    )
     bodies = [row.body for row in f.x.f.rows[EvaluationCaseResult]]
     assert len(bodies) == 180
     for body in bodies:
@@ -65,6 +69,8 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
         assert {"request", "result", "document", "registration"}.isdisjoint(registration)
         control = body["history_control_contents"]
         assert isinstance(control, dict) and {"request", "result", "document"}.isdisjoint(control)
+        plan = body["history_plan_contents"]
+        assert isinstance(plan, dict) and {"request", "result", "document"}.isdisjoint(plan)
     previous = port.reads
     assert await f.service.get(f.x.f.subject, result.receipt.document.result_id) == result
     assert port.reads > previous

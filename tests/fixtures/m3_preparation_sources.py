@@ -42,6 +42,7 @@ from gridcrew_contracts.task_agent_checkpoint import (
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_control_completion import CONTROL_COMPLETION_OPERATION
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
+from gridcrew_contracts.task_agent_plan_read import PLAN_READ_OPERATION
 from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 from gridcrew_contracts.task_agent_registration import REGISTRATION_OPERATION
 from gridcrew_contracts.task_agent_resume import (
@@ -141,6 +142,9 @@ class PreparationSourcesFixture:
         self.control_reads = 0
         self.on_control: Callable[[int], None] | None = None
         self.control_queries: list[Any] = []
+        self.plan_reads = 0
+        self.on_plan: Callable[[int], None] | None = None
+        self.plan_queries: list[Any] = []
         self.on_registration: Callable[[int], None] | None = None
         self.timeline_reads = 0
         self.on_timeline: Callable[[int], None] | None = None
@@ -486,6 +490,14 @@ class PreparationSourcesFixture:
             if self.on_timeline:
                 self.on_timeline(self.timeline_reads)
             rows = self.timeline[:]
+        elif PLAN_READ_OPERATION in [
+            value for value in query.compile().params.values() if isinstance(value, str)
+        ]:
+            self.plan_reads += 1
+            self.plan_queries.append(query)
+            if self.on_plan:
+                self.on_plan(self.plan_reads)
+            rows = self.operations[:]
         elif CONTROL_COMPLETION_OPERATION in [
             value for value in query.compile().params.values() if isinstance(value, str)
         ]:

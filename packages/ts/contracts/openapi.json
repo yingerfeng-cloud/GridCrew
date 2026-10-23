@@ -5801,6 +5801,16 @@
               }
             ]
           },
+          "history_plan_contents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryPlanContentObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "history_preparation_contents": {
             "anyOf": [
               {
@@ -9288,6 +9298,171 @@
           "workflow_result_differs_original"
         ],
         "type": "string"
+      },
+      "HistoryPlanCarrierCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier": {
+            "enum": [
+              "plan_request",
+              "plan_result"
+            ],
+            "title": "Carrier",
+            "type": "string"
+          },
+          "expected": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "matched": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Matched",
+            "type": "integer"
+          },
+          "observed": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Observed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "carrier",
+          "expected",
+          "observed",
+          "matched"
+        ],
+        "title": "HistoryPlanCarrierCounts",
+        "type": "object"
+      },
+      "HistoryPlanContentObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "carriers": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPlanCarrierCounts"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Carriers",
+            "type": "array"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Case Privacy",
+            "type": "string"
+          },
+          "full_history_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Full History Privacy",
+            "type": "string"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "plan_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-plan-contents.v1",
+            "default": "gridcrew.evaluation.history-plan-contents.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_applicable",
+              "differs_original",
+              "not_recheckable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "enum": [
+                "plan_request_native_unavailable",
+                "plan_request_original_unavailable",
+                "plan_result_native_unavailable",
+                "plan_result_original_unavailable",
+                "plan_original_inventory_unmatched"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "enum": [
+                "plan_request_differs_original",
+                "plan_result_differs_original"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "native_source_checksum",
+          "plan_source_checksum",
+          "verifier_checksum",
+          "carriers",
+          "status"
+        ],
+        "title": "HistoryPlanContentObservation",
+        "type": "object"
       },
       "HistoryPreparationCarrierCounts": {
         "additionalProperties": false,

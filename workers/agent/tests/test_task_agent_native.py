@@ -56,6 +56,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
+from gridcrew_contracts.task_agent_plan_read import TaskAgentPlanRead
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.model import ModelTelemetry
@@ -271,6 +272,17 @@ class TaskControlDouble:
             self.f.run.close_status = "completed"
         before = (len(self.f.evidence), len(self.f.blobs.data), len(self.f.audit))
         plan = await self.plan_control.load_plan(request)
+        saved = [
+            TaskAgentPlanRead.model_validate(row.external_receipt)
+            for row in self.f.plan_reads.values()
+        ]
+        original = next(
+            doc
+            for doc in saved
+            if doc.activity_id == activity.info().activity_id
+            and doc.binding.run_id == activity.info().workflow_run_id
+        )
+        assert original.request == request and original.result == plan
         assert (len(self.f.evidence), len(self.f.blobs.data), len(self.f.audit)) == before
         # Deliberately faulty control-return cases continue to exercise the independent
         # deterministic kernel guard after actual persisted-plan/native verification.

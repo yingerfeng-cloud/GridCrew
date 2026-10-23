@@ -10,6 +10,7 @@ from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
 from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
+from gridcrew_contracts.evaluation_history_plans import HistoryPlanContentObservation
 from gridcrew_contracts.evaluation_history_preparations import HistoryPreparationContentObservation
 from gridcrew_contracts.evaluation_history_registrations import (
     HistoryRegistrationContentObservation,
@@ -111,6 +112,9 @@ class EvaluationCaseJudgment(FrozenContract):
         default=None, exclude_if=lambda value: value is None
     )
     history_control_contents: HistoryControlContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    history_plan_contents: HistoryPlanContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     normal_routing_case: Annotated[bool, Field(strict=True)]
@@ -270,6 +274,30 @@ class EvaluationCaseJudgment(FrozenContract):
                 != "failed"
             ):
                 raise ValueError("Known original control content differences must remain failed")
+        plan = self.history_plan_contents
+        if plan is not None:
+            if (
+                plan.run_id,
+                plan.run_checksum,
+                plan.round_number,
+                plan.case_id,
+                plan.task_id,
+                plan.native_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+            ):
+                raise ValueError("History plan contents belong to another original case")
+            if (
+                plan.status == "differs_original"
+                and next(item for item in self.assertions if item.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original plan differences must remain failed")
         return self
 
 

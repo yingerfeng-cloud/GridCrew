@@ -35,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_control_completions import read_control_completions
 from gridcrew_persistence.evaluation_model_sources import _value
+from gridcrew_persistence.evaluation_plan_reads import read_plan_reads
 from gridcrew_persistence.evaluation_registration_sources import read_task_registration
 from gridcrew_persistence.evaluation_task_start_sources import read_task_start
 from gridcrew_persistence.models import ActivityOperation, Task
@@ -196,6 +197,7 @@ class SqlEvaluationPreparationSources:
             )
             registration, registration_stamps = await read_task_registration(session, task, source)
             controls, control_stamps = await read_control_completions(session, task, source)
+            plan_reads, plan_stamps = await read_plan_reads(session, task, source)
             rows = await _operations(session, subject.tenant_id, source.task_id, ids)
             stamps = tuple(_stamp(row) for row in rows)
             for row in rows:
@@ -233,6 +235,7 @@ class SqlEvaluationPreparationSources:
             current_controls, current_control_stamps = await read_control_completions(
                 session, task, source
             )
+            current_plan_reads, current_plan_stamps = await read_plan_reads(session, task, source)
             task = await session.get(
                 Task, (subject.tenant_id, source.task_id), populate_existing=True
             )
@@ -244,6 +247,8 @@ class SqlEvaluationPreparationSources:
                 or current_registration != registration
                 or current_control_stamps != control_stamps
                 or current_controls != controls
+                or current_plan_stamps != plan_stamps
+                or current_plan_reads != plan_reads
                 or task is None
                 or _stamp(task) != task_stamp
             ):
@@ -264,10 +269,12 @@ class SqlEvaluationPreparationSources:
                     "start": start_stamps,
                     **({"registration": registration_stamps} if registration_stamps else {}),
                     **({"controls": control_stamps} if control_stamps else {}),
+                    **({"plan_reads": plan_stamps} if plan_stamps else {}),
                 }
             ),
             preparations=tuple(prepared),
             start=start,
             registration=registration,
             controls=controls,
+            plan_reads=plan_reads,
         )

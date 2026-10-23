@@ -5736,6 +5736,7 @@ export interface components {
       expectation_checksum: string;
       history_control_contents?: components["schemas"]["HistoryControlContentObservation"] | null;
       history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
+      history_plan_contents?: components["schemas"]["HistoryPlanContentObservation"] | null;
       history_preparation_contents?:
         | components["schemas"]["HistoryPreparationContentObservation"]
         | null;
@@ -7253,6 +7254,86 @@ export interface components {
       | "delivery_result_differs_original"
       | "record_result_input_differs_original"
       | "workflow_result_differs_original";
+    /** HistoryPlanCarrierCounts */
+    HistoryPlanCarrierCounts: {
+      /**
+       * Carrier
+       * @enum {string}
+       */
+      carrier: "plan_request" | "plan_result";
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryPlanContentObservation */
+    HistoryPlanContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryPlanCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Plan Source Checksum */
+      plan_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-plan-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-plan-contents.v1";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "not_applicable" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: (
+        | "plan_request_native_unavailable"
+        | "plan_request_original_unavailable"
+        | "plan_result_native_unavailable"
+        | "plan_result_original_unavailable"
+        | "plan_original_inventory_unmatched"
+      )[];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: ("plan_request_differs_original" | "plan_result_differs_original")[];
+    };
     /** HistoryPreparationCarrierCounts */
     HistoryPreparationCarrierCounts: {
       carrier: components["schemas"]["PreparationCarrier"];

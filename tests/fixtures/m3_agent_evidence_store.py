@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -131,6 +132,7 @@ class AgentEvidenceFixture(InputStoreFixture):
             target_type="employee_release",
             target_id=c.release.object_id,
         )
+        self.plan_reads: dict[UUID, ActivityOperation] = {}
         self.chain = WorkflowExecutionChain(
             tenant_id=tenant,
             task_id=c.owner_id,
@@ -199,12 +201,35 @@ class AgentEvidenceFixture(InputStoreFixture):
         if entity is EmployeeRelease:
             return self.release
         if entity is ActivityOperation:
-            return self.operation
+            rows = [self.operation, *self.plan_reads.values()]
+            for clause in query._where_criteria:
+                key = getattr(clause.left, "key", None)
+                if key is not None and hasattr(clause.right, "value"):
+                    rows = [row for row in rows if getattr(row, key) == clause.right.value]
+            if len(rows) > 1:
+                raise AssertionError("Ambiguous software ActivityOperation query")
+            return rows[0] if rows else None
         if entity is WorkflowExecutionChain:
             return self.chain
         if entity is WorkflowExecutionRun:
             return self.run
         return await super().scalar(query)
+
+    def add(self, row: Any) -> None:
+        if isinstance(row, ActivityOperation) and row.operation_type == "task_agent_plan_read":
+            self.plan_reads[row.operation_id] = row
+        else:
+            super().add(row)
+
+    @asynccontextmanager
+    async def begin(self):  # type: ignore[no-untyped-def]
+        before = self.plan_reads.copy()
+        try:
+            yield self
+        except BaseException:
+            # The declared SQL port models rollback only for these new return rows.
+            self.plan_reads = before
+            raise
 
     async def get(self, cls: type[Any], identity: object) -> object:
         if cls is ActivityOperation:

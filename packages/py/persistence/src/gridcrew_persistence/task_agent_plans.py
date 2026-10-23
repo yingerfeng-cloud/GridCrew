@@ -25,6 +25,7 @@ from gridcrew_persistence.model_call_models import ModelCall
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.task_agent_plan_reads import capture_plan_read
 from gridcrew_persistence.task_agent_revision_sources import verify_current_revision_sources
 
 
@@ -61,12 +62,14 @@ class SqlTaskAgentPlanReader:
         """Isolated rechecking for another exact Task control Activity."""
         return SqlTaskAgentPlanReader(self._sessions, self._decisions, native)
 
-    async def read(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
-        plan, _checked = await self.read_checked(request)
+    async def read(
+        self, request: TaskAgentDecisionRequest, *, native_activity_id: str | None = None
+    ) -> TaskAgentPlan:
+        plan, _checked = await self.read_checked(request, native_activity_id=native_activity_id)
         return plan
 
     async def read_checked(
-        self, request: TaskAgentDecisionRequest
+        self, request: TaskAgentDecisionRequest, *, native_activity_id: str | None = None
     ) -> tuple[TaskAgentPlan, CheckedAgentDecision]:
         request = TaskAgentDecisionRequest.model_validate(request.model_dump())
         candidate, invocation = request.cognition.decision, request.cognition.invocation
@@ -108,7 +111,20 @@ class SqlTaskAgentPlanReader:
             raise InvalidMutation("Task decision is no longer a checked candidate")
         plan = task_agent_plan(candidate, checked.checked)
         async with self._sessions() as session, session.begin():
-            await self._verify(session, request, funded)
+            task = None
+            if native_activity_id is not None:
+                task = await session.scalar(
+                    select(Task)
+                    .where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
+                    .with_for_update()
+                    .execution_options(populate_existing=True)
+                )
+                if task is None:
+                    raise ResourceNotFound("Task is unavailable")
+            binding = await self._verify(session, request, funded)
+            if native_activity_id is not None:
+                assert task is not None
+                await capture_plan_read(session, task, request, plan, binding, native_activity_id)
         return plan, checked.checked
 
     async def _verify(
@@ -116,7 +132,7 @@ class SqlTaskAgentPlanReader:
         session: AsyncSession,
         request: TaskAgentDecisionRequest,
         funded: ModelCallRequest,
-    ) -> None:
+    ) -> ModelExecutionBinding:
         task = await session.scalar(
             select(Task).where(Task.tenant_id == request.tenant_id, Task.id == request.task_id)
         )
@@ -146,3 +162,4 @@ class SqlTaskAgentPlanReader:
                 session, self._decisions, self._decisions._authorization, subject, request.inputs
             )
             await self._native.verify(binding, request)
+        return binding
