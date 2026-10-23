@@ -117,6 +117,7 @@ from gridcrew_temporal_workflows import (
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.evaluation_observation import TemporalEvaluationCollectionObserver
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_temporal_workflows.worker_profiles import (
     WorkerRole,
     has_profiled_native_poller,
@@ -133,7 +134,6 @@ from temporalio.api.taskqueue.v1 import TaskQueue
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
-from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationService
@@ -453,7 +453,7 @@ class InfrastructureRuntime:
                     api_key=api_key,
                     tls=True if api_key else False,
                     data_converter=DATA_CONVERTER,
-                    interceptors=[TracingInterceptor(self.observability.tracer)],
+                    interceptors=[GridCrewTracingInterceptor(self.observability.tracer)],
                 ),
                 timeout=3,
             )

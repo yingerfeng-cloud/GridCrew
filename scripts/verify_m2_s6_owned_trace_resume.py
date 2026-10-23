@@ -30,11 +30,11 @@ from gridcrew_temporal_workflows import (  # noqa: E402
     DigitalEmployeeTaskWorkflow,
     HumanApprovalWorkflow,
 )
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor  # noqa: E402
 from pydantic import SecretStr  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 from temporalio.client import Client  # noqa: E402
-from temporalio.contrib.opentelemetry import TracingInterceptor  # noqa: E402
 from temporalio.worker import Replayer  # noqa: E402
 
 from scripts.verify_m2_s5_existing_project import (  # noqa: E402
@@ -131,7 +131,7 @@ async def resume(database: str, task_text: str, expected_run: str, namespace: st
             settings.temporal_address,
             namespace=namespace,
             data_converter=DATA_CONVERTER,
-            interceptors=[TracingInterceptor(runtime.observability.tracer)],
+            interceptors=[GridCrewTracingInterceptor(runtime.observability.tracer)],
         )
         handle = client.get_workflow_handle(
             row.workflow_id, run_id=expected_run, result_type=TaskWorkflowResult

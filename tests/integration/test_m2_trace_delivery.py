@@ -46,13 +46,13 @@ from gridcrew_temporal_workflows import (
     HumanApprovalWorkflow,
     ScheduledEmployeeWorkflow,
 )
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from temporalio.api.workflowservice.v1 import RegisterNamespaceRequest
 from temporalio.client import Client, WorkflowFailureError
-from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Replayer
 
 from tests.integration.m2_execution_observation import export_snapshot, point_value, read_snapshot
@@ -312,7 +312,7 @@ async def test_real_api_transport_wait_command_and_worker_trace_facts(
             settings.temporal_address,
             namespace=namespace,
             data_converter=DATA_CONVERTER,
-            interceptors=[TracingInterceptor(runtime.observability.tracer)],
+            interceptors=[GridCrewTracingInterceptor(runtime.observability.tracer)],
         )
         observer = ExecutionObserver(SqlExecutionObservationReader(runtime.engine), client)
         execution_metrics = ExecutionMetrics(runtime.observability.meter, freshness_seconds=90)

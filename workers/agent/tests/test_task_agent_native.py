@@ -86,6 +86,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
     TemporalTaskAgentPlanVerifier,
     TemporalTaskAgentStepVerifier,
 )
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_tool_gateway.platform_tools import (
     DiagnosticSkillGateway,
     DiagnosticSkillTools,
@@ -106,7 +107,6 @@ from opentelemetry.trace import Tracer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
-from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
@@ -556,7 +556,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
     async with await WorkflowEnvironment.start_time_skipping(
         data_converter=DATA_CONVERTER,
         download_dest_dir=temporal_cache,
-        interceptors=[TracingInterceptor(tracer, always_create_workflow_spans=True)]
+        interceptors=[GridCrewTracingInterceptor(tracer, always_create_workflow_spans=True)]
         if observe
         else [],
     ) as env:

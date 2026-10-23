@@ -67,6 +67,7 @@ from gridcrew_temporal_workflows.history import (
 )
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.task_agent import COMPENSATE as AGENT_COMPENSATE_ACTIVITY
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
@@ -74,7 +75,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.api.enums.v1 import EventType
 from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
-from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
@@ -526,7 +526,7 @@ async def _run_dispatcher(
         api_key=settings.temporal_api_key.get_secret_value() if settings.temporal_api_key else None,
         tls=True if settings.temporal_api_key else False,
         data_converter=DATA_CONVERTER,
-        interceptors=[TracingInterceptor(observability.tracer)],
+        interceptors=[GridCrewTracingInterceptor(observability.tracer)],
     )
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine),

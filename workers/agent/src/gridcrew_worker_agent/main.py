@@ -35,11 +35,11 @@ from gridcrew_temporal_workflows.employee_publication import EmployeePublication
 from gridcrew_temporal_workflows.evaluation import EvaluationWorkflow
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
 from gridcrew_temporal_workflows.worker_profiles import runtime_worker_identity
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
-from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
@@ -96,7 +96,7 @@ async def run_worker(
             # markers there too; execution references, not a permanent Span,
             # connect headerless markers and markers after cache eviction.
             interceptors=[
-                TracingInterceptor(observability.tracer, always_create_workflow_spans=True)
+                GridCrewTracingInterceptor(observability.tracer, always_create_workflow_spans=True)
             ],
         )
         if engine is None:

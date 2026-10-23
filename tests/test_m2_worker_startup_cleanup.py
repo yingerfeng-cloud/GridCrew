@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from gridcrew_config import Environment, Settings
 from gridcrew_dispatcher import main as dispatcher
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_worker_agent import main as agent
 from gridcrew_worker_artifact import main as artifact
 from gridcrew_worker_tool import main as tool
@@ -34,11 +35,8 @@ async def test_temporal_connect_failure_closes_created_resources(
         monkeypatch.setattr(entry, "create_database_engine", lambda _: engine)
     if entry is artifact:
         monkeypatch.setattr(entry, "S3ObjectStore", lambda _: Mock())
-    monkeypatch.setattr(
-        entry.Client,
-        "connect",
-        AsyncMock(side_effect=ConnectionError("unit connect failure")),
-    )
+    connect = AsyncMock(side_effect=ConnectionError("unit connect failure"))
+    monkeypatch.setattr(entry.Client, "connect", connect)
     with pytest.raises(ConnectionError, match="unit connect failure"):
         await (
             entry.run_dispatcher(_settings())
@@ -46,6 +44,9 @@ async def test_temporal_connect_failure_closes_created_resources(
             else entry.run_worker(_settings())
         )
     telemetry.shutdown.assert_called_once()
+    interceptors = connect.call_args.kwargs["interceptors"]
+    assert len(interceptors) == 1
+    assert isinstance(interceptors[0], GridCrewTracingInterceptor)
     if entry is not agent:
         engine.dispose.assert_awaited_once()
 

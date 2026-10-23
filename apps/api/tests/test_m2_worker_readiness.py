@@ -12,10 +12,30 @@ from gridcrew_api.runtime import InfrastructureRuntime
 from gridcrew_config import Settings
 from gridcrew_contracts import DependencyName, ServiceStatus
 from gridcrew_temporal_workflows import TASK_CONTROL_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE
+from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from pydantic import SecretStr
 from temporalio.api.taskqueue.v1 import PollerInfo
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest, DescribeTaskQueueResponse
 from temporalio.client import Client
+
+
+async def test_actual_api_connection_installs_trace_only_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = object.__new__(InfrastructureRuntime)
+    runtime.settings = Settings(
+        database_url=SecretStr("postgresql+asyncpg://unit/unit"),
+        s3_access_key=SecretStr("unit"),
+        s3_secret_key=SecretStr("unit"),
+    )
+    runtime.observability = Mock()
+    connect = AsyncMock(side_effect=ConnectionError("synthetic unavailable"))
+    monkeypatch.setattr(Client, "connect", connect)
+    await runtime._connect_temporal()
+    assert runtime.temporal_client is None
+    interceptors = connect.call_args.kwargs["interceptors"]
+    assert len(interceptors) == 1
+    assert isinstance(interceptors[0], GridCrewTracingInterceptor)
 
 
 @pytest.mark.parametrize("missing_queue", [None, TASK_CONTROL_TASK_QUEUE, TASK_WORKFLOW_TASK_QUEUE])

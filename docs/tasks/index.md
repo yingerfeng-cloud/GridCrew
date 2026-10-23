@@ -1,3 +1,5 @@
+- [M3 S5 Temporal 追踪头边界修复](GridCrew_M3_S5_Temporal追踪头边界修复执行记录.md) - 五个正式入口只传有界 traceparent；140 项专项软件／临时原生与旧 History Replay 通过，完整信号关联及全部隐私待验证。
+
 - [M3 当前阶段与剩余门禁](GridCrew_M3_当前阶段与剩余门禁_20261023.md) - 当前已推进到 S5；区分实现与阶段通过，冻结任务书保留历史状态。
 
 - [M3 S5 原生交付载荷与独立原件核验](GridCrew_M3_S5_原生交付载荷与独立原件核验执行记录.md) - 三处完整结果与原 SQL／Evidence／Artifact 比对、已知差异进入失败；279 项 Python／原生及 504 项前端软件通过，完整 History／隐私继续取证。
