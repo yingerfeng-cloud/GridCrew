@@ -116,6 +116,8 @@ def api_command(pack: RuntimePack, root: Path = ROOT) -> list[str]:
         "1",
         "--no-access-log",
         "--no-server-header",
+        "--log-config",
+        str(root / "packages/py/observability/src/gridcrew_observability/uvicorn_logging.json"),
     ]
 
 

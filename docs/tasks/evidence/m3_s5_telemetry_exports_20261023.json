@@ -1,0 +1,1134 @@
+{
+  "profile": "gridcrew.m3.telemetry-export-verification.v1",
+  "date": "2026-10-23",
+  "status": "selected_software_passed_not_m3_accepted",
+  "base_commit": "9676f3b2d0e47f436da83e0af06a68266f7b4348",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+  "coverage": {
+    "unique_cases_passed": 477,
+    "full_repository_suite": false,
+    "original_database_integration_executed": false,
+    "real_model_requests": 0,
+    "storage_canary_executed": false,
+    "owned_loopback_process_started": true,
+    "existing_services_modified": false,
+    "complete_process_window_proven": false,
+    "complete_privacy_qualification_issued": false
+  },
+  "checks": [
+    {
+      "label": "baseline-complete",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 1,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 36.112
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-complete/process.json",
+          "sha256": "4ff3050235ed38a3c8136aecfb9b48d7f56a5b275e383a4d6b9e90cf8d7d3220",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-complete/result.json",
+          "sha256": "a9530b963a584ba5d38b3e9334392d869d0c9a02609cdc7583a527d26cc1b6d4",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-complete/start.json",
+          "sha256": "75776e461c51a6d8fd41deab40aaf36a9858906a0e6ca42a3d5c17c9fb0adeb9",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-complete/stdout.log",
+          "sha256": "706e26da5ae78bbaba5ac3e34ea6169b9066d48657217e0ce2266ed0f4d578d7",
+          "bytes": 115
+        }
+      ]
+    },
+    {
+      "label": "baseline-counterexample",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-c",
+          "import importlib.util,subprocess; from opentelemetry.sdk.resources import Resource; from opentelemetry.sdk.trace import ReadableSpan; from opentelemetry.sdk.util.instrumentation import InstrumentationScope; from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans; from pathlib import Path; p=Path(\".tools/m3-telemetry-verification-20261023/previous_privacy.py\"); p.write_bytes(subprocess.check_output([\"git\",\"show\",\"HEAD:packages/py/observability/src/gridcrew_observability/privacy.py\"])); s=importlib.util.spec_from_file_location(\"previous_privacy\",p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); marker=\"synthetic-original-resource-scope-bypass\"; from opentelemetry.trace import SpanContext; span=ReadableSpan(\"observation\",context=SpanContext(1,2,False),resource=Resource({\"service.name\":\"gridcrew-api\",\"private\":marker},schema_url=marker),instrumentation_scope=InstrumentationScope(\"gridcrew\",version=marker,schema_url=marker,attributes={\"private\":marker}),start_time=1,end_time=2); wire=encode_spans([m._ExportView(span)]).SerializeToString(); assert marker.encode() in wire; print(\"Confirmed prior committed exporter serialized private resource/scope metadata; synthetic input only.\")"
+        ],
+        "exit_code": 0,
+        "source_sha256": "19bea27e286cb05d809a2b8e8c0828627754e00fa867f0a710196af3e398aadc",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.143
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-counterexample/process.json",
+          "sha256": "443d204ee070b78def402b65b915880eea76fa8dd23d9bed4760866aecce8b98",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-counterexample/result.json",
+          "sha256": "9cbcbea5955a722a2cdabc4546c7b0a8fcca580d084288ea519ba3fc14bf7cb0",
+          "bytes": 1502
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-counterexample/start.json",
+          "sha256": "968572feeec714a5a7a9dad01b61a904447a972e3aea431a02e7dc7c4044568a",
+          "bytes": 1465
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-counterexample/stdout.log",
+          "sha256": "6939cdb2264fed7590c351682fb0b746af475a77570093fbfbdcf6ac00a5afd0",
+          "bytes": 101
+        }
+      ]
+    },
+    {
+      "label": "baseline-docs-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 30.887
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-docs-complete/process.json",
+          "sha256": "22c264f7cdea77d28880a66ad99caa8293e0b9e2706de0bc9c4b01a95447adc1",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-docs-complete/result.json",
+          "sha256": "fc732f14bc4ecf29628e485f903c495159a32baf0de48ed0a0923ee4b266f5f6",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-docs-complete/start.json",
+          "sha256": "75776e461c51a6d8fd41deab40aaf36a9858906a0e6ca42a3d5c17c9fb0adeb9",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-docs-complete/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "baseline-restored-complete",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 31.493
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-restored-complete/process.json",
+          "sha256": "bba0dba9f09294d9c3949f4a515996598c97c8b236030a058ee5d7eefd5505db",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-restored-complete/result.json",
+          "sha256": "0e2de4a29978d4868e0e860b9b4a82ff61c53214ee61c61419917e745aa922b3",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-restored-complete/start.json",
+          "sha256": "75776e461c51a6d8fd41deab40aaf36a9858906a0e6ca42a3d5c17c9fb0adeb9",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/baseline-restored-complete/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "contracts-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 4.283
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/contracts-complete/process.json",
+          "sha256": "9f869a103c24b83c67dc0bd68186c364d5960fc645e12a7f72749ad7d1e5e339",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/contracts-complete/result.json",
+          "sha256": "18c5210dee99e27c587efaface8a43f320fb969215e836ef3a6d289b8e588b94",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/contracts-complete/start.json",
+          "sha256": "7b2f475bb6e59c3edadc1b3a850b173a09d33043e30d9972cdeb4cec8979509a",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/contracts-complete/stdout.log",
+          "sha256": "a371a3e06dfe919e84684e2e85060045b8c6320248fdd4731f94a1f02550c066",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "development-runtime",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "packages/py/observability/tests/test_runtime_export_privacy.py",
+          "packages/py/observability/tests/test_privacy.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "2c2c5bed81b72e4c9de1dedee34e605db83cfbe57dd427529431e4b856c931f3",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.61
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/actual-junit.xml",
+          "sha256": "ee1e0e58be65b058215e8ab16b281df7a97962ce7170a22bb105025d0b9d16b8",
+          "bytes": 5143
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/actual-results.json",
+          "sha256": "07e8fdacb35f97c8c8582a818b88da3972c9527b150a56bc17ceabc1c19e5be4",
+          "bytes": 9501
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/process.json",
+          "sha256": "f0b7f08573c34f2849dd1c871e847987380579ae2adcfe0403ad5957874add7b",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/result.json",
+          "sha256": "596e7d001eed875e43a343f0641cc77f6a0f5cf8e8919241f1bf3f73b4277134",
+          "bytes": 877
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/start.json",
+          "sha256": "8f639f1134fc954fe85c37539c8d4f8a503a21c84e6d960c1798d9dcf66ae9b8",
+          "bytes": 841
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-runtime/stdout.log",
+          "sha256": "4cb383177d488f98d4dc4cc7af141eddbe05a7a40f2416393c765204c69fca55",
+          "bytes": 250
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "development-static",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c04625d8c1586cd7c671f3cfd1250d021f5e39950d1ae10e49ba19b51c793da0",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 8.184
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-static/process.json",
+          "sha256": "ba2cdd702aab3bf9709c5876788fcba76c744fbd5cab521b15f519e0569d771e",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-static/result.json",
+          "sha256": "97c433aa602345ba76073a774154ef4c3b69d098380fbbe2526880a9a7ef47d7",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-static/start.json",
+          "sha256": "f73a56f622e0d942b679aaeede47b9bb5ce866828304e73d28f022b707284d2b",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-static/stdout.log",
+          "sha256": "fe481aaec70e5a94e38d3e569c58fbd7540721ad7fa3ee793312a69505dadfc9",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "development-types",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "packages/py/observability/src",
+          "packages/py/observability/tests/test_runtime_export_privacy.py"
+        ],
+        "exit_code": 1,
+        "source_sha256": "0ab29f2bd87602b1e678fa5900667d9faee2267d1eaea01b0ca37dae49b135f6",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.535
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-types/process.json",
+          "sha256": "54a7c79551a36caf9fcc8df6f66c8c8a0fa5a2f7e3242d262b2c373f71c6b71f",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-types/result.json",
+          "sha256": "e7095f9162b691e057c6a5ccf6bfcbb2182c45232d5a391ce0654daa72172528",
+          "bytes": 330
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-types/start.json",
+          "sha256": "22b46503eb361b34133108918bc9a92a87abd70c91676d6dd6b62ac0e1cd092b",
+          "bytes": 293
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/development-types/stdout.log",
+          "sha256": "b06b721002441ee2cfc797fb9308a541944ca06c84dfaf08eff594979488ba50",
+          "bytes": 1369
+        }
+      ]
+    },
+    {
+      "label": "format-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.148
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/format-complete/process.json",
+          "sha256": "f51c3f759bbbee0a30c81c25ad5a700bd43e354f56addf3c294725ffd453a3c6",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/format-complete/result.json",
+          "sha256": "9f6f4031c081beae50d5c48690e3d87c5d5b0cbd283fae806c0e6daa46a35eb0",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/format-complete/start.json",
+          "sha256": "514240c0502cf9d782dfd38c24b778327c019f61765936e27a64c2272416dfcc",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/format-complete/stdout.log",
+          "sha256": "f85dacebb003345b426fa3ed1c94f2f386dcae621f3fc285a535a3ac7f5f3793",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "freeze-complete",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 1,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.618
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-complete/process.json",
+          "sha256": "83646f2c374728de89596c9b9b7d11b7b46676d9177444e41f69a6874e342ff1",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-complete/result.json",
+          "sha256": "31b2f202c51c4859a320147d2f538e50ca83722eb7b31b402e38c8204d348abc",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-complete/start.json",
+          "sha256": "f99176b30e85455aabe22167ff670d473184caf896c678140776a8d12beaeef3",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-complete/stdout.log",
+          "sha256": "02a9dcea57338eb79ae46ca0cda5938d4b310c9ec014b8c43f1c043b3db53fc4",
+          "bytes": 107
+        }
+      ]
+    },
+    {
+      "label": "freeze-restored-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.016
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-restored-complete/process.json",
+          "sha256": "02609a8942c3b417bb57964c61b92f7c83b1a347e01a22853426518783078ef3",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-restored-complete/result.json",
+          "sha256": "f066713a7b4f19c41fcb164fc5f3e5681b815d2d1227a4f9e4065e7f33044a8c",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-restored-complete/start.json",
+          "sha256": "f99176b30e85455aabe22167ff670d473184caf896c678140776a8d12beaeef3",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/freeze-restored-complete/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "lint-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.137
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/lint-complete/process.json",
+          "sha256": "d4d99c79e1895c083dad7e93262b260d6109fa4b982b76a66c5a460c0b1d61f8",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/lint-complete/result.json",
+          "sha256": "990e69bbfe0b703bb3051ed06bd4a18f64d99c5427eae33dabe580a47866a8a5",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/lint-complete/start.json",
+          "sha256": "38ee3dafb154e43796a17229f145a6f5cc2e80f3ba70aa14d6a2e1762c2e8b16",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/lint-complete/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "security-complete",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.082
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-complete/process.json",
+          "sha256": "7e6a5d696cf26fe6d23b4d7744e13216af21fb4acaf9705a92d3cc9cd7e6b1f7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-complete/result.json",
+          "sha256": "76d7eeda4597f0264f2bcd0808aa591df3400b7463994d3dd3f3bd7b18dcd686",
+          "bytes": 257
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-complete/start.json",
+          "sha256": "a32beb674f188de77071644b981140f71483b706ee157b70b08b29099121be34",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-complete/stdout.log",
+          "sha256": "acc9ca2c8fb96ec120fc4d033cdafe2347af1d9426b7d9027e61032da4b29d09",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "security-docs-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.48
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-docs-complete/process.json",
+          "sha256": "d92d291c4619897edae6b92082da2e50929b5a3fce68b1dbcb5f96af88541a2a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-docs-complete/result.json",
+          "sha256": "64c1d4938d17decd7eb132c515a635baa67b8eca16591ba4a9049546a0805d4f",
+          "bytes": 256
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-docs-complete/start.json",
+          "sha256": "a32beb674f188de77071644b981140f71483b706ee157b70b08b29099121be34",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-docs-complete/stdout.log",
+          "sha256": "4a997a7eed556dde306b191ca713bd62b5c1ea086beef87d54e6d428aa3ffc0a",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "security-manifest-complete",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.47
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-manifest-complete/process.json",
+          "sha256": "ef674fcad5954fc05457845410cc5f360da3049c18cdbb97f74cf1aaa6dafeca",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-manifest-complete/result.json",
+          "sha256": "f6137e8e0c1abb26c4d41985c29da3fe190af3749469ea810afd24cd44b86659",
+          "bytes": 256
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-manifest-complete/start.json",
+          "sha256": "a32beb674f188de77071644b981140f71483b706ee157b70b08b29099121be34",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/security-manifest-complete/stdout.log",
+          "sha256": "4a997a7eed556dde306b191ca713bd62b5c1ea086beef87d54e6d428aa3ffc0a",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "software-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "packages/py/observability/tests",
+          "tests/test_m3_standard_log_exports.py",
+          "tests/test_m3_application_preparation.py",
+          "tests/test_m2_worker_startup_cleanup.py",
+          "tests/test_m3_runtime_package.py",
+          "tests/test_m3_runtime_lifecycle.py",
+          "tests/test_m3_model_telemetry.py",
+          "tests/test_m3_budget_observation.py",
+          "tests/test_m2_activity_observation.py",
+          "tests/test_m3_activity_observation.py",
+          "apps/api/tests/test_app.py",
+          "tests/architecture",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/software-complete/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/software-complete/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-telemetry-verification-20261023/increment-checks/software-complete/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 84.346
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/actual-junit.xml",
+          "sha256": "fdb9975a16fdf987e892edfdd0d6e61a5c1dae7a155a47396ed7cdfb941f7640",
+          "bytes": 146146
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/actual-results.json",
+          "sha256": "b199591c336834e66a7eb222bd79b6727cb6264fcf2df907949aad7e8a80f1d2",
+          "bytes": 283953
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/process.json",
+          "sha256": "58268512bcec63bcdcc59dc3ae36fda0317a03b5d269b011dea306eb031e17ac",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/result.json",
+          "sha256": "fdaa450ef7ea3870f08db4e6e418a82e3fe58a49fd08c7b3b9ec09ac5d55196e",
+          "bytes": 1242
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/start.json",
+          "sha256": "b3bb5e9e63946fd473d39a8bce1c58a12acdbe0fb29ac3b331b7912fa751e2bc",
+          "bytes": 1204
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/software-complete/stdout.log",
+          "sha256": "1759b9185a1a0e6555b06aa515e138b1f576b801a38e0e95c76ce6f50a0d7fff",
+          "bytes": 1267
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 477,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "static-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.725
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/static-complete/process.json",
+          "sha256": "00b07784e4cceac7709833f547b6c9c52c30892ce7df5d01ef67e7a406121b9e",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/static-complete/result.json",
+          "sha256": "2dbe32f30e88968055151d9c91b4fb325b3be274161576de7994dae8742c7c2d",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/static-complete/start.json",
+          "sha256": "f24203cf24908ac0b8ae8521dbeb7f7a3736c4e091fd7c3830b69484db56f644",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-telemetry-verification-20261023/increment-checks/static-complete/stdout.log",
+          "sha256": "fe481aaec70e5a94e38d3e569c58fbd7540721ad7fa3ee793312a69505dadfc9",
+          "bytes": 46
+        }
+      ]
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/main.py",
+      "sha256": "db8336beb9fc439102133f743d9b15253ee596a40a1cc60f850faee453f5ee1c",
+      "bytes": 487
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "a8c110812bcdb937f1848e0f108d9a3e2fbd5f97ae326372fe9fa2fe42f0bd65",
+      "bytes": 27447
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "sha256": "daeb36540ede4d3e0512654a572bcd6d051b76fae2925803cccf78d0f3ce6cfb",
+      "bytes": 21944
+    },
+    {
+      "path": "docs/index.md",
+      "sha256": "91361fabccd1a5aa820d0e7fe55f02b3d4df3bd17503166613771e1de70737dc",
+      "bytes": 30990
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_遥测出口隐私与启动日志修复执行记录.md",
+      "sha256": "d97cbb4b4c524a6f5bd76fa1817f9d271984109fd3f5c9c3231af5906047cc04",
+      "bytes": 5799
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_当前阶段与剩余门禁_20261023.md",
+      "sha256": "5da216624ebda23a7e5dbdef7ec7b0f40cb02d39870c67a3506e848724669eb0",
+      "bytes": 2296
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "beb676e387a111fa843478df11b058c9821a65dea9f1b5f94bc5578f2a1c64a5",
+      "bytes": 58456
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/http_routes.py",
+      "sha256": "db347c9892d5f1b806e6a22ea6b79510cf5d426c9ef9370080ee3558fbf84af4",
+      "bytes": 9930
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/logging_config.py",
+      "sha256": "a4537afc65cf8fd4075fb9ab323feae4c22908773f95c00ca67da60e25a64a64",
+      "bytes": 962
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/metric_privacy.py",
+      "sha256": "3453ccb145a292168da6050060dd8f8ffc9c1910a3ccc7532f01866e29bf9a90",
+      "bytes": 13971
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy.py",
+      "sha256": "e5515c4b4b61fe386ec6554ccbb4e421d5953a6d1936a65391965d4f896d49fc",
+      "bytes": 23659
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/runtime.py",
+      "sha256": "4a2c959ef2fc719bcb18dbe6ba9b778a8d1e580f1089cab0eca920b5251ee70f",
+      "bytes": 7765
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/uvicorn_logging.json",
+      "sha256": "d14d01cbd9dabe08de18f3895d903c021b3b9261634805419d64277864d714e5",
+      "bytes": 726
+    },
+    {
+      "path": "packages/py/observability/tests/test_metric_privacy.py",
+      "sha256": "a31563aed7c8c4d60de124c4a44610e682e7654389fae6a95a4d97e73d178955",
+      "bytes": 15459
+    },
+    {
+      "path": "packages/py/observability/tests/test_privacy.py",
+      "sha256": "6ebac7e50876a7ae261c6322b4b91985c52a8ebc858814b2fdc86909255aa6b3",
+      "bytes": 10673
+    },
+    {
+      "path": "packages/py/observability/tests/test_runtime.py",
+      "sha256": "4c63f0dc2ab9248d712246e9e441d215ca7dd35e6dec045f6116ae8a98d588e5",
+      "bytes": 1903
+    },
+    {
+      "path": "packages/py/observability/tests/test_runtime_export_privacy.py",
+      "sha256": "17aa915326858764746ec189e01d45a85c86f46c9de8ed599c75940389ffa13b",
+      "bytes": 7054
+    },
+    {
+      "path": "packages/py/observability/tests/test_trace_export_privacy.py",
+      "sha256": "9269e0d474a4c38453f92c5c74d9f9ed81165f8379db9fb40ba85246b21f2cc7",
+      "bytes": 14773
+    },
+    {
+      "path": "scripts/m3_application_support.py",
+      "sha256": "20f87060210d2c4be2b2b440984e362fec347afd873b3cd9d4e61a084d5b35b5",
+      "bytes": 8689
+    },
+    {
+      "path": "tests/test_m3_standard_log_exports.py",
+      "sha256": "ab4e672fc1c540a9ba2e80702b835b11425abfac3fc5e3f165f56c86191f1ccc",
+      "bytes": 9133
+    }
+  ],
+  "installed_wheel": {
+    "status": "verified",
+    "expected_source_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+    "commands": [
+      {
+        "argv": [
+          "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+          "-c",
+          "import sys; from hatchling.build import build_wheel; print(build_wheel(sys.argv[1]))",
+          "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx"
+        ],
+        "cwd": "/Users/joiefu/Project/GridCrew/packages/py/observability",
+        "explicit_pythonpath": "/Users/joiefu/.cache/uv/builds-v0/.tmpa4Px7i/lib/python3.13/site-packages",
+        "exit_code": 0,
+        "stdout": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-standard-log-exports-agent-20261023/wheel-final-build.stdout.log",
+          "bytes": 46,
+          "sha256": "737932cd9e6b5c8504d7c4eb97ea796abf323de19fb78e7b60240c29f0d67402"
+        },
+        "stderr": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-standard-log-exports-agent-20261023/wheel-final-build.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "argv": [
+          "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.py",
+          "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx/installed"
+        ],
+        "cwd": "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx",
+        "explicit_pythonpath": "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx/installed",
+        "exit_code": 1,
+        "stdout": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.stdout.log",
+          "bytes": 395,
+          "sha256": "01a8f0058917c42f1c7ad611319d8b2360d96b6363f90570f809bd39f0ee1724"
+        },
+        "stderr": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.stderr.log",
+          "bytes": 175,
+          "sha256": "308a2391f2da2c22a113f8aa064f3abc55ff4e9f3f7cfcdb5cdd2028e70999a9"
+        }
+      }
+    ],
+    "source_before_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe",
+    "wheel": {
+      "path": "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx/gridcrew_observability-0.0.0-py3-none-any.whl",
+      "bytes": 31172,
+      "sha256": "f5115e886c8b1b62b90596474ae1cd7a50c9f563a3c72ac8024673c6547f2a61"
+    },
+    "source_files": [
+      {
+        "path": "gridcrew_observability/__init__.py",
+        "bytes": 652,
+        "source_sha256": "f09d8218efafb52669ac57796cd9ce9d8e9cf15f274016819b6ea31fd2bfcc21",
+        "wheel_sha256": "f09d8218efafb52669ac57796cd9ce9d8e9cf15f274016819b6ea31fd2bfcc21",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/activity.py",
+        "bytes": 2726,
+        "source_sha256": "ea5a0738b4e17669f961e84646530665f50d8635e1983d9dd06eb6b03f2bde0f",
+        "wheel_sha256": "ea5a0738b4e17669f961e84646530665f50d8635e1983d9dd06eb6b03f2bde0f",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/http_routes.py",
+        "bytes": 9930,
+        "source_sha256": "db347c9892d5f1b806e6a22ea6b79510cf5d426c9ef9370080ee3558fbf84af4",
+        "wheel_sha256": "db347c9892d5f1b806e6a22ea6b79510cf5d426c9ef9370080ee3558fbf84af4",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/logging_config.py",
+        "bytes": 962,
+        "source_sha256": "a4537afc65cf8fd4075fb9ab323feae4c22908773f95c00ca67da60e25a64a64",
+        "wheel_sha256": "a4537afc65cf8fd4075fb9ab323feae4c22908773f95c00ca67da60e25a64a64",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/metric_privacy.py",
+        "bytes": 13971,
+        "source_sha256": "3453ccb145a292168da6050060dd8f8ffc9c1910a3ccc7532f01866e29bf9a90",
+        "wheel_sha256": "3453ccb145a292168da6050060dd8f8ffc9c1910a3ccc7532f01866e29bf9a90",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/model.py",
+        "bytes": 5635,
+        "source_sha256": "89eb2b4381ea2ac688f053c4ba98cd2eb5f79f1ab6cc910f5ba819fbedc4c13a",
+        "wheel_sha256": "89eb2b4381ea2ac688f053c4ba98cd2eb5f79f1ab6cc910f5ba819fbedc4c13a",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/model_budget.py",
+        "bytes": 2893,
+        "source_sha256": "b5d35ba0c074b257ca22760bb55501e707b0e3dc7814135ffbd6a1b6130a4932",
+        "wheel_sha256": "b5d35ba0c074b257ca22760bb55501e707b0e3dc7814135ffbd6a1b6130a4932",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/privacy.py",
+        "bytes": 23659,
+        "source_sha256": "e5515c4b4b61fe386ec6554ccbb4e421d5953a6d1936a65391965d4f896d49fc",
+        "wheel_sha256": "e5515c4b4b61fe386ec6554ccbb4e421d5953a6d1936a65391965d4f896d49fc",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/process.py",
+        "bytes": 986,
+        "source_sha256": "86db6107099512ba15cbf67de873be14b4adf3af8cc05134f4ec119a9e2a0ed1",
+        "wheel_sha256": "86db6107099512ba15cbf67de873be14b4adf3af8cc05134f4ec119a9e2a0ed1",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/prometheus.py",
+        "bytes": 12708,
+        "source_sha256": "41fe2c2d015f7e85e8a878465e2622f9dd9167bb882729234a49333336e0b14e",
+        "wheel_sha256": "41fe2c2d015f7e85e8a878465e2622f9dd9167bb882729234a49333336e0b14e",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/runtime.py",
+        "bytes": 7765,
+        "source_sha256": "4a2c959ef2fc719bcb18dbe6ba9b778a8d1e580f1089cab0eca920b5251ee70f",
+        "wheel_sha256": "4a2c959ef2fc719bcb18dbe6ba9b778a8d1e580f1089cab0eca920b5251ee70f",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/tracing.py",
+        "bytes": 3008,
+        "source_sha256": "43002e028bc843021f4599ddc7f3549900c5947ce4f260e11fcc7671dc05417e",
+        "wheel_sha256": "43002e028bc843021f4599ddc7f3549900c5947ce4f260e11fcc7671dc05417e",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/uvicorn_logging.json",
+        "bytes": 726,
+        "source_sha256": "d14d01cbd9dabe08de18f3895d903c021b3b9261634805419d64277864d714e5",
+        "wheel_sha256": "d14d01cbd9dabe08de18f3895d903c021b3b9261634805419d64277864d714e5",
+        "byte_identical": true
+      },
+      {
+        "path": "gridcrew_observability/worker_lifecycle.py",
+        "bytes": 11807,
+        "source_sha256": "94feaed2a813dbba5be88e65ee957f35908e81b11f93c09b03ef5c485e5f18b3",
+        "wheel_sha256": "94feaed2a813dbba5be88e65ee957f35908e81b11f93c09b03ef5c485e5f18b3",
+        "byte_identical": true
+      }
+    ],
+    "all_package_python_json_files_identical": true,
+    "package_source_file_count": 14,
+    "installed_probe": {
+      "exit_code": 1,
+      "bootstrap_hook_installed": true,
+      "original_exception_and_chain_preserved": true,
+      "synthetic_body_path_and_stack_absent": true,
+      "safe_runtime_error_retained": true,
+      "actual_output": [
+        {
+          "imported_package": "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx/installed/gridcrew_observability/__init__.py",
+          "installed_configuration": "/private/tmp/gridcrew-observability-wheel-final-wxj0nnnx/installed/gridcrew_observability/uvicorn_logging.json",
+          "bootstrap_hook_installed": true,
+          "server_started": false
+        },
+        {
+          "original_error_preserved": true,
+          "original_chain_preserved": true
+        },
+        {
+          "event": "unhandled_process_error",
+          "source": "dependency",
+          "level": "error",
+          "timestamp": "2026-10-23T04:42:42.383337+00:00",
+          "error_type": "RuntimeError",
+          "exception_observed": true
+        }
+      ],
+      "server_started": false
+    },
+    "source_after_sha256": "5c8bbb8beabd2d0810c337d67645012d0aecc111ee9c073f8169a7c26d098bbe"
+  },
+  "retained_wheel": {
+    "path": ".tools/m3-telemetry-verification-20261023/gridcrew_observability-0.0.0-py3-none-any.whl",
+    "sha256": "f5115e886c8b1b62b90596474ae1cd7a50c9f563a3c72ac8024673c6547f2a61",
+    "bytes": 31172
+  },
+  "development_receipts": [
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/bootstrap.log",
+      "sha256": "4b03ea0872f74168d79b8e3b7d24fe4519217e6302e3c3cee4242bc63e84fbcf",
+      "bytes": 228
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/bootstrap.xml",
+      "sha256": "a3ae3e9c7d86f4cb629185c2cf87b747d9d77d2b7bcaf219ef590f6353a1ca89",
+      "bytes": 417
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/build_final_wheel.py",
+      "sha256": "e241f9fffeda619e317addf0be625109c6e3d397010d5c3686668ac481c88f29",
+      "bytes": 5284
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/first.log",
+      "sha256": "bb1985ac176bc35b708c943b167dc3bc7ae119691ccf2c17c1e95e8772449781",
+      "bytes": 210
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/first.xml",
+      "sha256": "01af19bda34608c639807d770361b5d8807c2cc75f8035ea8459f236bb6b7f81",
+      "bytes": 2218
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/targeted.log",
+      "sha256": "3287ed2d49e0a53130b68cd06184b3f17a29de11f92744c60293016d74f37cb4",
+      "bytes": 3185
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/targeted.xml",
+      "sha256": "779b6730abed69f2f0bb039fd165c217353cd56aea446524a872167fdb746e42",
+      "bytes": 16216
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-asset.json",
+      "sha256": "eb0425f89f6064495912aac216ee9bbdf7b7deb41e862fe6105632a0e51deec1",
+      "bytes": 254
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-bootstrap-installed.log",
+      "sha256": "23f25253d0ddcaa5e100857cecc0ab512e0309a2d491c61461593baefa0da60e",
+      "bytes": 762
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final-build.stdout.log",
+      "sha256": "737932cd9e6b5c8504d7c4eb97ea796abf323de19fb78e7b60240c29f0d67402",
+      "bytes": 46
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.py",
+      "sha256": "9310384855df44f18603e5356746be5ddbff327b85d26b5f19e5eef2840d53b3",
+      "bytes": 1791
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.stderr.log",
+      "sha256": "308a2391f2da2c22a113f8aa064f3abc55ff4e9f3f7cfcdb5cdd2028e70999a9",
+      "bytes": 175
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final-probe.stdout.log",
+      "sha256": "01a8f0058917c42f1c7ad611319d8b2360d96b6363f90570f809bd39f0ee1724",
+      "bytes": 395
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final.json",
+      "sha256": "82f18aea9e6d2b4fdd138a15bdb3e16c6d59745b496eecf888a86f8b785e33fe",
+      "bytes": 7843
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-final.log",
+      "sha256": "e883e60aa03f2f3d7708414527db9b1460bc316577b6301fd7ec731864949543",
+      "bytes": 299
+    },
+    {
+      "path": ".tools/m3-standard-log-exports-agent-20261023/wheel-installed.log",
+      "sha256": "07870c842d15c4c7720808f9de821e6af99bf748094d602ed932252ac0d621aa",
+      "bytes": 495
+    }
+  ],
+  "preserved_failures": [
+    "Prior committed Span exporter was independently loaded and actual OTLP encoding reproduced the Resource/Scope bypass with synthetic content.",
+    "Initial metric catalog and dataclass union typing were corrected with explicit types; the final whole-workspace mypy passed without suppression.",
+    "Development TraceFlags/empty-scope SDK construction, exemplar list/tuple expectations and missing required Settings inputs were corrected to actual SDK behavior.",
+    "A development logging combination had 81 passed/1 source-fingerprint error while parallel code changed. The complete final combination ran after all code/tests froze.",
+    "Root format checks initially found two unformatted files, corrected before final verification.",
+    "Root temporarily updated the frozen stage table and triggered S0/strict baseline failures. The exact prior file was restored, no freeze manifest changed, current status moved to a new dated record. Final freeze/strict baseline passed; initial failed receipts retained."
+  ],
+  "prior_pending_runtime_package": {
+    "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "status": "retained_prior_source_not_refreshed_or_executed_this_turn",
+    "requires_source_refresh_and_existing_pending_authorization_before_runtime": true
+  },
+  "limitations": [
+    "Only the actual configured software export/logging paths are proven. Missing filtered observations are not zero and exporter SUCCESS/flush booleans are not complete reception evidence.",
+    "Native stdout/stderr, other independent handlers, startup before configuration, thread/unraisable/exit output, restarts/descendants/truncation/sampling/drop/close and collector persistence still need complete bounded windows.",
+    "SDK dropped counts are preserved original counts, not policy-filtered counts. No original business exception, native History or previous result is rewritten.",
+    "Full native identifier/content/History semantics, collector archival/M1 upload/API enqueue/export authority, provider metering, three-round evaluation, business browser and S6-S7 remain incomplete.",
+    "No dependency lock, frozen taskbook/S0, model budget or runtime authorization changed. S8 requires separate authorization."
+  ]
+}

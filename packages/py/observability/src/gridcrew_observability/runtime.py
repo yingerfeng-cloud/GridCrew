@@ -20,6 +20,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import Tracer
 
+from gridcrew_observability.metric_privacy import PrivacyMetricExporter
 from gridcrew_observability.privacy import (
     PrivacyLogFormatter,
     PrivacySpanExporter,
@@ -42,8 +43,12 @@ class ObservabilityRuntime:
     meter_provider: MeterProvider
 
     def shutdown(self) -> None:
-        self.meter_provider.shutdown()
-        self.trace_provider.shutdown()
+        try:
+            self.meter_provider.shutdown()
+        finally:
+            # A metric exporter failure must not leave the span processor and
+            # its pending batch running. This is cleanup, not a delivery receipt.
+            self.trace_provider.shutdown()
 
 
 class _NoopProvider:
@@ -107,7 +112,9 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
     trace.set_tracer_provider(trace_provider)
 
     metric_reader = PeriodicExportingMetricReader(
-        OTLPMetricExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True),
+        PrivacyMetricExporter(
+            OTLPMetricExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
+        ),
         export_interval_millis=30_000,
     )
     meter_provider = MeterProvider(resource=resource, metric_readers=[metric_reader])
@@ -151,8 +158,12 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
 
 def _configure_logging(level: str) -> None:
     logging.basicConfig(stream=sys.stdout, level=level, format="%(message)s", force=True)
-    for handler in logging.getLogger().handlers:
-        handler.setFormatter(PrivacyLogFormatter())
+    # Uvicorn configures its own non-propagating handler before the application
+    # lifespan. Cover existing server handlers too; the API entry points use the
+    # same safe formatter from their very first Uvicorn logging configuration.
+    for name in (None, "uvicorn", "uvicorn.error", "uvicorn.access"):
+        for handler in logging.getLogger(name).handlers:
+            handler.setFormatter(PrivacyLogFormatter())
     # An uncaught dependency error must still exit nonzero, without Python's
     # default hook printing its raw chained messages/stack or local credentials.
     sys.excepthook = safe_process_exception

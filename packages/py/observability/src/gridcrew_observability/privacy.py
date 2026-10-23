@@ -14,10 +14,14 @@ from traceback import clear_frames
 from types import TracebackType
 from typing import Any
 
+from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import Event, ReadableSpan
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
+from opentelemetry.sdk.util.instrumentation import InstrumentationScope
 from opentelemetry.trace import Link, SpanContext, Status
 from opentelemetry.util.types import AttributeValue
+
+from gridcrew_observability.http_routes import HTTP_ROUTES
 
 _ERROR_TYPES = frozenset(
     {
@@ -81,7 +85,23 @@ _UUID_FIELDS = frozenset(
 )
 _NATIVE_ID = re.compile(r"[a-zA-Z0-9_.:\-]{1,256}")
 _METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
-_ROUTE = re.compile(r"/(?:[a-zA-Z0-9_{}:/\-]{0,180})")
+# These are deployment roles, not user-supplied names. A syntactically valid
+# resource value can still contain a credential or business text.
+SERVICE_NAMES = frozenset(
+    {
+        "gridcrew-api",
+        "gridcrew-worker-agent",
+        "gridcrew-worker-tool",
+        "gridcrew-worker-artifact",
+        "gridcrew-event-publisher",
+        "gridcrew-dispatcher",
+        "gridcrew-m3-api-preparation",
+        "gridcrew-m3-calibration",
+        "gridcrew-s6-fault-probe",
+        "gridcrew-s6-fault-observer",
+        "gridcrew-s6-owned-trace-resume",
+    }
+)
 _ENUMS = {
     "component": frozenset({"transport", "native", "projection", "schedule"}),
     "alert_code": frozenset(
@@ -173,6 +193,9 @@ _EVENTS = frozenset(
     }
 )
 _STANDARD_EVENTS = {
+    "Exception in ASGI application\n": "uvicorn_application_failed",
+    "Application startup failed. Exiting.": "uvicorn_startup_failed",
+    "Application shutdown failed. Exiting.": "uvicorn_shutdown_failed",
     "Completing activity as failed": "temporal_activity_failed",
     "Worker failed, shutting down": "Worker failed, shutting down",
     "Worker cancelled, shutting down": "temporal_worker_cancelled",
@@ -181,7 +204,7 @@ _STANDARD_EVENTS = {
     "artifact staging cleanup deferred": "artifact_staging_cleanup_deferred",
     "artifact reconciliation staging cleanup deferred": "artifact_reconciliation_cleanup_deferred",
 }
-_OPERATIONS = frozenset(
+ACTIVITY_OPERATIONS = frozenset(
     {
         "agent.cognition",
         "evaluation.observe",
@@ -328,7 +351,7 @@ def safe_span_name(name: str) -> str:
         "gridcrew.model.budget.settled",
     }:
         return name
-    if name.removeprefix("gridcrew.activity.") in _OPERATIONS and name.startswith(
+    if name.removeprefix("gridcrew.activity.") in ACTIVITY_OPERATIONS and name.startswith(
         "gridcrew.activity."
     ):
         return name
@@ -336,11 +359,7 @@ def safe_span_name(name: str) -> str:
     if separator and prefix in _SDK_OPERATIONS:
         return name if suffix in _SDK_TYPES else "temporal.observation"
     method, separator, route = name.partition(" ")
-    if (
-        separator
-        and method in _METHODS
-        and (route == "HTTP request" or route == "unmatched" or _ROUTE.fullmatch(route))
-    ):
+    if separator and method in _METHODS and (route == "HTTP request" or route in HTTP_ROUTES):
         return name
     return "observation"
 
@@ -383,22 +402,76 @@ def safe_attributes(values: Mapping[str, AttributeValue] | None) -> dict[str, At
             and value in _METHODS
         ):
             result[name] = value
-        elif (
-            name == "http.route"
-            and isinstance(value, str)
-            and (value == "unmatched" or _ROUTE.fullmatch(value))
-        ):
+        elif name == "http.route" and isinstance(value, str) and value in HTTP_ROUTES:
             result[name] = value
         elif name in _ENUMS and isinstance(value, str) and value in _ENUMS[name]:
             result[name] = value
         elif name == "active" and type(value) is bool:
             result[name] = value
-        elif name == "operation" and isinstance(value, str) and value in _OPERATIONS:
+        elif name == "operation" and isinstance(value, str) and value in ACTIVITY_OPERATIONS:
             result[name] = value
         elif name in _COUNTS and type(value) in {int, float}:
             if isinstance(value, (int, float)) and 0 <= value <= 1e12 and math.isfinite(value):
                 result[name] = value
     return result
+
+
+def safe_resource(resource: Resource) -> Resource:
+    """Project existing metadata without rerunning environment/resource detectors."""
+    values = resource.attributes
+    service = values.get("service.name")
+    attributes: dict[str, AttributeValue] = {
+        "service.name": (
+            service
+            if isinstance(service, str) and service in SERVICE_NAMES
+            else "gridcrew-unclassified-service"
+        )
+    }
+    environment = values.get("deployment.environment.name")
+    if isinstance(environment, str) and environment in {"development", "test", "production"}:
+        attributes["deployment.environment.name"] = environment
+    instance = values.get("service.instance.id")
+    if isinstance(instance, str) and re.fullmatch(
+        r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", instance
+    ):
+        attributes["service.instance.id"] = instance
+    # Resource.create would merge OTEL_RESOURCE_ATTRIBUTES/detectors again.
+    # schema_url is another arbitrary string carrier at the OTLP envelope.
+    return Resource(attributes)
+
+
+def safe_instrumentation_scope(
+    scope: InstrumentationScope | None,
+) -> InstrumentationScope | None:
+    """Keep a registered instrumentation identity, never free-form version/schema/attrs."""
+    if scope is None:
+        return None
+    name = scope.name if scope.name in {"gridcrew", "gridcrew-noop"} else "observation"
+    return InstrumentationScope(name)
+
+
+class _ExportEvent(Event):
+    def __init__(self, recorded: Event, attributes: Mapping[str, AttributeValue]) -> None:
+        super().__init__("exception", attributes, timestamp=recorded.timestamp)
+        self._recorded = recorded
+
+    @property
+    def dropped_attributes(self) -> int:
+        return self._recorded.dropped_attributes
+
+
+class _ExportLink(Link):
+    def __init__(self, recorded: Link) -> None:
+        context = recorded.context
+        super().__init__(
+            SpanContext(context.trace_id, context.span_id, context.is_remote, context.trace_flags),
+            safe_attributes(recorded.attributes),
+        )
+        self._recorded = recorded
+
+    @property
+    def dropped_attributes(self) -> int:
+        return self._recorded.dropped_attributes
 
 
 class _ExportView(ReadableSpan):
@@ -416,32 +489,21 @@ class _ExportView(ReadableSpan):
                     attributes["exception.escaped"] = escaped
                 elif isinstance(escaped, str) and escaped in {"True", "False"}:
                     attributes["exception.escaped"] = escaped == "True"
-                events.append(Event("exception", attributes, timestamp=event.timestamp))
+                events.append(_ExportEvent(event, attributes))
             # Unknown event names/contents have no approved body-free contract.
         super().__init__(
             name=safe_span_name(recorded.name),
             context=safe_span_context(recorded.get_span_context()),
             parent=safe_span_context(recorded.parent),
-            resource=recorded.resource,
+            resource=safe_resource(recorded.resource),
             attributes=safe_attributes(recorded.attributes),
             events=events,
-            links=[
-                Link(
-                    SpanContext(
-                        link.context.trace_id,
-                        link.context.span_id,
-                        link.context.is_remote,
-                        link.context.trace_flags,
-                    ),
-                    safe_attributes(link.attributes),
-                )
-                for link in recorded.links
-            ],
+            links=[_ExportLink(link) for link in recorded.links],
             kind=recorded.kind,
             status=Status(recorded.status.status_code),
             start_time=recorded.start_time,
             end_time=recorded.end_time,
-            instrumentation_scope=recorded.instrumentation_scope,
+            instrumentation_scope=safe_instrumentation_scope(recorded.instrumentation_scope),
         )
         self._recorded = recorded
 
@@ -552,10 +614,13 @@ class PrivacyLogFormatter(logging.Formatter):
                 "sqlalchemy",
                 "asyncio",
                 "opentelemetry",
+                "uvicorn",
                 "gridcrew_application",
             }
             else "dependency",
-            "level": record.levelname.lower(),
+            "level": record.levelname.lower()
+            if record.levelname in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
+            else "unknown",
             "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
         }
         if record.exc_info:

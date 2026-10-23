@@ -251,3 +251,23 @@ def test_qualified_sdk_error_type_is_normalized_without_inventing_an_error_reaso
     assert error_type("BrokenThreadPool") == "BrokenThreadPool"
     assert error_type("concurrent.futures.thread.BrokenThreadPool") == "unclassified_error"
     assert error_type("untrusted." + MARKER) == "unclassified_error"
+
+
+@pytest.mark.parametrize("route", ["/" + MARKER, "/api/v1/tasks/" + MARKER, "/api/v1/" + MARKER])
+def test_path_shaped_body_is_not_a_registered_route_or_span_operation(route: str) -> None:
+    assert safe_attributes({"http.route": route}) == {}
+    assert safe_span_name("GET " + route) == "observation"
+
+
+@pytest.mark.parametrize("route", ["/api/v1/tasks", "/api/v1/tasks/{task_id}", "unmatched"])
+def test_actual_registered_http_templates_and_unmatched_are_preserved(route: str) -> None:
+    assert safe_attributes({"http.route": route}) == {"http.route": route}
+    assert safe_span_name("GET " + route) == "GET " + route
+
+
+def test_custom_log_level_name_is_not_an_arbitrary_metadata_carrier() -> None:
+    record = logging.LogRecord("uvicorn.error", 35, "unused", 1, MARKER, (), None)
+    record.levelname = MARKER
+    result = json.loads(PrivacyLogFormatter().format(record))
+    assert result["source"] == "uvicorn" and result["level"] == "unknown"
+    assert MARKER not in json.dumps(result)

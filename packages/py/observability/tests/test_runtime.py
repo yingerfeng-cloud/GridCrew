@@ -35,7 +35,11 @@ def test_http_client_logs_never_use_configured_debug_level(monkeypatch: pytest.M
     from gridcrew_observability.runtime import _configure_logging
 
     previous = {name: logging.getLogger(name).level for name in ("httpx", "httpx2", "httpcore")}
-    previous_formatters = [(handler, handler.formatter) for handler in logging.getLogger().handlers]
+    previous_formatters = [
+        (handler, handler.formatter)
+        for name in (None, "uvicorn", "uvicorn.error", "uvicorn.access")
+        for handler in logging.getLogger(name).handlers
+    ]
     previous_hook = sys.excepthook
     monkeypatch.setattr(logging, "basicConfig", lambda **kwargs: None)
     monkeypatch.setattr(structlog, "configure", lambda **kwargs: None)
