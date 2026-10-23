@@ -1,3 +1,5 @@
+- [M3 评测发布 Activity 异常边界](../tasks/GridCrew_M3_S5_评测发布异常与原生历史边界修复执行记录.md) - 明确宿主边界、固定未确认错误与原 SDK 重试 metadata，心跳不能覆盖原拒绝／取消；不改变 Workflow、converter 或旧 History。
+
 - [M3 预留追踪头边界修复](../tasks/GridCrew_M3_S5_Temporal追踪头边界修复执行记录.md) - 依 SDK 双类扩展限制有界 traceparent、保留其他业务头与原始 History；不新增执行／授权内核，完整隐私继续取证。
 
 - [M3 Schedule 未决控制安全停止增量](M3_Schedule未决控制安全停止增量_20261021.md) - 同一控制事实撤回旧发送资格、原子新用检查与原生停止观察；不增加执行内核。

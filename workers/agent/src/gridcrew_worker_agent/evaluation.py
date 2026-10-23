@@ -1,8 +1,6 @@
 """Default evaluation Activities: persisted intent, native provenance and current IAM."""
 
-import asyncio
 from collections.abc import Awaitable, Callable
-from contextlib import suppress
 from datetime import timedelta
 from typing import TypeVar
 
@@ -33,8 +31,12 @@ from gridcrew_temporal_workflows.evaluation_execution import TemporalEvaluationW
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio import activity
 from temporalio.client import Client
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
+from gridcrew_worker_agent.activity_boundary import (
+    activity_heartbeats,
+    unconfirmed_activity_failure,
+)
 from gridcrew_worker_agent.evaluation_journal_closings import evaluation_journal_closings
 from gridcrew_worker_agent.evaluation_results import evaluation_results
 
@@ -87,50 +89,46 @@ class EvaluationActivities:
         ):
             raise ApplicationError("Evaluation Activity context is invalid", non_retryable=True)
 
-        async def heartbeats() -> None:
-            while True:
-                activity.heartbeat()
-                await asyncio.sleep(5)
-
-        activity.heartbeat()
-        heartbeat = asyncio.create_task(heartbeats())
         try:
-            intent = await self.intents.load(reference)
-            await self.verifier.verify(
-                reference,
-                run_id=info.workflow_run_id,
-                first_run_id=intent.acknowledged_run_id,
-                activity_id=info.activity_id,
-                activity_type=name,
-                closing=closing,
-            )
-            result = await invoke(intent)
-            current = await self.intents.load(reference)
-            if (current.reference, current.subject, current.expires_at) != (
-                intent.reference,
-                intent.subject,
-                intent.expires_at,
-            ):
-                raise InvalidMutation("Original evaluation command changed during source access")
-            await self.verifier.verify(
-                reference,
-                run_id=info.workflow_run_id,
-                first_run_id=current.acknowledged_run_id,
-                activity_id=info.activity_id,
-                activity_type=name,
-                closing=closing,
-            )
-            return result
+            async with activity_heartbeats("evaluation"):
+                intent = await self.intents.load(reference)
+                await self.verifier.verify(
+                    reference,
+                    run_id=info.workflow_run_id,
+                    first_run_id=intent.acknowledged_run_id,
+                    activity_id=info.activity_id,
+                    activity_type=name,
+                    closing=closing,
+                )
+                result = await invoke(intent)
+                current = await self.intents.load(reference)
+                if (current.reference, current.subject, current.expires_at) != (
+                    intent.reference,
+                    intent.subject,
+                    intent.expires_at,
+                ):
+                    raise InvalidMutation(
+                        "Original evaluation command changed during source access"
+                    )
+                await self.verifier.verify(
+                    reference,
+                    run_id=info.workflow_run_id,
+                    first_run_id=current.acknowledged_run_id,
+                    activity_id=info.activity_id,
+                    activity_type=name,
+                    closing=closing,
+                )
+                return result
         except (AuthorizationDenied, InvalidMutation, ResourceNotFound, ValueError):
             raise ApplicationError(
                 "Evaluation current authorization or original source rejected",
                 type="EvaluationSourceRejected",
                 non_retryable=True,
             ) from None
-        finally:
-            heartbeat.cancel()
-            with suppress(asyncio.CancelledError):
-                await heartbeat
+        except CancelledError:
+            raise
+        except Exception as error:
+            raise unconfirmed_activity_failure(error, "evaluation") from None
 
     @activity.defn(name=EVALUATION_OBSERVE)
     async def observe(self, reference: EvaluationWorkflowReference) -> EvaluationWorkflowProgress:

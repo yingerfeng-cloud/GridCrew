@@ -1,7 +1,5 @@
 """Remote publication Activity: original command, actual native provenance, current sources."""
 
-import asyncio
-from contextlib import suppress
 from datetime import timedelta
 from importlib.resources import files
 
@@ -28,8 +26,12 @@ from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio import activity
 from temporalio.client import Client
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
+from gridcrew_worker_agent.activity_boundary import (
+    activity_heartbeats,
+    unconfirmed_activity_failure,
+)
 from gridcrew_worker_agent.evaluation_results import evaluation_results
 
 
@@ -72,46 +74,40 @@ class EmployeePublicationActivities:
         ):
             raise ApplicationError("Publication Activity context is invalid", non_retryable=True)
 
-        async def heartbeats() -> None:
-            while True:
-                activity.heartbeat()
-                await asyncio.sleep(5)
-
-        activity.heartbeat()
-        heartbeat = asyncio.create_task(heartbeats())
         try:
-            stored = await self.intents.load(reference)
+            async with activity_heartbeats("publication"):
+                stored = await self.intents.load(reference)
 
-            async def verify() -> None:
-                current = await self.intents.load(reference)
-                if (current.operation, current.subject, current.expires_at) != (
-                    stored.operation,
-                    stored.subject,
-                    stored.expires_at,
-                ):
-                    raise InvalidMutation("Publication command changed during source access")
-                activity.heartbeat()
-                await self.verifier.verify(
-                    reference,
-                    run_id=info.workflow_run_id,
-                    first_run_id=current.first_run_id,
-                    activity_id=info.activity_id,
-                )
+                async def verify() -> None:
+                    current = await self.intents.load(reference)
+                    if (current.operation, current.subject, current.expires_at) != (
+                        stored.operation,
+                        stored.subject,
+                        stored.expires_at,
+                    ):
+                        raise InvalidMutation("Publication command changed during source access")
+                    activity.heartbeat()
+                    await self.verifier.verify(
+                        reference,
+                        run_id=info.workflow_run_id,
+                        first_run_id=current.first_run_id,
+                        activity_id=info.activity_id,
+                    )
 
-            await verify()
-            result = await self.service.execute(stored, info.workflow_run_id, verify)
-            await verify()
-            return result
+                await verify()
+                result = await self.service.execute(stored, info.workflow_run_id, verify)
+                await verify()
+                return result
         except (AuthorizationDenied, InvalidMutation, ResourceNotFound, ValueError):
             raise ApplicationError(
                 "Publication current authorization or original source rejected",
                 type="PublicationSourceRejected",
                 non_retryable=True,
             ) from None
-        finally:
-            heartbeat.cancel()
-            with suppress(asyncio.CancelledError):
-                await heartbeat
+        except CancelledError:
+            raise
+        except Exception as error:
+            raise unconfirmed_activity_failure(error, "publication") from None
 
 
 def employee_publication_activities(

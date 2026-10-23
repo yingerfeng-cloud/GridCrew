@@ -35,6 +35,7 @@ from tests.fixtures.m3_employee_publications import PublicationFixture
 CACHED_SERVER = str(
     Path(".tools/temporal-test-server/temporal-test-server-sdk-python-1.30.0").absolute()
 )
+PRIVATE_FAILURE = "synthetic-m3-private-publication-response-loss"
 
 
 @pytest.mark.parametrize("scenario", ["passed", "unknown", "lost_receipt"])
@@ -50,7 +51,7 @@ async def test_native_original_command_atomic_result_retry_and_strict_replay(
         attempts.append(activity.info().attempt)
         result = await original(stored, native_run, verify)
         if scenario == "lost_receipt" and activity.info().attempt == 1:
-            raise RuntimeError("explicit Activity response loss after the atomic publication")
+            raise RuntimeError(PRIVATE_FAILURE)
         return result
 
     monkeypatch.setattr(f.service, "execute", execute)
@@ -98,6 +99,10 @@ async def test_native_original_command_atomic_result_retry_and_strict_replay(
             assert observed.status == "completed" and observed.receipt == receipt
             assert (await client.start_or_find(stored)).first_run_id == stored.first_run_id
             history = await handle.fetch_history()
+            assert all(
+                PRIVATE_FAILURE.encode() not in event.SerializeToString(deterministic=True)
+                for event in history.events
+            )
             raw = history.to_json()
             evidence = Path(os.environ.get("GRIDCREW_PUBLICATION_TEST_EVIDENCE_DIR", str(tmp_path)))
             await asyncio.to_thread(evidence.mkdir, parents=True, exist_ok=True)

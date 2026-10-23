@@ -36,6 +36,7 @@ from temporalio.worker import Replayer, Worker
 from tests.fixtures.m3_evaluation_workflow import WorkflowFixture
 
 CACHE = str(Path(".tools/temporal-test-server").absolute())
+PRIVATE_FAILURE = "synthetic-m3-private-evaluation-response-loss"
 
 
 @pytest.mark.parametrize("lost", ["none", "closing", "result", "continue"])
@@ -72,13 +73,13 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
     async def close_then_lose(intent: Any) -> Any:
         value = await close(intent)
         if lost == "closing" and activity.info().attempt == 1:
-            raise RuntimeError("explicit response loss after durable closing")
+            raise RuntimeError(PRIVATE_FAILURE)
         return value
 
     async def save_then_lose(intent: Any, request: Any) -> Any:
         value = await save(intent, request)
         if lost == "result" and activity.info().attempt == 1:
-            raise RuntimeError("explicit response loss after durable result")
+            raise RuntimeError(PRIVATE_FAILURE)
         return value
 
     w.service.observe = observe_then_ready  # type: ignore[method-assign]
@@ -126,6 +127,10 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
                 history = await env.client.get_workflow_handle(
                     handle.id, run_id=description.run_id
                 ).fetch_history()
+                assert all(
+                    PRIVATE_FAILURE.encode() not in event.SerializeToString(deterministic=True)
+                    for event in history.events
+                )
                 await asyncio.to_thread(
                     (tmp_path / "native-history.json").write_text, history.to_json()
                 )

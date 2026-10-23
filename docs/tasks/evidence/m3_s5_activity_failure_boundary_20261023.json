@@ -1,0 +1,729 @@
+{
+  "profile": "gridcrew.m3.activity-failure-boundary-verification.v1",
+  "date": "2026-10-23",
+  "status": "selected_software_passed_not_m3_accepted",
+  "base_commit": "a59c188a622bcf5195566d481d5502a31d8f0e63",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+  "source_profile": "Python/runtime verifier fingerprint; documentation bytes are separately hashed",
+  "coverage": {
+    "unique_python_cases_passed": 146,
+    "core_boundary_cases_passed": 131,
+    "owned_temporal_native_and_replay_cases": 15,
+    "new_owned_failure_probe_cases": 5,
+    "managed_activity_entrypoints": 4,
+    "full_repository_suite": false,
+    "original_database_integration_executed": false,
+    "real_model_requests": 0,
+    "storage_canary_executed": false,
+    "owned_loopback_process_started": true,
+    "original_runtime_package_refreshed_or_executed": false,
+    "existing_services_modified": false,
+    "frontend_run_or_retested": false,
+    "complete_history_privacy_proven": false,
+    "complete_case_privacy_qualification_issued": false
+  },
+  "checks": [
+    {
+      "label": "dev-boundary",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "workers/agent/tests/test_activity_failure_boundary.py",
+          "workers/agent/tests/test_evaluation_host.py",
+          "-q",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c1f0558d092e4770b1b92435fa149cbc696de91eab6f3f1389cd4e678c76d974",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.083
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/actual-junit.xml",
+          "sha256": "35b986dd158c92e0fcad987e80314ad0087094a90511e6d4818168bc42b4e61a",
+          "bytes": 13834
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/actual-results.json",
+          "sha256": "67560daef4e2a05aea73dc22b5737b07457f20c3dbc6079dfc010b34ed4836cf",
+          "bytes": 26208
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/process.json",
+          "sha256": "e911be6e7d69ba56620b99d44669f7459ec07df258f364c5ba2b4f939c64b885",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/result.json",
+          "sha256": "73bf5094a0b7b89b9383bed401ca7b3adae8ef424a223b0bd9bd79ce4e0bc546",
+          "bytes": 865
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/start.json",
+          "sha256": "9b73757b46b3386ddadead441c02979cc0758f59ab5fa1342722375073686466",
+          "bytes": 828
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-boundary/stdout.log",
+          "sha256": "a55820322d3646d07ed5ce1cdb07b427afb12b07e7fa7e1c5c7f5d6278a0c05f",
+          "bytes": 330
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "dev-native",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "workers/agent/tests/test_activity_failure_native.py",
+          "-q",
+          "-x",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c7f2ff1e7aef1a4325056eb297b9f293b699d4668e9e4c77035156c1c50c8fb6",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 38.439
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/actual-junit.xml",
+          "sha256": "8be3fd5df83d7b5615a39aca21f2c7d82739abe0b4e2a2d72ac7d5bb7bfbb2cb",
+          "bytes": 1138
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/actual-results.json",
+          "sha256": "84edd189eeefc840ec04840b42451847d01dbf9a47428bc18cef9bd12ea60536",
+          "bytes": 1831
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/process.json",
+          "sha256": "4b0e6a5f3d43c9475fd668ff90e274f644e2cc842675fcb9a95b4160cb3a90c9",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/result.json",
+          "sha256": "7aee1e76730d26047eb6950953d51fe51dd1fa29df4f4386b30e3ca9e70f43bd",
+          "bytes": 817
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/start.json",
+          "sha256": "110d0f6fffd55189d8e0271f38fbae08ec06bc61dd7ab83351280e582be14124",
+          "bytes": 779
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-native/stdout.log",
+          "sha256": "df3841572becafb9ded07ca781a559301c4fc0a940ae96abe6e4dfd6c9cd0e51",
+          "bytes": 248
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "dev-ruff",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c7f2ff1e7aef1a4325056eb297b9f293b699d4668e9e4c77035156c1c50c8fb6",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.092
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-ruff/process.json",
+          "sha256": "ecaa825d9b06140d62e9948bf369a5c3ca64b102ed89b12e04ff3e13a7734484",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-ruff/result.json",
+          "sha256": "15ca78581704327080b99a4fbfa6e7ce8e040e4f409092497371e116b3db9268",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-ruff/start.json",
+          "sha256": "8d31e966824a228e381a63dc88fb1f6b1bacbacc8a2ffcfc52521a6c7603439f",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-ruff/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "dev-types",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "c7f2ff1e7aef1a4325056eb297b9f293b699d4668e9e4c77035156c1c50c8fb6",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.487
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-types/process.json",
+          "sha256": "4c8f0032af1c98e24b4f5ee5070c6f138b328fb9f04939a0aaeea0c1d1857bb8",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-types/result.json",
+          "sha256": "b0b8a05f71122698bad315440514739f5f12b27676e91e14b4c827cb2b4306fa",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-types/start.json",
+          "sha256": "5d4d1551e0cd64d5a985caa25291d1a2ab30bb9fd99673c566e13876eb437855",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/dev-types/stdout.log",
+          "sha256": "c76f342b4bd410592512358075a104631d4aeeb4e5dafd7a4a086459be9765b5",
+          "bytes": 1488
+        }
+      ]
+    },
+    {
+      "label": "final-baseline-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 32.841
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-baseline-complete/process.json",
+          "sha256": "4d08747e0133b8dcc5c87e7523f7b36a3bc376f63a4dfcaad2185d6b3aee1c40",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-baseline-complete/result.json",
+          "sha256": "64e2d05a7015cc0c213685c4d201d16df9125a043afa7bb8350ee91f4d158308",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-baseline-complete/start.json",
+          "sha256": "c7b5ada9c070bcf808e80abf603bfe79d68e55462f7c70b870f1788de1872af2",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-baseline-complete/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "final-contracts",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.735
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-contracts/process.json",
+          "sha256": "532bdfe0c609724a65847e21f8eb020d667dd0b887f1f4bd16f5b070560facfd",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-contracts/result.json",
+          "sha256": "2582cb700d6501b3224d7b5d45fc7a0c31807fa8981891ce7a83d95c9efdbb80",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-contracts/start.json",
+          "sha256": "b8841d1b30c268339ce2ed52824fb08bc304ea8b16b248cb64841d48026d5095",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-contracts/stdout.log",
+          "sha256": "1a6f175b519607a791f73f253fd9cb4a21029316ae910c00f542d4ef8b02d133",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "final-core",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "workers/agent/tests/test_activity_failure_boundary.py",
+          "workers/agent/tests/test_evaluation_host.py",
+          "tests/test_m2_worker_startup_cleanup.py",
+          "packages/py/observability/tests/test_privacy.py",
+          "packages/py/observability/tests/test_trace_export_privacy.py",
+          "tests/architecture/test_import_boundaries.py",
+          "-q",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-core/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-core/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.324
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "sha256": "07d1d9e89915559ee502d65b376a459e8922fcf5bba395100cff6f09762bffef",
+          "bytes": 23721
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/actual-results.json",
+          "sha256": "719ae0c7cc74ffb85cb4ed1e3c103842e9beea7883cd4e07563e3b76ca47b2ae",
+          "bytes": 45111
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/process.json",
+          "sha256": "be4937158955e5d0f7a1db73f59f8076c48eb49969de1324b47ab013225b59e6",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/result.json",
+          "sha256": "9feba211c0fd06fc16a7ea416dbb7ec046dd66b92b5765251d036b49cc032190",
+          "bytes": 1081
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/start.json",
+          "sha256": "f937783338090f7e384be3be61543e4f397c3797dcee1a23712b5b589230fca2",
+          "bytes": 1044
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-core/stdout.log",
+          "sha256": "894413723ddf7fba561f5cd625b9d2398e0a1127a7c71fdf68c2546f2c3d4863",
+          "bytes": 329
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 131,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-format",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.176
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-format/process.json",
+          "sha256": "0e2e7d92ef789174923474e575e3d454db6282066a430c1dca386ae9c5247972",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-format/result.json",
+          "sha256": "5bc91413610c5be3fe58bc8ccd1c4f0fd3d7e2e672495ed556bdae014693144f",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-format/start.json",
+          "sha256": "8e99599f5ae427a09ed9c68575590ba5bc612c1335c71bb66a3164b22c05ed15",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-format/stdout.log",
+          "sha256": "06482057598b1683b451ad317836014cc0b23bef2d8893a997555dbc5a444575",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "final-freeze",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.17
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-freeze/process.json",
+          "sha256": "d59507b2f93c3dca0f688b421d24cc18f467adf259a748c707c0ce805fb79cde",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-freeze/result.json",
+          "sha256": "095577eb5592a491b3ff440317d71d73e46257d8d4b161e6749f4c7388b13e95",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-freeze/start.json",
+          "sha256": "8c149ef34fd92a871851f0a87c60a44bc7db6913e5b18f4df39c95cefbdf6b66",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-freeze/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "final-native",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "workers/agent/tests/test_activity_failure_native.py",
+          "workers/agent/tests/test_evaluation_native.py",
+          "workers/agent/tests/test_employee_publication_native.py",
+          "-q",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-native/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-activity-failure-verification-20261023/increment-checks/final-native/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 190.161
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "sha256": "d3c3debc24f1d2725e032481ac93bb35ec3f14fa94240062449d683269713b11",
+          "bytes": 2752
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/actual-results.json",
+          "sha256": "efabf2b17807c1723e0fdce38451e99f75ac0da618b1b2d94a2b5f2eb2c916b9",
+          "bytes": 4898
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/process.json",
+          "sha256": "e3eef0ed93b064c11fa2cf7353ac614b7a1cc56eacfaae25d1ab93f1d6476c75",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/result.json",
+          "sha256": "216b5db591bc523ec297d1e12f9a947db7813b84c6f2b4bfd4c318e9cba1e371",
+          "bytes": 930
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/start.json",
+          "sha256": "c1dc0d5ba8a80ba1af3992aa95f3d244f81ec9894e7e2183bb8ed144c6901411",
+          "bytes": 891
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-native/stdout.log",
+          "sha256": "e5f1403a407602a204d7e0e4369e422ec2f12021e7c2c2414977073943b092c8",
+          "bytes": 262
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-ruff",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.095
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-ruff/process.json",
+          "sha256": "0c659b0b581820b8c34cf775e805eb4dbc5f3159a82231a875110964ad555cc2",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-ruff/result.json",
+          "sha256": "2568233a2089e2898042fffbc562a4e689b05c2a4db6a90b69336cb688097b1b",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-ruff/start.json",
+          "sha256": "bdf5f3e433475a23f8547a42d73ac31a8da447f143d517947e6fbc90dccd35a2",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-ruff/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "final-security-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.835
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-security-complete/process.json",
+          "sha256": "d09ca5b4e56076cb48c9a6dc99c824e4f7ede35e6f1cb256ec6d99511242db50",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-security-complete/result.json",
+          "sha256": "78262ecfae661f2d5f3f6ea113cb8547d5ced7cdd75ab689a493024ed62a23b6",
+          "bytes": 257
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-security-complete/start.json",
+          "sha256": "8637a85cd0aefc9d89c09dc94d93b8dedf5652af4fa68b65c01bbc42168d3729",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-security-complete/stdout.log",
+          "sha256": "ee60b8e632d69cd55fba952596b2627889a10586e781c116b70ce561fcc2fe83",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "final-types",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "24a63f6ccf97ba6feaf77423d6a0e6434fa27fc503b6b187329e75755515366b",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.23
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-types/process.json",
+          "sha256": "dc32b609a816db56b52490cccb9f90eccd87c3c05b6253b568f684dbc70ca59a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-types/result.json",
+          "sha256": "bc9a6da606416cfb21640af38a92dd76db4eac930a93c23ef67a3fb9c3c3254b",
+          "bytes": 231
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-types/start.json",
+          "sha256": "5930cac2735ee2ea2dc12ebd0bf6fe3cfcb0f71ecdcc014db01dca37f32f36d8",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-activity-failure-verification-20261023/increment-checks/final-types/stdout.log",
+          "sha256": "d4a3dadde5a89eb7408821256267b1f9e900b73d70dfabf5da704a6fb99ab6b9",
+          "bytes": 46
+        }
+      ]
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "e6bf59bee43285f36e1e68a2345bdb5aa1d0debb054d4cab3a1a96998238086c",
+      "bytes": 59900
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "e408bf94f7ccfcc55ff4f4c36b2b7d0523a886178a833daa7513caac02915078",
+      "bytes": 31135
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "sha256": "8c36031b00d9dc57acbc7bf2955940a306b799848830bb1263ce8e6be798a5f6",
+      "bytes": 22453
+    },
+    {
+      "path": "docs/index.md",
+      "sha256": "00914aabe5d93a2c7ed9c8843149739b36470c2869f67e01c9e0a051f261a882",
+      "bytes": 32159
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_评测发布异常与原生历史边界修复执行记录.md",
+      "sha256": "a4b8b8980bfbc9c5523913097c7ee80ccf5a29fafccffaf0523e7c3ee906c83c",
+      "bytes": 5919
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_当前阶段与剩余门禁_20261023.md",
+      "sha256": "2af69fe5a1b39908e36e206c8b0b6c08b1e4f48f951962c00c213b5f6a8d020e",
+      "bytes": 3012
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "f57cc2d05d0631753f76f4b7787f806e56190781ac46a4c7e9210270400adbe3",
+      "bytes": 59324
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/activity_boundary.py",
+      "sha256": "8a04c762cfd7e8b956afe2ef1e574e8bbe5f2b85b25199baee0fccc7f65d9a7d",
+      "bytes": 2906
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/employee_publication.py",
+      "sha256": "bd4b3e88e285a4b33e825ef5cf541bd798709d8c3f0547de8e405768f137c3e8",
+      "bytes": 5764
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation.py",
+      "sha256": "ec718f4de9632e80d13d556fc095e3222472d11d40eff1b16dae9996c1bd7d0f",
+      "bytes": 6859
+    },
+    {
+      "path": "workers/agent/tests/test_activity_failure_boundary.py",
+      "sha256": "58eb9890add30693e875ab50a482f503fc5e0738449aa577de9a00f41f520125",
+      "bytes": 12048
+    },
+    {
+      "path": "workers/agent/tests/test_activity_failure_native.py",
+      "sha256": "ff52b0d4618aa3739cd0f4477c87145906b5918ac9a7c38d9544c0ce1c8ddc35",
+      "bytes": 8040
+    },
+    {
+      "path": "workers/agent/tests/test_employee_publication_native.py",
+      "sha256": "0cadc9102002d397911ba8de1022ff4af99e1c7457d2c3307763f8963465abfb",
+      "bytes": 6613
+    },
+    {
+      "path": "workers/agent/tests/test_evaluation_native.py",
+      "sha256": "ed4b86d23e1e02d4747b2852136701536db80952b37ce403deacf9d02506e075",
+      "bytes": 10851
+    }
+  ],
+  "preserved_failures": [
+    "Initial selected software run passed 73 cases and development native passed the five new fault cases at their respective sources. They are not counted again as final verification.",
+    "The first whole-repository type check found eight test-only errors: SDK History is a Sequence, and SDK activity was imported through a host module without an explicit re-export. Tests now use the read-only protocol and direct SDK import, without suppressions.",
+    "Ruff initially found import order and long lines; the established formatter fixed them before final checks. No production acceptance criterion or SDK retry bound was loosened."
+  ],
+  "prior_pending_runtime_package": {
+    "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "status": "retained_prior_source_not_refreshed_or_executed_this_turn",
+    "requires_source_refresh_and_existing_pending_authorization_before_runtime": true
+  },
+  "limitations": [
+    "Four explicit evaluation/publication Activity boundaries are covered; this is not a global failure converter or full History privacy approval.",
+    "Original exceptions remain in process context and cached old Failure protobufs are not changed. This does not establish protected durable diagnostic archival.",
+    "Current permission fences and original commands remain mandatory. Heartbeat failure does not override a primary rejection or either cancellation type; explicit SDK retry flag/delay/category remain.",
+    "Native tests use owned temporary Temporal plus actual host/workflow/verifier/dispatcher algorithms with explicit SQL/model/journal ports. They are not the original persistent environment or real model evaluation.",
+    "Parameter decoding before host entry, server failures, other hosts, original cancellation details, all native fields/children and complete process output windows still require source qualification.",
+    "Original model calibration package remains unexecuted at its prior source. Actual primary/backup providers, metering, three rounds, business browser and S6-S7 remain incomplete; S8 requires independent authorization."
+  ]
+}
