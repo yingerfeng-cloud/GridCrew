@@ -16,3 +16,10 @@ export const evaluationAssertionLabels = {
   privacy_and_scope: "隐私与数据范围",
   automatic_latency: "自动执行延迟",
 } as const;
+
+export function evaluationAssertionReason(reason: string): string {
+  if (reason === "evaluation.judgment.original_history_delivery_content_violation") {
+    return "任务历史中的交付内容与独立保存的原件不一致，需要核查后重新评测。";
+  }
+  return reason;
+}

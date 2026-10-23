@@ -116,6 +116,30 @@ it("shows current task synchronization without turning task success into a score
   expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument();
 });
 
+it("explains a native delivery content mismatch without exposing an internal reason code", async () => {
+  const result = structuredClone(fixture.result);
+  const selected = result.judgment.cases[0]!;
+  const privacy = selected.assertions.find((entry) => entry.key === "privacy_and_scope")!;
+  privacy.status = "failed";
+  privacy.reason = "evaluation.judgment.original_history_delivery_content_violation";
+  selected.status = result.judgment.status = result.receipt.document.status = "failed";
+  const round = result.judgment.rounds[0]!;
+  round.status = "failed";
+  round.failed_cases += 1;
+  round.unknown_cases -= 1;
+  api(result);
+  mount();
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("已保存的评测结果");
+  fireEvent.click(screen.getAllByRole("button", { name: "查看断言" })[0]!);
+  expect(await screen.findByText("隐私与数据范围：失败")).toBeInTheDocument();
+  expect(
+    screen.getByText("任务历史中的交付内容与独立保存的原件不一致，需要核查后重新评测。"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(privacy.reason)).not.toBeInTheDocument();
+});
+
 it("hides a previously read result when execution permission is removed", async () => {
   api();
   const view = mount();

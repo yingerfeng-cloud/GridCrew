@@ -13,7 +13,10 @@ import {
   Typography,
 } from "antd";
 import { useEffect, useRef, useState } from "react";
-import { evaluationAssertionLabels as assertions } from "./evaluationAssertionLabels";
+import {
+  evaluationAssertionLabels as assertions,
+  evaluationAssertionReason,
+} from "./evaluationAssertionLabels";
 import { EmployeePublication } from "./EmployeePublication";
 
 import {
@@ -148,7 +151,7 @@ function ResultBody({ value }: { value: EvaluationResult }) {
               <List.Item>
                 <List.Item.Meta
                   title={`${assertions[item.key]}：${verdict[item.status]}`}
-                  description={item.reason}
+                  description={evaluationAssertionReason(item.reason)}
                 />
               </List.Item>
             )}

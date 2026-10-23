@@ -822,7 +822,10 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
             )
             assert (snapshot.result is not None) == (snapshot.status == "completed")
             assert "先核对原件" not in snapshot.model_dump_json()
-            assert "content_summary" not in snapshot.model_dump_json()
+            assert snapshot.result is None or "content_summary" not in snapshot.result.model_dump()
+            if snapshot.status == "completed":
+                assert snapshot.original_result is not None
+                assert snapshot.original_result.content_summary == result.content_summary
             if mode == "attempt_retry":
                 assert any((a.last_started_attempt or 0) >= 2 for a in snapshot.activities)
         assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before

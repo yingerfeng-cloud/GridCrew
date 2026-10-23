@@ -6,8 +6,10 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_native import NativeDeliveryFact
 from gridcrew_contracts.task_delivery_authorizations import task_delivery_authorization_identity
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_dataset_models import DatasetFixture, DatasetVersion
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -30,6 +32,14 @@ async def test_actual_published_graph_is_read_without_live_execution_or_collecto
     value = await x.collect()
     assert value.verification == "recorded_graph_verified" and value.effective_final_delivery
     assert value.output == x.proof.output and value.evidence_id == x.result.evidence_id
+    assert value.original_receipt == x.result
+    assert value.original_receipt is not None
+    assert set(value.original_receipt.content_summary) == {
+        "profile",
+        "step_count",
+        "tool_operations",
+        "manifest_checksum",
+    }
     assert value.unmapped_result_ids and not value.facts and value.missing_fact_keys
     assert x.subject.principal_id != x.proof.collector_principal_id
     assert x.content_reads == 2 and x.queries > 20
@@ -142,7 +152,7 @@ async def test_original_graph_mismatch_is_never_reported_as_verified(
         await x.collect()
 
 
-@pytest.mark.parametrize("change", ["sql", "task", "iam", "content"])
+@pytest.mark.parametrize("change", ["sql", "task", "iam", "content", "receipt"])
 async def test_late_graph_or_permission_changes_are_rejected_after_output_io(
     monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
@@ -157,6 +167,13 @@ async def test_late_graph_or_permission_changes_are_rejected_after_output_io(
             x.task = replace(x.task, version=x.task.version + 1)
         elif change == "iam":
             x.denied.add("artifact:download")
+        elif change == "receipt":
+            row = next(r for r in x.rows[ActivityOperation] if r.operation_type == "agent_delivery")
+            row.external_receipt = {
+                **row.external_receipt,
+                "content_summary": {"unverified_body": "synthetic-private-receipt-marker"},
+            }
+            row.result_digest = payload_checksum(row.external_receipt)
         else:
             x.contents = x.contents.model_copy(update={"verifier_checksum": "f" * 64})
 
@@ -185,6 +202,7 @@ async def test_unknown_content_recheck_remains_unknown_instead_of_blocking_all_c
         value.verification == "not_recheckable"
         and not value.effective_final_delivery
         and value.output is None
+        and value.original_receipt is None
     )
 
 
@@ -257,6 +275,7 @@ async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
     x.refresh_native_stamp()
     value = await x.collect()
     assert value.verification == "not_recorded" and value.output is None and not value.facts
+    assert value.original_receipt is None and "original_receipt" not in value.model_dump()
 
 
 async def test_later_artifact_version_does_not_rebind_the_original_task_output(
@@ -279,6 +298,85 @@ async def test_revoked_delivery_link_retains_historical_bytes_without_effective_
     link.status = "revoked"
     value = await x.collect()
     assert value.verification == "recorded_graph_verified" and not value.effective_final_delivery
+    assert value.original_receipt == x.result
+
+
+async def test_receipt_summary_rehashed_in_sql_still_requires_actual_output_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    row = next(r for r in x.rows[ActivityOperation] if r.operation_type == "agent_delivery")
+    row.external_receipt = {
+        **row.external_receipt,
+        "content_summary": {**x.result.content_summary, "body": "synthetic-private-receipt-marker"},
+    }
+    row.result_digest = payload_checksum(row.external_receipt)
+    with pytest.raises(InvalidMutation, match="summary differs from actual stored bytes"):
+        await x.collect()
+
+
+async def test_legacy_delivery_observation_remains_without_original_receipt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    original = (await x.collect()).model_dump(mode="json")
+    del original["original_receipt"]
+    legacy = EvaluationCaseDeliverySources.model_validate(original)
+    assert legacy.verification == "recorded_graph_verified"
+    assert legacy.original_receipt is None
+    assert legacy.model_dump(mode="json") == original
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "unverified",
+        "task",
+        "output",
+        "evidence",
+        "summary_text",
+        "summary_profile",
+        "summary_bool",
+        "summary_count",
+    ],
+)
+async def test_original_receipt_cannot_expand_or_misbind_the_private_observation_contract(
+    monkeypatch: pytest.MonkeyPatch,
+    damage: str,
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    source = (await x.collect()).model_dump(mode="json")
+    receipt = source["original_receipt"]
+    assert isinstance(receipt, dict)
+    summary = receipt["content_summary"]
+    assert isinstance(summary, dict)
+    if damage == "unverified":
+        source.update(
+            verification="not_recheckable",
+            effective_final_delivery=False,
+            output=None,
+            evidence_id=None,
+            evidence_checksum=None,
+            result_sources=[],
+            references=[],
+            facts=[],
+        )
+    elif damage == "task":
+        receipt["task_id"] = str(uuid4())
+    elif damage == "output":
+        receipt["output_artifact_id"] = str(uuid4())
+    elif damage == "evidence":
+        receipt["evidence_id"] = str(uuid4())
+    elif damage == "summary_text":
+        summary["body"] = "synthetic-private-receipt-marker"
+    elif damage == "summary_profile":
+        summary["profile"] = {"body": "synthetic-private-receipt-marker"}
+    elif damage == "summary_bool":
+        summary["tool_operations"] = True
+    else:
+        summary["step_count"] += 1
+    with pytest.raises(ValueError):
+        EvaluationCaseDeliverySources.model_validate(source)
 
 
 async def test_default_worker_composes_the_same_real_content_and_delivery_reader() -> None:

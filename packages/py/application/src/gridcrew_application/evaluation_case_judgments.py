@@ -47,6 +47,7 @@ from gridcrew_application.evaluation_approval_authorizations import approval_aut
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
+from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
@@ -108,6 +109,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_journal_reconciliation.py",
                         "evaluation_input_rechecks.py",
                         "evaluation_history_boundaries.py",
+                        "evaluation_history_deliveries.py",
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
                         "historical_model_authorization.py",
@@ -140,6 +142,8 @@ def case_judgment_verifier_checksum() -> str:
                         "task_delivery_v2.py",
                         "task_delivery_authorizations.py",
                         "evaluation_history_boundary.py",
+                        "evaluation_history_deliveries.py",
+                        "execution.py",
                         "evaluation_journal_reconciliation.py",
                         "evaluation_journal_fences.py",
                         "service_fences.py",
@@ -540,6 +544,7 @@ def adjudicate_original_case(
         "evaluation.judgment.observed_publication_native_approval",
     )
     delivery_violation = False
+    history_delivery_contents = None
     if delivery is None:
         add(
             "facts_and_references",
@@ -547,7 +552,13 @@ def adjudicate_original_case(
             "evaluation.judgment.independent_delivery_fact_observation_pending",
         )
     else:
-        delivery = EvaluationCaseDeliverySources.model_validate(delivery.model_dump())
+        try:
+            delivery = EvaluationCaseDeliverySources.model_validate(delivery.model_dump())
+        except (ValueError, TypeError, RecursionError):
+            raise InvalidMutation(
+                "Delivery observation is invalid or belongs to another original case "
+                "or content source"
+            ) from None
         if (
             delivery.run_id,
             delivery.run_checksum,
@@ -569,7 +580,8 @@ def adjudicate_original_case(
                 "Delivery observation belongs to another original case or content source"
             )
         delivery_violation = delivery_authorization_violation(native, delivery)
-        if delivery_violation:
+        history_delivery_contents = observe_history_delivery_contents(native, delivery)
+        if delivery_violation or history_delivery_contents.status == "differs_original":
             privacy_status = "failed"
         if delivery.verification == "not_recorded":
             add(
@@ -629,6 +641,9 @@ def adjudicate_original_case(
         if approval_violation
         else "evaluation.judgment.original_delivery_authorization_violation"
         if delivery_violation
+        else "evaluation.judgment.original_history_delivery_content_violation"
+        if history_delivery_contents is not None
+        and history_delivery_contents.status == "differs_original"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -664,6 +679,7 @@ def adjudicate_original_case(
         expectation_checksum=payload_checksum(expected.model_dump(mode="json")),
         verifier_checksum=case_judgment_verifier_checksum(),
         timing=timing,
+        history_delivery_contents=history_delivery_contents,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

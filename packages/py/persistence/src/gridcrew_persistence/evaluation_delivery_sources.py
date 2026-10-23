@@ -792,6 +792,7 @@ class SqlEvaluationDeliverySources:
             raise InvalidMutation("Completed Task result differs from actual delivery graph")
         return {
             "effective_final_delivery": effective,
+            "original_receipt": receipt,
             "output": proof.output,
             "evidence_id": evidence.id,
             "evidence_checksum": evidence.checksum,

@@ -24,6 +24,7 @@ from gridcrew_contracts.evaluation_native import (
     NativePlanFact,
     NativePreparationFact,
     NativePublicationPreviewFact,
+    NativeRecordResultFact,
     NativeRestoreFact,
     NativeResumeFact,
     NativeRunStatus,
@@ -33,6 +34,7 @@ from gridcrew_contracts.evaluation_native import (
 from gridcrew_contracts.execution import (
     InspectTaskArtifactResult,
     PrepareTaskActivityResult,
+    RecordTaskResultInput,
     TaskWorkflowInput,
     TaskWorkflowResult,
 )
@@ -80,6 +82,7 @@ from gridcrew_temporal_workflows.task_agent import (
     EXECUTE_STEP,
     LOAD_PLAN,
     PUBLICATION_PREVIEW,
+    RECORD_RESULT,
     RESTORE,
     RESUME_INPUT,
 )
@@ -290,7 +293,7 @@ class TemporalEvaluationHistoryReader:
     async def _fact(
         self, name: str, inputs: Payloads, result: Payloads | None, target: EvaluationNativeTarget
     ) -> NativeActivityFact | None:
-        if name in {TASK_PREPARE_ACTIVITY_NAME, RESTORE}:
+        if name in {TASK_PREPARE_ACTIVITY_NAME, RESTORE, RECORD_RESULT}:
             value = (
                 await self._decode(result, PrepareTaskActivityResult)
                 if result is not None
@@ -305,6 +308,21 @@ class TemporalEvaluationHistoryReader:
                     raise EvaluationNativeUnavailable("evaluation.native.preparation_mismatch")
                 if value.agent is not None:
                     self._inputs(target, value.agent.inputs)
+            if name == RECORD_RESULT:
+                recorded = await self._decode(inputs, RecordTaskResultInput)
+                if (
+                    recorded.request.tenant_id,
+                    recorded.request.task_id,
+                    recorded.request.run_generation,
+                    recorded.result.task_id,
+                ) != (
+                    target.tenant_id,
+                    target.task_id,
+                    target.run_generation,
+                    target.task_id,
+                ):
+                    raise EvaluationNativeUnavailable("evaluation.native.record_result_mismatch")
+                return NativeRecordResultFact(request=recorded, result=value)
             if name == RESTORE:
                 return NativeRestoreFact(
                     request=await self._decode(inputs, TaskWorkflowInput), result=value
@@ -385,7 +403,9 @@ class TemporalEvaluationHistoryReader:
             if delivered is not None and delivered.task_id != target.task_id:
                 raise EvaluationNativeUnavailable("evaluation.native.delivery_mismatch")
             return NativeDeliveryFact(
-                request=request, result=_delivery(delivered) if delivered is not None else None
+                request=request,
+                result=_delivery(delivered) if delivered is not None else None,
+                original_result=delivered,
             )
         return None
 
@@ -570,6 +590,7 @@ class TemporalEvaluationHistoryReader:
             else None
         )
         result_ref = None
+        workflow_result = None
         if completed is not None:
             workflow_result = await self._decode(completed.result, TaskWorkflowResult)
             if (
@@ -633,6 +654,7 @@ class TemporalEvaluationHistoryReader:
             cancel_requested=cancel_requested,
             activities=tuple(activities),
             result=result_ref,
+            original_result=workflow_result,
             failure_code=_failure(events[-1].workflow_execution_failed_event_attributes.failure)
             if status == "failed"
             else None,

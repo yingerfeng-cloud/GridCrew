@@ -10,6 +10,7 @@ from gridcrew_contracts.evaluation import CaseId, ObservedFact, SyntheticFixture
 from gridcrew_contracts.evaluation_delivery_authorizations import (
     HistoricalDeliveryAuthorizationInventory,
 )
+from gridcrew_contracts.execution import InspectTaskArtifactResult
 
 
 class ObservedDeliveryResult(FrozenContract):
@@ -55,6 +56,12 @@ class EvaluationCaseDeliverySources(FrozenContract):
     original_authorizations: HistoricalDeliveryAuthorizationInventory | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # Independent original SQL receipt, returned only after the complete stored
+    # graph and its actual Artifact bytes have been rechecked. Older archives
+    # omit it and cannot supply the missing native content comparison.
+    original_receipt: InspectTaskArtifactResult | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def actual_graph(self) -> Self:
@@ -69,8 +76,40 @@ class EvaluationCaseDeliverySources(FrozenContract):
             or self.result_sources
             or self.references
             or self.facts
+            or self.original_receipt is not None
         ):
             raise ValueError("Unverified delivery cannot carry verified output observations")
+        receipt = self.original_receipt
+        if receipt is not None:
+            summary = receipt.content_summary
+            if (
+                self.output is None
+                or (
+                    receipt.task_id,
+                    receipt.output_artifact_id,
+                    receipt.output_artifact_version,
+                    receipt.output_checksum,
+                    receipt.evidence_id,
+                )
+                != (
+                    self.task_id,
+                    self.output.artifact_id,
+                    self.output.artifact_version,
+                    self.output.checksum,
+                    self.evidence_id,
+                )
+                or set(summary) != {"profile", "step_count", "tool_operations", "manifest_checksum"}
+                or not isinstance(summary["profile"], str)
+                or summary["profile"]
+                not in {"gridcrew.task.agent.delivery.v1", "gridcrew.task.agent.delivery.v2"}
+                or type(summary["step_count"]) is not int
+                or summary["step_count"] != len(self.result_sources)
+                or not 1 <= summary["step_count"] <= 8
+                or type(summary["tool_operations"]) is not int
+                or not 0 <= summary["tool_operations"] <= 4
+                or summary["manifest_checksum"] != self.output.checksum
+            ):
+                raise ValueError("Original delivery receipt must match its verified bounded graph")
         if (
             len({v.fact_key for v in self.facts}) != len(self.facts)
             or len(set(self.references)) != len(self.references)

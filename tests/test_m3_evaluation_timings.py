@@ -219,8 +219,11 @@ async def test_physical_run_gap_is_automatic_and_missing_run_clock_is_unknown() 
     assert run.timing is not None and run.timing.close is not None
     close = run.timing.close.timestamp_ns
     # This timing-only envelope synthesizes two physical Runs. It has no raw
-    # History source for either synthesized Run and must not inherit an observation.
-    run = run.model_copy(update={"history_boundary": None, "descendant_histories": None})
+    # History source for either synthesized Run and must not inherit an observation
+    # or the original completed result of another physical Run.
+    run = run.model_copy(
+        update={"history_boundary": None, "descendant_histories": None, "original_result": None}
+    )
     second = run.model_copy(
         update={
             "target": run.target.model_copy(

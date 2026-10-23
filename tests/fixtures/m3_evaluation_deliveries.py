@@ -242,7 +242,7 @@ class EvaluationDeliveryFixture:
         activity = EvaluationNativeActivity(
             scheduled_event_id=1,
             activity_id="software-delivery",
-            activity_type="deliver_task_agent_result",
+            activity_type="gridcrew.task.agent.deliver.v1",
             task_queue="gridcrew.execution.artifact.v1",
             input_checksum="a" * 64,
             result_checksum="b" * 64,

@@ -6,8 +6,17 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from gridcrew_contracts.evaluation_native import EvaluationNativeUnavailable
+from gridcrew_contracts.evaluation_native import (
+    EvaluationNativeRun,
+    EvaluationNativeUnavailable,
+    NativeDeliveryFact,
+    NativeRecordResultFact,
+)
+from gridcrew_temporal_workflows import DATA_CONVERTER
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
+from gridcrew_temporal_workflows.task_agent import DELIVER, RECORD_RESULT
+from pydantic import ValidationError
+from temporalio.api.common.v1 import Payload, Payloads
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.failure.v1 import Failure
 from temporalio.api.history.v1 import (
@@ -27,7 +36,9 @@ async def test_complete_archived_native_history_only_uses_pinned_read_rpcs() -> 
     assert f.requested == (f.target.workflow_id, f.target.run_id)
     assert f.calls == ["handle", "describe", "history", "describe"]
     assert any(a.fact is not None and a.fact.kind == "cognition" for a in source.activities)
-    assert "content_summary" not in source.model_dump_json()
+    assert source.original_result is not None
+    assert "content_summary" not in source.result.model_dump_json()
+    assert source.original_result.content_summary
     assert source.target.workflow_build_id == "software-expected-contract-build"
     assert "software-expected-contract-build" not in source.worker_build_ids
 
@@ -189,14 +200,188 @@ async def test_failure_messages_and_unknown_types_are_not_exported_as_source_met
     assert "private-" not in source.model_dump_json()
 
 
-async def test_final_content_summary_is_not_part_of_private_native_references() -> None:
+async def test_final_summary_is_absent_from_reference_but_kept_as_private_original() -> None:
     f = await HistoryFixture.create()
     payload = f.events[-1].workflow_execution_completed_event_attributes.result.payloads[0]
     value = json.loads(payload.data)
     value["content_summary"] = {"private": "private-result-marker"}
     payload.data = json.dumps(value).encode()
+    original_bytes = tuple(e.SerializeToString(deterministic=True) for e in f.events)
     source = await f.reader.read_run(f.target)
-    assert "private-result-marker" not in source.model_dump_json()
+    assert source.result is not None and source.original_result is not None
+    assert "private-result-marker" not in source.result.model_dump_json()
+    assert source.original_result.model_dump(mode="json") == value
+    assert source.original_result.content_summary == {"private": "private-result-marker"}
+    assert "private-result-marker" not in repr(source)
+    assert source.assessment == "not_scored"
+    assert tuple(e.SerializeToString(deterministic=True) for e in f.events) == original_bytes
+
+
+def _activity_payload(f: HistoryFixture, name: str, *, result: bool) -> Payload:
+    scheduled = next(
+        e
+        for e in f.events
+        if e.HasField("activity_task_scheduled_event_attributes")
+        and e.activity_task_scheduled_event_attributes.activity_type.name == name
+    )
+    if not result:
+        return scheduled.activity_task_scheduled_event_attributes.input.payloads[0]
+    completed = next(
+        e
+        for e in f.events
+        if e.HasField("activity_task_completed_event_attributes")
+        and e.activity_task_completed_event_attributes.scheduled_event_id == scheduled.event_id
+    )
+    return completed.activity_task_completed_event_attributes.result.payloads[0]
+
+
+@pytest.mark.parametrize("name", [DELIVER, RECORD_RESULT])
+async def test_private_original_delivery_and_record_input_keep_all_original_fields(
+    name: str,
+) -> None:
+    f = await HistoryFixture.create()
+    payload = _activity_payload(f, name, result=name == DELIVER)
+    value = json.loads(payload.data)
+    full = value if name == DELIVER else value["result"]
+    full["content_summary"] = {"original_text": ["synthetic-original-delivery-text", {"n": 7}]}
+    full["operation_id"], full["source_artifact_id"] = str(uuid4()), str(uuid4())
+    full["source_artifact_version"] = 9
+    payload.data = json.dumps(value).encode()
+    original_bytes = tuple(e.SerializeToString(deterministic=True) for e in f.events)
+    source = await f.reader.read_run(f.target)
+    fact = next(a.fact for a in source.activities if a.activity_type == name)
+    if name == DELIVER:
+        assert isinstance(fact, NativeDeliveryFact)
+        assert fact.original_result is not None and fact.result is not None
+        assert "synthetic-original-delivery-text" not in fact.result.model_dump_json()
+        assert fact.original_result.model_dump(mode="json") == full
+    else:
+        assert isinstance(fact, NativeRecordResultFact)
+        assert fact.request.model_dump(mode="json") == value
+        assert fact.request.result.model_dump(mode="json") == full
+    assert "synthetic-original-delivery-text" not in repr(source)
+    assert source.assessment == "not_scored"
+    assert tuple(e.SerializeToString(deterministic=True) for e in f.events) == original_bytes
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "tenant_id",
+        "task_id",
+        "workflow_id",
+        "run_id",
+        "source_checksum",
+        "output_artifact_id",
+        "output_artifact_version",
+        "output_checksum",
+        "evidence_id",
+        "byte_count",
+    ],
+)
+async def test_full_final_result_cannot_contradict_target_or_reference(field: str) -> None:
+    f = await HistoryFixture.create()
+    source = await f.reader.read_run(f.target)
+    value = source.model_dump(mode="json")
+    original = value["original_result"]
+    old = original[field]
+    original[field] = (
+        old + 1
+        if type(old) is int
+        else "f" * 64
+        if "checksum" in field
+        else "other-native-run"
+        if field in {"workflow_id", "run_id"}
+        else str(uuid4())
+    )
+    with pytest.raises(ValidationError, match="Original Workflow result"):
+        EvaluationNativeRun.model_validate(value)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "task_id",
+        "source_checksum",
+        "output_artifact_id",
+        "output_artifact_version",
+        "output_checksum",
+        "evidence_id",
+        "byte_count",
+    ],
+)
+async def test_full_delivery_cannot_contradict_request_or_reference(field: str) -> None:
+    f = await HistoryFixture.create()
+    source = await f.reader.read_run(f.target)
+    fact = next(a.fact for a in source.activities if a.activity_type == DELIVER)
+    assert isinstance(fact, NativeDeliveryFact)
+    value = fact.model_dump(mode="json")
+    original = value["original_result"]
+    old = original[field]
+    original[field] = (
+        old + 1 if type(old) is int else "f" * 64 if "checksum" in field else str(uuid4())
+    )
+    with pytest.raises(ValidationError, match="Original delivery result"):
+        NativeDeliveryFact.model_validate(value)
+
+
+async def test_old_native_sources_omit_absent_original_fields_without_minting_content() -> None:
+    f = await HistoryFixture.create()
+    source = await f.reader.read_run(f.target)
+    value = source.model_dump(mode="json")
+    del value["original_result"]
+    for activity in value["activities"]:
+        fact = activity["fact"]
+        if fact is not None and fact["kind"] == "delivery":
+            del fact["original_result"]
+        elif fact is not None and fact["kind"] == "record_result":
+            activity["fact"] = None
+    restored = EvaluationNativeRun.model_validate(value)
+    assert restored.original_result is None
+    assert restored.model_dump(mode="json") == value
+    assert "original_result" not in restored.model_dump_json()
+
+
+@pytest.mark.parametrize("name", [DELIVER, RECORD_RESULT])
+async def test_failed_delivery_chain_activity_keeps_request_without_inventing_result(
+    name: str,
+) -> None:
+    f = await HistoryFixture.create()
+    original = await f.reader.read_run(f.target)
+    fact = next(a.fact for a in original.activities if a.activity_type == name)
+    assert isinstance(fact, NativeDeliveryFact | NativeRecordResultFact)
+    inputs = await DATA_CONVERTER.encode([fact.request])
+    observed = await f.reader._fact(name, Payloads(payloads=inputs), None, f.target)
+    assert isinstance(observed, NativeDeliveryFact | NativeRecordResultFact)
+    assert observed.request == fact.request and observed.result is None
+    if isinstance(observed, NativeDeliveryFact):
+        assert observed.original_result is None
+
+
+@pytest.mark.parametrize(
+    "side,field",
+    [
+        ("request", "tenant_id"),
+        ("request", "task_id"),
+        ("input_result", "task_id"),
+        ("output", "task_id"),
+        ("output", "input_digest"),
+        ("output", "employee_release_checksum"),
+    ],
+)
+async def test_record_result_checks_original_task_and_preparation_binding(
+    side: str, field: str
+) -> None:
+    f = await HistoryFixture.create()
+    payload = _activity_payload(f, RECORD_RESULT, result=side == "output")
+    value = json.loads(payload.data)
+    target = value if side == "output" else value["request" if side == "request" else "result"]
+    target[field] = (
+        "f" * 64 if field in {"input_digest", "employee_release_checksum"} else str(uuid4())
+    )
+    payload.data = json.dumps(value).encode()
+    with pytest.raises(EvaluationNativeUnavailable):
+        await f.reader.read_run(f.target)
 
 
 @pytest.mark.parametrize("started_id", [-1, 0])

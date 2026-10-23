@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
 JudgmentStatus = Literal["passed", "failed", "unknown"]
@@ -91,6 +92,9 @@ class EvaluationCaseJudgment(FrozenContract):
     delivery_source_checksum: Checksum | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    history_delivery_contents: HistoryDeliveryContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None
@@ -126,6 +130,32 @@ class EvaluationCaseJudgment(FrozenContract):
             and self.timing.native_source_checksum != self.native_source_checksum
         ):
             raise ValueError("Case timing belongs to a different native source")
+        contents = self.history_delivery_contents
+        if contents is not None:
+            if (
+                contents.run_id,
+                contents.run_checksum,
+                contents.round_number,
+                contents.case_id,
+                contents.task_id,
+                contents.native_source_checksum,
+                contents.delivery_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+                self.delivery_source_checksum,
+            ):
+                raise ValueError("History delivery content belongs to another original case")
+            if (
+                contents.status == "differs_original"
+                and next(v for v in self.assertions if v.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original History content differences must remain failed")
         return self
 
 

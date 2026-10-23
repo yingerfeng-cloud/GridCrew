@@ -17,7 +17,13 @@ from gridcrew_contracts.evaluation_history_boundary import (
     NativeHistoryDescendantSources,
 )
 from gridcrew_contracts.evaluation_timings import NativeRunTiming
-from gridcrew_contracts.execution import PrepareTaskActivityResult, TaskWorkflowInput
+from gridcrew_contracts.execution import (
+    InspectTaskArtifactResult,
+    PrepareTaskActivityResult,
+    RecordTaskResultInput,
+    TaskWorkflowInput,
+    TaskWorkflowResult,
+)
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent import (
@@ -138,6 +144,38 @@ class NativeDeliveryFact(FrozenContract):
     kind: Literal["delivery"] = "delivery"
     request: TaskAgentDeliveryRequest
     result: NativeDeliveryReference | None
+    # Private source material for independent comparison, not a safe display projection.
+    original_result: InspectTaskArtifactResult | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    @model_validator(mode="after")
+    def original_delivery_binding(self) -> "NativeDeliveryFact":
+        original = self.original_result
+        if original is not None and (
+            original.task_id != self.request.decision.task_id
+            or NativeDeliveryReference.model_validate(
+                original.model_dump(include=set(NativeDeliveryReference.model_fields))
+            )
+            != self.result
+        ):
+            raise ValueError("Original delivery result must match its native request and reference")
+        return self
+
+
+class NativeRecordResultFact(FrozenContract):
+    kind: Literal["record_result"] = "record_result"
+    request: RecordTaskResultInput = Field(repr=False)
+    result: PrepareTaskActivityResult | None
+
+    @model_validator(mode="after")
+    def original_record_binding(self) -> "NativeRecordResultFact":
+        task_id = self.request.request.task_id
+        if self.request.result.task_id != task_id or (
+            self.result is not None and self.result.task_id != task_id
+        ):
+            raise ValueError("Recorded delivery input and preparation must belong to the same Task")
+        return self
 
 
 type NativeActivityFact = Annotated[
@@ -149,7 +187,8 @@ type NativeActivityFact = Annotated[
     | NativePlanFact
     | NativeStepFact
     | NativePublicationPreviewFact
-    | NativeDeliveryFact,
+    | NativeDeliveryFact
+    | NativeRecordResultFact,
     Field(discriminator="kind"),
 ]
 
@@ -219,11 +258,30 @@ class EvaluationNativeRun(FrozenContract):
     cancel_requested: bool
     activities: tuple[EvaluationNativeActivity, ...] = Field(max_length=256)
     result: NativeDeliveryReference | None
+    # Retain the decoded original, including arbitrary summary fields, as private evidence.
+    original_result: TaskWorkflowResult | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     failure_code: LogicalKey | None
     assessment: Literal["not_scored"] = "not_scored"
 
     @model_validator(mode="after")
     def native_shape(self) -> "EvaluationNativeRun":
+        original = self.original_result
+        if original is not None and (
+            (original.tenant_id, original.task_id, original.workflow_id, original.run_id)
+            != (
+                self.target.tenant_id,
+                self.target.task_id,
+                self.target.workflow_id,
+                self.target.run_id,
+            )
+            or NativeDeliveryReference.model_validate(
+                original.model_dump(include=set(NativeDeliveryReference.model_fields))
+            )
+            != self.result
+        ):
+            raise ValueError("Original Workflow result must match its native Run and reference")
         boundary = self.history_boundary
         if boundary is not None and (
             boundary.event_count != self.event_count

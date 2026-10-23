@@ -5711,6 +5711,7 @@ export interface components {
       delivery_source_checksum?: string | null;
       /** Expectation Checksum */
       expectation_checksum: string;
+      history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
       /** Journal Source Checksum */
       journal_source_checksum: string;
       /** Model Send Count */
@@ -7050,6 +7051,105 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** HistoryDeliveryContentObservation */
+    HistoryDeliveryContentObservation: {
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /**
+       * Coverage
+       * @description Compares DELIVER result, RecordTaskResultInput.result and Workflow result only. The record wrapper and preparation result require separate verification.
+       * @default delivery_result_record_input_workflow_result_only
+       * @constant
+       */
+      coverage: "delivery_result_record_input_workflow_result_only";
+      /** Delivery Result Count */
+      delivery_result_count: number;
+      /** Delivery Result Matched Count */
+      delivery_result_matched_count: number;
+      /** Delivery Result Observed Count */
+      delivery_result_observed_count: number;
+      /** Delivery Source Checksum */
+      delivery_source_checksum: string;
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Original Receipt Checksum */
+      original_receipt_checksum: string | null;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-delivery-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-delivery-contents.v1";
+      /** Record Result Input Count */
+      record_result_input_count: number;
+      /** Record Result Input Matched Count */
+      record_result_input_matched_count: number;
+      /** Record Result Input Observed Count */
+      record_result_input_observed_count: number;
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["HistoryDeliveryUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["HistoryDeliveryViolation"][];
+      /** Workflow Result Count */
+      workflow_result_count: number;
+      /** Workflow Result Matched Count */
+      workflow_result_matched_count: number;
+      /** Workflow Result Observed Count */
+      workflow_result_observed_count: number;
+    };
+    /** @enum {string} */
+    HistoryDeliveryUnverified:
+      | "original_delivery_receipt_unavailable"
+      | "delivery_result_absent"
+      | "delivery_result_original_unavailable"
+      | "record_result_input_absent"
+      | "record_result_input_original_unavailable"
+      | "workflow_result_absent"
+      | "workflow_result_original_unavailable";
+    /** @enum {string} */
+    HistoryDeliveryViolation:
+      | "delivery_result_differs_original"
+      | "record_result_input_differs_original"
+      | "workflow_result_differs_original";
     /** ImportAcceptanceEmployeeReleaseRequest */
     ImportAcceptanceEmployeeReleaseRequest: {
       /**
