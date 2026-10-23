@@ -37,6 +37,7 @@ from gridcrew_persistence.decision_reading import (
 )
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
+from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
 from gridcrew_persistence.publication_result_reader import SqlPublicationResultReader
@@ -159,7 +160,16 @@ def delivery_activities(
         *publication_bindings(),
     )
     previews = SqlPublicationPreviewEvidence(
-        SqlTaskPublicationPreviews(preview_checks),
+        SqlTaskPublicationPreviews(
+            preview_checks,
+            authorizations=SqlPublicationSendAuthorizations(
+                sessions,
+                authorization,
+                bindings.capability_collector or decision_collector(bindings.decisions),
+                blobs,
+                environment=settings.env.value,
+            ),
+        ),
         authorization,
         bindings.capability_collector or decision_collector(bindings.decisions),
         artifacts,

@@ -11,6 +11,7 @@ from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
+from gridcrew_contracts.publication_authorizations import PublicationAuthorizationDocument
 from gridcrew_contracts.task_agent_compensation import TaskAgentCompensationEvidence
 from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewEvidence
 from gridcrew_contracts.task_publication_recovery import TaskPublicationResolutionDocument
@@ -25,6 +26,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_send_authorization_v1": ModelAuthorizationDocument,
     "tool_send_authorization_v1": DocumentToolAuthorizationDocument,
     "file_tool_read_authorization_v1": FileToolAuthorizationDocument,
+    "publication_send_authorization_v1": PublicationAuthorizationDocument,
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
     "model_usage_estimate_v1": ModelUsageEstimateDocument,
     "model_account_charge_v1": ModelChargeDocument,

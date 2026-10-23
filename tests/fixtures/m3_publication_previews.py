@@ -16,6 +16,7 @@ from gridcrew_application import (
     ActorContext,
     ArtifactService,
     AuthenticationMethod,
+    AuthorizationRequest,
     AuthorizationService,
     AuthorizationSnapshot,
     AuthorizationSubject,
@@ -60,7 +61,9 @@ from gridcrew_persistence.models import (
     OutboxEvent,
     PermissionPolicyVersion,
     TaskCommand,
+    Workspace,
 )
+from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
 from gridcrew_persistence.selected_permissions import require_current_action
@@ -240,6 +243,7 @@ class PreviewRows:
             )
         if model in {
             ToolCall,
+            Workspace,
             PermissionPolicyVersion,
             ArtifactEvidenceLink,
             Evidence,
@@ -411,6 +415,43 @@ class PreviewFixture:
         else:
             self.base = await ApprovalSubjectFixture.create(monkeypatch, automatic_seconds=300)
         self.database = row_type(self.base, permission)
+        self.database.rows[Workspace] = [
+            Workspace(
+                id=self.base.task.workspace_id,
+                tenant_id=self.base.task.tenant_id,
+                organization_id=self.base.task.organization_id,
+                status="active",
+            )
+        ]
+        policy_object = d.policies.get_object.return_value
+        original_policy_version = d.policies.get_version.side_effect
+
+        async def policy_object_read(subject: Any, kind: AssetKind, identity: Any) -> Any:
+            assert kind is AssetKind.DATA_SCOPE_POLICY and identity == policy_object.id
+            await require_current_action(
+                self.authorization,
+                subject,
+                AuthorizationRequest(
+                    "data_scope_policy:read",
+                    "data_scope_policy",
+                    identity,
+                    ResourceScope(
+                        policy_object.tenant_id,
+                        policy_object.organization_id,
+                        policy_object.workspace_id,
+                    ),
+                ),
+                ResourceAttributes(policy_object.owner_principal_id, policy_object.status),
+            )
+            return policy_object
+
+        async def policy_version_read(*args: Any) -> Any:
+            if args[1] is AssetKind.DATA_SCOPE_POLICY:
+                await policy_object_read(*args[:3])
+            return await original_policy_version(*args)
+
+        d.policies.get_object.side_effect = policy_object_read
+        d.policies.get_version.side_effect = policy_version_read
         wrapper = SimpleNamespace(
             f=SimpleNamespace(
                 request=SimpleNamespace(decision=self.base.decision_request),
@@ -470,7 +511,12 @@ class PreviewFixture:
             SimpleNamespace(verify_export=export),
             *publication_bindings(),
         )
-        self.store = SqlTaskPublicationPreviews(self.checks)
+        self.store = SqlTaskPublicationPreviews(
+            self.checks,
+            authorizations=SqlPublicationSendAuthorizations(
+                sessions, self.authorization, self.base.collector, self.blobs, environment="test"
+            ),
+        )
         self.evidence = SqlPublicationPreviewEvidence(
             self.store, self.authorization, self.base.collector, self.artifacts
         )

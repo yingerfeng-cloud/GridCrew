@@ -15,6 +15,7 @@ from gridcrew_contracts.evaluation_native import (
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.task_agent import TaskAgentBootstrap
 from gridcrew_contracts.task_publication_dispatches import PUBLICATION_SEND_OPERATION
+from gridcrew_persistence.evaluation_model_sources import _EvidenceReads
 from gridcrew_temporal_workflows import DATA_CONVERTER
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
 from gridcrew_temporal_workflows.evaluation_revisions import EvaluationInputHistory
@@ -37,7 +38,13 @@ async def test_preview_lookup_write_and_lost_response_remain_distinct_physical_f
     holder = await EvaluationCapabilityFixture.create(monkeypatch)
     before = list(transport.phases)
     dispatches = await holder.reader._publications(
-        cast(AsyncSession, f.p.database), source, rows, registrations
+        cast(AsyncSession, f.p.database),
+        source,
+        rows,
+        registrations,
+        _EvidenceReads(f.p.artifacts, f.base.collector),
+        f.base.collector,
+        [],
     )
     assert transport.phases == before
     assert len(dispatches) == (1 if state == "prepared" else 3)
@@ -62,7 +69,13 @@ async def test_orphan_publication_send_cannot_be_hidden_from_the_inventory(
     changed = rows.__class__(**{**vars(rows), "operations": (*rows.operations, clone)})
     with pytest.raises(InvalidMutation, match=r"orphan|hidden"):
         await holder.reader._publications(
-            cast(AsyncSession, f.p.database), source, changed, registrations
+            cast(AsyncSession, f.p.database),
+            source,
+            changed,
+            registrations,
+            _EvidenceReads(f.p.artifacts, f.base.collector),
+            f.base.collector,
+            [],
         )
 
 
@@ -92,7 +105,13 @@ async def test_publication_response_needs_its_actual_fixed_service_protocol(
     row.result_digest = publication_checksum(response)
     with pytest.raises((InvalidMutation, ValueError)):
         await holder.reader._publications(
-            cast(AsyncSession, f.p.database), source, rows, registrations
+            cast(AsyncSession, f.p.database),
+            source,
+            rows,
+            registrations,
+            _EvidenceReads(f.p.artifacts, f.base.collector),
+            f.base.collector,
+            [],
         )
 
 

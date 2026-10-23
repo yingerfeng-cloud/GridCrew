@@ -111,6 +111,7 @@ def case_judgment_verifier_checksum() -> str:
                         "historical_model_authorization.py",
                         "historical_tool_authorization.py",
                         "historical_file_tool_authorization.py",
+                        "historical_publication_authorization.py",
                         "evaluation_tool_authorizations.py",
                         "evaluation_model_egress.py",
                         "model_egress_capture.py",

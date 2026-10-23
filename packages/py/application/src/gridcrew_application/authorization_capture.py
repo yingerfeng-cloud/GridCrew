@@ -39,6 +39,7 @@ class AuthorizationCapture:
     snapshots: dict[str, CapturedAuthorizationSnapshot] = field(default_factory=dict)
     checks: list[CapturedAuthorizationCheck] = field(default_factory=list)
     unavailable: bool = False
+    max_checks: Literal[2048, 4096] = 2048
 
     def envelope(self) -> ModelAuthorizationEnvelope:
         from gridcrew_application.platform import InvalidMutation
@@ -65,13 +66,23 @@ _CURRENT: ContextVar[AuthorizationCapture | None] = ContextVar(
 )
 
 
+def _valid_capture_limit(value: object) -> bool:
+    return type(value) is int and value in (2048, 4096)
+
+
 @contextmanager
-def capture_authorizations() -> Iterator[AuthorizationCapture]:
+def capture_authorizations(
+    *, max_checks: Literal[2048, 4096] = 2048
+) -> Iterator[AuthorizationCapture]:
     from gridcrew_application.platform import InvalidMutation
 
     if _CURRENT.get() is not None:
         raise InvalidMutation("Required authorization capture cannot be nested")
-    value = AuthorizationCapture()
+    # Publication's composed approval/source reads have a separately bounded
+    # contract. All existing captures retain the original default and decoder.
+    if not _valid_capture_limit(max_checks):
+        raise InvalidMutation("Required authorization capture limit is not admitted")
+    value = AuthorizationCapture(max_checks=max_checks)
     token = _CURRENT.set(value)
     try:
         yield value
@@ -145,7 +156,7 @@ def record_authorization(
             policy_versions=decision.policy_versions,
             reason_code=decision.reason_code,
         )
-        if len(capture.checks) >= 2048 or (
+        if len(capture.checks) >= capture.max_checks or (
             digest not in capture.snapshots and len(capture.snapshots) >= 256
         ):
             raise ValueError

@@ -37,6 +37,7 @@ from gridcrew_contracts.capability_results import (
     CAPABILITY_RESULT_SOURCE,
     CapabilityResultDocument,
 )
+from gridcrew_contracts.document_publications import DocumentPublicationIntent
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.evaluation_capabilities import (
@@ -55,6 +56,10 @@ from gridcrew_contracts.evaluation_native import (
 )
 from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
+from gridcrew_contracts.publication_authorizations import (
+    PUBLICATION_AUTHORIZATION_KIND,
+    HistoricalPublicationAuthorization,
+)
 from gridcrew_contracts.task_agent import (
     TaskAgentNativeAttempt,
     TaskAgentNestedToolRequest,
@@ -64,6 +69,7 @@ from gridcrew_contracts.task_agent import (
 from gridcrew_contracts.task_publication_dispatches import (
     PUBLICATION_OPERATION,
     PUBLICATION_SEND_OPERATION,
+    TaskPublicationSendDocument,
 )
 from gridcrew_contracts.task_publication_previews import (
     PREVIEW_OPERATION,
@@ -85,6 +91,9 @@ from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _value
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.historical_file_tool_authorizations import (
     historical_file_tool_authorization,
+)
+from gridcrew_persistence.historical_publication_authorizations import (
+    historical_publication_authorization,
 )
 from gridcrew_persistence.historical_tool_authorizations import (
     historical_document_tool_authorization,
@@ -166,8 +175,15 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
 
     documents = await take(DocumentToolDispatchRecord, 192)
     files = await take(FileToolDispatchRecord, 192)
+    operations = await take(ActivityOperation, 512)
     authorization_ids = [tool_authorization_identity(row.id) for row in documents]
     authorization_ids.extend(tool_authorization_identity(row.id) for row in files)
+    authorization_ids.extend(
+        tool_authorization_identity(row.operation_id)
+        for row in operations
+        if row.operation_type == PUBLICATION_SEND_OPERATION
+        or (row.operation_type == PREVIEW_OPERATION and row.attempt_count > 0)
+    )
     # Include orphans for this Task and any wrong-kind/wrong-scope row occupying an
     # expected sidecar identity. A successful-result filter would hide failed sends.
     authorizations = tuple(
@@ -177,21 +193,27 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
                 Evidence.tenant_id == tenant,
                 or_(
                     Evidence.source_kind.in_(
-                        (TOOL_AUTHORIZATION_KIND, FILE_TOOL_AUTHORIZATION_KIND)
+                        (
+                            TOOL_AUTHORIZATION_KIND,
+                            FILE_TOOL_AUTHORIZATION_KIND,
+                            PUBLICATION_AUTHORIZATION_KIND,
+                        )
                     )
                     & (Evidence.verification_details["task_id"].as_string() == str(task)),
                     Evidence.id.in_(authorization_ids),
                 ),
             )
             .order_by(Evidence.id)
-            .limit(193)
+            .limit(641)
             .execution_options(populate_existing=True)
         )
     )
-    if len(authorizations) > 192 or any(r.tenant_id != tenant for r in authorizations):
+    if len(authorizations) > 640 or any(r.tenant_id != tenant for r in authorizations):
         raise InvalidMutation("Tool authorization inventory exceeds its Task scope or bound")
     if any(r.id not in authorization_ids for r in authorizations):
-        raise InvalidMutation("Tool authorization has no original file or document dispatch")
+        raise InvalidMutation(
+            "Tool authorization has no original file or document dispatch or publication send"
+        )
     return _Rows(
         await take(SkillRun, 64),
         await take(ToolCall, 64),
@@ -202,7 +224,7 @@ async def _rows(session: AsyncSession, tenant: UUID, task: UUID) -> _Rows:
         files,
         documents,
         await take(DocumentTransportRecord, 192),
-        await take(ActivityOperation, 512),
+        operations,
         authorizations,
     )
 
@@ -866,6 +888,9 @@ class SqlEvaluationCapabilitySources:
         source: EvaluationCaseNativeSources,
         rows: _Rows,
         registrations: dict[UUID, HistoricalCapabilityRegistration],
+        reads: _EvidenceReads,
+        subject: AuthorizationSubject,
+        targets: list[tuple[AuthorizationRequest, ResourceAttributes]],
     ) -> list[HistoricalToolDispatch]:
         result = []
         seen = set()
@@ -906,6 +931,9 @@ class SqlEvaluationCapabilitySources:
                         observation="metadata_only" if observed else "not_recorded",
                         response_checksum=observed.raw.checksum if observed else None,
                         response_bytes=observed.body_bytes if observed else None,
+                        authorization=await self._publication_authorization(
+                            rows, reads, subject, request, doc, doc.intent, targets
+                        ),
                     )
                 )
             elif registration.kind == "publication":
@@ -931,6 +959,16 @@ class SqlEvaluationCapabilitySources:
                             if response
                             else None,
                             response_bytes=len(response.raw_response) if response else None,
+                            authorization=await self._publication_authorization(
+                                rows,
+                                reads,
+                                subject,
+                                write_request,
+                                sent,
+                                intent,
+                                targets,
+                                write_checksum=checksum,
+                            ),
                         )
                     )
         if seen != {
@@ -940,6 +978,91 @@ class SqlEvaluationCapabilitySources:
         }:
             raise InvalidMutation("Historical publication has orphan or hidden physical requests")
         return result
+
+    async def _publication_authorization(
+        self,
+        rows: _Rows,
+        reads: _EvidenceReads,
+        subject: AuthorizationSubject,
+        request: TaskPublicationPreviewRequest | TaskAgentStepRequest,
+        dispatch: TaskPublicationPreviewDispatch | TaskPublicationSendDocument,
+        intent: DocumentPublicationIntent,
+        targets: list[tuple[AuthorizationRequest, ResourceAttributes]],
+        *,
+        write_checksum: str | None = None,
+    ) -> HistoricalPublicationAuthorization | None:
+        identity = (
+            dispatch.request.operation_id
+            if isinstance(dispatch, TaskPublicationPreviewDispatch)
+            else dispatch.operation_id
+        )
+        sidecar = next(
+            (row for row in rows.authorizations if row.id == tool_authorization_identity(identity)),
+            None,
+        )
+        if sidecar is None:
+            return None
+        if self._authorization_blobs is None:
+            raise InvalidMutation("Publication authorization private reader is unavailable")
+        c = (
+            request.opening.decision.inputs.context
+            if isinstance(request, TaskPublicationPreviewRequest)
+            else request.decision.inputs.context
+        )
+        scope = ResourceScope(c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id)
+
+        async def current_sources() -> None:
+            task = await self._tasks.get_task(subject, c.owner_id)
+            if (task.id, task.tenant_id, task.organization_id, task.workspace_id) != (
+                c.owner_id,
+                c.scope.tenant_id,
+                c.scope.organization_id,
+                c.scope.workspace_id,
+            ):
+                raise InvalidMutation("Publication authorization Task source changed")
+            attributes = ResourceAttributes(
+                task.owner_principal_id, task.execution.state if task.execution else "pending"
+            )
+            required = [
+                (AuthorizationRequest(Action.TASK_READ.value, "task", task.id, scope), attributes),
+                (
+                    AuthorizationRequest(
+                        Action.EXECUTION_READ.value, "workflow_execution", task.id, scope
+                    ),
+                    attributes,
+                ),
+            ]
+            if isinstance(request, TaskAgentStepRequest):
+                if request.approval is None:
+                    raise InvalidMutation("Publication authorization lacks its original approval")
+                required.append(
+                    (
+                        AuthorizationRequest(
+                            Action.APPROVAL_READ.value,
+                            "approval",
+                            request.approval.approval_id,
+                            scope,
+                        ),
+                        attributes,
+                    )
+                )
+            await require_current_actions(self._authorization, subject, tuple(required))
+            for target in required:
+                if target not in targets:
+                    targets.append(target)
+
+        return await historical_publication_authorization(
+            reads,
+            subject,
+            self._authorization_blobs,
+            request,
+            dispatch,
+            sidecar,
+            self._environment,
+            intent=intent,
+            write_checksum=write_checksum,
+            require_current_sources=current_sources,
+        )
 
     async def read(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
@@ -1053,7 +1176,11 @@ class SqlEvaluationCapabilitySources:
                             "Historical Skill result has absent or unrelated Tool children"
                         )
             dispatches = await self._dispatches(source, rows, registrations, reads, subject)
-            dispatches.extend(await self._publications(session, source, rows, registrations))
+            dispatches.extend(
+                await self._publications(
+                    session, source, rows, registrations, reads, subject, targets
+                )
+            )
             by_native_request: dict[str, list[UUID]] = {}
             for raw_root in cast(tuple[SkillRun | ToolCall, ...], (*rows.skills, *rows.tools)):
                 operation = next(

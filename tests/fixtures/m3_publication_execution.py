@@ -11,10 +11,7 @@ from typing import Any, ClassVar, cast
 
 import pytest
 from gridcrew_application import (
-    AuthorizationRequest,
     PlatformService,
-    ResourceAttributes,
-    ResourceScope,
 )
 from gridcrew_application.nested_tools import NestedToolResolver
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -23,7 +20,6 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStepRequest,
 )
-from gridcrew_domain.assembly import AssetKind
 from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCallAttempt
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
@@ -57,10 +53,10 @@ from gridcrew_persistence.models import (
     TenantMembership,
 )
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_result_reader import SqlPublicationResultReader
 from gridcrew_persistence.publication_results import SqlPublicationResults
 from gridcrew_persistence.publication_write_checks import SqlPublicationWriteChecks
-from gridcrew_persistence.selected_permissions import require_current_action
 from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
@@ -216,41 +212,7 @@ class PublicationExecutionFixture:
             id=self.base.collector.principal_id, actor_type="service", status="active"
         )
         self.base.task.version = 1
-        self.authorize_policy_reads()
         self.compose()
-
-    def authorize_policy_reads(self) -> None:
-        """Execute real current IAM around the existing policy storage port."""
-        policies = self.base.d.policies
-        policy_object = policies.get_object.return_value
-        original_version = policies.get_version.side_effect
-
-        async def authorized_object(subject: Any, kind: AssetKind, identity: Any) -> Any:
-            assert kind is AssetKind.DATA_SCOPE_POLICY and identity == policy_object.id
-            await require_current_action(
-                self.p.authorization,
-                subject,
-                AuthorizationRequest(
-                    "data_scope_policy:read",
-                    "data_scope_policy",
-                    identity,
-                    ResourceScope(
-                        policy_object.tenant_id,
-                        policy_object.organization_id,
-                        policy_object.workspace_id,
-                    ),
-                ),
-                ResourceAttributes(policy_object.owner_principal_id, policy_object.status),
-            )
-            return policy_object
-
-        async def authorized_version(*args: Any) -> Any:
-            if args[1] is AssetKind.DATA_SCOPE_POLICY:
-                await authorized_object(*args[:3])
-            return await original_version(*args)
-
-        policies.get_object.side_effect = authorized_object
-        policies.get_version.side_effect = authorized_version
 
     @classmethod
     async def create(
@@ -361,7 +323,10 @@ class PublicationExecutionFixture:
                 p.evidence,
                 self.outputs,
                 self.platform,
-            )
+            ),
+            authorizations=SqlPublicationSendAuthorizations(
+                s, p.authorization, b.collector, p.blobs, environment="test"
+            ),
         )
         self.results = SqlPublicationResults(
             s, self.store, p.authorization, b.collector, p.artifacts, self.result_reader

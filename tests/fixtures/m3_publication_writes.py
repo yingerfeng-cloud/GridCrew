@@ -30,6 +30,7 @@ from gridcrew_contracts.task_agent_approval_round import agent_approval_workflow
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_write_checks import (
     PublicationNativeVerifier,
     SqlPublicationWriteChecks,
@@ -237,4 +238,13 @@ class PublicationWriteFixture:
             cast(SqlTaskCapabilityOutputs, self.predecessor),
             cast(PlatformService, SimpleNamespace(get_workspace=workspace)),
         )
-        self.store = SqlTaskPublicationDispatches(self.checks)
+        self.store = SqlTaskPublicationDispatches(
+            self.checks,
+            authorizations=SqlPublicationSendAuthorizations(
+                self.checks.sessions,
+                self.p.authorization,
+                self.base.collector,
+                self.p.blobs,
+                environment="test",
+            ),
+        )

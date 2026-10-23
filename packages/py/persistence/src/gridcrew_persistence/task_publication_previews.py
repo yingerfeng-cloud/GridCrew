@@ -11,8 +11,10 @@ from gridcrew_application import (
     InvalidMutation,
     MutationMetadata,
 )
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.document_publications import PublicationPermit, PublicationPhase
 from gridcrew_contracts.document_publications import DocumentPublicationIntent
+from gridcrew_contracts.publication_authorizations import PublicationAuthorizationEnvelope
 from gridcrew_contracts.task_publication_previews import (
     PREVIEW_OPERATION,
     TaskPublicationPreviewDispatch,
@@ -24,6 +26,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from gridcrew_persistence.capability_models import ToolCall
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.models import ActivityOperation
+from gridcrew_persistence.publication_authorizations import (
+    SqlPublicationSendAuthorizations,
+    publication_authorization_capture_envelope,
+)
 from gridcrew_persistence.publication_preview_checks import (
     CheckedPublicationPreview,
     SqlPublicationPreviewChecks,
@@ -32,8 +38,14 @@ from gridcrew_persistence.tool_operation_budget import used_tool_operations
 
 
 class SqlTaskPublicationPreviews:
-    def __init__(self, checks: SqlPublicationPreviewChecks) -> None:
+    def __init__(
+        self,
+        checks: SqlPublicationPreviewChecks,
+        *,
+        authorizations: SqlPublicationSendAuthorizations | None = None,
+    ) -> None:
         self.checks, self.sessions = checks, checks.sessions
+        self.authorizations = authorizations
 
     async def _lock(self, session: AsyncSession, request: TaskPublicationPreviewRequest) -> None:
         c = request.opening.decision.inputs.context
@@ -217,6 +229,45 @@ class SqlTaskPublicationPreviews:
                 )
             return checked.permit
 
+    async def _admit_dispatch(
+        self,
+        session: AsyncSession,
+        request: TaskPublicationPreviewRequest,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+    ) -> tuple[
+        CheckedPublicationPreview, ActivityOperation, ToolCall, TaskPublicationPreviewDispatch
+    ]:
+        checked = await self.checks.current(session, request)
+        operation, tool = await self._rows(session, request)
+        if operation is None or tool is None:
+            raise InvalidMutation("Preview dispatch has no registered Tool")
+        self._original(operation, tool, request)
+        if (subject, intent, permit) != (checked.subject, checked.intent, checked.permit):
+            raise IdempotencyConflict("Preview dispatch source or permissions changed")
+        if (
+            operation.state != "claimed"
+            or operation.attempt_count != 0
+            or operation.external_receipt is not None
+        ):
+            raise IdempotencyConflict(
+                "Preview already has a send slot or physical result; do not resend"
+            )
+        c = request.opening.decision.inputs.context
+        used = await used_tool_operations(session, c.scope.tenant_id, c.owner_id)
+        if used + checked.planned_tool_operations > 4:
+            raise InvalidMutation("Task has insufficient remaining Tool operations for this plan")
+        native = await self.checks.native.native_attempt(checked.binding, request)
+        document = TaskPublicationPreviewDispatch(
+            request=request,
+            intent=intent,
+            native=native,
+            dispatched_at=datetime.now(UTC),
+            send_authorization_protocol="gridcrew.publication.send.v1",
+        )
+        return checked, operation, tool, document
+
     async def dispatch(
         self,
         request: TaskPublicationPreviewRequest,
@@ -225,35 +276,41 @@ class SqlTaskPublicationPreviews:
         permit: PublicationPermit,
         phase: PublicationPhase,
     ) -> None:
-        if phase != "preview":
-            raise InvalidMutation("Preview dispatch cannot authorize a lookup or external write")
+        if phase != "preview" or self.authorizations is None:
+            raise InvalidMutation("Preview dispatch requires its controlled authorization producer")
+        writer = self.authorizations
+        with capture_authorizations(max_checks=4096) as initial:
+            async with self.sessions() as session:
+                sources = await writer.sources(
+                    session, request, subject, intent, permit, self.checks
+                )
+                _, _, _, original = await self._admit_dispatch(
+                    session, request, subject, intent, permit
+                )
+        envelope = PublicationAuthorizationEnvelope(
+            iam=publication_authorization_capture_envelope(initial), **sources
+        )
+        prepared = await writer.prepare(request, original, envelope)
         async with self.sessions() as session, session.begin():
             await self._lock(session, request)
-            checked = await self.checks.current(session, request)
-            operation, tool = await self._rows(session, request)
-            if operation is None or tool is None:
-                raise InvalidMutation("Preview dispatch has no registered Tool")
-            self._original(operation, tool, request)
-            if (subject, intent, permit) != (checked.subject, checked.intent, checked.permit):
-                raise IdempotencyConflict("Preview dispatch source or permissions changed")
+            with capture_authorizations(max_checks=4096) as final:
+                latest = await writer.sources(
+                    session, request, subject, intent, permit, self.checks
+                )
+                checked, operation, tool, document = await self._admit_dispatch(
+                    session, request, subject, intent, permit
+                )
             if (
-                operation.state != "claimed"
-                or operation.attempt_count != 0
-                or operation.external_receipt is not None
+                document.native != original.native
+                or PublicationAuthorizationEnvelope(
+                    iam=publication_authorization_capture_envelope(final), **latest
+                )
+                != envelope
             ):
-                raise IdempotencyConflict(
-                    "Preview already has a send slot or physical result; do not resend"
-                )
+                raise InvalidMutation("Preview authority or sources changed during private storage")
+            await writer.commit(session, request, document, prepared)
             c = request.opening.decision.inputs.context
-            used = await used_tool_operations(session, c.scope.tenant_id, c.owner_id)
-            if used + checked.planned_tool_operations > 4:
-                raise InvalidMutation(
-                    "Task has insufficient remaining Tool operations for this plan"
-                )
-            native = await self.checks.native.native_attempt(checked.binding, request)
-            document = TaskPublicationPreviewDispatch(
-                request=request, intent=intent, native=native, dispatched_at=datetime.now(UTC)
-            )
+            native = document.native
             operation.attempt_count = 1
             operation.external_receipt = {"dispatch": document.model_dump(mode="json")}
             await append_change(

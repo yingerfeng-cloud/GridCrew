@@ -48,6 +48,7 @@ from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
 from gridcrew_persistence.publication_result_reader import SqlPublicationResultReader
@@ -230,7 +231,10 @@ def capability_activities(
                 ),
             ),
             *publication_bindings(),
-        )
+        ),
+        authorizations=SqlPublicationSendAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )
     preview_evidence = SqlPublicationPreviewEvidence(
         preview_store, authorization, bindings.collector, artifacts
@@ -340,7 +344,10 @@ def capability_activities(
             preview_evidence,
             outputs,
             PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
-        )
+        ),
+        authorizations=SqlPublicationSendAuthorizations(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
     )
     publication_results = SqlPublicationResults(
         sessions,

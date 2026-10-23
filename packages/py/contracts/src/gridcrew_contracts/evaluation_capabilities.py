@@ -1,9 +1,9 @@
 """Private bounded capability/source inventory; registration and admission are not success."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import (
     AssetVersionContract,
@@ -15,6 +15,7 @@ from gridcrew_contracts.assembly import (
 from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSources
 from gridcrew_contracts.evaluation_native import NativeActivityState
 from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.publication_authorizations import HistoricalPublicationAuthorization
 from gridcrew_contracts.task_agent import TaskAgentNativeAttempt
 from gridcrew_contracts.tool_authorizations import HistoricalToolAuthorization
 
@@ -75,9 +76,20 @@ class HistoricalToolDispatch(FrozenContract):
     # A durable authorization can be followed by a crash before I/O. Service-side
     # journal/actual byte verification is independent, never inferred from this row.
     service_journal_verification: Literal["not_verified"] = "not_verified"
-    authorization: HistoricalToolAuthorization | None = Field(
+    authorization: HistoricalToolAuthorization | HistoricalPublicationAuthorization | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+    @model_validator(mode="after")
+    def authorization_limits_match_kind(self) -> Self:
+        if self.authorization is not None:
+            contract = (
+                HistoricalPublicationAuthorization
+                if self.kind.startswith("publication_")
+                else HistoricalToolAuthorization
+            )
+            contract.model_validate(self.authorization.model_dump())
+        return self
 
 
 class HistoricalCapabilityActivity(FrozenContract):

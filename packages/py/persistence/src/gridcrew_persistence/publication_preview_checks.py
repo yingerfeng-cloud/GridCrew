@@ -117,7 +117,9 @@ class SqlPublicationPreviewChecks:
         request = TaskPublicationPreviewRequest.model_validate(request.model_dump())
         opening, c = request.opening, request.opening.decision.inputs.context
         task = await session.scalar(
-            select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            select(Task)
+            .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
         )
         if task is None:
             raise ResourceNotFound("Preview requires its concrete Task")
@@ -189,13 +191,17 @@ class SqlPublicationPreviewChecks:
         ):
             raise InvalidMutation("Publication preview requires its exact acceptance actor")
         task = await session.scalar(
-            select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            select(Task)
+            .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            .execution_options(populate_existing=True)
         )
         release = await session.scalar(
-            select(EmployeeRelease).where(
+            select(EmployeeRelease)
+            .where(
                 EmployeeRelease.tenant_id == c.scope.tenant_id,
                 EmployeeRelease.id == c.release.object_id,
             )
+            .execution_options(populate_existing=True)
         )
         if (
             task is None

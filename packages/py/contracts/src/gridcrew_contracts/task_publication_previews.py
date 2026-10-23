@@ -58,6 +58,9 @@ class TaskPublicationPreviewDispatch(FrozenContract):
     intent: DocumentPublicationIntent
     native: TaskAgentNativeAttempt
     dispatched_at: AwareDatetime
+    send_authorization_protocol: Literal["gridcrew.publication.send.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_native_intent(self) -> Self:

@@ -19,6 +19,7 @@ from gridcrew_contracts.document_publications import (
     DocumentPublicationPreview,
 )
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.publication_authorizations import PUBLICATION_AUTHORIZATION_KIND
 from gridcrew_contracts.task_agent_approval import TaskAgentApprovalDocument
 from gridcrew_contracts.task_publication_previews import PREVIEW_EVIDENCE_KIND
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
@@ -75,10 +76,14 @@ async def test_actual_M1_capture_then_original_approval_preparer_reads_verified_
 ) -> None:
     f = await PreviewFixture.create(monkeypatch)
     calls = transport_double(monkeypatch, f)
-    before = len(f.base.evidence)
+    before = set(f.base.evidence)
     reference = await f.executor.execute(f.request)
     assert calls == ["GET"] and len(f.metadata.uploads) == 3
-    assert len(f.base.evidence) == before + 1 and len(f.database.rows[ArtifactEvidenceLink]) == 3
+    added = [row for identity, row in f.base.evidence.items() if identity not in before]
+    assert sorted(row.source_kind for row in added) == sorted(
+        [PREVIEW_EVIDENCE_KIND, PUBLICATION_AUTHORIZATION_KIND]
+    )
+    assert len(f.database.rows[ArtifactEvidenceLink]) == 3
     assert len(f.database.rows[ToolCall]) == 1
     source = await f.store.prepare(f.request)
     assert reference.target.checksum != source.intent.target_checksum

@@ -16,6 +16,7 @@ from gridcrew_application import (
     InvalidMutation,
     MutationMetadata,
 )
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.capability_identity import (
     capability_operation_id,
     capability_request_hash,
@@ -30,6 +31,7 @@ from gridcrew_contracts.document_publications import (
     DocumentPublicationReceipt,
     publication_checksum,
 )
+from gridcrew_contracts.publication_authorizations import PublicationAuthorizationEnvelope
 from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_contracts.task_publication_dispatches import (
     PUBLICATION_OPERATION,
@@ -43,6 +45,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from gridcrew_persistence.capability_models import ToolCall
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.models import ActivityOperation
+from gridcrew_persistence.publication_authorizations import (
+    SqlPublicationSendAuthorizations,
+    publication_authorization_capture_envelope,
+)
 from gridcrew_persistence.publication_facts import PublicationFacts
 from gridcrew_persistence.publication_write_checks import (
     CheckedPublicationWrite,
@@ -52,8 +58,14 @@ from gridcrew_persistence.tool_operation_budget import used_tool_operations
 
 
 class SqlTaskPublicationDispatches(PublicationFacts):
-    def __init__(self, checks: SqlPublicationWriteChecks) -> None:
+    def __init__(
+        self,
+        checks: SqlPublicationWriteChecks,
+        *,
+        authorizations: SqlPublicationSendAuthorizations | None = None,
+    ) -> None:
         self.checks, self.sessions = checks, checks.sessions
+        self.authorizations = authorizations
 
     async def _lock(self, session: AsyncSession, request: TaskAgentStepRequest) -> None:
         c = request.decision.inputs.context
@@ -195,6 +207,84 @@ class SqlTaskPublicationDispatches(PublicationFacts):
             await self._sends(session, request, operation, intent, checked.write_checksum)
             return checked.permit
 
+    async def _admit_dispatch(
+        self,
+        session: AsyncSession,
+        request: TaskAgentStepRequest,
+        subject: AuthorizationSubject,
+        intent: DocumentPublicationIntent,
+        permit: PublicationPermit,
+        phase: PublicationPhase,
+    ) -> tuple[CheckedPublicationWrite, ActivityOperation, TaskPublicationSendDocument]:
+        if phase == "preview":
+            raise InvalidMutation("Approved publication cannot send a preview")
+        checked = await self.checks.current(session, request, permit.phase)
+        operation, tool = await self._rows(session, request)
+        if (
+            operation is None
+            or tool is None
+            or self._original(operation, tool, request) != (checked.intent, checked.write_checksum)
+            or (subject, intent, permit)
+            != (checked.approved.subject, checked.intent, checked.permit)
+        ):
+            raise InvalidMutation("Publication dispatch source or permissions changed")
+        if (self._preview(operation), operation.first_run_id) != (
+            checked.permit.preview,
+            checked.approved.binding.run_id,
+        ):
+            raise InvalidMutation("Registered preview differs from actual publication authority")
+        rows = await self._sends(session, request, operation, intent, checked.write_checksum)
+        native = await self.checks.native.native_attempt(checked.approved.binding, request)
+        if any(r is not None and r.status == 200 for _, _, r in rows):
+            raise InvalidMutation(
+                "Publication already has a physical receipt; read it without HTTP"
+            )
+        if any(s.phase == phase and s.native == native for _, s, _ in rows):
+            raise IdempotencyConflict(
+                "Publication native attempt already used this physical request"
+            )
+        if phase == "write":
+            if permit.phase != "write" or any(s.phase == "write" for _, s, _ in rows) or not rows:
+                raise InvalidMutation(
+                    "Publication write requires its original verified absence lookup"
+                )
+            _, lookup, observed = rows[-1]
+            if (
+                lookup.phase != "lookup"
+                or lookup.native != native
+                or observed is None
+                or observed.status != 404
+            ):
+                raise InvalidMutation("Publication write has no actual current absence response")
+        c = request.decision.inputs.context
+        if (
+            await used_tool_operations(session, c.scope.tenant_id, c.owner_id) >= 4
+            or len(rows) >= 4
+        ):
+            raise InvalidMutation("Task Tool operation budget is exhausted")
+        ref = request.approval
+        assert ref is not None
+        sent = TaskPublicationSendDocument(
+            registration_operation_id=capability_operation_id(request),
+            publication_operation_id=intent.operation_id,
+            sequence=len(rows) + 1,
+            phase=phase,
+            request_checksum=capability_request_hash(request),
+            intent_checksum=intent.checksum,
+            native=native,
+            actor_principal_id=c.actor_principal_id,
+            approval_id=ref.approval_id,
+            approval_subject_digest=ref.subject_digest,
+            preparation_checksum=ref.preparation_checksum,
+            authorized_at=datetime.now(UTC),
+            send_authorization_protocol="gridcrew.publication.send.v1",
+        )
+        if sent.authorized_at >= min(request.execution_deadline, intent.expires_at):
+            raise InvalidMutation("Publication validity expired before physical authorization")
+        if await session.get(ActivityOperation, (c.scope.tenant_id, sent.operation_id)) is not None:
+            raise IdempotencyConflict("Publication send identity already exists")
+        return checked, operation, sent
+
     async def dispatch(
         self,
         request: TaskAgentStepRequest,
@@ -203,86 +293,56 @@ class SqlTaskPublicationDispatches(PublicationFacts):
         permit: PublicationPermit,
         phase: PublicationPhase,
     ) -> TaskPublicationSendDocument:
-        if phase == "preview":
-            raise InvalidMutation("Approved publication cannot dispatch a new preview")
+        if phase == "preview" or self.authorizations is None:
+            raise InvalidMutation(
+                "Publication dispatch requires its controlled authorization producer"
+            )
+        writer = self.authorizations
+
+        async def sources(session: AsyncSession) -> dict[str, object]:
+            operation, tool = await self._rows(session, request)
+            if operation is None or tool is None:
+                raise InvalidMutation("Publication authorization has no registered request")
+            _, checksum = self._original(operation, tool, request)
+            return await writer.sources(
+                session,
+                request,
+                subject,
+                intent,
+                permit,
+                self.checks.resources,
+                previews=self.checks.previews,
+                write_checksum=checksum,
+            )
+
+        with capture_authorizations(max_checks=4096) as initial:
+            async with self.sessions() as session:
+                original_sources = await sources(session)
+                _, _, original = await self._admit_dispatch(
+                    session, request, subject, intent, permit, phase
+                )
+        envelope = PublicationAuthorizationEnvelope.model_validate(
+            {"iam": publication_authorization_capture_envelope(initial), **original_sources}
+        )
+        prepared = await writer.prepare(request, original, envelope)
         async with self.sessions() as session, session.begin():
             await self._lock(session, request)
-            checked = await self.checks.current(session, request, permit.phase)
-            operation, tool = await self._rows(session, request)
-            if (
-                operation is None
-                or tool is None
-                or self._original(operation, tool, request)
-                != (checked.intent, checked.write_checksum)
-                or (subject, intent, permit)
-                != (checked.approved.subject, checked.intent, checked.permit)
-            ):
-                raise InvalidMutation("Publication dispatch source or permissions changed")
-            if (self._preview(operation), operation.first_run_id) != (
-                checked.permit.preview,
-                checked.approved.binding.run_id,
-            ):
+            with capture_authorizations(max_checks=4096) as final:
+                latest_sources = await sources(session)
+                checked, operation, sent = await self._admit_dispatch(
+                    session, request, subject, intent, permit, phase
+                )
+            if (sent.operation_id, sent.native) != (
+                original.operation_id,
+                original.native,
+            ) or PublicationAuthorizationEnvelope.model_validate(
+                {"iam": publication_authorization_capture_envelope(final), **latest_sources}
+            ) != envelope:
                 raise InvalidMutation(
-                    "Registered preview differs from actual publication authority"
+                    "Publication authority or sources changed during private storage"
                 )
-            rows = await self._sends(session, request, operation, intent, checked.write_checksum)
-            native = await self.checks.native.native_attempt(checked.approved.binding, request)
-            if any(r is not None and r.status == 200 for _, _, r in rows):
-                raise InvalidMutation(
-                    "Publication already has a physical receipt; read it without HTTP"
-                )
-            if any(s.phase == phase and s.native == native for _, s, _ in rows):
-                raise IdempotencyConflict(
-                    "Publication native attempt already used this physical request"
-                )
-            if phase == "write":
-                if (
-                    permit.phase != "write"
-                    or any(s.phase == "write" for _, s, _ in rows)
-                    or not rows
-                ):
-                    raise InvalidMutation(
-                        "Publication write requires its original verified absence lookup"
-                    )
-                _, lookup, observed = rows[-1]
-                if (
-                    lookup.phase != "lookup"
-                    or lookup.native != native
-                    or observed is None
-                    or observed.status != 404
-                ):
-                    raise InvalidMutation(
-                        "Publication write has no actual current absence response"
-                    )
-            c = request.decision.inputs.context
-            if (
-                await used_tool_operations(session, c.scope.tenant_id, c.owner_id) >= 4
-                or len(rows) >= 4
-            ):
-                raise InvalidMutation("Task Tool operation budget is exhausted")
-            ref = request.approval
-            assert ref is not None
-            sent = TaskPublicationSendDocument(
-                registration_operation_id=capability_operation_id(request),
-                publication_operation_id=intent.operation_id,
-                sequence=len(rows) + 1,
-                phase=phase,
-                request_checksum=capability_request_hash(request),
-                intent_checksum=intent.checksum,
-                native=native,
-                actor_principal_id=c.actor_principal_id,
-                approval_id=ref.approval_id,
-                approval_subject_digest=ref.subject_digest,
-                preparation_checksum=ref.preparation_checksum,
-                authorized_at=datetime.now(UTC),
-            )
-            if sent.authorized_at >= min(request.execution_deadline, intent.expires_at):
-                raise InvalidMutation("Publication validity expired before physical authorization")
-            if (
-                await session.get(ActivityOperation, (c.scope.tenant_id, sent.operation_id))
-                is not None
-            ):
-                raise IdempotencyConflict("Publication send identity already exists")
+            await writer.commit(session, request, sent, prepared)
+            c, native = request.decision.inputs.context, sent.native
             session.add(
                 ActivityOperation(
                     tenant_id=c.scope.tenant_id,

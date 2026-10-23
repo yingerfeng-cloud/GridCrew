@@ -16,6 +16,7 @@ from gridcrew_contracts.document_publications import (
 )
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.publication_authorizations import PUBLICATION_AUTHORIZATION_KIND
 from gridcrew_contracts.task_publication_dispatches import (
     PUBLICATION_SEND_OPERATION,
     TaskPublicationResponseDocument,
@@ -57,12 +58,19 @@ async def test_original_completed_approval_and_actual_preview_license_each_physi
 ) -> None:
     f, transport, checked, authority, gateway = await prepared(monkeypatch, tmp_path)
     assert transport.phases == ["preview"]
-    before = len(f.base.evidence), len(f.p.metadata.uploads)
+    before = {identity: row.checksum for identity, row in f.base.evidence.items()}
+    uploads_before = len(f.p.metadata.uploads)
     task_before = {k: v for k, v in vars(f.base.task).items() if k != "_sa_instance_state"}
     actual = await gateway.publish(checked.approved.subject, checked.intent)
     assert isinstance(actual.value, DocumentPublicationReceipt)
     assert transport.phases == ["preview", "lookup", "write"]
-    assert (len(f.base.evidence), len(f.p.metadata.uploads)) == before
+    assert {identity: f.base.evidence[identity].checksum for identity in before} == before
+    added = [row for identity, row in f.base.evidence.items() if identity not in before]
+    assert len(added) == 2 and all(
+        row.source_kind == PUBLICATION_AUTHORIZATION_KIND for row in added
+    )
+    assert {row.verification_details["physical_phase"] for row in added} == {"lookup", "write"}
+    assert len(f.p.metadata.uploads) == uploads_before
     assert await f.store.captured(f.request) == actual
     assert transport.phases == ["preview", "lookup", "write"]
     c = f.request.decision.inputs.context

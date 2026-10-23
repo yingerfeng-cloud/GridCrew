@@ -14,7 +14,9 @@
 
 2026-10-23 的[文档工具原始授权与安全展示](GridCrew_M3_S5_文档工具原始授权与安全展示执行记录.md)完成 343 项软件与 77 项临时回环验证；当时来源为 `c9faa03e9bbfd445c108b71b274afac39f0556aeda3a41c6081143284e028a21`。同一待确认请求和预算范围再次离线绑定，未执行存储或模型操作。
 
-此后的[文件工具读取授权与历史核验](GridCrew_M3_S5_文件工具读取授权与历史核验执行记录.md)覆盖 600 项唯一软件用例；一处测试类型导入调整后，相关 36 项在最终来源复验，生产代码保持。当前来源为 `f929bee3636b5b96c2b8e8387865ca522a34a45886795ea3e8ca0f1ace5fca6c`，同一未用请求继续仅离线更新，未执行存储或模型操作。
+此后的[文件工具读取授权与历史核验](GridCrew_M3_S5_文件工具读取授权与历史核验执行记录.md)覆盖 600 项唯一软件用例；一处测试类型导入调整后，相关 36 项在最终来源复验，生产代码保持。当时来源为 `f929bee3636b5b96c2b8e8387865ca522a34a45886795ea3e8ca0f1ace5fca6c`，同一未用请求继续仅离线更新，未执行存储或模型操作。
+
+最新的[发布工具原始授权与历史核验](GridCrew_M3_S5_发布工具原始授权与历史核验执行记录.md)接通三个物理阶段的原始权限证据和独立读取。当前来源为 `92dd4048aae0f9426d9f135e2b120b48b26b4bc7599baadf21dab441ecb9dbcd`；同一原请求仅离线重新绑定，原执行次数、对象、预算和待确认状态不变。
 
 ## 拟执行的具体范围
 
@@ -27,11 +29,11 @@
 
 ## 可审阅执行包
 
-- 路径：`.tools/m3-calibration-package-20261022/storage-fix-file-authorization-final/`。
+- 路径：`.tools/m3-calibration-package-20261022/storage-fix-publication-authorization-final/`。
 - 准备请求：`c4f121cd-0c2f-4b8f-9c52-d427cef7c13a`。
-- 校准准备计划 SHA：`1d8a9b2a3e3f85f09251460631109c457f0480295660c7f8080c1da71095e70a`。
+- 校准准备计划 SHA：`ed389b01a6a980664f4848382cfbb71342060b18c62b8155ca73a213a9e33fef`。
 - 存储探针键：`development/tenants/ad104a6e-62b5-5382-b8d9-68acd5bf958c/m3-storage-validation/c4f121cd-0c2f-4b8f-9c52-d427cef7c13a/probe.txt`。
-- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-file-authorization-final/execute.py review`。
+- 默认离线审阅：`PYTHONPATH=. .venv/bin/python .tools/m3-calibration-package-20261022/storage-fix-publication-authorization-final/execute.py review`。
 - 获准后顺序为同一入口的 `storage`、`inspect`、`run`；每步要求前一步真实结果，旧原件及已执行目录拒绝覆盖。严格 RunPlan 和内存凭据仅在获准且预检完整的 `run` 中生成。
 
-新包已离线生成和加载，默认 review 仍要求原运行授权；之前的 `storage-fix-document-authorization-final/`、`storage-fix-history-boundary-final/`、`storage-fix-continuation-verified/` 和 `storage-fix-history-boundary-verified/` 保留且未执行。原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。
+新包已离线生成和加载，默认 review 仍要求原运行授权；之前的 `storage-fix-file-authorization-final/`、`storage-fix-document-authorization-final/`、`storage-fix-history-boundary-final/`、`storage-fix-continuation-verified/` 和 `storage-fix-history-boundary-verified/` 保留且未执行。原 `storage-fix-next/` 包及其校准计划 `475ed288f85c3e349fbe2f7b19e78512cefc02ccacd05a11a805ed66778d1e30` 原样保留且未执行。刷新脚本核对原请求、对象、身份、资金及全部准备文件，仅允许来源摘要与新目录引用变化，并禁止网络连接、子进程和模型凭据读取。没有原桶写入、新 Task 或新模型请求。后续修复若改变来源，先更新包及记录，保持本方案相同对象／次数／费用边界；不能以此增加运行次数。

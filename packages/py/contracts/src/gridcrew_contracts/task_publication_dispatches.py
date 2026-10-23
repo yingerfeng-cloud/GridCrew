@@ -27,6 +27,9 @@ class TaskPublicationSendDocument(FrozenContract):
     approval_subject_digest: Checksum
     preparation_checksum: Checksum
     authorized_at: AwareDatetime
+    send_authorization_protocol: Literal["gridcrew.publication.send.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def operation_id(self) -> UUID:
