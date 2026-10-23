@@ -65,6 +65,7 @@ from gridcrew_persistence.task_agent_control_facts import (
 )
 from gridcrew_persistence.task_agent_delivery_publication import lock_delivery_operation
 from gridcrew_persistence.task_agent_handoffs import read_handoff_preparation
+from gridcrew_persistence.task_agent_registration import capture_result_registration
 from gridcrew_persistence.task_publication_recovery import SqlTaskPublicationRecovery
 
 _ACTION = "abandon_agent_delivery"
@@ -166,9 +167,8 @@ class SqlTaskAgentControlStore:
     async def record_result(
         self, payload: RecordTaskResultInput, *, namespace: str, workflow_id: str, run_id: str
     ) -> PrepareTaskActivityResult:
-        request = TaskWorkflowInput.model_validate_json(
-            payload.request.model_dump_json(), strict=True
-        )
+        payload = RecordTaskResultInput.model_validate_json(payload.model_dump_json(), strict=True)
+        request = payload.request
         identity = task_delivery_operation_id(request.tenant_id, request.task_id)
         async with self._sessions() as session, session.begin():
             await lock_delivery_operation(session, identity)
@@ -196,21 +196,30 @@ class SqlTaskAgentControlStore:
                     session, context, facts.proof.decision.identity.input_revision
                 ),
             )
+            result = PrepareTaskActivityResult(
+                task_id=context.task.id,
+                input_digest=facts.proof.decision.identity.input_digest,
+                employee_release_checksum=context.release.checksum,
+                input_count=1 + len(context.manifest.sources),
+            )
+            event_id = f"activity:agent-record:{identity}"
+            await capture_result_registration(
+                session,
+                context,
+                payload,
+                result,
+                input_revision=facts.proof.decision.identity.input_revision,
+                source_event_id=event_id,
+            )
             await self._event(
                 session,
                 context,
                 request,
                 state="result_recorded",
                 progress=95,
-                event_id=f"activity:agent-record:{identity}",
+                event_id=event_id,
             )
-            manifest = context.manifest
-            return PrepareTaskActivityResult(
-                task_id=context.task.id,
-                input_digest=facts.proof.decision.identity.input_digest,
-                employee_release_checksum=context.release.checksum,
-                input_count=1 + len(manifest.sources),
-            )
+            return result
 
     async def compensate_result(
         self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str

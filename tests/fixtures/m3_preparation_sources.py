@@ -42,6 +42,7 @@ from gridcrew_contracts.task_agent_checkpoint import (
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
+from gridcrew_contracts.task_agent_registration import REGISTRATION_OPERATION
 from gridcrew_contracts.task_agent_resume import (
     TaskAgentResumeDocument,
     TaskAgentResumeRequest,
@@ -51,7 +52,12 @@ from gridcrew_contracts.task_commands import InputRevisionOutcome
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
-from gridcrew_persistence.models import ActivityOperation, Task, TemporalDispatchRecord
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    ExecutionTimelineEvent,
+    Task,
+    TemporalDispatchRecord,
+)
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.sql import operators
 from sqlalchemy.sql.elements import BindParameter, BooleanClauseList, Grouping
@@ -129,6 +135,11 @@ class PreparationSourcesFixture:
         )
         self.operations: list[ActivityOperation] = []
         self.start_dispatches: list[TemporalDispatchRecord] = []
+        self.timeline: list[ExecutionTimelineEvent] = []
+        self.registration_reads = 0
+        self.on_registration: Callable[[int], None] | None = None
+        self.timeline_reads = 0
+        self.on_timeline: Callable[[int], None] | None = None
         self.start_reads = 0
         self.on_start: Callable[[int], None] | None = None
         self.sql_reads = 0
@@ -436,7 +447,7 @@ class PreparationSourcesFixture:
         assert cls is ActivityOperation
         return next((r for r in self.operations if (r.tenant_id, r.operation_id) == identity), None)
 
-    async def scalars(self, query: Any) -> tuple[ActivityOperation, ...]:
+    async def scalars(self, query: Any) -> tuple[Any, ...]:
         """Evaluate the actual SELECT clauses; no preparation validation occurs here."""
 
         def value(expression: Any, row: Any) -> Any:
@@ -459,13 +470,25 @@ class PreparationSourcesFixture:
             return getattr(row, expression.key)
 
         kind = query.column_descriptions[0]["entity"]
-        assert kind in {ActivityOperation, TemporalDispatchRecord}
+        assert kind in {ActivityOperation, TemporalDispatchRecord, ExecutionTimelineEvent}
         assert query._for_update_arg is None
         if kind is TemporalDispatchRecord:
             self.start_reads += 1
             if self.on_start:
                 self.on_start(self.start_reads)
             rows: list[Any] = self.start_dispatches[:]
+        elif kind is ExecutionTimelineEvent:
+            self.timeline_reads += 1
+            if self.on_timeline:
+                self.on_timeline(self.timeline_reads)
+            rows = self.timeline[:]
+        elif REGISTRATION_OPERATION in [
+            value for value in query.compile().params.values() if isinstance(value, str)
+        ]:
+            self.registration_reads += 1
+            if self.on_registration:
+                self.on_registration(self.registration_reads)
+            rows = self.operations[:]
         else:
             self.sql_reads += 1
             self.queries.append(query)

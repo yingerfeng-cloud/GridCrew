@@ -5715,6 +5715,9 @@ export interface components {
       history_preparation_contents?:
         | components["schemas"]["HistoryPreparationContentObservation"]
         | null;
+      history_registration_contents?:
+        | components["schemas"]["HistoryRegistrationContentObservation"]
+        | null;
       history_task_input_contents?:
         | components["schemas"]["HistoryTaskInputContentObservation"]
         | null;
@@ -7226,6 +7229,76 @@ export interface components {
        */
       violation_codes: components["schemas"]["PreparationViolation"][];
     };
+    /** HistoryRegistrationCarrierCounts */
+    HistoryRegistrationCarrierCounts: {
+      carrier: components["schemas"]["RegistrationCarrier"];
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryRegistrationContentObservation */
+    HistoryRegistrationContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryRegistrationCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-registration-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-registration-contents.v1";
+      /** Registration Source Checksum */
+      registration_source_checksum: string;
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["RegistrationUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["RegistrationViolation"][];
+    };
     /** HistoryTaskInputCarrierCounts */
     HistoryTaskInputCarrierCounts: {
       carrier: components["schemas"]["TaskInputCarrier"];
@@ -8227,6 +8300,20 @@ export interface components {
        */
       source_read_id: string;
     };
+    /** @enum {string} */
+    RegistrationCarrier: "registration_request" | "registration_result";
+    /** @enum {string} */
+    RegistrationUnverified:
+      | "registration_request_native_unavailable"
+      | "registration_request_original_unavailable"
+      | "registration_result_native_unavailable"
+      | "registration_result_original_unavailable"
+      | "registration_inventory_empty"
+      | "registration_original_inventory_unmatched";
+    /** @enum {string} */
+    RegistrationViolation:
+      | "registration_request_differs_original"
+      | "registration_result_differs_original";
     /** RegistryBindingRequirement */
     RegistryBindingRequirement: {
       /** Binding Id */

@@ -10,6 +10,9 @@ from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
 from gridcrew_contracts.evaluation_history_preparations import HistoryPreparationContentObservation
+from gridcrew_contracts.evaluation_history_registrations import (
+    HistoryRegistrationContentObservation,
+)
 from gridcrew_contracts.evaluation_history_task_inputs import HistoryTaskInputContentObservation
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
@@ -101,6 +104,9 @@ class EvaluationCaseJudgment(FrozenContract):
         default=None, exclude_if=lambda value: value is None
     )
     history_task_input_contents: HistoryTaskInputContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    history_registration_contents: HistoryRegistrationContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     normal_routing_case: Annotated[bool, Field(strict=True)]
@@ -212,6 +218,30 @@ class EvaluationCaseJudgment(FrozenContract):
                 != "failed"
             ):
                 raise ValueError("Known original Task input differences must remain failed")
+        registration = self.history_registration_contents
+        if registration is not None:
+            if (
+                registration.run_id,
+                registration.run_checksum,
+                registration.round_number,
+                registration.case_id,
+                registration.task_id,
+                registration.native_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+            ):
+                raise ValueError("History registration belongs to another original case")
+            if (
+                registration.status == "differs_original"
+                and next(item for item in self.assertions if item.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original registration differences must remain failed")
         return self
 
 
