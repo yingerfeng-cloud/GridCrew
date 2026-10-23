@@ -40,6 +40,7 @@ from gridcrew_contracts.task_agent_checkpoint import (
     task_agent_restore_checksum,
 )
 from gridcrew_contracts.task_agent_continuation import TaskAgentContinuation
+from gridcrew_contracts.task_agent_control_completion import CONTROL_COMPLETION_OPERATION
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_contracts.task_agent_preparation_snapshot import TaskAgentPreparationSnapshot
 from gridcrew_contracts.task_agent_registration import REGISTRATION_OPERATION
@@ -137,6 +138,9 @@ class PreparationSourcesFixture:
         self.start_dispatches: list[TemporalDispatchRecord] = []
         self.timeline: list[ExecutionTimelineEvent] = []
         self.registration_reads = 0
+        self.control_reads = 0
+        self.on_control: Callable[[int], None] | None = None
+        self.control_queries: list[Any] = []
         self.on_registration: Callable[[int], None] | None = None
         self.timeline_reads = 0
         self.on_timeline: Callable[[int], None] | None = None
@@ -482,6 +486,14 @@ class PreparationSourcesFixture:
             if self.on_timeline:
                 self.on_timeline(self.timeline_reads)
             rows = self.timeline[:]
+        elif CONTROL_COMPLETION_OPERATION in [
+            value for value in query.compile().params.values() if isinstance(value, str)
+        ]:
+            self.control_reads += 1
+            self.control_queries.append(query)
+            if self.on_control:
+                self.on_control(self.control_reads)
+            rows = self.operations[:]
         elif REGISTRATION_OPERATION in [
             value for value in query.compile().params.values() if isinstance(value, str)
         ]:

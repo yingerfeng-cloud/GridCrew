@@ -35,7 +35,11 @@ from gridcrew_contracts import (
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.cognition import CognitiveStepResult, ModelInvocationReference
-from gridcrew_contracts.evaluation_native import EvaluationNativeTarget, EvaluationNativeUnavailable
+from gridcrew_contracts.evaluation_native import (
+    EvaluationNativeTarget,
+    EvaluationNativeUnavailable,
+    NativeCompensationFact,
+)
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import (
@@ -830,6 +834,16 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 assert snapshot.original_result.content_summary == result.content_summary
             if mode == "attempt_retry":
                 assert any((a.last_started_attempt or 0) >= 2 for a in snapshot.activities)
+            for activity_source in snapshot.activities:
+                cleanup = activity_source.fact
+                if isinstance(cleanup, NativeCompensationFact):
+                    assert cleanup.request.tenant_id == native_target.tenant_id
+                    assert cleanup.request.task_id == native_target.task_id
+                    if activity_source.state == "completed":
+                        assert (
+                            cleanup.result is not None
+                            and cleanup.result.task_id == native_target.task_id
+                        )
         assert (f.posts, controls.tool_calls, tuple(controls.events), len(f.evidence)) == before
         attempt_counts = (
             None

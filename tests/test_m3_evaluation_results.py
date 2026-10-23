@@ -47,6 +47,10 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
     registrations = [case.history_registration_contents for case in result.judgment.cases]
     assert len(registrations) == 180 and all(item is not None for item in registrations)
     assert all(item.status == "not_recheckable" for item in registrations if item is not None)
+    controls = [case.history_control_contents for case in result.judgment.cases]
+    assert len(controls) == 180 and all(
+        item is not None and item.status == "not_applicable" for item in controls
+    )
     bodies = [row.body for row in f.x.f.rows[EvaluationCaseResult]]
     assert len(bodies) == 180
     for body in bodies:
@@ -59,6 +63,8 @@ async def test_new_task_input_observation_is_persisted_and_reauthorized_without_
         registration = body["history_registration_contents"]
         assert isinstance(registration, dict)
         assert {"request", "result", "document", "registration"}.isdisjoint(registration)
+        control = body["history_control_contents"]
+        assert isinstance(control, dict) and {"request", "result", "document"}.isdisjoint(control)
     previous = port.reads
     assert await f.service.get(f.x.f.subject, result.receipt.document.result_id) == result
     assert port.reads > previous

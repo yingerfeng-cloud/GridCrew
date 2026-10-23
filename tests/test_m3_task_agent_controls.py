@@ -15,6 +15,10 @@ from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_application.task_input_revisions import task_agent_revision_digest
 from gridcrew_contracts import RecordTaskResultInput
 from gridcrew_contracts.task_agent import TaskAgentInputRequirement
+from gridcrew_contracts.task_agent_control_completion import (
+    CONTROL_COMPLETION_OPERATION,
+    TaskAgentControlCompletion,
+)
 from gridcrew_contracts.task_agent_input_values import (
     TaskAgentInputRequestSchema,
     TaskAgentInputValues,
@@ -320,6 +324,14 @@ async def test_pending_unknown_receipt_does_not_claim_successful_compensation(
     operation.result_digest = "f" * 64
     await f.store.mark_pending(f.request, **f.identity)
     assert operation.state == "outcome_unknown"
+    completion = TaskAgentControlCompletion.model_validate(
+        next(
+            row
+            for row in sql.rows[ActivityOperation]
+            if row.operation_type == CONTROL_COMPLETION_OPERATION
+        ).external_receipt
+    )
+    assert completion.delivery_state == "outcome_unknown" and completion.result is None
     with pytest.raises(ResourceConflict):
         await f.store.compensate_result(f.request, **f.identity)
     assert not sql.rows.get(CompensationReceipt)
@@ -340,12 +352,24 @@ async def test_generic_prepare_time_cancel_routes_by_actual_assembled_release(
     )
     before = [o.operation_type for o in sql.rows.get(ActivityOperation, [])]
     if pending:
-        await generic.mark_pending(f.request, **f.identity)
+        await generic.mark_pending(f.request, **f.identity, native_activity_id="generic-control")
     else:
         assert (
-            await generic.compensate_inspection(f.request, **f.identity)
+            await generic.compensate_inspection(
+                f.request, **f.identity, native_activity_id="generic-control"
+            )
         ).outcome == "no_delivery"
-    assert [o.operation_type for o in sql.rows[ActivityOperation]] == [*before, "agent_delivery"]
+    assert [o.operation_type for o in sql.rows[ActivityOperation]] == [
+        *before,
+        "agent_delivery",
+        CONTROL_COMPLETION_OPERATION,
+    ]
+    completion = TaskAgentControlCompletion.model_validate(
+        sql.rows[ActivityOperation][-1].external_receipt
+    )
+    assert completion.kind == ("pending" if pending else "compensate")
+    assert completion.task_request == f.request
+    assert completion.activity_id == "generic-control"
 
 
 @pytest.mark.parametrize("model", [CompensationReceipt, AuditEvent, OutboxEvent, Evidence])

@@ -4343,6 +4343,29 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** @enum {string} */
+    ControlCarrier:
+      | "compensate_request"
+      | "compensate_result"
+      | "pending_request"
+      | "pending_result";
+    /** @enum {string} */
+    ControlUnverified:
+      | "compensate_request_native_unavailable"
+      | "compensate_request_original_unavailable"
+      | "compensate_result_native_unavailable"
+      | "compensate_result_original_unavailable"
+      | "pending_request_native_unavailable"
+      | "pending_request_original_unavailable"
+      | "pending_result_native_unavailable"
+      | "pending_result_original_unavailable"
+      | "control_original_inventory_unmatched";
+    /** @enum {string} */
+    ControlViolation:
+      | "compensate_request_differs_original"
+      | "compensate_result_differs_original"
+      | "pending_request_differs_original"
+      | "pending_result_differs_original";
     /** CreateAccessRoleRequest */
     CreateAccessRoleRequest: {
       /** Business Key */
@@ -5711,6 +5734,7 @@ export interface components {
       delivery_source_checksum?: string | null;
       /** Expectation Checksum */
       expectation_checksum: string;
+      history_control_contents?: components["schemas"]["HistoryControlContentObservation"] | null;
       history_delivery_contents?: components["schemas"]["HistoryDeliveryContentObservation"] | null;
       history_preparation_contents?:
         | components["schemas"]["HistoryPreparationContentObservation"]
@@ -7059,6 +7083,76 @@ export interface components {
       trace_id: string;
       /** Version */
       version: string;
+    };
+    /** HistoryControlCarrierCounts */
+    HistoryControlCarrierCounts: {
+      carrier: components["schemas"]["ControlCarrier"];
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryControlContentObservation */
+    HistoryControlContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryControlCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /** Control Source Checksum */
+      control_source_checksum: string;
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-control-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-control-contents.v1";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "not_applicable" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["ControlUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["ControlViolation"][];
     };
     /** HistoryDeliveryContentObservation */
     HistoryDeliveryContentObservation: {

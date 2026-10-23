@@ -13,6 +13,7 @@ from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentRestoreDocument
+from gridcrew_contracts.task_agent_control_completion import TaskAgentControlCompletion
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_contracts.task_agent_registration import TaskAgentResultRegistration
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeDocument
@@ -179,6 +180,54 @@ class HistoricalTaskRegistration(FrozenContract):
             raise ValueError("Registration receipt belongs to another original Run")
 
 
+class HistoricalTaskControlCompletion(FrozenContract):
+    operation_id: UUID
+    receipt_checksum: Checksum
+    row_checksum: Checksum
+    document: TaskAgentControlCompletion = Field(repr=False)
+
+    @model_validator(mode="after")
+    def original_receipt(self) -> Self:
+        if self.document.operation_id != self.operation_id or (
+            hashlib.sha256(assembly_bytes(self.document.model_dump(mode="json"))).hexdigest()
+            != self.receipt_checksum
+        ):
+            raise ValueError("Historical control completion differs from its original receipt")
+        return self
+
+    def validate_target(self, target: EvaluationNativeTarget) -> None:
+        doc = self.document
+        request = doc.task_request
+        if (
+            doc.scope.tenant_id,
+            doc.scope.organization_id,
+            doc.scope.workspace_id,
+            request.task_id,
+            doc.actor_principal_id,
+            doc.namespace,
+            doc.workflow_id,
+            doc.run_id,
+            doc.workflow_build_id,
+            doc.release_checksum,
+            request.run_generation,
+            request.parent_run_id,
+        ) != (
+            target.tenant_id,
+            target.organization_id,
+            target.workspace_id,
+            target.task_id,
+            target.execution_principal_id,
+            target.namespace,
+            target.workflow_id,
+            target.run_id,
+            target.workflow_build_id,
+            target.release_checksum,
+            target.run_generation,
+            target.parent_run_id,
+        ):
+            raise ValueError("Control completion belongs to another original Run")
+
+
 class EvaluationCasePreparationSources(FrozenContract):
     profile: Literal["gridcrew.evaluation.case-preparation-sources.v1"] = (
         "gridcrew.evaluation.case-preparation-sources.v1"
@@ -197,6 +246,9 @@ class EvaluationCasePreparationSources(FrozenContract):
     registration: HistoricalTaskRegistration | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    controls: tuple[HistoricalTaskControlCompletion, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda value: not value, repr=False
+    )
 
     @model_validator(mode="after")
     def one_original_owner(self) -> Self:
@@ -211,4 +263,8 @@ class EvaluationCasePreparationSources(FrozenContract):
             self.registration.document.request.request.task_id != self.task_id
         ):
             raise ValueError("Original registration belongs to another Task")
+        if len({item.operation_id for item in self.controls}) != len(self.controls) or any(
+            item.document.task_request.task_id != self.task_id for item in self.controls
+        ):
+            raise ValueError("Control completions require unique originals of the same Task")
         return self

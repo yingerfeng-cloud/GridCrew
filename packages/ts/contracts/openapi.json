@@ -2556,6 +2556,38 @@
         "title": "ConnectorTargetChoices",
         "type": "object"
       },
+      "ControlCarrier": {
+        "enum": [
+          "compensate_request",
+          "compensate_result",
+          "pending_request",
+          "pending_result"
+        ],
+        "type": "string"
+      },
+      "ControlUnverified": {
+        "enum": [
+          "compensate_request_native_unavailable",
+          "compensate_request_original_unavailable",
+          "compensate_result_native_unavailable",
+          "compensate_result_original_unavailable",
+          "pending_request_native_unavailable",
+          "pending_request_original_unavailable",
+          "pending_result_native_unavailable",
+          "pending_result_original_unavailable",
+          "control_original_inventory_unmatched"
+        ],
+        "type": "string"
+      },
+      "ControlViolation": {
+        "enum": [
+          "compensate_request_differs_original",
+          "compensate_result_differs_original",
+          "pending_request_differs_original",
+          "pending_result_differs_original"
+        ],
+        "type": "string"
+      },
       "CreateAccessRoleRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5749,6 +5781,16 @@
             "title": "Expectation Checksum",
             "type": "string"
           },
+          "history_control_contents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryControlContentObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "history_delivery_contents": {
             "anyOf": [
               {
@@ -8889,6 +8931,155 @@
           "request_id"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HistoryControlCarrierCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier": {
+            "$ref": "#/components/schemas/ControlCarrier"
+          },
+          "expected": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "matched": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Matched",
+            "type": "integer"
+          },
+          "observed": {
+            "maximum": 8192.0,
+            "minimum": 0.0,
+            "title": "Observed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "carrier",
+          "expected",
+          "observed",
+          "matched"
+        ],
+        "title": "HistoryControlCarrierCounts",
+        "type": "object"
+      },
+      "HistoryControlContentObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "carriers": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryControlCarrierCounts"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Carriers",
+            "type": "array"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Case Privacy",
+            "type": "string"
+          },
+          "control_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Control Source Checksum",
+            "type": "string"
+          },
+          "full_history_privacy": {
+            "const": "not_established",
+            "default": "not_established",
+            "title": "Full History Privacy",
+            "type": "string"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.history-control-contents.v1",
+            "default": "gridcrew.evaluation.history-control-contents.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_applicable",
+              "differs_original",
+              "not_recheckable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "unverified_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ControlUnverified"
+            },
+            "maxItems": 9,
+            "title": "Unverified Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violation_codes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ControlViolation"
+            },
+            "maxItems": 4,
+            "title": "Violation Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "native_source_checksum",
+          "control_source_checksum",
+          "verifier_checksum",
+          "carriers",
+          "status"
+        ],
+        "title": "HistoryControlContentObservation",
         "type": "object"
       },
       "HistoryDeliveryContentObservation": {

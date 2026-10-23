@@ -22,7 +22,7 @@ from gridcrew_temporal_workflows.task_agent import (
     RECORD_RESULT,
 )
 from temporalio import activity
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
 from gridcrew_worker_tool.task_activities import _activity_error
 
@@ -84,6 +84,8 @@ class TaskAgentControlActivities:
             return await self._store.record_result(
                 payload, namespace=namespace, workflow_id=workflow_id, run_id=run_id
             )
+        except (asyncio.CancelledError, CancelledError):
+            raise
         except Exception as error:
             raise _activity_error(error) from None
         finally:
@@ -97,8 +99,14 @@ class TaskAgentControlActivities:
         pulse = asyncio.create_task(_heartbeat())
         try:
             return await self._store.compensate_result(
-                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=activity.info().activity_id,
             )
+        except (asyncio.CancelledError, CancelledError):
+            raise
         except Exception as error:
             raise _activity_error(error) from None
         finally:
@@ -112,8 +120,14 @@ class TaskAgentControlActivities:
         pulse = asyncio.create_task(_heartbeat())
         try:
             await self._store.mark_pending(
-                payload.request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                payload.request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=activity.info().activity_id,
             )
+        except (asyncio.CancelledError, CancelledError):
+            raise
         except Exception as error:
             raise _activity_error(error) from None
         finally:

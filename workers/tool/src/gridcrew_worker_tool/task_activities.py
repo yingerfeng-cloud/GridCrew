@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
 
 from gridcrew_contracts import (
@@ -26,7 +27,7 @@ from gridcrew_temporal_workflows import (
 )
 from gridcrew_temporal_workflows.task_agent import CHECKPOINT, RESTORE, RESUME_INPUT
 from temporalio import activity
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
 if TYPE_CHECKING:
     from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
@@ -138,26 +139,38 @@ class TaskControlActivities:
     @activity.defn(name=TASK_COMPENSATE_ACTIVITY_NAME)
     async def compensate_result(self, request: TaskWorkflowInput) -> CompensateTaskResult:
         namespace, workflow_id, run_id = _execution_identity()
-        activity.heartbeat({"phase": "compensate-result", "task_id": str(request.task_id)})
         try:
+            activity.heartbeat({"phase": "compensate-result", "task_id": str(request.task_id)})
             return await self._compensation.compensate_inspection(
-                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=activity.info().activity_id,
             )
+        except (asyncio.CancelledError, CancelledError):
+            raise
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
     @activity.defn(name=TASK_COMPENSATION_PENDING_ACTIVITY_NAME)
     async def mark_compensation_pending(self, request: MarkTaskCompensationPendingInput) -> None:
         namespace, workflow_id, run_id = _execution_identity()
-        activity.heartbeat(
-            {"phase": "compensation-pending", "task_id": str(request.request.task_id)}
-        )
         try:
-            await self._compensation.mark_pending(
-                request.request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            activity.heartbeat(
+                {"phase": "compensation-pending", "task_id": str(request.request.task_id)}
             )
+            await self._compensation.mark_pending(
+                request.request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=activity.info().activity_id,
+            )
+        except (asyncio.CancelledError, CancelledError):
+            raise
         except Exception as error:
-            raise _activity_error(error) from error
+            raise _activity_error(error) from None
 
 
 def _execution_identity() -> tuple[str, str, str]:

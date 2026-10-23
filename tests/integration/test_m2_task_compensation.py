@@ -110,14 +110,24 @@ class _LostCompensationReply(SqlTaskCompensationStore):
         namespace: str,
         workflow_id: str,
         run_id: str,
+        native_activity_id: str | None = None,
     ) -> CompensateTaskResult:
         if self.owned_task_id is not None and request.task_id != self.owned_task_id:
             return await SqlTaskCompensationStore.compensate_inspection(
-                self, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                self,
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=native_activity_id,
             )
         self.calls += 1
         result = await super().compensate_inspection(
-            request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            request,
+            namespace=namespace,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            native_activity_id=native_activity_id,
         )
         if self.calls == 1:
             raise OSError("injected lost completion reply after compensation committed")
@@ -152,17 +162,32 @@ class _FailedUntilReleased(_LostCompensationReply):
     failed_calls = 0
 
     async def compensate_inspection(
-        self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
+        self,
+        request: TaskWorkflowInput,
+        *,
+        namespace: str,
+        workflow_id: str,
+        run_id: str,
+        native_activity_id: str | None = None,
     ) -> CompensateTaskResult:
         if self.owned_task_id is not None and request.task_id != self.owned_task_id:
             return await SqlTaskCompensationStore.compensate_inspection(
-                self, request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                self,
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=native_activity_id,
             )
         if not self.released:
             self.failed_calls += 1
             raise OSError("injected unavailable compensation persistence")
         return await super().compensate_inspection(
-            request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+            request,
+            namespace=namespace,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            native_activity_id=native_activity_id,
         )
 
 

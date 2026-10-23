@@ -56,6 +56,7 @@ from gridcrew_persistence.models import (
     Task,
 )
 from gridcrew_persistence.task_agent_approval_cancellation import SqlTaskAgentApprovalCancellation
+from gridcrew_persistence.task_agent_control_completions import capture_control_completion
 from gridcrew_persistence.task_agent_control_facts import (
     TaskAgentControlContext,
     delivered_facts,
@@ -222,7 +223,13 @@ class SqlTaskAgentControlStore:
             return result
 
     async def compensate_result(
-        self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
+        self,
+        request: TaskWorkflowInput,
+        *,
+        namespace: str,
+        workflow_id: str,
+        run_id: str,
+        native_activity_id: str | None = None,
     ) -> CompensateTaskResult:
         request = TaskWorkflowInput.model_validate_json(request.model_dump_json(), strict=True)
         identity, compensation_id = (
@@ -293,6 +300,15 @@ class SqlTaskAgentControlStore:
                 ):
                     raise ResourceConflict("Agent compensation receipt cannot be verified")
                 await self._record_compensation(session, context, request, result)
+                await capture_control_completion(
+                    session,
+                    context,
+                    "compensate",
+                    request,
+                    operation,
+                    result,
+                    native_activity_id=native_activity_id,
+                )
                 return result
             if operation is not None and operation.state not in {
                 "claimed",
@@ -360,6 +376,15 @@ class SqlTaskAgentControlStore:
             )
             await session.flush()
             await self._record_compensation(session, context, request, result)
+            await capture_control_completion(
+                session,
+                context,
+                "compensate",
+                request,
+                operation,
+                result,
+                native_activity_id=native_activity_id,
+            )
             return result
 
     @staticmethod
@@ -571,7 +596,13 @@ class SqlTaskAgentControlStore:
             )
 
     async def mark_pending(
-        self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
+        self,
+        request: TaskWorkflowInput,
+        *,
+        namespace: str,
+        workflow_id: str,
+        run_id: str,
+        native_activity_id: str | None = None,
     ) -> None:
         request = TaskWorkflowInput.model_validate_json(request.model_dump_json(), strict=True)
         identity = task_delivery_operation_id(request.tenant_id, request.task_id)
@@ -639,6 +670,15 @@ class SqlTaskAgentControlStore:
                     or (facts is not None and facts.artifact.status != "disabled")
                 ):
                     raise ResourceConflict("Completed Agent cleanup has no valid receipt")
+                await capture_control_completion(
+                    session,
+                    context,
+                    "pending",
+                    request,
+                    operation,
+                    None,
+                    native_activity_id=native_activity_id,
+                )
                 return
             elif operation.state in {"claimed", "applied"}:
                 present = operation.external_receipt is not None
@@ -661,6 +701,15 @@ class SqlTaskAgentControlStore:
                 detail="compensation_activity_failed",
             )
             await session.flush()
+            await capture_control_completion(
+                session,
+                context,
+                "pending",
+                request,
+                operation,
+                None,
+                native_activity_id=native_activity_id,
+            )
 
     @staticmethod
     def _fence(

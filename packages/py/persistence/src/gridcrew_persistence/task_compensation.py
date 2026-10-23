@@ -87,11 +87,16 @@ class SqlTaskCompensationStore:
         namespace: str,
         workflow_id: str,
         run_id: str,
+        native_activity_id: str | None = None,
     ) -> CompensateTaskResult:
         if await self._is_agent_task(request):
             assert self._agent_controls is not None
             return await self._agent_controls.compensate_result(
-                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=native_activity_id,
             )
         operation_id = inspection_operation_id(request)
         compensation_id = uuid5(NAMESPACE_URL, f"gridcrew/m2/{operation_id}/{_ACTION}/v1")
@@ -335,11 +340,16 @@ class SqlTaskCompensationStore:
         namespace: str,
         workflow_id: str,
         run_id: str,
+        native_activity_id: str | None = None,
     ) -> None:
         if await self._is_agent_task(request):
             assert self._agent_controls is not None
             await self._agent_controls.mark_pending(
-                request, namespace=namespace, workflow_id=workflow_id, run_id=run_id
+                request,
+                namespace=namespace,
+                workflow_id=workflow_id,
+                run_id=run_id,
+                native_activity_id=native_activity_id,
             )
             return
         operation_id = inspection_operation_id(request)

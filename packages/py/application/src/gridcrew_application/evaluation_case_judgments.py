@@ -48,6 +48,7 @@ from gridcrew_application.evaluation_approval_authorizations import approval_aut
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
+from gridcrew_application.evaluation_history_controls import observe_history_control_contents
 from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
 from gridcrew_application.evaluation_history_preparations import (
     observe_history_preparation_contents,
@@ -120,6 +121,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
                         "evaluation_history_task_inputs.py",
+                        "evaluation_history_controls.py",
                         "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "evaluation_message_sources.py",
@@ -157,6 +159,8 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
                         "evaluation_history_task_inputs.py",
+                        "evaluation_history_controls.py",
+                        "task_agent_control_completion.py",
                         "evaluation_run_registrations.py",
                         "evaluation_history_registrations.py",
                         "task_agent_registration.py",
@@ -195,6 +199,9 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_registration_sources.py",
                         "task_agent_registration.py",
                         "task_agent_controls.py",
+                        "task_agent_control_completions.py",
+                        "evaluation_control_completions.py",
+                        "task_compensation.py",
                         "task_agent_control_facts.py",
                         "dispatch.py",
                         "evaluation_task_start_sources.py",
@@ -202,7 +209,10 @@ def case_judgment_verifier_checksum() -> str:
                     ),
                 ),
                 ("gridcrew_dispatcher", ("main.py",)),
-                ("gridcrew_worker_tool", ("task_agent_controls.py", "task_runs.py")),
+                (
+                    "gridcrew_worker_tool",
+                    ("task_agent_controls.py", "task_runs.py", "task_activities.py"),
+                ),
             )
             for name in names
         }
@@ -504,6 +514,14 @@ def adjudicate_original_case(
         if preparations is not None
         else None
     )
+    history_control_contents = (
+        observe_history_control_contents(native, preparations) if preparations is not None else None
+    )
+    if (
+        history_control_contents is not None
+        and history_control_contents.status == "differs_original"
+    ):
+        privacy_status = "failed"
     if history_registration_contents is not None and (
         history_registration_contents.status == "differs_original"
     ):
@@ -717,6 +735,9 @@ def adjudicate_original_case(
         else "evaluation.judgment.original_history_registration_content_violation"
         if history_registration_contents is not None
         and history_registration_contents.status == "differs_original"
+        else "evaluation.judgment.original_history_control_content_violation"
+        if history_control_contents is not None
+        and history_control_contents.status == "differs_original"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -756,6 +777,7 @@ def adjudicate_original_case(
         history_preparation_contents=history_preparation_contents,
         history_task_input_contents=history_task_input_contents,
         history_registration_contents=history_registration_contents,
+        history_control_contents=history_control_contents,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

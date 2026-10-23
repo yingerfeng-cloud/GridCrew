@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
 from gridcrew_contracts.evaluation_history_preparations import HistoryPreparationContentObservation
 from gridcrew_contracts.evaluation_history_registrations import (
@@ -107,6 +108,9 @@ class EvaluationCaseJudgment(FrozenContract):
         default=None, exclude_if=lambda value: value is None
     )
     history_registration_contents: HistoryRegistrationContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    history_control_contents: HistoryControlContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     normal_routing_case: Annotated[bool, Field(strict=True)]
@@ -242,6 +246,30 @@ class EvaluationCaseJudgment(FrozenContract):
                 != "failed"
             ):
                 raise ValueError("Known original registration differences must remain failed")
+        controls = self.history_control_contents
+        if controls is not None:
+            if (
+                controls.run_id,
+                controls.run_checksum,
+                controls.round_number,
+                controls.case_id,
+                controls.task_id,
+                controls.native_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+            ):
+                raise ValueError("History control contents belong to another original case")
+            if (
+                controls.status == "differs_original"
+                and next(item for item in self.assertions if item.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original control content differences must remain failed")
         return self
 
 

@@ -18,7 +18,9 @@ from gridcrew_contracts.evaluation_history_boundary import (
 )
 from gridcrew_contracts.evaluation_timings import NativeRunTiming
 from gridcrew_contracts.execution import (
+    CompensateTaskResult,
     InspectTaskArtifactResult,
+    MarkTaskCompensationPendingInput,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
     TaskWorkflowInput,
@@ -199,6 +201,18 @@ class NativeRunRegistrationFact(FrozenContract):
     result_is_none: Annotated[bool, Field(strict=True)] | None
 
 
+class NativeCompensationFact(FrozenContract):
+    kind: Literal["compensation"] = "compensation"
+    request: TaskWorkflowInput = Field(repr=False)
+    result: CompensateTaskResult | None = Field(repr=False)
+
+
+class NativeCompensationPendingFact(FrozenContract):
+    kind: Literal["compensation_pending"] = "compensation_pending"
+    request: MarkTaskCompensationPendingInput = Field(repr=False)
+    result_is_none: Annotated[bool, Field(strict=True)] | None
+
+
 type NativeActivityFact = Annotated[
     NativePreparationFact
     | NativeCognitionFact
@@ -210,7 +224,9 @@ type NativeActivityFact = Annotated[
     | NativePublicationPreviewFact
     | NativeDeliveryFact
     | NativeRecordResultFact
-    | NativeRunRegistrationFact,
+    | NativeRunRegistrationFact
+    | NativeCompensationFact
+    | NativeCompensationPendingFact,
     Field(discriminator="kind"),
 ]
 

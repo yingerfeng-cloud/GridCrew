@@ -121,6 +121,7 @@ it.each([
   ["preparation", "准备输入或结果"],
   ["task_input", "启动或接续记录"],
   ["registration", "结果登记请求或回执"],
+  ["control", "补偿请求或回执"],
 ])(
   "explains a native %s mismatch without exposing an internal reason code",
   async (surface, label) => {

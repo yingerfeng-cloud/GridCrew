@@ -32,7 +32,7 @@ from gridcrew_worker_tool.task_agent_controls import TaskAgentControlActivities
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio import activity
 from temporalio.client import Client
-from temporalio.exceptions import ApplicationError
+from temporalio.exceptions import ApplicationError, CancelledError
 
 from scripts.generate_openapi import generated_settings
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
@@ -52,6 +52,7 @@ def host(monkeypatch: pytest.MonkeyPatch, name: str) -> tuple[Any, Mock, SimpleN
         task_token=b"synthetic",
         attempt=1,
         activity_type=name,
+        activity_id="synthetic-control-activity",
         task_queue=TASK_ARTIFACT_TASK_QUEUE if delivery else TASK_CONTROL_TASK_QUEUE,
         workflow_id="synthetic",
         workflow_run_id="synthetic",
@@ -161,7 +162,7 @@ async def test_cancellation_drains_owned_heartbeat(
     for child in (store.deliver, store.record_result, store.compensate_result, store.mark_pending):
         child.side_effect = hold
     running = asyncio.create_task(method(SimpleNamespace(request=Mock())))
-    await started.wait()
+    await asyncio.wait_for(started.wait(), timeout=5)
     running.cancel()
     with pytest.raises(asyncio.CancelledError):
         await running
@@ -169,6 +170,110 @@ async def test_cancellation_drains_owned_heartbeat(
         t is not asyncio.current_task() and "_heartbeat" in str(t.get_coro()) and not t.done()
         for t in asyncio.all_tasks()
     )
+
+
+@pytest.mark.parametrize("name", [COMPENSATE, COMPENSATION_PENDING])
+async def test_control_adapter_forwards_original_sdk_activity_identity(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+) -> None:
+    method, store, info = host(monkeypatch, name)
+    await method(SimpleNamespace(request=Mock()))
+    called = store.compensate_result if name == COMPENSATE else store.mark_pending
+    assert called.await_args.kwargs["native_activity_id"] == info.activity_id
+
+
+@pytest.mark.parametrize("name", [RECORD_RESULT, COMPENSATE, COMPENSATION_PENDING])
+async def test_temporal_cancellation_is_preserved_by_agent_control_adapter(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+) -> None:
+    method, store, _ = host(monkeypatch, name)
+    cancellation = CancelledError()
+    for child in (store.record_result, store.compensate_result, store.mark_pending):
+        child.side_effect = cancellation
+    with pytest.raises(CancelledError) as observed:
+        await method(SimpleNamespace(request=Mock()))
+    assert observed.value is cancellation
+
+
+@pytest.mark.parametrize("pending", [False, True])
+@pytest.mark.parametrize("kind", ["async", "temporal"])
+async def test_generic_control_adapter_keeps_both_cancellation_objects(
+    monkeypatch: pytest.MonkeyPatch,
+    pending: bool,
+    kind: str,
+) -> None:
+    from gridcrew_contracts.execution import MarkTaskCompensationPendingInput, TaskWorkflowInput
+    from gridcrew_worker_tool.task_activities import TaskControlActivities
+
+    host(monkeypatch, COMPENSATION_PENDING if pending else COMPENSATE)
+    cancellation = asyncio.CancelledError() if kind == "async" else CancelledError()
+    store = Mock(
+        compensate_inspection=AsyncMock(side_effect=cancellation),
+        mark_pending=AsyncMock(side_effect=cancellation),
+    )
+    handlers = TaskControlActivities(Mock(), store)
+    request = TaskWorkflowInput(
+        tenant_id=uuid4(), task_id=uuid4(), correlation_id="synthetic", trace_id="a" * 32
+    )
+    with pytest.raises(type(cancellation)) as observed:
+        if pending:
+            await handlers.mark_compensation_pending(
+                MarkTaskCompensationPendingInput(
+                    request=request, failure_code="compensation_activity_failed"
+                )
+            )
+        else:
+            await handlers.compensate_result(request)
+    assert observed.value is cancellation
+
+
+@pytest.mark.parametrize("pending", [False, True])
+@pytest.mark.parametrize("phase", ["heartbeat", "store"])
+@pytest.mark.parametrize("permanent", [False, True])
+async def test_generic_control_failure_converter_omits_private_message_and_cause(
+    monkeypatch: pytest.MonkeyPatch,
+    pending: bool,
+    phase: str,
+    permanent: bool,
+) -> None:
+    from gridcrew_contracts.execution import MarkTaskCompensationPendingInput, TaskWorkflowInput
+    from gridcrew_temporal_workflows import DATA_CONVERTER
+    from gridcrew_worker_tool.task_activities import TaskControlActivities
+    from temporalio.api.failure.v1 import Failure
+
+    marker = "synthetic-private-generic-control-error"
+    host(monkeypatch, COMPENSATION_PENDING if pending else COMPENSATE)
+    error = ResourceConflict(marker) if permanent else RuntimeError(marker)
+    store = Mock(
+        compensate_inspection=AsyncMock(side_effect=error),
+        mark_pending=AsyncMock(side_effect=error),
+    )
+    if phase == "heartbeat":
+        monkeypatch.setattr(activity, "heartbeat", Mock(side_effect=error))
+    handlers = TaskControlActivities(Mock(), store)
+    request = TaskWorkflowInput(
+        tenant_id=uuid4(), task_id=uuid4(), correlation_id="synthetic", trace_id="a" * 32
+    )
+    with pytest.raises(ApplicationError) as observed:
+        if pending:
+            await handlers.mark_compensation_pending(
+                MarkTaskCompensationPendingInput(
+                    request=request, failure_code="compensation_activity_failed"
+                )
+            )
+        else:
+            await handlers.compensate_result(request)
+    encoded = Failure()
+    await DATA_CONVERTER.encode_failure(observed.value, encoded)
+    assert observed.value.non_retryable is permanent
+    assert not encoded.HasField("cause") and marker.encode() not in encoded.SerializeToString(
+        deterministic=True
+    )
+    if phase == "heartbeat":
+        store.compensate_inspection.assert_not_awaited()
+        store.mark_pending.assert_not_awaited()
 
 
 def test_actual_factories_share_original_controls_and_gateways(

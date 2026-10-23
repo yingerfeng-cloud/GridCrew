@@ -19,6 +19,8 @@ from gridcrew_contracts.evaluation_native import (
     NativeActivityState,
     NativeCheckpointFact,
     NativeCognitionFact,
+    NativeCompensationFact,
+    NativeCompensationPendingFact,
     NativeDeliveryFact,
     NativeDeliveryReference,
     NativePlanFact,
@@ -33,7 +35,9 @@ from gridcrew_contracts.evaluation_native import (
     NativeWorkerBuildObservation,
 )
 from gridcrew_contracts.execution import (
+    CompensateTaskResult,
     InspectTaskArtifactResult,
+    MarkTaskCompensationPendingInput,
     PrepareTaskActivityResult,
     RecordTaskResultInput,
     TaskWorkflowInput,
@@ -67,6 +71,8 @@ from temporalio.client import (
 from temporalio.service import RPCError
 
 from gridcrew_temporal_workflows.constants import (
+    TASK_COMPENSATE_ACTIVITY_NAME,
+    TASK_COMPENSATION_PENDING_ACTIVITY_NAME,
     TASK_PREPARE_ACTIVITY_NAME,
     TASK_REGISTER_RUN_ACTIVITY_NAME,
     TASK_WORKFLOW_NAME,
@@ -80,6 +86,8 @@ from gridcrew_temporal_workflows.history import verify_worker_build_history
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_ACTIVITY_NAME
 from gridcrew_temporal_workflows.task_agent import (
     CHECKPOINT,
+    COMPENSATE,
+    COMPENSATION_PENDING,
     DELIVER,
     EXECUTE_STEP,
     LOAD_PLAN,
@@ -114,6 +122,16 @@ _CLOSE: dict[WorkflowExecutionStatus, tuple[NativeRunStatus, str | None]] = {
 
 def _hash(payloads: Payloads) -> str:
     return hashlib.sha256(payloads.SerializeToString(deterministic=True)).hexdigest()
+
+
+def _control_owner(request: TaskWorkflowInput, target: EvaluationNativeTarget) -> None:
+    if (request.tenant_id, request.task_id, request.run_generation, request.parent_run_id) != (
+        target.tenant_id,
+        target.task_id,
+        target.run_generation,
+        target.parent_run_id,
+    ):
+        raise EvaluationNativeUnavailable("evaluation.native.control_request_mismatch")
 
 
 def _null_return(payloads: Payloads) -> bool:
@@ -314,6 +332,21 @@ class TemporalEvaluationHistoryReader:
     async def _fact(
         self, name: str, inputs: Payloads, result: Payloads | None, target: EvaluationNativeTarget
     ) -> NativeActivityFact | None:
+        if name in {COMPENSATE, TASK_COMPENSATE_ACTIVITY_NAME}:
+            cleanup = await self._decode(inputs, TaskWorkflowInput)
+            _control_owner(cleanup, target)
+            completion = (
+                await self._decode(result, CompensateTaskResult) if result is not None else None
+            )
+            if completion is not None and completion.task_id != target.task_id:
+                raise EvaluationNativeUnavailable("evaluation.native.control_result_mismatch")
+            return NativeCompensationFact(request=cleanup, result=completion)
+        if name in {COMPENSATION_PENDING, TASK_COMPENSATION_PENDING_ACTIVITY_NAME}:
+            pending = await self._decode(inputs, MarkTaskCompensationPendingInput)
+            _control_owner(pending.request, target)
+            return NativeCompensationPendingFact(
+                request=pending, result_is_none=_null_return(result) if result is not None else None
+            )
         if name == TASK_REGISTER_RUN_ACTIVITY_NAME:
             registration = await self._decode(inputs, TaskWorkflowInput)
             if (
