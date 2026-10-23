@@ -51,7 +51,7 @@ from gridcrew_contracts.task_commands import InputRevisionOutcome
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
-from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.models import ActivityOperation, Task, TemporalDispatchRecord
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.sql import operators
 from sqlalchemy.sql.elements import BindParameter, BooleanClauseList, Grouping
@@ -128,6 +128,9 @@ class PreparationSourcesFixture:
             preparation_operation_id=uuid4(),
         )
         self.operations: list[ActivityOperation] = []
+        self.start_dispatches: list[TemporalDispatchRecord] = []
+        self.start_reads = 0
+        self.on_start: Callable[[int], None] | None = None
         self.sql_reads = 0
         self.sql_gets: list[tuple[type[Any], Any, dict[str, Any]]] = []
         self.task_reads = 0
@@ -455,13 +458,20 @@ class PreparationSourcesFixture:
                 return left == right
             return getattr(row, expression.key)
 
-        assert query.column_descriptions[0]["entity"] is ActivityOperation
+        kind = query.column_descriptions[0]["entity"]
+        assert kind in {ActivityOperation, TemporalDispatchRecord}
         assert query._for_update_arg is None
-        self.sql_reads += 1
-        self.queries.append(query)
-        if self.on_query:
-            self.on_query(self.sql_reads)
-        rows = self.operations[:]
+        if kind is TemporalDispatchRecord:
+            self.start_reads += 1
+            if self.on_start:
+                self.on_start(self.start_reads)
+            rows: list[Any] = self.start_dispatches[:]
+        else:
+            self.sql_reads += 1
+            self.queries.append(query)
+            if self.on_query:
+                self.on_query(self.sql_reads)
+            rows = self.operations[:]
         for clause in query._where_criteria:
             rows = [r for r in rows if value(clause, r)]
         for clause in reversed(query._order_by_clauses):

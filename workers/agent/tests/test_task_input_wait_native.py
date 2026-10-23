@@ -546,6 +546,12 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
             )
             assert native_parent.assessment == native_child.assessment == "not_scored"
             assert native_child.started_agent_continuation == reference
+            assert native_parent.original_start_input is not None
+            assert native_parent.original_start_input.projection_sequence is None
+            assert native_parent.original_continued_input == native_child.original_start_input
+            assert native_child.original_start_input is not None
+            assert native_child.original_start_input.agent_continuation == reference
+            assert native_child.original_start_input.projection_sequence is None
             assert (
                 await env.client.get_workflow_handle(handle.id, run_id=parent_id).describe()
             ).status == WorkflowExecutionStatus.CONTINUED_AS_NEW

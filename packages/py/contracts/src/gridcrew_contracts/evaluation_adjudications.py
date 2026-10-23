@@ -10,6 +10,7 @@ from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
 from gridcrew_contracts.evaluation_history_preparations import HistoryPreparationContentObservation
+from gridcrew_contracts.evaluation_history_task_inputs import HistoryTaskInputContentObservation
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
 JudgmentStatus = Literal["passed", "failed", "unknown"]
@@ -99,6 +100,9 @@ class EvaluationCaseJudgment(FrozenContract):
     history_preparation_contents: HistoryPreparationContentObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    history_task_input_contents: HistoryTaskInputContentObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None
@@ -184,6 +188,30 @@ class EvaluationCaseJudgment(FrozenContract):
                 != "failed"
             ):
                 raise ValueError("Known preparation content differences must remain failed")
+        inputs = self.history_task_input_contents
+        if inputs is not None:
+            if (
+                inputs.run_id,
+                inputs.run_checksum,
+                inputs.round_number,
+                inputs.case_id,
+                inputs.task_id,
+                inputs.native_source_checksum,
+            ) != (
+                self.run_id,
+                self.run_checksum,
+                self.round_number,
+                self.case_id,
+                self.task_id,
+                self.native_source_checksum,
+            ):
+                raise ValueError("History Task inputs belong to another original case")
+            if (
+                inputs.status == "differs_original"
+                and next(item for item in self.assertions if item.key == "privacy_and_scope").status
+                != "failed"
+            ):
+                raise ValueError("Known original Task input differences must remain failed")
         return self
 
 

@@ -792,6 +792,8 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 await asyncio.to_thread(path.write_text, json.dumps(links, indent=2))
                 raise
             assert snapshot.event_count == len(history.events)
+            assert snapshot.original_start_input == request
+            assert snapshot.original_continued_input is None
             assert snapshot.assessment == "not_scored"
             if mode == "missing_input":
                 plans = [

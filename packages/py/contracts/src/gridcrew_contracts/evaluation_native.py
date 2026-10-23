@@ -275,11 +275,41 @@ class EvaluationNativeRun(FrozenContract):
     original_result: TaskWorkflowResult | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    original_start_input: TaskWorkflowInput | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+    original_continued_input: TaskWorkflowInput | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     failure_code: LogicalKey | None
     assessment: Literal["not_scored"] = "not_scored"
 
     @model_validator(mode="after")
     def native_shape(self) -> "EvaluationNativeRun":
+        for request, generation, parent in (
+            (self.original_start_input, self.target.run_generation, self.target.parent_run_id),
+            (self.original_continued_input, self.target.run_generation + 1, self.target.run_id),
+        ):
+            if request is not None and (
+                request.tenant_id,
+                request.task_id,
+                request.run_generation,
+                request.parent_run_id,
+            ) != (self.target.tenant_id, self.target.task_id, generation, parent):
+                raise ValueError("Original Workflow input belongs to another native execution")
+        if self.original_continued_input is not None and self.status != "continued_as_new":
+            raise ValueError("Only a native continuation carries a continued input")
+        if (
+            self.original_start_input is not None
+            and self.original_start_input.agent_continuation != self.started_agent_continuation
+        ) or (
+            self.original_continued_input is not None
+            and self.original_continued_input.agent_continuation
+            != self.continued_agent_continuation
+        ):
+            raise ValueError(
+                "Original Workflow input differs from its native continuation projection"
+            )
         original = self.original_result
         if original is not None and (
             (original.tenant_id, original.task_id, original.workflow_id, original.run_id)

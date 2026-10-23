@@ -167,6 +167,8 @@ async def test_case_judge_consumes_observations_without_awarding_partial_privacy
     x = await JudgmentFixture.create(tmp_path)
     p = next(iter(x.cases.values()))
     raw = (await observed_case(leak=leak, early_failure=True)).runs[0]
+    target = p.native.runs[0].target
+    assert raw.original_start_input is not None
     # Explicit envelope port: rebase the whole observed native Run, never invent
     # credential detection or replace the actual judge with a passing mock.
     p.native = p.native.model_copy(
@@ -174,7 +176,13 @@ async def test_case_judge_consumes_observations_without_awarding_partial_privacy
             "runs": (
                 raw.model_copy(
                     update={
-                        "target": p.native.runs[0].target,
+                        "target": target,
+                        "original_start_input": raw.original_start_input.model_copy(
+                            update={
+                                "tenant_id": target.tenant_id,
+                                "task_id": target.task_id,
+                            }
+                        ),
                     }
                 ),
             )

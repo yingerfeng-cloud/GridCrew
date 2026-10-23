@@ -30,6 +30,29 @@ from gridcrew_persistence.models import (
 from pydantic import ValidationError
 
 from tests.fixtures.m3_evaluation_results import ResultFixture
+from tests.test_m3_evaluation_adjudication_service import PreparationPort
+
+
+async def test_new_task_input_observation_is_persisted_and_reauthorized_without_raw_inputs(
+    tmp_path: Path,
+) -> None:
+    f = await ResultFixture.create(tmp_path)
+    port = PreparationPort()
+    f.x.service._preparations = port
+    result = await f.service.capture(f.x.f.subject, f.request, "task-input-observation")
+    observations = [case.history_task_input_contents for case in result.judgment.cases]
+    assert len(observations) == 180 and all(item is not None for item in observations)
+    assert all(item.status == "not_recheckable" for item in observations if item is not None)
+    assert all(item.case_privacy == "not_established" for item in observations if item is not None)
+    bodies = [row.body for row in f.x.f.rows[EvaluationCaseResult]]
+    assert len(bodies) == 180
+    for body in bodies:
+        observed = body["history_task_input_contents"]
+        assert isinstance(observed, dict)
+        assert {"request", "start", "payload", "original_start_input"}.isdisjoint(observed)
+    previous = port.reads
+    assert await f.service.get(f.x.f.subject, result.receipt.document.result_id) == result
+    assert port.reads > previous
 
 
 async def test_complete_original_result_is_stored_with_evidence_audit_and_no_execution_writes(

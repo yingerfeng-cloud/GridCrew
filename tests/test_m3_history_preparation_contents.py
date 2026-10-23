@@ -187,7 +187,11 @@ async def example(
             input_revision=c.input_revision,
             release_checksum=c.release.checksum,
         )
-        start_request = request if generation == 1 else restore.request
+        start_request = (
+            request
+            if generation == 1
+            else restore.request.model_copy(update={"projection_sequence": None})
+        )
         events: list[HistoryEvent] = []
 
         def event(
@@ -266,7 +270,9 @@ async def example(
             event(
                 "WORKFLOW_EXECUTION_CONTINUED_AS_NEW",
                 {
-                    "input": await encoded(restore.request),
+                    "input": await encoded(
+                        restore.request.model_copy(update={"projection_sequence": None})
+                    ),
                     "new_execution_run_id": "child",
                 },
             )
@@ -486,12 +492,9 @@ async def test_forged_empty_positive_observation_and_raw_fields_are_rejected(
             HistoryPreparationContentObservation.model_validate({**value.model_dump(), **change})
 
 
-@pytest.mark.parametrize("damage", [None, "initial_request", "restore_result"])
-async def test_actual_case_judgment_preserves_partial_coverage_and_known_failure(
-    monkeypatch: pytest.MonkeyPatch,
-    damage: str | None,
-) -> None:
-    x, _ = await example(monkeypatch, damage)
+async def judgment_input_ports(
+    x: PreparationSourcesFixture, monkeypatch: pytest.MonkeyPatch
+) -> EvaluationDeliveryFixture:
     # Other case inputs are explicitly empty consumer envelopes. They do not
     # claim model, billing, tool, privacy or full-run observations.
     ports = await EvaluationDeliveryFixture.create(monkeypatch)
@@ -547,6 +550,16 @@ async def test_actual_case_judgment_preserves_partial_coverage_and_known_failure
         contents=(),
         pending_publication_registration_ids=(),
     )
+    return ports
+
+
+@pytest.mark.parametrize("damage", [None, "initial_request", "restore_result"])
+async def test_actual_case_judgment_preserves_partial_coverage_and_known_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    damage: str | None,
+) -> None:
+    x, _ = await example(monkeypatch, damage)
+    ports = await judgment_input_ports(x, monkeypatch)
     costs, journal = judgment_ports(ports)
     judgment = adjudicate_original_case(
         ports.record, x.native, ports.contents, costs, journal, preparations=await x.collect()

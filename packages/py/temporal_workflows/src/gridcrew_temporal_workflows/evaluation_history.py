@@ -632,6 +632,8 @@ class TemporalEvaluationHistoryReader:
             else None,
             first_run_id=start.first_execution_run_id or None,
             started_input_checksum=_hash(start.input),
+            original_start_input=request,
+            original_continued_input=carried,
             started_agent_continuation=request.agent_continuation,
             continued_agent_continuation=carried.agent_continuation
             if carried is not None

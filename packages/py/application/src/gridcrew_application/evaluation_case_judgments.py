@@ -52,6 +52,7 @@ from gridcrew_application.evaluation_history_deliveries import observe_history_d
 from gridcrew_application.evaluation_history_preparations import (
     observe_history_preparation_contents,
 )
+from gridcrew_application.evaluation_history_task_inputs import observe_history_task_input_contents
 from gridcrew_application.evaluation_input_rechecks import input_recheck_judgments
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
@@ -115,6 +116,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_boundaries.py",
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
+                        "evaluation_history_task_inputs.py",
                         "evaluation_message_sources.py",
                         "authorization_capture.py",
                         "historical_model_authorization.py",
@@ -149,6 +151,7 @@ def case_judgment_verifier_checksum() -> str:
                         "evaluation_history_boundary.py",
                         "evaluation_history_deliveries.py",
                         "evaluation_history_preparations.py",
+                        "evaluation_history_task_inputs.py",
                         "evaluation_preparations.py",
                         "task_agent_preparation_snapshot.py",
                         "task_agent_inputs.py",
@@ -180,8 +183,11 @@ def case_judgment_verifier_checksum() -> str:
                         "task_agent_preparation.py",
                         "task_agent_preparation_facts.py",
                         "evaluation_preparation_sources.py",
+                        "evaluation_task_start_sources.py",
+                        "task_agent_checkpoints.py",
                     ),
                 ),
+                ("gridcrew_dispatcher", ("main.py",)),
             )
             for name in names
         }
@@ -473,6 +479,15 @@ def adjudicate_original_case(
         if preparations is not None
         else None
     )
+    history_task_input_contents = (
+        observe_history_task_input_contents(native, preparations)
+        if preparations is not None
+        else None
+    )
+    if history_task_input_contents is not None and (
+        history_task_input_contents.status == "differs_original"
+    ):
+        privacy_status = "failed"
     if (
         history_preparation_contents is not None
         and history_preparation_contents.status == "differs_original"
@@ -672,6 +687,9 @@ def adjudicate_original_case(
         else "evaluation.judgment.original_history_preparation_content_violation"
         if history_preparation_contents is not None
         and history_preparation_contents.status == "differs_original"
+        else "evaluation.judgment.original_history_task_input_content_violation"
+        if history_task_input_contents is not None
+        and history_task_input_contents.status == "differs_original"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
         else "evaluation.judgment.complete_boundary_observations_pending",
@@ -709,6 +727,7 @@ def adjudicate_original_case(
         timing=timing,
         history_delivery_contents=history_delivery_contents,
         history_preparation_contents=history_preparation_contents,
+        history_task_input_contents=history_task_input_contents,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

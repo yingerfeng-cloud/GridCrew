@@ -34,6 +34,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_model_sources import _value
+from gridcrew_persistence.evaluation_task_start_sources import read_task_start
 from gridcrew_persistence.models import ActivityOperation, Task
 from gridcrew_persistence.task_agent_preparation_facts import read_preparation
 
@@ -188,6 +189,9 @@ class SqlEvaluationPreparationSources:
             ):
                 raise InvalidMutation("Preparation Task SQL source is missing or differs")
             task_stamp = _stamp(task)
+            start, start_stamps = await read_task_start(
+                session, task, task_record, source.runs[0].target
+            )
             rows = await _operations(session, subject.tenant_id, source.task_id, ids)
             stamps = tuple(_stamp(row) for row in rows)
             for row in rows:
@@ -216,11 +220,16 @@ class SqlEvaluationPreparationSources:
             if await self._authorize(subject, source) != task_record:
                 raise InvalidMutation("Current Task changed during preparation source reads")
             current = await _operations(session, subject.tenant_id, source.task_id, ids)
+            current_start, current_start_stamps = await read_task_start(
+                session, task, task_record, source.runs[0].target
+            )
             task = await session.get(
                 Task, (subject.tenant_id, source.task_id), populate_existing=True
             )
             if (
                 tuple(_stamp(row) for row in current) != stamps
+                or current_start_stamps != start_stamps
+                or current_start != start
                 or task is None
                 or _stamp(task) != task_stamp
             ):
@@ -234,6 +243,9 @@ class SqlEvaluationPreparationSources:
             case_id=source.case_id,
             task_id=source.task_id,
             native_source_checksum=native_model_source_checksum(source),
-            source_checksum=payload_checksum({"task": task_stamp, "rows": stamps}),
+            source_checksum=payload_checksum(
+                {"task": task_stamp, "rows": stamps, "start": start_stamps}
+            ),
             preparations=tuple(prepared),
+            start=start,
         )

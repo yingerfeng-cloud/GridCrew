@@ -18,6 +18,9 @@ export const evaluationAssertionLabels = {
 } as const;
 
 export function evaluationAssertionReason(reason: string): string {
+  if (reason === "evaluation.judgment.original_history_task_input_content_violation") {
+    return "任务历史中的启动或接续输入与独立保存的原件不一致，需要核查后重新评测。";
+  }
   if (reason === "evaluation.judgment.original_history_preparation_content_violation") {
     return "任务历史中的准备输入或结果与独立保存的原件不一致，需要核查后重新评测。";
   }

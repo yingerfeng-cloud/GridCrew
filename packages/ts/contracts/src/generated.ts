@@ -5715,6 +5715,9 @@ export interface components {
       history_preparation_contents?:
         | components["schemas"]["HistoryPreparationContentObservation"]
         | null;
+      history_task_input_contents?:
+        | components["schemas"]["HistoryTaskInputContentObservation"]
+        | null;
       /** Journal Source Checksum */
       journal_source_checksum: string;
       /** Model Send Count */
@@ -7222,6 +7225,76 @@ export interface components {
        * @default []
        */
       violation_codes: components["schemas"]["PreparationViolation"][];
+    };
+    /** HistoryTaskInputCarrierCounts */
+    HistoryTaskInputCarrierCounts: {
+      carrier: components["schemas"]["TaskInputCarrier"];
+      /** Expected */
+      expected: number;
+      /** Matched */
+      matched: number;
+      /** Observed */
+      observed: number;
+    };
+    /** HistoryTaskInputContentObservation */
+    HistoryTaskInputContentObservation: {
+      /** Carriers */
+      carriers: components["schemas"]["HistoryTaskInputCarrierCounts"][];
+      /** Case Id */
+      case_id: string;
+      /**
+       * Case Privacy
+       * @default not_established
+       * @constant
+       */
+      case_privacy: "not_established";
+      /**
+       * Full History Privacy
+       * @default not_established
+       * @constant
+       */
+      full_history_privacy: "not_established";
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Preparation Source Checksum */
+      preparation_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.history-task-input-contents.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.history-task-input-contents.v1";
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "verified" | "differs_original" | "not_recheckable";
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+      /**
+       * Unverified Codes
+       * @default []
+       */
+      unverified_codes: components["schemas"]["TaskInputUnverified"][];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violation Codes
+       * @default []
+       */
+      violation_codes: components["schemas"]["TaskInputViolation"][];
     };
     /** ImportAcceptanceEmployeeReleaseRequest */
     ImportAcceptanceEmployeeReleaseRequest: {
@@ -9564,6 +9637,29 @@ export interface components {
        */
       input_role: "primary" | "source";
     };
+    /** @enum {string} */
+    TaskInputCarrier:
+      | "workflow_start_input"
+      | "continue_as_new_input"
+      | "checkpoint_request"
+      | "checkpoint_result";
+    /** @enum {string} */
+    TaskInputUnverified:
+      | "workflow_start_input_native_unavailable"
+      | "workflow_start_input_original_unavailable"
+      | "continue_as_new_input_native_unavailable"
+      | "continue_as_new_input_original_unavailable"
+      | "checkpoint_request_native_unavailable"
+      | "checkpoint_request_original_unavailable"
+      | "checkpoint_result_native_unavailable"
+      | "checkpoint_result_original_unavailable"
+      | "native_checkpoint_inventory_unavailable";
+    /** @enum {string} */
+    TaskInputViolation:
+      | "workflow_start_input_differs_original"
+      | "continue_as_new_input_differs_original"
+      | "checkpoint_request_differs_original"
+      | "checkpoint_result_differs_original";
     /** TaskList */
     TaskList: {
       /** Items */

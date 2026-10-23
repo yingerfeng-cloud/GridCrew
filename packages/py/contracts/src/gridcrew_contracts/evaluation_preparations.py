@@ -6,10 +6,11 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from gridcrew_contracts.assembly import Checksum, FrozenContract
+from gridcrew_contracts.assembly import AssetScopeContract, Checksum, FrozenContract
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
+from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.model_execution import NativeReference
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentRestoreDocument
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
@@ -19,6 +20,32 @@ type PreparationDocument = Annotated[
     TaskAgentPreparationDocument | TaskAgentResumeDocument | TaskAgentRestoreDocument,
     Field(discriminator="profile"),
 ]
+
+
+class HistoricalTaskStart(FrozenContract):
+    """Independent acknowledged dispatch projection, not original execution permission."""
+
+    dispatch_id: UUID
+    scope: AssetScopeContract
+    requester_principal_id: UUID
+    first_run_id: NativeReference
+    workflow_id: NativeReference
+    workflow_build_id: NativeReference
+    release_checksum: Checksum
+    input_digest: Checksum
+    payload_checksum: Checksum
+    row_checksum: Checksum
+    request: TaskWorkflowInput = Field(repr=False)
+
+    @model_validator(mode="after")
+    def initial_request(self) -> Self:
+        if (
+            self.request.tenant_id != self.scope.tenant_id
+            or self.request.run_generation != 1
+            or self.request.projection_sequence is not None
+        ):
+            raise ValueError("Original dispatch must contain only its initial Task input")
+        return self
 
 
 class HistoricalTaskPreparation(FrozenContract):
@@ -106,6 +133,9 @@ class EvaluationCasePreparationSources(FrozenContract):
     native_source_checksum: Checksum
     source_checksum: Checksum
     preparations: tuple[HistoricalTaskPreparation, ...] = Field(default=(), max_length=64)
+    start: HistoricalTaskStart | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @model_validator(mode="after")
     def one_original_owner(self) -> Self:
@@ -114,4 +144,6 @@ class EvaluationCasePreparationSources(FrozenContract):
             for row in self.preparations
         ):
             raise ValueError("Preparation sources require unique operations of one original Task")
+        if self.start is not None and self.start.request.task_id != self.task_id:
+            raise ValueError("Original dispatch belongs to another Task")
         return self
