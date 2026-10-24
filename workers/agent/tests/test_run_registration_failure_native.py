@@ -104,9 +104,10 @@ async def test_real_activity_history_omits_original_error_and_preserves_retry_an
             # Enable time skipping only after a real Activity has been polled;
             # otherwise an idle test server can jump before the Worker starts.
             await asyncio.wait_for(started.wait(), timeout=10)
-            async with env.time_skipping_unlocked():  # type: ignore[attr-defined]
-                with pytest.raises(WorkflowFailureError) as terminal:
-                    await asyncio.wait_for(handle.result(), timeout=45)
+            # This SDK test handle unlocks the clock in result(); nesting the
+            # private unlock context can underflow the test-server lock count.
+            with pytest.raises(WorkflowFailureError) as terminal:
+                await asyncio.wait_for(handle.result(), timeout=45)
             history = await handle.fetch_history()
             assert attempts == ([1] if permanent else [1, 2, 3]), str(terminal.value.cause)
             failures = [

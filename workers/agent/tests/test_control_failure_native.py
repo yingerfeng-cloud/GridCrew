@@ -99,9 +99,10 @@ async def test_actual_control_failure_has_no_private_cause_and_replays_without_a
                 task_queue=queue,
             )
             await asyncio.wait_for(started.wait(), timeout=10)
-            async with env.time_skipping_unlocked():  # type: ignore[attr-defined]
-                with pytest.raises(WorkflowFailureError):
-                    await asyncio.wait_for(handle.result(), timeout=45)
+            # start_workflow returns the SDK test handle, whose result already
+            # unlocks the clock. A second unlock can underflow the server lock.
+            with pytest.raises(WorkflowFailureError):
+                await asyncio.wait_for(handle.result(), timeout=45)
             history = await handle.fetch_history()
             assert attempts == [1, 2, 3]
             failures = [
