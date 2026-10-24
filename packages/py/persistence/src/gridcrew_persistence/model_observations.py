@@ -162,14 +162,16 @@ async def model_collector_context(
 
 
 async def bound_send(
-    session: AsyncSession, request: ModelCallRequest, call_id: UUID, number: int
+    session: AsyncSession,
+    request: ModelCallRequest,
+    call_id: UUID,
+    number: int,
+    *,
+    lock_call: bool = True,
 ) -> tuple[ModelCall, ModelSendSnapshot]:
     tenant = request.context.scope.tenant_id
-    call = await session.scalar(
-        select(ModelCall)
-        .where(ModelCall.tenant_id == tenant, ModelCall.id == call_id)
-        .with_for_update()
-    )
+    query = select(ModelCall).where(ModelCall.tenant_id == tenant, ModelCall.id == call_id)
+    call = await session.scalar(query.with_for_update() if lock_call else query)
     if (
         call is None
         or _request(call) != request
@@ -507,6 +509,24 @@ class SqlModelTransportObservations:
     async def read_observation(
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> VerifiedModelObservation:
+        return await self._read_observation(session, request, receipt, lock_call=True)
+
+    async def read_usage_observation(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> tuple[VerifiedModelObservation, bool]:
+        # The Task usage guard already holds its Task lock. Do not lock other calls
+        # while the caller holds a current-call lock: that would invert lock order.
+        verified = await self._read_observation(session, request, receipt, lock_call=False)
+        return verified, self._unaccepted_receipt(receipt, verified)
+
+    async def _read_observation(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        receipt: ModelCallReceipt,
+        *,
+        lock_call: bool,
+    ) -> VerifiedModelObservation:
         """Reverify exact send, scope, metadata, stored bytes and normalized receipt."""
         if len(receipt.evidence_ids) != 1:
             raise InvalidMutation("Transport receipt requires its one exact observation Evidence")
@@ -521,7 +541,9 @@ class SqlModelTransportObservations:
         ):
             raise ResourceNotFound("Verified server transport observation is unavailable")
         doc = observation_document(row)
-        call, send = await bound_send(session, request, doc.call_id, doc.attempt)
+        call, send = await bound_send(
+            session, request, doc.call_id, doc.attempt, lock_call=lock_call
+        )
         grant = await self._grant(session, request, call)
         if (row.organization_id, row.workspace_id) != (grant.organization_id, grant.workspace_id):
             raise InvalidMutation("Transport evidence and receipt identities differ")

@@ -28,6 +28,11 @@ from gridcrew_persistence.model_calls import (
     _request,
 )
 from gridcrew_persistence.model_observations import SqlModelTransportObservations
+from gridcrew_persistence.model_task_usage_ports import (
+    ModelTaskUsageExceeded,
+    ModelTaskUsageProof,
+    ModelTaskUsageUnavailable,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,10 +49,13 @@ class SqlModelInvocationStore:
         journal: SqlModelCallJournal,
         observations: SqlModelTransportObservations,
         repairs: ModelRepairProof | None = None,
+        *,
+        usage_limits: ModelTaskUsageProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journal, self._observations = journal, observations
         self._repairs = repairs
+        self._usage_limits = usage_limits
 
     async def _inspect(
         self, request: ModelCallRequest, call_id: UUID, *, allow_fallback: bool = False
@@ -155,6 +163,13 @@ class SqlModelInvocationStore:
                     return fact("failed", "model.usage_limit_exceeded", first_id)
                 if first.error is None:
                     raise InvalidMutation("Invocation reader requires original transport facts")
+                if self._usage_limits is not None:
+                    try:
+                        await self._usage_limits.verify_candidate(session, request, grant)
+                    except ModelTaskUsageExceeded:
+                        return fact("failed", "model.task_usage_limit_exceeded", first_id)
+                    except ModelTaskUsageUnavailable:
+                        return fact("unknown", "model.task_usage_unavailable", first_id)
                 policy = grant.model_policy_definition
                 if (
                     allow_fallback

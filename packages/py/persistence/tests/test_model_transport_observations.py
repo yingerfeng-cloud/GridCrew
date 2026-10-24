@@ -18,15 +18,49 @@ from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
 from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
+from gridcrew_persistence.model_call_models import ModelCall
 from gridcrew_persistence.model_calls import SqlModelCallJournal
 from gridcrew_persistence.model_observations import (
     KIND,
     NAMESPACE,
     receipt_checksum,
 )
+from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_observation_store import ObservationStoreFixture as Fixture
+
+
+@pytest.mark.parametrize("mode", ["valid", "body_changed", "revoked"])
+async def test_task_usage_reader_preserves_raw_proof_without_locking_another_call(
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    f = Fixture(monkeypatch)
+    receipt = await f.record()
+    scalar = f.scalar
+    calls = []
+
+    async def readonly(query: Any) -> Any:
+        if query.column_descriptions[0].get("entity") is ModelCall:
+            assert query._for_update_arg is None
+            calls.append("original_call_read")
+        return await scalar(query)
+
+    monkeypatch.setattr(f, "scalar", readonly)
+    if mode == "body_changed":
+        f.blobs.data[next(iter(f.blobs.data))] = b"changed"
+    elif mode == "revoked":
+        f.grants = ()
+    if mode == "valid":
+        verified, rejected = await f.proof.read_usage_observation(
+            cast(AsyncSession, f), f.context.request, receipt
+        )
+        assert verified.body == f.body and verified.context == f.context and not rejected
+    else:
+        with pytest.raises((InvalidMutation, AuthorizationDenied)):
+            await f.proof.read_usage_observation(cast(AsyncSession, f), f.context.request, receipt)
+    assert calls == ["original_call_read"]
 
 
 async def test_capture_verification_and_journal_unknown_fact_preserve_original_budget(
@@ -68,6 +102,31 @@ async def test_capture_verification_and_journal_unknown_fact_preserve_original_b
         and ModelCallReceipt.model_validate(f.receipts[0].body).cost.actual_amount is None
     )
     assert f.blobs.writes == 1
+
+
+async def test_disabled_task_usage_admission_keeps_late_receipts_recordable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch)
+    receipt = await f.record()
+    authority = SqlModelCallAuthority(
+        cast(Any, None),
+        cast(Any, None),
+        cast(Any, None),
+        cast(Any, None),
+        cast(Any, None),
+        f.proof,
+        (),
+    )
+    journal = SqlModelCallJournal(
+        cast(async_sessionmaker[AsyncSession], f),
+        authority,
+        usage_limits=SqlModelTaskUsageLimits(f.proof),
+    )
+    identity = await journal.append_receipt(f.call.tenant_id, f.call.id, receipt)
+    assert identity == f.receipts[0].id and len(f.receipts) == 1
+    assert f.call.state == "received" and f.reservation.state == "pending"
+    assert receipt.cost.status == "unknown" and f.attempt.sent_at is not None
 
 
 async def test_record_is_idempotent_and_raw_private_text_never_enters_metadata_or_audit(

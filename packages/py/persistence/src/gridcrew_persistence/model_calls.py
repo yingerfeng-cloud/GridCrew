@@ -39,6 +39,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallSendBinding,
     ModelCallStoredReceipt,
 )
+from gridcrew_persistence.model_task_usage_ports import ModelTaskUsageProof
 from gridcrew_persistence.models import ActivityOperation, Task
 
 
@@ -138,11 +139,13 @@ class SqlModelCallJournal:
         inputs: ModelInputProof | None = None,
         repairs: ModelRepairProof | None = None,
         authorizations: ModelSendAuthorizationProof | None = None,
+        usage_limits: ModelTaskUsageProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._inputs = inputs
         self._repairs = repairs
         self._authorizations = authorizations
+        self._usage_limits = usage_limits
 
     async def register(self, request: ModelCallRequest) -> UUID:
         if request.call_key != model_call_key(
@@ -489,6 +492,17 @@ class SqlModelCallJournal:
                     or attempt.target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Verified model target changed during input proof")
+            if self._usage_limits is not None:
+                await self._usage_limits.verify_sending(session, request, grant, claim)
+                previous_policy = grant.model_policy_definition
+                grant = await self._authority.authorize(session, request, "send")
+                _grant_matches(request, grant)
+                if (
+                    grant.model_policy_definition != previous_policy
+                    or targets[0] not in grant.verified_targets
+                    or attempt.target_key not in grant.allowed_model_targets
+                ):
+                    raise InvalidMutation("Model authority changed during actual usage proof")
             prepared_authorization = None
             if self._authorizations is not None:
                 assert envelope is not None and expected_input is not None
@@ -629,6 +643,8 @@ class SqlModelCallJournal:
         async with self._sessions() as session, session.begin():
             call = await _locked_call(session, tenant, call_id)
             request = _request(call)
+            if self._usage_limits is not None:
+                await self._usage_limits.lock_receipt(session, request)
             grant = await self._authority.authorize(session, request, "receipt", receipt)
             _grant_matches(request, grant, collector=True)
             if receipt.call_key != call.call_key or receipt.request_hash != call.request_hash:
