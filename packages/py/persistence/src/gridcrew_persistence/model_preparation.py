@@ -10,11 +10,21 @@ from gridcrew_application.model_call_identity import (
     model_operation_id,
     model_request_hash,
 )
-from gridcrew_application.model_messages import ModelMessageComposer, ModelMessageTokenCounter
+from gridcrew_application.model_messages import (
+    ModelMessageComposer,
+    ModelMessageInputEstimator,
+    ModelMessageTokenCounter,
+)
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_preparation import ModelPreparationDocument
+from gridcrew_contracts.model_input_estimates import ModelInputTokenEstimate
+from gridcrew_contracts.model_preparation import (
+    EstimatedModelPreparationDocument,
+    ModelPreparationDocument,
+    ModelPreparationFacts,
+    read_model_preparation,
+)
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import select, text
@@ -55,6 +65,11 @@ class SqlModelCallPreparer:
         self._revisions = revisions
 
     async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
+        return await self._prepare(inputs)
+
+    async def _prepare(
+        self, inputs: ModelCallInputs, *, estimator: ModelMessageInputEstimator | None = None
+    ) -> ModelCallRequest:
         # Do not accept a caller-supplied reservation or a forged model_copy value.
         inputs = ModelCallInputs.model_validate(inputs.model_dump())
         c = inputs.context
@@ -91,7 +106,14 @@ class SqlModelCallPreparer:
                     or operation.external_receipt is None
                 ):
                     raise IdempotencyConflict("Original model preparation is absent or differs")
-                previous = ModelPreparationDocument.model_validate(operation.external_receipt)
+                try:
+                    previous = read_model_preparation(
+                        operation.external_receipt, estimated_inputs_enabled=estimator is not None
+                    )
+                except ValueError:
+                    raise IdempotencyConflict(
+                        "Original model preparation profile is invalid"
+                    ) from None
                 if operation.result_digest != payload_checksum(previous.model_dump(mode="json")):
                     raise IdempotencyConflict("Original model preparation checksum differs")
             else:
@@ -128,12 +150,16 @@ class SqlModelCallPreparer:
                 if recovered is not None:
                     await self._execution.verify_current_inputs(session, task, inputs)
                     return recovered
+                if isinstance(previous, EstimatedModelPreparationDocument) != (
+                    estimator is not None
+                ):
+                    raise IdempotencyConflict("Original unsent model measurement mode differs")
             self._targets.require_preparation_enabled()
             quote = await self._targets.quote(
                 session, inputs, grant, pins=previous.quote_pins if previous else None
             )
             counts = []
-            for pin in quote.pins:
+            for pin in quote.pins if estimator is None else ():
                 try:
                     count = ModelInputTokenCount.model_validate(
                         self._counter.count(inputs, pin.target, messages).model_dump()
@@ -166,22 +192,60 @@ class SqlModelCallPreparer:
                 request_hash=request_hash,
                 budget_reservation_id=reservation.id,
             )
-            document = ModelPreparationDocument(
-                tenant_id=tenant,
-                task_id=task.id,
-                operation_id=operation_id,
-                request_hash=request_hash,
-                reservation_id=reservation.id,
-                amount_cny=reservation.amount,
-                quote_pins=quote.pins,
-                messages_checksum=hashlib.sha256(messages).hexdigest(),
-                counter_profiles=tuple(count.tokenizer_profile for count in counts),
-                count_checksums=tuple(
-                    payload_checksum(count.model_dump(mode="json")) for count in counts
-                ),
-            )
+            document: ModelPreparationFacts
+            if estimator is None:
+                document = ModelPreparationDocument(
+                    tenant_id=tenant,
+                    task_id=task.id,
+                    operation_id=operation_id,
+                    request_hash=request_hash,
+                    reservation_id=reservation.id,
+                    amount_cny=reservation.amount,
+                    quote_pins=quote.pins,
+                    messages_checksum=hashlib.sha256(messages).hexdigest(),
+                    counter_profiles=tuple(count.tokenizer_profile for count in counts),
+                    count_checksums=tuple(
+                        payload_checksum(count.model_dump(mode="json")) for count in counts
+                    ),
+                )
+            else:
+                estimates = []
+                for pin in quote.pins:
+                    try:
+                        estimate = ModelInputTokenEstimate.model_validate(
+                            estimator.estimate(request, pin.target, messages).model_dump()
+                        )
+                    except ValueError:
+                        raise InvalidMutation("Prepared model input estimate is invalid") from None
+                    if (
+                        estimate.target != pin.target
+                        or estimate.request_hash != request_hash
+                        or estimate.messages_checksum != hashlib.sha256(messages).hexdigest()
+                        or estimate.estimated_input_tokens > inputs.max_input_tokens
+                    ):
+                        raise InvalidMutation("Prepared input estimate differs or exceeds its cap")
+                    estimates.append(estimate)
+                # The estimate uses a genuinely funded request, inside this same transaction.
+                # Any refusal, input change or cancellation rolls back its reservation as well.
+                await self._execution.verify_current_inputs(session, task, inputs)
+                if datetime.now(UTC) >= inputs.deadline:
+                    raise InvalidMutation("Estimated model preparation deadline expired")
+                document = EstimatedModelPreparationDocument(
+                    tenant_id=tenant,
+                    task_id=task.id,
+                    operation_id=operation_id,
+                    request_hash=request_hash,
+                    reservation_id=reservation.id,
+                    amount_cny=reservation.amount,
+                    quote_pins=quote.pins,
+                    messages_checksum=hashlib.sha256(messages).hexdigest(),
+                    estimate_profiles=tuple(estimate.profile for estimate in estimates),
+                    estimate_checksums=tuple(
+                        payload_checksum(estimate.model_dump(mode="json")) for estimate in estimates
+                    ),
+                )
             if previous is not None and previous != document:
-                raise IdempotencyConflict("Prepared model pins, messages or counts changed")
+                raise IdempotencyConflict("Prepared model pins, messages or measurement changed")
             if previous is None:
                 operation.external_receipt = document.model_dump(mode="json")
                 operation.result_digest = payload_checksum(operation.external_receipt)
@@ -191,7 +255,7 @@ class SqlModelCallPreparer:
         self,
         session: AsyncSession,
         inputs: ModelCallInputs,
-        prepared: ModelPreparationDocument,
+        prepared: ModelPreparationFacts,
         messages: bytes,
     ) -> ModelCallRequest | None:
         call = await session.scalar(
@@ -296,3 +360,21 @@ class SqlModelCallPreparer:
             sources.append(source)
         revisions = await read_input_revisions(self._revisions, session, subject, inputs)
         return self._composer.compose(inputs, snapshot, prompt, tuple(sources), revisions=revisions)
+
+
+class SqlEstimatedModelCallPreparer:
+    """Unregistered, default-disabled estimate preparation in the original funding transaction."""
+
+    def __init__(
+        self,
+        controlled: SqlModelCallPreparer,
+        estimator: ModelMessageInputEstimator,
+        *,
+        enabled: bool = False,
+    ) -> None:
+        self._controlled, self._estimator, self._enabled = controlled, estimator, enabled
+
+    async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
+        if self._enabled is not True:
+            raise InvalidMutation("Estimated model funding preparation is disabled")
+        return await self._controlled._prepare(inputs, estimator=self._estimator)

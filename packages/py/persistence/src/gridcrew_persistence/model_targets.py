@@ -12,7 +12,7 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
+from gridcrew_contracts.model_preparation import ModelTargetQuotePin, read_model_preparation
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
     ModelAccountPriceDocument,
@@ -38,8 +38,11 @@ class ModelFundingQuote:
 
 
 class SqlModelTargetProof:
-    def __init__(self, inventory: ModelTargetInventory) -> None:
+    def __init__(
+        self, inventory: ModelTargetInventory, *, estimated_inputs_enabled: bool = False
+    ) -> None:
         self._inventory = inventory
+        self._estimated_inputs_enabled = estimated_inputs_enabled
 
     def require_preparation_enabled(self) -> None:
         if not self._inventory.calls_enabled:
@@ -258,7 +261,15 @@ class SqlModelTargetProof:
         )
         prepared = None
         if operation is not None and operation.external_receipt is not None:
-            prepared = ModelPreparationDocument.model_validate(operation.external_receipt)
+            try:
+                prepared = read_model_preparation(
+                    operation.external_receipt,
+                    estimated_inputs_enabled=self._estimated_inputs_enabled,
+                )
+            except ValueError:
+                raise InvalidMutation(
+                    "Pinned model preparation profile is invalid or disabled"
+                ) from None
             if operation.result_digest != payload_checksum(prepared.model_dump(mode="json")) or (
                 prepared.tenant_id,
                 prepared.task_id,
