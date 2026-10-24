@@ -198,6 +198,8 @@ class EvaluationSuiteService:
             autonomy, AutonomyPolicyDefinition
         ):
             raise InvalidMutation("Suite policy definitions do not match their kinds")
+        if writing and model.uses_observed_usage != selected_rules.uses_observed_usage:
+            raise InvalidMutation("Suite model policy and scoring input profiles differ")
         for reference in definition.environments:
             value = await self._environments.get_version(subject, reference, writing=writing)
             if not scope_allows(

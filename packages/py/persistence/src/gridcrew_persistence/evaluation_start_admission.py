@@ -18,6 +18,7 @@ from gridcrew_config.model_gateway import (
     BAILIAN_CREDENTIAL_REF,
 )
 from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
     ModelAccountPriceDocument,
@@ -28,16 +29,24 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget_accounts import CALENDAR, policy_caps
+from gridcrew_persistence.model_reference_quotes import PublicPriceCatalog
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
 
 
 async def require_evaluation_model_funds(
-    session: AsyncSession, source: EvaluationRunSource, bindings: frozenset[UUID]
+    session: AsyncSession,
+    source: EvaluationRunSource,
+    bindings: frozenset[UUID],
+    *,
+    usage_based: bool = False,
+    reference_prices: PublicPriceCatalog | None = None,
 ) -> None:
     """Every currently eligible cognition process must have both exact scoped proofs."""
     try:
-        await _require(session, source, bindings)
+        await _require(
+            session, source, bindings, usage_based=usage_based, reference_prices=reference_prices
+        )
     except (InvalidMutation, ResourceNotFound, SQLAlchemyError, ValueError):
         raise EvaluationRunUnavailable(
             "Current model account, price or shared funding proof is unavailable"
@@ -45,7 +54,12 @@ async def require_evaluation_model_funds(
 
 
 async def _require(
-    session: AsyncSession, source: EvaluationRunSource, bindings: frozenset[UUID]
+    session: AsyncSession,
+    source: EvaluationRunSource,
+    bindings: frozenset[UUID],
+    *,
+    usage_based: bool = False,
+    reference_prices: PublicPriceCatalog | None = None,
 ) -> None:
     if not bindings or len(bindings) > 32 or any(b.version != 4 for b in bindings):
         raise InvalidMutation("Evaluation needs bounded current cognition inventory bindings")
@@ -56,6 +70,12 @@ async def _require(
         workspace_id=suite.workspace_id,
     )
     policy = suite.model_settings
+    if type(usage_based) is not bool or (
+        policy.uses_observed_usage != usage_based
+        or suite.rules.uses_observed_usage != usage_based
+        or (usage_based and reference_prices is None)
+    ):
+        raise InvalidMutation("Evaluation model, scoring and deployment profiles differ")
     if (policy.primary_target, policy.fallback_target) != (
         "bailian.cn.flash.20260715",
         "ark.cn.lite.260915",
@@ -85,7 +105,7 @@ async def _require(
             target = ModelTargetDescriptor.model_validate(
                 {**data, "credential_binding_id": binding}
             )
-            access, _ = await SqlModelTargetProof.account_document(
+            access, access_doc = await SqlModelTargetProof.account_document(
                 session,
                 scope,
                 target,
@@ -93,16 +113,24 @@ async def _require(
                 ModelAccountAccessDocument,
                 deadline=deadline,
             )
-            _, price = await SqlModelTargetProof.account_document(
-                session,
-                scope,
-                target,
-                "model_account_price_v1",
-                ModelAccountPriceDocument,
-                deadline=deadline,
-            )
+            price: ModelAccountPriceDocument | ModelReferencePriceDocument
+            if usage_based:
+                assert reference_prices is not None
+                price = reference_prices.quote(
+                    target, access.checksum, access_doc.observed_at, access_doc.expires_at
+                )
+            else:
+                _, price = await SqlModelTargetProof.account_document(
+                    session,
+                    scope,
+                    target,
+                    "model_account_price_v1",
+                    ModelAccountPriceDocument,
+                    deadline=deadline,
+                )
             if (
                 price.access_evidence_checksum != access.checksum
+                or price.target != target
                 or price.input_tokens_upper_inclusive < policy.max_input_tokens
             ):
                 raise InvalidMutation("Evaluation quote differs from the current access proof")
@@ -122,8 +150,14 @@ async def _require(
         round_amount, run_amount = task * 60, task * 180
     if task > caps["task"] or round_amount > caps["round"]:
         raise InvalidMutation("Confirmed model quotes cannot fit the frozen Task/round limits")
-    facts = await SqlPublicationFundingReader.read_in_session(session, suite.tenant_id)
-    status, reasons = assess_funding(facts)
+    facts = (
+        await SqlPublicationFundingReader.read_in_session(
+            session, suite.tenant_id, test_costs_enabled=True
+        )
+        if usage_based
+        else await SqlPublicationFundingReader.read_in_session(session, suite.tenant_id)
+    )
+    status, reasons = assess_funding(facts, test_costs_enabled=usage_based)
     if (
         facts is None
         or status == "failed"

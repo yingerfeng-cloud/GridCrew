@@ -8,14 +8,22 @@ from uuid import UUID
 from gridcrew_application.evaluation_runs import EvaluationRunSource, EvaluationRunUnavailable
 from gridcrew_config import Settings
 from gridcrew_contracts import DependencyName, DependencyStatus, ServiceStatus
+from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
 from gridcrew_persistence.evaluation_start_admission import require_evaluation_model_funds
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller
+from gridcrew_temporal_workflows.worker_profiles import (
+    WorkerRole,
+    profiled_worker_instance,
+    required_worker_queues,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.api.taskqueue.v1 import TaskQueue
-from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
+from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest, DescribeTaskQueueResponse
 from temporalio.client import Client
+
+from gridcrew_api.runtime_profile import uses_observed_usage
 
 
 class EvaluationStartRuntime(Protocol):
@@ -28,8 +36,25 @@ class EvaluationStartRuntime(Protocol):
 async def require_evaluation_dispatch(
     runtime: EvaluationStartRuntime, session: AsyncSession, source: EvaluationRunSource
 ) -> None:
+    await _require_evaluation_dispatch(
+        runtime, session, source, usage_based=uses_observed_usage(runtime)
+    )
+
+
+async def _require_evaluation_dispatch(
+    runtime: EvaluationStartRuntime,
+    session: AsyncSession,
+    source: EvaluationRunSource,
+    *,
+    usage_based: bool = False,
+) -> None:
     if runtime.settings.runtime_profile != "m3":
         raise EvaluationRunUnavailable("Evaluation dispatch requires the complete M3 runtime")
+    if (
+        source.suite.snapshot.rules.uses_observed_usage != usage_based
+        or source.suite.snapshot.model_settings.uses_observed_usage != usage_based
+    ):
+        raise EvaluationRunUnavailable("Evaluation model, scoring and deployment profiles differ")
     required = {
         DependencyName.POSTGRESQL,
         DependencyName.TEMPORAL,
@@ -49,39 +74,62 @@ async def require_evaluation_dispatch(
         ):
             raise EvaluationRunUnavailable("Required M3 infrastructure or Worker is unavailable")
         client = runtime.temporal_client
-        response = await asyncio.wait_for(
-            client.workflow_service.describe_task_queue(
-                DescribeTaskQueueRequest(
-                    namespace=client.namespace,
-                    task_queue=TaskQueue(name=COGNITIVE_TASK_QUEUE),
-                    task_queue_type=TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY,
-                )
-            ),
-            timeout=3,
+        roles: tuple[WorkerRole, ...] = ("agent", "tool", "artifact")
+        queues: list[tuple[WorkerRole, str, TaskQueueType.ValueType]] = (
+            [
+                (role, queue, kind)
+                for role in roles
+                for queue, kind in required_worker_queues("m3", role)
+            ]
+            if usage_based
+            else [("agent", COGNITIVE_TASK_QUEUE, TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY)]
         )
+
+        async def describe(queue: str, kind: TaskQueueType.ValueType) -> DescribeTaskQueueResponse:
+            return await asyncio.wait_for(
+                client.workflow_service.describe_task_queue(
+                    DescribeTaskQueueRequest(
+                        namespace=client.namespace,
+                        task_queue=TaskQueue(name=queue),
+                        task_queue_type=kind,
+                    )
+                ),
+                timeout=3,
+            )
+
+        responses = await asyncio.gather(*(describe(queue, kind) for _, queue, kind in queues))
         bindings: set[UUID] = set()
-        for poller in response.pollers:
-            if not has_recent_native_poller(response, identity=poller.identity):
-                continue
-            prefix = "gridcrew-m3-agent:"
-            value = poller.identity.removeprefix(prefix)
-            try:
-                binding = UUID(hex=value)
-            except ValueError:
-                raise EvaluationRunUnavailable(
-                    "Cognition poller has no exact inventory binding"
-                ) from None
-            if (
-                not poller.identity.startswith(prefix)
-                or binding.hex != value
-                or binding.version != 4
-            ):
-                raise EvaluationRunUnavailable("Cognition poller has no exact inventory binding")
-            bindings.add(binding)
+        for (role, queue, _), response in zip(queues, responses, strict=True):
+            current = [
+                p
+                for p in response.pollers
+                if has_recent_native_poller(response, identity=p.identity)
+            ]
+            if not current:
+                raise EvaluationRunUnavailable("Current compatible Worker pollers are unavailable")
+            for poller in current:
+                binding = profiled_worker_instance(poller.identity, role, usage_based=usage_based)
+                if binding is None:
+                    raise EvaluationRunUnavailable(
+                        "Cognition or Worker input profile differs"
+                        if usage_based
+                        else "Cognition poller has no exact inventory binding"
+                    )
+                if queue == COGNITIVE_TASK_QUEUE:
+                    bindings.add(binding)
         if not bindings or len(bindings) > 32:
             raise EvaluationRunUnavailable("Current cognition inventory bindings are unavailable")
     except EvaluationRunUnavailable:
         raise
     except Exception:
         raise EvaluationRunUnavailable("Native M3 readiness observation is unavailable") from None
-    await require_evaluation_model_funds(session, source, frozenset(bindings))
+    if usage_based:
+        await require_evaluation_model_funds(
+            session,
+            source,
+            frozenset(bindings),
+            usage_based=True,
+            reference_prices=FrozenPublicModelPrices(),
+        )
+    else:
+        await require_evaluation_model_funds(session, source, frozenset(bindings))

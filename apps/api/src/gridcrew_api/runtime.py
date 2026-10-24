@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 from datetime import timedelta
+from functools import partial
 from typing import Protocol
 
 from gridcrew_application import (
@@ -141,7 +142,7 @@ from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationSer
 from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
-from gridcrew_api.evaluation_reads import evaluation_result_reader
+from gridcrew_api.evaluation_reads import _evaluation_result_reader
 from gridcrew_api.evaluation_start_admission import require_evaluation_dispatch
 from gridcrew_api.execution_inspector import WorkflowQueryObservation, inspect_execution
 from gridcrew_api.registry_catalog import server_deployment_catalog
@@ -203,13 +204,30 @@ class ApiRuntime(Protocol):
 
 
 class InfrastructureRuntime:
+    _usage_based = False
+
     def __init__(
         self,
         settings: Settings,
         *,
         historical_counters: HistoricalChatCounters | None = None,
     ) -> None:
+        self._configure(settings, historical_counters=historical_counters, usage_based=False)
+
+    def _configure(
+        self,
+        settings: Settings,
+        *,
+        historical_counters: HistoricalChatCounters | None,
+        usage_based: bool,
+    ) -> None:
         self.settings = settings
+        self._usage_based = usage_based is True
+        self._evaluation_rules = (
+            partial(pinned_evaluation_rules, usage_based=True)
+            if self._usage_based
+            else pinned_evaluation_rules
+        )
         # Private, server-owned local assets. No credentials or execution permit.
         self._historical_counters = historical_counters
         connector_targets = load_connector_targets(settings.connector_target_manifest_path)
@@ -373,7 +391,7 @@ class InfrastructureRuntime:
             self.connector_environments,
             SqlEvaluationSourceProofStore.from_engine(self.engine),
             SqlEvaluationSuiteStore.from_engine(self.engine),
-            current_rules=pinned_evaluation_rules,
+            current_rules=self._evaluation_rules,
         )
         self.evaluation_candidate_plans = CandidateEvaluationPlanService(
             self.assembly_drafts,
@@ -383,7 +401,7 @@ class InfrastructureRuntime:
                 self.engine, SqlExecutionFactStore.from_engine(self.engine)
             ),
             environment=settings.env.value,
-            current_rules=pinned_evaluation_rules,
+            current_rules=self._evaluation_rules,
         )
         case_inputs = SqlEvaluationCaseInputs.from_engine(self.engine)
         self.evaluation_case_inputs = EvaluationCaseInputRegistrar(
@@ -482,7 +500,9 @@ class InfrastructureRuntime:
         return EvaluationQueryService(
             self.evaluation_run_queries,
             self.assembly_drafts,
-            evaluation_result_reader(self, client, counters=self._historical_counters)
+            _evaluation_result_reader(
+                self, client, counters=self._historical_counters, usage_based=self._usage_based
+            )
             if client is not None
             else None,
             SqlEvaluationReadCatalog.from_engine(self.engine),
@@ -568,7 +588,9 @@ class InfrastructureRuntime:
                     ),
                     timeout=3,
                 )
-                return has_profiled_native_poller(response, self.settings.runtime_profile, role)
+                return has_profiled_native_poller(
+                    response, self.settings.runtime_profile, role, usage_based=self._usage_based
+                )
             except Exception:
                 return False
 

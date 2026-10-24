@@ -88,6 +88,14 @@ def decision_collector(source: DecisionSource) -> AuthorizationSubject:
     return source.collector if isinstance(source, DecisionReadAssets) else source._collector
 
 
+def decision_uses_observed_usage(source: DecisionSource) -> bool:
+    return (
+        source.estimated_inputs_enabled
+        if isinstance(source, DecisionReadAssets)
+        else source._estimated_inputs_enabled
+    ) is True
+
+
 def decision_reader(
     source: DecisionSource,
     engine: AsyncEngine,

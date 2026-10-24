@@ -1,6 +1,7 @@
 """Persist publication requests and read original native/business receipts under current IAM."""
 
 from collections.abc import Awaitable, Callable
+from functools import partial
 from typing import Annotated, Protocol, cast
 from uuid import UUID
 
@@ -31,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
 from gridcrew_api.registry_routes import ERRORS
+from gridcrew_api.runtime_profile import uses_observed_usage
 
 
 class EmployeePublicationRuntime(Protocol):
@@ -62,12 +64,21 @@ class PublicationReadObserver:
 
 
 async def publication_service(runtime: EmployeePublicationRuntime) -> EmployeePublicationService:
+    usage_based = uses_observed_usage(runtime)
+    rules = (
+        partial(pinned_evaluation_rules, usage_based=True)
+        if usage_based
+        else pinned_evaluation_rules
+    )
     return EmployeePublicationService(
         runtime.assembly_drafts,
         PublicationFundingService(
             runtime.authorization,
             runtime.assembly_drafts,
-            SqlPublicationFundingReader.from_engine(runtime.engine),
+            SqlPublicationFundingReader.from_engine(runtime.engine, test_costs_enabled=True)
+            if usage_based
+            else SqlPublicationFundingReader.from_engine(runtime.engine),
+            test_costs_enabled=usage_based,
         ),
         CurrentEvaluationComparisonReader(
             await runtime.evaluation_read_queries(),
@@ -75,9 +86,13 @@ async def publication_service(runtime: EmployeePublicationRuntime) -> EmployeePu
             runtime.evaluation_datasets,
         ),
         SqlEmployeePublications.from_engine(
-            runtime.engine, runtime.authorization, pinned_evaluation_rules
+            runtime.engine,
+            runtime.authorization,
+            rules,
+            allow_usage_based=usage_based,
         ),
-        pinned_evaluation_rules,
+        rules,
+        allow_usage_based=usage_based,
     )
 
 

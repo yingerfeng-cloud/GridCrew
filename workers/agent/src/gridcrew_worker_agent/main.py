@@ -37,7 +37,10 @@ from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_temporal_workflows.worker_health import probe_owned_pollers
-from gridcrew_temporal_workflows.worker_profiles import runtime_worker_identity
+from gridcrew_temporal_workflows.worker_profiles import (
+    runtime_worker_identity,
+    worker_profile_prefix,
+)
 from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.worker import Worker
@@ -106,11 +109,14 @@ async def _run_worker(
             # binding. Read-only admission can match current account evidence to that
             # actual process without loading model credentials in the API.
             identity=(
-                f"gridcrew-m3-agent:{bindings.inventory.binding_id.hex}"
+                worker_profile_prefix("agent", usage_based=reference_inputs)
+                + bindings.inventory.binding_id.hex
                 if settings.runtime_profile == "m3"
                 and bindings is not None
                 and bindings.inventory.calls_enabled
-                else runtime_worker_identity(settings.runtime_profile, "agent")
+                else runtime_worker_identity(
+                    settings.runtime_profile, "agent", usage_based=reference_inputs
+                )
             ),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key

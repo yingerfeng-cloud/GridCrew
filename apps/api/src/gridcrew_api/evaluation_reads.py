@@ -29,6 +29,12 @@ from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Settings
 from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.input_estimates import (
+    VisibleChatInputEstimator,
+    encode_estimated_chat_payload,
+)
+from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
+from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,
     normalize_transport_receipt,
@@ -78,6 +84,16 @@ def evaluation_result_reader(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationResultService:
+    return _evaluation_result_reader(runtime, client, counters=counters)
+
+
+def _evaluation_result_reader(
+    runtime: EvaluationReadRuntime,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationResultService:
     r = runtime
     sessions = async_sessionmaker(r.engine, expire_on_commit=False)
     native = EvaluationCaseNativeSourceService(
@@ -105,6 +121,12 @@ def evaluation_result_reader(
         environment=r.settings.env.value,
         counters=counters,
         observe_input_boundaries=True,
+        estimated_inputs_enabled=usage_based,
+        estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
+        if usage_based
+        else None,
+        input_estimator=VisibleChatInputEstimator() if usage_based else None,
+        rejection_classifier=is_unaccepted_model_request if usage_based else None,
     )
     deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
     checker = AgentDecisionChecker(
@@ -124,6 +146,7 @@ def evaluation_result_reader(
         checker,
         ModelCandidateDecoder(),
         environment=r.settings.env.value,
+        estimated_inputs_enabled=usage_based,
         messages=SqlEvaluationMessageSources(
             sessions,
             r.authorization,
@@ -138,6 +161,17 @@ def evaluation_result_reader(
                 agent_capabilities=deployed_agent_contracts(),
             ),
             environment=r.settings.env.value,
+            estimated_inputs_enabled=usage_based,
+            reference_composer=ModelMessageComposer(
+                tuple(
+                    CompiledModelOutput(v.contract, v.schema_bytes)
+                    for v in (checker.validator, checker.semantic_validator)
+                ),
+                agent_capabilities=deployed_agent_contracts(),
+                compact_schema_annotations=True,
+            )
+            if usage_based
+            else None,
         ),
     )
     inventory = SqlEvaluationCapabilitySources(
@@ -178,7 +212,11 @@ def evaluation_result_reader(
     adjudications = EvaluationAdjudicationService(
         native,
         contents,
-        SqlEvaluationCostSources(models),
+        SqlEvaluationCostSources(
+            models,
+            test_costs_enabled=usage_based,
+            reference_prices=FrozenPublicModelPrices() if usage_based else None,
+        ),
         journals,
         r.authorization,
         deliveries=SqlEvaluationDeliverySources(contents),
@@ -187,7 +225,10 @@ def evaluation_result_reader(
             native, TemporalEvaluationHistoryReader(client)
         ),
         privacy_openings=EvaluationPrivacyOpeningService(r.artifacts),
-        current_rules=pinned_evaluation_rules,
+        current_rules=partial(pinned_evaluation_rules, usage_based=True)
+        if usage_based
+        else pinned_evaluation_rules,
+        allow_usage_based=usage_based,
     )
     return EvaluationResultService(
         adjudications,

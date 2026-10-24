@@ -24,7 +24,7 @@ from gridcrew_persistence import (
     SqlTemporalDispatchStore,
     create_database_engine,
 )
-from gridcrew_persistence.decision_reading import decision_collector
+from gridcrew_persistence.decision_reading import decision_collector, decision_uses_observed_usage
 from gridcrew_persistence.worker_collectors import verify_worker_collectors
 from gridcrew_temporal_workflows import DATA_CONVERTER, TASK_CONTROL_TASK_QUEUE, TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.activity_observation import ActivityObservationInterceptor
@@ -70,7 +70,12 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
-            identity=runtime_worker_identity(settings.runtime_profile, "tool"),
+            identity=runtime_worker_identity(
+                settings.runtime_profile,
+                "tool",
+                usage_based=bindings is not None
+                and decision_uses_observed_usage(bindings.decisions),
+            ),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,

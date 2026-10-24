@@ -51,27 +51,57 @@ def required_worker_queues(
     return core[role] + (additions[role] if profile == "m3" else ())
 
 
-def runtime_worker_identity(profile: RuntimeProfile, role: WorkerRole) -> str | None:
+def worker_profile_prefix(role: WorkerRole, *, usage_based: bool = False) -> str:
+    if role not in {"agent", "tool", "artifact"} or type(usage_based) is not bool:
+        raise ValueError("Unknown worker role or input profile")
+    return f"gridcrew-m3-{role}{'-usage-v2' if usage_based else ''}:"
+
+
+def profiled_worker_instance(
+    identity: str, role: WorkerRole, *, usage_based: bool = False
+) -> UUID | None:
+    prefix = worker_profile_prefix(role, usage_based=usage_based)
+    if not identity.startswith(prefix):
+        return None
+    value = identity[len(prefix) :]
+    try:
+        instance = UUID(hex=value)
+    except ValueError:
+        return None
+    return (
+        instance if len(value) == 32 and instance.hex == value and instance.version == 4 else None
+    )
+
+
+def runtime_worker_identity(
+    profile: RuntimeProfile, role: WorkerRole, *, usage_based: bool = False
+) -> str | None:
     required_worker_queues(profile, role)
-    return f"gridcrew-m3-{role}:{uuid4().hex}" if profile == "m3" else None
+    if usage_based and profile != "m3":
+        raise ValueError("Observed usage Worker requires the M3 runtime")
+    return (
+        f"{worker_profile_prefix(role, usage_based=usage_based)}{uuid4().hex}"
+        if profile == "m3"
+        else None
+    )
 
 
 def has_profiled_native_poller(
-    response: DescribeTaskQueueResponse, profile: RuntimeProfile, role: WorkerRole
+    response: DescribeTaskQueueResponse,
+    profile: RuntimeProfile,
+    role: WorkerRole,
+    *,
+    usage_based: bool = False,
 ) -> bool:
     required_worker_queues(profile, role)
+    if usage_based and profile != "m3":
+        raise ValueError("Observed usage Worker requires the M3 runtime")
     if profile == "core":
         return has_recent_native_poller(response)
     matching = DescribeTaskQueueResponse()
-    prefix = f"gridcrew-m3-{role}:"
     for poller in response.pollers:
-        if not poller.identity.startswith(prefix):
-            continue
-        value = poller.identity[len(prefix) :]
-        try:
-            instance = UUID(hex=value)
-        except ValueError:
-            continue
-        if len(value) == 32 and instance.hex == value and instance.version == 4:
+        if profiled_worker_instance(poller.identity, role, usage_based=usage_based) is not None:
             matching.pollers.append(poller)
+        elif usage_based and has_recent_native_poller(response, identity=poller.identity):
+            return False
     return has_recent_native_poller(matching)

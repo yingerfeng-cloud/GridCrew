@@ -43,3 +43,14 @@ API 在 M3 模式下并发读取十个精确的队列/类型组合：
 本轮软件反例和已有回归、独立本机 Temporal 验证见[执行记录](../tasks/GridCrew_M3_S4_进程运行模式与队列就绪执行记录.md)。精简的 time-skipping 测试服务不实现 `DescribeTaskQueue`，该测试改用本机已有 Temporal CLI 的完整独立服务；没有延长原 15 秒等待或放宽轮询条件。
 
 原生验证只启动空测试 Workflow/Activity 的轮询器，不提交 Workflow，确认业务 Workflow 数量为零；不包含 PostgreSQL、S3、OIDC、模型或完整三个部署进程的实际验收。SDK 测试上下文在结束时关闭这些自有 Worker 和服务。Docker、前端和生成调用继续遵守原限制。
+
+
+## 默认关闭的新规则兼容准备
+
+2026-10-24 已准备[API 与运行规则接线](../tasks/GridCrew_M3_S5_API准入与运行规则接续记录.md)；ADR-014 与原最小运行方案仍待确认。默认 app／CLI 继续使用上述模式，不能通过请求字段或只改 `GRIDCREW_RUNTIME_PROFILE` 开启新规则。
+
+准备组合选择 v2 时，三个角色使用 `gridcrew-m3-{role}-usage-v2:` 加规范 UUID4。Agent 启用发送时该 UUID 仍是本进程的 Inventory 绑定；Tool／Artifact 的声明来自实际决定读取资产，不读取模型凭据。队列、Temporal 权威和就绪响应 Schema 不变。
+
+准备 API 要求 Suite／固定模型策略／部署模式一致，并在原十个队列／类型上核验当前接单进程。兼容进程与旧版进程同时活跃时也拒绝；只有过期旧观察不会阻断新的有效观察。原 90 秒／未来 5 秒窗口与每 RPC 3 秒超时保持，旧 identity 不能充当 v2 能力证明。
+
+实际建单仍使用原事务：当前两模型访问证据必须匹配所有 Agent 绑定；v2 使用固定公开参考价与原账本做只读预测，实际预留／发送／用量／未知停止仍由原 Gateway 完成。identity、预测或私有配置都不是业务授权、账单证明或阶段验收。准备入口尚未启用；原配置和持久环境未改。

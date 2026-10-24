@@ -33,6 +33,44 @@ from test_source_registrations import Fixture
 from tests.fixtures.m3_evaluation_observers import changed_pin
 
 
+@pytest.mark.parametrize(
+    "policy_mode,rules_mode", [(False, False), (True, True), (False, True), (True, False)]
+)
+async def test_new_suite_requires_its_model_policy_and_scoring_to_use_the_same_input_profile(
+    policy_mode: bool, rules_mode: bool
+) -> None:
+    f, _, _, store, service, request = await fixture()
+    old_reader = service._policies.get_version
+
+    async def read_policy(*args: Any, **kw: Any) -> Any:
+        value = await old_reader(*args, **kw)
+        if value.snapshot.kind == "model_policy":
+            definition = ModelPolicyDefinition(
+                name="Model",
+                input_verification="observed_usage_reference_v2" if policy_mode else None,
+            )
+            value.snapshot.definition = definition
+        return value
+
+    service._policies = cast(
+        RuntimePolicyService,
+        SimpleNamespace(
+            get_object=service._policies.get_object,
+            get_version=read_policy,
+        ),
+    )
+    service._current_rules = lambda: evaluation_rules(usage_based=rules_mode)
+    if policy_mode != rules_mode:
+        with pytest.raises(InvalidMutation, match="profiles differ"):
+            await service.create(f.subject, request, "profile-mismatch")
+        assert store.writes == 0
+    else:
+        result = await service.create(f.subject, request, "profile-match")
+        assert result.snapshot.rules.uses_observed_usage is rules_mode
+        assert result.snapshot.model_settings.uses_observed_usage is policy_mode
+        assert store.writes == 1
+
+
 class Store:
     record: EvaluationSuiteVersionView | None = None
     writes = 0

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Awaitable, Sequence
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from time import perf_counter
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Protocol, cast
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
@@ -213,7 +213,7 @@ from gridcrew_api.model_call_routes import register_model_call_routes
 from gridcrew_api.position_blueprint_routes import register_position_blueprint_routes
 from gridcrew_api.publication_funding_routes import register_publication_funding_routes
 from gridcrew_api.registry_routes import register_registry_routes
-from gridcrew_api.runtime import ApiRuntime, create_runtime
+from gridcrew_api.runtime import ApiRuntime, InfrastructureRuntime, create_runtime
 from gridcrew_api.runtime_policy_routes import register_runtime_policy_routes
 from gridcrew_api.source_intent_routes import register_source_intent_routes
 
@@ -223,19 +223,40 @@ logger = get_logger(__name__)
 ERROR_RESPONSE: dict[str, Any] = {"model": ErrorEnvelope}
 
 
+class RuntimeFactory(Protocol):
+    def __call__(
+        self, settings: Settings, *, historical_counters: HistoricalChatCounters | None = None
+    ) -> Awaitable[InfrastructureRuntime]: ...
+
+
 def create_app(
     settings: Settings | None = None,
     *,
     runtime_override: ApiRuntime | None = None,
     historical_counters: HistoricalChatCounters | None = None,
 ) -> FastAPI:
+    return _create_app(
+        settings, runtime_override=runtime_override, historical_counters=historical_counters
+    )
+
+
+def _create_app(
+    settings: Settings | None = None,
+    *,
+    runtime_override: ApiRuntime | None = None,
+    historical_counters: HistoricalChatCounters | None = None,
+    runtime_factory: RuntimeFactory | None = None,
+) -> FastAPI:
+    if runtime_override is not None and runtime_factory is not None:
+        raise ValueError("Provide one runtime composition")
     if runtime_override is not None and historical_counters is not None:
         raise ValueError("Provide historical counters through one runtime composition")
     resolved_settings = settings or load_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = runtime_override or await create_runtime(
+        factory = runtime_factory if runtime_factory is not None else create_runtime
+        runtime = runtime_override or await factory(
             resolved_settings, historical_counters=historical_counters
         )
         app.state.runtime = runtime

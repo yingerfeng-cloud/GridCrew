@@ -14,6 +14,7 @@ from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from gridcrew_api.registry_routes import ERRORS
+from gridcrew_api.runtime_profile import uses_observed_usage
 
 
 class PublicationFundingRuntime(Protocol):
@@ -41,10 +42,14 @@ def register_publication_funding_routes(
         subject: AuthorizationSubject = marker,
     ) -> PublicationFundingView:
         runtime = cast(PublicationFundingRuntime, request.app.state.runtime)
+        usage_based = uses_observed_usage(runtime)
         service = PublicationFundingService(
             runtime.authorization,
             runtime.assembly_drafts,
-            SqlPublicationFundingReader.from_engine(runtime.engine),
+            SqlPublicationFundingReader.from_engine(runtime.engine, test_costs_enabled=True)
+            if usage_based
+            else SqlPublicationFundingReader.from_engine(runtime.engine),
+            test_costs_enabled=usage_based,
         )
         response.headers["Cache-Control"] = "no-store"
         response.headers["Vary"] = "Cookie"

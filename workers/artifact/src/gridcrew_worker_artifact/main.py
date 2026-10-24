@@ -16,7 +16,7 @@ from gridcrew_observability.worker_lifecycle import (
     run_owned_workers,
 )
 from gridcrew_persistence import DatabaseProbe, SqlTaskActivityStore, create_database_engine
-from gridcrew_persistence.decision_reading import decision_collector
+from gridcrew_persistence.decision_reading import decision_collector, decision_uses_observed_usage
 from gridcrew_persistence.worker_collectors import verify_worker_collectors
 from gridcrew_temporal_workflows import (
     ARTIFACT_TASK_QUEUE,
@@ -70,7 +70,12 @@ async def run_worker(
             settings.temporal_address,
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
-            identity=runtime_worker_identity(settings.runtime_profile, "artifact"),
+            identity=runtime_worker_identity(
+                settings.runtime_profile,
+                "artifact",
+                usage_based=delivery_bindings is not None
+                and decision_uses_observed_usage(delivery_bindings.decisions),
+            ),
             api_key=settings.temporal_api_key.get_secret_value()
             if settings.temporal_api_key
             else None,
