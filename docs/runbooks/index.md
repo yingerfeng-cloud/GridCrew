@@ -2,6 +2,8 @@
 
 # GridCrew 运行手册索引
 
+- [M3 最小运行包](M3_MINIMUM_RUNTIME_PACKAGE.md) - 原来源绑定、默认离线、两家首轮及同进程 Worker；具体包已准备，原方案待确认，实际未启用。
+
 - [M3 三类 Worker 资产装配](M3_WORKER_ASSET_LOADING.md) - 原 CLI／计量资产与默认关闭的 v2 准备路径；角色、当前身份及原任务策略保持，实际运行未启用。
 
 - [M3 校准运行包](M3_CALIBRATION_PACKAGE.md) - 离线请求、实际前置、单进程快照／原 Task／占款、未知／重启不重发；真实运行关闭。
