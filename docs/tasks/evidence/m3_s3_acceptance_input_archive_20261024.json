@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f740039d5b1e61c97afc6829fc7eda1bafecf294",
+  "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+  "checks_complete": true,
+  "pending_checks": [],
+  "checks": [
+    {
+      "name": "target",
+      "label": "acceptance-archive-verified-target",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-target/result.json",
+      "result_sha256": "b3f69b3bbaa249fb57c754b8cabd142698899fd0838fd90b9519f4cb19ee2c11",
+      "stdout_sha256": "57c188354bea4075757b61c02445751c3b9ab36d8f53a804fc944138ff4bd878",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/model_gateway/tests",
+        "packages/py/application/tests/test_model_sending.py",
+        "packages/py/application/tests/test_model_messages.py",
+        "packages/py/application/tests/test_model_input_exports.py",
+        "packages/py/persistence/tests/test_estimated_model_send_preparation.py",
+        "packages/py/persistence/tests/test_estimated_model_input_evidence.py",
+        "packages/py/persistence/tests/test_model_input_evidence.py",
+        "packages/py/persistence/tests/test_model_send_preparation.py",
+        "packages/py/persistence/tests/test_model_preparation.py",
+        "packages/py/persistence/tests/test_model_invocation.py",
+        "tests/test_m3_model_authorizations.py",
+        "tests/test_m3_model_telemetry.py",
+        "tests/test_m3_model_repairs.py",
+        "tests/test_m3_model_failover.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_evaluation_input_rechecks.py",
+        "tests/test_m3_evaluation_messages.py",
+        "tests/test_m3_evaluation_decisions.py",
+        "tests/test_m3_evaluation_costs.py",
+        "tests/test_m3_evaluation_cost_service.py",
+        "tests/architecture",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-target/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-target/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-target/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 56.932,
+      "actual_results_sha256": "041f3a09884476d43b166de73fafcbd85a725ac65c5d13fba4a240a7d80ec640",
+      "actual_junit_sha256": "867031b08efea1a027fe838436ff7845dcf8fb15fa7f587b87fae25aae3554d8"
+    },
+    {
+      "name": "types",
+      "label": "acceptance-archive-verified-types",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-types/result.json",
+      "result_sha256": "8d92973f246c0dabb9483f71bce18e0241c6b8325e76d21b7f3cb704b23381f9",
+      "stdout_sha256": "ab8fc1439cc9bea4a047c843de6897a5ec92878c1761fbea8343f096bcf2b502",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.226
+    },
+    {
+      "name": "lint",
+      "label": "acceptance-archive-verified-lint",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-lint/result.json",
+      "result_sha256": "17face21ffc382cc50b7c0f71445fab89a0619c1266a9e5fa56f00290f591224",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.132
+    },
+    {
+      "name": "format",
+      "label": "acceptance-archive-verified-format",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-format/result.json",
+      "result_sha256": "fc2e0f572c10c2882937926981cab8a6958c8157f6c6208b70bdf262871a6793",
+      "stdout_sha256": "c30e7e58b1a6c9afac76d17863b15b096972ea6b5248b020ca4cd0c1f7046221",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.132
+    },
+    {
+      "name": "contracts",
+      "label": "acceptance-archive-verified-contracts",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-contracts/result.json",
+      "result_sha256": "7fc53fb1b74737c52c6fdf12e137514c747206d72d0024d1f9d8fb99c2a9d6c5",
+      "stdout_sha256": "3b01ca2bc70ce0f792fb95d24c4d7fb130f6e0f167db3d93de73b3c7c6741d10",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.156
+    },
+    {
+      "name": "freeze",
+      "label": "acceptance-archive-verified-freeze",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-verified-freeze/result.json",
+      "result_sha256": "4152b3302f2fa7f6d1884a6ff4d9c5c0c97f0556b7974d42eb027f2478f95c6e",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.495
+    },
+    {
+      "name": "baseline",
+      "label": "acceptance-archive-reviewed-baseline",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-reviewed-baseline/result.json",
+      "result_sha256": "8ebdb5dabec316afb9724332271e7dd80c7651a601fbf6ff79f918e9ccbbc42f",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 38.67
+    },
+    {
+      "name": "security",
+      "label": "acceptance-archive-reviewed-security",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-archive-reviewed-security/result.json",
+      "result_sha256": "de0f9b91c807a1bbf67dfadb9c328555f534bc070de68ed0c90f77ee1e03816c",
+      "stdout_sha256": "7d30ef6211e32f8d5594f8104bbf8af5faf6b991f10ac6ea30a6f9a5123bfce0",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "1699008e3639db66103eb8e9d97f82b90c8fef654888d2639db8c442e7c6b627",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.73
+    }
+  ],
+  "python_unique_passed": 792,
+  "new_test_file_passed": {
+    "test_estimated_model_send_preparation.py": 18,
+    "test_estimated_model_input_evidence.py": 34
+  },
+  "changed_executable_files": {
+    "packages/py/application/src/gridcrew_application/artifacts.py": "f5f36bc813aa75447ddf75812eef26b2575f932f7bd8befeccd8b4df4928391c",
+    "packages/py/application/src/gridcrew_application/model_messages.py": "d72a7a94f18032f4f77453521e980278f4618b37c8d0b7d6d6340ad8868517b9",
+    "packages/py/application/src/gridcrew_application/model_sending.py": "86853791bb60803f1146614fc0f3e845af4558448fa2e8bba7b6eb94cae01b4b",
+    "packages/py/application/tests/test_model_sending.py": "916c1188d876829464cb566557dc01e93723c557c1c02884f47e3020eaaae25d",
+    "packages/py/contracts/src/gridcrew_contracts/model_input_estimates.py": "04435eb875ff4f2650b68009ad7ba9546670526493358b422ed0b09f386b3faa",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/input_estimates.py": "c48c1200631502967f06843860d5c652adbf95a6451d7a1872d97662f97fdde7",
+    "packages/py/persistence/src/gridcrew_persistence/model_authorizations.py": "60e5f29da37648eff8bc5740cee6ec2917b49400273af3514d8840618942a941",
+    "packages/py/persistence/src/gridcrew_persistence/model_calls.py": "f8a89fccfc8a8245a3763c112d5e5678389166cf370f71bd186cc30292fe46bb",
+    "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py": "bfc9bab9ff556aa8264e661c7cd614381d4191cc533bdc2c4bc2e2e7c654ddc0",
+    "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py": "d8794ea89547920157f1d547df7c014c055c3477dd30992e4a14ad256ddde196",
+    "packages/py/persistence/tests/test_estimated_model_input_evidence.py": "363f88a64b4df8c8980b5ba3a1a1817f2e198b49ba40e7cdfebc1d834edc6caa",
+    "packages/py/persistence/tests/test_estimated_model_send_preparation.py": "e90300690f0472f03b086825a9a90c3b39a2e39b1b748608e887988dc8a3b30d",
+    "workers/agent/src/gridcrew_worker_agent/model_telemetry.py": "664c6c4556162b318f61bd5f08b5461ae3394616be51016d5fcea42df277505e"
+  },
+  "factory": {
+    "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+    "sha256": "a956d914b2ed1168efe4836b91fcd18ffaaa1c76def64bc665241dabfd6c9cac",
+    "default_transport_constructors": 2,
+    "estimated_mode_enabled": false,
+    "input_constructors": [
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/decision_reading.py",
+        "line": 118,
+        "constructor": "SqlModelInputReader",
+        "estimated_mode_selected": false
+      },
+      {
+        "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+        "line": 240,
+        "constructor": "SqlModelInputEnvelopes",
+        "estimated_mode_selected": false
+      }
+    ]
+  },
+  "scope": "default-disabled send preparation, private input originals, scoped reader and original journal/sender integration; software doubles only",
+  "new_input_profile": "gridcrew.model.input-envelope.v2",
+  "new_measurement": "estimated",
+  "hidden_chat_framing": "unverified",
+  "complete_counter_impersonated": false,
+  "new_database_schema": false,
+  "funding_preparer_integrated": false,
+  "reference_cost_ledger_integrated": false,
+  "actual_task_usage_gate_integrated": false,
+  "evaluation_new_mode_integrated": false,
+  "new_real_model_calls": 0,
+  "new_database_runs": 0,
+  "docker_runs": 0,
+  "frontend_runs": 0,
+  "application_worker_startups": 0,
+  "minimal_proposal_approved": false,
+  "full_m3_acceptance_claimed": false,
+  "phase": "S5 implementation; S3 disabled implementation preparation; no activation",
+  "earlier_checks_not_summed": [
+    "acceptance-archive-initial-target",
+    "acceptance-archive-initial-types",
+    "acceptance-archive-second-types",
+    "acceptance-archive-final-target",
+    "acceptance-archive-final-types",
+    "acceptance-archive-final-lint",
+    "acceptance-archive-final-format",
+    "acceptance-archive-verified-baseline",
+    "acceptance-archive-verified-security"
+  ]
+}

@@ -25,8 +25,9 @@ from gridcrew_contracts.model_authorizations import (
     ModelAuthorizationEnvelope,
 )
 from gridcrew_contracts.model_egress import CapturedModelRevision
+from gridcrew_contracts.model_input_estimates import ModelInputEvidenceBinding
 from gridcrew_contracts.model_observations import ModelSendSnapshot
-from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputBinding
+from gridcrew_contracts.model_sending import ModelAttemptClaim
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -80,7 +81,7 @@ class SqlModelSendAuthorizations:
         request: ModelCallRequest,
         claim: ModelAttemptClaim,
         target: ModelTargetDescriptor,
-        input: ModelInputBinding,
+        input: ModelInputEvidenceBinding,
         envelope: ModelAuthorizationEnvelope,
     ) -> PreparedSendAuthorization:
         context, task, versions = await model_collector_context(

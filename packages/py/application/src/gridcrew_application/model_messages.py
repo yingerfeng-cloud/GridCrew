@@ -12,6 +12,7 @@ from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
+from gridcrew_contracts.model_input_estimates import ModelInputTokenEstimate
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
@@ -68,6 +69,17 @@ class ModelMessageTokenCounter(Protocol):
         messages_json: bytes,
     ) -> ModelInputTokenCount:
         """Local deployed exact-model counter, including all chat framing; no remote I/O."""
+        ...
+
+
+class ModelMessageInputEstimator(Protocol):
+    def estimate(
+        self,
+        request: ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages_json: bytes,
+    ) -> ModelInputTokenEstimate:
+        """Versioned visible-input estimate; no token-count or hidden-framing claim."""
         ...
 
 

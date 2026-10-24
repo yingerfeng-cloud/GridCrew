@@ -5,12 +5,20 @@ from datetime import UTC, datetime
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation, ResourceNotFound
 from gridcrew_application.artifacts import ArtifactService
-from gridcrew_application.model_messages import ModelMessageComposer, ModelMessageTokenCounter
+from gridcrew_application.model_messages import (
+    ModelMessageComposer,
+    ModelMessageInputEstimator,
+    ModelMessageTokenCounter,
+)
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_input_estimates import (
+    ModelInputTokenEstimate,
+    PreparedEstimatedModelExchange,
+)
 from gridcrew_contracts.model_sending import (
     ModelAttemptClaim,
     ModelInputTokenCount,
@@ -62,6 +70,32 @@ class SqlModelSendPreparer:
     async def prepare(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
     ) -> PreparedModelExchange:
+        target, messages = await self._compose(request, claim)
+        # Count locally. Missing exact model/framing assets never receive a guessed default.
+        try:
+            count = ModelInputTokenCount.model_validate(
+                self._counter.count(request, target, messages).model_dump()
+            )
+        except ValueError:
+            raise InvalidMutation(
+                "Exact model chat token count is unavailable or invalid"
+            ) from None
+        if (
+            count.target != target
+            or count.request_hash != request.request_hash
+            or count.messages_checksum != hashlib.sha256(messages).hexdigest()
+            or count.input_token_upper_bound > request.max_input_tokens
+            or datetime.now(UTC) >= min(request.deadline, claim.lease_until)
+        ):
+            raise InvalidMutation("Counted input differs from its exact model/messages or cap")
+        credential = self._inventory.resolve_credential(
+            claim.tenant_id, target.target_key, target.credential_binding_id
+        )
+        return PreparedModelExchange(request, target, messages, count, credential)
+
+    async def _compose(
+        self, request: ModelCallRequest, claim: ModelAttemptClaim
+    ) -> tuple[ModelTargetDescriptor, bytes]:
         if (
             claim.tenant_id != request.context.scope.tenant_id
             or self._inventory.tenant_id != claim.tenant_id
@@ -150,24 +184,42 @@ class SqlModelSendPreparer:
                 repair = await self._repairs.read(session, request, grant, claim)
                 if repair is not None:
                     messages = repair_messages(messages, repair)
-        # Count locally. Missing exact model/framing assets never receive a guessed default.
+        return target, messages
+
+
+class SqlEstimatedModelSendPreparer:
+    """Unregistered, default-disabled reuse of the same authorized input builder."""
+
+    def __init__(
+        self,
+        controlled: SqlModelSendPreparer,
+        estimator: ModelMessageInputEstimator,
+        *,
+        enabled: bool = False,
+    ) -> None:
+        self._controlled, self._estimator, self._enabled = controlled, estimator, enabled
+
+    async def prepare(
+        self, request: ModelCallRequest, claim: ModelAttemptClaim
+    ) -> PreparedEstimatedModelExchange:
+        if self._enabled is not True:
+            raise InvalidMutation("Estimated input preparation is disabled")
+        target, messages = await self._controlled._compose(request, claim)
         try:
-            count = ModelInputTokenCount.model_validate(
-                self._counter.count(request, target, messages).model_dump()
+            estimate = ModelInputTokenEstimate.model_validate(
+                self._estimator.estimate(request, target, messages).model_dump()
             )
         except ValueError:
-            raise InvalidMutation(
-                "Exact model chat token count is unavailable or invalid"
-            ) from None
+            raise InvalidMutation("Model input estimate is unavailable or invalid") from None
         if (
-            count.target != target
-            or count.request_hash != request.request_hash
-            or count.messages_checksum != hashlib.sha256(messages).hexdigest()
-            or count.input_token_upper_bound > request.max_input_tokens
+            estimate.target != target
+            or estimate.request_hash != request.request_hash
+            or estimate.messages_checksum != hashlib.sha256(messages).hexdigest()
+            or estimate.estimated_input_tokens > request.max_input_tokens
             or datetime.now(UTC) >= min(request.deadline, claim.lease_until)
         ):
-            raise InvalidMutation("Counted input differs from its exact model/messages or cap")
-        credential = self._inventory.resolve_credential(
+            raise InvalidMutation("Estimated input differs from its exact model/messages or cap")
+        credential = self._controlled._inventory.resolve_credential(
             claim.tenant_id, target.target_key, target.credential_binding_id
         )
-        return PreparedModelExchange(request, target, messages, count, credential)
+        return PreparedEstimatedModelExchange(request, target, messages, estimate, credential)

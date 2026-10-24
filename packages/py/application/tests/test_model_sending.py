@@ -10,6 +10,7 @@ import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_sending import JournaledModelSender
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_input_estimates import ModelInputEvidenceBinding, ModelPreparedInput
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
 from gridcrew_contracts.model_sending import (
     ModelAttemptClaim,
@@ -45,8 +46,9 @@ class Harness:
         self.sender = JournaledModelSender(self, self, self.transport, self, self)
 
     async def record_input(
-        self, prepared: PreparedModelExchange, claim: ModelAttemptClaim
+        self, prepared: ModelPreparedInput, claim: ModelAttemptClaim
     ) -> ModelInputBinding:
+        assert isinstance(prepared, PreparedModelExchange)
         assert prepared == self.prepared and claim == self.claim
         self.order.append("input_evidence")
         if self.mode == "input_storage_failed":
@@ -68,7 +70,7 @@ class Harness:
         claim: ModelAttemptClaim,
         *,
         expected_target: ModelTargetDescriptor,
-        expected_input: ModelInputBinding,
+        expected_input: ModelInputEvidenceBinding,
     ) -> ModelSendSnapshot | None:
         assert claim == self.claim and expected_target == self.prepared.target
         assert expected_input == self.prepared.input_binding

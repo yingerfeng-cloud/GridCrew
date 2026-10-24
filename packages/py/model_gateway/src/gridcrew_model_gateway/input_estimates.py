@@ -69,8 +69,8 @@ def encode_estimated_chat_payload(
 ) -> bytes:
     """Prepare bytes only after explicit mode selection and complete recomputation.
 
-    The existing physical transport cannot consume this estimate. Preparation,
-    budget, usage and worker integration must be completed before real activation.
+    The physical transport also requires explicit selection. Budget, usage and
+    worker integration must be completed before real activation.
     """
     if enabled is not True:
         raise ModelTransportInputError("estimated_input_mode_disabled")
@@ -82,3 +82,15 @@ def encode_estimated_chat_payload(
     if estimate.estimated_input_tokens > request.max_input_tokens:
         raise ModelTransportInputError("estimated_input_limit_exceeded")
     return _encode_text_chat_payload(request, target, messages_json, regular_service_tier=True)
+
+
+class VisibleChatInputEstimator:
+    """Injectable local estimator; constructing it does not enable any runtime path."""
+
+    def estimate(
+        self,
+        request: ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages_json: bytes,
+    ) -> ModelInputTokenEstimate:
+        return estimate_chat_input(request, target, messages_json)

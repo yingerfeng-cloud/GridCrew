@@ -7,12 +7,17 @@ from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_input_estimates import (
+    EstimatedModelInputBinding,
+    ModelInputEvidenceBinding,
+    ModelPreparedInput,
+    PreparedEstimatedModelExchange,
+)
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
 from gridcrew_contracts.model_sending import (
     CapturedModelExchange,
     ModelAttemptClaim,
     ModelInputBinding,
-    PreparedModelExchange,
 )
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
@@ -22,8 +27,8 @@ from gridcrew_application import InvalidMutation
 class ModelSendPreparer(Protocol):
     async def prepare(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
-    ) -> PreparedModelExchange:
-        """Build pinned authorized bytes, count model tokens and resolve the bound credential."""
+    ) -> ModelPreparedInput:
+        """Build pinned authorized bytes with explicitly typed measurement and credential."""
         ...
 
 
@@ -33,7 +38,7 @@ class ModelSendJournal(Protocol):
         claim: ModelAttemptClaim,
         *,
         expected_target: ModelTargetDescriptor,
-        expected_input: ModelInputBinding,
+        expected_input: ModelInputEvidenceBinding,
     ) -> ModelSendSnapshot | None: ...
 
     async def append_receipt(
@@ -42,10 +47,10 @@ class ModelSendJournal(Protocol):
 
 
 class ModelTransport(Protocol):
-    def validate(self, prepared: PreparedModelExchange) -> None: ...
+    def validate(self, prepared: ModelPreparedInput) -> None: ...
 
     async def exchange(
-        self, prepared: PreparedModelExchange, send: ModelSendSnapshot
+        self, prepared: ModelPreparedInput, send: ModelSendSnapshot
     ) -> CapturedModelExchange: ...
 
 
@@ -55,8 +60,8 @@ class ModelObservationRecorder(Protocol):
 
 class ModelInputRecorder(Protocol):
     async def record_input(
-        self, prepared: PreparedModelExchange, claim: ModelAttemptClaim
-    ) -> ModelInputBinding: ...
+        self, prepared: ModelPreparedInput, claim: ModelAttemptClaim
+    ) -> ModelInputEvidenceBinding: ...
 
 
 class JournaledModelSender:
@@ -88,7 +93,14 @@ class JournaledModelSender:
             raise InvalidMutation("Prepared send differs from its exact request")
         self._transport.validate(prepared)
         binding = await self._inputs.record_input(prepared, claim)
-        prepared = replace(prepared, input_binding=binding)
+        if isinstance(prepared, PreparedEstimatedModelExchange):
+            if not isinstance(binding, EstimatedModelInputBinding):
+                raise InvalidMutation("Estimated send requires its estimated input binding")
+            prepared = replace(prepared, input_binding=binding)
+        else:
+            if not isinstance(binding, ModelInputBinding):
+                raise InvalidMutation("Counted send requires its complete-count input binding")
+            prepared = replace(prepared, input_binding=binding)
         # begin_send returns only after its transaction committed the original reservation,
         # exact descriptor, fence and send snapshot. An expired/lost claim never reaches HTTP.
         send = await self._journal.begin_send(

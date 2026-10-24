@@ -6,8 +6,9 @@ import asyncio
 from contextlib import ExitStack
 
 from gridcrew_application.model_sending import ModelTransport
+from gridcrew_contracts.model_input_estimates import ModelPreparedInput
 from gridcrew_contracts.model_observations import ModelSendSnapshot
-from gridcrew_contracts.model_sending import CapturedModelExchange, PreparedModelExchange
+from gridcrew_contracts.model_sending import CapturedModelExchange
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
 from gridcrew_observability.model import (
     ExchangeOutcome,
@@ -25,11 +26,11 @@ class ObservedModelTransport:
     def __init__(self, transport: ModelTransport, telemetry: ModelTelemetry) -> None:
         self._transport, self._telemetry = transport, telemetry
 
-    def validate(self, prepared: PreparedModelExchange) -> None:
+    def validate(self, prepared: ModelPreparedInput) -> None:
         self._transport.validate(prepared)
 
     async def exchange(
-        self, prepared: PreparedModelExchange, send: ModelSendSnapshot
+        self, prepared: ModelPreparedInput, send: ModelSendSnapshot
     ) -> CapturedModelExchange:
         stack = ExitStack()
         observation: ModelExchangeObservation | None = None
@@ -71,7 +72,7 @@ class ObservedModelTransport:
     @staticmethod
     def _result(
         observation: ModelExchangeObservation,
-        prepared: PreparedModelExchange,
+        prepared: ModelPreparedInput,
         send: ModelSendSnapshot,
         captured: CapturedModelExchange,
     ) -> None:

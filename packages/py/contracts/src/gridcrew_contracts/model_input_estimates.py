@@ -4,10 +4,15 @@ from dataclasses import dataclass, field
 from typing import Annotated, Final, Literal
 from uuid import UUID
 
-from pydantic import Field, SecretStr
+from pydantic import AwareDatetime, Field, SecretStr
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, PositiveInteger
 from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_sending import (
+    ModelInputBinding,
+    ModelInputEnvelopeDocument,
+    PreparedModelExchange,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 MODEL_INPUT_ESTIMATOR_PROFILE: Final = "gridcrew.model.visible-utf8-estimate.v1"
@@ -44,6 +49,23 @@ class EstimatedModelInputBinding(FrozenContract):
     input_estimate_checksum: Checksum
 
 
+class EstimatedModelInputEnvelopeDocument(FrozenContract):
+    """Original bytes with an explicit estimate, never a v1 complete-count proof."""
+
+    profile: Literal["gridcrew.model.input-envelope.v2"] = "gridcrew.model.input-envelope.v2"
+    tenant_id: UUID
+    call_id: UUID
+    attempt: Annotated[int, Field(strict=True, ge=1, le=6)]
+    fence: PositiveInteger
+    request_hash: Checksum
+    input_estimate: ModelInputTokenEstimate
+    captured_at: AwareDatetime
+    payload_checksum: Checksum
+    object_key: Annotated[str, Field(min_length=1, max_length=1024)]
+    body_checksum: Checksum
+    body_bytes: Annotated[int, Field(strict=True, ge=1, le=262144)]
+
+
 @dataclass(frozen=True, slots=True)
 class PreparedEstimatedModelExchange:
     request: ModelCallRequest = field(repr=False)
@@ -52,3 +74,8 @@ class PreparedEstimatedModelExchange:
     estimate: ModelInputTokenEstimate
     credential: SecretStr = field(repr=False)
     input_binding: EstimatedModelInputBinding | None = None
+
+
+type ModelPreparedInput = PreparedModelExchange | PreparedEstimatedModelExchange
+type ModelInputEvidenceBinding = ModelInputBinding | EstimatedModelInputBinding
+type ModelInputEnvelope = ModelInputEnvelopeDocument | EstimatedModelInputEnvelopeDocument

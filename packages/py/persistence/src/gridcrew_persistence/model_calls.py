@@ -20,10 +20,10 @@ from gridcrew_contracts.model_authorizations import (
     ModelAuthorizationBinding,
     ModelAuthorizationEnvelope,
 )
+from gridcrew_contracts.model_input_estimates import ModelInputEvidenceBinding
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelAttemptClaim as ModelAttemptClaim
-from gridcrew_contracts.model_sending import ModelInputBinding
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import func, select, text
@@ -63,7 +63,7 @@ class ModelInputProof(Protocol):
         request: ModelCallRequest,
         claim: ModelAttemptClaim,
         target: ModelTargetDescriptor,
-        binding: ModelInputBinding,
+        binding: ModelInputEvidenceBinding,
     ) -> None: ...
 
 
@@ -100,7 +100,7 @@ class ModelSendAuthorizationProof(Protocol):
         request: ModelCallRequest,
         claim: ModelAttemptClaim,
         target: ModelTargetDescriptor,
-        input: ModelInputBinding,
+        input: ModelInputEvidenceBinding,
         envelope: ModelAuthorizationEnvelope,
     ) -> PreparedSendAuthorization: ...
 
@@ -409,7 +409,7 @@ class SqlModelCallJournal:
         claim: ModelAttemptClaim,
         *,
         expected_target: ModelTargetDescriptor,
-        expected_input: ModelInputBinding,
+        expected_input: ModelInputEvidenceBinding,
     ) -> ModelSendSnapshot | None:
         if self._inputs is None:
             raise InvalidMutation("Actual sending requires the input Evidence proof")
@@ -422,7 +422,7 @@ class SqlModelCallJournal:
         claim: ModelAttemptClaim,
         *,
         expected_target: ModelTargetDescriptor | None,
-        expected_input: ModelInputBinding | None,
+        expected_input: ModelInputEvidenceBinding | None,
     ) -> ModelSendSnapshot | None:
         if self._authorizations is not None and (expected_target is None or expected_input is None):
             raise InvalidMutation("Original send authorization requires actual prepared input")
