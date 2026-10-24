@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
@@ -13,6 +14,7 @@ from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowDispatchService,
     EvaluationWorkflowStart,
 )
+from gridcrew_application.model_cost_collection import ClosedTaskTestCosts
 from gridcrew_contracts.evaluation_workflow import EvaluationWorkflowReference
 from gridcrew_persistence.evaluation_result_models import EvaluationCaseResult, EvaluationResult
 from gridcrew_persistence.models import Principal, TemporalDispatchRecord
@@ -190,3 +192,25 @@ def test_reference_forbids_client_scores_and_different_stable_command() -> None:
     assert EvaluationWorkflowReference.model_validate(r)
     with pytest.raises(ValueError, match="Extra inputs"):
         EvaluationWorkflowReference.model_validate({**r, "scores": {"passed": True}})
+
+
+@pytest.mark.parametrize("cost_state", ["projection_pending", "retained", "calculated"])
+async def test_closed_parent_accounting_uses_existing_observe_activity_and_never_claims_a_score(
+    tmp_path: Path, cost_state: str
+) -> None:
+    w = await WorkflowFixture.create(tmp_path)
+    collect = AsyncMock(
+        return_value=ClosedTaskTestCosts(
+            cost_state != "projection_pending",
+            calculated=int(cost_state == "calculated"),
+            retained=int(cost_state == "retained"),
+        )
+    )
+    w.service.closed_task_costs = SimpleNamespace(collect=collect)
+    assert not (await w.service.observe(w.intent)).all_parents_closed
+    collect.assert_not_awaited()
+    w.native_references_ready()
+    result = await w.service.observe(w.intent)
+    assert result.all_parents_closed  # Accounting projection lag cannot reopen native parents.
+    assert collect.await_count == 180
+    assert not w.f.x.f.rows.get(EvaluationResult) and w.closing_port.calls == 0

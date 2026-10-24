@@ -1,13 +1,15 @@
 """Complete prepared read graph; construction is forbidden from opening external connections."""
 
+from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_comparisons import CurrentEvaluationComparisonReader
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.model_cost_collection import ClosedTaskTestCosts
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_persistence.employee_publications import SqlEmployeePublications
@@ -104,6 +106,9 @@ async def test_actual_prepared_evaluation_and_publication_activities_use_matchin
             cast(Client, object()),
             counters=counters,
             usage_based=True,
+            closed_task_costs=SimpleNamespace(
+                collect=AsyncMock(return_value=ClosedTaskTestCosts(True))
+            ),
         )
         publication = _employee_publication_activities(
             generated_settings(),

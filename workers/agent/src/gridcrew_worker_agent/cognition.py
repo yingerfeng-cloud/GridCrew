@@ -6,6 +6,7 @@ from datetime import timedelta
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application.cognitive_returns import CognitiveReturnJournal
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_application.model_cost_collection import ClosedTaskCostCollector
 from gridcrew_application.model_preparation import ModelCallPreparer
 from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts.cognition import CognitiveStepResult
@@ -30,9 +31,11 @@ class CognitiveActivities:
         preparer: ModelCallPreparer | None = None,
         *,
         journal: CognitiveReturnJournal,
+        closed_task_costs: ClosedTaskCostCollector | None = None,
     ) -> None:
         self._runtime, self._preparer = runtime, preparer
         self._journal = journal
+        self.closed_task_costs = closed_task_costs
 
     @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
     async def step(self, request: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:

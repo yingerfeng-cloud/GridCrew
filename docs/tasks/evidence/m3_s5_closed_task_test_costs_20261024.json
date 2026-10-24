@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "parent": "d94086aae6da8701471c77b19ecb44d10314d915",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+  "scope": "Default-disabled bounded post-Task test calculation on the original ledger, using existing Temporal closure facts and the same evaluation Activity.",
+  "changed_code_files": {
+    "packages/py/application/src/gridcrew_application/evaluation_workflow.py": "b283271daa91988dc1ca9ace09c51be4286f2a82597fe6f1ff53bc8cb0dbecad",
+    "packages/py/application/src/gridcrew_application/model_cost_collection.py": "351c21bf0dad14206546a2d38b7cbc6ff6111c46d95df6c7993cbabb524b11c2",
+    "packages/py/persistence/src/gridcrew_persistence/model_closed_task.py": "3370d03d72292848cb488856c0ef55a8f01fca98caa3fa6a7d9a7cc52109aae7",
+    "packages/py/persistence/src/gridcrew_persistence/model_cost_collection.py": "1326042ccfa3edb01f2bed5059eee2c0b06b3ca86bee4d458b96149ecf574078",
+    "packages/py/persistence/src/gridcrew_persistence/model_test_costs.py": "ba19e634c3dfe6912a7bd13b3e0b2eb15eb8bbc2da1086d0404284ed00e9dba7",
+    "packages/py/persistence/src/gridcrew_persistence/model_usage.py": "147ad84f1484f2dfb4aad3ff3107595d816750d20c614e3e4651c3ad3a624eb8",
+    "packages/py/persistence/tests/test_closed_task_test_costs.py": "03b998e21b41c49d2e3fc03f9ce2e4d1bb8642f25b3f48bbe762d40a61860578",
+    "tests/test_m3_evaluation_workflow.py": "16d06ca503b02c9e939261f413296bb472dbcc841c5c3639956e566e4c4023bc",
+    "tests/test_m3_reference_evaluation_composition.py": "0addd16d39147002af21472d2567fd07adcb4aa08fb0cfda9b324a13b402edeb",
+    "tests/test_m3_reference_worker_startup.py": "c904c93b2db752f5637ad094ca5af1eba7a8c01be48c5dc861e3bc3c41f5ffb8",
+    "workers/agent/src/gridcrew_worker_agent/cognition.py": "c3ec58cdcd8cd5a4dea82f3df9e8678112bb89b4c02f5cefa599b13af0709869",
+    "workers/agent/src/gridcrew_worker_agent/evaluation.py": "7478bb9060c5094d14d2c7e3fa2d2c90636114e95eba34e0d55a03a5264245e7",
+    "workers/agent/src/gridcrew_worker_agent/factory.py": "d551f78aa159f51501408d77e5ccc3fcf0664873e2d970b3e8bdcfa03a513fb8",
+    "workers/agent/src/gridcrew_worker_agent/main.py": "3d21e6217ba34924c9b7619eaa53915be2816021f334b34992a17ff67e4e99cd"
+  },
+  "checks": [
+    {
+      "label": "final2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_closed_task_test_costs.py",
+        "packages/py/persistence/tests/test_model_test_costs.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_evaluation_workflow.py::test_closed_parent_accounting_uses_existing_observe_activity_and_never_claims_a_score",
+        "tests/test_m3_evaluation_workflow.py::test_native_progress_waits_for_references_and_does_not_score_projection_success",
+        "tests/test_m3_evaluation_workflow.py::test_current_permission_revocation_cannot_be_hidden_as_waiting_or_success",
+        "tests/test_m3_evaluation_workflow.py::test_changed_code_or_requester_or_production_prevents_source_collection",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 125.101,
+      "stdout_sha256": "0247bd6fb6467099b1acc8d9622ac457f7338fb5c0a0d25bb079c5985fde9330",
+      "passed": 85,
+      "results_sha256": "480e78dbfaac112f7bc43f08e28040bd96a5eb86ad26d83ac1e9079f317fd95f",
+      "junit_sha256": "a56ee88e3468d597df2af4b7988509da9a0b0147df62f556b01ce0c10cb05841"
+    },
+    {
+      "label": "reference2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_model_reference_usage.py",
+        "tests/test_m3_reference_cognitive_factory.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "tests/test_m3_historical_counter_composition.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 9.805,
+      "stdout_sha256": "08f795de3aefc3e5dcccb1e0b7e75d6114a67c0ef41d485c2bc41bb7a5c30c43",
+      "passed": 40,
+      "results_sha256": "82cf3cf583fd30a0d67cc982c721c1a579ea6784ebd8a0c2ca800f9869a4e911",
+      "junit_sha256": "44b90b794f177cefcd6a625c758f0cf256f8eac489c13ffc4b2007f165752236"
+    },
+    {
+      "label": "reads2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_model_usage.py",
+        "tests/test_m3_model_charges.py",
+        "tests/test_m3_evaluation_test_costs.py",
+        "tests/test_m3_model_test_cost_reconciliation.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 72.24,
+      "stdout_sha256": "445795e001a199581c947055bdad199d66a910e1538e2c838ce71793fcccdfd5",
+      "passed": 112,
+      "results_sha256": "a3aa4506c2475e68159e0208893d32f350469040ba143c60bf5b04e50ae0f1fb",
+      "junit_sha256": "63bd2552d0846dceefc236042e4f5d948c420c3ec761a16256974de489fc13b8"
+    },
+    {
+      "label": "mypy2",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.182,
+      "stdout_sha256": "67b93cd1ce79b860eadf35fe1165a28aafb5b060d1f6149ec0a517ad82e38c91"
+    },
+    {
+      "label": "ruff2",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.299,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format2",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.249,
+      "stdout_sha256": "c84c9887fc7bf0253d8ec9048198e32a75bd6090a125e503bab55a7eb31ef215"
+    },
+    {
+      "label": "contracts2",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.269,
+      "stdout_sha256": "763dd8f3d837b8c852d041e59eb00011c01ed3ecf1b5835e9fc8532c29ce62b4"
+    },
+    {
+      "label": "freeze2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 9.368,
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "secrets2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.748,
+      "stdout_sha256": "772abecbc3d3c42787fce88d6385b92f79937ad6719d7e7f294ee2750ea344fc"
+    },
+    {
+      "label": "baseline2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "7b129a3ecd57bddc8e29e3557a7813c425dc1e9abe5eac1fd6162c45cffd585b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 44.122,
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    }
+  ],
+  "earlier_attempts": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_closed_task_test_costs.py",
+        "packages/py/persistence/tests/test_model_test_costs.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-first/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-first/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-first/temporary"
+      ],
+      "exit_code": 1,
+      "source_sha256": "86a730eecde8d4dadca8c81bf65ef9baf9104b5cb79fe7f884a99122b3fa4fdf",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.716,
+      "stdout_sha256": "ce5c34bcab6be32ed5f68c1c456a47c701cb1f6e804756ed2a45a7f03aee763d"
+    },
+    {
+      "label": "second",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_closed_task_test_costs.py",
+        "packages/py/persistence/tests/test_model_test_costs.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_evaluation_workflow.py::test_closed_parent_accounting_uses_existing_observe_activity_and_never_claims_a_score",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-second/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-second/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-second/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "441c788f829d0768957d4be94934873dbf526f94ee9cdd4dc1bb731feb1c9811",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 42.609,
+      "stdout_sha256": "13d739b42fcec9847aa695bcff68636d01cac2dba63842a8f1fea5758bcfb2c4"
+    },
+    {
+      "label": "mypy-first",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "b30193b5e55ac644776cdbd2c616bed6674d1a57b66b065f690726558ed53b0d",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.201,
+      "stdout_sha256": "061931de0cade1c092593bce3cb6e82b33cc6b9eb66c0965183fa8ffcea2a610"
+    },
+    {
+      "label": "mypy-second",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "86a730eecde8d4dadca8c81bf65ef9baf9104b5cb79fe7f884a99122b3fa4fdf",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.894,
+      "stdout_sha256": "67b93cd1ce79b860eadf35fe1165a28aafb5b060d1f6149ec0a517ad82e38c91"
+    },
+    {
+      "label": "final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_closed_task_test_costs.py",
+        "packages/py/persistence/tests/test_model_test_costs.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_evaluation_workflow.py::test_closed_parent_accounting_uses_existing_observe_activity_and_never_claims_a_score",
+        "tests/test_m3_evaluation_workflow.py::test_native_progress_waits_for_references_and_does_not_score_projection_success",
+        "tests/test_m3_evaluation_workflow.py::test_current_permission_revocation_cannot_be_hidden_as_waiting_or_success",
+        "tests/test_m3_evaluation_workflow.py::test_changed_code_or_requester_or_production_prevents_source_collection",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-final/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "441c788f829d0768957d4be94934873dbf526f94ee9cdd4dc1bb731feb1c9811",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 113.276,
+      "stdout_sha256": "1aea05a9b9686c6758a841610e3db896e0a27a5f58ac5c1faae2838490fa856b"
+    },
+    {
+      "label": "reference",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_model_reference_usage.py",
+        "tests/test_m3_reference_cognitive_factory.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "tests/test_m3_historical_counter_composition.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reference/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "441c788f829d0768957d4be94934873dbf526f94ee9cdd4dc1bb731feb1c9811",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 7.104,
+      "stdout_sha256": "fbdd8b5d0e2f01deab99a73a0b36965953788b7bd42563e3b888196cc754bf82"
+    },
+    {
+      "label": "reads",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_model_usage.py",
+        "tests/test_m3_model_charges.py",
+        "tests/test_m3_evaluation_test_costs.py",
+        "tests/test_m3_model_test_cost_reconciliation.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/closed-cost-reads/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "441c788f829d0768957d4be94934873dbf526f94ee9cdd4dc1bb731feb1c9811",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 65.467,
+      "stdout_sha256": "cc0e880a964b69b224293bdfed3757cacce9bb945f0767451d4841d7475171d3"
+    }
+  ],
+  "unique_passed": 237,
+  "new_tests_passed": 18,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "collected_nodes_sha256": "c2663349a4d3b8f20b557a97b233d500d2885f51f4a6dbe21ce1b98d14f095fd",
+  "complete": true,
+  "adr_014_status": "Proposed",
+  "activated": false,
+  "real_model_sends": 0,
+  "real_worker_processes_started": 0,
+  "docker_or_postgresql_run": false,
+  "runtime_assets_changed": false,
+  "migration_0054_applied": false,
+  "m3_accepted": false,
+  "limitations": [
+    "SQL, IAM, native source, HTTP and blob boundaries are explicit software ports, not a real service or model test.",
+    "Financial projection lag never changes native parent completion; missing facts keep holds and independent evaluation remains authoritative for unknowns.",
+    "The original test ledger is reused; actual supplier billing is never inferred from reference calculations.",
+    "Production account-access evidence capture and one-inventory bootstrap/runtime packaging remain incomplete.",
+    "Real main/fallback, employee flow, three rounds, browser, recovery and S6/S7 remain unverified; original pending execution confirmation and separate S8 authorization are unchanged."
+  ]
+}

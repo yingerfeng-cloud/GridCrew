@@ -5,7 +5,13 @@ from datetime import UTC, datetime
 from decimal import Decimal, localcontext
 from uuid import UUID
 
-from gridcrew_application import IdempotencyConflict, InvalidMutation, MutationMetadata
+from gridcrew_application import (
+    IdempotencyConflict,
+    InvalidMutation,
+    MutationMetadata,
+    ResourceNotFound,
+)
+from gridcrew_application.model_cost_collection import ModelTestCostUnavailable
 from gridcrew_contracts.gateways import ModelCallReceipt
 from gridcrew_contracts.model_test_costs import (
     TEST_COST_KIND,
@@ -170,13 +176,11 @@ class SqlModelTestCosts:
                     .limit(3)
                 )
             )
-            if (
-                not receipts
-                or len(receipts) > 2
-                or any(
-                    r.checksum != payload_checksum(r.body) or r.body != receipts[0].body
-                    for r in receipts
-                )
+            if not receipts:
+                raise ModelTestCostUnavailable("Unknown receipt retains its original hold")
+            if len(receipts) > 2 or any(
+                r.checksum != payload_checksum(r.body) or r.body != receipts[0].body
+                for r in receipts
             ):
                 raise InvalidMutation("Unknown or conflicting receipt retains its original hold")
             try:
@@ -185,23 +189,37 @@ class SqlModelTestCosts:
                 )
             except ValueError:
                 raise InvalidMutation("Test calculation receipt is invalid") from None
-            usage_doc, observed, usage = await self._usage.read(session, request, receipt)
+            try:
+                usage_doc, observed, usage = await self._usage.read(session, request, receipt)
+            except ResourceNotFound:
+                raise ModelTestCostUnavailable(
+                    "Original usage source is unavailable; funds retained"
+                ) from None
             price = (
                 await session.get(Evidence, usage_doc.quote_pin.price_evidence_id)
                 if usage_doc.quote_pin
                 else None
             )
             if (
+                usage_doc.attempt != attempt.number
+                or usage_doc.call_id != call.id
+                or (
+                    receipt.actual_model is not None
+                    and receipt.actual_model != usage_doc.target.model
+                )
+            ):
+                raise InvalidMutation("Test calculation usage identity or actual model differs")
+            if (
                 usage_doc.status != "estimated"
                 or usage_doc.estimated_amount_cny is None
                 or price is None
                 or price.source_kind != REFERENCE_KIND
                 or receipt.outcome == "unknown"
-                or receipt.actual_model != usage_doc.target.model
-                or usage_doc.attempt != attempt.number
-                or usage_doc.call_id != call.id
+                or receipt.actual_model is None
             ):
-                raise InvalidMutation("Missing actual usage or public reference retains its hold")
+                raise ModelTestCostUnavailable(
+                    "Missing actual usage or public reference retains its hold"
+                )
             if grant is not None and (
                 grant.context != observed.grant.context
                 or set(grant.account_ids) != set(observed.grant.account_ids)

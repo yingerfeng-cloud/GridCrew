@@ -15,6 +15,7 @@ from gridcrew_application import (
     AuthorizationSubject,
     ExecutionFactService,
     PlatformService,
+    TaskService,
 )
 from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_application.authorization import AuthenticationMethod
@@ -55,6 +56,7 @@ from gridcrew_persistence import (
     SqlExecutionFactStore,
     SqlPlatformStore,
     SqlSecurityAuditWriter,
+    SqlTaskStore,
 )
 from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
@@ -69,6 +71,7 @@ from gridcrew_persistence.model_budget_admission import (
 from gridcrew_persistence.model_call_authority import SqlModelCallAuthority
 from gridcrew_persistence.model_calls import SqlModelCallJournal
 from gridcrew_persistence.model_charges import SqlModelChargeVerification
+from gridcrew_persistence.model_cost_collection import SqlClosedTaskTestCosts
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof, SqlTaskInputExecutionProof
 from gridcrew_persistence.model_input_evidence import SqlModelInputEnvelopes
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
@@ -411,4 +414,15 @@ def _compose_cognitive_activities(
         BoundedCognitiveRuntime(gateway, decisions, repairs=gateway),
         preparation,
         journal=SqlTaskAgentCognitionJournal(sessions, authority, native),
+        closed_task_costs=SqlClosedTaskTestCosts(
+            sessions,
+            authorization,
+            TaskService(
+                authorization, SqlTaskStore.from_engine(engine), environment=settings.env.value
+            ),
+            ledger,
+            enabled=True,
+        )
+        if reference_inputs
+        else None,
     )

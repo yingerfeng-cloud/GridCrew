@@ -12,6 +12,7 @@ from gridcrew_application import (
     ResourceNotFound,
 )
 from gridcrew_application.model_call_identity import model_operation_id
+from gridcrew_application.model_cost_collection import ModelTestCostUnavailable
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_preparation import (
@@ -317,7 +318,7 @@ class SqlModelUsageEstimates:
         document, observed = await self._document(session, request, receipt)
         row = await self._existing(session, document)
         if row is None:
-            raise InvalidMutation("Test cost requires its original recorded usage proof")
+            raise ModelTestCostUnavailable("Test cost requires its original recorded usage proof")
         return document, observed, row
 
     async def record(

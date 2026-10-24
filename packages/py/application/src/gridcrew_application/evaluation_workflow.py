@@ -30,6 +30,7 @@ from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeS
 from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.model_cost_collection import ClosedTaskCostCollector
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +111,8 @@ class EvaluationWorkflowService:
         native: EvaluationCaseNativeSourceService,
         closings: EvaluationJournalClosingService,
         results: EvaluationResultService,
+        *,
+        closed_task_costs: ClosedTaskCostCollector | None = None,
     ) -> None:
         self.authority, self.native, self.closings, self.results = (
             authority,
@@ -117,6 +120,7 @@ class EvaluationWorkflowService:
             closings,
             results,
         )
+        self.closed_task_costs = closed_task_costs
 
     async def observe(self, intent: EvaluationWorkflowIntent) -> EvaluationWorkflowProgress:
         async with asyncio.timeout(660):
@@ -166,6 +170,10 @@ class EvaluationWorkflowService:
                         or any(a.state == "pending" for r in source.runs for a in r.activities)
                     ):
                         ready = False
+                    elif self.closed_task_costs is not None:
+                        # Native closure is already established. Only accounting
+                        # is collected here; the Task lifecycle remains untouched.
+                        await self.closed_task_costs.collect(intent.subject, source.task_id)
             if await self.authority.require(intent) != record:
                 raise InvalidMutation("Original evaluation changed while observing native parents")
             return EvaluationWorkflowProgress(reference=intent.reference, all_parents_closed=ready)

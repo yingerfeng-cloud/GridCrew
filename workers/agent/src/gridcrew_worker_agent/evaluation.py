@@ -12,6 +12,7 @@ from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowIntents,
     EvaluationWorkflowService,
 )
+from gridcrew_application.model_cost_collection import ClosedTaskCostCollector
 from gridcrew_config import Settings
 from gridcrew_contracts.evaluation_workflow import (
     EVALUATION_CLOSE,
@@ -164,7 +165,10 @@ def _evaluation_activities(
     *,
     counters: HistoricalChatCounters | None = None,
     usage_based: bool = False,
+    closed_task_costs: ClosedTaskCostCollector | None = None,
 ) -> EvaluationActivities:
+    if usage_based and closed_task_costs is None:
+        raise ValueError("Prepared evaluation requires its original ledger cost collector")
     results = _evaluation_results(
         settings, engine, client, counters=counters, usage_based=usage_based
     )
@@ -177,6 +181,7 @@ def _evaluation_activities(
             settings, engine, client, counters=counters, usage_based=usage_based
         ),
         results,
+        closed_task_costs=closed_task_costs,
     )
     return EvaluationActivities(
         SqlEvaluationWorkflowIntents.from_engine(engine),

@@ -135,9 +135,25 @@ async def _run_worker(
         database_probe = DatabaseProbe(engine)
         # Read-only exact historical assets are distinct from live sending bindings.
         # Absence stays unknown; never derive an old profile from the current counter.
+        if reference_inputs:
+            assert bindings is not None
+            cognition = _compose_cognitive_activities(
+                settings,
+                engine,
+                client,
+                bindings,
+                ModelTelemetry(observability.tracer, observability.meter),
+                budget_observation=ModelBudgetTelemetry(observability.tracer, observability.meter),
+                reference_inputs=True,
+            )
         evaluation = (
             _evaluation_activities(
-                settings, engine, client, counters=historical_counters, usage_based=True
+                settings,
+                engine,
+                client,
+                counters=historical_counters,
+                usage_based=True,
+                closed_task_costs=cognition.closed_task_costs if cognition is not None else None,
             )
             if reference_inputs
             else evaluation_activities(settings, engine, client, counters=historical_counters)
@@ -151,30 +167,14 @@ async def _run_worker(
                 settings, engine, client, counters=historical_counters
             )
         )
-        if bindings is not None:
-            cognition = (
-                _compose_cognitive_activities(
-                    settings,
-                    engine,
-                    client,
-                    bindings,
-                    ModelTelemetry(observability.tracer, observability.meter),
-                    budget_observation=ModelBudgetTelemetry(
-                        observability.tracer, observability.meter
-                    ),
-                    reference_inputs=True,
-                )
-                if reference_inputs
-                else cognitive_activities(
-                    settings,
-                    engine,
-                    client,
-                    bindings,
-                    ModelTelemetry(observability.tracer, observability.meter),
-                    budget_observation=ModelBudgetTelemetry(
-                        observability.tracer, observability.meter
-                    ),
-                )
+        if bindings is not None and not reference_inputs:
+            cognition = cognitive_activities(
+                settings,
+                engine,
+                client,
+                bindings,
+                ModelTelemetry(observability.tracer, observability.meter),
+                budget_observation=ModelBudgetTelemetry(observability.tracer, observability.meter),
             )
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)

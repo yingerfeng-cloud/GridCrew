@@ -184,6 +184,8 @@ async def test_prepared_agent_reuses_original_worker_queues_with_one_complete_pr
     evaluation = registered[2]["activities"][0].__self__
     publication = registered[3]["activities"][0].__self__
     cognition = registered[4]["activities"][0].__self__
+    assert evaluation.service.closed_task_costs is cognition.closed_task_costs
+    assert cognition.closed_task_costs._ledger is cognition._preparer._counted._ledger
     assert evaluation.service.results._adjudications._allow_usage_based
     assert publication.service._allow_usage_based
     assert cognition._preparer._enabled is True

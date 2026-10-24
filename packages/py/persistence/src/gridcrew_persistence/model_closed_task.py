@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from gridcrew_application import InvalidMutation
+from gridcrew_application.model_cost_collection import ModelTestCostUnavailable
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -39,7 +39,9 @@ async def closed_model_task(
             for r in runs
         )
     ):
-        raise InvalidMutation("Unfinished Task retains funds for later attempts or unknown charges")
+        raise ModelTestCostUnavailable(
+            "Unfinished Task retains funds for later attempts or unknown charges"
+        )
     return next(
         r
         for r in runs
