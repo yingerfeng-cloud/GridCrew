@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "status": "acceptance_in_progress_not_accepted",
+  "baseline_commit": "d6a86e7dcbd73434599b4796ceaf1618aa776276",
+  "source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "transport_selection": {
+    "selected_tenant": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+    "selected_run_id": "d7a5035d-e097-55a3-81aa-3e17b2dc1597",
+    "only_original_run_member_tasks_commands_collector_and_reconciliation": true,
+    "same_dispatch_lease_services_and_native_clients": true,
+    "grants_execution_authority": false,
+    "unscoped_default_unchanged": true,
+    "old_runs_mutated": false
+  },
+  "checks": [
+    {
+      "label": "selected-dispatch-final-guards",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-guards/result.json",
+      "sha256": "f2aad59acc1baf21249c0be3ab374489855dc4fd84b5d4f4c4b41e798bfb474c",
+      "actual_outcomes": {
+        "passed": 86
+      }
+    },
+    {
+      "label": "selected-dispatch-lease-regression",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-lease-regression/result.json",
+      "sha256": "b2df0afecfb16f40a45be2e29408cf4d17322b55e02b4e7d76257628dfcd6445",
+      "actual_outcomes": {
+        "passed": 6
+      }
+    },
+    {
+      "label": "selected-dispatch-final-all-types",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-all-types/result.json",
+      "sha256": "81d6243471a00fb7b5d91a7d9e0f014ff17de65fe9c1cf3b626fa0509a1024a2"
+    },
+    {
+      "label": "selected-dispatch-final-baseline",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-baseline/result.json",
+      "sha256": "93b3995b59a55dc024929a4f7fce29ae3ec9b9f5d1a38c9677ef94787dce0cf1"
+    },
+    {
+      "label": "selected-dispatch-final-secrets",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-secrets/result.json",
+      "sha256": "beee5cf877a2b787ac0cf6601c30827d302e018683364e80e06f37868d066655"
+    },
+    {
+      "label": "selected-dispatch-final-freeze",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-freeze/result.json",
+      "sha256": "fbf14a34fec70ec0ef197f7a493c3c170d70bf9e18df5969ecd501043bf342f5"
+    }
+  ],
+  "database": {
+    "status": "passed",
+    "source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9",
+    "unique_passed": 187,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true
+  },
+  "actual_run": {
+    "run_id": "d7a5035d-e097-55a3-81aa-3e17b2dc1597",
+    "assigned_tasks": 180,
+    "case_count": 60,
+    "rounds": 3,
+    "acknowledged": 1,
+    "pending_preserved": 179,
+    "dispatcher_stopped_after_first": true,
+    "first_case_id": "file_verify-N02",
+    "first_round": 1,
+    "first_task_id": "54677740-916b-5d9c-aa81-3e64b7c0ffee",
+    "native_parent_status": "FAILED",
+    "cognition_failure": "GridCrewCognitiveDependency",
+    "ordinary_model_operations": 0,
+    "collector": {
+      "status": "CANCELED",
+      "closed_at": "2026-10-24T21:40:34.610882+00:00",
+      "workflow_id": "gridcrew.evaluation.ad104a6e-62b5-5382-b8d9-68acd5bf958c.d7a5035d-e097-55a3-81aa-3e17b2dc1597",
+      "run_id": "01a16fc8-df9d-7d0e-bbc7-d745fe65d6f9",
+      "failed_native_parents": 1,
+      "unstarted_pending_intents_preserved": 179,
+      "funding_or_registry_mutation": false,
+      "new_model_calls": 0
+    }
+  },
+  "authorization_diagnosis": {
+    "snapshot_read_only": true,
+    "template_model_data_policy_and_input_read_download": "allowed",
+    "current_missing_actions": [
+      "model_input:export",
+      "workspace:read"
+    ],
+    "subsequent_fixed_permission_read_needs": "policy:read",
+    "original_selected_permission_version": 1,
+    "original_action_count": 19,
+    "new_permissions_granted": false,
+    "new_candidate_created": false,
+    "prepared_script_automatic_approval": "rejected_before_process_creation",
+    "reviewer_reason": "Persistent permission policies, data scope, roles and assignments including tenant-level policy:read and model egress require specific human authorization; do not bypass",
+    "concrete_plan": "docs/tasks/GridCrew_M3_最小验收隔离身份外发权限补齐方案_20261025.md"
+  },
+  "rejection_readback": {
+    "permission_versions": [
+      1
+    ],
+    "data_policy_versions": [
+      1
+    ],
+    "new_roles": 0,
+    "ordinary_model_operations": 0,
+    "selected_run_dispatches": [
+      {
+        "status": "acknowledged",
+        "count": 1
+      },
+      {
+        "status": "pending",
+        "count": 179
+      }
+    ],
+    "total_funding": [
+      {
+        "limit_amount": "500.00000000",
+        "held_amount": "17.00000000",
+        "settled_amount": "0E-8"
+      }
+    ],
+    "rejected_process_not_created": true,
+    "read_only": true
+  },
+  "old_rows_byte_equivalent": {
+    "temporal_dispatch_records": {
+      "rows": 360,
+      "sha256": "0a3a947e4e54f3e3fbd2dae579aed43502dca2eaeb14c6dc54ea847f41fa4fb7"
+    },
+    "tasks": {
+      "rows": 360,
+      "sha256": "75bce829781b6538036574da76477b30f567d22029035879fc5dd50bc4bf9813"
+    },
+    "workflow_execution_chains": {
+      "rows": 192,
+      "sha256": "6dd2aef3091087b47ff639bab93284cb714d3154e7d9cb607a68198d06524d82"
+    },
+    "workflow_execution_runs": {
+      "rows": 192,
+      "sha256": "e6aff60d40bfb32415530f208062141e2851ce387b831419962df41579e410a5"
+    },
+    "execution_projections": {
+      "rows": 192,
+      "sha256": "ed557650362ca8d0cb42de4fde2532b5136c3d4ce9275f3c77921080c727ab6a"
+    }
+  },
+  "funding": {
+    "total_limit_cny": "500",
+    "daily_limit_cny": "100",
+    "round_limit_cny": "30",
+    "task_limit_cny": "1",
+    "held_cny": "17",
+    "settled_cny": "0",
+    "held_is_spent": false,
+    "actual_vendor_bill": "unknown",
+    "reset_or_release": false
+  },
+  "private_receipts": [
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-guards/result.json",
+      "sha256": "f2aad59acc1baf21249c0be3ab374489855dc4fd84b5d4f4c4b41e798bfb474c"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-lease-regression/result.json",
+      "sha256": "b2df0afecfb16f40a45be2e29408cf4d17322b55e02b4e7d76257628dfcd6445"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/selected-dispatch-final-all-types/result.json",
+      "sha256": "81d6243471a00fb7b5d91a7d9e0f014ff17de65fe9c1cf3b626fa0509a1024a2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-final-database-summary.json",
+      "sha256": "33a06205571dded40fcb8341bb9ea65eb556c1ab23553400874283ee553f24ee"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-runtime-ready.json",
+      "sha256": "b54661ced1dca371f4d87ec21d424f2a27c0e39c1bd7052fa0109a5603d0e634"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-before.json",
+      "sha256": "f981e702566464467bd037c2560d71ae85d490422726e4d51bfd712b840277aa"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-registered.json",
+      "sha256": "504d29d8932da868c101c2fa2ef48adf9c4ea47c817f5606a3bfadea0d50f103"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-after-first-failure.json",
+      "sha256": "504d29d8932da868c101c2fa2ef48adf9c4ea47c817f5606a3bfadea0d50f103"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-first-dispatch-guard.json",
+      "sha256": "4076c98d1b0c1015fa166492bad9e9c3f148ccc4e555c770625d406df8f4aacc"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-selected-dispatch-evaluation-start/summary.json",
+      "sha256": "bce081a74f1025644011622d898b6bf1338219952fd57e74142c279ae4d66f83"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/actual-selected-first-failure/summary.json",
+      "sha256": "5bba72f5b26e351d0ce4ce2f92d0d321ced880cfd6308e1c796c2307b3ee8f04"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/actual-selected-first-failure/1-file_verify-N02.history.json",
+      "sha256": "81723f3b51f9ed2aeb2a5404ad2ae101a6ecc66d48eb69ce868e2756aac0fb22"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-first-authorization-denials.json",
+      "sha256": "3c1250ec6021516a2ecc425b0b33c816eb9758f45539fb9ec10359a0b5bd3475"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-first-policy-matrix.json",
+      "sha256": "725ef9c20b411b9f2a3a7cfca1255d9d1151d89360e2d785ce77f3c16b176cd1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/export-rejection-no-writes.json",
+      "sha256": "a467cfe4dddfd34c1788d1cc4663d9feddbded1c2c3339f29d4bcb5517cf6886"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-run-collection-before-stop.json",
+      "sha256": "d832da22b449daec6d6572108ba538a6339a210cccfafa1b4014cecbda30917b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-failed-evaluation-root-stop/result.json",
+      "sha256": "a9d616070ba4de6641398fd249130d279b9213ddda7eee09219be50a52688ea9"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-failed-evaluation-root-stop/before.history.json",
+      "sha256": "99ed7914f1bfbccb03c4d8b1aef2af91741651de8e3fc07c2970126d01cc138d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-failed-evaluation-root-stop/after.history.json",
+      "sha256": "e6a8629673920a6a04a7767055128ec54b087a0d3a69c6bc202b8b111dfe0a59"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-readonly-current-1/result.json",
+      "sha256": "076720e6393171957e8ef4d59860f847c72ec8b509a0a1ebdfcce76d47b7cddf"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-readonly-current-2/result.json",
+      "sha256": "86000bf4dbb1699e0e2a1b9a098bf8311f82e685167bf097dd235b66ee958ef8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-readonly-current-3/result.json",
+      "sha256": "3dc4ba4fbd5fecbf918f43b79fa8d3b86a9ad035873d604b88a6b7a267670fad"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-readonly-current-3/authenticated-existing-draft.png",
+      "sha256": "ff1306a03b78e7824309fa94f04f47929376d08d68c5c874091d2f73e30c35ad"
+    }
+  ],
+  "qualified_case_runs_completed": 0,
+  "overall_case_runs_required": 720,
+  "m3_accepted": false,
+  "s8_authorized": false,
+  "browser_readonly": {
+    "kind": "actual_browser_readonly_check",
+    "status": "completed_with_observability_gap",
+    "business_mutations": 0,
+    "model_requests": 0,
+    "checks": [
+      "unauthenticated_login_visible",
+      "actual_oidc_and_original_principal",
+      "existing_employee_from_actual_api",
+      "all_eight_existing_draft_steps_readable"
+    ],
+    "api_failures": [
+      {
+        "path": "/api/v1/system/observability/metrics",
+        "status": 503
+      }
+    ],
+    "page_error_count": 0,
+    "observability_query_source_configured": false,
+    "observability_gap": "current_runtime_has_no_prometheus_query_source",
+    "full_assembly_acceptance": false,
+    "registration_evaluation_publication_acceptance": false,
+    "logout_status": 200,
+    "browser_session_revoked": true,
+    "session_read_after_logout": 401,
+    "evidence_scope": "Only real login and existing employee/draft reads; complete assembly/evaluation/publication acceptance remains unverified"
+  },
+  "browser_failures_retained": {
+    "default_chromium": "expected revision1223 not installed; used explicitly supported installed Chrome instead",
+    "second_diagnostic": "actual login and eight reads worked; unconfigured metrics503 and script concurrent me/CSRF logout403 retained",
+    "final_diagnostic": "closed page before fresh csrf; logout200 and current session401; metrics gap retained"
+  }
+}

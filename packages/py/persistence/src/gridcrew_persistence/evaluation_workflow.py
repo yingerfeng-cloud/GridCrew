@@ -25,9 +25,10 @@ from gridcrew_contracts.evaluation_workflow import (
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
 from gridcrew_persistence.models import Principal, TemporalDispatchRecord
 
@@ -95,12 +96,22 @@ def original_evaluation_reference(
 
 
 class SqlEvaluationWorkflowIntents:
-    def __init__(self, sessions: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        *,
+        evaluation_scope: EvaluationDispatchScope | None = None,
+    ) -> None:
         self.sessions = sessions
+        self._evaluation_scope = evaluation_scope
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> "SqlEvaluationWorkflowIntents":
-        return cls(async_sessionmaker(engine, expire_on_commit=False))
+    def from_engine(
+        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+    ) -> "SqlEvaluationWorkflowIntents":
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope
+        )
 
     async def _intent(
         self, session: AsyncSession, row: TemporalDispatchRecord
@@ -169,6 +180,11 @@ class SqlEvaluationWorkflowIntents:
                     select(TemporalDispatchRecord)
                     .where(
                         TemporalDispatchRecord.kind == EVALUATION_DISPATCH_KIND,
+                        self._evaluation_scope.root(
+                            TemporalDispatchRecord.tenant_id, TemporalDispatchRecord.target_id
+                        )
+                        if self._evaluation_scope is not None
+                        else true(),
                         or_(
                             and_(
                                 TemporalDispatchRecord.status.in_(("pending", "outcome_unknown")),

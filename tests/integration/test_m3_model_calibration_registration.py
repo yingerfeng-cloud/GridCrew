@@ -4,7 +4,7 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, cast
 from uuid import uuid4
@@ -429,7 +429,9 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
 
 async def test_calibration_executions_remain_owned_by_their_separate_native_reader() -> None:
     """Actual SQL selection; these native contexts are explicit doubles, not executions."""
-    from gridcrew_persistence import SqlTemporalDispatchStore
+    from gridcrew_persistence import SqlTaskCommandStore, SqlTemporalDispatchStore
+    from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+    from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
     from gridcrew_persistence.observation import SqlExecutionObservationReader
 
     async with fixture() as (engine, store, p, _):
@@ -463,6 +465,46 @@ async def test_calibration_executions_remain_owned_by_their_separate_native_read
             observed = await SqlExecutionObservationReader(runtime).read(namespace)
             assert observed.runs == () and observed.runs_complete
             assert any(d.kind == "calibration" and d.count == 2 for d in observed.dispatch)
+            # Real application-role SQL: an absent selected evaluation cannot
+            # lease work from another owner or fall back to the global queue.
+            before = await counts(engine)
+            selection_scope = EvaluationDispatchScope(p.tenant_id, uuid4())
+            scoped_tasks = SqlTemporalDispatchStore.from_engine(
+                runtime, evaluation_scope=selection_scope
+            )
+            assert (
+                await scoped_tasks.claim_starts(
+                    worker_id="absent-evaluation",
+                    now=datetime.now(UTC),
+                    lease_duration=timedelta(seconds=30),
+                    batch_size=20,
+                )
+                == ()
+            )
+            assert await scoped_tasks.open_executions(limit=20) == ()
+            assert (
+                await SqlTaskCommandStore.from_engine(
+                    runtime, evaluation_scope=selection_scope
+                ).claim_updates(
+                    worker_id="absent-evaluation",
+                    now=datetime.now(UTC),
+                    lease_duration=timedelta(seconds=30),
+                    batch_size=20,
+                )
+                == ()
+            )
+            assert (
+                await SqlEvaluationWorkflowIntents.from_engine(
+                    runtime, evaluation_scope=selection_scope
+                ).claim(
+                    "absent-evaluation",
+                    datetime.now(UTC),
+                    timedelta(seconds=30),
+                    20,
+                )
+                == ()
+            )
+            assert await counts(engine) == before
             async with engine.connect() as c:
                 assert await c.scalar(text("SELECT count(*) FROM workflow_execution_runs")) == 2
                 assert (

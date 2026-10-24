@@ -18,9 +18,10 @@ from gridcrew_application import (
 )
 from gridcrew_contracts import TaskWorkflowInput
 from gridcrew_domain import ActorType
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 from gridcrew_persistence.evaluation_task_start import assembled_task_start_source
 from gridcrew_persistence.models import (
     Approval,
@@ -92,12 +93,22 @@ async def _verify_agent_continuation(
 
 
 class SqlTemporalDispatchStore:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        *,
+        evaluation_scope: EvaluationDispatchScope | None = None,
+    ) -> None:
         self._session_factory = session_factory
+        self._evaluation_scope = evaluation_scope
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> SqlTemporalDispatchStore:
-        return cls(async_sessionmaker(engine, expire_on_commit=False))
+    def from_engine(
+        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+    ) -> SqlTemporalDispatchStore:
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope
+        )
 
     async def record_worker_builds(
         self, execution: OpenWorkflowExecution, observations: tuple[WorkerBuildObservation, ...]
@@ -181,6 +192,11 @@ class SqlTemporalDispatchStore:
                     select(TemporalDispatchRecord)
                     .where(
                         TemporalDispatchRecord.kind == "start",
+                        self._evaluation_scope.tasks(
+                            TemporalDispatchRecord.tenant_id, TemporalDispatchRecord.target_id
+                        )
+                        if self._evaluation_scope is not None
+                        else true(),
                         or_(
                             and_(
                                 TemporalDispatchRecord.status.in_(("pending", "outcome_unknown")),
@@ -457,6 +473,11 @@ class SqlTemporalDispatchStore:
                     .where(
                         WorkflowExecutionRun.close_status.is_(None),
                         WorkflowExecutionChain.workflow_type == BUILTIN_TASK_WORKFLOW,
+                        self._evaluation_scope.tasks(
+                            WorkflowExecutionChain.tenant_id, WorkflowExecutionChain.task_id
+                        )
+                        if self._evaluation_scope is not None
+                        else true(),
                     )
                     .order_by(
                         WorkflowExecutionRun.last_reconcile_attempt_at.asc().nulls_first(),

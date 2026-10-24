@@ -9,9 +9,11 @@ import json
 import os
 from collections.abc import Sequence
 from pathlib import Path
+from uuid import UUID
 
 from gridcrew_dispatcher.main import run_dispatcher
 from gridcrew_observability.process import run_until_signal
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 
 from scripts.m3_local_otlp import local_otlp
 from scripts.m3_reference_runtime_package import load, service_settings
@@ -21,10 +23,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--run", action="store_true")
+    parser.add_argument("--evaluation-run-id", type=UUID)
     parser.add_argument("--batch-size", type=int, choices=range(1, 21))
     parser.add_argument("--poll-interval-seconds", type=float, choices=(0.5, 1, 2, 5, 10, 30))
     args = parser.parse_args(argv)
+    if args.evaluation_run_id is not None and args.evaluation_run_id.int == 0:
+        parser.error("evaluation Run identity must be non-nil")
     pack = load(args.plan)
+    selection = (
+        EvaluationDispatchScope(UUID(pack.plan["tenant_id"]), args.evaluation_run_id)
+        if args.evaluation_run_id is not None
+        else None
+    )
     if not args.run:
         print(
             json.dumps(
@@ -33,6 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "plan_sha256": pack.checksum,
                     "original_project": pack.plan["project"],
                     "starts_or_model_calls": 0,
+                    "evaluation_run_id": str(selection.run_id) if selection is not None else None,
                 }
             )
         )
@@ -61,7 +72,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             asyncio.run(
                 run_until_signal(
-                    lambda stop: run_dispatcher(settings, stop=stop, reference_inputs=True)
+                    lambda stop: run_dispatcher(
+                        settings, stop=stop, reference_inputs=True, evaluation_scope=selection
+                    )
                 )
             )
     finally:

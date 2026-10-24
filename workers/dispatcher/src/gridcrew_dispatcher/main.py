@@ -50,6 +50,7 @@ from gridcrew_persistence import (
     create_database_engine,
 )
 from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.formal_schedule_controls import compose_schedule_controls
 from gridcrew_persistence.observation import SqlExecutionObservationReader
@@ -504,7 +505,12 @@ async def run_dispatcher(
     *,
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
+    evaluation_scope: EvaluationDispatchScope | None = None,
 ) -> None:
+    if evaluation_scope is not None and (
+        not isinstance(evaluation_scope, EvaluationDispatchScope) or not reference_inputs
+    ):
+        raise InvalidMutation("Evaluation selection requires explicit local M3 reference dispatch")
     if type(reference_inputs) is not bool or (
         reference_inputs
         and (settings.runtime_profile != "m3" or settings.env.value not in {"development", "test"})
@@ -515,7 +521,12 @@ async def run_dispatcher(
     try:
         engine = create_database_engine(settings)
         await _run_dispatcher(
-            settings, engine, observability, stop=stop, reference_inputs=reference_inputs
+            settings,
+            engine,
+            observability,
+            stop=stop,
+            reference_inputs=reference_inputs,
+            evaluation_scope=evaluation_scope,
         )
     finally:
         try:
@@ -532,6 +543,7 @@ async def _run_dispatcher(
     *,
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
+    evaluation_scope: EvaluationDispatchScope | None = None,
 ) -> None:
     client = await Client.connect(
         settings.temporal_address,
@@ -548,7 +560,7 @@ async def _run_dispatcher(
     )
     service = TemporalDispatchService(
         authorization,
-        SqlTemporalDispatchStore.from_engine(engine),
+        SqlTemporalDispatchStore.from_engine(engine, evaluation_scope=evaluation_scope),
         TemporalTaskClient(client, tracer=observability.tracer),
         environment=settings.env.value,
         batch_size=min(settings.event_publisher_batch_size, 20),
@@ -558,7 +570,7 @@ async def _run_dispatcher(
         ),
     )
     command_service = TemporalCommandDispatchService(
-        SqlTaskCommandStore.from_engine(engine),
+        SqlTaskCommandStore.from_engine(engine, evaluation_scope=evaluation_scope),
         TemporalCommandClient(
             client, SqlTaskLifecycleStore.from_engine(engine), tracer=observability.tracer
         ),
@@ -566,7 +578,7 @@ async def _run_dispatcher(
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
     )
     evaluation_service = EvaluationWorkflowDispatchService(
-        SqlEvaluationWorkflowIntents.from_engine(engine),
+        SqlEvaluationWorkflowIntents.from_engine(engine, evaluation_scope=evaluation_scope),
         evaluation_workflow_authority(
             settings, engine, authorization, usage_based=reference_inputs
         ),
@@ -642,17 +654,20 @@ async def _run_dispatcher(
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
                 evaluations = await evaluation_service.run_once(worker_id)
-                published = await publication_service.run_once(worker_id)
-                schedules = await schedule_service.run_once(worker_id)
-                schedule_states = await schedule_state_service.run_once(worker_id)
+                # A selected evaluation cannot claim unrelated publication/Schedule work.
+                published = schedules = schedule_states = None
+                if evaluation_scope is None:
+                    published = await publication_service.run_once(worker_id)
+                    schedules = await schedule_service.run_once(worker_id)
+                    schedule_states = await schedule_state_service.run_once(worker_id)
                 closed = await service.reconcile_closed(limit=20)
                 if (
                     result.claimed
                     or commands.claimed
                     or evaluations.claimed
-                    or published.claimed
-                    or schedules.claimed
-                    or schedule_states.claimed
+                    or (published is not None and published.claimed)
+                    or (schedules is not None and schedules.claimed)
+                    or (schedule_states is not None and schedule_states.claimed)
                     or closed
                 ):
                     logger.info(
@@ -671,20 +686,38 @@ async def _run_dispatcher(
                         evaluation_acknowledged=evaluations.acknowledged,
                         evaluation_outcome_unknown=evaluations.outcome_unknown,
                         evaluation_rejected=evaluations.rejected,
-                        publication_claimed=published.claimed,
-                        publication_acknowledged=published.acknowledged,
-                        publication_outcome_unknown=published.outcome_unknown,
-                        publication_rejected=published.rejected,
-                        schedule_claimed=schedules.claimed,
-                        schedule_acknowledged=schedules.acknowledged,
-                        schedule_outcome_unknown=schedules.outcome_unknown,
-                        schedule_rejected=schedules.rejected,
-                        schedule_quarantined=schedules.quarantined,
-                        schedule_state_claimed=schedule_states.claimed,
-                        schedule_state_acknowledged=schedule_states.acknowledged,
-                        schedule_state_outcome_unknown=schedule_states.outcome_unknown,
-                        schedule_state_rejected=schedule_states.rejected,
-                        schedule_state_quarantined=schedule_states.quarantined,
+                        publication_claimed=published.claimed if published is not None else 0,
+                        publication_acknowledged=published.acknowledged
+                        if published is not None
+                        else 0,
+                        publication_outcome_unknown=published.outcome_unknown
+                        if published is not None
+                        else 0,
+                        publication_rejected=published.rejected if published is not None else 0,
+                        schedule_claimed=schedules.claimed if schedules is not None else 0,
+                        schedule_acknowledged=schedules.acknowledged
+                        if schedules is not None
+                        else 0,
+                        schedule_outcome_unknown=schedules.outcome_unknown
+                        if schedules is not None
+                        else 0,
+                        schedule_rejected=schedules.rejected if schedules is not None else 0,
+                        schedule_quarantined=schedules.quarantined if schedules is not None else 0,
+                        schedule_state_claimed=schedule_states.claimed
+                        if schedule_states is not None
+                        else 0,
+                        schedule_state_acknowledged=schedule_states.acknowledged
+                        if schedule_states is not None
+                        else 0,
+                        schedule_state_outcome_unknown=schedule_states.outcome_unknown
+                        if schedule_states is not None
+                        else 0,
+                        schedule_state_rejected=schedule_states.rejected
+                        if schedule_states is not None
+                        else 0,
+                        schedule_state_quarantined=schedule_states.quarantined
+                        if schedule_states is not None
+                        else 0,
                     )
             except Exception:
                 logger.exception("temporal_dispatch_batch_failed")

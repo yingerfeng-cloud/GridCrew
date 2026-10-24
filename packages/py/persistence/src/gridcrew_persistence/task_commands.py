@@ -25,12 +25,13 @@ from gridcrew_application import (
     UpdateDispatch,
 )
 from gridcrew_domain.assembly import payload_checksum
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.command_lock import lock_command
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 from gridcrew_persistence.models import (
     Approval,
     ApprovalDecision,
@@ -48,12 +49,22 @@ from gridcrew_persistence.models import (
 
 
 class SqlTaskCommandStore:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        *,
+        evaluation_scope: EvaluationDispatchScope | None = None,
+    ) -> None:
         self._session_factory = session_factory
+        self._evaluation_scope = evaluation_scope
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> SqlTaskCommandStore:
-        return cls(async_sessionmaker(engine, expire_on_commit=False))
+    def from_engine(
+        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+    ) -> SqlTaskCommandStore:
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope
+        )
 
     async def list_input_requests(
         self, tenant_id: UUID, task_id: UUID
@@ -398,6 +409,9 @@ class SqlTaskCommandStore:
                     select(TemporalDispatchRecord)
                     .where(
                         TemporalDispatchRecord.kind == "update",
+                        self._evaluation_scope.commands()
+                        if self._evaluation_scope is not None
+                        else true(),
                         or_(
                             and_(
                                 TemporalDispatchRecord.status.in_(("pending", "outcome_unknown")),

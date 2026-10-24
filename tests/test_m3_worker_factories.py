@@ -21,14 +21,18 @@ from gridcrew_dispatcher import factory as dispatch_factory
 from gridcrew_dispatcher import main as dispatcher
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind
+from gridcrew_persistence import SqlTaskCommandStore, SqlTemporalDispatchStore
+from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
 from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
+from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.formal_task_start import SqlAssembledTaskStartQualification
 from gridcrew_persistence.model_budget_models import ModelBudgetTaskBinding
 from gridcrew_persistence.models import Principal, Task, TemporalDispatchRecord
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_worker_tool import main as tool
 from sqlalchemy.ext.asyncio import AsyncEngine
+from temporalio.client import Client
 
 from scripts.generate_openapi import generated_settings
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
@@ -86,6 +90,44 @@ async def test_reference_dispatch_refuses_nonlocal_or_non_m3_before_resource_cre
     configure.assert_not_called()
 
 
+async def test_run_selection_cannot_implicitly_enable_reference_or_production_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    configure = Mock(side_effect=AssertionError("scope rejection must precede I/O"))
+    monkeypatch.setattr(dispatcher, "configure_observability", configure)
+    scope = EvaluationDispatchScope(uuid4(), uuid4())
+    with pytest.raises(InvalidMutation, match="explicit local M3"):
+        await dispatcher.run_dispatcher(generated_settings(), evaluation_scope=scope)
+    configure.assert_not_called()
+
+
+async def test_same_selected_scope_reaches_all_three_original_transport_stores(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    scope = EvaluationDispatchScope(uuid4(), uuid4())
+    spies = []
+    for cls in (SqlTemporalDispatchStore, SqlTaskCommandStore, SqlEvaluationWorkflowIntents):
+        spy = Mock(wraps=cls.from_engine)
+        monkeypatch.setattr(cls, "from_engine", spy)
+        spies.append(spy)
+    client = SimpleNamespace(namespace="selection-software-test")
+    monkeypatch.setattr(Client, "connect", AsyncMock(return_value=client))
+    stopped = asyncio.Event()
+    stopped.set()  # Construct the real composition without running any claims.
+    await dispatcher._run_dispatcher(
+        generated_settings(),
+        cast(AsyncEngine, None),
+        Mock(),
+        stop=stopped,
+        reference_inputs=True,
+        evaluation_scope=scope,
+    )
+    for spy in spies:
+        assert any(call.kwargs.get("evaluation_scope") == scope for call in spy.call_args_list)
+
+
 def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
@@ -117,9 +159,65 @@ def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(
     telemetry.assert_not_called()
 
 
+def test_prepared_dispatch_passes_the_selected_Run_with_its_pinned_tenant(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    import asyncio
+    from contextlib import contextmanager
+
+    from scripts import run_m3_reference_dispatcher as entry
+
+    tenant, run = uuid4(), uuid4()
+    pack = SimpleNamespace(directory=tmp_path, plan={"tenant_id": str(tenant)})
+    monkeypatch.setattr(entry, "load", lambda _: pack)
+    monkeypatch.setattr(entry, "service_settings", lambda *_: generated_settings())
+
+    @contextmanager
+    def telemetry(*args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        yield SimpleNamespace(endpoint="http://127.0.0.1:4317")
+
+    async def run_once(body):  # type: ignore[no-untyped-def]
+        await body(asyncio.Event())
+
+    start = AsyncMock()
+    monkeypatch.setattr(entry, "local_otlp", telemetry)
+    monkeypatch.setattr(entry, "run_until_signal", run_once)
+    monkeypatch.setattr(entry, "run_dispatcher", start)
+    assert (
+        entry.main(
+            [
+                "--plan",
+                str(tmp_path / "software.json"),
+                "--run",
+                "--evaluation-run-id",
+                str(run),
+                "--batch-size",
+                "1",
+                "--poll-interval-seconds",
+                "10",
+            ]
+        )
+        == 0
+    )
+    start.assert_awaited_once()
+    assert start.await_args is not None
+    assert start.await_args.kwargs["evaluation_scope"] == EvaluationDispatchScope(tenant, run)
+    assert start.await_args.kwargs["reference_inputs"] is True
+    settings = start.await_args.args[0]
+    assert settings.event_publisher_batch_size == 1
+    assert settings.event_publisher_poll_interval_seconds == 10
+
+
 @pytest.mark.parametrize(
     "option,value",
-    [("--batch-size", "0"), ("--batch-size", "21"), ("--poll-interval-seconds", "0")],
+    [
+        ("--batch-size", "0"),
+        ("--batch-size", "21"),
+        ("--poll-interval-seconds", "0"),
+        ("--evaluation-run-id", "invalid"),
+        ("--evaluation-run-id", "00000000-0000-0000-0000-000000000000"),
+    ],
 )
 def test_prepared_dispatch_limits_reject_before_loading_runtime(
     monkeypatch: pytest.MonkeyPatch, option: str, value: str
