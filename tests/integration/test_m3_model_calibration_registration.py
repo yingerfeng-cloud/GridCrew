@@ -18,6 +18,7 @@ from gridcrew_application import (
     InvalidMutation,
 )
 from gridcrew_application.model_calibration import CalibrationNativeVerifier
+from gridcrew_application.publication_funding import assess_funding
 from gridcrew_contracts.model_calibration import (
     CalibrationNativeContext,
     CalibrationPlan,
@@ -32,6 +33,7 @@ from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBu
 from gridcrew_persistence.model_calibration import SqlCalibrationStore, budget_operation_id
 from gridcrew_persistence.model_observations import ObservationBlobs
 from gridcrew_persistence.models import ActivityOperation, Principal, Task
+from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
@@ -39,7 +41,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async
 from tests.fixtures.m3_calibration import plan, probe
 from tests.integration.test_m2_task_delivery import _seed_task_source
 from tests.integration.test_m3_model_budget import Admission, isolated_budget_database  # noqa: F401
-from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
+from tests.integration.test_m3_registry_migrations import (
+    M3_HEAD,
+    migrate,
+    owned_runtime_url,
+    owned_url,
+)
 from tests.test_m3_calibration_admission import Authorization, authority
 
 pytestmark = [pytest.mark.integration, pytest.mark.usefixtures("isolated_budget_database")]
@@ -127,6 +134,34 @@ async def counts(engine: AsyncEngine) -> dict[str, int]:
             name: int(await conn.scalar(text("SELECT count(*) FROM " + name)) or 0)  # noqa: S608
             for name in names
         }
+
+
+async def test_shared_funding_retains_original_calibration_holds_without_mutation() -> None:
+    async with fixture() as (engine, store, p, _):
+        await store.register_plan(p)
+        before = await counts(engine)
+        runtime = create_async_engine(owned_runtime_url())
+        try:
+            for calculation in (False, True):
+                reader = SqlPublicationFundingReader.from_engine(
+                    runtime, test_costs_enabled=calculation
+                )
+                value = await reader.read(p.tenant_id)
+                assert value is not None
+                assert value.reservation_count == value.unresolved_reservations == 2
+                assert value.invalid_reservations == 0
+                assert assess_funding(value, test_costs_enabled=calculation) == (
+                    ("passed", ())
+                    if calculation
+                    else ("unknown", ("funding_reservations_unresolved",))
+                )
+                assert all(a.held == a.recomputed_held == Decimal("2") for a in value.accounts)
+                assert all(
+                    a.settled == a.recomputed_settled == Decimal("0") for a in value.accounts
+                )
+        finally:
+            await runtime.dispose()
+        assert await counts(engine) == before
 
 
 async def test_original_0052_reproduces_failure_and_0053_registers_two_tasks_atomically() -> None:
@@ -364,6 +399,12 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
         assert observation.actual_cost_status == "unknown"
         assert await store.record(request, sent, wire) == observation
         await store.project(CalibrationProjection(request=request, state="failed"))
+        before = await counts(engine)
+        facts = await SqlPublicationFundingReader.from_engine(engine).read(p.tenant_id)
+        assert facts is not None and facts.invalid_reservations == 0
+        assert facts.reservation_count == facts.unresolved_reservations == 2
+        assert assess_funding(facts) == ("unknown", ("funding_reservations_unresolved",))
+        assert await counts(engine) == before
         with pytest.raises(InvalidMutation, match="already_stopped"):
             await store.stage_input(
                 request, probe(p, number=2), encode_calibration_payload(p, probe(p, number=2))

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
 from sqlalchemy.sql.elements import ColumnElement
 
+from gridcrew_persistence.calibration_funding_facts import known_calibration_holds
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
     ModelBudgetPool,
@@ -304,6 +305,15 @@ class SqlPublicationFundingReader:
             )
         else:
             invalid_basis = or_(invalid_basis, calculations != 0)
+        calibration_operations = await known_calibration_holds(session, tenant)
+        valid_purpose = or_(
+            and_(
+                ActivityOperation.operation_type == "model_call",
+                ActivityOperation.target_type == "employee_release",
+                ActivityOperation.target_id == Task.employee_release_id,
+            ),
+            ActivityOperation.operation_id.in_(calibration_operations),
+        )
         invalid = or_(
             link_count != 4,
             dimension_count != 4,
@@ -321,10 +331,8 @@ class SqlPublicationFundingReader:
             and_(r.sent_at.is_not(None), day_bucket != original_day),
             ActivityOperation.operation_id.is_(None),
             Task.id.is_(None),
-            ActivityOperation.operation_type != "model_call",
-            ActivityOperation.target_type != "employee_release",
+            ~valid_purpose,
             ActivityOperation.request_hash != r.request_hash,
-            ActivityOperation.target_id != Task.employee_release_id,
         )
         total_count = integer(
             await session.scalar(
