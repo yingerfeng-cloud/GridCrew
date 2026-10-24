@@ -18,11 +18,13 @@ from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.employee_publications import EmployeePublicationService
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.policy import policy_checksum
 from gridcrew_application.publication_funding import PublicationFundingService
 from gridcrew_application.registry_resolution import DependencyClosure, ResolvedDependency
 from gridcrew_contracts.employee_publications import RequestEmployeePublication
 from gridcrew_contracts.evaluation_results import EvaluationResultView
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import DependencyDescriptor
 from gridcrew_persistence.assembly_candidates import candidate_history
 from gridcrew_persistence.assembly_models import (
@@ -102,6 +104,37 @@ def passed_vector(view: EvaluationResultView) -> EvaluationResultView:
         actual_amount_cny="18",
         estimated_amount_cny="15",
     )
+    if view.judgment.profile == "gridcrew.evaluation.run-judgment.v2":
+        for c in j["cases"]:
+            c.update(
+                model_send_count=1,
+                test_budget_exposure_ceiling_cny="0.1",
+                retained_unknown_cost_calls=0,
+            )
+        for r in j["rounds"]:
+            r.update(
+                actual_round_budget="unknown",
+                actual_position_budget="unknown",
+                test_round_budget="passed",
+                test_position_budget="passed",
+                test_budget_exposure_ceiling_cny="6",
+            )
+            r["cost"].update(
+                known_actual_cases=0,
+                unknown_actual_cases=60,
+                confirmed_case_subtotal_cny=None,
+                actual_amount_cny=None,
+                estimated_amount_cny="6",
+                test_calculated_amount_cny="6",
+            )
+        j["total_cost"].update(
+            known_actual_cases=0,
+            unknown_actual_cases=180,
+            confirmed_case_subtotal_cny=None,
+            actual_amount_cny=None,
+            estimated_amount_cny="18",
+            test_calculated_amount_cny="18",
+        )
     return rebuild_view(body)
 
 
@@ -209,8 +242,10 @@ class PublicationSqlPort:
 
 
 class PublicationReadPort(ComparisonReadPort):
-    def __init__(self, iam: PublisherFixture) -> None:
-        super().__init__()
+    def __init__(
+        self, iam: PublisherFixture, *, rules: FrozenEvaluationRules | None = None
+    ) -> None:
+        super().__init__(rules=rules)
         self.iam = iam
 
     async def permissions(self, subject: Any) -> Any:
@@ -231,9 +266,12 @@ class PublicationReadPort(ComparisonReadPort):
 
 
 class PublicationFixture:
-    def __init__(self, monkeypatch: Any, *, passed: bool = False) -> None:
+    def __init__(
+        self, monkeypatch: Any, *, passed: bool = False, usage_based: bool = False
+    ) -> None:
         self.iam = PublisherFixture()
-        self.reader = PublicationReadPort(self.iam)
+        rules = evaluation_rules(usage_based=True) if usage_based else None
+        self.reader = PublicationReadPort(self.iam, rules=rules)
         self.left, self.right = list(self.reader.sources.values())
         self.iam.history = self.right.candidate
         self.subject = self.iam.subject
@@ -273,11 +311,21 @@ class PublicationFixture:
             AssemblyDraftService, SimpleNamespace(get_candidate_history=self.candidate)
         )
         funding = PublicationFundingService(
-            self.iam.authorization, self.assembly, SqlPublicationFundingReader(self.sessions)
+            self.iam.authorization,
+            self.assembly,
+            SqlPublicationFundingReader(self.sessions, test_costs_enabled=usage_based),
+            test_costs_enabled=usage_based,
         )
-        self.store = SqlEmployeePublications(self.sessions, self.iam.authorization, self.rules)
+        self.store = SqlEmployeePublications(
+            self.sessions, self.iam.authorization, self.rules, allow_usage_based=usage_based
+        )
         self.service = EmployeePublicationService(
-            self.assembly, funding, self.reader, self.store, self.rules
+            self.assembly,
+            funding,
+            self.reader,
+            self.store,
+            self.rules,
+            allow_usage_based=usage_based,
         )
 
         async def resolve(

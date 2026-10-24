@@ -73,6 +73,19 @@ it("checks actual read responses only on demand and does not turn a balanced led
   expect(screen.queryByRole("button", { name: "发布并入职" })).not.toBeInTheDocument();
 });
 
+it("shows retained test budget without claiming a confirmed bill or publication", async () => {
+  api({
+    ...(fixture.observation as PublicationFunding),
+    verification_basis: "bounded_test_ledger",
+    retained_reservations: "present",
+  });
+  mount();
+  await read();
+  expect(screen.getByText("已保留待核对预算，账单费用仍需另行确认。")).toBeInTheDocument();
+  expect(screen.getByText("本次核验未签发发布资格。")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "发布并入职" })).not.toBeInTheDocument();
+});
+
 it("keeps unresolved reservations visible instead of treating them as zero spend", async () => {
   const value = structuredClone(fixture.observation) as PublicationFunding;
   value.status = "unknown";

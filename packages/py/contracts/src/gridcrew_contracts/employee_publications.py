@@ -124,6 +124,9 @@ class EmployeePublicationProof(FrozenContract):
     funding: PublicationFundingView
     native_run_id: str = Field(min_length=1, max_length=64)
     observed_at: AwareDatetime
+    evaluation_basis: Literal["observed_usage_reference_v2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def reasons(self) -> tuple[PublicationReason, ...]:
@@ -163,6 +166,8 @@ class EmployeePublicationProof(FrozenContract):
         if self.previous_publication_id is not None:
             non_nil_uuid(self.previous_publication_id, "previous_publication_id")
         r, d, f = self.reference, self.evaluation.document, self.funding
+        if (self.evaluation_basis is not None) != (f.verification_basis == "bounded_test_ledger"):
+            raise ValueError("Publication evaluation and funding verification bases differ")
         if (
             (d.scope.tenant_id, d.candidate.object_id, d.candidate.checksum, d.dependency_checksum)
             != (r.tenant_id, r.release_id, self.candidate_checksum, self.dependency_checksum)

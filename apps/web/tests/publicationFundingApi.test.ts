@@ -43,3 +43,17 @@ it.each(["tenant", "employee", "candidate", "checksum", "profile", "missing_sour
     await expect(readPublicationFunding(candidate)).rejects.toThrow("不一致");
   },
 );
+
+it.each([
+  { retained_reservations: "present" },
+  { verification_basis: "bounded_test_ledger" },
+  { verification_basis: "billing_confirmed", retained_reservations: "absent" },
+  { verification_basis: "bounded_test_ledger", retained_reservations: "zero_charge" },
+])("rejects inconsistent test budget metadata %#", async (metadata) => {
+  const value = { ...fixture.observation, ...metadata };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify(value)))),
+  );
+  await expect(readPublicationFunding(candidate)).rejects.toThrow("不一致");
+});

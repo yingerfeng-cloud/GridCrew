@@ -5,6 +5,7 @@ import hashlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal, localcontext
 from typing import Protocol
 from uuid import UUID, uuid5
 
@@ -27,6 +28,7 @@ from gridcrew_contracts.employee_publications import (
     publication_command_id,
 )
 from gridcrew_contracts.evaluation_results import EvaluationResultView
+from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import AssetScope, payload_checksum
 
 from gridcrew_application import (
@@ -43,6 +45,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.assembly_candidates import resolve_candidate_dependencies
 from gridcrew_application.employee_assembly import AssemblyDraftService
+from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_comparisons import (
     EvaluationComparisonReader,
     EvaluationComparisonService,
@@ -122,8 +125,15 @@ def publication_request_checksum(
     )
 
 
-def require_complete_publication_result(value: EvaluationResultView) -> None:
+def require_complete_publication_result(
+    value: EvaluationResultView, *, allow_usage_based: bool = False
+) -> None:
     """A legacy partial 'passed' aggregate cannot omit a frozen mandatory dimension."""
+    if value.judgment.profile == "gridcrew.evaluation.run-judgment.v2":
+        if allow_usage_based is not True:
+            raise InvalidMutation("Usage-based publication is disabled")
+        _require_usage_publication_result(value)
+        return
     j = value.judgment
     if j.status != "passed":
         return
@@ -156,6 +166,63 @@ def require_complete_publication_result(value: EvaluationResultView) -> None:
         raise InvalidMutation(
             "A passed publication result must include every frozen mandatory dimension"
         )
+
+
+def _require_usage_publication_result(value: EvaluationResultView) -> None:
+    try:
+        j = EvaluationResultView.model_validate(value.model_dump()).judgment
+    except ValueError:
+        raise InvalidMutation("A publication result has invalid mandatory dimensions") from None
+    if j.status != "passed":
+        return
+    positions = {c.position_key for c in j.cases if c.normal_routing_case}
+    if len(positions) != 1 or any(
+        c.hard_status != "passed"
+        or c.decisions.unresolved
+        or c.model_send_count > 6
+        or c.registered_tool_operations > 4
+        or (c.normal_routing_case and c.model_send_count < 1)
+        or c.test_budget_exposure_ceiling_cny is None
+        or c.test_budget_exposure_ceiling_cny > 1
+        or c.retained_unknown_cost_calls is None
+        for c in j.cases
+    ):
+        raise InvalidMutation(
+            "A passed publication result must include every frozen mandatory dimension"
+        )
+    position = next(iter(positions))
+    specs = {c.case_id: c for c in evaluation_preset().cases}
+    if any(c.case_id not in specs for c in j.cases):
+        raise InvalidMutation("Publication requires every original mandatory dimension")
+    for r in j.rounds:
+        group = [c for c in j.cases if c.round_number == r.round_number]
+        own = [c for c in group if specs[c.case_id].position_key == position]
+        with localcontext() as precision:
+            precision.prec = 64
+            total = sum(
+                (c.test_budget_exposure_ceiling_cny or Decimal("0") for c in group), Decimal("0")
+            )
+            subtotal = sum(
+                (c.test_budget_exposure_ceiling_cny or Decimal("0") for c in own), Decimal("0")
+            )
+        if (
+            len(group) != 60
+            or len(own) != 20
+            or r.test_round_budget != "passed"
+            or r.test_position_budget != "passed"
+            or r.test_budget_exposure_ceiling_cny != total
+            or total > 30
+            or subtotal > 20
+            or r.actual_round_budget == "failed"
+            or r.actual_position_budget == "failed"
+            or r.latency is None
+            or r.latency.status != "passed"
+            or r.normal_unknown
+            or r.normal_correct < 9
+        ):
+            raise InvalidMutation(
+                "A passed publication result must include every frozen mandatory dimension"
+            )
 
 
 class EmployeePublicationAuthority:
@@ -209,10 +276,22 @@ class EmployeePublicationService:
         reader: EvaluationComparisonReader,
         store: EmployeePublicationStore,
         current_rules: EvaluationRuleReader,
+        *,
+        allow_usage_based: bool = False,
     ) -> None:
         self.assembly, self.funding, self.reader, self.store = assembly, funding, reader, store
         self.current_rules = current_rules
+        self._allow_usage_based = allow_usage_based
         self.authority = EmployeePublicationAuthority(assembly, funding)
+
+    def _rules(self) -> FrozenEvaluationRules:
+        rules = FrozenEvaluationRules.model_validate(self.current_rules().model_dump())
+        if rules.uses_observed_usage and self._allow_usage_based is not True:
+            raise InvalidMutation("Usage-based publication is disabled")
+        return rules
+
+    def _complete_result(self, value: EvaluationResultView) -> None:
+        require_complete_publication_result(value, allow_usage_based=self._allow_usage_based)
 
     async def require(
         self, subject: AuthorizationSubject, release: UUID
@@ -245,7 +324,7 @@ class EmployeePublicationService:
             run.snapshot.candidate.checksum,
             run.snapshot.dependency_checksum,
             run.snapshot.rules,
-        ) != (release, c.checksum, c.snapshot.dependency_checksum, self.current_rules()):
+        ) != (release, c.checksum, c.snapshot.dependency_checksum, self._rules()):
             raise InvalidMutation(
                 "Publication requires its exact candidate and current frozen evaluation rules"
             )
@@ -368,7 +447,7 @@ class EmployeePublicationService:
                 ref.release_id,
                 request.candidate_checksum,
                 request.dependency_checksum,
-                self.current_rules(),
+                self._rules(),
             ):
                 raise InvalidMutation("Original evaluation no longer matches publication rules")
             previous = await self.store.latest(ref.tenant_id, operation.employee_id)
@@ -383,7 +462,7 @@ class EmployeePublicationService:
                         "An upgrade must compare against the latest published release"
                     )
                 value = await EvaluationComparisonService(
-                    self.reader, candidate_requirement=require_complete_publication_result
+                    self.reader, candidate_requirement=self._complete_result
                 ).compare(
                     subject,
                     request.baseline_run_id,
@@ -411,7 +490,7 @@ class EmployeePublicationService:
                     subject, request.evaluation_run_id, request.evaluation_result_id
                 )
                 validate_result_source(run, result)
-                require_complete_publication_result(result)
+                self._complete_result(result)
                 evaluation, freshness = result.receipt, result.freshness
             if (evaluation.document.run_id, evaluation.document.result_id) != (
                 request.evaluation_run_id,
@@ -419,6 +498,12 @@ class EmployeePublicationService:
             ):
                 raise InvalidMutation("Publication cannot substitute another evaluation result")
             funding = await self.funding.read(subject, ref.release_id)
+            if (
+                funding.verification_basis == "bounded_test_ledger"
+            ) != run.snapshot.rules.uses_observed_usage:
+                raise InvalidMutation(
+                    "Publication evaluation and funding verification bases differ"
+                )
             if await self.require(subject, ref.release_id) != (candidate, permissions):
                 raise AuthorizationDenied(
                     "Publication source or publisher changed during complete source access"
@@ -437,6 +522,9 @@ class EmployeePublicationService:
                 funding=funding,
                 native_run_id=native_run_id,
                 observed_at=datetime.now(UTC),
+                evaluation_basis="observed_usage_reference_v2"
+                if run.snapshot.rules.uses_observed_usage
+                else None,
             )
             await verify_native()
             return await self.store.commit(stored, candidate, permissions, proof, verify_native)

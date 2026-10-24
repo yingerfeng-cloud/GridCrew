@@ -8754,6 +8754,8 @@ export interface components {
        * Format: uuid
        */
       release_id: string;
+      /** Retained Reservations */
+      retained_reservations?: ("present" | "absent") | null;
       /**
        * Scope
        * @default shared_funding_observation_without_balances
@@ -8772,6 +8774,8 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      /** Verification Basis */
+      verification_basis?: "bounded_test_ledger" | null;
     };
     /** PublicationWorkflowReference */
     PublicationWorkflowReference: {

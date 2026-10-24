@@ -205,12 +205,15 @@ class SqlEmployeePublications:
         sessions: async_sessionmaker[AsyncSession],
         authorization: AuthorizationService,
         current_rules: EvaluationRuleReader,
+        *,
+        allow_usage_based: bool = False,
     ) -> None:
         self.sessions, self.authorization, self.current_rules = (
             sessions,
             authorization,
             current_rules,
         )
+        self._allow_usage_based = allow_usage_based
         self.funding = SqlPublicationFundingReader(sessions)
 
     @classmethod
@@ -219,8 +222,15 @@ class SqlEmployeePublications:
         engine: AsyncEngine,
         authorization: AuthorizationService,
         current_rules: EvaluationRuleReader,
+        *,
+        allow_usage_based: bool = False,
     ) -> "SqlEmployeePublications":
-        return cls(async_sessionmaker(engine, expire_on_commit=False), authorization, current_rules)
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False),
+            authorization,
+            current_rules,
+            allow_usage_based=allow_usage_based,
+        )
 
     async def _get(
         self, session: AsyncSession, tenant: UUID, identity: UUID
@@ -634,6 +644,11 @@ class SqlEmployeePublications:
             existing = await self._receipt(session, ref.tenant_id, ref.operation_id)
             if existing is not None:
                 return existing
+            usage_based = self.current_rules().uses_observed_usage
+            if (usage_based and self._allow_usage_based is not True) or (
+                (proof.evaluation_basis == "observed_usage_reference_v2") != usage_based
+            ):
+                raise InvalidMutation("Publication verification basis differs from current rules")
             if await candidate_history(session, ref.tenant_id, ref.release_id) != candidate:
                 raise ResourceConflict("Candidate state changed before publication")
             previous = await self._latest(session, ref.tenant_id, operation.employee_id)
@@ -666,13 +681,27 @@ class SqlEmployeePublications:
                 )
                 .with_for_update()
             )
-            facts = await self.funding.read_in_session(session, ref.tenant_id)
-            status, reasons = assess_funding(facts)
+            facts = (
+                await self.funding.read_in_session(session, ref.tenant_id, test_costs_enabled=True)
+                if usage_based
+                else await self.funding.read_in_session(session, ref.tenant_id)
+            )
+            status, reasons = assess_funding(facts, test_costs_enabled=usage_based)
+            retained = (
+                ("present" if facts.unresolved_reservations else "absent")
+                if usage_based and facts is not None
+                else None
+            )
             if (
                 (facts is None and pool is not None)
                 or (facts is not None and pool is None)
-                or (facts.checksum if facts else None, status, reasons)
-                != (proof.funding.source_checksum, proof.funding.status, proof.funding.reasons)
+                or (facts.checksum if facts else None, status, reasons, retained)
+                != (
+                    proof.funding.source_checksum,
+                    proof.funding.status,
+                    proof.funding.reasons,
+                    proof.funding.retained_reservations,
+                )
             ):
                 raise ResourceConflict("Shared funding changed before the atomic publication")
             receipts = [

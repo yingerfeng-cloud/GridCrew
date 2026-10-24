@@ -23,6 +23,8 @@ export async function readPublicationFunding(
     `/api/v1/employee-releases/${encodeURIComponent(candidate.release_id)}/publication-funding-check`,
     { cache: "no-store", signal },
   );
+  const basis = value.verification_basis ?? null;
+  const retained = value.retained_reservations ?? null;
   if (
     value.release_id !== candidate.release_id ||
     value.employee_id !== candidate.snapshot.employee_id ||
@@ -31,6 +33,10 @@ export async function readPublicationFunding(
     value.profile_key !== "m3-acceptance-v1" ||
     value.scope !== "shared_funding_observation_without_balances" ||
     value.publication_qualification !== "not_issued" ||
+    (basis !== null && basis !== "bounded_test_ledger") ||
+    (retained !== null && !["present", "absent"].includes(retained)) ||
+    (basis === null && retained !== null) ||
+    (basis !== null && (value.source_checksum === null) !== (retained === null)) ||
     !["passed", "failed", "unknown"].includes(value.status) ||
     new Set(value.reasons).size !== value.reasons.length ||
     value.reasons.length > 8 ||

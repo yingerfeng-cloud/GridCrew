@@ -57,6 +57,7 @@ class FundingLedgerFacts:
     invalid_reservations: int
     unresolved_reservations: int
     observed_at: datetime
+    test_costs_enabled: bool = False
 
     @property
     def checksum(self) -> str:
@@ -65,6 +66,11 @@ class FundingLedgerFacts:
                 "tenant_id": str(self.tenant_id),
                 "created_by": str(self.created_by),
                 "profile": "m3-acceptance-v1",
+                **(
+                    {"verification_basis": "bounded_test_ledger"}
+                    if self.test_costs_enabled is True
+                    else {}
+                ),
                 "reservation_count": self.reservation_count,
                 "invalid_reservations": self.invalid_reservations,
                 "unresolved_reservations": self.unresolved_reservations,
@@ -97,9 +103,15 @@ class PublicationFundingReader(Protocol):
 
 def assess_funding(
     facts: FundingLedgerFacts | None,
+    *,
+    test_costs_enabled: bool = False,
 ) -> tuple[FundingStatus, tuple[FundingReason, ...]]:
     if facts is None:
         return "unknown", ("funding_not_enrolled",)
+    if type(facts.test_costs_enabled) is not bool or facts.test_costs_enabled is not (
+        test_costs_enabled is True
+    ):
+        raise InvalidMutation("Shared funding verification basis differs from its reader")
     counts = (facts.reservation_count, facts.invalid_reservations, facts.unresolved_reservations)
     if (
         any(type(n) is not int or n < 0 for n in counts)
@@ -167,7 +179,7 @@ def assess_funding(
     ):
         failed.add("funding_invalid_graph")
     reasons.extend(sorted(failed))
-    if facts.unresolved_reservations:
+    if facts.unresolved_reservations and test_costs_enabled is not True:
         reasons.append("funding_reservations_unresolved")
     return "failed" if failed else "unknown" if reasons else "passed", tuple(reasons)
 
@@ -178,8 +190,11 @@ class PublicationFundingService:
         authorization: AuthorizationService,
         assembly: AssemblyDraftService,
         reader: PublicationFundingReader,
+        *,
+        test_costs_enabled: bool = False,
     ) -> None:
         self.authorization, self.assembly, self.reader = authorization, assembly, reader
+        self._test_costs_enabled = test_costs_enabled
 
     async def _require(
         self, subject: AuthorizationSubject, candidate: AssemblyCandidateHistoryView
@@ -257,7 +272,9 @@ class PublicationFundingService:
                 before = await self.reader.read(subject.tenant_id)
                 if before is not None and before.tenant_id != subject.tenant_id:
                     raise InvalidMutation("Shared funding source belongs to another tenant")
-                status, reasons = assess_funding(before)
+                status, reasons = assess_funding(
+                    before, test_costs_enabled=self._test_costs_enabled
+                )
                 after = await self.reader.read(subject.tenant_id)
                 if (before is None) != (after is None) or (
                     before is not None and after is not None and before.checksum != after.checksum
@@ -280,6 +297,14 @@ class PublicationFundingService:
                     reasons=reasons,
                     source_checksum=before.checksum if before else None,
                     observed_at=before.observed_at if before else datetime.now(UTC),
+                    verification_basis="bounded_test_ledger"
+                    if self._test_costs_enabled is True
+                    else None,
+                    retained_reservations=(
+                        "present" if before.unresolved_reservations else "absent"
+                    )
+                    if self._test_costs_enabled is True and before is not None
+                    else None,
                 )
         except TimeoutError:
             raise PublicationFundingUnavailable(

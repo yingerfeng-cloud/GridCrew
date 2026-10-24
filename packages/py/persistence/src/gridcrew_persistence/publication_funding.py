@@ -47,8 +47,13 @@ class SqlPublicationFundingReader:
         self._test_costs_enabled = test_costs_enabled
 
     @classmethod
-    def from_engine(cls, engine: AsyncEngine) -> "SqlPublicationFundingReader":
-        return cls(async_sessionmaker(engine, expire_on_commit=False))
+    def from_engine(
+        cls, engine: AsyncEngine, *, test_costs_enabled: bool = False
+    ) -> "SqlPublicationFundingReader":
+        return cls(
+            async_sessionmaker(engine, expire_on_commit=False),
+            test_costs_enabled=test_costs_enabled,
+        )
 
     async def read(self, tenant: UUID) -> FundingLedgerFacts | None:
         try:
@@ -369,4 +374,5 @@ class SqlPublicationFundingReader:
             invalid_count,
             unresolved,
             observed_at,
+            test_costs_enabled=test_costs_enabled is True,
         )

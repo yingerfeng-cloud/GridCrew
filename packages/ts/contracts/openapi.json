@@ -12613,6 +12613,21 @@
             "title": "Release Id",
             "type": "string"
           },
+          "retained_reservations": {
+            "anyOf": [
+              {
+                "enum": [
+                  "present",
+                  "absent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained Reservations"
+          },
           "scope": {
             "const": "shared_funding_observation_without_balances",
             "default": "shared_funding_observation_without_balances",
@@ -12644,6 +12659,18 @@
             "format": "uuid",
             "title": "Tenant Id",
             "type": "string"
+          },
+          "verification_basis": {
+            "anyOf": [
+              {
+                "const": "bounded_test_ledger",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Basis"
           }
         },
         "required": [

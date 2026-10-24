@@ -1,6 +1,8 @@
-"""SQL-backed composition shared by publication transport and the native Activity host."""
+"""One SQL publication composition; the optional reference variant remains unregistered."""
 
-from gridcrew_application import AuthorizationService, PlatformService
+from functools import partial
+
+from gridcrew_application import AuthorizationService, InvalidMutation, PlatformService
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_application.employee_assembly import AssemblyDraftService
@@ -10,7 +12,7 @@ from gridcrew_application.employee_publications import (
 )
 from gridcrew_application.evaluation_comparisons import CurrentEvaluationComparisonReader
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
-from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_observers import EvaluationRuleReader, pinned_evaluation_rules
 from gridcrew_application.evaluation_queries import EvaluationQueryService
 from gridcrew_application.evaluation_results import EvaluationResultService
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
@@ -44,7 +46,24 @@ class SqlPublicationComposition:
         catalog: DeploymentCatalog,
         targets: ConnectorTargetCatalog,
     ) -> None:
+        self._configure(engine, authorization, catalog, targets, usage_based=False)
+
+    def _configure(
+        self,
+        engine: AsyncEngine,
+        authorization: AuthorizationService,
+        catalog: DeploymentCatalog,
+        targets: ConnectorTargetCatalog,
+        *,
+        usage_based: bool,
+    ) -> None:
         self.engine, self.authorization = engine, authorization
+        self._usage_based = usage_based is True
+        self.rules: EvaluationRuleReader = (
+            partial(pinned_evaluation_rules, usage_based=True)
+            if self._usage_based
+            else pinned_evaluation_rules
+        )
         self.registry = RegistryService(
             authorization, SqlRegistryStore.from_engine(engine), catalog
         )
@@ -64,11 +83,14 @@ class SqlPublicationComposition:
             self.environments,
         )
         self.funding = PublicationFundingService(
-            authorization, self.assembly, SqlPublicationFundingReader.from_engine(engine)
+            authorization,
+            self.assembly,
+            SqlPublicationFundingReader.from_engine(engine, test_costs_enabled=self._usage_based),
+            test_costs_enabled=self._usage_based,
         )
         self.authority = EmployeePublicationAuthority(self.assembly, self.funding)
         self.store = SqlEmployeePublications.from_engine(
-            engine, authorization, pinned_evaluation_rules
+            engine, authorization, self.rules, allow_usage_based=self._usage_based
         )
 
     def service(self, results: EvaluationResultService) -> EmployeePublicationService:
@@ -88,7 +110,7 @@ class SqlPublicationComposition:
             self.environments,
             proofs,
             SqlEvaluationSuiteStore.from_engine(self.engine),
-            current_rules=pinned_evaluation_rules,
+            current_rules=self.rules,
         )
         queries = EvaluationQueryService(
             results._access.queries,
@@ -102,5 +124,23 @@ class SqlPublicationComposition:
             self.funding,
             CurrentEvaluationComparisonReader(queries, suites, datasets),
             self.store,
-            pinned_evaluation_rules,
+            self.rules,
+            allow_usage_based=self._usage_based,
         )
+
+
+class PreparedReferencePublicationComposition(SqlPublicationComposition):
+    """Same publication authority, transactions and pool; unavailable unless explicitly selected."""
+
+    def __init__(
+        self,
+        engine: AsyncEngine,
+        authorization: AuthorizationService,
+        catalog: DeploymentCatalog,
+        targets: ConnectorTargetCatalog,
+        *,
+        enabled: bool = False,
+    ) -> None:
+        if enabled is not True:
+            raise InvalidMutation("Prepared reference publication is disabled")
+        self._configure(engine, authorization, catalog, targets, usage_based=True)

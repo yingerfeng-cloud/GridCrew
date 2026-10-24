@@ -77,6 +77,15 @@ function FundingBody({ candidate }: Props) {
               description="本次核验未签发发布资格。"
             />
             <Typography.Text>核验时间：{value.observed_at}</Typography.Text>
+            {value.verification_basis === "bounded_test_ledger" ? (
+              <Typography.Paragraph>
+                {value.retained_reservations === "present"
+                  ? "已保留待核对预算，账单费用仍需另行确认。"
+                  : value.retained_reservations === "absent"
+                    ? "按测试用量核算及预算占用核验，账单费用单独记录。"
+                    : "共享预算来源尚未齐备。"}
+              </Typography.Paragraph>
+            ) : null}
             {value.reasons.length ? (
               <List
                 size="small"

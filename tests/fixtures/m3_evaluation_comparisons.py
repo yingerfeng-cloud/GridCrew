@@ -34,13 +34,15 @@ from gridcrew_contracts.evaluation_runs import (
     EvaluationRunSnapshot,
     evaluation_case_task_manifest,
 )
-from gridcrew_contracts.evaluation_suites import DatasetVersionReference
+from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
 from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
 
 
-def source_pair() -> tuple[ComparisonSources, ComparisonSources, EvaluationRunFixture]:
+def source_pair(
+    *, rules: FrozenEvaluationRules | None = None
+) -> tuple[ComparisonSources, ComparisonSources, EvaluationRunFixture]:
     f = EvaluationRunFixture()
     sources = []
     for version in (2, 3):
@@ -78,6 +80,7 @@ def source_pair() -> tuple[ComparisonSources, ComparisonSources, EvaluationRunFi
                 "suite_id": UUID(int=8000 + version),
                 "workspace_id": workspace,
                 "definition": f.suite.snapshot.definition.model_copy(update={"dataset": dsref}),
+                "rules": rules if rules is not None else f.suite.snapshot.rules,
             }
         )
         suite = f.suite.model_copy(
@@ -192,6 +195,18 @@ def result_view(source: ComparisonSources) -> EvaluationResultView:
         rules_checksum=payload_checksum(r.rules.model_dump(mode="json")),
         configuration_checksum=r.configuration_checksum,
     )
+    if r.rules.uses_observed_usage:
+        j = value["judgment"]
+        j["profile"] = "gridcrew.evaluation.run-judgment.v2"
+        for c in j["cases"]:
+            c.update(profile="gridcrew.evaluation.case-judgment.v2", retained_unknown_cost_calls=0)
+            for a in c["assertions"]:
+                if a["key"] == "input_token_recount":
+                    a["key"] = "input_usage_verification"
+                if a["key"] == "actual_task_cost":
+                    a["key"] = "test_task_budget"
+        for rv in j["rounds"]:
+            rv.update(test_round_budget="unknown", test_position_budget="unknown")
     return rebuild_view(value)
 
 
@@ -216,12 +231,18 @@ def rebuild_view(value: dict[str, Any]) -> EvaluationResultView:
             failed_cases=failed,
             unknown_cases=unresolved,
         )
+        budgets = (round_value["actual_round_budget"], round_value["actual_position_budget"])
+        if round_value.get("test_round_budget") is not None:
+            budgets = (
+                round_value["test_round_budget"],
+                round_value["test_position_budget"],
+                *(v for v in budgets if v == "failed"),
+            )
         round_value["status"] = judgment_status(
             (
                 hard,
                 routing,
-                round_value["actual_round_budget"],
-                round_value["actual_position_budget"],
+                *budgets,
                 *((round_value["latency"]["status"],) if round_value.get("latency") else ()),
             )
         )
@@ -239,8 +260,8 @@ def rebuild_view(value: dict[str, Any]) -> EvaluationResultView:
 class ComparisonReadPort:
     """Explicit IAM/header/full-source-read port; the default API never uses this class."""
 
-    def __init__(self) -> None:
-        a, b, self.f = source_pair()
+    def __init__(self, *, rules: FrozenEvaluationRules | None = None) -> None:
+        a, b, self.f = source_pair(rules=rules)
         self.sources = {s.run.snapshot.run_id: s for s in (a, b)}
         self.views = {key: result_view(s) for key, s in self.sources.items()}
         self.reads: list[UUID] = []
