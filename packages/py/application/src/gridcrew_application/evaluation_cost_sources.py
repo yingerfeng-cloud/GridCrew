@@ -78,6 +78,17 @@ def rollup_cost_cases(
                 if identity in identities:
                     raise InvalidMutation("A logical model call cannot fund multiple cost cases")
                 identities.add(identity)
+            calculation = call.test_calculation
+            if calculation is not None:
+                for identity in (
+                    ("settlement", calculation.settlement_id),
+                    ("charge_evidence", calculation.evidence_id),
+                ):
+                    if identity in identities:
+                        raise InvalidMutation(
+                            "A test calculation source cannot be reused across cases"
+                        )
+                    identities.add(identity)
             for charge in call.charges:
                 for identity in (
                     ("settlement", charge.settlement_id),
@@ -103,6 +114,7 @@ def rollup_cost_cases(
             confirmed_case_subtotal_cny=_sum(tuple(v for v in actual if v is not None)),
             actual_amount_cny=_sum(actual),
             estimated_amount_cny=_sum(tuple(c.estimated_amount_cny for c in group)),
+            test_calculated_amount_cny=_sum(tuple(c.test_calculated_amount_cny for c in group)),
         )
 
     verifier = payload_checksum(

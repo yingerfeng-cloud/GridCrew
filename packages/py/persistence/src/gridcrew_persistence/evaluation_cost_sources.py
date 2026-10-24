@@ -35,6 +35,7 @@ from gridcrew_persistence.evaluation_cost_quotes import historical_cost_estimate
 from gridcrew_persistence.evaluation_cost_reads import CostReads
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources, _Rows, _rows
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRound
+from gridcrew_persistence.evaluation_test_costs import historical_test_calculation
 from gridcrew_persistence.model_budget_accounts import (
     CALENDAR,
     PROFILE,
@@ -48,6 +49,7 @@ from gridcrew_persistence.model_budget_models import (
     ModelBudgetTaskBinding,
 )
 from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_reference_quotes import PublicPriceCatalog
 from gridcrew_persistence.models import ActivityOperation, Task
 from gridcrew_persistence.selected_permissions import require_current_actions
 
@@ -66,6 +68,9 @@ def cost_source_verifier_checksum() -> str:
                         "evaluation_cost_reads.py",
                         "evaluation_cost_charges.py",
                         "evaluation_cost_quotes.py",
+                        "evaluation_test_costs.py",
+                        "model_reference_quotes.py",
+                        "model_test_costs.py",
                         "evaluation_model_sources.py",
                         "model_charges.py",
                         "model_observation_documents.py",
@@ -75,7 +80,14 @@ def cost_source_verifier_checksum() -> str:
                 ),
                 (
                     "gridcrew_contracts",
-                    ("evaluation_costs.py", "model_charges.py", "model_preparation.py"),
+                    (
+                        "evaluation_costs.py",
+                        "model_charges.py",
+                        "model_preparation.py",
+                        "model_reference_prices.py",
+                        "model_test_costs.py",
+                        "model_usage.py",
+                    ),
                 ),
                 ("gridcrew_domain", ("model_prices.py", "model_budget.py")),
             )
@@ -93,8 +105,18 @@ def sum_costs(values: tuple[Decimal | None, ...]) -> Decimal | None:
 
 
 class SqlEvaluationCostSources:
-    def __init__(self, models: SqlEvaluationModelSources) -> None:
+    def __init__(
+        self,
+        models: SqlEvaluationModelSources,
+        *,
+        test_costs_enabled: bool = False,
+        reference_prices: PublicPriceCatalog | None = None,
+    ) -> None:
         self._models = models
+        if test_costs_enabled is True and reference_prices is None:
+            raise ValueError("Test cost reading requires its fixed reference price catalog")
+        self._test_costs_enabled = test_costs_enabled
+        self._reference_prices = reference_prices if test_costs_enabled is True else None
 
     async def _call(
         self,
@@ -192,7 +214,15 @@ class SqlEvaluationCostSources:
             )
             send = ModelSendSnapshot.model_validate(binding.snapshot) if binding else None
             attempts.append(
-                await historical_cost_estimate(state, session, request, operation, attempt, send)
+                await historical_cost_estimate(
+                    state,
+                    session,
+                    request,
+                    operation,
+                    attempt,
+                    send,
+                    reference_prices=self._reference_prices,
+                )
             )
         sent = {a.number for a in call.attempts if a.sent_at is not None}
         daily = next(a.bucket_key for a in accounts if a.kind == "daily")
@@ -217,6 +247,7 @@ class SqlEvaluationCostSources:
             64,
         )
         charges = []
+        calculations = []
         unsent = [s for s in settlements if s.kind == "unsent_release"]
         if unsent:
             release = unsent[0]
@@ -240,6 +271,24 @@ class SqlEvaluationCostSources:
         for settlement in settlements:
             if settlement.kind == "unsent_release":
                 continue
+            if settlement.kind == "test_calculation":
+                if self._test_costs_enabled is not True:
+                    raise InvalidMutation("Historical test cost reading is disabled")
+                calculations.append(
+                    await historical_test_calculation(
+                        state,
+                        session,
+                        native,
+                        rows,
+                        call,
+                        request,
+                        operation,
+                        reservation,
+                        settlement,
+                        tuple(attempts),
+                    )
+                )
+                continue
             charges.append(
                 await historical_charge(
                     state, session, rows, call, request, reservation, settlement
@@ -248,8 +297,9 @@ class SqlEvaluationCostSources:
         primaries = [p for p in charges if p.kind == "primary"]
         if (
             len(primaries) > 1
+            or len(calculations) > 1
             or (charges and (not primaries or reservation.state != "settled"))
-            or (reservation.state == "settled" and not primaries)
+            or (reservation.state == "settled" and not primaries and not calculations)
         ):
             raise InvalidMutation(
                 "Historical actual cost has no unique original primary settlement"
@@ -287,6 +337,7 @@ class SqlEvaluationCostSources:
                 ),
                 "attempts": tuple(attempts),
                 "charges": tuple(charges),
+                **({"test_calculation": calculations[0]} if calculations else {}),
                 "unknown_sent_attempts": tuple(sorted(sent - covered)),
                 "actual_cost_status": "verified_unsent"
                 if unsent
@@ -430,4 +481,16 @@ class SqlEvaluationCostSources:
             estimated_amount_cny=None
             if unresolved
             else sum_costs(tuple(c.estimated_amount_cny for c in calls)),
+            test_calculated_amount_cny=None
+            if unresolved or self._test_costs_enabled is not True
+            else sum_costs(
+                tuple(
+                    c.test_calculation.amount_cny
+                    if c.test_calculation is not None
+                    else Decimal("0")
+                    if c.actual_cost_status == "verified_unsent"
+                    else None
+                    for c in calls
+                )
+            ),
         )

@@ -13,6 +13,7 @@ from gridcrew_application import (
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_application.policy import AuthorizationService
 from gridcrew_application.registry_resolution import scope_allows
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_preparation import ModelTargetQuotePin
 from gridcrew_contracts.model_reference_prices import (
@@ -30,6 +31,23 @@ from gridcrew_persistence.models import Evidence
 SOURCE = "gridcrew.model.public-reference-price.v1"
 KIND = "model_public_reference_price_v1"
 NAMESPACE = uuid5(NAMESPACE_URL, SOURCE)
+
+
+def reference_quote_identity(
+    scope: AssetScopeContract, target: ModelTargetDescriptor, access_checksum: str
+) -> UUID:
+    """Pure identity shared with independent historical readers; no collector or writes."""
+    return uuid5(
+        NAMESPACE,
+        payload_checksum(
+            {
+                "scope": scope.model_dump(mode="json"),
+                "target": target.model_dump(mode="json"),
+                "access_checksum": access_checksum,
+                "snapshot_checksum": REFERENCE_PRICE_SNAPSHOT,
+            }
+        ),
+    )
 
 
 class PublicPriceCatalog(Protocol):
@@ -64,17 +82,7 @@ class SqlModelReferenceQuotes:
         target: ModelTargetDescriptor,
         access: Evidence,
     ) -> UUID:
-        return uuid5(
-            NAMESPACE,
-            payload_checksum(
-                {
-                    "scope": request.context.scope.model_dump(mode="json"),
-                    "target": target.model_dump(mode="json"),
-                    "access_checksum": access.checksum,
-                    "snapshot_checksum": REFERENCE_PRICE_SNAPSHOT,
-                }
-            ),
-        )
+        return reference_quote_identity(request.context.scope, target, access.checksum)
 
     def _access(
         self,

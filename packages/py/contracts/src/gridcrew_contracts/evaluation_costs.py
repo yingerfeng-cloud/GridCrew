@@ -38,6 +38,9 @@ class HistoricalModelCostAttempt(FrozenContract):
     preparation_checksum: Checksum | None = None
     estimated_amount_cny: CostAmount | None = None
     estimate_reason: Annotated[str, Field(min_length=1, max_length=96)]
+    estimate_basis: Literal["pinned_public_reference"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class HistoricalBillingEntry(FrozenContract):
@@ -62,6 +65,22 @@ class HistoricalModelCharge(FrozenContract):
     entries: tuple[HistoricalBillingEntry, ...] = Field(min_length=1, max_length=64)
 
 
+class HistoricalModelTestCalculation(FrozenContract):
+    profile: Literal["gridcrew.evaluation.test-cost-calculation.v1"] = (
+        "gridcrew.evaluation.test-cost-calculation.v1"
+    )
+    settlement_id: UUID
+    evidence_id: UUID
+    evidence_checksum: Checksum
+    closed_run_id: Annotated[str, Field(min_length=1, max_length=255)]
+    closed_at: AwareDatetime
+    amount_cny: CnyCharge
+    basis: Literal["observed_totals_times_pinned_public_reference"] = (
+        "observed_totals_times_pinned_public_reference"
+    )
+    actual_cost_status: Literal["unknown"] = "unknown"
+
+
 class HistoricalModelCostCall(FrozenContract):
     call_id: UUID
     operation_id: UUID
@@ -76,11 +95,19 @@ class HistoricalModelCostCall(FrozenContract):
     actual_amount_cny: CostAmount | None
     confirmed_subtotal_cny: CostAmount | None
     estimated_amount_cny: CostAmount | None
+    test_calculation: HistoricalModelTestCalculation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_knowledge(self) -> Self:
         if (self.actual_cost_status == "unknown") != (self.actual_amount_cny is None):
             raise ValueError("Unknown actual cost cannot claim a zero or an estimate")
+        if self.test_calculation is not None and (
+            self.reservation_state != "settled"
+            or self.test_calculation.amount_cny != self.estimated_amount_cny
+        ):
+            raise ValueError("Test calculation requires its exact settled usage/price basis")
         if self.actual_cost_status == "verified_unsent" and (
             self.actual_amount_cny != Decimal("0")
             or self.charges
@@ -125,6 +152,9 @@ class EvaluationCaseCostSources(FrozenContract):
         "verified_recorded_statements_or_proven_unsent_as_of_source"
     )
     assessment: Literal["not_scored"] = "not_scored"
+    test_calculated_amount_cny: CostAmount | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def original_calls(self) -> Self:
@@ -135,6 +165,17 @@ class EvaluationCaseCostSources(FrozenContract):
         for amount, values in (
             (self.actual_amount_cny, tuple(c.actual_amount_cny for c in self.calls)),
             (self.estimated_amount_cny, tuple(c.estimated_amount_cny for c in self.calls)),
+            (
+                self.test_calculated_amount_cny,
+                tuple(
+                    c.test_calculation.amount_cny
+                    if c.test_calculation is not None
+                    else Decimal("0")
+                    if c.actual_cost_status == "verified_unsent"
+                    else None
+                    for c in self.calls
+                ),
+            ),
         ):
             if amount is None:
                 continue
@@ -155,6 +196,9 @@ class EvaluationCostRollup(FrozenContract):
     confirmed_case_subtotal_cny: CostAmount | None
     actual_amount_cny: CostAmount | None
     estimated_amount_cny: CostAmount | None
+    test_calculated_amount_cny: CostAmount | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class EvaluationRunCostSources(FrozenContract):

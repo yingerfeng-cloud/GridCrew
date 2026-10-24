@@ -74,9 +74,11 @@ class EvaluationCostFixture:
         self.allowed_principals: set[UUID] = set()
 
     @classmethod
-    async def create(cls, monkeypatch: pytest.MonkeyPatch) -> "EvaluationCostFixture":
+    async def create(
+        cls, monkeypatch: pytest.MonkeyPatch, *, estimated: bool = False
+    ) -> "EvaluationCostFixture":
         x = cls()
-        x.f = f = await EvaluationModelFixture.create(monkeypatch)
+        x.f = f = await EvaluationModelFixture.create(monkeypatch, estimated=estimated)
         x.allowed_principals.add(f.collector.principal_id)
         for row in f.evidence.values():
             if getattr(row, "created_at", None) is None:
@@ -218,6 +220,7 @@ class EvaluationCostFixture:
                     "model": "doubao-seed-2-1-lite-260915",
                     "credential_ref": "env:GRIDCREW_M3_ARK_API_KEY",
                     "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+                    "price_version": "ark-cn-lite-standard-reference-20261012-v1",
                 }
             ),
         )

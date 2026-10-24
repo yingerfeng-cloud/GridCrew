@@ -38,6 +38,12 @@ class CostEnvelopePort:
         for call in self.template.calls:
             for identity in (call.call_id, call.operation_id, call.reservation_id):
                 mappings[str(identity)] = str(uuid5(task, str(identity)))
+            if call.test_calculation is not None:
+                for identity in (
+                    call.test_calculation.settlement_id,
+                    call.test_calculation.evidence_id,
+                ):
+                    mappings[str(identity)] = str(uuid5(task, str(identity)))
             for charge in call.charges:
                 for identity in (charge.settlement_id, charge.evidence_id):
                     mappings[str(identity)] = str(uuid5(task, str(identity)))
@@ -68,7 +74,9 @@ class CostEnvelopePort:
             )
         if task in self.unknown:
             value["actual_amount_cny"] = None
+            value.pop("test_calculated_amount_cny", None)
             for call in value["calls"]:
+                call.pop("test_calculation", None)
                 call.update(
                     charges=[],
                     actual_amount_cny=None,

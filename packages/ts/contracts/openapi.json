@@ -6723,6 +6723,21 @@
             ],
             "title": "Round Number"
           },
+          "test_calculated_amount_cny": {
+            "anyOf": [
+              {
+                "decimal_places": 8,
+                "ge": 0,
+                "max_digits": 50,
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Calculated Amount Cny"
+          },
           "unknown_actual_cases": {
             "maximum": 180.0,
             "minimum": 0.0,

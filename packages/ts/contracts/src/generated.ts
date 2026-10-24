@@ -6065,6 +6065,8 @@ export interface components {
       known_actual_cases: number;
       /** Round Number */
       round_number: number | null;
+      /** Test Calculated Amount Cny */
+      test_calculated_amount_cny?: string | null;
       /** Unknown Actual Cases */
       unknown_actual_cases: number;
     };
