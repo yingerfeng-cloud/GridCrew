@@ -9,9 +9,14 @@ from datetime import UTC, datetime
 import httpx
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
+from gridcrew_contracts.model_input_estimates import (
+    EstimatedModelInputBinding,
+    PreparedEstimatedModelExchange,
+)
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
 from gridcrew_contracts.model_sending import (
     CapturedModelExchange,
+    ModelInputBinding,
     ModelInputTokenCount,
     PreparedModelExchange,
 )
@@ -24,12 +29,31 @@ class ModelTransportInputError(ValueError):
     """Only constant reasons; never echo request bytes, validation inputs or credentials."""
 
 
-def _body(prepared: PreparedModelExchange) -> bytes:
+def _body(
+    prepared: PreparedModelExchange | PreparedEstimatedModelExchange,
+    *,
+    estimated_inputs_enabled: bool = False,
+) -> bytes:
+    if (
+        isinstance(prepared, PreparedEstimatedModelExchange)
+        and estimated_inputs_enabled is not True
+    ):
+        raise ModelTransportInputError("estimated_input_mode_disabled")
     if datetime.now(UTC) >= prepared.request.deadline:
         raise ModelTransportInputError("bounded_current_request_required")
     secret = prepared.credential.get_secret_value()
     if not secret or len(secret) > 8192 or any(ord(c) < 33 or ord(c) > 126 for c in secret):
         raise ModelTransportInputError("invalid_bound_credential")
+    if isinstance(prepared, PreparedEstimatedModelExchange):
+        from gridcrew_model_gateway.input_estimates import encode_estimated_chat_payload
+
+        return encode_estimated_chat_payload(
+            prepared.request,
+            prepared.target,
+            prepared.messages_json,
+            prepared.estimate,
+            enabled=estimated_inputs_enabled,
+        )
     return encode_chat_payload(
         prepared.request, prepared.target, prepared.messages_json, prepared.token_count
     )
@@ -43,6 +67,8 @@ def encode_chat_payload(
 ) -> bytes:
     """Pure exact body encoding, also usable for historical input proof without reading a key."""
     r, t, count = request, target, token_count
+    if not isinstance(count, ModelInputTokenCount):
+        raise ModelTransportInputError("complete_chat_token_count_required")
     if (
         count.request_hash != r.request_hash
         or count.target != t
@@ -50,6 +76,30 @@ def encode_chat_payload(
         or count.includes_chat_framing is not True
     ):
         raise ModelTransportInputError("token_count_differs_from_exact_messages_or_target")
+    if (
+        type(count.input_token_upper_bound) is not int
+        or not 1 <= count.input_token_upper_bound <= r.max_input_tokens
+    ):
+        raise ModelTransportInputError("bounded_current_request_required")
+    return _encode_text_chat_payload(r, t, messages_json)
+
+
+def _encode_text_chat_payload(
+    request: ModelCallRequest,
+    target: ModelTargetDescriptor,
+    messages_json: bytes,
+    *,
+    regular_service_tier: bool = False,
+) -> bytes:
+    """Shared text-only wire shape; callers separately establish their measurement mode."""
+    r, t = request, target
+    if (t.region, t.interface, t.thinking, t.modality) != (
+        "cn-beijing",
+        "chat_completions",
+        "disabled",
+        "text",
+    ):
+        raise ModelTransportInputError("approved_exact_model_endpoint_required")
     primary = t.target_key == "bailian.cn.flash.20260715"
     if primary:
         endpoint_allowed = t.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1" or (
@@ -64,14 +114,17 @@ def encode_chat_payload(
             "qwen3.7-flash-2026-07-15",
             "env:GRIDCREW_M3_BAILIAN_API_KEY",
         )
-    else:
+    elif t.target_key == "ark.cn.lite.260915":
         endpoint_allowed = t.base_url == "https://ark.cn-beijing.volces.com/api/v3"
         expected = ("ark_cn_chat_v3", "doubao-seed-2-1-lite-260915", "env:GRIDCREW_M3_ARK_API_KEY")
+    else:
+        raise ModelTransportInputError("approved_exact_model_endpoint_required")
     if not endpoint_allowed or (t.provider_profile, t.model, t.credential_ref) != expected:
         raise ModelTransportInputError("approved_exact_model_endpoint_required")
     if (
-        type(count.input_token_upper_bound) is not int
-        or not 1 <= count.input_token_upper_bound <= r.max_input_tokens <= 8000
+        type(r.max_input_tokens) is not int
+        or not 1 <= r.max_input_tokens <= 8000
+        or type(r.max_output_tokens) is not int
         or not (11 if primary else 1) <= r.max_output_tokens <= 2000
     ):
         raise ModelTransportInputError("bounded_current_request_required")
@@ -100,6 +153,8 @@ def encode_chat_payload(
         "response_format": {"type": "json_object"},
     }
     body.update({"enable_thinking": False} if primary else {"thinking": {"type": "disabled"}})
+    if not primary and regular_service_tier:
+        body["service_tier"] = "default"
     return json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
 
 
@@ -108,23 +163,39 @@ class _ResponseRejected(Exception):
 
 
 class HttpModelTransport:
-    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        estimated_inputs_enabled: bool = False,
+    ) -> None:
         # Injection is for adapter tests only; production owns its non-retrying TLS transport.
         self._transport = transport
+        self._estimated_inputs_enabled = estimated_inputs_enabled
 
-    def validate(self, prepared: PreparedModelExchange) -> None:
-        _body(prepared)
+    def validate(self, prepared: PreparedModelExchange | PreparedEstimatedModelExchange) -> None:
+        _body(prepared, estimated_inputs_enabled=self._estimated_inputs_enabled)
 
     async def exchange(
-        self, prepared: PreparedModelExchange, send: ModelSendSnapshot
+        self,
+        prepared: PreparedModelExchange | PreparedEstimatedModelExchange,
+        send: ModelSendSnapshot,
     ) -> CapturedModelExchange:
-        body = _body(prepared)
+        body = _body(prepared, estimated_inputs_enabled=self._estimated_inputs_enabled)
         request = prepared.request
         binding = prepared.input_binding
-        count_bytes = prepared.token_count.model_dump_json().encode()
+        if isinstance(prepared, PreparedEstimatedModelExchange):
+            if not isinstance(binding, EstimatedModelInputBinding):
+                raise ModelTransportInputError("persisted_input_differs_from_actual_send")
+            measurement_bytes = prepared.estimate.model_dump_json().encode()
+            measurement_checksum = binding.input_estimate_checksum
+        else:
+            if not isinstance(binding, ModelInputBinding):
+                raise ModelTransportInputError("persisted_input_differs_from_actual_send")
+            measurement_bytes = prepared.token_count.model_dump_json().encode()
+            measurement_checksum = binding.token_count_checksum
         if (
-            binding is None
-            or (
+            (
                 binding.tenant_id,
                 binding.call_id,
                 binding.attempt,
@@ -134,7 +205,7 @@ class HttpModelTransport:
             != (send.tenant_id, send.call_id, send.attempt, send.fence, request.request_hash)
             or binding.messages_checksum != hashlib.sha256(prepared.messages_json).hexdigest()
             or binding.payload_checksum != hashlib.sha256(body).hexdigest()
-            or binding.token_count_checksum != hashlib.sha256(count_bytes).hexdigest()
+            or measurement_checksum != hashlib.sha256(measurement_bytes).hexdigest()
         ):
             raise ModelTransportInputError("persisted_input_differs_from_actual_send")
         if (
