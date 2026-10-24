@@ -149,6 +149,7 @@ class CalibrationRuntime:
     switch: CalibrationSwitch
     store: SqlCalibrationStore = field(repr=False)
     activities: CalibrationActivities = field(repr=False)
+    inventory: ModelTargetInventory = field(repr=False)
 
     def worker(self, client: Client) -> Worker:
         self.switch.require(
@@ -230,4 +231,6 @@ def calibration_runtime(
         observe_calibration,
     )
     sender = CalibrationSender(store, CalibrationHttpTransport(), credentials)
-    return CalibrationRuntime(plan, switch, store, CalibrationActivities(plan, store, sender))
+    return CalibrationRuntime(
+        plan, switch, store, CalibrationActivities(plan, store, sender), inventory
+    )
