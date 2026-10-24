@@ -14,9 +14,11 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_registry_migrations import owned_runtime_url
 
 pytestmark = pytest.mark.integration
 FAMILIES = {
@@ -134,6 +136,42 @@ async def definition(ctx: Context, kind: str) -> dict[str, Any]:
             }
         ]
     return body
+
+
+async def test_runtime_role_creates_data_scope_without_updating_permission_versions(
+    policy_context: Context,
+) -> None:
+    ctx = policy_context
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT current_user")) == "gridcrew"
+            assert not await connection.scalar(
+                text("SELECT has_table_privilege(current_user, :table, 'UPDATE')"),
+                {"table": "permission_policy_versions"},
+            )
+        ctx.app.state.runtime.runtime_policies = RuntimePolicyService(
+            ctx.app.state.runtime.authorization, SqlRuntimePolicyStore.from_engine(engine)
+        )
+        parent = await ctx.create("data-scope-policies")
+        value = await definition(ctx, "data_scope_policy")
+        response = await ctx.client.post(
+            f"/api/v1/data-scope-policies/{parent['id']}/versions",
+            json={"expected_current_version": 0, "definition": value, "reason": "runtime role"},
+            headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+        )
+        assert response.status_code == 201, response.text
+        assert (
+            response.json()["snapshot"]["definition"]["permission_policies"]
+            == value["permission_policies"]
+        )
+        async with engine.connect() as connection:
+            assert not await connection.scalar(
+                text("SELECT has_table_privilege(current_user, :table, 'UPDATE')"),
+                {"table": "permission_policy_versions"},
+            )
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.parametrize("route", FAMILIES)

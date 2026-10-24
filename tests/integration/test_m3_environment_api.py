@@ -26,13 +26,18 @@ from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_tool_gateway.document_connector import document_connector_binding
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import create as create_draft
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
 from tests.integration.test_m3_knowledge_api import knowledge as knowledge
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
-from tests.integration.test_m3_registry_migrations import M3_HEAD, run_downgrade_guard
+from tests.integration.test_m3_registry_migrations import (
+    M3_HEAD,
+    owned_runtime_url,
+    run_downgrade_guard,
+)
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
 pytestmark = pytest.mark.integration
@@ -190,6 +195,31 @@ async def create(ctx: Context, body: dict[str, Any], key: str | None = None) -> 
     result: dict[str, Any] = response.json()
     assert response.headers["ETag"] == f'"{result["revision"]}"'
     return result
+
+
+async def test_runtime_role_pins_connector_without_updating_its_immutable_version(
+    environments: Context,
+) -> None:
+    ctx = environments
+    dep = await connector(ctx)
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT current_user")) == "gridcrew"
+            assert not await connection.scalar(
+                text("SELECT has_table_privilege(current_user, 'connector_versions', 'UPDATE')")
+            )
+        runtime = ctx.app.state.runtime
+        runtime.connector_environments = ConnectorEnvironmentService(
+            runtime.authorization,
+            SqlConnectorEnvironmentStore.from_engine(engine),
+            runtime.registry,
+            runtime.connector_environments._targets,
+        )
+        result = await create(ctx, creation(ctx, dep))
+        assert result["reference"]["version"] == 1
+    finally:
+        await engine.dispose()
 
 
 async def test_create_hides_protected_configuration_in_api_audit_and_outbox(

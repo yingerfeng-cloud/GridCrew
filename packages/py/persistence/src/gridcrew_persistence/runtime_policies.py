@@ -34,7 +34,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
-from gridcrew_persistence.models import Base, PermissionPolicyVersion, Workspace
+from gridcrew_persistence.models import Base, PermissionPolicy, PermissionPolicyVersion, Workspace
 from gridcrew_persistence.registry import _active_owner, _active_scope, _guard
 
 TABLES = {
@@ -386,7 +386,15 @@ async def _permission(
         PermissionPolicyVersion.version == ref.version,
         PermissionPolicyVersion.schema_version == ref.schema_version,
     )
-    row = await session.scalar(query.with_for_update(read=True) if lock else query)
+    if lock:
+        # Versions are append-only and the runtime role cannot UPDATE them,
+        # which PostgreSQL also requires for a row lock. Hold the mutable parent.
+        query = query.join(
+            PermissionPolicy,
+            (PermissionPolicy.tenant_id == PermissionPolicyVersion.tenant_id)
+            & (PermissionPolicy.id == PermissionPolicyVersion.policy_id),
+        ).with_for_update(read=True, of=PermissionPolicy)
+    row = await session.scalar(query)
     return (
         PolicyVersionRecord(
             row.policy_id,

@@ -246,7 +246,7 @@ async def _lock_connector_closure(
                     stable.id == ref.object_id,
                     version.version == ref.version,
                 )
-                .with_for_update(read=True)
+                .with_for_update(read=True, of=stable)
             )
         ).one_or_none()
         if row is None:

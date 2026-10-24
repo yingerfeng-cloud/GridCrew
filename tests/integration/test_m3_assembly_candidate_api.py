@@ -11,6 +11,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_application import (
     AuthorizationRequest,
     ExecutionFactService,
@@ -20,6 +21,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.assembly_candidates import prepare_candidate
 from gridcrew_application.authorization import AuthenticationMethod
+from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.policy import Action
 from gridcrew_application.workforce import _template_document
 from gridcrew_contracts.employee_assembly import AssemblyCandidateView
@@ -31,6 +33,7 @@ from gridcrew_contracts.platform_skills import (
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose, ReleaseUseDenied, require_release_use
+from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.execution import SqlExecutionFactStore
 from gridcrew_tool_gateway.platform_tools import (
     FILE_SKILL_BINDING,
@@ -39,6 +42,7 @@ from gridcrew_tool_gateway.platform_tools import (
 )
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import create
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
@@ -50,6 +54,7 @@ from tests.integration.test_m3_registry_api import (
     workflow_payload,
 )
 from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_registry_migrations import owned_runtime_url
 from tests.integration.test_m3_runtime_policy_api import FAMILIES, definition
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
@@ -182,6 +187,44 @@ async def post(
         json={"reason": "Freeze real candidate"},
         headers={"If-Match": str(revision), "Idempotency-Key": key or uuid4().hex},
     )
+
+
+async def test_runtime_role_freezes_candidate_without_locking_immutable_versions(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    ctx, draft, _ = complete
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT current_user")) == "gridcrew"
+            for table in (
+                "position_template_versions",
+                "position_versions",
+                "permission_policy_versions",
+                "skill_versions",
+                "tool_versions",
+                "model_policy_versions",
+            ):
+                assert not await connection.scalar(
+                    text("SELECT has_table_privilege(current_user, :table, 'UPDATE')"),
+                    {"table": table},
+                )
+        runtime = ctx.app.state.runtime
+        runtime.assembly_drafts = AssemblyDraftService(
+            runtime.authorization,
+            SqlAssemblyDraftStore.from_engine(engine),
+            runtime.registry,
+            runtime.runtime_policies,
+            server_deployment_catalog(),
+        )
+        response = await post(ctx, draft)
+        assert response.status_code == 201, response.text
+        result = AssemblyCandidateView.model_validate(response.json())
+        assert result.snapshot.draft_checksum == draft["checksum"]
+        assert result.evaluation_state == "not_started"
+        assert result.publication_state == "not_published"
+    finally:
+        await engine.dispose()
 
 
 async def test_complete_candidate_freezes_graph_and_creates_separate_denied_identity(

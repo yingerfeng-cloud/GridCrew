@@ -83,7 +83,7 @@ async def position_dependency(
             )
         )
         row = (
-            await session.execute(query.with_for_update(read=True) if lock else query)
+            await session.execute(query.with_for_update(read=True, of=Position) if lock else query)
         ).one_or_none()
         if row is None:
             return None
@@ -133,7 +133,11 @@ async def position_dependency(
         )
     )
     template_row = (
-        await session.execute(template_query.with_for_update(read=True) if lock else template_query)
+        await session.execute(
+            template_query.with_for_update(read=True, of=PositionTemplate)
+            if lock
+            else template_query
+        )
     ).one_or_none()
     if template_row is None:
         return None
@@ -339,7 +343,7 @@ async def lock_dependency_manifest(
                     version.c.object_id == ref.object_id,
                     version.c.version == ref.version,
                 )
-                .with_for_update(read=True)
+                .with_for_update(read=True, of=stable)
             )
         ).one_or_none()
         if (

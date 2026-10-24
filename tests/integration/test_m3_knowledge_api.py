@@ -20,12 +20,17 @@ from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import create as create_draft
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
 from tests.integration.test_m3_registry_api import Context, actor
 from tests.integration.test_m3_registry_api import context as context
-from tests.integration.test_m3_registry_migrations import M3_HEAD, run_downgrade_guard
+from tests.integration.test_m3_registry_migrations import (
+    M3_HEAD,
+    owned_runtime_url,
+    run_downgrade_guard,
+)
 from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
 
 pytestmark = pytest.mark.integration
@@ -182,6 +187,25 @@ async def create(ctx: Context, body: dict[str, Any], key: str | None = None) -> 
     result: dict[str, Any] = response.json()
     assert response.headers["ETag"] == f'"{result["revision"]}"'
     return result
+
+
+async def test_runtime_role_pins_evidence_without_update_permission(knowledge: Context) -> None:
+    ctx = knowledge
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT current_user")) == "gridcrew"
+            assert not await connection.scalar(
+                text("SELECT has_table_privilege(current_user, 'evidence', 'UPDATE')")
+            )
+        runtime = ctx.app.state.runtime
+        runtime.knowledge = KnowledgeService(
+            runtime.authorization, SqlKnowledgeStore.from_engine(engine)
+        )
+        result = await create(ctx, await payload(ctx))
+        assert len(result["snapshot"]["definition"]["items"]) == 2
+    finally:
+        await engine.dispose()
 
 
 async def test_real_sources_are_pinned_and_audit_contains_only_receipt(knowledge: Context) -> None:

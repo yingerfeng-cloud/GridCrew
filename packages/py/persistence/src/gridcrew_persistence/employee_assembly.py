@@ -332,7 +332,13 @@ async def _source(
         )
         .where(DigitalEmployee.tenant_id == tenant_id, DigitalEmployee.id == employee_id)
     )
-    row = (await session.execute(query.with_for_update(read=True) if lock else query)).one_or_none()
+    row = (
+        await session.execute(
+            query.with_for_update(read=True, of=(DigitalEmployee, Position, Principal))
+            if lock
+            else query
+        )
+    ).one_or_none()
     if row is None:
         return None
     employee, position, principal, version, template = row
@@ -478,7 +484,7 @@ async def _lock_references(
                     version.c.object_id == ref.object_id,
                     version.c.version == ref.version,
                 )
-                .with_for_update(read=True)
+                .with_for_update(read=True, of=stable)
             )
         ).one_or_none()
         if (

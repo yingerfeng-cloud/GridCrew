@@ -259,9 +259,9 @@ async def _source(
     query_evidence = select(Evidence).where(
         Evidence.tenant_id == tenant_id, Evidence.id == source.evidence_id
     )
-    evidence = await session.scalar(
-        query_evidence.with_for_update(read=True) if lock else query_evidence
-    )
+    # Evidence is immutable. Lock the mutable scope below, rather than requiring
+    # UPDATE permission on an append-only row just to read it.
+    evidence = await session.scalar(query_evidence)
     if evidence is None:
         return None
     scope = AssetScope(tenant_id, evidence.organization_id, evidence.workspace_id)
