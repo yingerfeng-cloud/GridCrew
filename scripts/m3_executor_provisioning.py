@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 
 import httpx2 as httpx
 from gridcrew_application.policy import policy_checksum
+from gridcrew_contracts import WorkspaceView
 from gridcrew_contracts.access_control import (
     AccessRoleView,
     PermissionPolicyDetail,
@@ -455,16 +456,44 @@ async def verify_service(
         )
         require_status(scope_response, 200)
         scope = CurrentAuthorizationScope.model_validate(scope_response.json())
+        workspaces = [str(value) for value in scope.workspace_ids]
+        original_workspaces = set(pack.plan["verification_scope"]["workspace_ids"])
         if (
             str(scope.tenant_id) != pack.plan["tenant_id"]
             or scope.action_candidates != list(EXECUTOR_ACTIONS)
             or [str(v) for v in scope.organization_ids]
             != pack.plan["verification_scope"]["organization_ids"]
-            or [str(v) for v in scope.workspace_ids]
-            != pack.plan["verification_scope"]["workspace_ids"]
+            or not original_workspaces.issubset(workspaces)
+            or len(workspaces) != len(set(workspaces))
+            or len(workspaces) > 256
             or scope.policy_versions != [policy_id + ":1"]
         ):
             raise ProvisioningStopped("actual_executor_permissions_do_not_match")
+        # The original role is organization-scoped: freezing a new candidate adds
+        # an isolated workspace in that same organization, without adding rights.
+        # Resolve every extra ID independently rather than trusting the summary.
+        extras = sorted(set(workspaces) - original_workspaces)
+        if extras:
+            async with human_session(pack.intent, transport=transport) as human:
+                for identity in extras:
+                    response = await bounded(
+                        human.client, "GET", human.api + "/api/v1/workspaces/" + identity
+                    )
+                    require_status(response, 200)
+                    workspace = WorkspaceView.model_validate(response.json())
+                    if (
+                        str(workspace.id) != identity
+                        or str(workspace.tenant_id) != pack.plan["tenant_id"]
+                        or str(workspace.organization_id) != pack.plan["organization_id"]
+                        or workspace.status != "active"
+                    ):
+                        raise ProvisioningStopped("actual_executor_workspace_scope_changed")
+            after_scope = await bounded(
+                service, "GET", api + "/api/v1/me/authorization-scope", headers=headers
+            )
+            require_status(after_scope, 200)
+            if CurrentAuthorizationScope.model_validate(after_scope.json()) != scope:
+                raise ProvisioningStopped("actual_executor_workspace_scope_changed")
         release = await bounded(
             service,
             "GET",

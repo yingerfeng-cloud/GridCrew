@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "5ae334f5dc4979a6946d735ee7458234e3508a0e",
+  "source_sha256": "3fa6e4a6034b7331bb41eecd151918a0e45d131df20cf451ba60b7337a9080cc",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "scope": "Approved v2 suite SQL profile, current organization workspace verification, actual authenticated source/Dataset/Suite and scoped IAM preparation. Real evaluation creation was rejected before assignments; not M3 acceptance.",
+  "database": {
+    "unique_passed": 171,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true,
+    "new_rule_pair_statement_tests": 10,
+    "narrow_statement_fixture_is_not_complete_evaluation_proof": true
+  },
+  "migration": {
+    "status": "verified",
+    "source_sha256": "3fa6e4a6034b7331bb41eecd151918a0e45d131df20cf451ba60b7337a9080cc",
+    "started_at": "2026-10-24T16:18:13.171693+00:00",
+    "migration_attempted": true,
+    "model_requests": 0,
+    "provider_credentials_read": false,
+    "automatic_retry": false,
+    "schema_from": "0055_m3_immutable_source_locks",
+    "schema_to": "0056_m3_usage_suite_rules",
+    "database_oid": 16388,
+    "business_tables_preserved": 137,
+    "old_funding_and_holds_preserved": true,
+    "immutable_permissions_unchanged": true,
+    "original_resources_preserved": true,
+    "migration_file_sha256": "b6076c87d36d3b1d4ad27b9a73abcb692c0de278fba69f2175bbd0df9665788b",
+    "finished_at": "2026-10-24T16:18:17.412099+00:00"
+  },
+  "current_candidate": {
+    "release_id": "6941528a-bf87-4b90-9b48-62d23ef20771",
+    "checksum": "16af52022f2aa1957863e2ed4ce4aa37171f8c4b4ea2de486c0d0049c98f42e4",
+    "evaluation_context_id": "1003b191-2794-4df9-a01e-80cf5d1ee148",
+    "evaluation_principal_id": "1dac834e-b25f-4222-91b7-18609525b4e8",
+    "evaluation_workspace_id": "4ee99066-f58a-48c2-8d2e-946291c30a39"
+  },
+  "real_source_preparation": {
+    "fixture_count": 20,
+    "all_via_authenticated_gateway": true,
+    "all_actual_original_bytes_verified_uploaded_and_linked": true,
+    "case_input_count": 60,
+    "dataset_id": "6748b3ba-4970-4585-a1cf-4cc37252cebe",
+    "dataset_checksum": "2f5c8631b08ebedbd8ccea2212559b3846e97e987576e82215515c65ab74639d",
+    "suite_id": "3987ae08-b98e-46ff-ae60-87c4d20ddad3",
+    "suite_checksum": "40e39dde6880f7c89f65b0be995cf0098829cd0a9dee38770418cc49fbd79554",
+    "rules_profile": "gridcrew.m3.evaluation.rules.v2",
+    "configuration_status": "matches",
+    "required_rounds": 3,
+    "required_tasks": 180,
+    "evaluation_registered": false
+  },
+  "runtime_plan_sha256": "2ffd195489de52d97cad771a471edf6e70bac0ef649a0e8779d3c9fe5bbc2e62",
+  "real_current_role_readiness": {
+    "api": 200,
+    "agent": 200,
+    "tool": 200,
+    "artifact": 200
+  },
+  "new_actual_model_bootstrap_receipts": [
+    {
+      "target_key": "bailian.cn.flash.20260715",
+      "evidence_id": "fc80776a-ae8c-5bb2-8647-c2f27d46c435",
+      "workflow_id": "gridcrew-calibration-ad104a6e62b55382b8d968acd5bf958c-7eb48a3f708157dab26ffcc4cb67c8a5",
+      "native_run_id": "01a16eb7-2db3-77b1-bd7e-cf2109975f2e",
+      "history_sha256": "66db4faa62a09dffb209fb39e6eef939aa33aac7ed9ce2f3eea2f51f9cd256b5",
+      "metering_status": "unverified",
+      "actual_cost_status": "unknown",
+      "hold_released": false,
+      "result_file_sha256": "e850b71140dc3ac49b837459603fce29e4bd6ce6db4b7e8967b6de7c866503a8"
+    },
+    {
+      "target_key": "ark.cn.lite.260915",
+      "evidence_id": "e63ef2b5-9f4e-52f3-b476-7af52ba6c7c6",
+      "workflow_id": "gridcrew-calibration-ad104a6e62b55382b8d968acd5bf958c-2b27fe0b78b15e4da80cbcface5b9fa9",
+      "native_run_id": "01a16eb7-38ce-7cc0-9c68-3ce334246dc5",
+      "history_sha256": "48c8b128627a53a5e06e339b8adc661506ad20ec41f8c720b8575634019daa92",
+      "metering_status": "unverified",
+      "actual_cost_status": "unknown",
+      "hold_released": false,
+      "result_file_sha256": "02feaaa5c070b8af2f721b616d6ea00f1234e3eb0e46dfebdf03dc0b5711fe9d"
+    }
+  ],
+  "previous_two_calls_source_sha256": "aaac05b907f2e01cd65b0fca6b2be71527e1059cfa99d3fecba0ea6aad540b69",
+  "total_real_model_bootstrap_calls_this_minimum_run": 4,
+  "funding": {
+    "unique_pool_preserved": true,
+    "caps_cny": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ],
+    "held_cny": "6",
+    "settled_cny": "0",
+    "official_cost": "unknown",
+    "held_is_not_spend": true
+  },
+  "current_blocker": {
+    "actual_start_http": 503,
+    "error_code": "GC-EVALUATION-NOT-READY",
+    "cause": "Current account reachability evidence is scoped to the original calibration workspace; the independent candidate workspace correctly rejects it. Producer scope correction is outstanding.",
+    "persisted_runs": 0,
+    "ordinary_evaluation_model_requests": 0,
+    "scope_reader_weakened": false
+  },
+  "current_iam": {
+    "existing_independent_local_test_member_reused": true,
+    "reviewer_actions": [
+      "task:read",
+      "approval:read",
+      "approval:decide",
+      "employee_release:read"
+    ],
+    "reviewer_scope": "single_candidate_workspace",
+    "candidate_business_scope": "single_candidate_workspace",
+    "candidate_metadata": "explicit_read_actions_in_original_organization",
+    "candidate_login_credentials_created": false
+  },
+  "checks": [
+    {
+      "label": "suite-scope-verified-mypy",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-mypy/result.json",
+      "sha256": "12f04cc972119cc36edcf3f5133decc6695962be4c4b5041e5de28632c44b246",
+      "stdout_sha256": "29aae7c92ce3eeac669dbe9f04c15a5ec04497a6be19d1e79fd742a8b49aa645"
+    },
+    {
+      "label": "suite-scope-verified-ruff",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-ruff/result.json",
+      "sha256": "ece5a0612a185f05e3bf22454ebcb23d6da1d6454911efa93cb98b873313206f",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "suite-scope-verified-format",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-format/result.json",
+      "sha256": "41620c8f1bb5d39d681e50a3b49f1499d4b58d56ad86534439cbb89df697ec5c",
+      "stdout_sha256": "377294d574068760df4b1b49e15851f98fbf13b505e86ae3e1af9c46f5dcfc83"
+    },
+    {
+      "label": "suite-scope-verified-baseline",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-baseline/result.json",
+      "sha256": "093e5eddff05c6b56ef982ed5ef4bdb9b6671c5c22d7145f3a884d3c7890bfc9",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "suite-scope-verified-freeze",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-freeze/result.json",
+      "sha256": "1f3daa54133b2ad53771e67e88d05bfa8faea6839bae515b6eaf6539097423f0",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "suite-scope-verified-secrets",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/suite-scope-verified-secrets/result.json",
+      "sha256": "89200db9eb74df6a0a4cb2438aa890a4a0d432857d264116ab9ff69eae5fb474",
+      "stdout_sha256": "1470e94a08e5344c42af80c0cc00acd01c1220c51ac20da8fd6b470e2fec60a8"
+    }
+  ],
+  "prior_software_checks": {
+    "first_combined": {
+      "passed": 123,
+      "failed": 1,
+      "cause": "Sandbox denied the existing test local OTLP receiver port bind.",
+      "source_sha256": "8a16f6c2692bb2fe271ce7b1075f6fb8f9ca0d8852a4d2aa476ee4fd14b18f23"
+    },
+    "exact_otlp_retest_passed": 1,
+    "additional_scope_unit_retest_passed": 7,
+    "retest_source_sha256": "662a907c815ad64b9aa7c3b15d63f710b08db4810959219be83f0e0fed37704b",
+    "latter_source_change": "Only native SQL test fixture UUID/text bind separation; production verifier and migration unchanged.",
+    "counts_not_added_to_database_or_final_m3": true
+  },
+  "retained_failures": [
+    "Native database first run: 160 passed plus empty-upgrade pass; 10 new SQL fixtures failed before rules due UUID/text bind conflict; isolated fixture corrected and all 171 rerun.",
+    "Original 409 v2 Suite transaction rolled back, proven by API readback before controlled continuation.",
+    "Private source config initially lacked required target credential reference; known HTTP failures and failed unauthenticated startup retained. New environment v2 pins the existing controlled reference.",
+    "Private reviewer role request used version instead of policy_version: 422, no role created; corrected explicit continuation reused successful objects.",
+    "Reviewer initial check failed because candidate actor had zero IAM grants; independent reviewer rights were already allowed. Actual minimal context grants added through IAM; subsequent check 200.",
+    "Offline collection attempts used an outcome plugin and were not runtime tests; exact required collector used for final 171-case comparison."
+  ],
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/suite-scope-retest/result.json",
+      "sha256": "2c95d1eb7da31a6baf7fcb05610c7bfba423c6414b7c6a5d9e8cd9e654829921"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0056/result.json",
+      "sha256": "0e1f54dee55f293f3012c4edde79f6d21bd9ed5526b84b4b2744b7ae751ab272"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-environment-auth/summary.json",
+      "sha256": "cd888067ae8089f1ca66d29ba1f404e06106ea0138078480b066c16e3d58c545"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-auth/summary.json",
+      "sha256": "86a125de55735f15f3ba25f1878305affcbc7c3b6fe1db2a28fb3440290a04a2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-reviewer/summary.json",
+      "sha256": "a05bb8791e2a9ed20af53f42ed665a0315757ab71683639108a2d0c8fa91492b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-executor-grants/summary.json",
+      "sha256": "de533ecf5bcd151c460e7c4ebae9409fce3666e0320e1ea6f877f2b9cdbe6b9f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/candidate-and-reviewer-authorization-readback.json",
+      "sha256": "e297cc0f39087fe29951d1a62d6adf7bd08134432b5bd7b53c6f77952992f78c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/model-access-scope-readback.json",
+      "sha256": "93deabf389322fa58194b8a00f022b5cb3d3edf254395ea1a6887891b107a97d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-start/file-evaluation-start.response.json",
+      "sha256": "2f48d7b7925534ae541149d575259f1ff80da599714c887f2ad4210427a775af"
+    }
+  ],
+  "m3_accepted": false,
+  "s8_authorized": false
+}

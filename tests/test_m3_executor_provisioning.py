@@ -51,6 +51,9 @@ class ProvisioningHttp(SyntheticHttp):
     wrong_org: bool = False
     wrong_workspace: bool = False
     wrong_service_policy: bool = False
+    extra_workspace: str | None = None
+    extra_workspace_fault: str | None = None
+    scope_reads: int = 0
     changed_policy_version: bool = False
     mutated_identity_read: bool = False
     fail_logout: bool = False
@@ -114,6 +117,7 @@ class ProvisioningHttp(SyntheticHttp):
         if request.headers.get("authorization") == "Bearer synthetic-executor-token":
             if path == "/api/v1/me/authorization-scope":
                 self.requests.append(request)
+                self.scope_reads += 1
                 return httpx.Response(
                     200,
                     json={
@@ -130,7 +134,13 @@ class ProvisioningHttp(SyntheticHttp):
                         "workspace_ids": [
                             str(uuid4())
                             if self.wrong_workspace
-                            else self.pack.references["workspace_id"]
+                            else self.pack.references["workspace_id"],
+                            *([self.extra_workspace] if self.extra_workspace else []),
+                            *(
+                                [str(uuid4())]
+                                if self.extra_workspace_fault == "changed" and self.scope_reads > 1
+                                else []
+                            ),
                         ],
                         "policy_versions": [
                             (
@@ -212,6 +222,30 @@ class ProvisioningHttp(SyntheticHttp):
                 raise httpx.ReadTimeout("synthetic secret in transport error", request=request)
             return httpx.Response(201, json=self.api_results[step])
         if method == "GET":
+            if self.extra_workspace and path == "/api/v1/workspaces/" + self.extra_workspace:
+                self.requests.append(request)
+                if self.extra_workspace_fault == "missing":
+                    return httpx.Response(404)
+                return httpx.Response(
+                    200,
+                    json={
+                        "id": str(uuid4())
+                        if self.extra_workspace_fault == "identity"
+                        else self.extra_workspace,
+                        "tenant_id": str(uuid4())
+                        if self.extra_workspace_fault == "tenant"
+                        else self.pack.references["tenant_id"],
+                        "organization_id": str(uuid4())
+                        if self.extra_workspace_fault == "organization"
+                        else self.pack.references["organization_id"],
+                        "business_key": "synthetic-extra-workspace",
+                        "name": "Synthetic candidate workspace",
+                        "status": "disabled"
+                        if self.extra_workspace_fault == "disabled"
+                        else "active",
+                        "version": 1,
+                    },
+                )
             for base, step in paths.items():
                 if step not in self.api_results:
                     continue
@@ -609,6 +643,33 @@ async def test_actual_scope_or_object_changes_stop_without_claiming_completion(
     assert not any(r.url.host != "127.0.0.1" for r in port.requests)
     if fault == "foreign_location":
         assert not credential_exists(pack) and port.api_effects == 0
+
+
+async def test_new_workspace_in_original_organization_is_independently_read_without_new_grants(
+    pack: support.ProvisioningPack,
+) -> None:
+    port = ProvisioningHttp(pack.intent, extra_workspace=str(uuid4()))
+    await provisioning.provision(pack, recover=False, transport=transport(port))
+    assert (pack.directory / "executor-reference.json").is_file()
+    assert port.api_effects == 4 and port.client_effects == 1
+    assert port.extra_workspace is not None
+    reads = [r for r in port.requests if r.url.path.endswith("/" + port.extra_workspace)]
+    assert len(reads) == 1 and reads[0].method == "GET"
+    assert reads[0].headers.get("authorization") != "Bearer synthetic-executor-token"
+    assert port.scope_reads == 2
+
+
+@pytest.mark.parametrize(
+    "fault", ["tenant", "organization", "disabled", "identity", "missing", "changed"]
+)
+async def test_additional_workspace_must_be_active_current_and_in_original_scope(
+    pack: support.ProvisioningPack, fault: str
+) -> None:
+    port = ProvisioningHttp(pack.intent, extra_workspace=str(uuid4()), extra_workspace_fault=fault)
+    with pytest.raises(ValueError):
+        await provisioning.provision(pack, recover=False, transport=transport(port))
+    assert not (pack.directory / "executor-reference.json").exists()
+    assert port.api_effects == 4 and port.client_effects == 1
 
 
 @pytest.mark.parametrize("original_principal", ["requester_principal_id", "collector_principal_id"])
