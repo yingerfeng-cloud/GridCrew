@@ -18,8 +18,10 @@ from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from opentelemetry.trace import Tracer
 
+from gridcrew_observability.export_binding import local_otlp_binding
 from gridcrew_observability.metric_privacy import PrivacyMetricExporter
 from gridcrew_observability.privacy import (
     PrivacyLogFormatter,
@@ -101,20 +103,30 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
             "deployment.environment.name": settings.env.value,
         }
     )
-    trace_provider = TracerProvider(resource=resource)
-    trace_provider.add_span_processor(
-        BatchSpanProcessor(
-            PrivacySpanExporter(
-                OTLPSpanExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
-            )
+    local = local_otlp_binding()
+    trace_provider = (
+        TracerProvider(resource=resource, sampler=ALWAYS_ON)
+        if local is not None
+        else TracerProvider(resource=resource)
+    )
+    destination: dict[str, Any] = {
+        "endpoint": local.endpoint if local else settings.otel_exporter_otlp_endpoint,
+        "insecure": True,
+    }
+    if local is not None:
+        destination.update(
+            headers=(("x-gridcrew-local-telemetry", local.token),),
+            # The private loopback receiver must not use an ambient HTTP proxy.
+            channel_options=(("grpc.enable_http_proxy", 0),),
+            timeout=3,
         )
+    trace_provider.add_span_processor(
+        BatchSpanProcessor(PrivacySpanExporter(OTLPSpanExporter(**destination)))
     )
     trace.set_tracer_provider(trace_provider)
 
     metric_reader = PeriodicExportingMetricReader(
-        PrivacyMetricExporter(
-            OTLPMetricExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
-        ),
+        PrivacyMetricExporter(OTLPMetricExporter(**destination)),
         export_interval_millis=30_000,
     )
     meter_provider = MeterProvider(resource=resource, metric_readers=[metric_reader])

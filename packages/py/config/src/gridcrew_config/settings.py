@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr = Field(repr=False)
     s3_bucket: str = "gridcrew-local"
     otel_exporter_otlp_endpoint: str = "http://127.0.0.1:4317"
-    otel_prometheus_metrics_url: str = "http://127.0.0.1:8889/metrics"
+    otel_prometheus_metrics_url: str | None = "http://127.0.0.1:8889/metrics"
     cors_origins: str = "http://127.0.0.1:5173"
     enable_smoke_endpoint: bool | None = None
     api_maintenance_mode: bool = False

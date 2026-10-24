@@ -65,6 +65,7 @@ from scripts.m3_calibration_package import (
     executor_reference,
 )
 from scripts.m3_database_support import ROOT, write_private
+from scripts.m3_local_otlp import LocalOtlpSession, local_otlp
 from scripts.m3_reference_runtime_package import (
     ROLES,
     ReferenceRuntimePackage,
@@ -393,6 +394,7 @@ def execute(pack: ReferenceRuntimePackage, role: Role, *, enabled: bool = False)
     if enabled is not True or role not in ROLES:
         raise CalibrationPackageStopped("explicit_prepared_runtime_role_required")
     with role_lock(pack, role):
+        telemetry: LocalOtlpSession | None = None
         result: dict[str, Any] = {
             "role": role,
             "package_checksum": pack.checksum,
@@ -404,7 +406,8 @@ def execute(pack: ReferenceRuntimePackage, role: Role, *, enabled: bool = False)
             load(pack.directory / "plan.json")
             observe_infrastructure(pack.calibration.funding.intent.application)
             load(pack.directory / "plan.json")
-            asyncio.run(run_role(pack, role))
+            with local_otlp(pack.directory, role, enabled=True) as telemetry:
+                asyncio.run(run_role(pack, role))
             result["status"] = "foreground_role_stopped"
         except BaseException as error:
             result["error_type"] = type(error).__name__
@@ -412,6 +415,8 @@ def execute(pack: ReferenceRuntimePackage, role: Role, *, enabled: bool = False)
                 result["stop_code"] = error.code
             raise
         finally:
+            if telemetry is not None:
+                result["telemetry_capture"] = telemetry.summary()
             result["finished_at"] = datetime.now(UTC).isoformat()
             private_record(pack, role + "-execution-" + uuid4().hex + ".json", result)
 

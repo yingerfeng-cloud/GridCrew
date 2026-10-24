@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "parent": "e78d6f918c2cf4b2d7892f9685278ae85012ad16",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+  "changed_code_files": {
+    "packages/py/config/src/gridcrew_config/settings.py": "8b59be48760245455a92645b3e9ce914ba22a9ef05f807d5706563884ef0d23c",
+    "packages/py/observability/src/gridcrew_observability/export_binding.py": "9839c4a49d7c27dee77f8ac77eea63e5900b8f51b36ceccc0082be7e7e8c87af",
+    "packages/py/observability/src/gridcrew_observability/runtime.py": "f517155143b41fbeee6d1b2234828081487b63565ba6f04db8e9c4b376ce5d03",
+    "packages/py/observability/src/gridcrew_observability/prometheus.py": "d90b2f38c931d68d99c24bc4ef7bf212d4fbaba025e5b16a95230ac1a468fb2c",
+    "scripts/m3_local_otlp.py": "f520c7fbaf2c8e6d76396b0287739ca0c1a8b2c62c355b609e4cb636dcfd1a5b",
+    "scripts/m3_reference_runtime_package.py": "b6fb2cc1103e1fa1c1595064c9d1182652a4740ca1cf20ad3574ca12e2a7bfb4",
+    "scripts/run_m3_reference_runtime.py": "c851137e99395957c5a63f1b1a572fa7e2508de90ce9649ba60002490a061774",
+    "tests/test_m3_local_otlp.py": "011745808b6638ec417c21f1bf53d5b2480f1d1f58783cafa345d7e360bdb639",
+    "tests/test_m3_reference_runtime_package.py": "54277cace5b4e711c2405fac66f8cb89ee68d6a7b5658a45be208192940b3dd0"
+  },
+  "unchanged_uv_lock_sha256": "728c8f04d79813b42a33271b9beb8c203e8ffbeebe31bd510cdb7062e9c296dd",
+  "scope": "Prepared-runtime telemetry destination correction with actual SDK and owned loopback OTLP capture; no original-environment activation.",
+  "checks": [
+    {
+      "label": "native-final2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_local_otlp.py",
+        "packages/py/observability/tests/test_runtime_export_privacy.py",
+        "tests/test_m3_reference_runtime_package.py::test_explicit_role_installs_owned_otlp_before_runtime_and_records_receiver_shutdown",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 16.055,
+      "stdout_sha256": "c255372d5882fde06e82f2f86ce1af7c93157a2349a7612000173a057f3d9a39",
+      "passed": 17,
+      "results_sha256": "52e97fe9a177fc4c7f1782b8381c091a59cd42b22cc4958af375eae45a645c26",
+      "junit_sha256": "fe486ea3edf2886d99b9765e7da369776ff979f82ba89a6254c1cbfd377102d7"
+    },
+    {
+      "label": "pure2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "packages/py/observability/tests/test_runtime.py",
+        "packages/py/observability/tests/test_privacy.py",
+        "packages/py/observability/tests/test_metric_privacy.py",
+        "packages/py/observability/tests/test_trace_export_privacy.py",
+        "packages/py/observability/tests/test_prometheus.py",
+        "packages/py/config/tests/test_settings.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.469,
+      "stdout_sha256": "56b55a7ae7634e5094c6a792a0451944cc88e3cda4f174ae1826c06fe0dcad5f",
+      "passed": 158,
+      "results_sha256": "b188346cb4fb409510ca767d3047c231deb8dbf7597aada26bbbdfcd040f274a",
+      "junit_sha256": "164ba00875a0c3a9cca3e1c6a625f3be2a3c665a48fba34984bf0d99f6bc0e3f"
+    },
+    {
+      "label": "roles2",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reference_runtime_package.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "-k",
+        "not explicit_role_installs",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles2/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles2/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles2/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 190.282,
+      "stdout_sha256": "d1ba9b48301376ed01a128d22a2589d166c92f6b54751e75f297660d944f938f",
+      "passed": 60,
+      "results_sha256": "e50c6862ec55fa9eebaaf53ccd82528907a107e4eb39c628ab5cc33d247f47e9",
+      "junit_sha256": "5289d30c41b3a55f884bf68e5c39586b2dd30de32dc76f526c38700d59a0f18d"
+    },
+    {
+      "label": "mypy-final2",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.108,
+      "stdout_sha256": "600c181ae154841a3a17aa49d58c531a439844caa8e8b3e8046f014f5efd7e63"
+    },
+    {
+      "label": "ruff2",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.287,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format2",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.213,
+      "stdout_sha256": "e5dacc4831decbf5b61ccbc858cc9e10f7c4503ac7b5b51c6d89f3a0ce65cd8e"
+    },
+    {
+      "label": "contracts2",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.816,
+      "stdout_sha256": "3b2f563dc58ff82aa693166524a7cdf6f16d75532061540154233e85dbe0c4ff"
+    },
+    {
+      "label": "secrets2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.363,
+      "stdout_sha256": "aad3f38af1f4d59b3aad34280374ad518c612bcfd67d1cc7e6a56b7b81de1964"
+    },
+    {
+      "label": "freeze2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 7.223,
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "offline2",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-local-otlp-20261024/prepare_final.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.647,
+      "stdout_sha256": "ae37f0e6e060f6d7293e1fb09308abdb29c8cfeb50c2af6bc15e37d9d6de374c"
+    },
+    {
+      "label": "baseline3",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 35.229,
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    }
+  ],
+  "earlier_attempts": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_local_otlp.py",
+        "packages/py/observability/tests/test_runtime_export_privacy.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-first/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-first/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-first/temporary"
+      ],
+      "exit_code": 1,
+      "source_sha256": "9daeceb5cb7f0ba82dd5656813d1986c8a3bd5bd1d039b85efa663a82d912b96",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.7,
+      "stdout_sha256": "41142b9e497fa17a23a123d62e37eb8c0db95a263024ad8525693442843f11b0"
+    },
+    {
+      "label": "mypy-first",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 1,
+      "source_sha256": "9daeceb5cb7f0ba82dd5656813d1986c8a3bd5bd1d039b85efa663a82d912b96",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.208,
+      "stdout_sha256": "ea39d1725f282ae466645dbf3a8fb51e8ba0440eb47ef4a502860b62f61d4ca5"
+    },
+    {
+      "label": "second",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_local_otlp.py",
+        "packages/py/observability/tests/test_runtime_export_privacy.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-second/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-second/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-second/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "bfa745b0eb61334995cc9b654d56c510bcb6486414c138bbcbfdba4e3883e66b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.713,
+      "stdout_sha256": "e9d0c3b220c5bfb442fc0a38bbbe8f88733022711f0c85dc76c0ecad8a64dbc2"
+    },
+    {
+      "label": "mypy-second",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "bfa745b0eb61334995cc9b654d56c510bcb6486414c138bbcbfdba4e3883e66b",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.278,
+      "stdout_sha256": "600c181ae154841a3a17aa49d58c531a439844caa8e8b3e8046f014f5efd7e63"
+    },
+    {
+      "label": "native-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_local_otlp.py",
+        "packages/py/observability/tests/test_runtime_export_privacy.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.61,
+      "stdout_sha256": "3bc280b0ebc75d235be5e95882e0c12b351a1523d5a9d041a7c453d178bd06ea"
+    },
+    {
+      "label": "pure",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "packages/py/observability/tests/test_runtime.py",
+        "packages/py/observability/tests/test_privacy.py",
+        "packages/py/observability/tests/test_metric_privacy.py",
+        "packages/py/observability/tests/test_trace_export_privacy.py",
+        "packages/py/observability/tests/test_prometheus.py",
+        "packages/py/config/tests/test_settings.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-pure/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.101,
+      "stdout_sha256": "0ea8d32f1330b43b3d51e1ecece5756f091f6eaae70123e5159d86190fa4ab23"
+    },
+    {
+      "label": "roles",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reference_runtime_package.py",
+        "tests/test_m3_reference_worker_startup.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-roles/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 184.278,
+      "stdout_sha256": "422a244f240403f1bf4a078503a57f18d6b91c9a01837f811052965feb2da0f3"
+    },
+    {
+      "label": "mypy-final",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.356,
+      "stdout_sha256": "600c181ae154841a3a17aa49d58c531a439844caa8e8b3e8046f014f5efd7e63"
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.192,
+      "stdout_sha256": "e5dacc4831decbf5b61ccbc858cc9e10f7c4503ac7b5b51c6d89f3a0ce65cd8e"
+    },
+    {
+      "label": "contracts",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.459,
+      "stdout_sha256": "ce949dc2a877f607160f78e9cd0d7fb1156339a9a3c13c0b06afd4bedaf148ec"
+    },
+    {
+      "label": "secrets",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.199,
+      "stdout_sha256": "aad3f38af1f4d59b3aad34280374ad518c612bcfd67d1cc7e6a56b7b81de1964"
+    },
+    {
+      "label": "freeze",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 7.033,
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "offline",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-local-otlp-20261024/prepare_original.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d209f9468cdb7555fce08831e5a36fd0ef824aeff9ce3888d6a531f3a79d24a6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.421,
+      "stdout_sha256": "5f4256cdf07cc607401d643821f598e4d68e7b530e3549c53e9cbe206d1f5ef0"
+    },
+    {
+      "label": "baseline2",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 1,
+      "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 36.482,
+      "stdout_sha256": "7dc10e8821fa8ec6e28669140abd6d817a82fa6792a617380411ca4c4964a240"
+    }
+  ],
+  "complete": true,
+  "unique_passed": 235,
+  "new_tests_passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "test_selection": "The one composite deselected by roles2 is explicitly run by native-final2; the three groups cover 235 unique required related cases.",
+  "temporary_receiver_evidence": [
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_actual_sdk_sends_private_0/telemetry-agent-79383699c7854a0e8334c7d3e598992d/receiver.json",
+      "receipt_sha256": "831c33e65775d62306714e1a0cc199a4895ff2b6a6d25c0f9f2ba418bf796f25",
+      "received_bytes": 1349,
+      "batches": 3,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    },
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_body_failure_stops_only_t0/telemetry-artifact-4938be4f34724b358865255e32a2ccd8/receiver.json",
+      "receipt_sha256": "950d759184ae333d031a5c7ca66ae01cbdc643f567acd12fa4b431b364aecd92",
+      "received_bytes": 0,
+      "batches": 0,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    },
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_explicit_role_installs_ow0/reference-runtime/telemetry-tool-0de1b42e46234720861c73c66c44914c/receiver.json",
+      "receipt_sha256": "8b5a3a6f49289e8c4508228759ea1d6ddf06658fe26cab4eb1b2f208af0769d8",
+      "received_bytes": 577,
+      "batches": 2,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    },
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_owned_receiver_rejects_un0/telemetry-tool-879f1bdaec8a48f788a2157a9f662342/receiver.json",
+      "receipt_sha256": "37ef8500d2c6c813dcb2c57ab1ca36a29032796e1d43015030707aca45ebb86b",
+      "received_bytes": 0,
+      "batches": 0,
+      "failed_requests": 0,
+      "rejected_requests": 1,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    },
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_receiver_capture_limit_re0/receiver.json",
+      "receipt_sha256": "e206f3dd20153af3948a57ffd250f5ed30e085ebd28ea15e931dc3609df006d9",
+      "received_bytes": 2,
+      "batches": 1,
+      "failed_requests": 1,
+      "rejected_requests": 0,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    },
+    {
+      "receipt": ".tools/m3-worker-runtime-verification-20261023/increment-checks/local-otlp-native-final2/temporary/test_receiver_capture_limit_re1/receiver.json",
+      "receipt_sha256": "80bf471ebe5ce20bcd67db703e8afcbf3a81df5f6fafc57492e8decb42327738",
+      "received_bytes": 2,
+      "batches": 1,
+      "failed_requests": 1,
+      "rejected_requests": 0,
+      "receiver_closed": true,
+      "receiver_drained": true,
+      "scope_completeness_claimed": false
+    }
+  ],
+  "temporary_loopback_receiver_process_tests": true,
+  "temporary_owned_receiver_processes": 4,
+  "in_process_receiver_quota_cases": 2,
+  "offline_package": {
+    "status": "prepared_offline_not_activated",
+    "source_sha256": "310b4e64de721a8d5866ad429f1133f59e673c290bd5affc1787864324a18ab0",
+    "runtime_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-local-otlp-20261024/prepared-final/runtime/plan.json",
+    "runtime_plan_sha256": "df33ac380692f88bfb1f7c9c33c75a5900a523ed9ae587c650b9889ad8714a5b",
+    "original_resources_sha256": "a834a520cda9437130c4fe0607b6b906d9b84c1a7591fd98b6cdead0b4214c97",
+    "project": "gridcrew-m3-runtime-04e90872ff46",
+    "migration_target": "0054_m3_test_cost_basis",
+    "migration_applied": false,
+    "provider_credentials_read": false,
+    "model_environment_modified": false,
+    "services_contacted": false,
+    "workers_started": false,
+    "new_identities_or_funding_enrolled": false,
+    "resources_observed_now": false,
+    "target_services_started": false,
+    "planned_target_ports": [
+      39311,
+      39312
+    ],
+    "bootstrap_tasks": 2,
+    "bootstrap_requests": 2,
+    "bootstrap_hold_limit_cny": "2",
+    "existing_hold_policy": "preserve_original_2_cny_and_all_original_facts",
+    "requires_original_pending_approval": true,
+    "s8_separate_authorization": true,
+    "review_sha256": "a9197fe55db597ea975436592fa7ab59fcadd892ce3e260163179efa54883a41"
+  },
+  "adr_014_status": "Proposed",
+  "activated": false,
+  "real_model_sends": 0,
+  "original_api_or_worker_processes_started": 0,
+  "docker_or_postgresql_run": false,
+  "actual_model_environment_read_or_changed": false,
+  "migration_0054_applied": false,
+  "m3_accepted": false,
+  "limitations": [
+    "Actual OTLP SDK/gRPC protocol tests use synthetic trace and metric data, not original business services or real models.",
+    "Received protobuf bytes, drained receiver and process exit do not prove complete business process/log/telemetry coverage or full S6 privacy.",
+    "The original environment has no enrolled Prometheus query source. Prepared API diagnostics return unavailable (503); raw OTLP metrics are retained. Final observability requirements remain.",
+    "The original minimum-execution proposal remains pending; no changed acceptance rules or real runtime are activated. S8 remains separately authorized.",
+    "Existing stale private packages and earlier failed or superseded checks are retained and are not counted in the final total."
+  ]
+}

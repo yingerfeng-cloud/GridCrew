@@ -104,6 +104,15 @@ def metadata(
         "role_documents": role_documents(base),
         "collectors": collectors.model_dump(mode="json"),
         "worker_health_ports": ports,
+        "telemetry": {
+            "transport": "owned_loopback_otlp_grpc_v1",
+            "receiver": "scripts.m3_local_otlp",
+            "max_batch_bytes": 4194304,
+            "max_capture_bytes": 536870912,
+            "max_batches": 4096,
+            "sampling": "always_on_before_runtime_configuration",
+            "prometheus_query_source": None,
+        },
         "bootstrap": {
             "tasks": 2,
             "requests": 2,
@@ -194,11 +203,14 @@ def service_settings(pack: ReferenceRuntimePackage, role: Role) -> Settings:
             values[name] = host[key]
     values.update(
         runtime_profile="m3",
-        service_name=f"gridcrew-m3-{role}-reference",
+        service_name="gridcrew-api" if role == "api" else f"gridcrew-worker-{role}",
         worker_runtime_path=pack.directory / f"{role}-runtime.json" if role != "api" else None,
         worker_collectors_path=pack.directory / "collectors.json",
         connector_target_manifest_path=Path(pack.plan["connector_targets"]),
         worker_health_port=pack.plan["worker_health_ports"].get(role, 9101),
+        # This original seven-service environment has no enrolled Prometheus
+        # endpoint. Received OTLP metrics stay available as private originals.
+        otel_prometheus_metrics_url=None,
     )
     # All fields are explicit; unrelated ambient service credentials cannot replace them.
     return Settings(**values)

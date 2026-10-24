@@ -1,0 +1,307 @@
+"""Owned bounded loopback OTLP receiver for explicit prepared-runtime processes.
+
+The existing locked OTLP/gRPC dependencies are reused. This is telemetry capture,
+never a business execution, model-send, permission or acceptance authority.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import secrets
+import selectors
+import signal
+import subprocess
+import sys
+import threading
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+import grpc  # type: ignore[import-untyped]
+from gridcrew_observability.export_binding import LocalOtlpBinding, bind_local_otlp
+from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
+    ExportMetricsServiceRequest,
+    ExportMetricsServiceResponse,
+)
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTraceServiceRequest,
+    ExportTraceServiceResponse,
+)
+
+from scripts.m3_application_support import private_json
+from scripts.m3_database_support import ROOT, controlled_environment
+from scripts.m3_funding_continuity import private_directory
+
+MAX_BATCH_BYTES = 4 * 1024 * 1024
+MAX_CAPTURE_BYTES = 512 * 1024 * 1024
+MAX_CAPTURE_BATCHES = 4096
+
+
+class Receiver:
+    def __init__(self, directory: Path, token: str, instance: str) -> None:
+        private_directory(directory)
+        self.directory, self.token, self.instance = directory, token, instance
+        self.parent_pid = os.getppid()
+        self.fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        self.guard = threading.Lock()
+        self.rows: list[dict[str, Any]] = []
+        self.bytes = self.failures = self.rejected = 0
+
+    def receive(self, kind: str, raw: bytes, context: Any) -> Any:
+        header = dict(context.invocation_metadata()).get("x-gridcrew-local-telemetry", "")
+        if (
+            not isinstance(header, str)
+            or len(header) != 64
+            or any(c not in "0123456789abcdef" for c in header)
+            or not secrets.compare_digest(header, self.token)
+        ):
+            with self.guard:
+                self.rejected += 1
+            context.abort(grpc.StatusCode.UNAUTHENTICATED, "Private telemetry source required")
+        request = ExportTraceServiceRequest if kind == "traces" else ExportMetricsServiceRequest
+        response = ExportTraceServiceResponse if kind == "traces" else ExportMetricsServiceResponse
+        try:
+            if not raw or len(raw) > MAX_BATCH_BYTES:
+                raise ValueError("bounded OTLP batch required")
+            request.FromString(raw)  # Parse independently, keep the actual received bytes.
+            with self.guard:
+                if (
+                    self.bytes + len(raw) > MAX_CAPTURE_BYTES
+                    or len(self.rows) >= MAX_CAPTURE_BATCHES
+                ):
+                    raise ValueError("private OTLP capture is full")
+                digest = hashlib.sha256(raw).hexdigest()
+                name = f"{len(self.rows) + 1:06d}-{kind}-{digest}.pb"
+                descriptor = os.open(
+                    name,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                    0o600,
+                    dir_fd=self.fd,
+                )
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                self.rows.append(
+                    {
+                        "sequence": len(self.rows) + 1,
+                        "kind": kind,
+                        "file": name,
+                        "bytes": len(raw),
+                        "sha256": digest,
+                        "received_at": datetime.now(UTC).isoformat(),
+                    }
+                )
+                self.bytes += len(raw)
+            return response()
+        except Exception:
+            with self.guard:
+                self.failures += 1
+            context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, "Private telemetry was not captured")
+
+    def close(self, drained: bool = True) -> None:
+        with self.guard:
+            value = {
+                "schema_version": 1,
+                "profile": "gridcrew.local-otlp-receive.v1",
+                "instance": self.instance,
+                "pid": os.getpid(),
+                "parent_pid": self.parent_pid,
+                "receiver_closed": True,
+                "receiver_drained": drained,
+                "received_bytes": self.bytes,
+                "failed_requests": self.failures,
+                "rejected_requests": self.rejected,
+                "batches": self.rows,
+                "scope_completeness_claimed": False,
+            }
+            try:
+                descriptor = os.open(
+                    "receiver.json",
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                    0o600,
+                    dir_fd=self.fd,
+                )
+                with os.fdopen(descriptor, "w") as stream:
+                    stream.write(json.dumps(value, indent=2) + "\n")
+            finally:
+                os.close(self.fd)
+
+
+def receive(directory: Path) -> None:
+    # The nonce arrives through a private pipe, never argv, environment or output.
+    raw = sys.stdin.buffer.readline(4097)
+    value = json.loads(raw)
+    token = value.get("token")
+    if (
+        len(raw) > 4096
+        or not isinstance(token, str)
+        or len(token) != 64
+        or any(c not in "0123456789abcdef" for c in token)
+    ):
+        raise ValueError("Explicit private telemetry nonce required")
+    instance = str(uuid4())
+    receiver = Receiver(directory, token, instance)
+    server = grpc.server(
+        ThreadPoolExecutor(max_workers=2),
+        options=(("grpc.max_receive_message_length", MAX_BATCH_BYTES),),
+    )
+    for service, kind in (("trace", "traces"), ("metrics", "metrics")):
+        name = "TraceService" if service == "trace" else "MetricsService"
+        method = grpc.unary_unary_rpc_method_handler(
+            lambda body, context, selected=kind: receiver.receive(selected, body, context),
+            request_deserializer=lambda body: body,
+            response_serializer=lambda response: response.SerializeToString(),
+        )
+        server.add_generic_rpc_handlers(
+            (
+                grpc.method_handlers_generic_handler(
+                    f"opentelemetry.proto.collector.{service}.v1.{name}", {"Export": method}
+                ),
+            )
+        )
+    port = server.add_insecure_port("127.0.0.1:0")
+    if not 1024 <= port <= 65535:
+        raise ValueError("Owned loopback telemetry bind failed")
+    stopped = threading.Event()
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, lambda *args: stopped.set())
+    server.start()
+    print(
+        json.dumps(
+            {"pid": os.getpid(), "parent_pid": os.getppid(), "instance": instance, "port": port}
+        ),
+        flush=True,
+    )
+    try:
+        stopped.wait()
+    finally:
+        drained = server.stop(3).wait(5)
+        receiver.close(drained)
+        if not drained:
+            raise RuntimeError("Owned telemetry receiver did not drain")
+
+
+@dataclass(slots=True, repr=False)
+class LocalOtlpSession:
+    directory: Path
+    process: subprocess.Popen[bytes] = field(repr=False)
+    endpoint: str
+    instance: str
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "directory": str(self.directory),
+            "pid": self.process.pid,
+            "publisher_pid": os.getpid(),
+            "endpoint": self.endpoint,
+            "instance": self.instance,
+            "receiver_exit_code": self.process.poll(),
+            "completeness_claimed": False,
+        }
+
+
+@contextmanager
+def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator[LocalOtlpSession]:
+    if enabled is not True or role not in {"agent", "tool", "artifact", "api"}:
+        raise ValueError("Explicit prepared telemetry capture required")
+    if os.environ.get("OTEL_SDK_DISABLED", "false").lower() == "true":
+        raise ValueError("Prepared telemetry requires the recording SDK")
+    private_directory(directory)
+    output = directory / f"telemetry-{role}-{uuid4().hex}"
+    output.mkdir(mode=0o700)
+    environment = controlled_environment(os.environ)
+    environment.update(PYTHONPATH=str(ROOT), GRIDCREW_ENV_FILE=str(output / "no-environment-file"))
+    token = secrets.token_hex(32)
+    child = None
+    raw = b""
+    with (output / "receiver.stderr.log").open("xb") as errors:
+        os.chmod(output / "receiver.stderr.log", 0o600)
+        try:
+            child = subprocess.Popen(
+                [sys.executable, "-m", "scripts.m3_local_otlp", "--receive", str(output)],
+                cwd=ROOT,
+                env=environment,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=errors,
+                # A terminal SIGINT must let the publisher drain before its
+                # explicitly owned receiver is stopped in this context's cleanup.
+                start_new_session=True,
+            )
+            assert child.stdin is not None and child.stdout is not None
+            child.stdin.write(json.dumps({"token": token}).encode() + b"\n")
+            child.stdin.close()
+            child.stdin = None
+            with selectors.DefaultSelector() as ready:
+                ready.register(child.stdout, selectors.EVENT_READ)
+                if not ready.select(timeout=5):
+                    raise RuntimeError("Owned telemetry receiver startup timed out")
+                raw = os.read(child.stdout.fileno(), 4097)
+            if not raw or len(raw) > 4096 or not raw.endswith(b"\n"):
+                raise RuntimeError("Owned telemetry receiver startup receipt is unavailable")
+            handshake = json.loads(raw)
+            port = handshake.get("port")
+            instance = handshake.get("instance")
+            if (
+                child.poll() is not None
+                or handshake.get("pid") != child.pid
+                or handshake.get("parent_pid") != os.getpid()
+                or type(port) is not int
+                or not 1024 <= port <= 65535
+                or not isinstance(instance, str)
+                or str(UUID(instance)) != instance
+            ):
+                raise RuntimeError("Owned telemetry receiver identity differs")
+            session = LocalOtlpSession(output, child, f"http://127.0.0.1:{port}", instance)
+            with bind_local_otlp(LocalOtlpBinding(session.endpoint, token)):
+                yield session
+        finally:
+            if child is not None:
+                if child.poll() is None:
+                    child.terminate()
+                    try:
+                        child.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        child.wait(timeout=3)
+                if child.stdout is not None:
+                    tail = child.stdout.read(1024 * 1024 + 1)
+                    descriptor = os.open(
+                        output / "receiver.stdout.log",
+                        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                        0o600,
+                    )
+                    with os.fdopen(descriptor, "wb") as stream:
+                        stream.write(raw + tail)
+                    child.stdout.close()
+                    if len(tail) > 1024 * 1024:
+                        raise RuntimeError("Owned telemetry output exceeded its bound")
+        if child is not None and child.returncode != 0:
+            raise RuntimeError("Owned telemetry receiver did not close successfully")
+        observed = private_json(output / "receiver.json")
+        if observed["failed_requests"] or not observed["receiver_drained"]:
+            raise RuntimeError("Owned telemetry capture is incomplete")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--receive", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        receive(args.receive)
+    except Exception as error:
+        print(f"Local telemetry receiver stopped ({type(error).__name__}).", file=sys.stderr)
+        raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    main()

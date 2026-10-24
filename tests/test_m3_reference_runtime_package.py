@@ -210,6 +210,10 @@ def test_role_settings_keep_original_endpoints_and_ignore_ambient_credentials(
     for role in package.ROLES:
         settings = package.service_settings(runtime_pack, role)
         assert settings.runtime_profile == "m3"
+        assert settings.otel_prometheus_metrics_url is None
+        assert settings.service_name == (
+            "gridcrew-api" if role == "api" else f"gridcrew-worker-{role}"
+        )
         assert settings.database_url.get_secret_value() == host["GRIDCREW_DATABASE_URL"]
         assert settings.oidc_issuer == host["GRIDCREW_OIDC_ISSUER"]
         assert settings.api_public_base_url == host["GRIDCREW_API_PUBLIC_BASE_URL"]
@@ -486,3 +490,44 @@ def test_role_lock_is_kernel_owned_and_released_without_trusting_a_stale_file(
                 pass
     with runner.role_lock(runtime_pack, "tool"):
         pass
+
+
+def test_explicit_role_installs_owned_otlp_before_runtime_and_records_receiver_shutdown(
+    runtime_pack: package.ReferenceRuntimePackage,
+    monkeypatch: Any,
+) -> None:
+    from gridcrew_observability import runtime as observation
+    from gridcrew_observability.export_binding import local_otlp_binding
+    from opentelemetry import metrics, trace
+
+    monkeypatch.setenv("OTEL_SDK_DISABLED", "false")
+    monkeypatch.setattr(observation, "_configure_logging", lambda _: None)
+    monkeypatch.setattr(trace, "set_tracer_provider", lambda _: None)
+    monkeypatch.setattr(metrics, "set_meter_provider", lambda _: None)
+    inspect = Mock()
+    monkeypatch.setattr(runner, "observe_infrastructure", inspect)
+
+    async def role(pack: Any, selected: Any) -> None:
+        assert pack is runtime_pack and selected == "tool"
+        assert local_otlp_binding() is not None
+        runtime = observation.configure_observability(package.service_settings(pack, selected))
+        try:
+            with runtime.tracer.start_as_current_span("gridcrew.temporal.dispatch.start"):
+                pass
+        finally:
+            runtime.shutdown()
+
+    monkeypatch.setattr(runner, "run_role", role)  # Explicit business-role test port.
+    runner.execute(runtime_pack, "tool", enabled=True)
+    inspect.assert_called_once()
+    records = list(runtime_pack.directory.glob("tool-execution-*.json"))
+    assert len(records) == 1
+    record = json.loads(records[0].read_text())
+    assert record["status"] == "foreground_role_stopped"
+    assert record["m3_acceptance_claimed"] is False
+    captured = record["telemetry_capture"]
+    assert captured["receiver_exit_code"] == 0
+    source = json.loads((Path(captured["directory"]) / "receiver.json").read_text())
+    assert source["receiver_drained"] and source["failed_requests"] == 0
+    assert {item["kind"] for item in source["batches"]} == {"traces", "metrics"}
+    assert local_otlp_binding() is None

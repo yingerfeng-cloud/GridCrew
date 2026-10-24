@@ -134,8 +134,10 @@ class PrometheusSample:
 
 
 def query_gridcrew_metrics(
-    url: str, *, timeout_seconds: float = 3.0, include_model: bool = False
+    url: str | None, *, timeout_seconds: float = 3.0, include_model: bool = False
 ) -> tuple[PrometheusSample, ...]:
+    if url is None:
+        raise ValueError("Metrics query source is not configured")
     request = Request(url, headers={"Accept": "text/plain"})  # noqa: S310 - trusted deployment URL
     with urlopen(request, timeout=timeout_seconds) as response:  # noqa: S310
         payload = response.read(1024 * 1024 + 1)
