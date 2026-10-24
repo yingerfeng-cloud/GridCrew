@@ -19,6 +19,11 @@ from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Settings
 from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.input_estimates import (
+    VisibleChatInputEstimator,
+    encode_estimated_chat_payload,
+)
+from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,
     normalize_transport_receipt,
@@ -60,6 +65,17 @@ def evaluation_model_sources(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseModelSourceService:
+    return _evaluation_model_sources(settings, engine, client, counters=counters)
+
+
+def _evaluation_model_sources(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationCaseModelSourceService:
     sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
@@ -97,6 +113,12 @@ def evaluation_model_sources(
             environment=settings.env.value,
             counters=counters,
             observe_input_boundaries=True,
+            estimated_inputs_enabled=usage_based,
+            estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
+            if usage_based
+            else None,
+            input_estimator=VisibleChatInputEstimator() if usage_based else None,
+            rejection_classifier=is_unaccepted_model_request if usage_based else None,
         ),
     )
 
@@ -108,7 +130,20 @@ def evaluation_decision_sources(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseDecisionSourceService:
-    model_service = evaluation_model_sources(settings, engine, client, counters=counters)
+    return _evaluation_decision_sources(settings, engine, client, counters=counters)
+
+
+def _evaluation_decision_sources(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationCaseDecisionSourceService:
+    model_service = _evaluation_model_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     models = model_service._models
     assert isinstance(models, SqlEvaluationModelSources)
     deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
@@ -131,6 +166,7 @@ def evaluation_decision_sources(
             checker,
             ModelCandidateDecoder(),
             environment=settings.env.value,
+            estimated_inputs_enabled=usage_based,
             messages=SqlEvaluationMessageSources(
                 models._sessions,
                 models._authorization,
@@ -145,6 +181,17 @@ def evaluation_decision_sources(
                     agent_capabilities=deployed_agent_contracts(),
                 ),
                 environment=settings.env.value,
+                estimated_inputs_enabled=usage_based,
+                reference_composer=ModelMessageComposer(
+                    tuple(
+                        CompiledModelOutput(v.contract, v.schema_bytes)
+                        for v in (checker.validator, checker.semantic_validator)
+                    ),
+                    agent_capabilities=deployed_agent_contracts(),
+                    compact_schema_annotations=True,
+                )
+                if usage_based
+                else None,
             ),
         ),
     )
@@ -157,7 +204,20 @@ def evaluation_capability_sources(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseCapabilitySourceService:
-    decision_service = evaluation_decision_sources(settings, engine, client, counters=counters)
+    return _evaluation_capability_sources(settings, engine, client, counters=counters)
+
+
+def _evaluation_capability_sources(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationCaseCapabilitySourceService:
+    decision_service = _evaluation_decision_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     decisions = decision_service._decisions
     assert isinstance(decisions, SqlEvaluationDecisionSources)
     assert isinstance(decisions._models, SqlEvaluationModelSources)
@@ -183,7 +243,20 @@ def evaluation_content_sources(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationCaseContentSourceService:
-    capability_service = evaluation_capability_sources(settings, engine, client, counters=counters)
+    return _evaluation_content_sources(settings, engine, client, counters=counters)
+
+
+def _evaluation_content_sources(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationCaseContentSourceService:
+    capability_service = _evaluation_capability_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     inventory = capability_service._capabilities
     assert isinstance(inventory, SqlEvaluationCapabilitySources)
     decisions = inventory._decisions

@@ -13,7 +13,7 @@ from gridcrew_application import (
 from gridcrew_application.agent_decisions import AgentCapabilityContract, AgentDecisionChecker
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
-from gridcrew_application.model_messages import ModelMessageTokenCounter
+from gridcrew_application.model_messages import ModelMessageInputEstimator, ModelMessageTokenCounter
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -27,13 +27,16 @@ from gridcrew_persistence.model_budget_accounts import SqlBoundModelBudgetAccoun
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from gridcrew_persistence.model_charges import SqlModelChargeVerification
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
-from gridcrew_persistence.model_input_evidence import Encoder, SqlModelInputReader
+from gridcrew_persistence.model_input_evidence import Encoder, EstimatedEncoder, SqlModelInputReader
 from gridcrew_persistence.model_observations import (
     Normalizer,
     ObservationBlobs,
     SqlModelTransportObservations,
 )
 from gridcrew_persistence.model_repairs import SqlModelRepairs
+from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
+from gridcrew_persistence.model_test_costs import SqlModelTestCosts
+from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -45,8 +48,18 @@ class DecisionReadAssets:
     decoder: CandidateDecoder
     rejection_classifier: Callable[[ModelWireContext, bytes], bool]
     historical_counters: HistoricalChatCounters | None = None
+    estimated_inputs_enabled: bool = False
+    estimated_encoder: EstimatedEncoder | None = None
+    input_estimator: ModelMessageInputEstimator | None = None
 
     def __post_init__(self) -> None:
+        if type(self.estimated_inputs_enabled) is not bool or (
+            (self.estimated_encoder is not None, self.input_estimator is not None)
+            != (self.estimated_inputs_enabled, self.estimated_inputs_enabled)
+        ):
+            raise ValueError(
+                "Decision input profile requires a complete explicit codec and estimator"
+            )
         if (
             self.collector.actor_type is not ActorType.SERVICE
             or self.collector.authentication_method is not AuthenticationMethod.TRUSTED_SYSTEM
@@ -123,6 +136,9 @@ def decision_reader(
         source.counter,
         environment=environment,
         historical_counters=source.historical_counters,
+        estimated_inputs_enabled=source.estimated_inputs_enabled,
+        estimated_encoder=source.estimated_encoder,
+        input_estimator=source.input_estimator,
     )
     result = SqlAgentDecisionEvidence(
         sessions,
@@ -137,6 +153,16 @@ def decision_reader(
         blobs,
         environment=environment,
         read_only=True,
+        estimated_inputs_enabled=source.estimated_inputs_enabled,
+        usage_limits=SqlModelTaskUsageLimits(
+            observations,
+            enabled=True,
+            test_costs=SqlModelTestCosts(
+                SqlModelUsageEstimates(observations, estimated_inputs_enabled=True), enabled=True
+            ),
+        )
+        if source.estimated_inputs_enabled
+        else None,
     )
     result.configure_repairs(
         lambda current: SqlModelRepairs(current, inputs, authorization, source.collector)

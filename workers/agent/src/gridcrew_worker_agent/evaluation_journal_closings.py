@@ -3,6 +3,7 @@
 from importlib.resources import files
 
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
 from gridcrew_application.evaluation_journal_closings import EvaluationJournalClosingService
@@ -26,13 +27,26 @@ from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
-from gridcrew_worker_agent.evaluation_sources import evaluation_model_sources
+from gridcrew_worker_agent.evaluation_sources import _evaluation_model_sources
 
 
 def evaluation_journal_closings(
     settings: Settings, engine: AsyncEngine, client: Client
 ) -> EvaluationJournalClosingService:
-    model_sources = evaluation_model_sources(settings, engine, client)
+    return _evaluation_journal_closings(settings, engine, client)
+
+
+def _evaluation_journal_closings(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationJournalClosingService:
+    model_sources = _evaluation_model_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     models = model_sources._models
     assert isinstance(models, SqlEvaluationModelSources)
     targets = load_connector_targets(settings.connector_target_manifest_path)

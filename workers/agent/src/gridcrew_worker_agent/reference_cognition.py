@@ -7,11 +7,9 @@ from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_budget_observation import ModelBudgetObservation
 from gridcrew_application.model_messages import ModelMessageTokenCounter
+from gridcrew_application.model_messages import UnavailableLegacyCounter as UnavailableLegacyCounter
 from gridcrew_config import Settings
 from gridcrew_config.model_targets import ModelTargetInventory
-from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_sending import ModelInputTokenCount
-from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_observability.model import ModelTelemetry
 from gridcrew_persistence.model_budget_admission import BudgetChargeVerification
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -19,18 +17,6 @@ from temporalio.client import Client
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
 from gridcrew_worker_agent.factory import CognitiveBindings, _compose_cognitive_activities
-
-
-class UnavailableLegacyCounter:
-    """A refusal for old inputs without retained assets, never a synthesized count."""
-
-    def count(
-        self,
-        request: ModelCallInputs | ModelCallRequest,
-        target: ModelTargetDescriptor,
-        messages_json: bytes,
-    ) -> ModelInputTokenCount:
-        raise InvalidMutation("Original complete chat metering assets are unavailable")
 
 
 @dataclass(frozen=True, slots=True, repr=False)

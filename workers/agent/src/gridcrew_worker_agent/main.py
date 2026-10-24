@@ -43,9 +43,16 @@ from temporalio.client import Client
 from temporalio.worker import Worker
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
-from gridcrew_worker_agent.employee_publication import employee_publication_activities
-from gridcrew_worker_agent.evaluation import evaluation_activities
-from gridcrew_worker_agent.factory import CognitiveBindings, cognitive_activities
+from gridcrew_worker_agent.employee_publication import (
+    _employee_publication_activities,
+    employee_publication_activities,
+)
+from gridcrew_worker_agent.evaluation import _evaluation_activities, evaluation_activities
+from gridcrew_worker_agent.factory import (
+    CognitiveBindings,
+    _compose_cognitive_activities,
+    cognitive_activities,
+)
 from gridcrew_worker_agent.startup import load_agent_bindings
 
 
@@ -56,6 +63,23 @@ async def run_worker(
     bindings: CognitiveBindings | None = None,
     historical_counters: HistoricalChatCounters | None = None,
 ) -> None:
+    await _run_worker(
+        settings, cognition, bindings=bindings, historical_counters=historical_counters
+    )
+
+
+async def _run_worker(
+    settings: Settings,
+    cognition: CognitiveActivities | None = None,
+    *,
+    bindings: CognitiveBindings | None = None,
+    historical_counters: HistoricalChatCounters | None = None,
+    reference_inputs: bool = False,
+) -> None:
+    if reference_inputs and (
+        settings.runtime_profile != "m3" or bindings is None or cognition is not None
+    ):
+        raise ValueError("Prepared M3 Worker requires its explicit server-owned bindings")
     if cognition is not None and bindings is not None:
         raise ValueError("Provide one server-owned cognition composition")
     if settings.runtime_profile == "m3" and cognition is None and bindings is None:
@@ -105,18 +129,46 @@ async def run_worker(
         database_probe = DatabaseProbe(engine)
         # Read-only exact historical assets are distinct from live sending bindings.
         # Absence stays unknown; never derive an old profile from the current counter.
-        evaluation = evaluation_activities(settings, engine, client, counters=historical_counters)
-        publication = employee_publication_activities(
-            settings, engine, client, counters=historical_counters
+        evaluation = (
+            _evaluation_activities(
+                settings, engine, client, counters=historical_counters, usage_based=True
+            )
+            if reference_inputs
+            else evaluation_activities(settings, engine, client, counters=historical_counters)
+        )
+        publication = (
+            _employee_publication_activities(
+                settings, engine, client, counters=historical_counters, usage_based=True
+            )
+            if reference_inputs
+            else employee_publication_activities(
+                settings, engine, client, counters=historical_counters
+            )
         )
         if bindings is not None:
-            cognition = cognitive_activities(
-                settings,
-                engine,
-                client,
-                bindings,
-                ModelTelemetry(observability.tracer, observability.meter),
-                budget_observation=ModelBudgetTelemetry(observability.tracer, observability.meter),
+            cognition = (
+                _compose_cognitive_activities(
+                    settings,
+                    engine,
+                    client,
+                    bindings,
+                    ModelTelemetry(observability.tracer, observability.meter),
+                    budget_observation=ModelBudgetTelemetry(
+                        observability.tracer, observability.meter
+                    ),
+                    reference_inputs=True,
+                )
+                if reference_inputs
+                else cognitive_activities(
+                    settings,
+                    engine,
+                    client,
+                    bindings,
+                    ModelTelemetry(observability.tracer, observability.meter),
+                    budget_observation=ModelBudgetTelemetry(
+                        observability.tracer, observability.meter
+                    ),
+                )
             )
         observation = ActivityObservationInterceptor(
             ActivityTelemetry(observability.tracer, observability.meter)

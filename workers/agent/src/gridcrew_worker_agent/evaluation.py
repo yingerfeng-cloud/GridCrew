@@ -6,7 +6,6 @@ from typing import TypeVar
 
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
-from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowAuthority,
     EvaluationWorkflowIntent,
@@ -37,8 +36,8 @@ from gridcrew_worker_agent.activity_boundary import (
     activity_heartbeats,
     unconfirmed_activity_failure,
 )
-from gridcrew_worker_agent.evaluation_journal_closings import evaluation_journal_closings
-from gridcrew_worker_agent.evaluation_results import evaluation_results
+from gridcrew_worker_agent.evaluation_journal_closings import _evaluation_journal_closings
+from gridcrew_worker_agent.evaluation_results import _evaluation_results
 
 T = TypeVar("T")
 
@@ -155,13 +154,28 @@ def evaluation_activities(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationActivities:
-    results = evaluation_results(settings, engine, client, counters=counters)
+    return _evaluation_activities(settings, engine, client, counters=counters)
+
+
+def _evaluation_activities(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationActivities:
+    results = _evaluation_results(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     service = EvaluationWorkflowService(
         EvaluationWorkflowAuthority(
-            results._access, pinned_evaluation_rules, environment=settings.env.value
+            results._access, results._adjudications._current_rules, environment=settings.env.value
         ),
         results._adjudications._native,
-        evaluation_journal_closings(settings, engine, client),
+        _evaluation_journal_closings(
+            settings, engine, client, counters=counters, usage_based=usage_based
+        ),
         results,
     )
     return EvaluationActivities(

@@ -57,3 +57,25 @@
 5. 将实际绑定交给原 Worker 工厂；原 Worker 在连接 Temporal／存储前再次核验当前采集身份。原 Task、Gateway、预算、权限、回执和就绪判定继续生效。
 
 当前只解决装配路径及原计量版本选择。完整模型计量后端、当前进程账号／价表来源、真实费用、实际运行及阶段验收仍须完成；本文不是可直接启动三个正式进程的交付声明。
+
+## 未启用的 v2 配置准备
+
+[最小验收方案](../tasks/GridCrew_M3_真实验收最小执行方案.md)与 ADR-014 仍待确认。下面只说明已准备的软件格式，不是当前 CLI 可运行的配置或启动许可。原 CLI 仍使用上述 v1；单纯把文件改成 v2 会被拒绝。
+
+准备加载器要求显式开启，且配置必须同时声明 `schema_version: 2` 和 `input_verification: "observed_usage_reference_v2"`。Agent 结构示例如下（租户与路径均为合成占位）：
+
+```json
+{
+  "schema_version": 2,
+  "input_verification": "observed_usage_reference_v2",
+  "tenant_id": "11111111-1111-4111-8111-111111111111",
+  "role": "agent",
+  "model_env_file": "/absolute/private/approved-model.env"
+}
+```
+
+新模式的 Agent 必须显式指定模型文件，不能省略后使用进程环境。Tool／Artifact 将角色改成相应值，并省略 `model_env_file`；它们只读取原模型证据，不加载模型凭据。采集身份、Connector 目标和当前权限仍使用原引用。
+
+`metering_assets` 在 v2 可选；声明时与 v1 一样完整核验，不声明表示没有旧完整计量资产，不能读取或继续需要这些资产的旧输入。新输入是否采用估算仍由 Task 原固定策略版本决定，不由清单单独决定。准备好的 Agent 组合让认知、独立评测、journal 和发布使用一致规则；默认入口未选择它。
+
+本配置不允许跳过当前 IAM、预算、真实 usage、未知停止或完整评测。API 准入与正式模式选择、Task 结束后的核算收尾及实际运行包仍需接续，当前不能据此宣称可直接启动整个 M3。软件验证和边界见[执行记录](../tasks/GridCrew_M3_S5_启动配置与完整验收组合接续记录.md)。

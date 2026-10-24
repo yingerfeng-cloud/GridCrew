@@ -7,9 +7,12 @@ the actual Worker rechecks its collectors before connecting to Temporal/storage.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from uuid import UUID
 
 from gridcrew_application import AuthorizationSubject
+from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_counter_assets import LoadedChatCounters, load_chat_counter_assets
+from gridcrew_application.model_messages import ModelMessageTokenCounter, UnavailableLegacyCounter
 from gridcrew_config import Settings
 from gridcrew_config.worker_collectors import (
     CollectorPurpose,
@@ -17,9 +20,11 @@ from gridcrew_config.worker_collectors import (
     load_worker_collectors,
 )
 from gridcrew_config.worker_runtime import (
+    ReferenceWorkerRuntimeManifest,
     WorkerRole,
     WorkerRuntimeConfigurationError,
     WorkerRuntimeManifest,
+    load_reference_worker_runtime,
     load_worker_runtime,
 )
 
@@ -35,10 +40,57 @@ class WorkerRuntimeAssets:
     counters: LoadedChatCounters
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class ReferenceWorkerRuntimeAssets:
+    manifest: ReferenceWorkerRuntimeManifest
+    collectors: WorkerCollectorManifest
+    purposes: tuple[CollectorPurpose, ...]
+    counters: LoadedChatCounters | None
+
+    @property
+    def current_counter(self) -> ModelMessageTokenCounter:
+        return self.counters.current if self.counters is not None else UnavailableLegacyCounter()
+
+    @property
+    def historical_counters(self) -> HistoricalChatCounters:
+        return self.counters.historical if self.counters is not None else HistoricalChatCounters(())
+
+
 def load_worker_runtime_assets(settings: Settings, role: WorkerRole) -> WorkerRuntimeAssets:
     if settings.runtime_profile != "m3":
         raise WorkerRuntimeConfigurationError("Explicit M3 runtime profile is required")
     manifest = load_worker_runtime(settings.worker_runtime_path, expected_role=role)
+    collectors, purposes = _collector_references(settings, role, manifest.tenant_id)
+    counters = load_chat_counter_assets(
+        manifest.metering_assets.directory, manifest.metering_assets.checksum
+    )
+    return WorkerRuntimeAssets(manifest, collectors, purposes, counters)
+
+
+def load_reference_worker_runtime_assets(
+    settings: Settings, role: WorkerRole, *, enabled: bool = False
+) -> ReferenceWorkerRuntimeAssets:
+    if enabled is not True:
+        raise WorkerRuntimeConfigurationError("Usage-based worker runtime is disabled")
+    if settings.runtime_profile != "m3":
+        raise WorkerRuntimeConfigurationError("Explicit M3 runtime profile is required")
+    manifest = load_reference_worker_runtime(
+        settings.worker_runtime_path, expected_role=role, enabled=True
+    )
+    collectors, purposes = _collector_references(settings, role, manifest.tenant_id)
+    counters = (
+        load_chat_counter_assets(
+            manifest.metering_assets.directory, manifest.metering_assets.checksum
+        )
+        if manifest.metering_assets is not None
+        else None
+    )
+    return ReferenceWorkerRuntimeAssets(manifest, collectors, purposes, counters)
+
+
+def _collector_references(
+    settings: Settings, role: WorkerRole, tenant: UUID
+) -> tuple[WorkerCollectorManifest, tuple[CollectorPurpose, ...]]:
     collectors = load_worker_collectors(settings.worker_collectors_path)
     if collectors is None:
         raise WorkerRuntimeConfigurationError("M3 worker collector references are required")
@@ -49,17 +101,14 @@ def load_worker_runtime_assets(settings: Settings, role: WorkerRole) -> WorkerRu
     }
     purposes = purpose_map[role]
     for purpose in purposes:
-        collectors.require(manifest.tenant_id, purpose)
+        collectors.require(tenant, purpose)
     if settings.connector_target_manifest_path is None:
         raise WorkerRuntimeConfigurationError("M3 connector target references are required")
-    counters = load_chat_counter_assets(
-        manifest.metering_assets.directory, manifest.metering_assets.checksum
-    )
-    return WorkerRuntimeAssets(manifest, collectors, purposes, counters)
+    return collectors, purposes
 
 
 async def resolve_runtime_collectors(
-    settings: Settings, assets: WorkerRuntimeAssets
+    settings: Settings, assets: WorkerRuntimeAssets | ReferenceWorkerRuntimeAssets
 ) -> Mapping[CollectorPurpose, AuthorizationSubject]:
     engine = create_database_engine(settings)
     try:

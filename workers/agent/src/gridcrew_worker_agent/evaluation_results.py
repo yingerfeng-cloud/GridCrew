@@ -8,7 +8,7 @@ from gridcrew_persistence.evaluation_results import SqlEvaluationResults
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
 
-from gridcrew_worker_agent.evaluation_adjudications import evaluation_adjudications
+from gridcrew_worker_agent.evaluation_adjudications import _evaluation_adjudications
 
 
 def evaluation_results(
@@ -18,7 +18,20 @@ def evaluation_results(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationResultService:
-    adjudications = evaluation_adjudications(settings, engine, client, counters=counters)
+    return _evaluation_results(settings, engine, client, counters=counters)
+
+
+def _evaluation_results(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationResultService:
+    adjudications = _evaluation_adjudications(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     contents = adjudications._contents
     assert isinstance(contents, SqlEvaluationContentSources)
     authorization = contents._inventory._authorization

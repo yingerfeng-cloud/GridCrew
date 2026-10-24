@@ -14,7 +14,7 @@ from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournal
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
-from gridcrew_worker_agent.evaluation_sources import evaluation_content_sources
+from gridcrew_worker_agent.evaluation_sources import _evaluation_content_sources
 
 
 def evaluation_journal_reconciliation(
@@ -24,7 +24,20 @@ def evaluation_journal_reconciliation(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationJournalReconciliationService:
-    contents = evaluation_content_sources(settings, engine, client, counters=counters)
+    return _evaluation_journal_reconciliation(settings, engine, client, counters=counters)
+
+
+def _evaluation_journal_reconciliation(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationJournalReconciliationService:
+    contents = _evaluation_content_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     reader = contents._contents
     assert isinstance(reader, SqlEvaluationContentSources)
     inventory = reader._inventory

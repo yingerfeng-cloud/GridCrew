@@ -17,7 +17,10 @@ from gridcrew_contracts.employee_publications import (
     publication_workflow_id,
 )
 from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
-from gridcrew_persistence.employee_publication_factory import SqlPublicationComposition
+from gridcrew_persistence.employee_publication_factory import (
+    PreparedReferencePublicationComposition,
+    SqlPublicationComposition,
+)
 from gridcrew_temporal_workflows.employee_publication_execution import (
     TemporalPublicationWorkflowVerifier,
 )
@@ -32,7 +35,7 @@ from gridcrew_worker_agent.activity_boundary import (
     activity_heartbeats,
     unconfirmed_activity_failure,
 )
-from gridcrew_worker_agent.evaluation_results import evaluation_results
+from gridcrew_worker_agent.evaluation_results import _evaluation_results
 
 
 class EmployeePublicationActivities:
@@ -117,12 +120,28 @@ def employee_publication_activities(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EmployeePublicationActivities:
-    results = evaluation_results(settings, engine, client, counters=counters)
-    composition = SqlPublicationComposition(
-        engine,
-        results._access.authorization,
-        packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
-        load_connector_targets(settings.connector_target_manifest_path),
+    return _employee_publication_activities(settings, engine, client, counters=counters)
+
+
+def _employee_publication_activities(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EmployeePublicationActivities:
+    results = _evaluation_results(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
+    catalog = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    targets = load_connector_targets(settings.connector_target_manifest_path)
+    composition = (
+        PreparedReferencePublicationComposition(
+            engine, results._access.authorization, catalog, targets, enabled=True
+        )
+        if usage_based
+        else SqlPublicationComposition(engine, results._access.authorization, catalog, targets)
     )
     return EmployeePublicationActivities(
         SqlPublicationWorkflowIntents(

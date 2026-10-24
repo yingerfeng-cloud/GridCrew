@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "parent": "28c195870be0ce5c819b170fd811f27181d063fd",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+  "scope": "Default-disabled role references and the original Worker/evaluation/publication graph with one explicit profile.",
+  "changed_code_files": {
+    "packages/py/application/src/gridcrew_application/model_messages.py": "09289b37296f8d372b22a4040b878d553d98a8dc9999a31cae8ac8bf96af5845",
+    "packages/py/config/src/gridcrew_config/worker_runtime.py": "aff778aa7bfed36a08d8adfd0134ac31e70c8162b0ac7d89419bb1bb71be3d26",
+    "packages/py/persistence/src/gridcrew_persistence/decision_reading.py": "87159c40d7b64f592c4100785f58d3dc56d7e9445737c84517999db9e8193e1f",
+    "packages/py/persistence/src/gridcrew_persistence/worker_runtime.py": "f9644f8241951632866be72c66b29ce634ff54b42b4193f227b8e3f496ab1bc9",
+    "tests/test_m3_reference_decision_reads.py": "57fc15f7c0ffd4f881d4626aac8535aae8e79d3a47713574f84332ba028c2f96",
+    "tests/test_m3_reference_evaluation_composition.py": "c7e9c947e40fa8f4ed7a3ae2d144e136f4abb7bb328ee61efca69a667b8a2b7c",
+    "tests/test_m3_reference_worker_startup.py": "2bf78a77ca4d10e67bce77486c1246f1203e0717de4cb4f62bdc52457ecc6967",
+    "workers/agent/src/gridcrew_worker_agent/employee_publication.py": "ca3b0fa75cb924f4458c3fb8105bbc05982ef00d2c6a882dbbe0b224abd37844",
+    "workers/agent/src/gridcrew_worker_agent/evaluation.py": "004042564a16ef215466e01b943cb007340f92b82d077573508dc3ef4f6672a3",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_adjudications.py": "8e176e8ee4cfc991d8b47dc0591a6329a15ac8589c4089c4a64b3ef4a1dcc5c2",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_cost_sources.py": "d1db9e0839627a4df554e56c4c8d31d7e4d4069ffa8111e41d98f6815c944203",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_journal_closings.py": "ddea3f36be9e4ef4ccff611af01a707507399f9c8a413245b7e7148229105d5e",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_journal_reconciliation.py": "a87b99d91ebbe4e7d7539ea8a1c82f6b78871a24161612109c4df9cdf39d1833",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_results.py": "77af212dff0fb5364ef360ee4beff98eec1c21dd0d954ccc50ea67bd17a77b77",
+    "workers/agent/src/gridcrew_worker_agent/evaluation_sources.py": "a4042002f9063279e28ea574b107ec97a5f9888bccf7bd2452635acd86609594",
+    "workers/agent/src/gridcrew_worker_agent/main.py": "3de2ed49e21e078506ac2229e8e82ad1fd8a20710611d276f71ead7d1ab5b076",
+    "workers/agent/src/gridcrew_worker_agent/reference_cognition.py": "f8dfd8cd6b0366b40c04e75ffb5132c4cd9b3c92fab0f26571d96b6d4216de24",
+    "workers/agent/src/gridcrew_worker_agent/reference_evaluation.py": "31075a4f8a35ac53110a6e76d4738980dd6cb5753c365b0c404b0b451c7aff3a",
+    "workers/agent/src/gridcrew_worker_agent/reference_main.py": "e444acd753e4229d1a3bb636577bc163217b855f6f49ea644eecbab349eabf3d",
+    "workers/agent/src/gridcrew_worker_agent/reference_startup.py": "cd5fd6f25e18333ee3ae6b21b8a7746832783173c1beb4702a24e740b6703ffa",
+    "workers/agent/src/gridcrew_worker_agent/startup.py": "305c54a05fb520b0e020445ec0044e85957cc5f27764f75393cb73f25c241117",
+    "workers/artifact/src/gridcrew_worker_artifact/reference_startup.py": "a9f35a62fb7d79fa5695815ecda18f02d2c6fbd63b2060bd3c2d848ce6692433",
+    "workers/tool/src/gridcrew_worker_tool/reference_startup.py": "fff2aee236cbfb060032705516569c30ec0b75fc67940e47c85ff9cc3ad65132"
+  },
+  "checks": [
+    {
+      "label": "final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_reference_decision_reads.py",
+        "tests/test_m3_worker_runtime_configuration.py",
+        "tests/test_m3_worker_runtime_startup.py",
+        "tests/test_m3_worker_runtime_unsupported.py",
+        "tests/test_m3_historical_counter_composition.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-final/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-final/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-final/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.804,
+      "stdout_sha256": "b38ac08aa1e0aaa50693222717c208b3215be32963e8f334cc34ec277850453e",
+      "passed": 203,
+      "results_sha256": "64a9878eac848a74195da6786ebfcd1d0053a74b270eedcd276398213e8cdca4",
+      "junit_sha256": "96411fe253b13d93966d031f2450f1f07969e482691b96bd97344592918d3fe1"
+    },
+    {
+      "label": "roles",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_reference_cognitive_factory.py",
+        "tests/test_m3_model_counter_assets.py",
+        "packages/py/application/tests/test_model_messages.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-roles/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-roles/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-roles/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.449,
+      "stdout_sha256": "25cd93b512d23646500f61d274076c262d3c344d81de635e775acbd270e9deae",
+      "passed": 119,
+      "results_sha256": "0fc4847e409b2d68c3f2b6772f47bf2215917377a6f085657148425223ce5f8b",
+      "junit_sha256": "bee1a53089f4b3e29338f4f4d2c75f350460c10db654a359f015de0315930692"
+    },
+    {
+      "label": "factories",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_evaluation_model_service.py::test_worker_composes_actual_historical_readers_without_live_gateway_bindings",
+        "tests/test_m3_evaluation_decisions.py::test_worker_composes_real_semantic_reader_without_enabling_live_calls",
+        "tests/test_m3_evaluation_capabilities.py::test_worker_factory_keeps_real_read_adapters_and_no_live_gateway_bindings",
+        "tests/test_m3_evaluation_contents.py::test_worker_content_factory_uses_actual_sources_and_inspection_algorithm",
+        "tests/test_m3_evaluation_cost_service.py::test_default_factory_uses_original_model_source_and_read_only_cost_adapters",
+        "tests/test_m3_evaluation_adjudication_service.py::test_worker_factory_uses_actual_original_sql_native_and_m1_adapters",
+        "tests/test_m3_evaluation_results.py::test_default_result_factory_uses_original_readers_and_sql_writer",
+        "tests/test_m3_evaluation_observer_execution.py::test_worker_and_dispatcher_defaults_use_installed_code_reader",
+        "tests/test_m3_evaluation_observer_execution.py::test_api_default_suite_and_candidate_preview_use_same_installed_code_reader",
+        "tests/test_m3_evaluation_delivery_sources.py::test_default_worker_composes_the_same_real_content_and_delivery_reader",
+        "tests/test_m3_evaluation_approvals.py::test_default_factory_installs_the_actual_readonly_native_approval_adapter",
+        "tests/test_m3_evaluation_publication_contents.py::test_factory_binds_the_actual_environment_read_store_without_live_targets",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-factories/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-factories/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-factories/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.026,
+      "stdout_sha256": "c00019d535cf5323f26dcde8b31b3b4cf1ea041b9bdd01411be073ffd2749e4c",
+      "passed": 12,
+      "results_sha256": "0c6fa7258ebbb5579e37d23f0a26ba6fbece1ab211db54c266132a4157d3a1e3",
+      "junit_sha256": "f31829d1a0e1b67152d344596547d0c59fefb32718404b8e15041594b9b05add"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.53,
+      "stdout_sha256": "a80d192096715185ad3092c83fdf034afdd1770e96e7e519ff5704ece317985d"
+    },
+    {
+      "label": "ruff",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.193,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.191,
+      "stdout_sha256": "c3792b9a63da2cc98ac0b8db43d9ace0ba07ec1487b8463252f9155ef8b4ccb2"
+    },
+    {
+      "label": "contracts",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.544,
+      "stdout_sha256": "6fc1bbac188367654d1db77004a768804875a2cf512c7cd25a1f93ff705998df"
+    },
+    {
+      "label": "freeze",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.274,
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "secrets",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.851,
+      "stdout_sha256": "935dd848e2d4818d1044cf90a29723a4a24b46497cd9857b58532f45add589df"
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "2a57a727ee590cafa5a9d3741dc79911dcf6eb21b2c1c2e5462c3db8bb53cf8c",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 34.447,
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    }
+  ],
+  "earlier_attempts": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_reference_decision_reads.py",
+        "tests/test_m3_worker_runtime_configuration.py",
+        "tests/test_m3_worker_runtime_startup.py",
+        "tests/test_m3_worker_runtime_unsupported.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-first/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-first/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-first/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "0ef07af94d58ed3a6de931c35cfcce612bf9d51ea486b37ed87e5cba93b4e04d",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.558,
+      "stdout_sha256": "868ccb52361e131db11dac5b45f1dfea339945073d1c423664b4896ca018dcd1"
+    },
+    {
+      "label": "mypy-first",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 1,
+      "source_sha256": "0ef07af94d58ed3a6de931c35cfcce612bf9d51ea486b37ed87e5cba93b4e04d",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.154,
+      "stdout_sha256": "0e9b679cd6e2d89f54bbb3bb9861e0b3127ff0e193fea1424f9d629745d0e07e"
+    },
+    {
+      "label": "second",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_reference_worker_startup.py",
+        "tests/test_m3_reference_evaluation_composition.py",
+        "tests/test_m3_reference_decision_reads.py",
+        "tests/test_m3_worker_runtime_configuration.py",
+        "tests/test_m3_worker_runtime_startup.py",
+        "tests/test_m3_worker_runtime_unsupported.py",
+        "tests/test_m3_historical_counter_composition.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-second/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-second/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/reference-startup-second/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "3330e16033ece79f0d9ce37ab8dc468e363585cd2312086307ea3e8849589017",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.52,
+      "stdout_sha256": "8cbfdcedee4fc919f3691cf1bf0c9b048c82aa6d88ab701612aeb4cda55f862d"
+    },
+    {
+      "label": "mypy-second",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 1,
+      "source_sha256": "3330e16033ece79f0d9ce37ab8dc468e363585cd2312086307ea3e8849589017",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.607,
+      "stdout_sha256": "f4d5503b13c422e142a757f26b45b73d19e0697fdc27e5ce116a35e26a6dd5c0"
+    }
+  ],
+  "unique_passed": 334,
+  "new_tests_passed": 42,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "collected_nodes_sha256": "a7e3adc1c9f6a24c127aee387b08900b3efa1a9a1752ba39a96d82e852fe1abc",
+  "known_warnings": [
+    "Existing Starlette TestClient reference to the deprecated anyio BlockingPortal alias in one factory test group."
+  ],
+  "complete": true,
+  "adr_014_status": "Proposed",
+  "registered_cli_profile": "legacy",
+  "activated": false,
+  "real_model_sends": 0,
+  "real_worker_processes_started": 0,
+  "docker_or_database_run": false,
+  "runtime_assets_changed": false,
+  "migration_0054_applied": false,
+  "m3_accepted": false,
+  "limitations": [
+    "SQL, provider HTTP, identity/configuration and process/network boundaries are explicit software test ports; no production chat counter assets are asserted.",
+    "API admission/profile selection, end-of-Task test-cost collection and the concrete runtime package remain to be connected before activation.",
+    "Real main/fallback, employee end-to-end, three-round evaluation, browser, recovery and S6/S7 are not verified.",
+    "Original pending execution confirmation and separate S8 authorization are unchanged."
+  ]
+}

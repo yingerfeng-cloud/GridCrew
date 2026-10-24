@@ -1,5 +1,7 @@
 """Compose original source readers; no generation, credential resolution or release writes."""
 
+from functools import partial
+
 from gridcrew_application.evaluation_adjudications import EvaluationAdjudicationService
 from gridcrew_application.evaluation_history_member_sources import (
     EvaluationHistoryMemberSourceService,
@@ -15,11 +17,11 @@ from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHis
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
-from gridcrew_worker_agent.evaluation_cost_sources import evaluation_cost_sources
+from gridcrew_worker_agent.evaluation_cost_sources import _evaluation_cost_sources
 from gridcrew_worker_agent.evaluation_journal_reconciliation import (
-    evaluation_journal_reconciliation,
+    _evaluation_journal_reconciliation,
 )
-from gridcrew_worker_agent.evaluation_sources import evaluation_content_sources
+from gridcrew_worker_agent.evaluation_sources import _evaluation_content_sources
 
 
 def evaluation_adjudications(
@@ -29,15 +31,32 @@ def evaluation_adjudications(
     *,
     counters: HistoricalChatCounters | None = None,
 ) -> EvaluationAdjudicationService:
-    contents = evaluation_content_sources(settings, engine, client, counters=counters)
+    return _evaluation_adjudications(settings, engine, client, counters=counters)
+
+
+def _evaluation_adjudications(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    *,
+    counters: HistoricalChatCounters | None = None,
+    usage_based: bool = False,
+) -> EvaluationAdjudicationService:
+    contents = _evaluation_content_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     reader = contents._contents
     assert isinstance(reader, SqlEvaluationContentSources)
-    costs = evaluation_cost_sources(settings, engine, client, counters=counters)
+    costs = _evaluation_cost_sources(
+        settings, engine, client, counters=counters, usage_based=usage_based
+    )
     return EvaluationAdjudicationService(
         contents._native,
         reader,
         costs._costs,
-        evaluation_journal_reconciliation(settings, engine, client, counters=counters),
+        _evaluation_journal_reconciliation(
+            settings, engine, client, counters=counters, usage_based=usage_based
+        ),
         reader._inventory._authorization,
         deliveries=SqlEvaluationDeliverySources(reader),
         preparations=SqlEvaluationPreparationSources(
@@ -47,5 +66,8 @@ def evaluation_adjudications(
             contents._native, TemporalEvaluationHistoryReader(client)
         ),
         privacy_openings=EvaluationPrivacyOpeningService(reader._inventory._artifacts),
-        current_rules=pinned_evaluation_rules,
+        current_rules=partial(pinned_evaluation_rules, usage_based=True)
+        if usage_based
+        else pinned_evaluation_rules,
+        allow_usage_based=usage_based,
     )

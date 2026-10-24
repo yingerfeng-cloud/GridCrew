@@ -84,6 +84,18 @@ class ModelMessageInputEstimator(Protocol):
         ...
 
 
+class UnavailableLegacyCounter:
+    """Refuse old complete-count inputs when their original assets are not retained."""
+
+    def count(
+        self,
+        request: ModelCallInputs | ModelCallRequest,
+        target: ModelTargetDescriptor,
+        messages_json: bytes,
+    ) -> ModelInputTokenCount:
+        raise InvalidMutation("Original complete chat metering assets are unavailable")
+
+
 class ModelMessageComposer:
     def __init__(
         self,

@@ -55,12 +55,10 @@ class MeteringAssetDirectoryReference(BaseModel):
         return _path(value)
 
 
-class WorkerRuntimeManifest(BaseModel):
+class _WorkerRuntimeReferences(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
-    schema_version: Annotated[int, Field(strict=True, ge=1, le=1)] = 1
     tenant_id: UUID
     role: WorkerRole
-    metering_assets: MeteringAssetDirectoryReference = Field(repr=False)
     model_env_file: Path | None = Field(default=None, repr=False)
 
     @field_validator("tenant_id")
@@ -79,6 +77,25 @@ class WorkerRuntimeManifest(BaseModel):
     def role_assets(self) -> Self:
         if self.role != "agent" and self.model_env_file is not None:
             raise ValueError("Only the Agent role can reference model credentials")
+        return self
+
+
+class WorkerRuntimeManifest(_WorkerRuntimeReferences):
+    schema_version: Annotated[int, Field(strict=True, ge=1, le=1)] = 1
+    metering_assets: MeteringAssetDirectoryReference = Field(repr=False)
+
+
+class ReferenceWorkerRuntimeManifest(_WorkerRuntimeReferences):
+    """Explicit new mode references; the default loader cannot select this schema."""
+
+    schema_version: Annotated[int, Field(strict=True, ge=2, le=2)]
+    input_verification: Literal["observed_usage_reference_v2"]
+    metering_assets: MeteringAssetDirectoryReference | None = Field(default=None, repr=False)
+
+    @model_validator(mode="after")
+    def explicit_agent_environment(self) -> Self:
+        if self.role == "agent" and self.model_env_file is None:
+            raise ValueError("Usage-based Agent needs an explicit model environment reference")
         return self
 
 
@@ -154,6 +171,20 @@ def _stamp(info: os.stat_result) -> tuple[int, ...]:
 
 def load_worker_runtime(path: Path | None, expected_role: WorkerRole) -> WorkerRuntimeManifest:
     """Read one explicit role manifest; never inspect its referenced asset files."""
+    return _load_runtime(path, expected_role, WorkerRuntimeManifest)
+
+
+def load_reference_worker_runtime(
+    path: Path | None, expected_role: WorkerRole, *, enabled: bool = False
+) -> ReferenceWorkerRuntimeManifest:
+    if enabled is not True:
+        raise WorkerRuntimeConfigurationError("Usage-based worker runtime is disabled")
+    return _load_runtime(path, expected_role, ReferenceWorkerRuntimeManifest)
+
+
+def _load_runtime[Manifest: _WorkerRuntimeReferences](
+    path: Path | None, expected_role: WorkerRole, manifest_type: type[Manifest]
+) -> Manifest:
     descriptor = None
     try:
         selected = _path(path)
@@ -173,7 +204,7 @@ def load_worker_runtime(path: Path | None, expected_role: WorkerRole) -> WorkerR
         after = os.fstat(descriptor)
         if len(raw) != before.st_size or _stamp(before) != _stamp(after):
             raise ValueError("Private runtime file changed while reading")
-        manifest = WorkerRuntimeManifest.model_validate(_document(raw))
+        manifest = manifest_type.model_validate(_document(raw))
         if manifest.role != expected_role:
             raise ValueError("Runtime manifest belongs to another Worker role")
         return manifest
