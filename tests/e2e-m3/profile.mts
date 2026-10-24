@@ -46,6 +46,11 @@ export interface SessionCookie {
   sameSite: "Strict" | "Lax" | "None";
 }
 
+export interface BrowserEndpoints {
+  web: string;
+  api: string;
+}
+
 const uuid = /^(?!0{8}-0{4}-0{4}-0{4}-0{12}$)[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const checksum = /^[0-9a-f]{64}$/;
 const multiple = new Set<ChoiceField>([
@@ -60,6 +65,38 @@ const multiple = new Set<ChoiceField>([
 function rejected(): never {
   // Values and file contents may include protected data. Keep all failures finite.
   throw new Error("m3.browser.private_configuration_rejected");
+}
+
+export function browserEndpoints(
+  environment: Record<string, string | undefined> = process.env,
+): BrowserEndpoints {
+  const web = environment.GRIDCREW_M3_BROWSER_WEB_BASE_URL;
+  const api = environment.GRIDCREW_M3_BROWSER_API_BASE_URL;
+  if (web === undefined && api === undefined) {
+    return { web: "http://127.0.0.1:5173", api: "http://127.0.0.1:8000" };
+  }
+  function origin(value: string | undefined): string {
+    if (value === undefined) return rejected();
+    try {
+      const parsed = new URL(value);
+      const port = Number(parsed.port);
+      if (
+        parsed.protocol !== "http:" ||
+        parsed.hostname !== "127.0.0.1" ||
+        !Number.isInteger(port) ||
+        port < 1024 ||
+        port > 65535 ||
+        parsed.origin !== value
+      )
+        return rejected();
+      return parsed.origin;
+    } catch {
+      return rejected();
+    }
+  }
+  const endpoints = { web: origin(web), api: origin(api) };
+  if (endpoints.web === endpoints.api) return rejected();
+  return endpoints;
 }
 
 export function record(value: unknown): Record<string, unknown> {

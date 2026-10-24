@@ -24,6 +24,7 @@ from gridcrew_temporal_workflows import (
     TASK_WORKFLOW_TASK_QUEUE,
     DigitalEmployeeTaskWorkflow,
 )
+from gridcrew_temporal_workflows.constants import TASK_WORKFLOW_BUILD
 from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
@@ -41,6 +42,10 @@ from tests.fixtures.m3_task_preparation import TaskPreparationFixture
 
 
 class NativeFacts(TaskPreparationFixture):
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        # Freeze the built-in logical contract before hashing the original inputs.
+        super().__init__(monkeypatch, workflow_build_id=TASK_WORKFLOW_BUILD)
+
     async def get(self, cls: type[Any], key: Any) -> Any:
         if cls in {WorkflowExecutionChain, WorkflowExecutionRun}:
             # Explicit dispatcher-acknowledgement double, bound to the actual SDK run.
@@ -131,7 +136,7 @@ async def test_registered_task_prepare_produces_exact_native_inputs_or_refuses_b
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[DigitalEmployeeTaskWorkflow],
-                build_id=f.chain.worker_build_id,
+                build_id="software-task-prepare-sdk-v1",
             ),
             Worker(
                 env.client, task_queue=TASK_CONTROL_TASK_QUEUE, activities=[controls.prepare_task]

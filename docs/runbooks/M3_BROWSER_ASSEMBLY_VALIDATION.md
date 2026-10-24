@@ -1,6 +1,6 @@
 # M3 浏览器装配验收入口
 
-入口为根目录 `playwright.m3.config.ts`，用例在 `tests/e2e-m3/assembly.spec.ts`。这是一组待真实执行的装配浏览器检查，目前只完成配置软件测试、类型／lint 和用例发现；当前前端预览仍关闭。
+入口为根目录 `playwright.m3.config.ts`，用例在 `tests/e2e-m3/assembly.spec.ts`。2026-10-25 已修正专用端口和会话校验，37 项配置软件检查及同一校验函数的一项真实只读浏览器检查通过。当前原专用前后端已启动；三岗位从零创建、并发保存和候选冻结这三个完整用例仍待执行，不据局部检查签署浏览器整体验收。
 
 ## 范围
 
@@ -14,7 +14,7 @@
 
 实际运行须已有获准启动的独立本地前后端、真实 OIDC 会话、数据库和可解析的版本化依赖。本配置不包含 webServer，不启动 Vite、后台或 Docker，也不借用旧 M0—M2 入口的自动启动行为。
 
-只通过两个环境变量提供**私有文件路径**：
+通过两个环境变量提供**私有文件路径**：
 
 - `GRIDCREW_M3_BROWSER_PROFILE_PATH`：真实引用 profile。
 - `GRIDCREW_M3_BROWSER_STORAGE_STATE_PATH`：从当前真实 OIDC 登录得到的 Playwright StorageState。该文件含会话凭据，不发到聊天、不提交、不计算摘要、不纳入普通证据归档。
@@ -27,7 +27,9 @@ profile 顶层字段为 `schema_version: 1`、真实 `tenant_id`／`organization
 
 每项有界面中的实际 `label` 及同一实际资产的 `reference`；Reference 使用生成契约 AssetVersionContract 的 kind／scope／object_id／version／checksum／schema_version。workflow、prompt、model_policy、autonomy_policy、memory_policy、data_scope_policy 各一项；skills、permission_policies 至少一项，其余多项可空，每字段最多 16 项。租户／组织不符、重复、非整数版本和种类不符在读取阶段拒绝，实际存在性与权限仍由服务端逐次检查。profile 不接受模型 Key、Token、密码或“已通过”声明；本次没有生成占位运行 profile。
 
-StorageState 仅提取 `127.0.0.1`、路径 `/` 的现有 HttpOnly `gridcrew_session`，不携带 IDP Cookie 或 localStorage。入口固定本地 Web 5173／API 8000，随后由真实 `/api/v1/me` 核验主体、租户和权限；没有拼造登录、服务身份或放宽 IAM。会话必须来自兼容的实际浏览器／登录环境，过期或不匹配时先恢复正常登录。
+StorageState 仅提取 `127.0.0.1`、路径 `/` 的现有 HttpOnly `gridcrew_session`，不携带 IDP Cookie 或 localStorage。默认 Web 5173／API 8000 保持；专用运行环境可同时设置 `GRIDCREW_M3_BROWSER_WEB_BASE_URL` 与 `GRIDCREW_M3_BROWSER_API_BASE_URL`。两者必须成对，严格为带 1024—65535 明确端口的规范 `http://127.0.0.1:<port>`，且不能相同；其他主机、凭据、路径、查询、片段、非规范写法或单边覆盖在连接前拒绝。当前专用环境为 Web `http://127.0.0.1:52219`、API `http://127.0.0.1:36556`，不能仅因端口可连接便认为归属已核验。
+
+`session.ts` 只观察页面自身的真实 `/api/v1/me` 响应来核验主体与租户；需要切租户时观察真实选择响应。独立再 GET `/me` 会轮换 UI 刚取得的 CSRF，原脚本据此制造的失效已移除。该改动没有调整服务端认证、CSRF 或 IAM。会话必须来自兼容的真实 OIDC 登录环境，过期或不匹配时先恢复正常登录。
 
 ## 检查与执行
 
@@ -39,6 +41,6 @@ NODE_PATH="$PWD/apps/web/node_modules" node \
   test -c playwright.m3.config.ts --list
 ```
 
-未来获准环境准备完成、真实引用和会话路径已就绪后，同一命令去掉 `--list` 才实际执行。缺少输入会明确失败；没有按缺环境 skip，也不自动重试。保留新建对象及其审计用于核对，环境资源清理按原自有执行包处理。
+已获准环境的真实引用和会话路径就绪后，同一命令去掉 `--list` 才实际执行三个创建用例。专用环境应同时提供上述两个端点变量；当前也可用相同端点仅 `--list` 检查，不读取会话或创建对象。缺少输入会明确失败；没有按缺环境 skip，也不自动重试。保留新建对象及其审计用于核对，环境资源清理按原自有执行包处理。
 
-每次调用使用新的 `.tools/m3-browser-<UUID>` 输出目录，进程 umask 为 077，默认保留结果；trace／自动截图／视频关闭，避免把登录会话纳入普通浏览器附件。执行包仍需私有捕获实际命令、退出码和结果，不归档会话原件。当前未执行任何真实浏览器路径，详见[准备记录](../tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md)。
+每次调用使用新的 `.tools/m3-browser-<UUID>` 输出目录，进程 umask 为 077，默认保留结果；trace／自动截图／视频关闭，避免把登录会话纳入普通浏览器附件。执行包仍需私有捕获实际命令、退出码和结果，不归档会话原件。早期未运行时点见[准备记录](../tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md)，当前实际局部检查及尚未执行的完整范围见[最小方案执行记录](../tasks/GridCrew_M3_最小方案真实验收执行记录_20261024.md)。

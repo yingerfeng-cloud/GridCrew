@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test as base, type Locator, type Page, type Response } from "@playwright/test";
 
 import {
+  browserEndpoints,
   fieldKinds,
   loadProfile,
   loadSession,
@@ -12,8 +13,10 @@ import {
   type ChoiceField,
   type Reference,
 } from "./profile.mts";
+import { authenticated } from "./session";
 
-const api = "http://127.0.0.1:8000";
+const endpoints = browserEndpoints();
+const api = endpoints.api;
 const labels: Record<ChoiceField, string> = {
   workflow: "任务流程",
   skills: "员工技能",
@@ -31,7 +34,7 @@ const labels: Record<ChoiceField, string> = {
 
 const test = base.extend<{ profile: BrowserProfile }>({
   profile: async ({ baseURL }, provide) => {
-    expect(baseURL).toBe("http://127.0.0.1:5173");
+    expect(baseURL).toBe(endpoints.web);
     await provide(await loadProfile());
   },
   storageState: async ({ profile }, provide) => {
@@ -135,31 +138,6 @@ function selectedReferences(
   }
 }
 
-async function authenticated(page: Page, profile: BrowserProfile): Promise<void> {
-  await page.goto("/account");
-  const response = await page.request.get(`${api}/api/v1/me`);
-  expect(response.status()).toBe(200);
-  const principal = record(await response.json());
-  expect(principal.actor_type).toBe("human");
-  expect(principal.principal_id).toBe(profile.principal_id);
-  if (principal.selected_tenant_id !== profile.tenant_id) {
-    if (!Array.isArray(principal.tenants)) throw new Error("m3.browser.tenant_unavailable");
-    const tenant = principal.tenants
-      .map(record)
-      .find((item) => item.tenant_id === profile.tenant_id);
-    if (!tenant || typeof tenant.name !== "string")
-      throw new Error("m3.browser.tenant_unavailable");
-    await choose(page, page.getByRole("combobox", { name: "当前租户", exact: true }), tenant.name);
-  }
-  await expect
-    .poll(async () => {
-      const actual = await page.request.get(`${api}/api/v1/me`);
-      if (actual.status() !== 200) return null;
-      return record(await actual.json()).selected_tenant_id;
-    })
-    .toBe(profile.tenant_id);
-}
-
 for (const role of roleKeys) {
   test(`${role}: real template, employee, saved draft, reload and immutable candidate`, async ({
     page,
@@ -174,7 +152,7 @@ for (const role of roleKeys) {
       if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method()))
         writes.push(new URL(request.url()).pathname);
     });
-    await authenticated(page, profile);
+    await authenticated(page, profile, endpoints);
     const region = page.getByRole("region", { name: "数字员工装配", exact: true });
     await expect(region.getByRole("heading", { name: "数字员工装配", exact: true })).toBeVisible();
     await region.getByRole("button", { name: "从模板创建员工", exact: true }).click();
@@ -302,7 +280,7 @@ for (const role of roleKeys) {
     if (role === "file_verify") {
       const concurrent = await page.context().newPage();
       try {
-        await authenticated(concurrent, profile);
+        await authenticated(concurrent, profile, endpoints);
         const other = await reopen(concurrent, runKey);
         const competingValue = `${escalationValue.trim()}\n${runKey}：并发已保存修订。`;
         await other

@@ -21,6 +21,7 @@ from gridcrew_temporal_workflows import DATA_CONVERTER, DigitalEmployeeTaskWorkf
 from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.constants import (
     TASK_CONTROL_TASK_QUEUE,
+    TASK_WORKFLOW_BUILD,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -101,7 +102,7 @@ class OpeningActivityProbe:
             run_generation=request.decision.inputs.context.run_generation,
             workflow_type=info.workflow_type,
             workflow_task_queue=TASK_WORKFLOW_TASK_QUEUE,
-            workflow_build_id=BUILD,
+            workflow_build_id=TASK_WORKFLOW_BUILD,
         )
         if self.tamper:
             request = request.model_copy(update={"plan_checksum": "f" * 64})

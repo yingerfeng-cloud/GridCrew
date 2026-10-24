@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
+  browserEndpoints,
   fieldKinds,
   loadProfile,
   loadSession,
@@ -15,6 +16,53 @@ import {
   record,
   roleKeys,
 } from "./profile.mts";
+
+await test("browser origins default together without opening files or services", () => {
+  assert.deepEqual(browserEndpoints({}), {
+    web: "http://127.0.0.1:5173",
+    api: "http://127.0.0.1:8000",
+  });
+});
+
+await test("owned runtime can select its explicit pair of dedicated loopback ports", () => {
+  assert.deepEqual(
+    browserEndpoints({
+      GRIDCREW_M3_BROWSER_WEB_BASE_URL: "http://127.0.0.1:52219",
+      GRIDCREW_M3_BROWSER_API_BASE_URL: "http://127.0.0.1:36556",
+    }),
+    { web: "http://127.0.0.1:52219", api: "http://127.0.0.1:36556" },
+  );
+});
+
+for (const [name, web, api] of [
+  ["missing API", "http://127.0.0.1:52219", undefined],
+  ["missing Web", undefined, "http://127.0.0.1:36556"],
+  ["same endpoint", "http://127.0.0.1:52219", "http://127.0.0.1:52219"],
+  ["outside host", "http://example.com:52219", "http://127.0.0.1:36556"],
+  ["DNS loopback alias", "http://localhost:52219", "http://127.0.0.1:36556"],
+  ["missing HTTP port", "http://127.0.0.1", "http://127.0.0.1:36556"],
+  ["privileged port", "http://127.0.0.1:22", "http://127.0.0.1:36556"],
+  ["invalid port", "http://127.0.0.1:65536", "http://127.0.0.1:36556"],
+  ["credentials", "http://synthetic:private@127.0.0.1:52219", "http://127.0.0.1:36556"],
+  ["path", "http://127.0.0.1:52219/account", "http://127.0.0.1:36556"],
+  ["query", "http://127.0.0.1:52219?private=marker", "http://127.0.0.1:36556"],
+  ["fragment", "http://127.0.0.1:52219#marker", "http://127.0.0.1:36556"],
+  ["unreviewed secure cookie mode", "https://127.0.0.1:52219", "http://127.0.0.1:36556"],
+  ["noncanonical slash", "http://127.0.0.1:52219/", "http://127.0.0.1:36556"],
+  ["noncanonical port", "http://127.0.0.1:052219", "http://127.0.0.1:36556"],
+  ["API host outside loopback", "http://127.0.0.1:52219", "http://example.com:36556"],
+] as const) {
+  await test(`browser rejects ${name} before service access`, () => {
+    assert.throws(
+      () =>
+        browserEndpoints({
+          GRIDCREW_M3_BROWSER_WEB_BASE_URL: web,
+          GRIDCREW_M3_BROWSER_API_BASE_URL: api,
+        }),
+      { message: "m3.browser.private_configuration_rejected" },
+    );
+  });
+}
 
 function vector() {
   const tenant = randomUUID();

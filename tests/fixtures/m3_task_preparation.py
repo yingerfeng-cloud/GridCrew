@@ -66,6 +66,8 @@ class TaskPreparationFixture:
         self,
         monkeypatch: pytest.MonkeyPatch,
         purpose: Literal["formal", "evaluation", "sandbox"] = "sandbox",
+        *,
+        workflow_build_id: str | None = None,
     ) -> None:
         self.d = DecisionFixture()
         m = self.d.m
@@ -84,6 +86,8 @@ class TaskPreparationFixture:
         )
         ref["checksum"] = self.model.checksum
         m.body["workflow"]["type"] = BUILTIN_TASK_WORKFLOW
+        if workflow_build_id is not None:
+            m.body["workflow"]["build_id"] = workflow_build_id
         m.rebind()
         c = m.request.context
         self.now = datetime.now(UTC)

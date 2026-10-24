@@ -177,11 +177,11 @@ class PublicationSessionPort:
             return self.session.execute(text("SELECT 1"))
         result = self.session.execute(query, params)
         if getattr(query, "is_select", False):
-            rows = result.all()
-            for row in rows:
+            frozen = result.freeze()
+            for row in frozen().all():
                 for value in row:
                     self.normalize(value)
-            return SimpleNamespace(all=lambda: rows, one_or_none=lambda: rows[0] if rows else None)
+            return frozen()
         return result
 
     async def scalar(self, query: Any) -> Any:

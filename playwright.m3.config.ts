@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
+import { browserEndpoints } from "./tests/e2e-m3/profile.mts";
+
 // A new private output directory for every invocation; never erase a prior run.
 process.umask(0o077);
 
@@ -16,7 +18,7 @@ export default defineConfig({
   outputDir: `.tools/m3-browser-${randomUUID()}`,
   preserveOutput: "always",
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: browserEndpoints().web,
     trace: "off",
     screenshot: "off",
     video: "off",

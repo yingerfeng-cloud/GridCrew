@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import cast
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4, uuid5
 
 import pytest
@@ -37,6 +37,7 @@ from gridcrew_persistence.capability_publication import (
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
+from gridcrew_persistence.task_delivery_authorizations import SqlTaskDeliveryAuthorizations
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_approved_execution import approved_step
@@ -67,6 +68,7 @@ async def test_approval_output_cap_is_rechecked_before_artifact_creation_or_uplo
     if stage == "delivery":
         reader = SqlTaskAgentDeliveryReader(sessions, f.producer, native)
         outputs = SimpleNamespace(_delivery=reader)
+        authorization_writer = Mock(spec=SqlTaskDeliveryAuthorizations)
         publisher = SqlTaskAgentDeliveryPublisher(
             sessions,
             reader,
@@ -74,6 +76,7 @@ async def test_approval_output_cap_is_rechecked_before_artifact_creation_or_uplo
             authorization,
             collector,
             cast(ArtifactService, artifacts),
+            authorizations=cast(SqlTaskDeliveryAuthorizations, authorization_writer),
         )
         publisher._assembler = SimpleNamespace(  # type: ignore[assignment]
             prepare=AsyncMock(return_value=SimpleNamespace(content=b"xx"))
@@ -105,6 +108,7 @@ async def test_approval_output_cap_is_rechecked_before_artifact_creation_or_uplo
         )
         with pytest.raises(InvalidMutation, match="approval condition"):
             await publisher.deliver(request)
+        assert authorization_writer.mock_calls == []
     else:
         request_step = (
             TaskAgentNestedToolRequest(parent=parent, tool=f.d.tool)
