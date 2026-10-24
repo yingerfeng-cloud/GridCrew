@@ -5,11 +5,22 @@ from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
-from gridcrew_application import IdempotencyConflict, InvalidMutation, MutationMetadata
+from gridcrew_application import (
+    IdempotencyConflict,
+    InvalidMutation,
+    MutationMetadata,
+    ResourceNotFound,
+)
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
-from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
+from gridcrew_contracts.model_preparation import (
+    EstimatedModelPreparationDocument,
+    ModelPreparationDocument,
+    ModelPreparationFacts,
+    ModelTargetQuotePin,
+)
+from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import ModelAccountAccessDocument, ModelAccountPriceDocument
 from gridcrew_contracts.model_usage import (
     USAGE_KIND,
@@ -28,6 +39,8 @@ from gridcrew_persistence.model_observations import (
     bound_send,
     receipt_checksum,
 )
+from gridcrew_persistence.model_reference_quotes import KIND as REFERENCE_KIND
+from gridcrew_persistence.model_reference_quotes import SqlModelReferenceQuotes
 from gridcrew_persistence.models import ActivityOperation, Evidence
 
 
@@ -35,13 +48,20 @@ from gridcrew_persistence.models import ActivityOperation, Evidence
 class _Quote:
     preparation_checksum: str | None
     pin: ModelTargetQuotePin | None
-    price: ModelAccountPriceDocument | None
+    price: ModelAccountPriceDocument | ModelReferencePriceDocument | None
     reason: UsageReason
 
 
 class SqlModelUsageEstimates:
-    def __init__(self, observations: SqlModelTransportObservations) -> None:
+    def __init__(
+        self,
+        observations: SqlModelTransportObservations,
+        *,
+        estimated_inputs_enabled: bool = False,
+        references: SqlModelReferenceQuotes | None = None,
+    ) -> None:
         self._observations = observations
+        self._estimated_inputs_enabled, self._references = estimated_inputs_enabled, references
 
     async def _quote(
         self,
@@ -56,9 +76,17 @@ class SqlModelUsageEstimates:
         if operation is None or operation.external_receipt is None:
             return _Quote(None, None, None, "usage.preparation_unavailable")
         try:
-            prepared = ModelPreparationDocument.model_validate_json(
-                json.dumps(operation.external_receipt), strict=True
-            )
+            prepared: ModelPreparationFacts
+            if operation.external_receipt.get("profile") == "gridcrew.model.preparation.v2":
+                if self._estimated_inputs_enabled is not True:
+                    raise ValueError("Estimated model preparation is disabled")
+                prepared = EstimatedModelPreparationDocument.model_validate_json(
+                    json.dumps(operation.external_receipt), strict=True
+                )
+            else:
+                prepared = ModelPreparationDocument.model_validate_json(
+                    json.dumps(operation.external_receipt), strict=True
+                )
         except ValueError:
             return _Quote(None, None, None, "usage.preparation_invalid")
         sha = payload_checksum(prepared.model_dump(mode="json"))
@@ -110,6 +138,18 @@ class SqlModelUsageEstimates:
             access_doc = ModelAccountAccessDocument.model_validate_json(
                 json.dumps(access.verification_details), strict=True
             )
+            if price.source_kind == REFERENCE_KIND:
+                if self._references is None:
+                    return _Quote(sha, pin, None, "usage.quote_invalid")
+                try:
+                    _, reference = await self._references.read(
+                        session, request, send.target, access, access_doc, pin, at=send.sent_at
+                    )
+                except (InvalidMutation, ResourceNotFound):
+                    return _Quote(sha, pin, None, "usage.quote_invalid")
+                if reference.input_tokens_upper_inclusive < request.max_input_tokens:
+                    return _Quote(sha, pin, None, "usage.quote_invalid")
+                return _Quote(sha, pin, reference, "usage.estimated_from_pinned_quote")
             quote = ModelAccountPriceDocument.model_validate_json(
                 json.dumps(price.verification_details), strict=True
             )
@@ -189,6 +229,10 @@ class SqlModelUsageEstimates:
             or usage.output_tokens > request.max_output_tokens
         ):
             reason = "usage.limit_exceeded"
+        elif isinstance(quote.price, ModelReferencePriceDocument) and (
+            receipt.actual_model != context.send.target.model
+        ):
+            reason = "usage.quote_invalid"
         elif quote.price is not None:
             amount = estimate_observed_usage(
                 input_tokens=usage.input_tokens,

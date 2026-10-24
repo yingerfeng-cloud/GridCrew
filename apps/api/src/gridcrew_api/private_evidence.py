@@ -8,7 +8,9 @@ from gridcrew_contracts.file_tool_authorizations import FileToolAuthorizationDoc
 from gridcrew_contracts.model_authorizations import ModelAuthorizationDocument
 from gridcrew_contracts.model_calibration import CalibrationInputDocument, CalibrationOutputDocument
 from gridcrew_contracts.model_charges import ModelChargeDocument
+from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
 from gridcrew_contracts.model_observations import ModelObservationDocument
+from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
@@ -26,6 +28,8 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_calibration_output_v1": CalibrationOutputDocument,
     "model_transport_observation_v1": ModelObservationDocument,
     "model_input_envelope_v1": ModelInputEnvelopeDocument,
+    "model_input_envelope_v2": EstimatedModelInputEnvelopeDocument,
+    "model_public_reference_price_v1": ModelReferencePriceDocument,
     "model_send_authorization_v1": ModelAuthorizationDocument,
     "tool_send_authorization_v1": DocumentToolAuthorizationDocument,
     "file_tool_read_authorization_v1": FileToolAuthorizationDocument,

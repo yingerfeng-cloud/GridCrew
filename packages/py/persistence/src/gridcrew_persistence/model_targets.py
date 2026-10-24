@@ -13,6 +13,7 @@ from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_preparation import ModelTargetQuotePin, read_model_preparation
+from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
     ModelAccountPriceDocument,
@@ -26,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
+from gridcrew_persistence.model_reference_quotes import SqlModelReferenceQuotes
 from gridcrew_persistence.models import ActivityOperation, Evidence
 
 Doc = TypeVar("Doc", ModelAccountAccessDocument, ModelAccountPriceDocument)
@@ -39,10 +41,15 @@ class ModelFundingQuote:
 
 class SqlModelTargetProof:
     def __init__(
-        self, inventory: ModelTargetInventory, *, estimated_inputs_enabled: bool = False
+        self,
+        inventory: ModelTargetInventory,
+        *,
+        estimated_inputs_enabled: bool = False,
+        references: SqlModelReferenceQuotes | None = None,
     ) -> None:
         self._inventory = inventory
         self._estimated_inputs_enabled = estimated_inputs_enabled
+        self._references = references
 
     def require_preparation_enabled(self) -> None:
         if not self._inventory.calls_enabled:
@@ -204,7 +211,7 @@ class SqlModelTargetProof:
                 raise InvalidMutation(
                     "Pinned account target differs from its current exact snapshot"
                 )
-            access, _ = await self._document(
+            access, access_doc = await self._document(
                 session,
                 request,
                 target,
@@ -212,14 +219,23 @@ class SqlModelTargetProof:
                 ModelAccountAccessDocument,
                 identity=pin.access_evidence_id if pin else None,
             )
-            price, quote = await self._document(
-                session,
-                request,
-                target,
-                "model_account_price_v1",
-                ModelAccountPriceDocument,
-                identity=pin.price_evidence_id if pin else None,
-            )
+            reference = None
+            if self._references is not None:
+                reference = await self._references.resolve(
+                    session, request, target, access, access_doc, pin
+                )
+            quote: ModelAccountPriceDocument | ModelReferencePriceDocument
+            if reference is not None:
+                price, quote = reference
+            else:
+                price, quote = await self._document(
+                    session,
+                    request,
+                    target,
+                    "model_account_price_v1",
+                    ModelAccountPriceDocument,
+                    identity=pin.price_evidence_id if pin else None,
+                )
             if (
                 quote.access_evidence_checksum != access.checksum
                 or quote.input_tokens_upper_inclusive < request.max_input_tokens

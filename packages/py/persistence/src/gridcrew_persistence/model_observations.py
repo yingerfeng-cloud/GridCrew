@@ -26,7 +26,12 @@ from gridcrew_application.artifacts import StoredObjectMetadata
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_application.policy import Action, AuthorizationService
-from gridcrew_contracts.gateways import CallCost, ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.gateways import (
+    CallCost,
+    ModelCallInputs,
+    ModelCallReceipt,
+    ModelCallRequest,
+)
 from gridcrew_contracts.model_observations import (
     ModelObservationDocument,
     ModelSendSnapshot,
@@ -106,7 +111,7 @@ async def model_collector_context(
     session: AsyncSession,
     authorization: AuthorizationService,
     subject: AuthorizationSubject,
-    request: ModelCallRequest,
+    request: ModelCallInputs | ModelCallRequest,
 ) -> tuple[ActorContext, Task, tuple[str, ...]]:
     """Current exact Task scope for an independent internal Evidence collector."""
     if (

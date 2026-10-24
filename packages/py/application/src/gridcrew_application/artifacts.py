@@ -602,6 +602,7 @@ class ArtifactService:
             "model_calibration_output_v1",
             "model_input_envelope_v1",
             "model_input_envelope_v2",
+            "model_public_reference_price_v1",
             "model_send_authorization_v1",
             "tool_send_authorization_v1",
             "file_tool_read_authorization_v1",

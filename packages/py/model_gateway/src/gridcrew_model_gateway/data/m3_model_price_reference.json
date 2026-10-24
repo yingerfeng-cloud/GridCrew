@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-12",
+  "status": "reviewed_public_reference_not_account_verified",
+  "currency": "CNY",
+  "unit": "per_1000000_tokens",
+  "model_calls": 0,
+  "account_authentication_verified": false,
+  "account_model_access_verified": false,
+  "account_billing_verified": false,
+  "quotes": [
+    {
+      "price_version": "bailian-cn-flash-reference-20261012-v1",
+      "provider_profile": "bailian_cn_chat_v1",
+      "model": "qwen3.7-flash-2026-07-15",
+      "region": "cn-beijing",
+      "interface": "chat_completions",
+      "input_modality": "text",
+      "output_modality": "text",
+      "thinking": "disabled",
+      "inference_tier": "standard_online",
+      "input_tokens_lower_exclusive": 0,
+      "input_tokens_upper_inclusive": 32000,
+      "input_cny_per_million": "0.20",
+      "output_cny_per_million": "0.80",
+      "batch_discount_assumed": false,
+      "cache_discount_assumed": false,
+      "explicit_cache_creation_allowed": false,
+      "free_credit_assumed": false,
+      "source_url": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "model_source_url": "https://help.aliyun.com/zh/model-studio/qwen3-7-flash",
+      "source_method": "readable_official_document",
+      "higher_input_tiers": [
+        {
+          "input_tokens_lower_exclusive": 32000,
+          "input_tokens_upper_inclusive": 256000,
+          "input_cny_per_million": "0.60",
+          "output_cny_per_million": "2.40",
+          "m3_current_input_cap_allows_this_tier": false
+        },
+        {
+          "input_tokens_lower_exclusive": 256000,
+          "input_tokens_upper_inclusive": 1000000,
+          "input_cny_per_million": "1.20",
+          "output_cny_per_million": "4.80",
+          "m3_current_input_cap_allows_this_tier": false
+        }
+      ]
+    },
+    {
+      "price_version": "ark-cn-lite-standard-reference-20261012-v1",
+      "provider_profile": "ark_cn_chat_v3",
+      "model": "doubao-seed-2-1-lite-260915",
+      "pricing_series": "doubao-seed-2.1-lite",
+      "region": "cn-beijing",
+      "interface": "chat_completions",
+      "input_modality": "text",
+      "output_modality": "text",
+      "thinking": "disabled",
+      "inference_tier": "standard_online",
+      "input_tokens_lower_inclusive": 0,
+      "input_tokens_upper_inclusive": 1024000,
+      "input_cny_per_million": "0.80",
+      "output_cny_per_million": "2.70",
+      "batch_discount_assumed": false,
+      "cache_discount_assumed": false,
+      "explicit_cache_creation_allowed": false,
+      "free_credit_assumed": false,
+      "source_url": "https://docs.volcengine.com/docs/ark/model-pricing?lang=en&redirect=1",
+      "model_source_url": "https://docs.volcengine.com/docs/ark/model-list?lang=en",
+      "source_method": "official_search_index_with_complete_table_header",
+      "direct_dynamic_page_verified": false,
+      "account_date_model_to_price_mapping_verified": false,
+      "excluded_other_tiers": ["low_latency", "low_priority", "batch", "audio", "fine_tuned"]
+    }
+  ],
+  "comparison_only": [
+    {
+      "model": "qwen3.7-plus-2026-05-26",
+      "input_cny_per_million": "2.00",
+      "output_cny_per_million": "8.00",
+      "input_tokens_upper_inclusive": 256000,
+      "source_url": "https://help.aliyun.com/zh/model-studio/model-pricing"
+    },
+    {
+      "model": "doubao-seed-2-1-pro-260915",
+      "pricing_series": "doubao-seed-2.1-pro",
+      "input_cny_per_million": "6.00",
+      "output_cny_per_million": "30.00",
+      "inference_tier": "standard_online",
+      "source_url": "https://docs.volcengine.com/docs/ark/model-pricing?lang=en&redirect=1"
+    }
+  ],
+  "usage_rule": "Reference rates estimate cost and reservations; actual billed cost remains unknown until provider billing evidence. Quote presence does not enable calls or freeze S0.",
+  "before_first_model_request": [
+    "Verify account model access and the exact model-to-billing mapping.",
+    "Bind the selected quote, authorized egress, attempt/token/time caps and candidate evaluation rules to the frozen policy.",
+    "Implement and verify the Model Gateway runtime budget ledger and egress checks.",
+    "Keep calls disabled until the applicable execution gates are satisfied."
+  ]
+}
