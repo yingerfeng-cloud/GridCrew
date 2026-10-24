@@ -203,12 +203,12 @@ class SqlModelUsageEstimates:
             return _Quote(sha, pin, None, "usage.quote_invalid")
         return _Quote(sha, pin, quote, "usage.estimated_from_pinned_quote")
 
-    async def record(
+    async def _document(
         self,
         session: AsyncSession,
         request: ModelCallRequest,
         receipt: ModelCallReceipt,
-    ) -> UUID:
+    ) -> tuple[ModelUsageEstimateDocument, VerifiedModelObservation]:
         # The source reader rechecks actual send, scope, collector, original accounts,
         # immutable observation and the bounded stored response bytes. No model call.
         observed = await self._observations.read_observation(session, request, receipt)
@@ -263,24 +263,30 @@ class SqlModelUsageEstimates:
             collector_principal_id=observed.grant.context.principal_id,
             observed_at=context.observed_at,
         )
+        return document, observed
+
+    async def _existing(
+        self, session: AsyncSession, document: ModelUsageEstimateDocument
+    ) -> Evidence | None:
+        c = document.scope
         details = document.model_dump(mode="json")
         digest, identity = payload_checksum(details), document.evidence_id()
         previous = await session.get(Evidence, identity)
         expected = (
-            c.scope.tenant_id,
-            c.scope.organization_id,
-            c.scope.workspace_id,
+            c.tenant_id,
+            c.organization_id,
+            c.workspace_id,
             USAGE_KIND,
             USAGE_SOURCE,
             str(identity),
-            context.send.target.model,
-            context.observed_at,
-            context.observed_at,
+            document.target.model,
+            document.observed_at,
+            document.observed_at,
             digest,
             "verified",
             details,
             1,
-            observed.grant.context.principal_id,
+            document.collector_principal_id,
         )
         if previous is not None:
             if (
@@ -302,7 +308,28 @@ class SqlModelUsageEstimates:
                 raise IdempotencyConflict(
                     "Recorded usage estimate differs from its original source"
                 )
-            return identity
+        return previous
+
+    async def read(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> tuple[ModelUsageEstimateDocument, VerifiedModelObservation, Evidence]:
+        """Recompute an existing proof without creating missing usage or budget facts."""
+        document, observed = await self._document(session, request, receipt)
+        row = await self._existing(session, document)
+        if row is None:
+            raise InvalidMutation("Test cost requires its original recorded usage proof")
+        return document, observed, row
+
+    async def record(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> UUID:
+        document, observed = await self._document(session, request, receipt)
+        previous = await self._existing(session, document)
+        if previous is not None:
+            return previous.id
+        context, c = observed.context, request.context
+        details = document.model_dump(mode="json")
+        digest, identity = payload_checksum(details), document.evidence_id()
         call, _ = await bound_send(session, request, context.send.call_id, receipt.attempt)
         grant = await self._observations._grant(session, request, call)
         if grant.context != observed.grant.context or set(grant.account_ids) != set(
@@ -349,7 +376,7 @@ class SqlModelUsageEstimates:
                 "status": document.status,
                 "estimated_amount_cny": details["estimated_amount_cny"],
                 "actual_cost_status": "unknown",
-                "reason_code": reason,
+                "reason_code": document.reason_code,
                 "checksum": digest,
             },
             before=None,

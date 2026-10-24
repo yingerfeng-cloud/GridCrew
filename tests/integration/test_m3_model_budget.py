@@ -22,6 +22,7 @@ from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
     ModelBudgetPool,
     ModelBudgetReservation,
+    ModelBudgetSettlement,
 )
 from gridcrew_persistence.models import ActivityOperation, Evidence, Task
 from sqlalchemy import select, text
@@ -73,8 +74,10 @@ class Admission:
         return self.grant
 
 
+@pytest.mark.parametrize("calculation", [False, True])
 async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_history(
     context: Context,
+    calculation: bool,
 ) -> None:
     ctx = context
     sessions = async_sessionmaker(ctx.engine, expire_on_commit=False)
@@ -148,6 +151,9 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
                 state="claimed",
                 first_run_id="unexecuted-budget-fixture",
                 attempt_count=0,
+                external_receipt={"profile": "gridcrew.model.preparation.v2"}
+                if calculation
+                else None,
             )
             for identity in operations
         )
@@ -210,7 +216,7 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
     with pytest.raises(InvalidMutation):
         await ledger.release_unsent(ctx.ids["tenant"], admitted[0], request_hash)
     await ledger.release_unsent(ctx.ids["tenant"], admitted[1], request_hash)
-    evidence_ids = tuple(uuid4() for _ in range(3))
+    evidence_ids = tuple(uuid4() for _ in range(4))
     async with sessions() as session, session.begin():
         # Real rows, synthetic fee facts: byte-identical separate verified proofs are not hidden.
         session.add_all(
@@ -231,6 +237,25 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
             )
             for identity in evidence_ids
         )
+    if calculation:
+        # Native counter/trigger test only: prior calculation producer is a trusted double.
+        async with sessions() as session, session.begin():
+            row = await session.get(ModelBudgetReservation, original.id)
+            assert row is not None
+            row.state = "settled"
+            session.add(
+                ModelBudgetSettlement(
+                    id=uuid4(),
+                    tenant_id=ctx.ids["tenant"],
+                    reservation_id=row.id,
+                    kind="test_calculation",
+                    amount=Decimal("0.05"),
+                    evidence_id=evidence_ids[3],
+                    proof_hash="b" * 64,
+                )
+            )
+            for a in await session.scalars(select(ModelBudgetAccount)):
+                a.held_amount, a.settled_amount = Decimal("0"), Decimal("0.05")
     assert (
         await ledger.record_charge(
             ctx.ids["tenant"], admitted[0], request_hash, evidence_ids[0], Decimal("0.45")

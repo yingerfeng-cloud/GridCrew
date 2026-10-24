@@ -31,7 +31,7 @@ from gridcrew_persistence.model_budget_models import (
 )
 from gridcrew_persistence.models import ActivityOperation, Task
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
-from sqlalchemy import Column, MetaData, Table, create_engine, insert, update
+from sqlalchemy import JSON, Column, MetaData, Table, create_engine, insert, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Session
 
@@ -81,6 +81,7 @@ class FundingSqlPort:
                     "target_id",
                     "request_hash",
                     "updated_at",
+                    "external_receipt",
                 },
             ),
             (Task, {"id", "tenant_id", "employee_release_id"}),
@@ -88,7 +89,11 @@ class FundingSqlPort:
             Table(
                 model.__tablename__,
                 schema,
-                *[Column(c.name, c.type) for c in model.__table__.columns if c.name in names],
+                *[
+                    Column(c.name, JSON() if c.name == "external_receipt" else c.type)
+                    for c in model.__table__.columns
+                    if c.name in names
+                ],
             )
         schema.create_all(self.engine)
         self.schema = schema

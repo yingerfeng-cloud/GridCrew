@@ -13,6 +13,7 @@ from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
+from gridcrew_contracts.model_test_costs import ModelTestCostDocument
 from gridcrew_contracts.model_usage import ModelUsageEstimateDocument
 from gridcrew_contracts.publication_authorizations import PublicationAuthorizationDocument
 from gridcrew_contracts.task_agent_compensation import TaskAgentCompensationEvidence
@@ -37,6 +38,7 @@ _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "approval_decision_authorization_v1": ApprovalDecisionAuthorizationDocument,
     "agent_decision_validation_v1": AgentDecisionEvidenceDocument,
     "model_usage_estimate_v1": ModelUsageEstimateDocument,
+    "model_test_cost_v1": ModelTestCostDocument,
     "model_account_charge_v1": ModelChargeDocument,
     "model_structured_repair_v1": ModelRepairDocument,
     "task_publication_preview_v1": TaskPublicationPreviewEvidence,
@@ -73,6 +75,7 @@ _PUBLIC_FIELDS = frozenset(
         "payload_checksum",
         "status",
         "estimated_amount_cny",
+        "calculated_amount_cny",
         "actual_cost_status",
         "actual_amount_cny",
         "currency",

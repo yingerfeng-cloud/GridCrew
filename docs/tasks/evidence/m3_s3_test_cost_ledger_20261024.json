@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "27230727bddc53f6dcbb58c9ddd4bb8a0a6189c6",
+  "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+  "checks_complete": true,
+  "pending_checks": [],
+  "checks": [
+    {
+      "name": "target",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-target/result.json",
+      "result_sha256": "679cc65f4dbd4547d100999b51db0f051bd51416859ffbfac41a0904888cd6c7",
+      "stdout_sha256": "34aa7d46974b9013bfa801f3e1a59018f8503d519d4f1b90e6f86fbcbe1e1524",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/persistence/tests/test_model_test_costs.py",
+        "tests/test_m3_model_test_cost_reconciliation.py",
+        "tests/test_m3_test_cost_schema.py",
+        "packages/py/domain/tests/test_model_budget.py",
+        "tests/test_m3_model_charges.py",
+        "tests/test_m3_budget_observation.py",
+        "tests/test_m3_model_usage.py",
+        "tests/test_m3_publication_funding.py",
+        "tests/test_m3_evaluation_costs.py",
+        "tests/test_m3_evaluation_cost_service.py",
+        "tests/test_m3_calibration_schema.py",
+        "packages/py/persistence/tests/test_model_budget_admission.py",
+        "packages/py/persistence/tests/test_task_model_budget_admission.py",
+        "packages/py/persistence/tests/test_model_budget_enrollment.py",
+        "packages/py/persistence/tests/test_model_budget_accounts.py",
+        "packages/py/persistence/tests/test_model_reference_usage.py",
+        "packages/py/persistence/tests/test_model_reference_quotes.py",
+        "packages/py/persistence/tests/test_sql_model_targets.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-target/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-target/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-target/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 106.723,
+      "actual_results_sha256": "86acc7f973046deb54218c238929c8b2d9c0ab3b103b270eaa550b69969c1e28",
+      "actual_junit_sha256": "d243041778f5f34e670ed37cd239ed650e5d347c1165587dd9d8596472c97cd3"
+    },
+    {
+      "name": "types",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-types/result.json",
+      "result_sha256": "87432bb8499f1f32790fd170847a1c84bd68bcf5441a6395a9e1a1753df90a09",
+      "stdout_sha256": "48b3647c1dd1392b6f7cb93bc80c47016151d1fe84f96529223e42277c42a4c7",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.174
+    },
+    {
+      "name": "lint",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-lint/result.json",
+      "result_sha256": "1356440f8258b534652a61e810d07ad3bbb2e18bb7d059f3029f94a1c7dbb807",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.214
+    },
+    {
+      "name": "format",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-format/result.json",
+      "result_sha256": "b1826ca081bad246c80b4f69d3ee44f5016cab5278a8f98a50ac94c4df5865b8",
+      "stdout_sha256": "d51370adb5d76a4cdac4cc5a5f77d666053d39f6cfbf1eaee15cd632a1bcb111",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.214
+    },
+    {
+      "name": "contracts",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-contracts/result.json",
+      "result_sha256": "0d3541507626a5bc9d6041f8e9ac07d992e3252b962913fbb2aa8a980c306a87",
+      "stdout_sha256": "6e2fdab8725449a46dab4fc75fbc5f9d89ed7a510e1c5be5f09d2d6397590c76",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.174
+    },
+    {
+      "name": "freeze",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-freeze/result.json",
+      "result_sha256": "5df8b287ef8ce218dcd867bd71fa584331fb99b87c670795c024310e85d107b8",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.303
+    },
+    {
+      "name": "baseline",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-baseline/result.json",
+      "result_sha256": "dec3d6e851afabb1a224e986139fdc70a265df3aad7632839503140e53eb3f19",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 37.88
+    },
+    {
+      "name": "security",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-test-cost-final-security/result.json",
+      "result_sha256": "0bdf87f4fce9ea69ddce9c68aff19621450e297c537e0798a639aaf0db997933",
+      "stdout_sha256": "2511d9f0856f74a48079ed39829c332f309ca36dde2d4dbe9d168a21c5e4cf1b",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ba9284544ee65524201cc30712f5e64bd8dfda7d82adc89eb06c31ecaac92ada",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.81
+    }
+  ],
+  "python_unique_passed": 348,
+  "new_test_cost_cases_passed": 33,
+  "changed_executable_files": {
+    "apps/api/src/gridcrew_api/private_evidence.py": "9c73c7d44541c8cac0eaf770feb81336a29ed5cb906af3a6e04e083ab0e4d212",
+    "migrations/versions/0054_m3_test_cost_basis.py": "5c1ef28a434bbd3361c799caf16bea65822f08e86244564e060a51852f38a0b8",
+    "packages/py/application/src/gridcrew_application/artifacts.py": "c6eeec1062aa58b7f1461d3c35ebba50459b6cef05ca562c28eb374a2dca55cb",
+    "packages/py/contracts/src/gridcrew_contracts/model_test_costs.py": "86875a6de7d942d39964f41c1ffda8791c0fcf1ddc43c7d1ba933d8c03ba512f",
+    "packages/py/domain/src/gridcrew_domain/model_budget.py": "e93abd2ce0586733f6cfbd8e6afb6e79bec6292577ffeeb25421ad72b5b878d0",
+    "packages/py/persistence/src/gridcrew_persistence/model_budget.py": "8e295d30a04f1902ecb56c1a17731ac8bd5a89f2047c5dd231f0da3a18f1b9ab",
+    "packages/py/persistence/src/gridcrew_persistence/model_budget_models.py": "b1bc287c9a7dc13cc00ded8ed078b67d2a669fcb20f32cb448dae9bada08f1c9",
+    "packages/py/persistence/src/gridcrew_persistence/model_charges.py": "041c2961baddfe2ebdda118b0404392da2aa974a55d4a87d2c47094418e9bde7",
+    "packages/py/persistence/src/gridcrew_persistence/model_closed_task.py": "9f20e860f033a1b0f891e75abd63479d71005791beb661fa17a5c14d705ac453",
+    "packages/py/persistence/src/gridcrew_persistence/model_test_costs.py": "78aa63843e8131afc4f0ac97d4c81fb98be7884bc6ef10686f3e075ae8f10f9d",
+    "packages/py/persistence/src/gridcrew_persistence/model_usage.py": "c109d56c6185eaba1d2c55088c4ea353b096194bf0475926ce55b5aa1eafaf3c",
+    "packages/py/persistence/src/gridcrew_persistence/publication_funding.py": "b205d75e0b12446047184fce9b5c9d183b3877c8a963417f8cb85972ce27cb9c",
+    "packages/py/persistence/tests/test_model_test_costs.py": "df4973c402f2b6374b8ba8d50294c4992232102f705ea2625e345a8fa9128235",
+    "tests/fixtures/m3_publication_funding.py": "5476c515ec19cfd68d1ac7e426f55799334c242fdf410428805b66ee464d571a",
+    "tests/integration/test_m3_model_budget.py": "23d1198b82f673c186ce455a30e4dd6bc72c9eee878d57033e0f4c061cc60582",
+    "tests/test_m3_model_test_cost_reconciliation.py": "abf6bd10e2e1c19ade8d665cb1753047f01715084c9e7ab863d3714c69680ecd",
+    "tests/test_m3_publication_funding.py": "22fcd57ce092093c2b7da91cf1f44eed7dde73419bdf8394eee13df64b453240",
+    "tests/test_m3_test_cost_schema.py": "719ef717aa11949e747ba81b0b3607c4fdd55821de59e4d2dc1c38b3b1554b01"
+  },
+  "default_factory": {
+    "test_basis_enabled": false,
+    "constructors": [
+      {
+        "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+        "line": 194,
+        "constructor": "SqlModelBudgetLedger",
+        "test_basis_selected": false
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/employee_publications.py",
+        "line": 214,
+        "constructor": "SqlPublicationFundingReader",
+        "test_basis_selected": false
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_calibration.py",
+        "line": 95,
+        "constructor": "SqlModelBudgetLedger",
+        "test_basis_selected": false
+      }
+    ]
+  },
+  "same_ledger_test_settlement_prepared": true,
+  "actual_true_up_prepared": true,
+  "private_api_new_document_filtered": true,
+  "actual_bill_claimed": false,
+  "evaluation_reference_mode_integrated": false,
+  "formal_worker_activated": false,
+  "prepared_migration": "0054_m3_test_cost_basis",
+  "migration_applied": false,
+  "new_real_model_calls": 0,
+  "new_database_runs": 0,
+  "docker_runs": 0,
+  "frontend_runs": 0,
+  "application_worker_startups": 0,
+  "original_budget_cny": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1
+  },
+  "minimal_proposal_approved": false,
+  "full_m3_acceptance_claimed": false,
+  "scope": "optional same-ledger calculation/actual replacement and read-only funding projection; explicit SQL/blob/bill software doubles only",
+  "native_case_prepared_not_run": "tests/integration/test_m3_model_budget.py (two parameter values; prior original and new calculation branch)",
+  "phase": "S5 implementation; real S3-S7 evidence remains incomplete",
+  "earlier_checks_not_summed": [
+    "test-cost-initial",
+    "test-cost-second-target",
+    "test-cost-third-target",
+    "test-cost-fourth-target"
+  ]
+}

@@ -619,6 +619,7 @@ class ArtifactService:
             "task_agent_compensation_v1",
             "model_account_charge_v1",
             "model_usage_estimate_v1",
+            "model_test_cost_v1",
             "model_structured_repair_v1",
             "evaluation_journal_closing_v1",
             "evaluation_judgment_v1",

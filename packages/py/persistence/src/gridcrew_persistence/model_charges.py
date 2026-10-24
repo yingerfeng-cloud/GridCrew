@@ -25,6 +25,7 @@ from gridcrew_contracts.model_charges import (
     ModelChargeDocument,
     ModelChargeStatement,
 )
+from gridcrew_contracts.model_test_costs import ModelTestCostDocument
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.model_budget import money
 from sqlalchemy import select
@@ -38,6 +39,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallStoredReceipt,
 )
 from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_closed_task import closed_model_task
 from gridcrew_persistence.model_observations import (
     SqlModelTransportObservations,
     bound_send,
@@ -49,8 +51,6 @@ from gridcrew_persistence.models import (
     ArtifactEvidenceLink,
     ArtifactVersion,
     Evidence,
-    WorkflowExecutionChain,
-    WorkflowExecutionRun,
 )
 from gridcrew_persistence.selected_permissions import require_current_actions
 
@@ -182,37 +182,7 @@ class SqlModelChargeVerification:
         # Releasing the logical call's entire reservation is unsafe while the
         # original Task may start another native attempt. Keep holds until its
         # current final Run is closed, including cancellation and failed Tasks.
-        chain = await session.scalar(
-            select(WorkflowExecutionChain)
-            .where(
-                WorkflowExecutionChain.tenant_id == reservation.tenant_id,
-                WorkflowExecutionChain.task_id == c.owner_id,
-            )
-            .with_for_update()
-        )
-        runs = tuple(
-            await session.scalars(
-                select(WorkflowExecutionRun).where(
-                    WorkflowExecutionRun.tenant_id == reservation.tenant_id,
-                    WorkflowExecutionRun.task_id == c.owner_id,
-                )
-            )
-        )
-        if (
-            chain is None
-            or not runs
-            or any(r.close_status is None or r.closed_at is None for r in runs)
-            or not any(
-                r.run_id == chain.current_run_id
-                and r.run_generation == chain.current_generation
-                and r.close_status
-                in {"completed", "failed", "cancelled", "terminated", "timed_out"}
-                for r in runs
-            )
-        ):
-            raise InvalidMutation(
-                "Unfinished Task retains funds for later attempts or unknown charges"
-            )
+        await closed_model_task(session, reservation.tenant_id, c.owner_id)
         statement = await self._statement(session, evidence, doc)
         attempts = tuple(
             await session.scalars(
@@ -424,6 +394,25 @@ class SqlModelChargeVerification:
             previous = await session.get(Evidence, settlement.evidence_id)
             if previous is None:
                 raise InvalidMutation("Previous account settlement has no protected proof")
+            if settlement.kind == "test_calculation":
+                # A calculation has no invoice-entry keys and cannot satisfy primary billing.
+                from gridcrew_persistence.model_test_costs import test_cost_document
+
+                calculation: ModelTestCostDocument = test_cost_document(previous)
+                if (
+                    calculation.operation_id != doc.operation_id
+                    or calculation.task_id != doc.task_id
+                    or calculation.request_hash != doc.request_hash
+                    or calculation.reservation_id != reservation.id
+                    or calculation.scope != doc.scope
+                    or calculation.call_id != doc.call_id
+                    or calculation.calculated_amount_cny != settlement.amount
+                    or previous.checksum != settlement.proof_hash
+                ):
+                    raise InvalidMutation(
+                        "Previous test calculation differs from its original proof"
+                    )
+                continue
             original = charge_document(previous)
             if (
                 original.operation_id != doc.operation_id

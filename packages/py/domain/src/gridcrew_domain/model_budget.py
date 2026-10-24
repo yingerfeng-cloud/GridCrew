@@ -77,3 +77,13 @@ class BudgetBalance:
 
     def release_unsent(self, amount: Decimal) -> BudgetBalance:
         return self.settle(amount, Decimal("0"))
+
+    def replace_calculation(self, calculated: Decimal, actual: Decimal) -> BudgetBalance:
+        """Replace the budget basis once; both source records remain immutable."""
+        money(calculated)
+        money(actual)
+        if calculated > self.settled:
+            raise ValueError("calculated amount exceeds settled balance")
+        return BudgetBalance(
+            self.limit, self.held, _add(_add(self.settled, calculated.copy_negate()), actual)
+        )

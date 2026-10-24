@@ -186,9 +186,16 @@ class ModelBudgetSettlement(Base):
             unique=True,
             postgresql_where=text("kind = 'primary'"),
         ),
+        Index(
+            "uq_model_budget_test_calculation",
+            "tenant_id",
+            "reservation_id",
+            unique=True,
+            postgresql_where=text("kind = 'test_calculation'"),
+        ),
         CheckConstraint("proof_hash ~ '^[0-9a-f]{64}$'", name="ck_model_budget_proof_hash"),
         CheckConstraint(
-            "kind IN ('primary','additional','unsent_release')",
+            "kind IN ('primary','additional','unsent_release','test_calculation')",
             name="ck_model_budget_settlement_kind",
         ),
         CheckConstraint("amount >= 0", name="ck_model_budget_settlement_amount"),

@@ -84,6 +84,14 @@ class ReservationFact:
     sent_at: datetime | None
 
 
+class TestCostVerification(Protocol):
+    async def verify(
+        self, session: AsyncSession, reservation: ModelBudgetReservation
+    ) -> tuple[BudgetGrant, Evidence, Decimal]: ...
+
+    async def assert_available(self, session: AsyncSession, tenant: UUID) -> None: ...
+
+
 class SqlModelBudgetLedger:
     def __init__(
         self,
@@ -91,9 +99,11 @@ class SqlModelBudgetLedger:
         admission: BudgetAdmission,
         *,
         observation: ModelBudgetObservation | None = None,
+        test_costs: TestCostVerification | None = None,
     ) -> None:
         self._sessions, self._admission = sessions, admission
         self._observation = observation
+        self._test_costs = test_costs
 
     async def _operation(
         self, session: AsyncSession, tenant: UUID, operation_id: UUID, request_hash: str
@@ -203,6 +213,9 @@ class SqlModelBudgetLedger:
                 raise IdempotencyConflict("Existing reservation differs from this request")
             return _fact(existing)
         accounts = await self._accounts(session, tenant, grant.account_ids)
+        if self._test_costs is not None:
+            # The funding root is locked: an actual bill cannot race this check.
+            await self._test_costs.assert_available(session, tenant)
         # Calculate every balance before changing any ORM row.
         balances = []
         for account in accounts:
@@ -366,15 +379,38 @@ class SqlModelBudgetLedger:
                 ):
                     raise IdempotencyConflict("Receipt proof was reused with different cost")
                 return _fact(row)
-            if (additional and row.state != "settled") or (
-                not additional and row.state not in {"held", "pending"}
+            calculation = await session.scalar(
+                select(ModelBudgetSettlement).where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.reservation_id == row.id,
+                    ModelBudgetSettlement.kind == "test_calculation",
+                )
+            )
+            primary = await session.scalar(
+                select(ModelBudgetSettlement).where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.reservation_id == row.id,
+                    ModelBudgetSettlement.kind == "primary",
+                )
+            )
+            if (additional and (row.state != "settled" or primary is None)) or (
+                not additional
+                and (
+                    primary is not None
+                    or (
+                        row.state not in {"held", "pending"}
+                        and not (row.state == "settled" and calculation is not None)
+                    )
+                )
             ):
                 raise InvalidMutation("Charge kind does not match the settlement history")
             accounts = await self._accounts(session, tenant, linked)
             for account in accounts:
                 _set_balance(
                     account,
-                    _balance(account).settle(
+                    _balance(account).replace_calculation(calculation.amount, actual_amount)
+                    if calculation is not None and not additional
+                    else _balance(account).settle(
                         Decimal("0") if additional else row.amount, actual_amount
                     ),
                 )
@@ -412,6 +448,93 @@ class SqlModelBudgetLedger:
             except Exception:
                 _observation_unavailable()
         return result
+
+    async def record_test_cost(
+        self, tenant: UUID, operation_id: UUID, request_hash: str
+    ) -> ReservationFact:
+        """Resolve the original hold by a verified test calculation, never an actual bill."""
+        if self._test_costs is None:
+            raise InvalidMutation("Test cost settlement is disabled")
+        async with self._sessions() as session, session.begin():
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                {"key": f"model-budget:{tenant}:{operation_id}"},
+            )
+            row = await _reservation(session, tenant, operation_id)
+            if row.request_hash != request_hash:
+                raise IdempotencyConflict("Test calculation request hash differs")
+            grant, evidence, amount = await self._test_costs.verify(session, row)
+            amount = money(amount)
+            if evidence.tenant_id != tenant or grant.context.tenant_id != tenant:
+                raise InvalidMutation("Test calculation collector tenant differs")
+            operation = await session.get(ActivityOperation, (tenant, operation_id))
+            if operation is None or operation.request_hash != request_hash:
+                raise InvalidMutation("Test calculation operation differs")
+            await _scope(session, operation, grant)
+            linked = tuple(
+                await session.scalars(
+                    select(ModelBudgetReservationAccount.account_id).where(
+                        ModelBudgetReservationAccount.tenant_id == tenant,
+                        ModelBudgetReservationAccount.reservation_id == row.id,
+                    )
+                )
+            )
+            if len(linked) != 4 or len(set(linked)) != 4 or set(linked) != set(grant.account_ids):
+                raise InvalidMutation("Test calculation original account graph differs")
+            previous = await session.scalar(
+                select(ModelBudgetSettlement).where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.reservation_id == row.id,
+                    ModelBudgetSettlement.kind == "test_calculation",
+                )
+            )
+            if previous is not None:
+                if (previous.evidence_id, previous.proof_hash, previous.amount) != (
+                    evidence.id,
+                    evidence.checksum,
+                    amount,
+                ):
+                    raise IdempotencyConflict("Test calculation proof was reused differently")
+                return _fact(row)
+            primary = await session.scalar(
+                select(ModelBudgetSettlement).where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.reservation_id == row.id,
+                    ModelBudgetSettlement.kind == "primary",
+                )
+            )
+            accounts = await self._accounts(session, tenant, linked)
+            if primary is None:
+                if row.state not in {"held", "pending"}:
+                    raise InvalidMutation("Test calculation has no original unresolved hold")
+                balances = tuple(_balance(a).settle(row.amount, amount) for a in accounts)
+                for account, balance in zip(accounts, balances, strict=True):
+                    _set_balance(account, balance)
+            elif row.state != "settled":
+                raise InvalidMutation("Actual settlement state differs")
+            session.add(
+                ModelBudgetSettlement(
+                    id=uuid4(),
+                    tenant_id=tenant,
+                    reservation_id=row.id,
+                    kind="test_calculation",
+                    amount=amount,
+                    evidence_id=evidence.id,
+                    proof_hash=evidence.checksum,
+                )
+            )
+            row.state = "settled"
+            await _event(
+                session,
+                grant,
+                row,
+                "test_calculated",
+                calculated=amount,
+                proof_hash=hashlib.sha256(
+                    f"{evidence.id}:{evidence.checksum}".encode()
+                ).hexdigest(),
+            )
+            return _fact(row)
 
 
 def _observation_unavailable() -> None:
@@ -456,6 +579,7 @@ async def _event(
     actual: Decimal | None = None,
     *,
     proof_hash: str = "",
+    calculated: Decimal | None = None,
 ) -> None:
     identity = hashlib.sha256(f"{row.id}:{event}:{proof_hash}".encode()).hexdigest()
     if event != "reserved":
@@ -467,6 +591,8 @@ async def _event(
         "actual_amount": str(actual) if actual is not None else None,
         "proof_hash": proof_hash,
     }
+    if calculated is not None:
+        body.update(calculated_amount_cny=str(calculated), actual_cost_status="unknown")
     metadata = MutationMetadata(
         action=f"model_budget:{event}",
         reason="Controlled Model Gateway budget fact",
@@ -485,6 +611,11 @@ async def _event(
             "state": row.state,
             "amount": str(row.amount),
             "actual_amount": str(actual) if actual is not None else None,
+            **(
+                {"calculated_amount_cny": str(calculated), "actual_cost_status": "unknown"}
+                if calculated is not None
+                else {}
+            ),
         },
         before=None,
         organization_id=grant.organization_id,

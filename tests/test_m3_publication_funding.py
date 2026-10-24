@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import httpx
@@ -26,9 +26,11 @@ from gridcrew_persistence.model_budget_models import (
     ModelBudgetReservationAccount,
     ModelBudgetSettlement,
 )
+from gridcrew_persistence.model_test_costs import SqlModelTestCosts
+from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.models import ActivityOperation
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from tests.fixtures.m3_publication_funding import PublisherFixture
@@ -73,6 +75,50 @@ async def test_ledger_is_recomputed_without_mutation_and_never_returns_other_tas
     assert sum(q.startswith("SET TRANSACTION") for q in f.sql.queries) == 2
     with f.sql.engine.connect() as connection:
         assert connection.execute(select(ModelBudgetAccount.__table__)).all() == before
+
+
+@pytest.mark.parametrize("actual", [None, "0.1", "0.6"])
+async def test_explicit_test_basis_uses_same_accounts_without_counting_both_sources(
+    f: PublisherFixture,
+    actual: str | None,
+) -> None:
+    mutate(f, update(ModelBudgetSettlement).values(kind="test_calculation"))
+    mutate(
+        f,
+        update(ActivityOperation).values(
+            external_receipt={"profile": "gridcrew.model.preparation.v2"}
+        ),
+    )
+    assert (await f.reader.read(f.subject.tenant_id)).invalid_reservations == 1  # type: ignore[union-attr]
+    if actual is not None:
+        with f.sql.engine.begin() as c:
+            original = c.execute(select(ModelBudgetSettlement.__table__)).mappings().one()
+        mutate(
+            f,
+            insert(ModelBudgetSettlement).values(
+                **{
+                    **dict(original),
+                    "id": uuid4(),
+                    "kind": "primary",
+                    "evidence_id": uuid4(),
+                    "amount": Decimal(actual),
+                }
+            ),
+        )
+        mutate(f, update(ModelBudgetAccount).values(settled_amount=Decimal(actual)))
+    reader = SqlPublicationFundingReader(f.reader.sessions, test_costs_enabled=True)
+    facts = await reader.read(f.subject.tenant_id)
+    assert facts is not None and facts.invalid_reservations == (1 if actual == "0.6" else 0)
+    assert all(
+        a.recomputed_settled == Decimal(actual or "0.4") == a.settled for a in facts.accounts
+    )
+    proof = SqlModelTestCosts(cast(SqlModelUsageEstimates, None), enabled=True)
+    async with f.reader.sessions() as session:
+        if actual == "0.6":
+            with pytest.raises(InvalidMutation, match="discrepancy"):
+                await proof.assert_available(session, f.subject.tenant_id)
+        else:
+            await proof.assert_available(session, f.subject.tenant_id)
 
 
 @pytest.mark.parametrize("kind,amount", [("total", "500.00000001"), ("daily", "100.00000001")])

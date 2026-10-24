@@ -15,6 +15,7 @@ from sqlalchemy import and_, distinct, func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
+from sqlalchemy.sql.elements import ColumnElement
 
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
@@ -39,8 +40,11 @@ def amount(value: object) -> Decimal:
 
 
 class SqlPublicationFundingReader:
-    def __init__(self, sessions: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(
+        self, sessions: async_sessionmaker[AsyncSession], *, test_costs_enabled: bool = False
+    ) -> None:
         self.sessions = sessions
+        self._test_costs_enabled = test_costs_enabled
 
     @classmethod
     def from_engine(cls, engine: AsyncEngine) -> "SqlPublicationFundingReader":
@@ -54,12 +58,16 @@ class SqlPublicationFundingReader:
                 await session.execute(
                     text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
                 )
-                return await self.read_in_session(session, tenant)
+                return await self.read_in_session(
+                    session, tenant, test_costs_enabled=self._test_costs_enabled
+                )
         except SQLAlchemyError:
             raise PublicationFundingUnavailable("Shared funding ledger is unavailable") from None
 
     @staticmethod
-    async def read_in_session(session: AsyncSession, tenant: UUID) -> FundingLedgerFacts | None:
+    async def read_in_session(
+        session: AsyncSession, tenant: UUID, *, test_costs_enabled: bool = False
+    ) -> FundingLedgerFacts | None:
         """Read the same aggregates inside an already locked publication transaction."""
         pool = await session.scalar(
             select(ModelBudgetPool).where(ModelBudgetPool.profile_key == FUNDING_PROFILE)
@@ -94,6 +102,20 @@ class SqlPublicationFundingReader:
             .correlate(account)
             .scalar_subquery()
         )
+        actual_primary = aliased(ModelBudgetSettlement)
+        has_primary = (
+            select(actual_primary.id)
+            .where(
+                actual_primary.tenant_id == settlement.tenant_id,
+                actual_primary.reservation_id == settlement.reservation_id,
+                actual_primary.kind == "primary",
+            )
+            .correlate(settlement)
+            .exists()
+        )
+        effective: ColumnElement[bool] = settlement.kind.in_(("primary", "additional"))
+        if test_costs_enabled is True:
+            effective = or_(effective, and_(settlement.kind == "test_calculation", ~has_primary))
         paid = (
             select(func.coalesce(func.sum(settlement.amount), Decimal("0")))
             .select_from(links)
@@ -107,7 +129,7 @@ class SqlPublicationFundingReader:
             .where(
                 links.tenant_id == account.tenant_id,
                 links.account_id == account.id,
-                settlement.kind.in_(("primary", "additional")),
+                effective,
             )
             .correlate(account)
             .scalar_subquery()
@@ -226,6 +248,57 @@ class SqlPublicationFundingReader:
             .correlate(r)
             .scalar_subquery()
         )
+        calculations = (
+            select(func.count())
+            .select_from(s)
+            .where(
+                s.tenant_id == r.tenant_id, s.reservation_id == r.id, s.kind == "test_calculation"
+            )
+            .correlate(r)
+            .scalar_subquery()
+        )
+        additional = (
+            select(func.count())
+            .select_from(s)
+            .where(s.tenant_id == r.tenant_id, s.reservation_id == r.id, s.kind == "additional")
+            .correlate(r)
+            .scalar_subquery()
+        )
+        invalid_basis = primary != 1
+        if test_costs_enabled is True:
+            billed = (
+                select(func.coalesce(func.sum(s.amount), Decimal("0")))
+                .where(
+                    s.tenant_id == r.tenant_id,
+                    s.reservation_id == r.id,
+                    s.kind.in_(("primary", "additional")),
+                )
+                .correlate(r)
+                .scalar_subquery()
+            )
+            calculated = (
+                select(func.coalesce(func.sum(s.amount), Decimal("0")))
+                .where(
+                    s.tenant_id == r.tenant_id,
+                    s.reservation_id == r.id,
+                    s.kind == "test_calculation",
+                )
+                .correlate(r)
+                .scalar_subquery()
+            )
+            invalid_basis = or_(
+                primary > 1,
+                calculations > 1,
+                and_(primary == 0, or_(calculations != 1, additional != 0)),
+                and_(calculations == 1, billed > calculated),
+                and_(
+                    calculations != 0,
+                    func.coalesce(ActivityOperation.external_receipt["profile"].as_string(), "")
+                    != "gridcrew.model.preparation.v2",
+                ),
+            )
+        else:
+            invalid_basis = or_(invalid_basis, calculations != 0)
         invalid = or_(
             link_count != 4,
             dimension_count != 4,
@@ -233,7 +306,7 @@ class SqlPublicationFundingReader:
             r.amount <= 0,
             r.amount > 1,
             r.revision < 1,
-            and_(r.state == "settled", or_(r.sent_at.is_(None), primary != 1, released != 0)),
+            and_(r.state == "settled", or_(r.sent_at.is_(None), invalid_basis, released != 0)),
             and_(
                 r.state == "released",
                 or_(r.sent_at.is_not(None), released != 1, all_charges != 1),
