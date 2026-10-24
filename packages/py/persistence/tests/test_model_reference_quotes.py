@@ -15,6 +15,7 @@ from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelope
 from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
 from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import ModelAccountAccessDocument
+from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.input_estimates import estimate_chat_input
 from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
@@ -29,13 +30,22 @@ from tests.fixtures.m3_model_usage import UsageFixture
 
 
 class Fixture:
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, *, enabled: Any = True) -> None:
+    def __init__(
+        self, monkeypatch: pytest.MonkeyPatch, *, enabled: Any = True, usage_based: bool = True
+    ) -> None:
         self.u = UsageFixture(monkeypatch)
         self.request = self.u.context.request
         semantic = ModelCallInputs.model_validate(
             self.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
         )
         self.t = TargetFixture(data=semantic)
+        if usage_based:
+            self.t.grant = replace(
+                self.t.grant,
+                model_policy_definition=ModelPolicyDefinition(
+                    name="synthetic usage policy", input_verification="observed_usage_reference_v2"
+                ),
+            )
         for rows in self.t.rows.values():
             for row in rows:
                 self.u.evidence[row.id] = row
@@ -138,7 +148,7 @@ async def test_actual_target_proof_quotes_both_models_from_references_without_ac
 async def test_original_confirmed_account_pins_are_preserved_when_reference_reader_is_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    f = Fixture(monkeypatch)
+    f = Fixture(monkeypatch, usage_based=False)
     assert f.t.operation is not None
     prepared = ModelPreparationDocument.model_validate(f.t.operation.external_receipt)
     before = len(f.u.evidence)
@@ -147,6 +157,32 @@ async def test_original_confirmed_account_pins_are_preserved_when_reference_read
     assert len(f.u.evidence) == before and not any(
         e.source_kind == KIND for e in f.u.evidence.values()
     )
+
+
+async def test_old_unprepared_policy_does_not_adopt_public_reference_quotes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch, usage_based=False)
+    f.t.operation = None
+    before = len(f.u.evidence)
+    quote = await f.proof.quote(f.session, f.request, f.t.grant)
+    assert quote.amount == Decimal("0.072")
+    assert len(f.u.evidence) == before and not f.u.usage_events
+    assert all(
+        f.u.evidence[p.price_evidence_id].source_kind == "model_account_price_v1"
+        for p in quote.pins
+    )
+
+
+async def test_reference_policy_is_not_enabled_by_loading_a_default_target_proof(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch)
+    proof = SqlModelTargetProof(f.t.inventory, references=f.references)
+    before = len(f.u.evidence)
+    with pytest.raises(InvalidMutation, match="disabled"):
+        await proof.quote(f.session, f.request, f.t.grant)
+    assert len(f.u.evidence) == before and not f.u.usage_events
 
 
 @pytest.mark.parametrize("change", ["collector", "same_actor", "access", "expired", "scope"])

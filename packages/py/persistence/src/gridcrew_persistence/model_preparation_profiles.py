@@ -106,7 +106,18 @@ class SqlVersionedModelCallPreparer:
         # preparation under the original advisory lock. A selection race cannot rewrite it.
         if profile == "counted":
             return await self._counted.prepare(inputs)
-        return await self._estimated.prepare(inputs)
+        if profile == "estimated":
+            return await self._estimated.prepare(inputs)
+        # An old Task with no preparation remains governed by its original policy.
+        # Resolve the qualified policy inside the original locked transaction.
+        if self._estimated._enabled is not True:
+            raise InvalidMutation("Estimated input preparation is disabled")
+        return await self._counted._prepare(
+            inputs,
+            estimator=self._estimated._estimator,
+            composer=self._estimated._composer,
+            select_by_policy=True,
+        )
 
 
 class SqlVersionedModelSendPreparer:

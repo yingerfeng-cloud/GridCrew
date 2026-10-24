@@ -8125,6 +8125,8 @@ export interface components {
        * @constant
        */
       fallback_target: "ark.cn.lite.260915";
+      /** Input Verification */
+      input_verification?: ("complete_chat_count_v1" | "observed_usage_reference_v2") | null;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}

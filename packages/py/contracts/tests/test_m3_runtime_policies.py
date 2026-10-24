@@ -8,7 +8,27 @@ from gridcrew_contracts.runtime_policies import (
     MemoryPolicyDefinition,
     ModelPolicyDefinition,
 )
+from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
+
+
+def test_input_verification_is_versioned_without_changing_legacy_policy_bytes() -> None:
+    old = ModelPolicyDefinition(name="synthetic")
+    assert "input_verification" not in old.model_dump(mode="json")
+    assert not old.uses_observed_usage
+    assert ModelPolicyDefinition.model_validate(old.model_dump()) == old
+    new = ModelPolicyDefinition(name="synthetic", input_verification="observed_usage_reference_v2")
+    assert new.uses_observed_usage
+    assert payload_checksum(old.model_dump(mode="json")) != payload_checksum(
+        new.model_dump(mode="json")
+    )
+    assert new.model_dump(exclude={"input_verification"}) == old.model_dump()
+
+
+@pytest.mark.parametrize("mode", [True, 1, "estimated", "", "latest"])
+def test_unrecognized_verification_mode_cannot_enable_usage_based_policy(mode: object) -> None:
+    with pytest.raises(ValidationError):
+        ModelPolicyDefinition.model_validate({"name": "synthetic", "input_verification": mode})
 
 
 @pytest.mark.parametrize(

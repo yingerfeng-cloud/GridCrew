@@ -11240,6 +11240,21 @@
             "title": "Fallback Target",
             "type": "string"
           },
+          "input_verification": {
+            "anyOf": [
+              {
+                "enum": [
+                  "complete_chat_count_v1",
+                  "observed_usage_reference_v2"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Verification"
+          },
           "kind": {
             "const": "model_policy",
             "default": "model_policy",

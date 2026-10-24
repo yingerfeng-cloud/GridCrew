@@ -26,6 +26,7 @@ from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputTokenCount
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain import ActorType
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
@@ -40,7 +41,7 @@ from tests.fixtures.m3_task_input_revisions import InputRevisionFixture
 
 
 class Harness:
-    def __init__(self, mode: str = "valid") -> None:
+    def __init__(self, mode: str = "valid", *, usage_based: bool = False) -> None:
         self.mode, self.messages = mode, MessageFixture()
         self.request = self.messages.request
         self.events: list[str] = []
@@ -115,6 +116,10 @@ class Harness:
             (),
             allowed_model_targets=(self.target.target_key,),
             verified_targets=(self.target,),
+            model_policy_definition=ModelPolicyDefinition(
+                name="synthetic fixed policy",
+                input_verification="observed_usage_reference_v2" if usage_based else None,
+            ),
         )
         self.preparer = SqlModelSendPreparer(
             cast(async_sessionmaker[AsyncSession], self),

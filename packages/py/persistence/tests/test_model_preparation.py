@@ -4,6 +4,7 @@ These tests prove orchestration and refusal paths, not PostgreSQL atomicity or p
 """
 
 import hashlib
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -21,6 +22,7 @@ from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.model_preparation import ModelPreparationDocument
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_budget import BudgetGrant, ReservationFact, SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
@@ -56,12 +58,20 @@ class Transaction:
 
 
 class Harness(TargetFixture):
-    def __init__(self, mode: str = "valid") -> None:
+    def __init__(self, mode: str = "valid", *, usage_based: bool = False) -> None:
         self.mode, self.m = mode, MessageFixture()
         self.semantic = ModelCallInputs.model_validate(
             self.m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
         )
         super().__init__(data=self.semantic)
+        if usage_based:
+            self.grant = replace(
+                self.grant,
+                model_policy_definition=ModelPolicyDefinition(
+                    name="synthetic usage policy", input_verification="observed_usage_reference_v2"
+                ),
+            )
+            self.proof = SqlModelTargetProof(self.inventory, estimated_inputs_enabled=True)
         self.request = self.m.request
         c = self.semantic.context
         self.task = Task(

@@ -64,6 +64,10 @@ class BudgetLimits(FrozenContract):
 
 class ModelPolicyDefinition(PolicyDefinition):
     kind: Literal["model_policy"] = "model_policy"
+    # Omitted legacy values keep their original serialized definition and checksum.
+    input_verification: Literal["complete_chat_count_v1", "observed_usage_reference_v2"] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
     # Immutable logical targets resolve through approved server configuration, never arbitrary URLs.
     primary_target: Literal["bailian.cn.flash.20260715"] = "bailian.cn.flash.20260715"
     fallback_target: Literal["ark.cn.lite.260915"] = "ark.cn.lite.260915"
@@ -84,6 +88,10 @@ class ModelPolicyDefinition(PolicyDefinition):
     connect_timeout_seconds: Annotated[int, Field(strict=True, ge=1, le=5)] = 5
     max_repairs: Annotated[int, Field(strict=True, ge=0, le=1)] = 1
     budgets: BudgetLimits = Field(default_factory=BudgetLimits)
+
+    @property
+    def uses_observed_usage(self) -> bool:
+        return self.input_verification == "observed_usage_reference_v2"
 
     @model_validator(mode="after")
     def bounded_connection_deadline(self) -> Self:

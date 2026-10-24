@@ -26,11 +26,11 @@ def versioned(f: Harness, enabled: Any = True) -> SqlVersionedModelCallPreparer:
     )
 
 
-@pytest.mark.parametrize("profile", ["new", "counted", "estimated"])
+@pytest.mark.parametrize("profile", ["new", "counted", "estimated", "old_unprepared"])
 async def test_new_inputs_estimate_and_original_preparation_keeps_its_exact_mode(
     profile: str,
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=profile in {"new", "estimated"})
     if profile == "counted":
         original = await f.preparer.prepare(f.semantic)
     elif profile == "estimated":
@@ -42,9 +42,11 @@ async def test_new_inputs_estimate_and_original_preparation_keeps_its_exact_mode
     result = await versioned(f).prepare(f.semantic)
     assert f.operation is not None and f.operation.external_receipt is not None
     assert f.operation.external_receipt["profile"] == (
-        "gridcrew.model.preparation.v1" if profile == "counted" else "gridcrew.model.preparation.v2"
+        "gridcrew.model.preparation.v1"
+        if profile in {"counted", "old_unprepared"}
+        else "gridcrew.model.preparation.v2"
     )
-    assert ("count" in f.events) == (profile == "counted")
+    assert ("count" in f.events) == (profile in {"counted", "old_unprepared"})
     if original is not None:
         assert result == original and f.operation.external_receipt == before
     else:
@@ -93,14 +95,13 @@ async def test_selection_race_cannot_rewrite_a_newly_committed_original_v1_prepa
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     f = Harness()
-    await f.preparer.prepare(f.semantic)
+    original = await f.preparer.prepare(f.semantic)
     assert f.operation is not None
     before = deepcopy(f.operation.external_receipt)
     monkeypatch.setattr(
         "gridcrew_persistence.model_preparation_profiles._profile", AsyncMock(return_value=None)
     )
-    with pytest.raises(IdempotencyConflict, match="measurement mode"):
-        await versioned(f).prepare(f.semantic)
+    assert await versioned(f).prepare(f.semantic) == original
     assert f.operation.external_receipt == before
 
 
@@ -108,7 +109,7 @@ async def test_selection_race_cannot_rewrite_a_newly_committed_original_v1_prepa
 async def test_send_dispatch_uses_existing_profile_then_original_authorized_send_preparer(
     estimated: bool,
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=estimated)
     request = await (
         versioned(f).prepare(f.semantic) if estimated else f.preparer.prepare(f.semantic)
     )
@@ -131,3 +132,19 @@ async def test_send_without_original_profile_is_refused_before_preparation_or_cr
         await sender.prepare(f.request, cast(Any, None))
     counted.prepare.assert_not_awaited()
     selected.prepare.assert_not_awaited()
+
+
+async def test_new_runtime_cannot_turn_an_unprepared_old_task_into_estimated_work() -> None:
+    f = Harness("counter_missing")
+    with pytest.raises(InvalidMutation, match="chat count"):
+        await versioned(f).prepare(f.semantic)
+    assert f.operation is None and f.reservation is None
+    assert "reserve" not in f.events
+
+
+async def test_new_policy_cannot_silently_use_the_default_counted_preparer() -> None:
+    f = Harness(usage_based=True)
+    with pytest.raises(InvalidMutation, match="fixed policy"):
+        await f.preparer.prepare(f.semantic)
+    assert f.operation is None and f.reservation is None
+    assert not {"reserve", "count", "export"}.intersection(f.events)

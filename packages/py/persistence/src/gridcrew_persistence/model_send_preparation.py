@@ -99,6 +99,7 @@ class SqlModelSendPreparer:
         claim: ModelAttemptClaim,
         *,
         composer: ModelMessageComposer | None = None,
+        estimated: bool = False,
     ) -> tuple[ModelTargetDescriptor, bytes]:
         if (
             claim.tenant_id != request.context.scope.tenant_id
@@ -125,6 +126,9 @@ class SqlModelSendPreparer:
                 raise InvalidMutation("Model preparation claim or original request is stale")
             grant = await self._authority.authorize(session, request, "claim")
             _grant_matches(request, grant)
+            policy = grant.model_policy_definition
+            if policy is None or policy.uses_observed_usage != estimated:
+                raise InvalidMutation("Model sending mode differs from its fixed policy")
             targets = [t for t in grant.verified_targets if t.target_key == attempt.target_key]
             if len(targets) != 1:
                 raise InvalidMutation("Preparation requires one actual verified target")
@@ -210,7 +214,9 @@ class SqlEstimatedModelSendPreparer:
     ) -> PreparedEstimatedModelExchange:
         if self._enabled is not True:
             raise InvalidMutation("Estimated input preparation is disabled")
-        target, messages = await self._controlled._compose(request, claim, composer=self._composer)
+        target, messages = await self._controlled._compose(
+            request, claim, composer=self._composer, estimated=True
+        )
         try:
             estimate = ModelInputTokenEstimate.model_validate(
                 self._estimator.estimate(request, target, messages).model_dump()

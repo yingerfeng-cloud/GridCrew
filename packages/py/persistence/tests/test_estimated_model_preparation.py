@@ -30,7 +30,7 @@ from test_model_preparation import Harness
 
 @pytest.mark.parametrize("enabled", [False, None, 1, "true"])
 async def test_funding_wrapper_is_closed_before_starting_any_transaction(enabled: Any) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
     for preparer in (
         SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator()),
         SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=enabled),
@@ -43,7 +43,7 @@ async def test_funding_wrapper_is_closed_before_starting_any_transaction(enabled
 async def test_same_transaction_reserves_real_funds_then_pins_both_exact_estimates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    f = Harness("counter_missing")
+    f = Harness("counter_missing", usage_based=True)
     seen = []
 
     def forbidden(*_: object) -> str:
@@ -88,7 +88,7 @@ async def test_same_transaction_reserves_real_funds_then_pins_both_exact_estimat
 
 @pytest.mark.parametrize("mode", ["request", "target", "messages", "cap", "invalid", "source"])
 async def test_failed_estimation_rolls_back_its_operation_and_reservation(mode: str) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
 
     class Estimator:
         def estimate(
@@ -132,7 +132,7 @@ async def test_change_during_local_estimation_rolls_back_real_reservation(
 ) -> None:
     import asyncio
 
-    f = Harness()
+    f = Harness(usage_based=True)
 
     class Estimator:
         def estimate(
@@ -165,14 +165,14 @@ async def test_change_during_local_estimation_rolls_back_real_reservation(
 async def test_unsent_mode_switch_cannot_replace_original_funding_facts(
     first_estimated: bool,
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=first_estimated)
     estimated = SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
     first, second = (estimated, f.preparer) if first_estimated else (f.preparer, estimated)
     await first.prepare(f.semantic)
     assert f.operation is not None
     original = f.operation.external_receipt
     f.events.clear()
-    with pytest.raises(IdempotencyConflict):
+    with pytest.raises((IdempotencyConflict, InvalidMutation)):
         await second.prepare(f.semantic)
     assert f.operation.external_receipt == original and "reserve" not in f.events
 
@@ -183,7 +183,7 @@ async def test_sent_recovery_reuses_original_funds_without_estimating_or_loading
     state: str,
     legacy: bool,
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=not legacy)
     preparer = SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
     request = await (f.preparer if legacy else preparer).prepare(f.semantic)
     assert f.operation is not None and f.reservation is not None
@@ -216,7 +216,7 @@ async def test_sent_recovery_reuses_original_funds_without_estimating_or_loading
 
 @pytest.mark.parametrize("change", ["digest", "estimate", "message", "amount"])
 async def test_rehashed_or_replaced_preparation_cannot_change_original_pins(change: str) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
     preparer = SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
     await preparer.prepare(f.semantic)
     assert f.operation is not None
@@ -242,7 +242,7 @@ async def test_rehashed_or_replaced_preparation_cannot_change_original_pins(chan
 async def test_v2_target_proof_requires_explicit_selection_before_qualifying_send(
     enabled: Any,
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
     preparer = SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
     request = await preparer.prepare(f.semantic)
     proof = SqlModelTargetProof(f.inventory, estimated_inputs_enabled=enabled)
@@ -256,7 +256,7 @@ async def test_v2_target_proof_requires_explicit_selection_before_qualifying_sen
 async def test_estimated_preparation_keeps_full_quote_and_current_reservation_requirements() -> (
     None
 ):
-    f = Harness()
+    f = Harness(usage_based=True)
     preparer = SqlEstimatedModelCallPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
     request = await preparer.prepare(f.semantic)
     assert f.reservation is not None
@@ -267,7 +267,7 @@ async def test_estimated_preparation_keeps_full_quote_and_current_reservation_re
 
 
 async def test_estimated_document_cannot_impersonate_complete_count_or_invalid_funds() -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
     await SqlEstimatedModelCallPreparer(
         f.preparer, VisibleChatInputEstimator(), enabled=True
     ).prepare(f.semantic)

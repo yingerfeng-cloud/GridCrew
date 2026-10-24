@@ -1,5 +1,6 @@
 """Actual repair/validation producers and historical reads; SQL, IAM and blobs are doubles."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from types import SimpleNamespace
@@ -72,6 +73,13 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
         monkeypatch.setattr("tests.fixtures.m3_model_messages.inputs", inputs)
         producer = RepairFixture(monkeypatch)
         if estimated_inputs:
+            assert producer.grant.model_policy_definition is not None
+            producer.grant = replace(
+                producer.grant,
+                model_policy_definition=producer.grant.model_policy_definition.model_copy(
+                    update={"input_verification": "observed_usage_reference_v2"}
+                ),
+            )
             # Real v2 codec/capture/decisions; Task-usage authority is an explicit test port.
             outputs = (producer.d.checker.validator, producer.d.checker.semantic_validator)
             composer = ModelMessageComposer(

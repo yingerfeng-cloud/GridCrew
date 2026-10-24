@@ -12,7 +12,11 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_preparation import ModelTargetQuotePin, read_model_preparation
+from gridcrew_contracts.model_preparation import (
+    EstimatedModelPreparationDocument,
+    ModelTargetQuotePin,
+    read_model_preparation,
+)
 from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
@@ -192,6 +196,8 @@ class SqlModelTargetProof:
             raise InvalidMutation(
                 "Model target allowance differs from the fixed primary and fallback"
             )
+        if policy.uses_observed_usage and self._estimated_inputs_enabled is not True:
+            raise InvalidMutation("Observed usage policy is disabled in this deployment")
         required = []
         verified = []
         for key, price_version in (
@@ -220,7 +226,7 @@ class SqlModelTargetProof:
                 identity=pin.access_evidence_id if pin else None,
             )
             reference = None
-            if self._references is not None:
+            if self._references is not None and policy.uses_observed_usage:
                 reference = await self._references.resolve(
                     session, request, target, access, access_doc, pin
                 )
@@ -300,6 +306,11 @@ class SqlModelTargetProof:
                 request.budget_reservation_id,
             ):
                 raise InvalidMutation("Model preparation differs from its exact funded request")
+            if (
+                isinstance(prepared, EstimatedModelPreparationDocument)
+                != policy.uses_observed_usage
+            ):
+                raise InvalidMutation("Model preparation mode differs from its fixed policy")
         if stage == "send" and prepared is None:
             raise InvalidMutation("Actual model send requires its original pinned preparation")
         quote = await self.quote(

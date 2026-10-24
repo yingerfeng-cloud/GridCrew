@@ -73,6 +73,7 @@ class SqlModelCallPreparer:
         *,
         estimator: ModelMessageInputEstimator | None = None,
         composer: ModelMessageComposer | None = None,
+        select_by_policy: bool = False,
     ) -> ModelCallRequest:
         # Do not accept a caller-supplied reservation or a forged model_copy value.
         inputs = ModelCallInputs.model_validate(inputs.model_dump())
@@ -148,6 +149,22 @@ class SqlModelCallPreparer:
                 inputs.policy,
             ):
                 raise InvalidMutation("Prepared model identity or fixed policy differs")
+            policy = grant.model_policy_definition
+            if policy is None:
+                raise InvalidMutation("Model preparation requires its qualified fixed policy")
+            if select_by_policy and not policy.uses_observed_usage:
+                estimator, composer = None, None
+            if previous is not None and (
+                isinstance(previous, EstimatedModelPreparationDocument)
+                != policy.uses_observed_usage
+            ):
+                raise IdempotencyConflict(
+                    "Original model preparation differs from its fixed policy"
+                )
+            if previous is None and policy.uses_observed_usage != (estimator is not None):
+                raise InvalidMutation("Model preparation mode differs from its fixed policy")
+            if previous is not None and not policy.uses_observed_usage:
+                composer = None
             messages = await self._messages(session, inputs, grant, composer=composer)
             if previous is not None:
                 recovered = await self._recover(session, inputs, previous, messages)

@@ -18,9 +18,29 @@ from pydantic import SecretStr
 from test_model_send_preparation import Harness
 
 
+@pytest.mark.parametrize("usage_based", [False, True])
+async def test_wrong_sending_mode_stops_before_inputs_estimation_or_credential(
+    monkeypatch: pytest.MonkeyPatch, usage_based: bool
+) -> None:
+    f = Harness(usage_based=usage_based)
+    sender = (
+        f.preparer
+        if usage_based
+        else SqlEstimatedModelSendPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
+    )
+
+    def forbidden(*_: object) -> SecretStr:
+        raise AssertionError("policy mismatch cannot resolve a credential")
+
+    monkeypatch.setattr(ModelTargetInventory, "resolve_credential", forbidden)
+    with pytest.raises(InvalidMutation, match="fixed policy"):
+        await sender.prepare(f.request, f.claim)
+    assert f.events == ["authority"]
+
+
 @pytest.mark.parametrize("enabled", [False, None, 1, "true"])
 async def test_estimated_preparer_defaults_closed_before_reading_inputs(enabled: Any) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
     default = SqlEstimatedModelSendPreparer(f.preparer, VisibleChatInputEstimator())
     selected = SqlEstimatedModelSendPreparer(
         f.preparer, VisibleChatInputEstimator(), enabled=enabled
@@ -35,7 +55,7 @@ async def test_estimated_preparer_defaults_closed_before_reading_inputs(enabled:
 async def test_estimated_mode_reuses_real_authorized_composition_without_counter(
     backup: bool,
 ) -> None:
-    f = Harness("counter_missing")
+    f = Harness("counter_missing", usage_based=True)
     if backup:
         target = ModelTargetDescriptor.model_validate(
             f.inventory.descriptor_data("ark.cn.lite.260915")
@@ -63,7 +83,7 @@ async def test_estimated_mode_reuses_real_authorized_composition_without_counter
 async def test_original_authority_fences_precede_estimator_and_credential(
     monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
-    f = Harness(mode)
+    f = Harness(mode, usage_based=True)
     claim = f.claim
     if mode == "claim":
         claim = replace(claim, fence=2)
@@ -92,7 +112,7 @@ async def test_original_authority_fences_precede_estimator_and_credential(
 async def test_wrong_estimate_is_refused_before_credential_resolution(
     monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
-    f = Harness()
+    f = Harness(usage_based=True)
 
     class BadEstimator:
         def estimate(
