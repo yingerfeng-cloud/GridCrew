@@ -243,6 +243,7 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
             row = await session.get(ModelBudgetReservation, original.id)
             assert row is not None
             row.state = "settled"
+            row.revision += 1
             session.add(
                 ModelBudgetSettlement(
                     id=uuid4(),
