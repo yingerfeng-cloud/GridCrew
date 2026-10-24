@@ -8,6 +8,7 @@ from gridcrew_application.evaluation_input_rechecks import (
     input_recheck_judgments,
 )
 from gridcrew_contracts.agent_evidence import ModelCandidateUnavailable
+from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_contracts.gateways import ModelCallReceipt
 from gridcrew_persistence.agent_decision_evidence import KIND
 
@@ -80,7 +81,10 @@ async def test_history_keeps_known_undercount_failure_when_assets_are_absent(
     before = len(f.evidence), len(f.receipts), len(f.audit), f.blobs.writes
     result = await f.read()
     attempt = result.calls[0].attempts[0]
-    assert attempt.input is not None and attempt.input.recorded_input_token_bound == 128
+    assert (
+        isinstance(attempt.input, HistoricalModelInput)
+        and attempt.input.recorded_input_token_bound == 128
+    )
     assert attempt.usage.input_tokens == reported
     expected = "failed" if reported == 129 else "passed" if assets_present else "unknown"
     assert input_recheck_judgments(result) == (expected, "unknown")

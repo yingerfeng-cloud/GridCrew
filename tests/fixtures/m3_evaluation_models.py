@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import fields, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from types import SimpleNamespace
 from typing import Any, cast
 from uuid import UUID, uuid4
@@ -41,9 +42,15 @@ from gridcrew_contracts.evaluation_native import (
     NativeCognitionFact,
 )
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_input_estimates import PreparedEstimatedModelExchange
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.input_estimates import (
+    VisibleChatInputEstimator,
+    encode_estimated_chat_payload,
+    estimate_chat_input,
+)
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.model_call_models import (
@@ -82,7 +89,12 @@ class EvaluationModelFixture(InputStoreFixture):
 
     @classmethod
     async def create(
-        cls, monkeypatch: pytest.MonkeyPatch, *, primary: bool = True
+        cls,
+        monkeypatch: pytest.MonkeyPatch,
+        *,
+        primary: bool = True,
+        estimated: bool = False,
+        reported_usage: dict[str, int] | None = None,
     ) -> "EvaluationModelFixture":
         f = cls(monkeypatch)
         if not primary:
@@ -144,6 +156,19 @@ class EvaluationModelFixture(InputStoreFixture):
         f.prepared = replace(f.prepared, request=request, token_count=count)
         f.counter_template = count
         f.grant = replace(f.grant, model_policy_reference=request.policy)
+        if estimated:
+            # Explicit software producer port; actual v2 capture and read algorithms remain real.
+            old = f.prepared
+            cast(Any, f).prepared = PreparedEstimatedModelExchange(
+                request,
+                old.target,
+                old.messages_json,
+                estimate_chat_input(request, old.target, old.messages_json),
+                old.credential,
+            )
+            f.inputs._estimated_inputs_enabled = True
+            f.inputs._estimated_encoder = partial(encode_estimated_chat_payload, enabled=True)
+            f.inputs._input_estimator = VisibleChatInputEstimator()
         captured = await f.capture()
         f.prepared = replace(f.prepared, input_binding=captured)
         await f.journal.begin_send(
@@ -160,6 +185,12 @@ class EvaluationModelFixture(InputStoreFixture):
             received_at=stamp,
             provider_request_id="synthetic-model-request",
         )
+        if reported_usage is not None:
+            import json
+
+            wire = json.loads(f.body)
+            wire["usage"] = reported_usage
+            f.body = json.dumps(wire).encode()
         f.receipt = await f.record()
         await f.journal.append_receipt(f.call.tenant_id, f.call.id, f.receipt)
         row = f.receipts[-1]
@@ -222,6 +253,11 @@ class EvaluationModelFixture(InputStoreFixture):
             normalize_transport_receipt,
             encode_chat_payload,
             environment="test",
+            estimated_inputs_enabled=estimated,
+            estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
+            if estimated
+            else None,
+            input_estimator=VisibleChatInputEstimator() if estimated else None,
         )
         f.reading = True
         return f

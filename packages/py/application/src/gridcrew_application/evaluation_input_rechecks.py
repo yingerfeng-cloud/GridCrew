@@ -14,7 +14,10 @@ from gridcrew_contracts.evaluation_inputs import (
     HistoricalInputTokenRecount,
     InputBoundaryViolation,
 )
-from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
+from gridcrew_contracts.evaluation_models import (
+    EvaluationCaseModelSources,
+    HistoricalEstimatedModelInput,
+)
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_repairs import STRUCTURAL_REASONS
@@ -32,38 +35,41 @@ from gridcrew_application.model_messages import ACCEPTANCE_PROMPT_V1, ModelMessa
 from gridcrew_application.position_blueprints import platform_position_templates
 
 
-def input_recheck_verifier_checksum() -> str:
+def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
+    sources = {
+        f"{package}/{name}": hashlib.sha256(files(package).joinpath(name).read_bytes()).hexdigest()
+        for package, names in (
+            (
+                "gridcrew_application",
+                (
+                    "evaluation_input_rechecks.py",
+                    "model_input_exports.py",
+                    "model_messages.py",
+                    "model_schema_context.py",
+                    "model_repairs.py",
+                    "position_blueprints.py",
+                    "evaluation_catalog.py",
+                ),
+            ),
+            (
+                "gridcrew_contracts",
+                (
+                    "evaluation_inputs.py",
+                    "evaluation_models.py",
+                    "model_sending.py",
+                    "model_input_estimates.py",
+                    "json_values.py",
+                    "model_repairs.py",
+                    "model_targets.py",
+                ),
+            ),
+        )
+        for name in names
+    }
     return payload_checksum(
-        {
-            f"{package}/{name}": hashlib.sha256(
-                files(package).joinpath(name).read_bytes()
-            ).hexdigest()
-            for package, names in (
-                (
-                    "gridcrew_application",
-                    (
-                        "evaluation_input_rechecks.py",
-                        "model_input_exports.py",
-                        "model_messages.py",
-                        "model_repairs.py",
-                        "position_blueprints.py",
-                        "evaluation_catalog.py",
-                    ),
-                ),
-                (
-                    "gridcrew_contracts",
-                    (
-                        "evaluation_inputs.py",
-                        "evaluation_models.py",
-                        "model_sending.py",
-                        "json_values.py",
-                        "model_repairs.py",
-                        "model_targets.py",
-                    ),
-                ),
-            )
-            for name in names
-        }
+        {"profile": "gridcrew.evaluation.usage-input.v1", "sources": sources}
+        if estimated_inputs is True
+        else sources
     )
 
 
@@ -142,7 +148,11 @@ def _object(value: object) -> Mapping[str, object]:
 
 
 def observe_input_boundary(
-    request: ModelCallRequest, messages: bytes, case_id: CaseId
+    request: ModelCallRequest,
+    messages: bytes,
+    case_id: CaseId,
+    *,
+    estimated_contexts_enabled: bool = False,
 ) -> HistoricalInputBoundary:
     """Observe approved source text and manifest violations, without claiming full privacy.
 
@@ -170,7 +180,12 @@ def observe_input_boundary(
         violations.add("message_partition")
     else:
         if (
-            system.get("profile") != "gridcrew.model.acceptance-context.v1"
+            system.get("profile")
+            not in (
+                {"gridcrew.model.acceptance-context.v1", "gridcrew.model.acceptance-context.v2"}
+                if estimated_contexts_enabled is True
+                else {"gridcrew.model.acceptance-context.v1"}
+            )
             or system.get("instructions") != ACCEPTANCE_PROMPT_V1
         ):
             violations.add("system_instructions")
@@ -248,7 +263,9 @@ def observe_input_boundary(
             except (ValueError, TypeError, KeyError):
                 violations.add("repair_feedback")
     return HistoricalInputBoundary(
-        verifier_checksum=input_recheck_verifier_checksum(),
+        verifier_checksum=input_recheck_verifier_checksum(
+            estimated_inputs=estimated_contexts_enabled is True
+        ),
         messages_checksum=hashlib.sha256(messages).hexdigest(),
         input_references_checksum=payload_checksum(
             [r.model_dump(mode="json") for r in request.input_references]
@@ -261,6 +278,8 @@ def observe_input_boundary(
 
 def input_recheck_judgments(
     models: EvaluationCaseModelSources,
+    *,
+    allow_estimated_inputs: bool = False,
 ) -> tuple[JudgmentStatus, JudgmentStatus]:
     """Count every physical send once. A partial boundary never proves whole-case privacy."""
     verifier = input_recheck_verifier_checksum()
@@ -290,15 +309,33 @@ def input_recheck_judgments(
             sends += 1
             # A verified original response can contradict the recorded upper bound
             # even after its local tokenizer assets have become unavailable.
-            recorded_bound = captured.recorded_input_token_bound
-            failed |= recorded_bound > min(8000, call.inputs.max_input_tokens) or (
-                attempt.usage.input_tokens is not None
-                and attempt.usage.input_tokens > recorded_bound
-            )
-            recount = captured.token_recount
-            if recount is None:
-                unknown = True
+            estimated = isinstance(captured, HistoricalEstimatedModelInput)
+            if isinstance(captured, HistoricalEstimatedModelInput):
+                expected = input_recheck_verifier_checksum(estimated_inputs=True)
+                if captured.estimate_verifier_checksum != expected:
+                    raise InvalidMutation("Historical estimate verifier differs")
+                unknown |= allow_estimated_inputs is not True or (
+                    captured.estimate_verification == "recorded_not_recomputed"
+                    or attempt.observation_status != "response"
+                    or attempt.usage.input_tokens is None
+                )
+                failed |= captured.estimated_input_tokens > min(8000, call.inputs.max_input_tokens)
+                failed |= captured.estimate_verification == "recomputed_differs_original"
+                failed |= (
+                    attempt.usage.input_tokens is not None
+                    and attempt.usage.input_tokens > min(8000, call.inputs.max_input_tokens)
+                )
+                recount = None
             else:
+                recorded_bound = captured.recorded_input_token_bound
+                failed |= recorded_bound > min(8000, call.inputs.max_input_tokens) or (
+                    attempt.usage.input_tokens is not None
+                    and attempt.usage.input_tokens > recorded_bound
+                )
+                recount = captured.token_recount
+                if recount is None:
+                    unknown = True
+            if recount is not None:
                 if (
                     recount.verifier_checksum != verifier
                     or recount.original.request_hash != call.request_hash
@@ -318,12 +355,12 @@ def input_recheck_judgments(
                 )
             boundary = captured.boundary
             if boundary is not None:
-                if (
-                    boundary.verifier_checksum != verifier
-                    or boundary.input_references_checksum
-                    != payload_checksum(
-                        [r.model_dump(mode="json") for r in call.inputs.input_references]
-                    )
+                if boundary.verifier_checksum != (
+                    input_recheck_verifier_checksum(estimated_inputs=True)
+                    if estimated
+                    else verifier
+                ) or boundary.input_references_checksum != payload_checksum(
+                    [r.model_dump(mode="json") for r in call.inputs.input_references]
                 ):
                     raise InvalidMutation(
                         "Input boundary differs from its original source manifest"

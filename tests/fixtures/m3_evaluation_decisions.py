@@ -1,14 +1,17 @@
 """Actual repair/validation producers and historical reads; SQL, IAM and blobs are doubles."""
 
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import httpx
 import pytest
 from gridcrew_application import AuthorizationSnapshot, PolicyGrant, ScopeType, policy_checksum
 from gridcrew_application.artifacts import ArtifactObjectStore, ArtifactService, ArtifactStore
+from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
 from gridcrew_application.policy import (
     AuthorizationReader,
     AuthorizationService,
@@ -20,7 +23,11 @@ from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSource
 from gridcrew_contracts.evaluation_native import NativeCognitionFact
 from gridcrew_contracts.model_repairs import REPAIR_KIND
 from gridcrew_domain.assembly import payload_checksum
-from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.http_transport import HttpModelTransport, encode_chat_payload
+from gridcrew_model_gateway.input_estimates import (
+    VisibleChatInputEstimator,
+    encode_estimated_chat_payload,
+)
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,
     normalize_transport_receipt,
@@ -28,6 +35,7 @@ from gridcrew_model_gateway.transport_receipt import (
 from gridcrew_persistence.agent_decision_evidence import KIND
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
+from gridcrew_persistence.model_send_preparation import SqlEstimatedModelSendPreparer
 from gridcrew_persistence.models import EmployeeRelease, Evidence
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -53,6 +61,7 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
         fallback: bool = False,
         unknown_repair: bool = False,
         renew_repair: bool = False,
+        estimated_inputs: bool = False,
     ) -> "EvaluationDecisionFixture":
         def inputs():  # type: ignore[no-untyped-def]
             value = base_inputs()
@@ -62,6 +71,31 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
 
         monkeypatch.setattr("tests.fixtures.m3_model_messages.inputs", inputs)
         producer = RepairFixture(monkeypatch)
+        if estimated_inputs:
+            # Real v2 codec/capture/decisions; Task-usage authority is an explicit test port.
+            outputs = (producer.d.checker.validator, producer.d.checker.semantic_validator)
+            composer = ModelMessageComposer(
+                tuple(CompiledModelOutput(v.contract, v.schema_bytes) for v in outputs),
+                agent_capabilities=tuple(producer.d.checker._contracts.values()),
+                compact_schema_annotations=True,
+            )
+            send_preparer = SqlEstimatedModelSendPreparer(
+                producer.send_preparer, VisibleChatInputEstimator(), enabled=True, composer=composer
+            )
+            producer.inputs._preparer = send_preparer
+            producer.inputs._estimated_inputs_enabled = True
+            producer.inputs._estimated_encoder = partial(
+                encode_estimated_chat_payload, enabled=True
+            )
+            producer.inputs._input_estimator = VisibleChatInputEstimator()
+            producer.producer._estimated_inputs_enabled = True
+            producer.producer._usage_limits = cast(
+                Any, SimpleNamespace(verify_candidate=AsyncMock())
+            )
+            producer.sender._preparer = send_preparer
+            producer.sender._transport = HttpModelTransport(
+                transport=httpx.MockTransport(producer.reply), estimated_inputs_enabled=True
+            )
         if fallback:
             producer.primary_status = 429
         if unknown_repair:
@@ -167,6 +201,11 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
             normalize_transport_receipt,
             encode_chat_payload,
             environment="test",
+            estimated_inputs_enabled=estimated_inputs,
+            estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
+            if estimated_inputs
+            else None,
+            input_estimator=VisibleChatInputEstimator() if estimated_inputs else None,
         )
         f.decision_reader = SqlEvaluationDecisionSources(
             sessions,
@@ -177,6 +216,7 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
             producer.d.checker,
             ModelCandidateDecoder(),
             environment="test",
+            estimated_inputs_enabled=estimated_inputs,
         )
         return f
 

@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_contracts.evaluation_native import NativeCognitionFact
 from gridcrew_contracts.gateways import TokenUsage
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
@@ -31,7 +32,8 @@ async def test_closed_task_reads_original_inputs_and_response_without_live_autho
     assert result.assessment == "not_scored" and result.task_id == f.task.id
     attempt = result.calls[0].attempts[0]
     assert (
-        attempt.input is not None and attempt.input.count_verification == "recorded_not_recounted"
+        isinstance(attempt.input, HistoricalModelInput)
+        and attempt.input.count_verification == "recorded_not_recounted"
     )
     assert attempt.observation_status == "response" and attempt.usage == TokenUsage(
         input_tokens=0, output_tokens=2

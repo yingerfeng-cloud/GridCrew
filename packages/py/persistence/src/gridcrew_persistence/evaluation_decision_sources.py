@@ -47,6 +47,7 @@ from gridcrew_contracts.evaluation_native import (
 )
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
 from gridcrew_contracts.model_repairs import (
     REPAIR_KIND,
@@ -71,6 +72,7 @@ from gridcrew_persistence.agent_decision_evidence import (
 )
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _rows, _value
 from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_input_evidence import ESTIMATED_KIND
 from gridcrew_persistence.model_observation_documents import (
     ModelSourceBlobs,
     observation_document,
@@ -155,6 +157,7 @@ class SqlEvaluationDecisionSources:
         *,
         environment: str,
         messages: HistoricalModelMessageReader | None = None,
+        estimated_inputs_enabled: bool = False,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical decision storage environment required")
@@ -167,6 +170,7 @@ class SqlEvaluationDecisionSources:
         )
         self._environment = environment
         self._message_sources = messages
+        self._estimated_inputs_enabled = estimated_inputs_enabled
         self._checksum = payload_checksum(
             {
                 "decoder": decoder.checksum,
@@ -436,7 +440,14 @@ class SqlEvaluationDecisionSources:
         self, subject: AuthorizationSubject, reads: _EvidenceReads, identity: UUID
     ) -> bytes:
         evidence = await reads.get_evidence(subject, identity)
-        doc = ModelInputEnvelopeDocument.model_validate(evidence.verification_details)
+        if evidence.source_kind == ESTIMATED_KIND:
+            if self._estimated_inputs_enabled is not True:
+                raise InvalidMutation("Estimated repair source reading is disabled")
+            doc: ModelInputEnvelopeDocument | EstimatedModelInputEnvelopeDocument = (
+                EstimatedModelInputEnvelopeDocument.model_validate(evidence.verification_details)
+            )
+        else:
+            doc = ModelInputEnvelopeDocument.model_validate(evidence.verification_details)
         raw = await read_model_bytes(
             self._blobs, doc.object_key, doc.body_checksum, doc.body_bytes, kind="input"
         )

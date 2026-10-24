@@ -28,10 +28,15 @@ from gridcrew_contracts.evaluation_messages import (
     EvaluationCaseMessageSources,
     HistoricalModelMessage,
 )
-from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources, HistoricalModelAttempt
+from gridcrew_contracts.evaluation_models import (
+    EvaluationCaseModelSources,
+    HistoricalEstimatedModelInput,
+    HistoricalModelAttempt,
+)
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
 from gridcrew_contracts.model_repairs import REPAIR_KIND, REPAIR_SOURCE, ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_domain.assembly import AssetKind, payload_checksum
@@ -40,10 +45,29 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads
 from gridcrew_persistence.historical_model_revisions import HistoricalModelRevisions
-from gridcrew_persistence.model_input_evidence import KIND, NAMESPACE, SOURCE
+from gridcrew_persistence.model_input_evidence import (
+    ESTIMATED_KIND,
+    ESTIMATED_SOURCE,
+    KIND,
+    NAMESPACE,
+    SOURCE,
+)
 from gridcrew_persistence.model_observation_documents import ModelSourceBlobs, read_model_bytes
 from gridcrew_persistence.models import EmployeeRelease
 from gridcrew_persistence.selected_permissions import require_current_actions
+
+
+def _unavailable(identity: dict[str, object], reason: str) -> HistoricalModelMessage:
+    return HistoricalModelMessage.model_validate(
+        {
+            **identity,
+            "reconstructed_messages_checksum": None,
+            "basis_checksum": None,
+            "repair_evidence_id": None,
+            "verification": "unavailable",
+            "unavailable_reason": reason,
+        }
+    )
 
 
 class SqlEvaluationMessageSources:
@@ -57,12 +81,18 @@ class SqlEvaluationMessageSources:
         composer: ModelMessageComposer,
         *,
         environment: str,
+        estimated_inputs_enabled: bool = False,
+        reference_composer: ModelMessageComposer | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("Explicit historical message storage environment required")
         self._sessions, self._authorization, self._artifacts = sessions, authorization, artifacts
         self._policies, self._blobs, self._composer = policies, blobs, composer
         self._environment = environment
+        self._estimated_inputs_enabled, self._reference_composer = (
+            estimated_inputs_enabled,
+            reference_composer,
+        )
         self._revisions = HistoricalModelRevisions(authorization)
         self._checksum = payload_checksum(
             {
@@ -145,13 +175,24 @@ class SqlEvaluationMessageSources:
         captured = attempt.input
         assert captured is not None and attempt.sent_at is not None
         evidence = await reads.get_evidence(subject, captured.evidence_id)
-        doc = ModelInputEnvelopeDocument.model_validate(evidence.verification_details)
+        doc: ModelInputEnvelopeDocument | EstimatedModelInputEnvelopeDocument
+        if isinstance(captured, HistoricalEstimatedModelInput):
+            if self._estimated_inputs_enabled is not True:
+                raise InvalidMutation("Estimated message reconstruction is disabled")
+            doc = EstimatedModelInputEnvelopeDocument.model_validate(evidence.verification_details)
+            messages_checksum = doc.input_estimate.messages_checksum
+            kind, source, version = ESTIMATED_KIND, ESTIMATED_SOURCE, 2
+        else:
+            doc = ModelInputEnvelopeDocument.model_validate(evidence.verification_details)
+            messages_checksum = doc.token_count.messages_checksum
+            kind, source, version = KIND, SOURCE, 1
         c = request.context
         if (
             evidence.checksum != captured.evidence_checksum
             or evidence.checksum != payload_checksum(doc.model_dump(mode="json"))
-            or evidence.source_kind != KIND
-            or evidence.source != SOURCE
+            or evidence.source_kind != kind
+            or evidence.source != source
+            or evidence.schema_version != version
             or evidence.verification_status != "verified"
             or evidence.id
             != uuid5(NAMESPACE, f"{c.scope.tenant_id}/{call_id}/{attempt.number}/{attempt.fence}")
@@ -159,7 +200,7 @@ class SqlEvaluationMessageSources:
             != (c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id)
             or (doc.tenant_id, doc.call_id, doc.attempt, doc.fence, doc.request_hash)
             != (c.scope.tenant_id, call_id, attempt.number, attempt.fence, request.request_hash)
-            or doc.token_count.messages_checksum != captured.messages_checksum
+            or messages_checksum != captured.messages_checksum
             or (doc.body_checksum, doc.payload_checksum, doc.captured_at)
             != (captured.body_checksum, captured.payload_checksum, captured.captured_at)
             or doc.captured_at > attempt.sent_at
@@ -200,7 +241,7 @@ class SqlEvaluationMessageSources:
         reads: _EvidenceReads,
     ) -> HistoricalModelMessage:
         captured = attempt.input
-        identity = {
+        identity: dict[str, object] = {
             "call_id": call_id,
             "request_hash": request.request_hash,
             "attempt": attempt.number,
@@ -212,21 +253,34 @@ class SqlEvaluationMessageSources:
             if captured is None
             else "compiled_output_missing"
             if not self._composer.supports_contract(request.output_contract)
+            and not (
+                self._estimated_inputs_enabled is True
+                and self._reference_composer is not None
+                and self._reference_composer.supports_contract(request.output_contract)
+            )
             else None
         )
         if reason is not None:
-            return HistoricalModelMessage.model_validate(
-                {
-                    **identity,
-                    "reconstructed_messages_checksum": None,
-                    "basis_checksum": None,
-                    "repair_evidence_id": None,
-                    "verification": "unavailable",
-                    "unavailable_reason": reason,
-                }
-            )
+            return _unavailable(identity, reason)
         assert captured is not None and attempt.sent_at is not None
         original = await self._original(request, call_id, attempt, reads, subject)
+        composer = self._composer
+        if isinstance(captured, HistoricalEstimatedModelInput):
+            frames = decode_json(original, max_bytes=65536)
+            if not isinstance(frames, list) or not frames or not isinstance(frames[0], dict):
+                raise InvalidMutation("Original estimated message partition is invalid")
+            content = frames[0].get("content")
+            if not isinstance(content, str):
+                raise InvalidMutation("Original estimated message context is invalid")
+            system = decode_json(content, max_bytes=65536)
+            if not isinstance(system, dict):
+                raise InvalidMutation("Original estimated message context is invalid")
+            if system.get("profile") == "gridcrew.model.acceptance-context.v2":
+                if self._reference_composer is None:
+                    return _unavailable(identity, "compiled_output_missing")
+                composer = self._reference_composer
+        if not composer.supports_contract(request.output_contract):
+            return _unavailable(identity, "compiled_output_missing")
         release = await self._release(session, subject, request)
         ref = release.content.prompt
         if ref is None:
@@ -256,7 +310,7 @@ class SqlEvaluationMessageSources:
                 raise InvalidMutation("Historical message source differs from its original version")
             artifacts.append(artifact)
             sources.append(value)
-        rebuilt = self._composer.compose(
+        rebuilt = composer.compose(
             request, release, prompt, tuple(sources), revisions=revisions.revisions
         )
         repair_refs = [v for v in repairs if (v.call_id, v.attempt) == (call_id, attempt.number)]

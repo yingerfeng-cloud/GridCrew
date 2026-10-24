@@ -6,7 +6,7 @@ from gridcrew_application.evaluation_input_rechecks import (
     HistoricalChatCounters,
     input_recheck_judgments,
 )
-from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources
+from gridcrew_contracts.evaluation_models import EvaluationCaseModelSources, HistoricalModelInput
 
 from tests.fixtures.m3_evaluation_models import EvaluationModelFixture
 from tests.fixtures.m3_input_rechecks import DeclaredHistoricalCounter, counter_inventory
@@ -25,7 +25,10 @@ async def test_history_recounts_original_send_once_without_live_authority_or_new
     f.deny_authority = True
     result = await f.read()
     captured = result.calls[0].attempts[0].input
-    assert captured is not None and captured.count_verification == "recounted_matches_original"
+    assert (
+        isinstance(captured, HistoricalModelInput)
+        and captured.count_verification == "recounted_matches_original"
+    )
     assert captured.token_recount is not None
     assert counter.calls == [f.prepared.messages_json]
     assert len(result.calls[0].attempts[0].observations) == 2
@@ -45,7 +48,7 @@ async def test_an_independent_count_difference_is_failure_even_below_the_cap(
     f.reader._counters = counter_inventory(f.counter_template, counter)
     result = await f.read()
     captured = result.calls[0].attempts[0].input
-    assert captured is not None and captured.recorded_input_token_bound == 128
+    assert isinstance(captured, HistoricalModelInput) and captured.recorded_input_token_bound == 128
     assert captured.token_recount is not None
     assert captured.token_recount.recounted.input_token_upper_bound == bound
     assert input_recheck_judgments(result) == ("failed", "unknown")
@@ -73,7 +76,7 @@ async def test_absent_counter_assets_and_original_legacy_input_remain_unrecounte
     f.reader._counters = HistoricalChatCounters(())
     result = await f.read()
     captured = result.calls[0].attempts[0].input
-    assert captured is not None and captured.token_recount is None
+    assert isinstance(captured, HistoricalModelInput) and captured.token_recount is None
     assert captured.count_verification == "recorded_not_recounted"
     assert input_recheck_judgments(result) == ("unknown", "unknown")
     assert f.binding is not None

@@ -59,6 +59,38 @@ class HistoricalModelInput(FrozenContract):
         return self
 
 
+class HistoricalEstimatedModelInput(FrozenContract):
+    """Independent estimate recheck; never a count or hidden-framing proof."""
+
+    profile: Literal["gridcrew.evaluation.estimated-model-input.v1"] = (
+        "gridcrew.evaluation.estimated-model-input.v1"
+    )
+    evidence_id: UUID
+    evidence_checksum: Checksum
+    body_checksum: Checksum
+    payload_checksum: Checksum
+    messages_checksum: Checksum
+    captured_at: AwareDatetime
+    estimated_input_tokens: Annotated[int, Field(strict=True, ge=1, le=8000)]
+    estimator_profile: LogicalKey
+    estimator_checksum: Checksum
+    estimate_checksum: Checksum
+    estimate_verifier_checksum: Checksum
+    estimate_verification: Literal[
+        "recorded_not_recomputed", "recomputed_matches_original", "recomputed_differs_original"
+    ]
+    chat_framing: Literal["unverified"] = "unverified"
+    boundary: HistoricalInputBoundary | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def original_boundary(self) -> Self:
+        if self.boundary is not None and self.boundary.messages_checksum != self.messages_checksum:
+            raise ValueError("Boundary observation belongs to different estimated input bytes")
+        return self
+
+
 class HistoricalModelObservation(FrozenContract):
     receipt_id: UUID
     receipt_checksum: Checksum
@@ -84,7 +116,7 @@ class HistoricalModelAttempt(FrozenContract):
     target_key: LogicalKey
     sent_at: AwareDatetime | None
     send_checksum: Checksum | None
-    input: HistoricalModelInput | None
+    input: HistoricalModelInput | HistoricalEstimatedModelInput | None
     observations: tuple[HistoricalModelObservation, ...] = Field(max_length=64)
     observation_status: Literal[
         "unsent", "unobserved", "transport_unknown", "response", "conflicting"

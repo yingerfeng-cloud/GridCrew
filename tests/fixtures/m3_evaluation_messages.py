@@ -56,6 +56,7 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
         repair: bool = True,
         fallback: bool = False,
         damage: str | None = None,
+        estimated_inputs: bool = False,
     ) -> "EvaluationMessageFixture":
         original = MessageFixture.rebind
         manifests = {}
@@ -117,7 +118,9 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
                 injection.setattr(ModelMessageComposer, "compose", corrupted)
             f = cast(
                 EvaluationMessageFixture,
-                await cls.collected(monkeypatch, repair=repair, fallback=fallback),
+                await cls.collected(
+                    monkeypatch, repair=repair, fallback=fallback, estimated_inputs=estimated_inputs
+                ),
             )
         m = f.producer_fixture.d.m
         f.task.input_manifest = manifests[m.request.context.owner_id].model_dump(mode="json")
@@ -232,6 +235,14 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
                 agent_capabilities=tuple(f.producer_fixture.d.checker._contracts.values()),
             ),
             environment="test",
+            estimated_inputs_enabled=estimated_inputs,
+            reference_composer=ModelMessageComposer(
+                tuple(CompiledModelOutput(v.contract, v.schema_bytes) for v in outputs),
+                agent_capabilities=tuple(f.producer_fixture.d.checker._contracts.values()),
+                compact_schema_annotations=True,
+            )
+            if estimated_inputs
+            else None,
         )
         f.decision_reader._message_sources = f.messages
         return f

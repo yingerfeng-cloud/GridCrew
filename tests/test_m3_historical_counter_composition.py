@@ -21,6 +21,7 @@ from gridcrew_application.evaluation_journal_reconciliation import (
 )
 from gridcrew_application.evaluation_results import EvaluationResultService
 from gridcrew_config import Environment, Settings
+from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_observability import create_noop_observability
 from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
@@ -138,7 +139,7 @@ async def test_all_three_real_graphs_preserve_exact_inventory_and_unknown_semant
             f.reader._counters = model_readers(service)[0]._counters
             observed = await f.read()
             captured = observed.calls[0].attempts[0].input
-            assert captured is not None
+            assert isinstance(captured, HistoricalModelInput)
             assert input_recheck_judgments(observed) == (
                 "passed" if mode == "match" else "unknown",
                 "unknown",

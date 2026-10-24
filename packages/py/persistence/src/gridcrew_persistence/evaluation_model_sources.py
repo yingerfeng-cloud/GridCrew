@@ -20,6 +20,7 @@ from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounter
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
+from gridcrew_application.model_messages import ModelMessageInputEstimator
 from gridcrew_application.policy import Action
 from gridcrew_application.tasks import TaskRecord
 from gridcrew_contracts.evaluation import CaseId
@@ -55,6 +56,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallStoredReceipt,
 )
 from gridcrew_persistence.model_calls import _request
+from gridcrew_persistence.model_input_evidence import EstimatedEncoder
 from gridcrew_persistence.model_observation_documents import (
     ModelSourceBlobs,
     evidence_stamp,
@@ -208,6 +210,9 @@ class SqlEvaluationModelSources:
         environment: str,
         counters: HistoricalChatCounters | None = None,
         observe_input_boundaries: bool = False,
+        estimated_inputs_enabled: bool = False,
+        estimated_encoder: EstimatedEncoder | None = None,
+        input_estimator: ModelMessageInputEstimator | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical model storage environment required")
@@ -221,6 +226,8 @@ class SqlEvaluationModelSources:
         self._environment = environment
         self._counters = counters
         self._observe_input_boundaries = observe_input_boundaries
+        self._estimated_inputs_enabled = estimated_inputs_enabled
+        self._estimated_encoder, self._input_estimator = estimated_encoder, input_estimator
 
     async def _authorize(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
@@ -397,6 +404,9 @@ class SqlEvaluationModelSources:
                 self._environment,
                 counters=self._counters,
                 boundary_case_id=case_id if self._observe_input_boundaries else None,
+                estimated_inputs_enabled=self._estimated_inputs_enabled,
+                estimated_encoder=self._estimated_encoder,
+                input_estimator=self._input_estimator,
             )
             authorization = await historical_authorization(
                 evidence_reader,

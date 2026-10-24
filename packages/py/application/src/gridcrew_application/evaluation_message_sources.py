@@ -25,6 +25,7 @@ def message_reconstruction_verifier_checksum() -> str:
                     (
                         "evaluation_message_sources.py",
                         "model_messages.py",
+                        "model_schema_context.py",
                         "model_repairs.py",
                         "task_input_revisions.py",
                         "agent_review_feedback.py",
@@ -41,6 +42,7 @@ def message_reconstruction_verifier_checksum() -> str:
                         "evaluation_decisions.py",
                         "evaluation_models.py",
                         "model_sending.py",
+                        "model_input_estimates.py",
                         "model_repairs.py",
                         "task_agent_resume.py",
                         "task_agent_input_values.py",
