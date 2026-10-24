@@ -52,4 +52,7 @@ async def prepared_reference_account_access(
         raise InvalidMutation("Prepared capture requires one original same-process target")
     return await SqlCalibrationAccountAccess(
         runtime.store, runtime.inventory, enabled=True
-    ).capture(CalibrationTaskRequest(plan=runtime.plan, task=runtime.plan.tasks[0]))
+    ).capture(
+        CalibrationTaskRequest(plan=runtime.plan, task=runtime.plan.tasks[0]),
+        evaluation_workspaces=True,
+    )

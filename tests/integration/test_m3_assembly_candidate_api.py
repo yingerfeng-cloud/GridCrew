@@ -227,6 +227,87 @@ async def test_runtime_role_freezes_candidate_without_locking_immutable_versions
         await engine.dispose()
 
 
+async def test_account_metadata_uses_real_candidate_scope_and_existing_runtime_evidence_constraints(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+) -> None:
+    """Native candidate query/metadata writes; calibration, IAM and blob ports are synthetic."""
+    from dataclasses import replace
+    from datetime import UTC, datetime, timedelta
+
+    from gridcrew_contracts.assembly import AssetScopeContract
+    from gridcrew_contracts.model_targets import ModelAccountAccessDocument
+    from gridcrew_persistence.assembly_models import EmployeeEvaluationContext
+    from gridcrew_persistence.model_targets import SqlModelTargetProof
+    from gridcrew_persistence.models import Evidence
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from tests.test_m3_calibration_account_access import AccountSession
+    from tests.test_m3_calibration_account_access import fixture as calibration_fixture
+
+    ctx, draft, _ = complete
+    response = await post(ctx, draft)
+    assert response.status_code == 201, response.text
+    candidate = response.json()
+    target_workspace = UUID(candidate["evaluation_workspace_id"])
+    scope = AssetScopeContract(
+        tenant_id=ctx.ids["tenant"],
+        organization_id=ctx.ids["organization"],
+        workspace_id=ctx.ids["workspace"],
+    )
+    _, original, _, store, writer, request, authority = await calibration_fixture(
+        native_scope=scope, collector_id=UUID(candidate["evaluation_principal_id"])
+    )
+    authority.require.return_value.collector = replace(
+        authority.require.return_value.collector,
+        workspace_scope=frozenset({ctx.ids["workspace"], target_workspace}),
+    )
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as sql, sql.begin():
+
+            class NativeMetadataSession(AccountSession):
+                def add(self, row: Any) -> None:
+                    super().add(row)
+                    if isinstance(row, Evidence) and row.source_kind == "model_account_access_v1":
+                        sql.add(row)
+
+                async def flush(self) -> None:
+                    await sql.flush()
+
+                async def scalars(self, query: Any) -> Any:
+                    if query.column_descriptions[0]["entity"] is EmployeeEvaluationContext:
+                        return await sql.scalars(query)
+                    return await super().scalars(query)
+
+            adapter = NativeMetadataSession()
+            adapter.rows, adapter.reservation = original.rows, original.reservation
+            # SqlCalibrationStore exposes its session factory under this public attribute.
+            store.sessions = lambda: adapter
+            assert await sql.scalar(text("SELECT current_user")) == "gridcrew"
+            identity = await writer.capture(request, evaluation_workspaces=True)
+            assert await writer.capture(request, evaluation_workspaces=True) == identity
+        async with async_sessionmaker(engine)() as sql:
+            proof, _ = await SqlModelTargetProof.account_document(
+                sql,
+                scope.model_copy(update={"workspace_id": target_workspace}),
+                request.task.target,
+                "model_account_access_v1",
+                ModelAccountAccessDocument,
+                deadline=datetime.now(UTC) + timedelta(minutes=5),
+            )
+            assert proof.id != identity and proof.workspace_id == target_workspace
+            assert proof.organization_id == ctx.ids["organization"]
+            shape = await sql.scalar(
+                text(
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                    "WHERE conrelid='evidence'::regclass AND conname='ck_evidence_scope'"
+                )
+            )
+            assert "workspace_id IS NULL" in shape and "organization_id IS NULL" in shape
+    finally:
+        await engine.dispose()
+
+
 async def test_complete_candidate_freezes_graph_and_creates_separate_denied_identity(
     complete: tuple[Context, dict[str, Any], dict[str, Any]],
 ) -> None:

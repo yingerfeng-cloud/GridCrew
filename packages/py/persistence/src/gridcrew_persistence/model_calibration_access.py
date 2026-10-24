@@ -26,14 +26,27 @@ from gridcrew_contracts.model_calibration import (
 from gridcrew_contracts.model_targets import ModelAccountAccessDocument
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from gridcrew_persistence.assembly_models import (
+    EmployeeEvaluationContext,
+    EmployeeReleaseEvaluationBinding,
+)
 from gridcrew_persistence.model_calibration import SOURCE, SqlCalibrationStore, budget_operation_id
 from gridcrew_persistence.model_calibration_models import (
     ModelCalibrationReceipt,
     ModelCalibrationSend,
 )
-from gridcrew_persistence.models import ActivityOperation, Evidence
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    DigitalEmployee,
+    EmployeeRelease,
+    Evidence,
+    Principal,
+    ServiceIdentity,
+    Workspace,
+)
 
 
 class SqlCalibrationAccountAccess:
@@ -116,9 +129,13 @@ class SqlCalibrationAccountAccess:
             raise InvalidMutation("account_access.original_bounded_bytes_required")
         return raw
 
-    async def capture(self, request: CalibrationTaskRequest) -> UUID:
+    async def capture(
+        self, request: CalibrationTaskRequest, *, evaluation_workspaces: bool = False
+    ) -> UUID:
         if self.enabled is not True:
             raise InvalidMutation("Account access capture is disabled")
+        if type(evaluation_workspaces) is not bool:
+            raise InvalidMutation("Account access scope requires an explicit boolean")
         p, target = request.plan, request.task.target
         # Only the first fixed probe is eligible. A failed/unknown first observation
         # cannot be replaced with a later successful response.
@@ -252,6 +269,67 @@ class SqlCalibrationAccountAccess:
                 ActorType.SERVICE,
             ):
                 raise InvalidMutation("account_access.current_original_collector_required")
+            destinations = [p.workspace_id]
+            if evaluation_workspaces:
+                if p.organization_id not in context.organization_scope:
+                    raise InvalidMutation("account_access.current_organization_scope_required")
+                rows = await session.scalars(
+                    select(EmployeeEvaluationContext.workspace_id)
+                    .join(
+                        Workspace,
+                        (Workspace.tenant_id == EmployeeEvaluationContext.tenant_id)
+                        & (Workspace.id == EmployeeEvaluationContext.workspace_id)
+                        & (Workspace.organization_id == EmployeeEvaluationContext.organization_id),
+                    )
+                    .join(Principal, Principal.id == EmployeeEvaluationContext.principal_id)
+                    .join(
+                        ServiceIdentity,
+                        (ServiceIdentity.tenant_id == EmployeeEvaluationContext.tenant_id)
+                        & (ServiceIdentity.principal_id == Principal.id),
+                    )
+                    .join(
+                        DigitalEmployee,
+                        (DigitalEmployee.tenant_id == EmployeeEvaluationContext.tenant_id)
+                        & (DigitalEmployee.id == EmployeeEvaluationContext.employee_id),
+                    )
+                    .join(
+                        EmployeeReleaseEvaluationBinding,
+                        (EmployeeReleaseEvaluationBinding.tenant_id == p.tenant_id)
+                        & (
+                            EmployeeReleaseEvaluationBinding.context_id
+                            == EmployeeEvaluationContext.id
+                        )
+                        & (EmployeeReleaseEvaluationBinding.employee_id == DigitalEmployee.id),
+                    )
+                    .join(
+                        EmployeeRelease,
+                        (EmployeeRelease.tenant_id == p.tenant_id)
+                        & (EmployeeRelease.id == EmployeeReleaseEvaluationBinding.release_id)
+                        & (EmployeeRelease.digital_employee_id == DigitalEmployee.id),
+                    )
+                    .where(
+                        EmployeeEvaluationContext.tenant_id == p.tenant_id,
+                        EmployeeEvaluationContext.organization_id == p.organization_id,
+                        Workspace.status == "active",
+                        Principal.status == "active",
+                        Principal.actor_type == "service",
+                        ServiceIdentity.status == "active",
+                        DigitalEmployee.status == "active",
+                        EmployeeRelease.source_kind == "assembly",
+                        EmployeeRelease.status == "executable",
+                    )
+                    .distinct()
+                    .order_by(EmployeeEvaluationContext.workspace_id)
+                    .limit(33)
+                )
+                workspaces = list(rows)
+                if (
+                    len(workspaces) > 32
+                    or len(set(workspaces)) != len(workspaces)
+                    or any(w not in context.workspace_scope for w in workspaces)
+                ):
+                    raise InvalidMutation("account_access.current_evaluation_scope_required")
+                destinations.extend(w for w in workspaces if w != p.workspace_id)
             document = ModelAccountAccessDocument(
                 profile="gridcrew.model.account-access.v1",
                 target=target,
@@ -259,68 +337,75 @@ class SqlCalibrationAccountAccess:
                 expires_at=original.observed_at + timedelta(hours=24),
                 provider_request_id=original.provider_request_id,
             ).model_dump(mode="json")
-            identity = calibration_identity(call_id, "account-access")
-            digest = payload_checksum(document)
-            value = Evidence(
-                id=identity,
-                tenant_id=p.tenant_id,
-                organization_id=p.organization_id,
-                workspace_id=p.workspace_id,
-                source_kind="model_account_access_v1",
-                source=target.base_url,
-                request_id=original.provider_request_id,
-                service_or_model_version=target.model,
-                data_time=original.observed_at,
-                checksum=digest,
-                verification_status="verified",
-                verification_details=document,
-                schema_version=1,
-                actor_id=context.principal_id,
-                correlation_id=str(p.run_id),
-                trace_id=p.run_id.hex,
-            )
-            old = await session.get(Evidence, identity)
-            if old is not None:
-                fields = (
-                    "tenant_id",
-                    "organization_id",
-                    "workspace_id",
-                    "source_kind",
-                    "source",
-                    "request_id",
-                    "service_or_model_version",
-                    "data_time",
-                    "checksum",
-                    "verification_status",
-                    "verification_details",
-                    "schema_version",
-                    "actor_id",
-                    "correlation_id",
-                    "trace_id",
+            # Metadata proofs stay in concrete spaces; raw source rows are never copied.
+            for destination in destinations:
+                identity = calibration_identity(
+                    call_id,
+                    "account-access"
+                    if destination == p.workspace_id
+                    else "account-access-evaluation:" + str(destination),
                 )
-                if any(getattr(old, k) != getattr(value, k) for k in fields):
-                    raise IdempotencyConflict("account_access.first_proof_must_be_preserved")
-                return identity
-            session.add(value)
-            await session.flush()
-            await self.store._event(
-                session,
-                p,
-                context,
-                "evidence",
-                identity,
-                "model_account:observe",
-                {
-                    "checksum": digest,
-                    "source_kind": "model_account_access_v1",
-                    "input_evidence_id": str(source.id),
-                    "input_checksum": source.checksum,
-                    "output_evidence_id": str(output.id),
-                    "output_checksum": output.checksum,
-                    "call_id": str(call_id),
-                    "plan_checksum": p.checksum,
-                    "metering_status": "unverified",
-                    "actual_cost_status": "unknown",
-                },
-            )
-            return identity
+                digest = payload_checksum(document)
+                value = Evidence(
+                    id=identity,
+                    tenant_id=p.tenant_id,
+                    organization_id=p.organization_id,
+                    workspace_id=destination,
+                    source_kind="model_account_access_v1",
+                    source=target.base_url,
+                    request_id=original.provider_request_id,
+                    service_or_model_version=target.model,
+                    data_time=original.observed_at,
+                    checksum=digest,
+                    verification_status="verified",
+                    verification_details=document,
+                    schema_version=1,
+                    actor_id=context.principal_id,
+                    correlation_id=str(p.run_id),
+                    trace_id=p.run_id.hex,
+                )
+                old = await session.get(Evidence, identity)
+                if old is not None:
+                    fields = (
+                        "tenant_id",
+                        "organization_id",
+                        "workspace_id",
+                        "source_kind",
+                        "source",
+                        "request_id",
+                        "service_or_model_version",
+                        "data_time",
+                        "checksum",
+                        "verification_status",
+                        "verification_details",
+                        "schema_version",
+                        "actor_id",
+                        "correlation_id",
+                        "trace_id",
+                    )
+                    if any(getattr(old, k) != getattr(value, k) for k in fields):
+                        raise IdempotencyConflict("account_access.first_proof_must_be_preserved")
+                    continue
+                session.add(value)
+                await session.flush()
+                await self.store._event(
+                    session,
+                    p,
+                    context,
+                    "evidence",
+                    identity,
+                    "model_account:observe",
+                    {
+                        "checksum": digest,
+                        "source_kind": "model_account_access_v1",
+                        "input_evidence_id": str(source.id),
+                        "input_checksum": source.checksum,
+                        "output_evidence_id": str(output.id),
+                        "output_checksum": output.checksum,
+                        "call_id": str(call_id),
+                        "plan_checksum": p.checksum,
+                        "metering_status": "unverified",
+                        "actual_cost_status": "unknown",
+                    },
+                )
+            return calibration_identity(call_id, "account-access")

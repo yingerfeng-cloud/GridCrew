@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "2b8e88014a9be9aa273e5ac81c3cf171f0ae84af",
+  "source_sha256": "8bb20d0aed7b1af4d2640affa504547b6125a628fc6335eae9c04d09698818b0",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "scope": "Workspace-specific account reachability metadata proof and real current model admission; not an evaluation verdict.",
+  "implementation": {
+    "default_closed_optional_projection": true,
+    "active_native_candidate_workspace_query": true,
+    "current_collector_org_and_workspace_scope_required": true,
+    "destination_bound": 32,
+    "original_workspace_proof_identity_preserved": true,
+    "distinct_immutable_identity_per_destination": true,
+    "raw_inputs_outputs_and_original_holds_unchanged": true,
+    "no_organization_only_evidence": true,
+    "m1_constraints_or_proof_scope_reader_changed": false,
+    "new_migration": false
+  },
+  "checks": [
+    {
+      "label": "evaluation-proof-final-unit",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-final-unit/result.json",
+      "sha256": "3f8e350b6b8ee5be5a17b232480d20adb34798a3f02f85134c9b81e3fa2c82cb",
+      "stdout_sha256": "9d6fb8f4db376532768e5fdc62fe37c2b2ae703aa66fc42f51598f043b3b7d75"
+    },
+    {
+      "label": "evaluation-proof-final-mypy",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-final-mypy/result.json",
+      "sha256": "ee9174f87d3e729bd9ad0722273131c2ac9a550fc3e414c07e60969c72c6b6fb",
+      "stdout_sha256": "29aae7c92ce3eeac669dbe9f04c15a5ec04497a6be19d1e79fd742a8b49aa645"
+    },
+    {
+      "label": "evaluation-proof-final-ruff",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-final-ruff/result.json",
+      "sha256": "1cfb574bcc6b437220958aadcea4b23c03b287f882e4d2504931bb99f647aee4",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "evaluation-proof-final-format",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-final-format/result.json",
+      "sha256": "a6e9858d7e0f54a02d0324606e7c67d0825fc9ab79bebc789b18268d8eaf4b52",
+      "stdout_sha256": "377294d574068760df4b1b49e15851f98fbf13b505e86ae3e1af9c46f5dcfc83"
+    },
+    {
+      "label": "evaluation-proof-baseline",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-baseline/result.json",
+      "sha256": "8f82474d60b9571927124478241c04b4c12e0fcf887ff569f11523fdf45a4c53",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "evaluation-proof-freeze",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-freeze/result.json",
+      "sha256": "50908aa946f11c48096f65e8d44ae4d85aa575a79359412f6ed22475f5b6de2d",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "evaluation-proof-secrets",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/evaluation-proof-secrets/result.json",
+      "sha256": "23fedf8a6bcd8de6f097cbd62800672d1271c997a88f8845cc6d320ca617447a",
+      "stdout_sha256": "0ff253cc7e4c60b6969352c3dd97de0c827c6e34c59dcb72613fee7ae1aa9f01"
+    }
+  ],
+  "unit_unique_passed": 44,
+  "database": {
+    "status": "passed",
+    "source_sha256": "8bb20d0aed7b1af4d2640affa504547b6125a628fc6335eae9c04d09698818b0",
+    "unique_passed": 172,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true
+  },
+  "native_added_test": "Actual candidate query and metadata writes/reads using gridcrew, preserving ck_evidence_scope. Calibration/IAM/blob inputs are explicit test ports, not provider proof.",
+  "actual_runtime": {
+    "plan_sha256": "c15500108de89e05eaf70640f47c3138f22ec55c6dd2068c0c630879e9145fa8",
+    "same_inventory_used_for_bootstrap_and_worker": true,
+    "both_real_target_bootstraps_completed": true,
+    "suite_version": 3,
+    "current_candidate_unchanged": true,
+    "dataset_20_sources_and_60_inputs_reused": true,
+    "current_model_account_and_reference_price_checks_passed_before_funding_rejection": true
+  },
+  "retained_failures": [
+    {
+      "source_sha256": "9c8621e403275cc7f9d266a642826ced2b809134f7bc26c1d7f09571eb7f9127",
+      "cause": "Organization-only metadata Evidence violates existing ck_evidence_scope. One real primary reply completed before proof insert rejected; no fallback or ordinary Worker run. This variant was not adopted."
+    },
+    {
+      "cause": "Earlier implementation test import/type/format failures retained; final current 44 unit and 172 database checks passed."
+    }
+  ],
+  "funding": {
+    "caps_cny": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ],
+    "reservation_count": 9,
+    "retained_held_cny": "9",
+    "settled_cny": "0",
+    "held_is_not_spend": true,
+    "official_cost": "unknown",
+    "unique_pool_preserved": true
+  },
+  "latest_start": {
+    "http_status": 503,
+    "evaluation_runs": 0,
+    "ordinary_evaluation_calls": 0,
+    "reason": "Shared funding reader labels all nine original calibration reservations invalid because it only accepts ordinary model_call/employee_release operation purpose. Original records must be recognized and validated without releasing holds."
+  },
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/evaluation-proof-database-summary.json",
+      "sha256": "9865e0eab14c88c62ac25f6e038061080171b262f35b42d0279f551185a6c52f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-proof-preparation/summary.json",
+      "sha256": "2d32deca6b133260493b474e668cd6fa5a67c8a89f89a53b8c8f1fdbdfb76141"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/evaluation-model-admission-readback.json",
+      "sha256": "d276f4f6ac1ed8cea7a398a98f0ffcbad1d769362c1f986551b785957250b269"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-start-space-retry/file-evaluation-start.response.json",
+      "sha256": "f7f55b201d73e47d19f9a521c97fd1692a3af9633e9caf47459e01ad6f2d52df"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-evaluation-proofs/runtime/bootstrap-bailian.cn.flash.20260715.access.json",
+      "sha256": "1ce3b62196861e13188f97da814ef2a3c8a30432ed38c514b1eee27d7d111c58"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-evaluation-proofs/runtime/bootstrap-bailian.cn.flash.20260715.result.json",
+      "sha256": "4dc676ebb957314136be08b0723914a77d6cd5be4fd399a812b3604ec2ca3fa1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-evaluation-proofs/runtime/bootstrap-ark.cn.lite.260915.access.json",
+      "sha256": "4c57115940fb2b731d4f8254809862690057a046325382fd1a6bcf704956763a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-evaluation-proofs/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "192935cd2516fd637bebb17887b184c279d6d98a600f89d0869f3a53bf7ca289"
+    }
+  ],
+  "m3_accepted": false,
+  "s8_authorized": false
+}
