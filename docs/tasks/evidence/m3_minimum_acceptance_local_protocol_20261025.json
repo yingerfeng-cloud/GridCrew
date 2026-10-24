@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "553d273b5eb9d3599f6bc569146daba0aadc6c0d",
+  "source_sha256": "c80dceca7bf532136b4b22271e13159a42207dfdf852743f6ff30815aef6a5c8",
+  "status": "complete_local_scope_failed_proposed_repairs_validated_full_software_still_running",
+  "excluded_inventory_partition": {
+    "total": 581,
+    "owned_local_http_and_native": 267,
+    "m3_postgresql": 187,
+    "platform_m1_m2": 127,
+    "legacy_historical_original_only_diagnostic_in_platform_count": 1,
+    "remaining_final_gates_not_waived": true
+  },
+  "local_scope_actual": {
+    "required_cases": 267,
+    "required_files": 40,
+    "passed": 263,
+    "failed": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "failed_nodeids": [
+      "workers/agent/tests/test_approval_observation_recovery_native.py::test_native_timeout_observation_recovers_or_stops_with_original_bounds[begin]",
+      "workers/agent/tests/test_approval_observation_recovery_native.py::test_native_timeout_observation_recovers_or_stops_with_original_bounds[decide]",
+      "workers/agent/tests/test_approval_observation_recovery_native.py::test_native_timeout_observation_recovers_or_stops_with_original_bounds[decide_after_flush]",
+      "tests/integration/test_m3_evaluation_journal_opening_http.py::test_actual_http_archive_precedes_all_180_task_intents_and_replay_keeps_original"
+    ],
+    "owned_actual_http_sqlite_and_temporal": true,
+    "model_business_sql_iam_blob_ports_explicit": true,
+    "real_employee_qualification": false
+  },
+  "diagnosed_approval_archive_deltas": [
+    {
+      "mode": "begin",
+      "writes_before": 3,
+      "writes_after": 4,
+      "committed_evidence_count": 1,
+      "decision_count": 1,
+      "archive_count": 1,
+      "committed_archive_matches_actual_native_outcome_and_bytes": true,
+      "receipt": {
+        "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/begin.json",
+        "sha256": "d6e2a4563dc6ca36845b1949efca548e494c5b2cd127d33e1ba10ee2f5ab669f"
+      }
+    },
+    {
+      "mode": "decide",
+      "writes_before": 3,
+      "writes_after": 4,
+      "committed_evidence_count": 1,
+      "decision_count": 1,
+      "archive_count": 1,
+      "committed_archive_matches_actual_native_outcome_and_bytes": true,
+      "receipt": {
+        "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/decide.json",
+        "sha256": "94b933ef7a74d33426d4994fb477c5dd54098852deb74ea080b2830de4e836f2"
+      }
+    },
+    {
+      "mode": "decide_after_flush",
+      "writes_before": 3,
+      "writes_after": 5,
+      "committed_evidence_count": 1,
+      "decision_count": 1,
+      "archive_count": 2,
+      "committed_archive_matches_actual_native_outcome_and_bytes": true,
+      "receipt": {
+        "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/decide_after_flush.json",
+        "sha256": "e3b716d3513cf153507d8c3e046ae6faaa898c9afc0c1bb0c2d52e0324c4767b"
+      }
+    }
+  ],
+  "other_diagnosed_test_contracts": [
+    "M1 journal projection wrapper omitted populate_existing keyword and forwarding",
+    "two Worker composition tests supplied cast(object()) instead of actual typed decision bindings",
+    "two offline database assertions pinned 0053 although frozen application and integration migration head is 0059"
+  ],
+  "proposed_repairs": [
+    {
+      "canonical_path": "workers/agent/tests/test_approval_observation_recovery_native.py",
+      "current_sha256": "7a4d5411f83c80ef38f049fb6b3f0d4874353ed09a8249fbb81d6432998710ca",
+      "private_proposal_path": ".tools/m3-minimum-acceptance-20261024/native-protocol-test-repairs/formatted/test_approval_observation_recovery_native.py",
+      "proposal_sha256": "c002687c074bfeb238c866bf43667fa77df0be66f97a9c693bae5144839c2619",
+      "applied": false
+    },
+    {
+      "canonical_path": "tests/integration/test_m3_evaluation_journal_opening_http.py",
+      "current_sha256": "cd0d80747d15009d46ec4ab2a94bb0844721e338cf2e288861d7817d67681b68",
+      "private_proposal_path": ".tools/m3-minimum-acceptance-20261024/native-protocol-test-repairs/formatted/test_m3_evaluation_journal_opening_http.py",
+      "proposal_sha256": "d383598cc0fd62d36d24cc6b763e2eca8e8d99d1167c8d4ca23bf8c5b41c064b",
+      "applied": false
+    },
+    {
+      "canonical_path": "tests/test_m3_capability_worker.py",
+      "current_sha256": "5e9747b799ca349d98cbf6fa3ac0b2a974249481f7852370d53bce3e91d70097",
+      "private_proposal_path": ".tools/m3-minimum-acceptance-20261024/native-protocol-test-repairs/formatted/test_m3_capability_worker.py",
+      "proposal_sha256": "c45d02b5f199962eb89c756c15674b50b6c64acc3145890a54828bf37f7b7c57",
+      "applied": false
+    },
+    {
+      "canonical_path": "tests/test_m3_delivery_worker.py",
+      "current_sha256": "15030e245de786b7ed65c6968aba35158bc5e892ea6fab64c4f8fddb01651f03",
+      "private_proposal_path": ".tools/m3-minimum-acceptance-20261024/native-protocol-test-repairs/formatted/test_m3_delivery_worker.py",
+      "proposal_sha256": "3fb4fcb39ed75a03078ab9b19201956a215cdaec33a8c649fb321d76fd02f0d7",
+      "applied": false
+    },
+    {
+      "canonical_path": "tests/test_m3_database_validation.py",
+      "current_sha256": "5f41787db49e437e543ab9fb6831a207c3f9101fab664f0232bfebaef3d248ec",
+      "private_proposal_path": ".tools/m3-minimum-acceptance-20261024/native-protocol-test-repairs/formatted/test_m3_database_validation.py",
+      "proposal_sha256": "439e4a512ddef44c9892e206282779867310e85fbfd7c0dd242b22a9c8fe47ed",
+      "applied": false
+    }
+  ],
+  "proposed_body_validation": [
+    {
+      "status": "isolated_proposed_bodies_passed_not_canonical_source",
+      "passed": 12,
+      "result": {
+        "path": ".tools/m3-minimum-acceptance-20261024/native-protocol-proposed-repairs-validation/actual-results.json",
+        "sha256": "aeadb0de0d3706c033e08c40f80813b81c8efe258e206e896e5741ee55a6cae6"
+      },
+      "wrapper": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-native-protocol-repairs/result.json",
+        "sha256": "a077b9878e45145ffe0551d9afcfe0ad00ba1d75cfd19fe66b4e14303e8edadb"
+      }
+    },
+    {
+      "status": "isolated_proposed_bodies_passed_not_canonical_source",
+      "passed": 6,
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-worker-head-repairs/actual-results.json",
+        "sha256": "ff089d0c08e922e9c21bf683e528bf2525db04668278944a8553b52d7d0c5522"
+      },
+      "wrapper": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-worker-head-repairs/result.json",
+        "sha256": "d628424c4bc6c42ba0ac298a184fbc626ef51e39aabb6f6ea8343ad0f2b8b78e"
+      }
+    }
+  ],
+  "canonical_source_modified": false,
+  "complete_software_run": {
+    "status_at_checkpoint": "running_with_known_failures",
+    "selected": 9438,
+    "reported_calls_at_checkpoint": 5826,
+    "call_outcomes_at_checkpoint": {
+      "passed": 5822,
+      "failed": 4
+    },
+    "failed_nodeids_at_checkpoint": [
+      "tests/test_m3_capability_worker.py::test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources[True]",
+      "tests/test_m3_database_validation.py::test_preparation_and_default_review_do_no_external_io_and_do_not_read_existing_secrets",
+      "tests/test_m3_database_validation.py::test_required_database_scope_is_current_and_empty_upgrade_is_not_lost",
+      "tests/test_m3_delivery_worker.py::test_main_registers_delivery_on_same_existing_artifact_poller_and_closes_resources[True]"
+    ],
+    "start": {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-full-software-single-unlock/start.json",
+      "sha256": "0cbd88547273a2901020080901b50a7eba1d6a5d80695860c71560257c1cdd67"
+    },
+    "process": {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-full-software-single-unlock/process.json",
+      "sha256": "590dadd51aedde0a40df11419dcacf31cae7e1641a654c7d66328adf9eb8bdbc"
+    },
+    "full_pass": false,
+    "restart_due_to_observation_timeout": false
+  },
+  "specific_twelve_step_permission_change_executed": false,
+  "awaiting_existing_specific_permission_reply": true,
+  "ordinary_model_calls_added": 0,
+  "qualified_case_runs_completed": 0,
+  "required_real_case_runs": 720,
+  "m3_accepted": false,
+  "s8_authorized": false,
+  "private_receipts": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/local-native-protocol-final/actual-results.json",
+      "sha256": "91f96c5c6811ac0017dfbf1e42ca2571bcb3bb65bd373b008b71b928cd5afd0a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/local-native-protocol-final/actual-junit.xml",
+      "sha256": "1532dcb04055a7d5bc3fc946074caa5deca7b2ace89d80878c1701fdd3e38210"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/local-native-protocol-final/selection.json",
+      "sha256": "9b16e6cbcc70da1a3db647421b56019e3387a11e67ccb4aa4b51508d8174e9b7"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-local-native-protocol-final/result.json",
+      "sha256": "d4c052fe2773aa2d0dead1040d2ce2a891329d35a669f2b03ae8a56912029dfd"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-protocol-proposed-repairs-validation/actual-results.json",
+      "sha256": "aeadb0de0d3706c033e08c40f80813b81c8efe258e206e896e5741ee55a6cae6"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-native-protocol-repairs/result.json",
+      "sha256": "a077b9878e45145ffe0551d9afcfe0ad00ba1d75cfd19fe66b4e14303e8edadb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-worker-head-repairs/actual-results.json",
+      "sha256": "ff089d0c08e922e9c21bf683e528bf2525db04668278944a8553b52d7d0c5522"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-proposed-worker-head-repairs/result.json",
+      "sha256": "d628424c4bc6c42ba0ac298a184fbc626ef51e39aabb6f6ea8343ad0f2b8b78e"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-private-all-test-repair-types/result.json",
+      "sha256": "37eaaef11291a70a43eae825f05c917b76641242db0038e0e47c68527156ed94"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/begin.json",
+      "sha256": "d6e2a4563dc6ca36845b1949efca548e494c5b2cd127d33e1ba10ee2f5ab669f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/decide.json",
+      "sha256": "94b933ef7a74d33426d4994fb477c5dd54098852deb74ea080b2830de4e836f2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-approval-archive-delta-v2/decide_after_flush.json",
+      "sha256": "e3b716d3513cf153507d8c3e046ae6faaa898c9afc0c1bb0c2d52e0324c4767b"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-full-software-single-unlock/start.json",
+      "sha256": "0cbd88547273a2901020080901b50a7eba1d6a5d80695860c71560257c1cdd67"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-full-software-single-unlock/process.json",
+      "sha256": "590dadd51aedde0a40df11419dcacf31cae7e1641a654c7d66328adf9eb8bdbc"
+    }
+  ]
+}
