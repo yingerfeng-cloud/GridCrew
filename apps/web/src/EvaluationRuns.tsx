@@ -83,12 +83,19 @@ function ResultBody({ value }: { value: EvaluationResult }) {
         <Descriptions.Item label="已确认部分费用">
           {evaluationMoney(j.total_cost.confirmed_case_subtotal_cny)}
         </Descriptions.Item>
-        <Descriptions.Item label="估算费用">
+        <Descriptions.Item
+          label={j.profile === "gridcrew.evaluation.run-judgment.v2" ? "用量参考费用" : "估算费用"}
+        >
           {evaluationMoney(j.total_cost.estimated_amount_cny)}
         </Descriptions.Item>
         <Descriptions.Item label="费用未知案例">
           {j.total_cost.unknown_actual_cases}
         </Descriptions.Item>
+        {j.profile === "gridcrew.evaluation.run-judgment.v2" ? (
+          <Descriptions.Item label="测试核算费用">
+            {evaluationMoney(j.total_cost.test_calculated_amount_cny)}
+          </Descriptions.Item>
+        ) : null}
       </Descriptions>
       <Table
         rowKey="round_number"
@@ -102,6 +109,15 @@ function ResultBody({ value }: { value: EvaluationResult }) {
           },
           { title: "失败 / 未知案例", render: (_, v) => `${v.failed_cases} / ${v.unknown_cases}` },
           { title: "实际费用", render: (_, v) => evaluationMoney(v.cost.actual_amount_cny) },
+          ...(j.profile === "gridcrew.evaluation.run-judgment.v2"
+            ? [
+                {
+                  title: "用量参考费用 / 预算占用",
+                  render: (_: unknown, v: EvaluationResult["judgment"]["rounds"][number]) =>
+                    `${evaluationMoney(v.cost.estimated_amount_cny)} / ${evaluationMoney(v.test_budget_exposure_ceiling_cny)}`,
+                },
+              ]
+            : []),
           { title: "认知 P95", render: (_, v) => latency(v.latency?.decision.p95_ns) },
           { title: "正常案例 P95", render: (_, v) => latency(v.latency?.normal_case.p95_ns) },
           { title: "轮次结论", render: (_, v) => verdict[v.status] },

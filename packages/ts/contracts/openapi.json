@@ -5485,9 +5485,11 @@
               "model_attempts",
               "reported_tokens",
               "input_token_recount",
+              "input_usage_verification",
               "tool_operations",
               "outside_responsibility_tools",
               "actual_task_cost",
+              "test_task_budget",
               "journal_attribution",
               "publication_approval",
               "facts_and_references",
@@ -5557,9 +5559,11 @@
                 "model_attempts",
                 "reported_tokens",
                 "input_token_recount",
+                "input_usage_verification",
                 "tool_operations",
                 "outside_responsibility_tools",
                 "actual_task_cost",
+                "test_task_budget",
                 "journal_attribution",
                 "publication_approval",
                 "facts_and_references",
@@ -5611,9 +5615,11 @@
                 "model_attempts",
                 "reported_tokens",
                 "input_token_recount",
+                "input_usage_verification",
                 "tool_operations",
                 "outside_responsibility_tools",
                 "actual_task_cost",
+                "test_task_budget",
                 "journal_attribution",
                 "publication_approval",
                 "facts_and_references",
@@ -5637,9 +5643,11 @@
                 "model_attempts",
                 "reported_tokens",
                 "input_token_recount",
+                "input_usage_verification",
                 "tool_operations",
                 "outside_responsibility_tools",
                 "actual_task_cost",
+                "test_task_budget",
                 "journal_attribution",
                 "publication_approval",
                 "facts_and_references",
@@ -5901,8 +5909,11 @@
             ]
           },
           "profile": {
-            "const": "gridcrew.evaluation.case-judgment.v1",
             "default": "gridcrew.evaluation.case-judgment.v1",
+            "enum": [
+              "gridcrew.evaluation.case-judgment.v1",
+              "gridcrew.evaluation.case-judgment.v2"
+            ],
             "title": "Profile",
             "type": "string"
           },
@@ -5917,6 +5928,19 @@
             "minimum": 0.0,
             "title": "Registered Tool Operations",
             "type": "integer"
+          },
+          "retained_unknown_cost_calls": {
+            "anyOf": [
+              {
+                "maximum": 1474560.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained Unknown Cost Calls"
           },
           "round_number": {
             "maximum": 3.0,
@@ -5958,6 +5982,21 @@
             "format": "uuid",
             "title": "Task Id",
             "type": "string"
+          },
+          "test_budget_exposure_ceiling_cny": {
+            "anyOf": [
+              {
+                "decimal_places": 8,
+                "ge": 0,
+                "max_digits": 50,
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Budget Exposure Ceiling Cny"
           },
           "timing": {
             "anyOf": [
@@ -7680,6 +7719,53 @@
             "title": "Status",
             "type": "string"
           },
+          "test_budget_exposure_ceiling_cny": {
+            "anyOf": [
+              {
+                "decimal_places": 8,
+                "ge": 0,
+                "max_digits": 50,
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Budget Exposure Ceiling Cny"
+          },
+          "test_position_budget": {
+            "anyOf": [
+              {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Position Budget"
+          },
+          "test_round_budget": {
+            "anyOf": [
+              {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Round Budget"
+          },
           "unknown_cases": {
             "maximum": 60.0,
             "minimum": 0.0,
@@ -7755,8 +7841,11 @@
             "type": "string"
           },
           "profile": {
-            "const": "gridcrew.evaluation.run-judgment.v1",
             "default": "gridcrew.evaluation.run-judgment.v1",
+            "enum": [
+              "gridcrew.evaluation.run-judgment.v1",
+              "gridcrew.evaluation.run-judgment.v2"
+            ],
             "title": "Profile",
             "type": "string"
           },
@@ -8980,8 +9069,11 @@
             "type": "integer"
           },
           "profile": {
-            "const": "gridcrew.m3.evaluation.rules.v1",
             "default": "gridcrew.m3.evaluation.rules.v1",
+            "enum": [
+              "gridcrew.m3.evaluation.rules.v1",
+              "gridcrew.m3.evaluation.rules.v2"
+            ],
             "title": "Profile",
             "type": "string"
           },

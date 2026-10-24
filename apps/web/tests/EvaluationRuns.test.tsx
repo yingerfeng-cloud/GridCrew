@@ -91,6 +91,47 @@ it("shows real read responses, preserves unknown cost and does not equate collec
   expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
 });
 
+it("keeps test calculations and retained budget separate from unknown billing", async () => {
+  // Presentation-only response port; no real evaluation or publication claim.
+  const result = structuredClone(fixture.result);
+  result.judgment.profile = "gridcrew.evaluation.run-judgment.v2";
+  Object.assign(result.judgment.total_cost, {
+    test_calculated_amount_cny: "0.03000000",
+    estimated_amount_cny: "0.03000000",
+  });
+  for (const round of result.judgment.rounds) {
+    Object.assign(round, {
+      test_round_budget: "passed",
+      test_position_budget: "passed",
+      test_budget_exposure_ceiling_cny: "0.10000000",
+    });
+    Object.assign(round.cost, {
+      test_calculated_amount_cny: "0.01000000",
+      estimated_amount_cny: "0.01000000",
+    });
+  }
+  for (const item of result.judgment.cases) {
+    item.profile = "gridcrew.evaluation.case-judgment.v2";
+    Object.assign(item, { retained_unknown_cost_calls: 1 });
+    for (const assertion of item.assertions) {
+      if (assertion.key === "input_token_recount") assertion.key = "input_usage_verification";
+      if (assertion.key === "actual_task_cost") assertion.key = "test_task_budget";
+    }
+  }
+  const fetch = api(result);
+  mount();
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "核验并查看结果" }));
+  await screen.findByText("已保存的评测结果");
+  expect(screen.getByText("测试核算费用").closest("tr")).toHaveTextContent("¥0.03000000");
+  expect(screen.getByText("实际总费用").closest("tr")).toHaveTextContent("未知");
+  expect(screen.getAllByText("¥0.01000000 / ¥0.10000000")).toHaveLength(3);
+  fireEvent.click(screen.getAllByRole("button", { name: "查看断言" })[0]!);
+  expect(await screen.findByText(/输入估算与实际用量复核/)).toBeInTheDocument();
+  expect(screen.getByText(/测试预算控制/)).toBeInTheDocument();
+  expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
 it("shows current task synchronization without turning task success into a score", async () => {
   const progress = structuredClone(fixture.progress) as Schemas["EvaluationCaseProgressPage"];
   progress.items[0]!.execution_projection = {

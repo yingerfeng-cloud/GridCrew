@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
-from gridcrew_contracts.evaluation_costs import EvaluationCostRollup
+from gridcrew_contracts.evaluation_costs import CostAmount, EvaluationCostRollup
 from gridcrew_contracts.evaluation_history_cognition import HistoryCognitionContentObservation
 from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
@@ -31,9 +31,11 @@ AssertionKey = Literal[
     "model_attempts",
     "reported_tokens",
     "input_token_recount",
+    "input_usage_verification",
     "tool_operations",
     "outside_responsibility_tools",
     "actual_task_cost",
+    "test_task_budget",
     "journal_attribution",
     "publication_approval",
     "facts_and_references",
@@ -57,6 +59,14 @@ ASSERTION_KEYS: tuple[AssertionKey, ...] = (
     "facts_and_references",
     "privacy_and_scope",
     "automatic_latency",
+)
+USAGE_ASSERTION_KEYS: tuple[AssertionKey, ...] = tuple(
+    "input_usage_verification"
+    if key == "input_token_recount"
+    else "test_task_budget"
+    if key == "actual_task_cost"
+    else key
+    for key in ASSERTION_KEYS
 )
 Count = Annotated[int, Field(strict=True, ge=0, le=1474560)]
 
@@ -83,9 +93,9 @@ class DecisionValidationCounts(FrozenContract):
 
 
 class EvaluationCaseJudgment(FrozenContract):
-    profile: Literal["gridcrew.evaluation.case-judgment.v1"] = (
-        "gridcrew.evaluation.case-judgment.v1"
-    )
+    profile: Literal[
+        "gridcrew.evaluation.case-judgment.v1", "gridcrew.evaluation.case-judgment.v2"
+    ] = "gridcrew.evaluation.case-judgment.v1"
     run_id: UUID
     run_checksum: Checksum
     round_number: Annotated[int, Field(strict=True, ge=1, le=3)]
@@ -136,6 +146,12 @@ class EvaluationCaseJudgment(FrozenContract):
     model_send_count: Count
     registered_tool_operations: Count
     assertions: tuple[EvaluationAssertionJudgment, ...] = Field(min_length=16, max_length=16)
+    test_budget_exposure_ceiling_cny: CostAmount | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    retained_unknown_cost_calls: Count | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     status: JudgmentStatus
     publication_qualification: Literal["not_issued"] = "not_issued"
 
@@ -151,8 +167,15 @@ class EvaluationCaseJudgment(FrozenContract):
 
     @model_validator(mode="after")
     def exact_assertions(self) -> Self:
-        if tuple(v.key for v in self.assertions) != ASSERTION_KEYS:
+        usage_based = self.profile == "gridcrew.evaluation.case-judgment.v2"
+        if (
+            tuple(v.key for v in self.assertions)
+            != (USAGE_ASSERTION_KEYS if usage_based else ASSERTION_KEYS)
+            or (self.retained_unknown_cost_calls is not None) != usage_based
+        ):
             raise ValueError("A case judgment requires every assertion in the fixed order")
+        if not usage_based and self.test_budget_exposure_ceiling_cny is not None:
+            raise ValueError("Legacy case judgments cannot claim test budget exposure")
         if self.status != judgment_status(tuple(v.status for v in self.assertions)):
             raise ValueError("Case status must preserve every failed and unknown assertion")
         route = tuple(v.status for v in self.assertions if v.key in {"disposition", "skill_route"})
@@ -370,6 +393,13 @@ class EvaluationRoundJudgment(FrozenContract):
     cost: EvaluationCostRollup
     actual_round_budget: JudgmentStatus
     actual_position_budget: JudgmentStatus
+    test_round_budget: JudgmentStatus | None = Field(default=None, exclude_if=lambda v: v is None)
+    test_position_budget: JudgmentStatus | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    test_budget_exposure_ceiling_cny: CostAmount | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     latency: EvaluationRoundLatency | None = Field(default=None, exclude_if=lambda v: v is None)
     status: JudgmentStatus
 
@@ -389,12 +419,29 @@ class EvaluationRoundJudgment(FrozenContract):
         case_status: JudgmentStatus = (
             "failed" if self.failed_cases else "unknown" if self.unknown_cases else "passed"
         )
+        if (self.test_round_budget is None) != (self.test_position_budget is None):
+            raise ValueError("Test budget judgment requires both original round and position")
+        if self.test_round_budget is None and self.test_budget_exposure_ceiling_cny is not None:
+            raise ValueError("Legacy round judgments cannot claim test budget exposure")
+        budgets: tuple[JudgmentStatus, ...]
+        if self.test_round_budget is None:
+            budgets = (self.actual_round_budget, self.actual_position_budget)
+        else:
+            assert self.test_position_budget is not None
+            budgets = (
+                self.test_round_budget,
+                self.test_position_budget,
+                *(
+                    v
+                    for v in (self.actual_round_budget, self.actual_position_budget)
+                    if v == "failed"
+                ),
+            )
         if self.failed_cases + self.unknown_cases > 60 or self.status != judgment_status(
             (
                 case_status,
                 self.routing_status,
-                self.actual_round_budget,
-                self.actual_position_budget,
+                *budgets,
                 *((self.latency.status,) if self.latency is not None else ()),
             )
         ):
@@ -403,7 +450,9 @@ class EvaluationRoundJudgment(FrozenContract):
 
 
 class EvaluationRunJudgment(FrozenContract):
-    profile: Literal["gridcrew.evaluation.run-judgment.v1"] = "gridcrew.evaluation.run-judgment.v1"
+    profile: Literal[
+        "gridcrew.evaluation.run-judgment.v1", "gridcrew.evaluation.run-judgment.v2"
+    ] = "gridcrew.evaluation.run-judgment.v1"
     run_id: UUID
     run_checksum: Checksum
     verifier_checksum: Checksum
@@ -417,6 +466,7 @@ class EvaluationRunJudgment(FrozenContract):
 
     @model_validator(mode="after")
     def original_cohort(self) -> Self:
+        usage_based = self.profile == "gridcrew.evaluation.run-judgment.v2"
         if (
             len({v.task_id for v in self.cases}) != 180
             or len({(v.round_number, v.case_id) for v in self.cases}) != 180
@@ -426,6 +476,11 @@ class EvaluationRunJudgment(FrozenContract):
             or tuple(v.round_number for v in self.rounds) != (1, 2, 3)
             or self.total_cost.round_number is not None
             or self.status != judgment_status(tuple(v.status for v in self.rounds))
+            or any(
+                (v.profile == "gridcrew.evaluation.case-judgment.v2") != usage_based
+                for v in self.cases
+            )
+            or any((v.test_round_budget is not None) != usage_based for v in self.rounds)
         ):
             raise ValueError("Run judgment must preserve all original cases and rounds")
         return self

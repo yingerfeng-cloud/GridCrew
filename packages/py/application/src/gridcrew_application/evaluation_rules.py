@@ -15,6 +15,8 @@ EXPECTATIONS_CHECKSUM = "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343
 
 def evaluation_rules(
     observer_code: EvaluationObserverCodePin | None = None,
+    *,
+    usage_based: bool = False,
 ) -> FrozenEvaluationRules:
     package = files("gridcrew_application")
     raw = package.joinpath("evaluation_resources/candidate_expectations_v1.json").read_bytes()
@@ -33,7 +35,17 @@ def evaluation_rules(
     digest = hashlib.sha256()
     for name in ("evaluation.py", "evaluation_preparation.py"):
         digest.update(name.encode() + b"\0" + package.joinpath(name).read_bytes())
+    if usage_based is True:
+        for name in (
+            "evaluation_rules.py",
+            "evaluation_usage_judgments.py",
+            "evaluation_input_rechecks.py",
+        ):
+            digest.update(name.encode() + b"\0" + package.joinpath(name).read_bytes())
     return FrozenEvaluationRules(
+        profile="gridcrew.m3.evaluation.rules.v2"
+        if usage_based is True
+        else "gridcrew.m3.evaluation.rules.v1",
         candidate_expectations_checksum=EXPECTATIONS_CHECKSUM,
         scoring_code_checksum=digest.hexdigest(),
         observer_code=observer_code,

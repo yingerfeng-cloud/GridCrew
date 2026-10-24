@@ -78,6 +78,7 @@ class JudgmentFixture:
         *,
         original_journal: bool = False,
         rules: FrozenEvaluationRules | None = None,
+        usage_based_enabled: bool = False,
     ) -> "JudgmentFixture":
         x = cls()
         x.f = await ClosingFixture.create(tmp_path, rules=rules)
@@ -171,6 +172,7 @@ class JudgmentFixture:
             x,
             f.actual_authorization,
             current_rules=(lambda: rules) if rules is not None else evaluation_rules,
+            allow_usage_based=usage_based_enabled,
         )
         return x
 

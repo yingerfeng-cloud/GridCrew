@@ -128,7 +128,7 @@ def packaged_observer_code() -> EvaluationObserverCodePin:
     )
 
 
-def pinned_evaluation_rules() -> FrozenEvaluationRules:
+def pinned_evaluation_rules(*, usage_based: bool = False) -> FrozenEvaluationRules:
     from gridcrew_application.evaluation_rules import evaluation_rules
 
-    return evaluation_rules(packaged_observer_code())
+    return evaluation_rules(packaged_observer_code(), usage_based=usage_based)

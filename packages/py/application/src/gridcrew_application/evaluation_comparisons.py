@@ -200,6 +200,14 @@ def round_regression(a: EvaluationRoundJudgment, b: EvaluationRoundJudgment) -> 
         (a.actual_round_budget, b.actual_round_budget),
         (a.actual_position_budget, b.actual_position_budget),
     ]
+    if a.test_round_budget is not None and b.test_round_budget is not None:
+        assert a.test_position_budget is not None and b.test_position_budget is not None
+        dimensions.extend(
+            [
+                (a.test_round_budget, b.test_round_budget),
+                (a.test_position_budget, b.test_position_budget),
+            ]
+        )
     if a.latency is not None and b.latency is not None:
         dimensions.extend(
             [

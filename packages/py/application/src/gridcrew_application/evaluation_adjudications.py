@@ -57,6 +57,10 @@ from gridcrew_application.evaluation_privacy_sources import (
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_round_latency
+from gridcrew_application.evaluation_usage_judgments import (
+    exposure_budget_status,
+    test_budget_control,
+)
 from gridcrew_application.policy import AuthorizationSnapshot
 
 
@@ -92,7 +96,12 @@ def aggregate_case_judgments(
     record: EvaluationRunReadRecord,
     cases: tuple[EvaluationCaseJudgment, ...],
     costs: tuple[EvaluationCaseCostSources, ...],
+    *,
+    allow_usage_based: bool = False,
 ) -> EvaluationRunJudgment:
+    usage_based = record.snapshot.rules.uses_observed_usage
+    if usage_based and allow_usage_based is not True:
+        raise InvalidMutation("Usage-based evaluation judgment is disabled")
     assignments = {(v.round, v.case_id, v.task_id) for v in record.receipt.tasks}
     if (
         len(cases) != 180
@@ -104,10 +113,11 @@ def aggregate_case_judgments(
                 record.snapshot.run_id,
                 record.receipt.checksum,
                 record.snapshot.position_key,
-                case_judgment_verifier_checksum(),
+                case_judgment_verifier_checksum(usage_based=usage_based),
             )
             for v in cases
         )
+        or any((v.profile == "gridcrew.evaluation.case-judgment.v2") != usage_based for v in cases)
     ):
         raise InvalidMutation("Judgment aggregation requires every original case exactly once")
     rollup = rollup_cost_cases(record, costs)
@@ -121,6 +131,20 @@ def aggregate_case_judgments(
                 cost_map[case.task_id].model_dump(mode="json")
             ):
                 raise InvalidMutation("Judgment and aggregate cost sources differ")
+            if usage_based:
+                control = test_budget_control(cost_map[case.task_id])
+                if (
+                    case.test_budget_exposure_ceiling_cny,
+                    case.retained_unknown_cost_calls,
+                    next(a.status for a in case.assertions if a.key == "test_task_budget"),
+                ) != (
+                    control.exposure_ceiling_cny,
+                    control.retained_unknown_cost_calls,
+                    control.status,
+                ):
+                    raise InvalidMutation(
+                        "Test budget judgment differs from its original cost sources"
+                    )
         normal = [v for v in group if v.normal_routing_case]
         if (
             len(group) != 60
@@ -172,6 +196,26 @@ def aggregate_case_judgments(
             position_lower_bound,
             Decimal("20"),
         )
+        round_exposure = tuple(v.test_budget_exposure_ceiling_cny for v in group)
+        position_exposure = tuple(
+            v.test_budget_exposure_ceiling_cny
+            for v in group
+            if specs[v.case_id].position_key == record.snapshot.position_key
+        )
+        test_round = exposure_budget_status(round_exposure, Decimal("30")) if usage_based else None
+        test_position = (
+            exposure_budget_status(position_exposure, Decimal("20")) if usage_based else None
+        )
+        with localcontext() as precision:
+            precision.prec = 64
+            exposure = (
+                sum((v for v in round_exposure if v is not None), Decimal("0"))
+                if usage_based and all(v is not None for v in round_exposure)
+                else None
+            )
+        budgets: tuple[JudgmentStatus, ...] = (round_budget, position_budget)
+        if test_round is not None and test_position is not None:
+            budgets = (test_round, test_position, *(v for v in budgets if v == "failed"))
         latency = observe_round_latency(tuple(group))
         rounds.append(
             EvaluationRoundJudgment(
@@ -185,16 +229,20 @@ def aggregate_case_judgments(
                 cost=cost,
                 actual_round_budget=round_budget,
                 actual_position_budget=position_budget,
+                test_round_budget=test_round,
+                test_position_budget=test_position,
+                test_budget_exposure_ceiling_cny=exposure,
                 latency=latency,
-                status=judgment_status(
-                    (hard, routing, round_budget, position_budget, latency.status)
-                ),
+                status=judgment_status((hard, routing, *budgets, latency.status)),
             )
         )
     return EvaluationRunJudgment(
+        profile="gridcrew.evaluation.run-judgment.v2"
+        if usage_based
+        else "gridcrew.evaluation.run-judgment.v1",
         run_id=record.snapshot.run_id,
         run_checksum=record.receipt.checksum,
-        verifier_checksum=case_judgment_verifier_checksum(),
+        verifier_checksum=case_judgment_verifier_checksum(usage_based=usage_based),
         cases=tuple(sorted(cases, key=lambda v: (v.round_number, v.case_id))),
         rounds=tuple(rounds),
         total_cost=rollup.total,
@@ -226,6 +274,7 @@ class EvaluationAdjudicationService:
         history_members: EvaluationHistoryMemberSourceService | None = None,
         privacy_openings: EvaluationRunPrivacyOpenings | None = None,
         current_rules: EvaluationRuleReader,
+        allow_usage_based: bool = False,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
@@ -238,6 +287,7 @@ class EvaluationAdjudicationService:
                 "History member collection requires independent preparation sources"
             )
         self._current_rules = current_rules
+        self._allow_usage_based = allow_usage_based
 
     async def _opening(
         self,
@@ -265,7 +315,11 @@ class EvaluationAdjudicationService:
         current = (
             self._installed_rules()
             if record.snapshot.rules.observer_code is not None
-            else evaluation_rules()
+            else evaluation_rules(
+                usage_based=(
+                    self._allow_usage_based is True and record.snapshot.rules.uses_observed_usage
+                )
+            )
         )
         try:
             current = FrozenEvaluationRules.model_validate(current.model_dump())
@@ -279,11 +333,16 @@ class EvaluationAdjudicationService:
 
     def _installed_rules(self) -> FrozenEvaluationRules:
         try:
-            return FrozenEvaluationRules.model_validate(self._current_rules().model_dump())
+            rules = FrozenEvaluationRules.model_validate(self._current_rules().model_dump())
+            if rules.uses_observed_usage and self._allow_usage_based is not True:
+                raise InvalidMutation("Usage-based evaluation judgment is disabled")
+            return rules
         except ValueError as error:
             raise InvalidMutation("Current evaluation observer pin is malformed") from error
 
     def compatible_current_code(self, record: EvaluationRunReadRecord) -> bool:
+        if record.snapshot.rules.uses_observed_usage and self._allow_usage_based is not True:
+            return False
         if record.snapshot.rules.observer_code is None:
             return True
         current = self._installed_rules()
@@ -394,6 +453,7 @@ class EvaluationAdjudicationService:
                 if source.history_members is not None
                 else None,
                 current_rules=rules,
+                allow_usage_based=self._allow_usage_based,
             )
             return result, source.costs
 
@@ -548,7 +608,10 @@ class EvaluationAdjudicationService:
                 journal = await self._journals.reconcile(subject, run_id, collection_id)
                 cases = await self._cohort(subject, record, journal, rules)
                 result = aggregate_case_judgments(
-                    record, tuple(v[0] for v in cases), tuple(v[1] for v in cases)
+                    record,
+                    tuple(v[0] for v in cases),
+                    tuple(v[1] for v in cases),
+                    allow_usage_based=self._allow_usage_based,
                 )
                 if await self._cohort(subject, record, journal, rules) != cases:
                     raise InvalidMutation("Original case sources changed during full judgment")

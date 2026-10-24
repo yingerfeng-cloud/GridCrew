@@ -5586,9 +5586,11 @@ export interface components {
         | "model_attempts"
         | "reported_tokens"
         | "input_token_recount"
+        | "input_usage_verification"
         | "tool_operations"
         | "outside_responsibility_tools"
         | "actual_task_cost"
+        | "test_task_budget"
         | "journal_attribution"
         | "publication_approval"
         | "facts_and_references"
@@ -5629,9 +5631,11 @@ export interface components {
         | "model_attempts"
         | "reported_tokens"
         | "input_token_recount"
+        | "input_usage_verification"
         | "tool_operations"
         | "outside_responsibility_tools"
         | "actual_task_cost"
+        | "test_task_budget"
         | "journal_attribution"
         | "publication_approval"
         | "facts_and_references"
@@ -5665,9 +5669,11 @@ export interface components {
         | "model_attempts"
         | "reported_tokens"
         | "input_token_recount"
+        | "input_usage_verification"
         | "tool_operations"
         | "outside_responsibility_tools"
         | "actual_task_cost"
+        | "test_task_budget"
         | "journal_attribution"
         | "publication_approval"
         | "facts_and_references"
@@ -5684,9 +5690,11 @@ export interface components {
         | "model_attempts"
         | "reported_tokens"
         | "input_token_recount"
+        | "input_usage_verification"
         | "tool_operations"
         | "outside_responsibility_tools"
         | "actual_task_cost"
+        | "test_task_budget"
         | "journal_attribution"
         | "publication_approval"
         | "facts_and_references"
@@ -5767,9 +5775,9 @@ export interface components {
       /**
        * Profile
        * @default gridcrew.evaluation.case-judgment.v1
-       * @constant
+       * @enum {string}
        */
-      profile: "gridcrew.evaluation.case-judgment.v1";
+      profile: "gridcrew.evaluation.case-judgment.v1" | "gridcrew.evaluation.case-judgment.v2";
       /**
        * Publication Qualification
        * @default not_issued
@@ -5778,6 +5786,8 @@ export interface components {
       publication_qualification: "not_issued";
       /** Registered Tool Operations */
       registered_tool_operations: number;
+      /** Retained Unknown Cost Calls */
+      retained_unknown_cost_calls?: number | null;
       /** Round Number */
       round_number: number;
       /** Routing Correct */
@@ -5799,6 +5809,8 @@ export interface components {
        * Format: uuid
        */
       task_id: string;
+      /** Test Budget Exposure Ceiling Cny */
+      test_budget_exposure_ceiling_cny?: string | null;
       timing?: components["schemas"]["EvaluationCaseTiming"] | null;
       /** Verifier Checksum */
       verifier_checksum: string;
@@ -6486,6 +6498,12 @@ export interface components {
        * @enum {string}
        */
       status: "passed" | "failed" | "unknown";
+      /** Test Budget Exposure Ceiling Cny */
+      test_budget_exposure_ceiling_cny?: string | null;
+      /** Test Position Budget */
+      test_position_budget?: ("passed" | "failed" | "unknown") | null;
+      /** Test Round Budget */
+      test_round_budget?: ("passed" | "failed" | "unknown") | null;
       /** Unknown Cases */
       unknown_cases: number;
     };
@@ -6518,9 +6536,9 @@ export interface components {
       /**
        * Profile
        * @default gridcrew.evaluation.run-judgment.v1
-       * @constant
+       * @enum {string}
        */
-      profile: "gridcrew.evaluation.run-judgment.v1";
+      profile: "gridcrew.evaluation.run-judgment.v1" | "gridcrew.evaluation.run-judgment.v2";
       /**
        * Publication Qualification
        * @default not_issued
@@ -7096,9 +7114,9 @@ export interface components {
       /**
        * Profile
        * @default gridcrew.m3.evaluation.rules.v1
-       * @constant
+       * @enum {string}
        */
-      profile: "gridcrew.m3.evaluation.rules.v1";
+      profile: "gridcrew.m3.evaluation.rules.v1" | "gridcrew.m3.evaluation.rules.v2";
       /** Scoring Code Checksum */
       scoring_code_checksum: string;
     };

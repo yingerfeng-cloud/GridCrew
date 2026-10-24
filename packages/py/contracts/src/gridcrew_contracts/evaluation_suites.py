@@ -69,7 +69,9 @@ class AppendEvaluationSuite(FrozenContract):
 
 
 class FrozenEvaluationRules(FrozenContract):
-    profile: Literal["gridcrew.m3.evaluation.rules.v1"] = "gridcrew.m3.evaluation.rules.v1"
+    profile: Literal["gridcrew.m3.evaluation.rules.v1", "gridcrew.m3.evaluation.rules.v2"] = (
+        "gridcrew.m3.evaluation.rules.v1"
+    )
     candidate_expectations_checksum: Checksum
     scoring_code_checksum: Checksum
     observer_code: EvaluationObserverCodePin | None = Field(
@@ -86,6 +88,10 @@ class FrozenEvaluationRules(FrozenContract):
     normal_case_p95_seconds: Literal[90] = 90
     automatic_case_hard_cap_seconds: Literal[300] = 300
     position_slice_budget_micros: Literal[20000000] = 20000000
+
+    @property
+    def uses_observed_usage(self) -> bool:
+        return self.profile == "gridcrew.m3.evaluation.rules.v2"
 
 
 class EvaluationSuiteSnapshot(FrozenContract):

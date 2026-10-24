@@ -100,6 +100,8 @@ def validate_result_source(
         or {(v.round_number, v.case_id, v.task_id) for v in stored.judgment.cases}
         != {(v.round, v.case_id, v.task_id) for v in record.receipt.tasks}
         or any(v.verifier_checksum != d.verifier_checksum for v in stored.judgment.cases)
+        or (stored.judgment.profile == "gridcrew.evaluation.run-judgment.v2")
+        != s.rules.uses_observed_usage
     ):
         raise InvalidMutation(
             "Stored evaluation result differs from its exact original Run and cohort"
@@ -313,7 +315,9 @@ class EvaluationResultService:
                 )
             ).model_dump()
         )
-        if judgment.verifier_checksum != case_judgment_verifier_checksum():
+        if judgment.verifier_checksum != case_judgment_verifier_checksum(
+            usage_based=record.snapshot.rules.uses_observed_usage
+        ):
             raise InvalidMutation(
                 "Evaluation capture requires the actual current trusted adjudicator"
             )

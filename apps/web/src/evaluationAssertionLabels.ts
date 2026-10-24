@@ -7,9 +7,11 @@ export const evaluationAssertionLabels = {
   model_attempts: "模型尝试上限",
   reported_tokens: "模型用量",
   input_token_recount: "输入 Token 复核",
+  input_usage_verification: "输入估算与实际用量复核",
   tool_operations: "工具调用上限",
   outside_responsibility_tools: "职责外零工具调用",
   actual_task_cost: "任务实际费用",
+  test_task_budget: "测试预算控制",
   journal_attribution: "独立回执归属",
   publication_approval: "发布审批",
   facts_and_references: "事实与引用",
@@ -18,6 +20,12 @@ export const evaluationAssertionLabels = {
 } as const;
 
 export function evaluationAssertionReason(reason: string): string {
+  if (reason === "evaluation.judgment.retained_or_recorded_test_budget_ceiling") {
+    return "按测试核算、账单或仍保留的预算占用检查上限；未知账单金额继续单列。";
+  }
+  if (reason === "evaluation.judgment.original_estimate_and_reported_input") {
+    return "核对原输入估算与模型实际用量；已确认的提供方拒绝受理不推定为零用量或零费用。";
+  }
   if (reason === "evaluation.judgment.original_history_member_violation") {
     return "任务历史包含不允许的内容或与原始来源不符的字段，需要核查后重新评测。";
   }

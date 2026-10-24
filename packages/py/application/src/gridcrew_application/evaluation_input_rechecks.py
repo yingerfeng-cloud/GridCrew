@@ -27,6 +27,7 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_model_egress import model_egress_verifier_checksum
+from gridcrew_application.evaluation_usage_judgments import known_provider_nonacceptance
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
@@ -43,6 +44,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                 "gridcrew_application",
                 (
                     "evaluation_input_rechecks.py",
+                    "evaluation_usage_judgments.py",
                     "model_input_exports.py",
                     "model_messages.py",
                     "model_schema_context.py",
@@ -314,10 +316,16 @@ def input_recheck_judgments(
                 expected = input_recheck_verifier_checksum(estimated_inputs=True)
                 if captured.estimate_verifier_checksum != expected:
                     raise InvalidMutation("Historical estimate verifier differs")
+                rejected = allow_estimated_inputs is True and known_provider_nonacceptance(attempt)
                 unknown |= allow_estimated_inputs is not True or (
                     captured.estimate_verification == "recorded_not_recomputed"
-                    or attempt.observation_status != "response"
-                    or attempt.usage.input_tokens is None
+                    or (
+                        not rejected
+                        and (
+                            attempt.observation_status != "response"
+                            or attempt.usage.input_tokens is None
+                        )
+                    )
                 )
                 failed |= captured.estimated_input_tokens > min(8000, call.inputs.max_input_tokens)
                 failed |= captured.estimate_verification == "recomputed_differs_original"

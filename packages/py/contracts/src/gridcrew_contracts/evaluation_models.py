@@ -107,6 +107,9 @@ class HistoricalModelObservation(FrozenContract):
     usage: TokenUsage
     error: GatewayError | None
     actual_cost_status: Literal["not_verified"] = "not_verified"
+    provider_nonacceptance: Literal["raw_provider_rejection"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class HistoricalModelAttempt(FrozenContract):

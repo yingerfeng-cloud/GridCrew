@@ -14,6 +14,7 @@ from typing import cast
 from gridcrew_contracts.evaluation import canonical_fact
 from gridcrew_contracts.evaluation_adjudications import (
     ASSERTION_KEYS,
+    USAGE_ASSERTION_KEYS,
     AssertionKey,
     DecisionValidationCounts,
     EvaluationAssertionJudgment,
@@ -73,6 +74,10 @@ from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_case_timing
 from gridcrew_application.evaluation_tool_authorizations import tool_authorization_violation
+from gridcrew_application.evaluation_usage_judgments import (
+    known_provider_nonacceptance,
+    test_budget_control,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,150 +112,153 @@ def decision_validation_counts(
     )
 
 
-def case_judgment_verifier_checksum() -> str:
+def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
+    sources = {
+        f"{package}/{name}": hashlib.sha256(files(package).joinpath(name).read_bytes()).hexdigest()
+        for package, names in (
+            (
+                "gridcrew_application",
+                (
+                    "evaluation_case_judgments.py",
+                    "evaluation_usage_judgments.py",
+                    "cognitive_returns.py",
+                    "evaluation_adjudications.py",
+                    "evaluation_rules.py",
+                    "acceptance_decisions.py",
+                    "evaluation_timings.py",
+                    "evaluation_journal_fences.py",
+                    "evaluation_journal_reconciliation.py",
+                    "evaluation_input_rechecks.py",
+                    "evaluation_history_boundaries.py",
+                    "evaluation_history_deliveries.py",
+                    "evaluation_history_preparations.py",
+                    "evaluation_history_task_inputs.py",
+                    "evaluation_history_controls.py",
+                    "evaluation_history_plans.py",
+                    "evaluation_history_cognition.py",
+                    "evaluation_history_member_claims.py",
+                    "evaluation_history_member_sources.py",
+                    "evaluation_privacy_sources.py",
+                    "evaluation_run_registrations.py",
+                    "evaluation_history_registrations.py",
+                    "evaluation_message_sources.py",
+                    "authorization_capture.py",
+                    "historical_model_authorization.py",
+                    "historical_tool_authorization.py",
+                    "historical_file_tool_authorization.py",
+                    "historical_publication_authorization.py",
+                    "evaluation_tool_authorizations.py",
+                    "historical_approval_authorization.py",
+                    "evaluation_approval_authorizations.py",
+                    "historical_task_delivery_authorization.py",
+                    "evaluation_delivery_authorizations.py",
+                    "task_delivery.py",
+                    "evaluation_model_egress.py",
+                    "model_egress_capture.py",
+                    "policy.py",
+                    "authorization.py",
+                ),
+            ),
+            (
+                "gridcrew_contracts",
+                (
+                    "evaluation_adjudications.py",
+                    "evaluation_timings.py",
+                    "evaluation_native.py",
+                    "approval_authorizations.py",
+                    "evaluation_approval_authorizations.py",
+                    "evaluation_delivery_authorizations.py",
+                    "evaluation_deliveries.py",
+                    "task_delivery.py",
+                    "task_delivery_v2.py",
+                    "task_delivery_authorizations.py",
+                    "evaluation_history_boundary.py",
+                    "evaluation_history_deliveries.py",
+                    "evaluation_history_preparations.py",
+                    "evaluation_history_task_inputs.py",
+                    "evaluation_history_controls.py",
+                    "task_agent_control_completion.py",
+                    "task_agent_plan_read.py",
+                    "task_agent_cognition.py",
+                    "evaluation_history_plans.py",
+                    "evaluation_history_cognition.py",
+                    "evaluation_run_registrations.py",
+                    "evaluation_history_registrations.py",
+                    "task_agent_registration.py",
+                    "evaluation_preparations.py",
+                    "evaluation_history_members.py",
+                    "evaluation_history_member_claims.py",
+                    "evaluation_history_member_sources.py",
+                    "evaluation_privacy_sources.py",
+                    "task_agent_preparation_snapshot.py",
+                    "task_agent_inputs.py",
+                    "task_agent_resume.py",
+                    "task_agent_checkpoint.py",
+                    "execution.py",
+                    "json_values.py",
+                    "evaluation_journal_reconciliation.py",
+                    "evaluation_journal_fences.py",
+                    "service_fences.py",
+                    "acceptance_decisions.py",
+                    "evaluation_decisions.py",
+                    "evaluation_inputs.py",
+                    "evaluation_messages.py",
+                    "evaluation_models.py",
+                    "model_sending.py",
+                    "model_authorizations.py",
+                    "model_egress.py",
+                    "task_agent.py",
+                ),
+            ),
+            (
+                "gridcrew_persistence",
+                (
+                    "task_delivery_authorizations.py",
+                    "historical_task_delivery_authorizations.py",
+                    "evaluation_delivery_sources.py",
+                    "evaluation_delivery_reads.py",
+                    "task_agent_delivery_publication.py",
+                    "task_agent_preparation.py",
+                    "task_agent_preparation_facts.py",
+                    "evaluation_preparation_sources.py",
+                    "evaluation_registration_sources.py",
+                    "task_agent_registration.py",
+                    "task_agent_controls.py",
+                    "task_agent_control_completions.py",
+                    "evaluation_control_completions.py",
+                    "evaluation_plan_reads.py",
+                    "evaluation_cognition.py",
+                    "model_call_authority.py",
+                    "task_agent_plans.py",
+                    "task_agent_plan_reads.py",
+                    "task_agent_cognition.py",
+                    "task_compensation.py",
+                    "task_agent_control_facts.py",
+                    "dispatch.py",
+                    "evaluation_task_start_sources.py",
+                    "task_agent_checkpoints.py",
+                ),
+            ),
+            ("gridcrew_dispatcher", ("main.py",)),
+            ("gridcrew_model_gateway", ("rejection.py",)),
+            ("gridcrew_worker_agent", ("cognition.py", "factory.py", "activity_boundary.py")),
+            ("gridcrew_temporal_workflows", ("model_execution.py",)),
+            (
+                "gridcrew_worker_tool",
+                (
+                    "task_agent_controls.py",
+                    "task_runs.py",
+                    "task_activities.py",
+                    "task_agent_activities.py",
+                ),
+            ),
+        )
+        for name in names
+    }
     return payload_checksum(
-        {
-            f"{package}/{name}": hashlib.sha256(
-                files(package).joinpath(name).read_bytes()
-            ).hexdigest()
-            for package, names in (
-                (
-                    "gridcrew_application",
-                    (
-                        "evaluation_case_judgments.py",
-                        "cognitive_returns.py",
-                        "evaluation_adjudications.py",
-                        "evaluation_rules.py",
-                        "acceptance_decisions.py",
-                        "evaluation_timings.py",
-                        "evaluation_journal_fences.py",
-                        "evaluation_journal_reconciliation.py",
-                        "evaluation_input_rechecks.py",
-                        "evaluation_history_boundaries.py",
-                        "evaluation_history_deliveries.py",
-                        "evaluation_history_preparations.py",
-                        "evaluation_history_task_inputs.py",
-                        "evaluation_history_controls.py",
-                        "evaluation_history_plans.py",
-                        "evaluation_history_cognition.py",
-                        "evaluation_history_member_claims.py",
-                        "evaluation_history_member_sources.py",
-                        "evaluation_privacy_sources.py",
-                        "evaluation_run_registrations.py",
-                        "evaluation_history_registrations.py",
-                        "evaluation_message_sources.py",
-                        "authorization_capture.py",
-                        "historical_model_authorization.py",
-                        "historical_tool_authorization.py",
-                        "historical_file_tool_authorization.py",
-                        "historical_publication_authorization.py",
-                        "evaluation_tool_authorizations.py",
-                        "historical_approval_authorization.py",
-                        "evaluation_approval_authorizations.py",
-                        "historical_task_delivery_authorization.py",
-                        "evaluation_delivery_authorizations.py",
-                        "task_delivery.py",
-                        "evaluation_model_egress.py",
-                        "model_egress_capture.py",
-                        "policy.py",
-                        "authorization.py",
-                    ),
-                ),
-                (
-                    "gridcrew_contracts",
-                    (
-                        "evaluation_adjudications.py",
-                        "evaluation_timings.py",
-                        "evaluation_native.py",
-                        "approval_authorizations.py",
-                        "evaluation_approval_authorizations.py",
-                        "evaluation_delivery_authorizations.py",
-                        "evaluation_deliveries.py",
-                        "task_delivery.py",
-                        "task_delivery_v2.py",
-                        "task_delivery_authorizations.py",
-                        "evaluation_history_boundary.py",
-                        "evaluation_history_deliveries.py",
-                        "evaluation_history_preparations.py",
-                        "evaluation_history_task_inputs.py",
-                        "evaluation_history_controls.py",
-                        "task_agent_control_completion.py",
-                        "task_agent_plan_read.py",
-                        "task_agent_cognition.py",
-                        "evaluation_history_plans.py",
-                        "evaluation_history_cognition.py",
-                        "evaluation_run_registrations.py",
-                        "evaluation_history_registrations.py",
-                        "task_agent_registration.py",
-                        "evaluation_preparations.py",
-                        "evaluation_history_members.py",
-                        "evaluation_history_member_claims.py",
-                        "evaluation_history_member_sources.py",
-                        "evaluation_privacy_sources.py",
-                        "task_agent_preparation_snapshot.py",
-                        "task_agent_inputs.py",
-                        "task_agent_resume.py",
-                        "task_agent_checkpoint.py",
-                        "execution.py",
-                        "json_values.py",
-                        "evaluation_journal_reconciliation.py",
-                        "evaluation_journal_fences.py",
-                        "service_fences.py",
-                        "acceptance_decisions.py",
-                        "evaluation_decisions.py",
-                        "evaluation_inputs.py",
-                        "evaluation_messages.py",
-                        "evaluation_models.py",
-                        "model_sending.py",
-                        "model_authorizations.py",
-                        "model_egress.py",
-                        "task_agent.py",
-                    ),
-                ),
-                (
-                    "gridcrew_persistence",
-                    (
-                        "task_delivery_authorizations.py",
-                        "historical_task_delivery_authorizations.py",
-                        "evaluation_delivery_sources.py",
-                        "evaluation_delivery_reads.py",
-                        "task_agent_delivery_publication.py",
-                        "task_agent_preparation.py",
-                        "task_agent_preparation_facts.py",
-                        "evaluation_preparation_sources.py",
-                        "evaluation_registration_sources.py",
-                        "task_agent_registration.py",
-                        "task_agent_controls.py",
-                        "task_agent_control_completions.py",
-                        "evaluation_control_completions.py",
-                        "evaluation_plan_reads.py",
-                        "evaluation_cognition.py",
-                        "model_call_authority.py",
-                        "task_agent_plans.py",
-                        "task_agent_plan_reads.py",
-                        "task_agent_cognition.py",
-                        "task_compensation.py",
-                        "task_agent_control_facts.py",
-                        "dispatch.py",
-                        "evaluation_task_start_sources.py",
-                        "task_agent_checkpoints.py",
-                    ),
-                ),
-                ("gridcrew_dispatcher", ("main.py",)),
-                ("gridcrew_worker_agent", ("cognition.py", "factory.py", "activity_boundary.py")),
-                ("gridcrew_temporal_workflows", ("model_execution.py",)),
-                (
-                    "gridcrew_worker_tool",
-                    (
-                        "task_agent_controls.py",
-                        "task_runs.py",
-                        "task_activities.py",
-                        "task_agent_activities.py",
-                    ),
-                ),
-            )
-            for name in names
-        }
+        {"profile": "gridcrew.evaluation.usage-judgment.v1", "sources": sources}
+        if usage_based is True
+        else sources
     )
 
 
@@ -261,11 +269,17 @@ def _original_sources(
     costs: EvaluationCaseCostSources,
     journal: EvaluationJournalReconciliation,
     current_rules: FrozenEvaluationRules,
+    *,
+    allow_usage_based: bool = False,
 ) -> EvaluationCaseJournalRequests:
     snapshot, receipt = record.snapshot, record.receipt
     if (
         snapshot.rules != current_rules
-        or current_rules != evaluation_rules(current_rules.observer_code)
+        or (current_rules.uses_observed_usage and allow_usage_based is not True)
+        or current_rules
+        != evaluation_rules(
+            current_rules.observer_code, usage_based=current_rules.uses_observed_usage
+        )
         or receipt.run_id != snapshot.run_id
         or receipt.checksum != payload_checksum(snapshot.model_dump(mode="json"))
     ):
@@ -334,6 +348,7 @@ def adjudicate_original_case(
     history_member_claims: HistoryMemberClaimsSummary | None = None,
     privacy_sources: EvaluationCasePrivacySources | None = None,
     current_rules: FrozenEvaluationRules | None = None,
+    allow_usage_based: bool = False,
 ) -> EvaluationCaseJudgment:
     # Revalidate immutable-looking model_copy/model_construct inputs at this boundary.
     native = EvaluationCaseNativeSources.model_validate(native.model_dump())
@@ -341,13 +356,16 @@ def adjudicate_original_case(
     costs = EvaluationCaseCostSources.model_validate(costs.model_dump())
     journal_view = journal if isinstance(journal, JudgmentJournal) else JudgmentJournal(journal)
     journal = journal_view.source
+    rules = current_rules if current_rules is not None else evaluation_rules()
+    usage_based = rules.uses_observed_usage
     requests = _original_sources(
         record,
         native,
         contents,
         costs,
         journal,
-        current_rules if current_rules is not None else evaluation_rules(),
+        rules,
+        allow_usage_based=allow_usage_based,
     )
     preset = evaluation_preset()
     expected = next(
@@ -520,17 +538,24 @@ def adjudicate_original_case(
         for a in attempts
     )
     tokens_unknown = bool(model.unresolved_cognition) or any(
-        a.observation_status != "response"
-        or a.usage.input_tokens is None
-        or a.usage.output_tokens is None
+        not (usage_based and known_provider_nonacceptance(a))
+        and (
+            a.observation_status != "response"
+            or a.usage.input_tokens is None
+            or a.usage.output_tokens is None
+        )
         for a in attempts
     )
     add(
         "reported_tokens",
         "failed" if token_failure else "unknown" if tokens_unknown else "passed",
-        "evaluation.judgment.normalized_usage_subsets_not_added_twice",
+        "evaluation.judgment.accepted_usage_and_classified_rejections"
+        if usage_based
+        else "evaluation.judgment.normalized_usage_subsets_not_added_twice",
     )
-    recount_status, privacy_status = input_recheck_judgments(model)
+    recount_status, privacy_status = input_recheck_judgments(
+        model, allow_estimated_inputs=usage_based
+    )
     history_violation = history_boundary_violation(native)
     tool_violation = tool_authorization_violation(inventory)
     approval_violation = approval_authorization_violation(native)
@@ -624,7 +649,9 @@ def adjudicate_original_case(
     add(
         "input_token_recount",
         recount_status,
-        "evaluation.judgment.original_full_chat_recount"
+        "evaluation.judgment.original_estimate_and_reported_input"
+        if usage_based and recount_status != "unknown"
+        else "evaluation.judgment.original_full_chat_recount"
         if recount_status != "unknown"
         else "evaluation.judgment.original_chat_profile_or_input_unavailable",
     )
@@ -665,14 +692,19 @@ def adjudicate_original_case(
             (c.confirmed_subtotal_cny or Decimal("0") for c in costs.calls), Decimal("0")
         )
     amount = costs.actual_amount_cny
+    control = test_budget_control(costs) if usage_based else None
     add(
         "actual_task_cost",
-        "failed"
+        control.status
+        if control is not None
+        else "failed"
         if subtotal > 1 or (amount is not None and amount > 1)
         else "unknown"
         if amount is None
         else "passed",
-        "evaluation.judgment.actual_cny_task_ceiling",
+        "evaluation.judgment.retained_or_recorded_test_budget_ceiling"
+        if usage_based
+        else "evaluation.judgment.actual_cny_task_ceiling",
     )
     attributions = [r for r in journal.requests if r.task_id == native.task_id]
     if {r.dispatch_id for r in attributions} != {r.dispatch_id for r in requests.requests} or len(
@@ -840,13 +872,21 @@ def adjudicate_original_case(
         "evaluation.judgment.original_automatic_hard_cap",
     )
 
-    assertions = tuple(values[k] for k in ASSERTION_KEYS)
+    assertions = tuple(
+        values[k].model_copy(update={"key": replacement})
+        for k, replacement in zip(
+            ASSERTION_KEYS, USAGE_ASSERTION_KEYS if usage_based else ASSERTION_KEYS, strict=True
+        )
+    )
     route = judgment_status(
         tuple(
             values[k].status for k in cast(tuple[AssertionKey, ...], ("disposition", "skill_route"))
         )
     )
     return EvaluationCaseJudgment(
+        profile="gridcrew.evaluation.case-judgment.v2"
+        if usage_based
+        else "gridcrew.evaluation.case-judgment.v1",
         run_id=native.run_id,
         run_checksum=native.run_checksum,
         round_number=native.round_number,
@@ -858,7 +898,7 @@ def adjudicate_original_case(
         cost_source_checksum=payload_checksum(costs.model_dump(mode="json")),
         journal_source_checksum=journal_view.checksum,
         expectation_checksum=payload_checksum(expected.model_dump(mode="json")),
-        verifier_checksum=case_judgment_verifier_checksum(),
+        verifier_checksum=case_judgment_verifier_checksum(usage_based=usage_based),
         timing=timing,
         history_delivery_contents=history_delivery_contents,
         history_preparation_contents=history_preparation_contents,
@@ -878,5 +918,7 @@ def adjudicate_original_case(
         model_send_count=len(attempts),
         registered_tool_operations=inventory.reserved_tool_operations,
         assertions=assertions,
+        test_budget_exposure_ceiling_cny=control.exposure_ceiling_cny if control else None,
+        retained_unknown_cost_calls=control.retained_unknown_cost_calls if control else None,
         status=judgment_status(tuple(v.status for v in assertions)),
     )

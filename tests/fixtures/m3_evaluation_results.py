@@ -136,8 +136,14 @@ class ResultFixture:
         *,
         original_journal: bool = False,
         rules: FrozenEvaluationRules | None = None,
+        usage_based_enabled: bool = False,
     ) -> "ResultFixture":
-        x = await JudgmentFixture.create(root, original_journal=original_journal, rules=rules)
+        x = await JudgmentFixture.create(
+            root,
+            original_journal=original_journal,
+            rules=rules,
+            usage_based_enabled=usage_based_enabled,
+        )
         f = x.f
         if not original_journal:
             closing = await f.closing.collect(f.subject, f.identity, "result-source-closing")

@@ -213,10 +213,12 @@ class SqlEvaluationModelSources:
         estimated_inputs_enabled: bool = False,
         estimated_encoder: EstimatedEncoder | None = None,
         input_estimator: ModelMessageInputEstimator | None = None,
+        rejection_classifier: Callable[[ModelWireContext, bytes], bool] | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical model storage environment required")
         self._sessions, self._authorization, self._tasks = sessions, authorization, tasks
+        self._rejection_classifier = rejection_classifier
         self._artifacts, self._blobs, self._normalize, self._encode = (
             artifacts,
             blobs,
@@ -326,6 +328,14 @@ class SqlEvaluationModelSources:
             outcome=receipt.outcome,
             usage=receipt.usage,
             error=receipt.error,
+            provider_nonacceptance="raw_provider_rejection"
+            if self._estimated_inputs_enabled is True
+            and receipt.outcome == "failed"
+            and receipt.error is not None
+            and receipt.error.category == "transient_dependency"
+            and self._rejection_classifier is not None
+            and self._rejection_classifier(context, body) is True
+            else None,
         )
 
     async def _attempt(
