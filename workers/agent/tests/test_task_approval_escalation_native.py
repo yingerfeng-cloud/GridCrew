@@ -162,7 +162,7 @@ async def test_actual_Task_timeout_selects_only_preassigned_escalation_without_n
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[ShortHumanWindowTask, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 )
 
             await workflow_workers.enter_async_context(workflow_worker())
@@ -257,10 +257,11 @@ async def test_actual_Task_timeout_selects_only_preassigned_escalation_without_n
                         if mode == "changes"
                         else "conditionally_approved"
                         if mode == "conditions"
-                        else "approved"
+                        else "approved",
+                        reason=SYNTHETIC_REVIEW_FEEDBACK[0]
+                        if mode == "changes"
+                        else "Synthetic protected subject review",
                     )
-                    if mode == "changes":
-                        command.payload["reason"] = SYNTHETIC_REVIEW_FEEDBACK[0]
                     reply = await second_child.execute_update(
                         "decide",
                         ApprovalCommandMessage(

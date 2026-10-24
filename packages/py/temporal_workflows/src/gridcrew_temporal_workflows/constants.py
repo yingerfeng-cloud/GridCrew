@@ -6,6 +6,9 @@ SMOKE_WORKFLOW_NAME = "GridCrewPlatformSmokeWorkflow"
 TOOL_ACTIVITY_NAME = "gridcrew.platform.smoke.probe_postgresql"
 ARTIFACT_ACTIVITY_NAME = "gridcrew.platform.smoke.round_trip_object"
 TASK_WORKFLOW_NAME = "DigitalEmployeeTaskWorkflow"
+# Immutable implementation contract, distinct from any physical SDK Worker build.
+# Kept in sync with the built-in deployment catalog by a contract test.
+TASK_WORKFLOW_BUILD = "gridcrew-m2-file-verifier-v1"
 TASK_PREPARE_ACTIVITY_NAME = "gridcrew.execution.task.prepare.v1"
 TASK_INSPECT_ARTIFACT_ACTIVITY_NAME = "gridcrew.execution.artifact.inspect.v1"
 TASK_STAGE_ARTIFACT_ACTIVITY_NAME = "gridcrew.execution.artifact.stage.v1"

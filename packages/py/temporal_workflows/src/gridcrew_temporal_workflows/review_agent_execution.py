@@ -21,6 +21,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.native_build import completed_worker_build
 from gridcrew_temporal_workflows.task_agent import REVIEW_ADMISSION_QUERY, REVIEW_INPUT
 
 
@@ -157,12 +158,7 @@ class TemporalTaskAgentReviewVerifier:
                 ):
                     raise _reject()
                 task = events[a.workflow_task_completed_event_id]
-                if (
-                    not task.HasField("workflow_task_completed_event_attributes")
-                    or task.workflow_task_completed_event_attributes.worker_version.build_id
-                    != binding.workflow_build_id
-                ):
-                    raise _reject()
+                completed_worker_build(task)
                 resumed = events[task.workflow_task_completed_event_attributes.started_event_id]
                 if resumed.event_time.ToDatetime(tzinfo=UTC) != request.resumed_at:
                     raise _reject()

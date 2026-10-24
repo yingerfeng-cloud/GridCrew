@@ -17,6 +17,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_CONTROL_TASK_QUEUE,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.native_build import completed_worker_build
 from gridcrew_temporal_workflows.task_agent import ESCALATE_APPROVAL
 
 
@@ -24,16 +25,13 @@ def _reject() -> ModelExecutionProofRejected:
     return ModelExecutionProofRejected("approval.escalation.history")
 
 
-def _started(events: dict[int, HistoryEvent], completed_id: int, build: str) -> datetime:
+def _started(events: dict[int, HistoryEvent], completed_id: int) -> datetime:
     completed = events[completed_id]
-    if not completed.HasField("workflow_task_completed_event_attributes"):
-        raise _reject()
+    completed_worker_build(completed)
     a = completed.workflow_task_completed_event_attributes
     started = events[a.started_event_id]
-    if (
-        a.worker_version.build_id != build
-        or not started.HasField("workflow_task_started_event_attributes")
-        or not started.HasField("event_time")
+    if not started.HasField("workflow_task_started_event_attributes") or not started.HasField(
+        "event_time"
     ):
         raise _reject()
     return started.event_time.ToDatetime(tzinfo=UTC)
@@ -88,7 +86,7 @@ async def verify_escalation_history(
         None,
     ):
         raise _reject()
-    paused = _started(events, a.workflow_task_completed_event_id, binding.workflow_build_id)
+    paused = _started(events, a.workflow_task_completed_event_id)
     if paused != origin.paused_at:
         raise _reject()
     completed = [
@@ -182,10 +180,7 @@ async def verify_escalation_history(
         TASK_CONTROL_TASK_QUEUE,
     ):
         raise _reject()
-    if (
-        _started(events, scheduled_attr.workflow_task_completed_event_id, binding.workflow_build_id)
-        != origin.selected_at
-    ):
+    if _started(events, scheduled_attr.workflow_task_completed_event_id) != origin.selected_at:
         raise _reject()
     requests = await client.data_converter.decode(
         scheduled_attr.input.payloads, [TaskAgentEscalationRequest]

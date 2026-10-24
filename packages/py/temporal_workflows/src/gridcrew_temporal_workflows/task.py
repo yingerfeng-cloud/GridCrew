@@ -111,6 +111,7 @@ from gridcrew_temporal_workflows.constants import (
     TASK_STAGE_ARTIFACT_ACTIVITY_NAME,
     TASK_TIMEOUT_INPUT_ACTIVITY_NAME,
     TASK_TOOL_TASK_QUEUE,
+    TASK_WORKFLOW_BUILD,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
@@ -827,7 +828,7 @@ class DigitalEmployeeTaskWorkflow:
             )
         return TaskAgentApprovalExecutionAdmission(
             reference_checksum=task_agent_approval_execution_checksum(ref),
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=generation,
             deadline=ref.deadline,
             cancel_requested=self._closing or workflow.cancellation_reason() is not None,
@@ -1051,7 +1052,7 @@ class DigitalEmployeeTaskWorkflow:
             activity_id=activity_id,
             deadline=deadline,
             run_generation=generation,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             cancel_requested=self._closing or workflow.cancellation_reason() is not None,
         )
 
@@ -1087,7 +1088,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentApprovalRoundAdmission(
             request_checksum=agent_approval_round_checksum(request),
             child_workflow_id=request.child_workflow_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=request.parent.run_generation,
             deadline_at=request.deadline_at,
             cancel_requested=self._closing or workflow.cancellation_reason() is not None,
@@ -1119,7 +1120,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentResumeAdmission(
             request_checksum=s.resume_checksum,
             activity_id=s.resume_activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=s.resume_generation,
             deadline=s.resume_deadline,
             cancel_requested=self._closing or workflow.cancellation_reason() is not None,
@@ -1138,7 +1139,7 @@ class DigitalEmployeeTaskWorkflow:
             phase="model_step",
             inputs=state.inputs,
             activity_id=state.activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             cancel_requested=self._closing,
         )
 
@@ -1160,7 +1161,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentPlanAdmission(
             request_checksum=state.plan_request_checksum,
             activity_id=state.plan_activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=state.plan_generation,
             deadline=state.plan_deadline,
             cancel_requested=self._closing,
@@ -1184,7 +1185,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentStepAdmission(
             request_checksum=state.step_request_checksum,
             activity_id=state.step_activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=state.step_generation,
             deadline=state.step_deadline,
             cancel_requested=self._closing,
@@ -1209,7 +1210,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentDeliveryAdmission(
             request_checksum=state.delivery_request_checksum,
             activity_id=state.delivery_activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=state.delivery_generation,
             deadline=state.delivery_deadline,
             cancel_requested=self._closing,
@@ -1233,7 +1234,7 @@ class DigitalEmployeeTaskWorkflow:
         return TaskAgentInputOpenAdmission(
             request_checksum=state.input_open_checksum,
             activity_id=state.input_open_activity_id,
-            workflow_build_id=workflow.info().get_current_build_id(),
+            workflow_build_id=TASK_WORKFLOW_BUILD,
             run_generation=state.input_open_generation,
             deadline=state.input_open_deadline,
             cancel_requested=self._closing or workflow.cancellation_reason() is not None,

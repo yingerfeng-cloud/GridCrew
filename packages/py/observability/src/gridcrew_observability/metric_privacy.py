@@ -85,6 +85,23 @@ _PHASES = frozenset(
         "compensation_pending",
         "compensation_pending_projection_unknown",
         "continuing_as_new",
+        "model_step",
+        "loading_agent_plan",
+        "executing_agent_capability",
+        "delivering_agent_result",
+        "restoring_agent",
+        "previewing_agent_publication",
+        "preparing_agent_approval",
+        "waiting_agent_approval",
+        "opening_agent_input",
+        "opening_agent_handoff",
+        "waiting_agent_handoff",
+        "preparing_agent_revision",
+        "preparing_agent_escalation",
+        "blocked_escalation_unavailable",
+        "recording_agent_review",
+        "checkpointing_agent",
+        "manual_handled",
     }
 )
 
@@ -212,7 +229,17 @@ def _catalog() -> dict[str, _Instrument]:
         ),
     }
     dispatch = {
-        "transport_kind": frozenset({"start", "update", "signal", "schedule_control"}),
+        "transport_kind": frozenset(
+            {
+                "start",
+                "update",
+                "signal",
+                "schedule_control",
+                "evaluation",
+                "publication",
+                "calibration",
+            }
+        ),
         "status": _DISPATCH_STATUSES,
     }
     for name, unit, labels in (

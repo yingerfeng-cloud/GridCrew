@@ -21,6 +21,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--run", action="store_true")
+    parser.add_argument("--batch-size", type=int, choices=range(1, 21))
+    parser.add_argument("--poll-interval-seconds", type=float, choices=(0.5, 1, 2, 5, 10, 30))
     args = parser.parse_args(argv)
     pack = load(args.plan)
     if not args.run:
@@ -45,6 +47,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 update={
                     "service_name": "gridcrew-dispatcher",
                     "otel_exporter_otlp_endpoint": telemetry.endpoint,
+                    **(
+                        {"event_publisher_batch_size": args.batch_size}
+                        if args.batch_size is not None
+                        else {}
+                    ),
+                    **(
+                        {"event_publisher_poll_interval_seconds": args.poll_interval_seconds}
+                        if args.poll_interval_seconds is not None
+                        else {}
+                    ),
                 }
             )
             asyncio.run(

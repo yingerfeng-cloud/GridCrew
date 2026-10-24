@@ -68,7 +68,7 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError, WorkflowHistory
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_agent_approval_round_native import BUILD, RoundActivities
+from test_agent_approval_round_native import RoundActivities
 
 from tests.fixtures.m3_approval_cancellation import CancellationFixture
 from tests.fixtures.m3_approval_round import ApprovalRoundFixture, RoundAuthorization
@@ -176,9 +176,12 @@ class TaskApprovalActions(RoundActivities):
 
     @activity.defn(name=task_agent.RECORD_RESULT)
     async def record(self, payload: RecordTaskResultInput) -> PrepareTaskActivityResult:
+        # Explicit store port: the immutable Task keeps its initial digest, while
+        # registration must acknowledge the actual delivered revision.
+        assert self.deliveries and self.deliveries[-1].decision.task_id == payload.request.task_id
         return PrepareTaskActivityResult(
             task_id=payload.request.task_id,
-            input_digest=self.f.task.input_digest,
+            input_digest=self.deliveries[-1].decision.inputs.context.input_digest,
             employee_release_checksum=self.f.release.checksum,
             input_count=1,
         )
@@ -335,7 +338,7 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 )
 
             await workflow_workers.enter_async_context(workflow_worker())
@@ -410,16 +413,16 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
                 if mode == "conditions"
                 else "rejected"
                 if mode == "rejected"
-                else "approved"
-            )
-            if mode == "conditions":
-                command.payload = {
-                    **command.payload,
-                    "conditions": {
-                        **cast(dict[str, object], command.payload["conditions"]),
-                        "max_output_bytes": 8192,
-                    },
+                else "approved",
+                conditions={
+                    "require_source_checksum": f.decision_request.inputs.input_references[
+                        0
+                    ].checksum,
+                    "max_output_bytes": 8192,
                 }
+                if mode == "conditions"
+                else None,
+            )
             accepted = await child.execute_update(
                 "decide",
                 ApprovalCommandMessage(

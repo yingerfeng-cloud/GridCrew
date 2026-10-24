@@ -81,7 +81,7 @@ with workflow.unsafe.imports_passed_through():
     from tests.fixtures.m3_task_input_opening import InputOpeningFixture
     from tests.fixtures.m3_task_plan import plan_request
 
-BUILD = "software-task-input-wait"
+BUILD = "gridcrew-m2-file-verifier-v1"
 
 
 @pytest.fixture
@@ -432,7 +432,7 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[DigitalEmployeeTaskWorkflow],
-                build_id=BUILD,
+                build_id="software-sdk-worker-distinct-v1",
             ),
         ):
             handle = await env.client.start_workflow(
@@ -545,6 +545,10 @@ async def test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_ru
                 )
             )
             assert native_parent.assessment == native_child.assessment == "not_scored"
+            assert native_parent.target.workflow_build_id == BUILD
+            assert native_child.target.workflow_build_id == BUILD
+            assert native_parent.worker_build_ids == ("software-sdk-worker-distinct-v1",)
+            assert native_child.worker_build_ids == ("software-sdk-worker-distinct-v1",)
             assert native_child.started_agent_continuation == reference
             assert native_parent.original_start_input is not None
             assert native_parent.original_start_input.projection_sequence is None
@@ -692,7 +696,7 @@ async def test_original_Task_input_wait_update_resume_and_strict_replay(
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[DigitalEmployeeTaskWorkflow],
-                build_id=BUILD,
+                build_id="software-sdk-worker-distinct-v1",
             )
             await worker.__aenter__()
             try:
@@ -715,7 +719,7 @@ async def test_original_Task_input_wait_update_resume_and_strict_replay(
                         env.client,
                         task_queue=TASK_WORKFLOW_TASK_QUEUE,
                         workflows=[DigitalEmployeeTaskWorkflow],
-                        build_id=BUILD,
+                        build_id="software-sdk-worker-distinct-v1",
                     )
                     await worker.__aenter__()
                     await env.sleep(timedelta(hours=1))

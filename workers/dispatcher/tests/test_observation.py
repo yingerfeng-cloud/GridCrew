@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application.observation import (
+    DISPATCH_KINDS,
     DispatchObservation,
     ObservationInputs,
     RunObservationTarget,
@@ -22,6 +23,7 @@ from gridcrew_dispatcher.observation import (
     ALERT_CODES,
     COMPONENTS,
     METRICS,
+    PHASES,
     ExecutionMetrics,
     ExecutionObserver,
     ExecutionSnapshot,
@@ -126,6 +128,42 @@ async def test_transport_failure_is_unknown_not_a_zero_business_count() -> None:
     observer, reader, _ = _observer(_inputs())
     reader.read.side_effect = ConnectionError("unit synthetic sensitive body")
     assert await observer.observe() == ExecutionSnapshot((), frozenset())
+
+
+@pytest.mark.parametrize("kind", ["evaluation", "publication", "calibration"])
+async def test_M3_transport_is_observed_without_erasing_existing_Task_metrics(kind: str) -> None:
+    observer, _, _ = _observer(
+        replace(_inputs(), dispatch=(DispatchObservation(kind, "acknowledged", 2, 5),))
+    )
+    snapshot = await observer.observe()
+    assert snapshot.available == frozenset(COMPONENTS)
+    assert _value(snapshot, "dispatch.count", transport_kind=kind, status="acknowledged") == 2
+
+
+@pytest.mark.parametrize("phase", ["model_step", "waiting_agent_approval", "manual_handled"])
+async def test_actual_M3_native_phase_keeps_its_registered_low_cardinality_value(
+    phase: str,
+) -> None:
+    target = _target()
+    observer, _, client = _observer(replace(_inputs(), runs=(target,)))
+    client.get_workflow_handle.return_value = Mock(
+        describe=AsyncMock(return_value=_native(target)),
+        query=AsyncMock(
+            return_value={"phase": phase, "run_generation": 1, "projection_sequence": 4}
+        ),
+    )
+    assert _value(await observer.observe(), "workflow.phase", phase=phase) == 1
+
+
+def test_registered_observation_labels_survive_export_and_read_back() -> None:
+    from gridcrew_observability.metric_privacy import INSTRUMENTS
+    from gridcrew_observability.prometheus import M2_LABEL_VALUES
+
+    expected = frozenset(DISPATCH_KINDS)
+    assert INSTRUMENTS["gridcrew.m2.dispatch.count"].labels["transport_kind"] == expected
+    assert M2_LABEL_VALUES["transport_kind"] == expected
+    assert INSTRUMENTS["gridcrew.m2.workflow.phase"].labels["phase"] == frozenset(PHASES)
+    assert M2_LABEL_VALUES["phase"] == frozenset(PHASES)
 
 
 async def test_native_wait_retry_and_issued_sequence_lag_are_actual_snapshot_gauges() -> None:

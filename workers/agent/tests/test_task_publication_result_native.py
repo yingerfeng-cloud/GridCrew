@@ -157,7 +157,7 @@ async def test_original_Task_publication_result_delivery_or_pending_and_Replay(
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 ),
                 Worker(
                     env.client,

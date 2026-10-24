@@ -49,6 +49,8 @@ from tests.fixtures.m3_approval_cancellation import cancellation_fixture
         "pending_attempt",
         "pending_paused",
         "worker_build",
+        "missing_worker_build",
+        "oversize_worker_build",
         "scheduled_queue",
         "scheduled_payload",
         "duplicate",
@@ -183,6 +185,10 @@ async def test_current_compensation_and_actual_cancelled_child_are_both_required
         pending.paused = True
     elif change == "worker_build":
         events[5].workflow_task_completed_event_attributes.worker_version.build_id = "another-build"
+    elif change == "missing_worker_build":
+        events[5].workflow_task_completed_event_attributes.worker_version.build_id = ""
+    elif change == "oversize_worker_build":
+        events[5].workflow_task_completed_event_attributes.worker_version.build_id = "x" * 257
     elif change == "scheduled_queue":
         scheduled.task_queue.name = "another-queue"
     elif change == "scheduled_payload":
@@ -258,7 +264,7 @@ async def test_current_compensation_and_actual_cancelled_child_are_both_required
         await native.verify_task(binding, request)
         assert await native.cancelled_at(frame, "synthetic-child-run") == expected.time
 
-    if change in {"none", "legacy"}:
+    if change in {"none", "legacy", "worker_build"}:
         await verify()
     else:
         with pytest.raises(

@@ -45,6 +45,7 @@ from gridcrew_persistence.models import (
     CompensationReceipt,
     DigitalEmployee,
     ExecutionProjection,
+    ExecutionTimelineEvent,
     InputRequest,
     Principal,
     TaskDeliverable,
@@ -107,6 +108,7 @@ class ExecutionRows(PreviewRows):
         TenantMembership,
         CompensationReceipt,
         ExecutionProjection,
+        ExecutionTimelineEvent,
         InputRequest,
         TemporalDispatchRecord,
     }

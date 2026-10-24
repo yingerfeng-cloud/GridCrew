@@ -204,7 +204,7 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 )
 
             await workflow_workers.enter_async_context(workflow_worker())
@@ -228,11 +228,11 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
                     max(0, (actions.cognitions[0].deadline - datetime.now(UTC)).total_seconds())
                     + 0.1
                 )
-            command = f.command("changes_requested")
-            command.payload["reason"] = (
-                "unapproved customer comment"
+            command = f.command(
+                "changes_requested",
+                reason="unapproved customer comment"
                 if mode == "sensitive"
-                else SYNTHETIC_REVIEW_FEEDBACK[0]
+                else SYNTHETIC_REVIEW_FEEDBACK[0],
             )
             reply = await first_child.execute_update(
                 "decide",

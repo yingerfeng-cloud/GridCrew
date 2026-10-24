@@ -39,6 +39,47 @@ M3_HEAD = migration_head(ROOT)
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("source_count", [0, 1, 2, 31])
+async def test_actual_task_preparation_graph_preserves_goal_and_all_source_references(
+    source_count: int,
+) -> None:
+    """Actual migrated SQL expression; JSON ports are not whole-Task or provider proof."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            body = await connection.scalar(
+                text(
+                    "SELECT pg_get_functiondef("
+                    "'gridcrew_task_agent_preparation_graph()'::regprocedure)"
+                )
+            )
+            marker = "AND b->'inputs'->'input_references'="
+            assert body.count(marker) == 1
+            expression = body.split(marker, 1)[1].split("AND (NOT", 1)[0].strip()
+            refs = [
+                {
+                    "artifact_id": str(uuid4()),
+                    "artifact_version": index + 1,
+                    "checksum": payload_checksum({"synthetic_reference": index}),
+                }
+                for index in range(source_count + 1)
+            ]
+            actual = await connection.scalar(
+                text(
+                    "SELECT "  # noqa: S608 -- exact installed migration expression in owned DB
+                    + expression
+                    + " FROM (SELECT CAST(:manifest AS jsonb) AS input_manifest) t"
+                ),
+                {"manifest": json.dumps({"goal_input": refs[0], "sources": refs[1:]})},
+            )
+            assert actual == refs
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize("humans", [0, 1, 2])
 async def test_native_evaluation_task_manifest_matches_all_cases_and_frozen_humans(
     humans: int,

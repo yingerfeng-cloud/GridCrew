@@ -7,7 +7,15 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
-DISPATCH_KINDS = ("start", "update", "signal", "schedule_control")
+DISPATCH_KINDS = (
+    "start",
+    "update",
+    "signal",
+    "schedule_control",
+    "evaluation",
+    "publication",
+    "calibration",
+)
 DISPATCH_STATUSES = (
     "pending",
     "leased",

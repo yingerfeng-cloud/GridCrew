@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from gridcrew_application import (
+    BUILTIN_TASK_WORKFLOW,
     InvalidMutation,
     OpenWorkflowExecution,
     ResourceConflict,
@@ -453,7 +454,10 @@ class SqlTemporalDispatchStore:
                             == WorkflowExecutionChain.current_generation
                         ),
                     )
-                    .where(WorkflowExecutionRun.close_status.is_(None))
+                    .where(
+                        WorkflowExecutionRun.close_status.is_(None),
+                        WorkflowExecutionChain.workflow_type == BUILTIN_TASK_WORKFLOW,
+                    )
                     .order_by(
                         WorkflowExecutionRun.last_reconcile_attempt_at.asc().nulls_first(),
                         WorkflowExecutionRun.started_at,

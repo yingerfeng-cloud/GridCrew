@@ -65,7 +65,7 @@ with workflow.unsafe.imports_passed_through():
 
     from tests.fixtures.m3_approval_round import ApprovalRoundFixture
 
-BUILD = "software-approval-subject"
+BUILD = "gridcrew-m2-file-verifier-v1"
 
 
 @pytest.fixture
@@ -234,7 +234,7 @@ async def test_original_human_child_consumes_real_subject_sources_and_strictly_r
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[ApprovalRoundParentProbe, HumanApprovalWorkflow],
-                build_id=BUILD,
+                build_id="software-sdk-worker-distinct-v1",
             )
             await worker.__aenter__()
             try:
@@ -256,7 +256,7 @@ async def test_original_human_child_consumes_real_subject_sources_and_strictly_r
                             env.client,
                             task_queue=TASK_WORKFLOW_TASK_QUEUE,
                             workflows=[ApprovalRoundParentProbe, HumanApprovalWorkflow],
-                            build_id=BUILD,
+                            build_id="software-sdk-worker-distinct-v1",
                         )
                         await worker.__aenter__()
                     if mode == "cancel":

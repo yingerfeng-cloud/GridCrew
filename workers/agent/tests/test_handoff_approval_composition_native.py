@@ -45,7 +45,6 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
-from test_agent_approval_round_native import BUILD
 from test_task_approval_replan_native import TaskReviewActions
 from test_task_approval_wait_native import strict_replay
 
@@ -156,7 +155,7 @@ async def test_actual_captured_handoff_new_plan_and_independent_approval_compose
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 )
 
             await workflow_workers.enter_async_context(workflow_worker())

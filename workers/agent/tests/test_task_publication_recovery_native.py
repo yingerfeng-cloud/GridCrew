@@ -32,7 +32,6 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_publication_preview_native import BUILD
 from test_task_publication_result_native import ResultActions, phase
 
 from tests.fixtures.m3_publication_execution import PublicationExecutionFixture
@@ -102,7 +101,7 @@ async def test_original_Task_manual_publication_recovery_and_strict_Replay(
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 ),
                 Worker(
                     env.client,

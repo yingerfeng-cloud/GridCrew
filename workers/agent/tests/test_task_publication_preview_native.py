@@ -59,7 +59,7 @@ from temporalio.worker import Replayer, Worker
 from tests.fixtures.m3_publication_previews import PreviewFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
 
-BUILD = "software-approval-subject"
+BUILD = "gridcrew-m2-file-verifier-v1"
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -162,7 +162,7 @@ async def test_actual_Task_previews_on_Tool_queue_and_prepares_real_subject_befo
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 ),
                 Worker(
                     env.client,

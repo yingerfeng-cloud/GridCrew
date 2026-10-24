@@ -125,7 +125,7 @@ from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
 from tests.fixtures.m3_cognitive_composition import closed_composition, closed_read_assets
 from tests.fixtures.m3_cognitive_invocation import CognitiveInvocationFixture
 
-BUILD = "gridcrew.software.actual-task-agent-v1"
+BUILD = "gridcrew-m2-file-verifier-v1"
 NativeObservation = tuple[
     Tracer,
     ActivityObservationInterceptor,
@@ -676,7 +676,7 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[DigitalEmployeeTaskWorkflow],
-                build_id=BUILD,
+                build_id="software-sdk-worker-distinct-v1",
             ),
             Worker(
                 env.client,

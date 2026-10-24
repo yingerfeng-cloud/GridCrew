@@ -181,7 +181,9 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
             d.decision["selected_skill"] = d.skill.model_dump(mode="json")
             d.decision["plan"][0]["capability"] = d.skill.model_dump(mode="json")
             d.decision["disposition"] = "request_approval"
-        d.m.body["workflow"].update(type=TASK_WORKFLOW_NAME, build_id="software-approval-subject")
+        d.m.body["workflow"].update(
+            type=TASK_WORKFLOW_NAME, build_id="gridcrew-m2-file-verifier-v1"
+        )
         d.rebind()
         c = d.m.request.context
         approver, requester, escalation = uuid4(), uuid4(), uuid4()
@@ -244,7 +246,7 @@ class ApprovalSubjectFixture(AgentEvidenceFixture):
         self.chain.workflow_type, self.chain.task_queue, self.chain.worker_build_id = (
             TASK_WORKFLOW_NAME,
             TASK_WORKFLOW_TASK_QUEUE,
-            "software-approval-subject",
+            "gridcrew-m2-file-verifier-v1",
         )
         self.run.worker_build_id = self.chain.worker_build_id
         receipt = await self.capture_receipt()

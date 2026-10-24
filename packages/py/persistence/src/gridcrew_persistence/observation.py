@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from gridcrew_application import BUILTIN_TASK_WORKFLOW
 from gridcrew_application.observation import (
     DispatchObservation,
     ObservationInputs,
@@ -51,12 +52,17 @@ class SqlExecutionObservationReader:
                             "ON r.tenant_id=c.tenant_id AND r.task_id=c.task_id "
                             "LEFT JOIN execution_projections p "
                             "ON p.tenant_id=c.tenant_id AND p.task_id=c.task_id "
-                            "WHERE c.namespace=:namespace AND (r.closed_at IS NULL OR "
+                            "WHERE c.namespace=:namespace AND c.workflow_type=:workflow_type "
+                            "AND (r.closed_at IS NULL OR "
                             "r.closed_at>=CURRENT_TIMESTAMP-INTERVAL '1 hour') "
                             "ORDER BY c.tenant_id,c.task_id,r.run_generation "
                             "LIMIT :limit"
                         ),
-                        {"namespace": namespace, "limit": max_runs + 1},
+                        {
+                            "namespace": namespace,
+                            "workflow_type": BUILTIN_TASK_WORKFLOW,
+                            "limit": max_runs + 1,
+                        },
                     )
                 )
                 .mappings()

@@ -99,10 +99,39 @@ def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(
     telemetry = Mock(side_effect=AssertionError("offline review cannot open a listener"))
     monkeypatch.setattr(entry, "run_dispatcher", start)
     monkeypatch.setattr(entry, "local_otlp", telemetry)
-    assert entry.main(["--plan", str(tmp_path / "software.json")]) == 0
+    assert (
+        entry.main(
+            [
+                "--plan",
+                str(tmp_path / "software.json"),
+                "--batch-size",
+                "1",
+                "--poll-interval-seconds",
+                "10",
+            ]
+        )
+        == 0
+    )
     assert json.loads(capsys.readouterr().out)["starts_or_model_calls"] == 0
     start.assert_not_called()
     telemetry.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "option,value",
+    [("--batch-size", "0"), ("--batch-size", "21"), ("--poll-interval-seconds", "0")],
+)
+def test_prepared_dispatch_limits_reject_before_loading_runtime(
+    monkeypatch: pytest.MonkeyPatch, option: str, value: str
+) -> None:
+    from scripts import run_m3_reference_dispatcher as entry
+
+    load = Mock(side_effect=AssertionError("invalid controls cannot load runtime"))
+    monkeypatch.setattr(entry, "load", load)
+    with pytest.raises(SystemExit) as rejected:
+        entry.main(["--plan", "unused.json", option, value])
+    assert rejected.value.code == 2
+    load.assert_not_called()
 
 
 @pytest.mark.parametrize("changed", ["task.py", "task_agent.py", "model_execution.py"])

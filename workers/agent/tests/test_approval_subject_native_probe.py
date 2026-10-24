@@ -41,7 +41,7 @@ with workflow.unsafe.imports_passed_through():
 
     from tests.fixtures.m3_approval_subject import ApprovalSubjectFixture
 
-BUILD = "software-approval-subject"
+BUILD = "gridcrew-m2-file-verifier-v1"
 
 
 @pytest.fixture
@@ -160,7 +160,7 @@ async def test_native_subject_preparation_gate_and_replay(
                 env.client,
                 task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 workflows=[ApprovalSubjectProbe],
-                build_id=BUILD,
+                build_id="software-sdk-worker-distinct-v1",
             ),
             Worker(
                 env.client,

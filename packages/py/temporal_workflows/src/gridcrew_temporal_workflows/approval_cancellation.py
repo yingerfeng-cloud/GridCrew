@@ -16,9 +16,11 @@ from gridcrew_temporal_workflows.constants import (
     APPROVAL_WORKFLOW_NAME,
     TASK_COMPENSATE_ACTIVITY_NAME,
     TASK_CONTROL_TASK_QUEUE,
+    TASK_WORKFLOW_BUILD,
     TASK_WORKFLOW_NAME,
     TASK_WORKFLOW_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.native_build import completed_worker_build
 from gridcrew_temporal_workflows.task_agent import COMPENSATE
 
 
@@ -53,6 +55,7 @@ class TemporalApprovalCancellationVerifier:
             or not 1 <= info.attempt <= 6
             or info.activity_type not in {COMPENSATE, TASK_COMPENSATE_ACTIVITY_NAME}
             or info.task_queue != TASK_CONTROL_TASK_QUEUE
+            or binding.workflow_build_id != TASK_WORKFLOW_BUILD
             or binding.workflow_type != TASK_WORKFLOW_NAME
             or binding.workflow_task_queue != TASK_WORKFLOW_TASK_QUEUE
             or (
@@ -152,12 +155,8 @@ class TemporalApprovalCancellationVerifier:
                 ):
                     raise _reject()
                 complete = events[attr.workflow_task_completed_event_id]
-                if (
-                    not complete.HasField("workflow_task_completed_event_attributes")
-                    or complete.workflow_task_completed_event_attributes.worker_version.build_id
-                    != binding.workflow_build_id
-                ):
-                    raise _reject()
+                # Exact native event and stamp, independent of the release contract.
+                completed_worker_build(complete)
                 values = await self.client.data_converter.decode(
                     attr.input.payloads, [TaskWorkflowInput]
                 )

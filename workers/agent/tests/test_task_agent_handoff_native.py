@@ -157,7 +157,7 @@ async def test_actual_Task_waits_for_human_handoff_and_replans_without_a_permiss
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 )
 
             await workflow_workers.enter_async_context(workflow_worker())

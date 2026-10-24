@@ -50,7 +50,10 @@ from tests.fixtures.m3_approval_escalation import EscalationFixture
         "pending_attempt",
         "pending_paused",
         "worker_build",
+        "missing_worker_build",
+        "oversize_worker_build",
         "first_build",
+        "missing_first_build",
         "scheduled_queue",
         "scheduled_payload",
         "source_meta",
@@ -204,8 +207,14 @@ async def test_escalation_requires_actual_first_timeout_current_pending_activity
         pending.paused = True
     elif change == "worker_build":
         events[6].workflow_task_completed_event_attributes.worker_version.build_id = "another-build"
+    elif change == "missing_worker_build":
+        events[6].workflow_task_completed_event_attributes.worker_version.build_id = ""
+    elif change == "oversize_worker_build":
+        events[6].workflow_task_completed_event_attributes.worker_version.build_id = "x" * 257
     elif change == "first_build":
         events[2].workflow_task_completed_event_attributes.worker_version.build_id = "another-build"
+    elif change == "missing_first_build":
+        events[2].workflow_task_completed_event_attributes.worker_version.build_id = ""
     elif change == "scheduled_queue":
         scheduled.task_queue.name = "another-queue"
     elif change == "scheduled_payload":
@@ -282,7 +291,7 @@ async def test_escalation_requires_actual_first_timeout_current_pending_activity
         get_workflow_handle=lambda workflow_id, **kw: Handle(workflow_id == b.workflow_id),
     )
     verifier = TemporalApprovalEscalationVerifier(cast(Client, client))
-    if change == "none":
+    if change in {"none", "worker_build", "first_build"}:
         await verifier.verify(b, r)
     else:
         with pytest.raises(ModelExecutionProofRejected):

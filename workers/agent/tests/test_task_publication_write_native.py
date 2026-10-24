@@ -63,7 +63,7 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_publication_preview_native import BUILD, PreviewTaskActions
+from test_task_publication_preview_native import PreviewTaskActions
 
 from tests.fixtures.m3_publication_writes import PublicationWriteFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
@@ -183,7 +183,7 @@ async def test_actual_Task_completed_human_child_authorizes_real_Tool_write_and_
                     env.client,
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                     workflows=[DigitalEmployeeTaskWorkflow, HumanApprovalWorkflow],
-                    build_id=BUILD,
+                    build_id="software-sdk-worker-distinct-v1",
                 ),
                 Worker(
                     env.client,

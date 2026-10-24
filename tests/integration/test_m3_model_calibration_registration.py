@@ -425,3 +425,57 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
             assert await conn.scalar(
                 text("SELECT held_amount FROM model_budget_accounts WHERE kind='total'")
             ) == Decimal("2")
+
+
+async def test_calibration_executions_remain_owned_by_their_separate_native_reader() -> None:
+    """Actual SQL selection; these native contexts are explicit doubles, not executions."""
+    from gridcrew_persistence import SqlTemporalDispatchStore
+    from gridcrew_persistence.observation import SqlExecutionObservationReader
+
+    async with fixture() as (engine, store, p, _):
+        await store.register_plan(p)
+        namespace = "calibration-selection-" + uuid4().hex
+
+        class Native:
+            async def verify(
+                self, request: CalibrationTaskRequest, probe: object
+            ) -> CalibrationNativeContext:
+                return CalibrationNativeContext(
+                    namespace,
+                    "synthetic-calibration-" + request.task.task_id.hex,
+                    str(uuid4()),
+                    str(uuid4()),
+                )
+
+        store.native = cast(CalibrationNativeVerifier, Native())
+        for task in p.tasks:
+            await store.project(
+                CalibrationProjection(
+                    request=CalibrationTaskRequest(plan=p, task=task), state="started"
+                )
+            )
+        runtime = create_async_engine(owned_runtime_url())
+        try:
+            selected = await SqlTemporalDispatchStore.from_engine(runtime).open_executions(
+                limit=2048
+            )
+            assert not {t.task_id for t in p.tasks} & {e.task_id for e in selected}
+            observed = await SqlExecutionObservationReader(runtime).read(namespace)
+            assert observed.runs == () and observed.runs_complete
+            assert any(d.kind == "calibration" and d.count == 2 for d in observed.dispatch)
+            async with engine.connect() as c:
+                assert await c.scalar(text("SELECT count(*) FROM workflow_execution_runs")) == 2
+                assert (
+                    await c.scalar(
+                        text(
+                            "SELECT count(*) FROM workflow_execution_runs WHERE "
+                            "last_reconcile_attempt_at IS NOT NULL OR close_status IS NOT NULL"
+                        )
+                    )
+                    == 0
+                )
+                assert await c.scalar(
+                    text("SELECT held_amount FROM model_budget_accounts WHERE kind='total'")
+                ) == Decimal("2")
+        finally:
+            await runtime.dispose()
