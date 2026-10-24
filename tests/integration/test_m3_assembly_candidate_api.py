@@ -35,6 +35,7 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.release_use import ReleasePurpose, ReleaseUseDenied, require_release_use
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
 from gridcrew_persistence.execution import SqlExecutionFactStore
+from gridcrew_persistence.models import Task
 from gridcrew_tool_gateway.platform_tools import (
     FILE_SKILL_BINDING,
     FILE_TOOL_BINDING,
@@ -42,7 +43,7 @@ from gridcrew_tool_gateway.platform_tools import (
 )
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import create
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
@@ -223,6 +224,70 @@ async def test_runtime_role_freezes_candidate_without_locking_immutable_versions
         assert result.snapshot.draft_checksum == draft["checksum"]
         assert result.evaluation_state == "not_started"
         assert result.publication_state == "not_published"
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "manifest,qualified",
+    [
+        ({}, False),
+        ({"schema_version": 1, "purpose": "evaluation"}, False),
+        ({"schema_version": "2", "purpose": "evaluation"}, False),
+        ({"schema_version": 2, "purpose": "calibration"}, False),
+        ({"schema_version": 2, "purpose": "evaluation"}, True),
+        ({"schema_version": 2, "purpose": "formal"}, True),
+    ],
+)
+async def test_assembled_task_labels_never_replace_the_actual_qualified_source(
+    complete: tuple[Context, dict[str, Any], dict[str, Any]],
+    manifest: dict[str, object],
+    qualified: bool,
+) -> None:
+    """Real application-role INSERT/commit rejection; no complete Run is claimed here."""
+    ctx, draft, _ = complete
+    response = await post(ctx, draft)
+    assert response.status_code == 201, response.text
+    candidate = response.json()
+    task_id = uuid4()
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        async with sessions() as session:
+            session.add(
+                Task(
+                    id=task_id,
+                    tenant_id=ctx.ids["tenant"],
+                    organization_id=ctx.ids["organization"],
+                    workspace_id=UUID(candidate["evaluation_workspace_id"]),
+                    requester_principal_id=ctx.ids["owner"],
+                    owner_principal_id=ctx.ids["owner"],
+                    employee_release_id=UUID(candidate["release_id"]),
+                    business_key="unqualified-" + task_id.hex,
+                    goal="Never execute this missing-source counterexample",
+                    risk_level="low",
+                    input_manifest=manifest,
+                    input_digest=payload_checksum(manifest),
+                )
+            )
+            if qualified:
+                # The typed purpose can be staged while its children are added.
+                # Commit still requires the actual case/full Run or formal binding.
+                await session.flush()
+                assert await session.get(Task, task_id) is not None
+                with pytest.raises(DBAPIError, match="requires its original"):
+                    await session.commit()
+            else:
+                with pytest.raises(DBAPIError, match="assembled task requires"):
+                    await session.flush()
+            await session.rollback()
+        async with engine.connect() as connection:
+            assert (
+                await connection.scalar(
+                    text("SELECT count(*) FROM tasks WHERE id=:id"), {"id": task_id}
+                )
+                == 0
+            )
     finally:
         await engine.dispose()
 

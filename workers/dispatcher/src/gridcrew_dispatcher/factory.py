@@ -1,5 +1,6 @@
 """Qualify real evaluation Task starts through current IAM, deployed release and isolation facts."""
 
+from functools import partial
 from importlib.resources import files
 
 from gridcrew_application import (
@@ -19,7 +20,10 @@ from gridcrew_application.task_human_assignments import TaskHumanAssignmentValid
 from gridcrew_config import Settings
 from gridcrew_persistence import SqlExecutionFactStore, SqlIdentityStore, SqlTaskStore
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
-from gridcrew_persistence.employee_publication_factory import SqlPublicationComposition
+from gridcrew_persistence.employee_publication_factory import (
+    PreparedReferencePublicationComposition,
+    SqlPublicationComposition,
+)
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
@@ -38,8 +42,20 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 
 def publication_composition(
-    settings: Settings, engine: AsyncEngine, authorization: AuthorizationService
+    settings: Settings,
+    engine: AsyncEngine,
+    authorization: AuthorizationService,
+    *,
+    usage_based: bool = False,
 ) -> SqlPublicationComposition:
+    if usage_based is True:
+        return PreparedReferencePublicationComposition(
+            engine,
+            authorization,
+            packaged_deployment_catalog(files("gridcrew_temporal_workflows")),
+            load_connector_targets(settings.connector_target_manifest_path),
+            enabled=True,
+        )
     return SqlPublicationComposition(
         engine,
         authorization,
@@ -49,7 +65,11 @@ def publication_composition(
 
 
 def evaluation_workflow_authority(
-    settings: Settings, engine: AsyncEngine, authorization: AuthorizationService
+    settings: Settings,
+    engine: AsyncEngine,
+    authorization: AuthorizationService,
+    *,
+    usage_based: bool = False,
 ) -> EvaluationWorkflowAuthority:
     queries = EvaluationRunQueryService(
         authorization,
@@ -60,13 +80,19 @@ def evaluation_workflow_authority(
     )
     return EvaluationWorkflowAuthority(
         EvaluationResultAccess(authorization, queries),
-        pinned_evaluation_rules,
+        partial(pinned_evaluation_rules, usage_based=True)
+        if usage_based is True
+        else pinned_evaluation_rules,
         environment=settings.env.value,
     )
 
 
 def task_start_qualification(
-    settings: Settings, engine: AsyncEngine, authorization: AuthorizationService
+    settings: Settings,
+    engine: AsyncEngine,
+    authorization: AuthorizationService,
+    *,
+    usage_based: bool = False,
 ) -> AssembledTaskStartQualification:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     catalog = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
@@ -101,7 +127,9 @@ def task_start_qualification(
             ),
             environments,
         ),
-        current_rules=pinned_evaluation_rules,
+        current_rules=partial(pinned_evaluation_rules, usage_based=True)
+        if usage_based is True
+        else pinned_evaluation_rules,
     )
     return SqlAssembledTaskStartQualification(
         sessions,

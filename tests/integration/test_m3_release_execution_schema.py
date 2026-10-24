@@ -100,6 +100,7 @@ async def test_activation_receipts_actor_scope_and_migrator_privileges_are_insta
                 ("assembly_revocation_source", "employee_releases"),
                 ("publication_atomic_receipt", "evaluation_gate_decisions"),
                 ("formal_task_requires_source", "tasks"),
+                ("evaluation_task_requires_source", "tasks"),
                 ("formal_schedule_current_revision", "schedule_bindings"),
                 ("formal_schedule_revision_requires_pin", "schedule_revisions"),
             ):

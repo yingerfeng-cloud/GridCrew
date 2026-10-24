@@ -39,6 +39,69 @@ M3_HEAD = migration_head(ROOT)
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("humans", [0, 1, 2])
+async def test_native_evaluation_task_manifest_matches_all_cases_and_frozen_humans(
+    humans: int,
+) -> None:
+    """Actual SQL helper used by the Run guard; corpus/IAM/assets are explicit software ports."""
+    from gridcrew_contracts.evaluation_runs import evaluation_case_task_manifest
+    from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
+    from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
+
+    from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
+
+    f = EvaluationRunFixture()
+    source = await f.authority.prepare(f.subject, f.request_run)
+    snapshot = SqlEvaluationRunStore._snapshot(uuid4(), source)
+    assignment = (
+        TaskAgentHumanAssignment(
+            approver_principal_id=uuid4(),
+            escalation_principal_id=uuid4() if humans == 2 else None,
+        )
+        if humans
+        else None
+    )
+    snapshot = snapshot.model_copy(update={"human_approval": assignment})
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            body = await connection.scalar(
+                text("SELECT pg_get_functiondef('gridcrew_evaluation_run_graph()'::regprocedure)")
+            )
+            assert "manifest:=gridcrew_evaluation_task_manifest(r.snapshot,c,expected_refs," in body
+            for case in snapshot.cases:
+                for approval in (False, True):
+                    actual = await connection.scalar(
+                        text(
+                            "SELECT gridcrew_evaluation_task_manifest(CAST(:snapshot AS jsonb),"
+                            "CAST(:case AS jsonb),CAST(:sources AS jsonb),:approval)"
+                        ),
+                        {
+                            "snapshot": snapshot.model_dump_json(),
+                            "case": case.model_dump_json(),
+                            "sources": json.dumps(
+                                [r.model_dump(mode="json") for r in case.sources]
+                            ),
+                            "approval": approval,
+                        },
+                    )
+                    expected = evaluation_case_task_manifest(
+                        snapshot, case, require_approval=approval
+                    ).model_dump(mode="json")
+                    assert actual == expected
+                    if assignment is not None:
+                        assert actual["approver_principal_id"] == str(
+                            assignment.approver_principal_id
+                        )
+                    else:
+                        assert "approver_principal_id" not in actual
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.integration
 async def test_evaluation_native_transport_guards_are_installed() -> None:
     """Prepared PostgreSQL catalog assertion; Docker/database execution remains deferred."""
     url = owned_url()

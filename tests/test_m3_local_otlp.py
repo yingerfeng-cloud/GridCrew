@@ -74,9 +74,11 @@ async def test_unconfigured_metrics_query_is_unavailable_without_reading_another
     open_remote.assert_not_called()
 
 
+@pytest.mark.parametrize("role", ["agent", "dispatcher"])
 def test_actual_sdk_sends_private_sanitized_trace_and_metrics_to_an_owned_receiver(
     tmp_path: Path,
     monkeypatch: Any,
+    role: str,
 ) -> None:
     tmp_path.chmod(0o700)
     marker = "synthetic-private-telemetry-content"
@@ -89,9 +91,10 @@ def test_actual_sdk_sends_private_sanitized_trace_and_metrics_to_an_owned_receiv
     monkeypatch.setattr(trace, "set_tracer_provider", lambda _: None)
     monkeypatch.setattr(metrics, "set_meter_provider", lambda _: None)
     monkeypatch.setattr(runtime_module, "_configure_logging", lambda _: None)
-    settings = generated_settings().model_copy(update={"service_name": "gridcrew-worker-agent"})
+    service = "gridcrew-worker-agent" if role == "agent" else "gridcrew-dispatcher"
+    settings = generated_settings().model_copy(update={"service_name": service})
     task_id = str(uuid4())
-    with module.local_otlp(tmp_path, "agent", enabled=True) as capture:
+    with module.local_otlp(tmp_path, role, enabled=True) as capture:
         binding = local_otlp_binding()
         assert binding is not None
         nonce = binding.token
@@ -135,7 +138,7 @@ def test_actual_sdk_sends_private_sanitized_trace_and_metrics_to_an_owned_receiv
             request = ExportTraceServiceRequest.FromString(raw)
             for resource in request.resource_spans:
                 attrs = {a.key: a.value.string_value for a in resource.resource.attributes}
-                assert attrs["service.name"] == "gridcrew-worker-agent"
+                assert attrs["service.name"] == service
                 for scope in resource.scope_spans:
                     for span in scope.spans:
                         trace_ids.append(span.trace_id)

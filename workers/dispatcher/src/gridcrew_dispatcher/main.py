@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from gridcrew_application import (
     AuthorizationService,
+    InvalidMutation,
     OpenWorkflowExecution,
     StartDispatch,
     TemporalCommandDispatchService,
@@ -498,12 +499,24 @@ class TemporalCommandClient:
         return None
 
 
-async def run_dispatcher(settings: Settings, *, stop: asyncio.Event | None = None) -> None:
+async def run_dispatcher(
+    settings: Settings,
+    *,
+    stop: asyncio.Event | None = None,
+    reference_inputs: bool = False,
+) -> None:
+    if type(reference_inputs) is not bool or (
+        reference_inputs
+        and (settings.runtime_profile != "m3" or settings.env.value not in {"development", "test"})
+    ):
+        raise InvalidMutation("Prepared reference dispatch requires explicit local M3 mode")
     observability = configure_observability(settings)
     engine = None
     try:
         engine = create_database_engine(settings)
-        await _run_dispatcher(settings, engine, observability, stop=stop)
+        await _run_dispatcher(
+            settings, engine, observability, stop=stop, reference_inputs=reference_inputs
+        )
     finally:
         try:
             if engine is not None:
@@ -518,6 +531,7 @@ async def _run_dispatcher(
     observability: ObservabilityRuntime,
     *,
     stop: asyncio.Event | None = None,
+    reference_inputs: bool = False,
 ) -> None:
     client = await Client.connect(
         settings.temporal_address,
@@ -539,7 +553,9 @@ async def _run_dispatcher(
         environment=settings.env.value,
         batch_size=min(settings.event_publisher_batch_size, 20),
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
-        assembly_qualification=task_start_qualification(settings, engine, authorization),
+        assembly_qualification=task_start_qualification(
+            settings, engine, authorization, usage_based=reference_inputs
+        ),
     )
     command_service = TemporalCommandDispatchService(
         SqlTaskCommandStore.from_engine(engine),
@@ -551,10 +567,14 @@ async def _run_dispatcher(
     )
     evaluation_service = EvaluationWorkflowDispatchService(
         SqlEvaluationWorkflowIntents.from_engine(engine),
-        evaluation_workflow_authority(settings, engine, authorization),
+        evaluation_workflow_authority(
+            settings, engine, authorization, usage_based=reference_inputs
+        ),
         TemporalEvaluationWorkflowClient(client),
     )
-    publications = publication_composition(settings, engine, authorization)
+    publications = publication_composition(
+        settings, engine, authorization, usage_based=reference_inputs
+    )
     publication_service = EmployeePublicationDispatchService(
         SqlPublicationWorkflowIntents(
             async_sessionmaker(engine, expire_on_commit=False), publications.store

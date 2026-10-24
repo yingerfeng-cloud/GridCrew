@@ -16,11 +16,14 @@ from gridcrew_application import (
     StartDispatch,
 )
 from gridcrew_application.connector_targets import DOCUMENT_CONNECTOR_BINDING
+from gridcrew_config import Environment
 from gridcrew_dispatcher import factory as dispatch_factory
 from gridcrew_dispatcher import main as dispatcher
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
+from gridcrew_persistence.evaluation_task_start import SqlEvaluationTaskStartQualification
+from gridcrew_persistence.formal_task_start import SqlAssembledTaskStartQualification
 from gridcrew_persistence.model_budget_models import ModelBudgetTaskBinding
 from gridcrew_persistence.models import Principal, Task, TemporalDispatchRecord
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
@@ -45,6 +48,61 @@ def test_shared_catalog_preserves_existing_api_pins_and_required_dependency_bind
 def test_missing_packaged_workflow_source_cannot_produce_a_deployed_catalog(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         packaged_deployment_catalog(tmp_path)
+
+
+def test_explicit_reference_dispatch_uses_same_v2_rules_for_tasks_run_and_publication() -> None:
+    settings = generated_settings()
+    engine = cast(AsyncEngine, None)
+    authorization = cast(AuthorizationService, object())
+    gate = dispatch_factory.task_start_qualification(
+        settings, engine, authorization, usage_based=True
+    )
+    authority = dispatch_factory.evaluation_workflow_authority(
+        settings, engine, authorization, usage_based=True
+    )
+    publications = dispatch_factory.publication_composition(
+        settings, engine, authorization, usage_based=True
+    )
+    assert isinstance(gate, SqlAssembledTaskStartQualification)
+    assert isinstance(gate.evaluation, SqlEvaluationTaskStartQualification)
+    rules = gate.evaluation._current_rules()
+    assert rules.profile == "gridcrew.m3.evaluation.rules.v2"
+    assert rules == authority.current_rules() == publications.rules()
+    assert publications._usage_based is True
+    assert gate.evaluation._journal_admission is not None and gate.formal is not None
+
+
+@pytest.mark.parametrize("profile,environment", [("m2", "test"), ("m3", "production")])
+async def test_reference_dispatch_refuses_nonlocal_or_non_m3_before_resource_creation(
+    monkeypatch: pytest.MonkeyPatch, profile: str, environment: str
+) -> None:
+    settings = generated_settings().model_copy(
+        update={"runtime_profile": profile, "env": Environment(environment)}
+    )
+    configure = Mock(side_effect=AssertionError("must reject before resource creation"))
+    monkeypatch.setattr(dispatcher, "configure_observability", configure)
+    with pytest.raises(InvalidMutation, match="explicit local M3"):
+        await dispatcher.run_dispatcher(settings, reference_inputs=True)
+    configure.assert_not_called()
+
+
+def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    import json
+
+    from scripts import run_m3_reference_dispatcher as entry
+
+    pack = SimpleNamespace(checksum="a" * 64, plan={"project": "software-review-only"})
+    monkeypatch.setattr(entry, "load", lambda _: pack)
+    start = AsyncMock(side_effect=AssertionError("offline review cannot start transport"))
+    telemetry = Mock(side_effect=AssertionError("offline review cannot open a listener"))
+    monkeypatch.setattr(entry, "run_dispatcher", start)
+    monkeypatch.setattr(entry, "local_otlp", telemetry)
+    assert entry.main(["--plan", str(tmp_path / "software.json")]) == 0
+    assert json.loads(capsys.readouterr().out)["starts_or_model_calls"] == 0
+    start.assert_not_called()
+    telemetry.assert_not_called()
 
 
 @pytest.mark.parametrize("changed", ["task.py", "task_agent.py", "model_execution.py"])

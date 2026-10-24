@@ -211,7 +211,7 @@ class LocalOtlpSession:
 
 @contextmanager
 def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator[LocalOtlpSession]:
-    if enabled is not True or role not in {"agent", "tool", "artifact", "api"}:
+    if enabled is not True or role not in {"agent", "tool", "artifact", "api", "dispatcher"}:
         raise ValueError("Explicit prepared telemetry capture required")
     if os.environ.get("OTEL_SDK_DISABLED", "false").lower() == "true":
         raise ValueError("Prepared telemetry requires the recording SDK")
