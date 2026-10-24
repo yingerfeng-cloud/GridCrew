@@ -5,6 +5,7 @@ Exact chat token counting and charge verification remain mandatory deployment as
 """
 
 from dataclasses import dataclass, field
+from functools import partial
 from importlib.resources import files
 
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
@@ -36,6 +37,11 @@ from gridcrew_config import Settings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport, encode_chat_payload
+from gridcrew_model_gateway.input_estimates import (
+    VisibleChatInputEstimator,
+    encode_estimated_chat_payload,
+)
+from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,
@@ -68,10 +74,23 @@ from gridcrew_persistence.model_input_evidence import SqlModelInputEnvelopes
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.model_invocation import SqlModelInvocationStore
 from gridcrew_persistence.model_observations import SqlModelTransportObservations
-from gridcrew_persistence.model_preparation import SqlModelCallPreparer
+from gridcrew_persistence.model_preparation import (
+    SqlEstimatedModelCallPreparer,
+    SqlModelCallPreparer,
+)
+from gridcrew_persistence.model_preparation_profiles import (
+    SqlVersionedModelCallPreparer,
+    SqlVersionedModelSendPreparer,
+)
+from gridcrew_persistence.model_reference_quotes import SqlModelReferenceQuotes
 from gridcrew_persistence.model_repairs import SqlModelRepairs
-from gridcrew_persistence.model_send_preparation import SqlModelSendPreparer
+from gridcrew_persistence.model_send_preparation import (
+    SqlEstimatedModelSendPreparer,
+    SqlModelSendPreparer,
+)
 from gridcrew_persistence.model_targets import SqlModelTargetProof
+from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
+from gridcrew_persistence.model_test_costs import SqlModelTestCosts
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
@@ -125,6 +144,25 @@ def cognitive_activities(
     *,
     budget_observation: ModelBudgetObservation | None = None,
 ) -> CognitiveActivities:
+    # The registered entry selects the original complete-count path. The proposed
+    # reference composition has its own disabled, unregistered entry.
+    return _compose_cognitive_activities(
+        settings, engine, client, bindings, telemetry, budget_observation=budget_observation
+    )
+
+
+def _compose_cognitive_activities(
+    settings: Settings,
+    engine: AsyncEngine,
+    client: Client,
+    bindings: CognitiveBindings,
+    telemetry: ModelTelemetry | None = None,
+    *,
+    budget_observation: ModelBudgetObservation | None = None,
+    reference_inputs: bool = False,
+) -> CognitiveActivities:
+    if type(reference_inputs) is not bool:
+        raise ValueError("Cognition composition requires an explicit profile")
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine), SqlSecurityAuditWriter.from_engine(engine)
@@ -172,6 +210,13 @@ def cognitive_activities(
         ),
         export,
     )
+    references = (
+        SqlModelReferenceQuotes(
+            authorization, bindings.collector, FrozenPublicModelPrices(), enabled=True
+        )
+        if reference_inputs
+        else None
+    )
     observations = SqlModelTransportObservations(
         sessions,
         authorization,
@@ -179,7 +224,11 @@ def cognitive_activities(
         blobs,
         normalize_transport_receipt,
         environment=settings.env.value,
-        usage_factory=SqlModelUsageEstimates,
+        usage_factory=partial(
+            SqlModelUsageEstimates, estimated_inputs_enabled=True, references=references
+        )
+        if reference_inputs
+        else SqlModelUsageEstimates,
         rejection_classifier=is_unaccepted_model_request,
     )
     admission = SqlTaskModelBudgetAdmission(
@@ -191,7 +240,18 @@ def cognitive_activities(
         if bindings.charges is not None
         else SqlModelChargeVerification(observations, artifacts),
     )
-    ledger = SqlModelBudgetLedger(sessions, admission, observation=budget_observation)
+    test_costs = None
+    if reference_inputs:
+        assert isinstance(observations._usage, SqlModelUsageEstimates)
+        test_costs = SqlModelTestCosts(observations._usage, enabled=True)
+    usage_limits = (
+        SqlModelTaskUsageLimits(observations, enabled=True, test_costs=test_costs)
+        if reference_inputs
+        else None
+    )
+    ledger = SqlModelBudgetLedger(
+        sessions, admission, observation=budget_observation, test_costs=test_costs
+    )
     native = TemporalModelExecutionVerifier(client)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(
@@ -202,7 +262,18 @@ def cognitive_activities(
         tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
         agent_capabilities=deployed_agent_contracts(),
     )
-    targets = SqlModelTargetProof(bindings.inventory)
+    reference_composer = (
+        ModelMessageComposer(
+            tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
+            agent_capabilities=deployed_agent_contracts(),
+            compact_schema_annotations=True,
+        )
+        if reference_inputs
+        else None
+    )
+    targets = SqlModelTargetProof(
+        bindings.inventory, estimated_inputs_enabled=reference_inputs, references=references
+    )
     authority = SqlModelCallAuthority(
         admission,
         artifacts,
@@ -213,7 +284,7 @@ def cognitive_activities(
         tuple(output.contract for output in outputs),
         revisions=revisions,
     )
-    preparation = SqlModelCallPreparer(
+    counted_preparation = SqlModelCallPreparer(
         sessions,
         SqlTaskInputExecutionProof(native),
         admission,
@@ -226,7 +297,21 @@ def cognitive_activities(
         bindings.counter,
         revisions=revisions,
     )
-    send_preparation = SqlModelSendPreparer(
+    preparation = (
+        SqlVersionedModelCallPreparer(
+            counted_preparation,
+            SqlEstimatedModelCallPreparer(
+                counted_preparation,
+                VisibleChatInputEstimator(),
+                enabled=True,
+                composer=reference_composer,
+            ),
+            enabled=True,
+        )
+        if reference_inputs
+        else counted_preparation
+    )
+    counted_send_preparation = SqlModelSendPreparer(
         sessions,
         authority,
         artifacts,
@@ -236,6 +321,20 @@ def cognitive_activities(
         composer,
         bindings.counter,
         revisions=revisions,
+    )
+    send_preparation = (
+        SqlVersionedModelSendPreparer(
+            counted_send_preparation,
+            SqlEstimatedModelSendPreparer(
+                counted_send_preparation,
+                VisibleChatInputEstimator(),
+                enabled=True,
+                composer=reference_composer,
+            ),
+            enabled=True,
+        )
+        if reference_inputs
+        else counted_send_preparation
     )
     inputs = SqlModelInputEnvelopes(
         sessions,
@@ -248,6 +347,11 @@ def cognitive_activities(
         bindings.counter,
         environment=settings.env.value,
         historical_counters=bindings.historical_counters,
+        estimated_inputs_enabled=reference_inputs,
+        estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
+        if reference_inputs
+        else None,
+        input_estimator=VisibleChatInputEstimator() if reference_inputs else None,
     )
     decisions = SqlAgentDecisionEvidence(
         sessions,
@@ -261,6 +365,8 @@ def cognitive_activities(
         ModelCandidateDecoder(),
         blobs,
         environment=settings.env.value,
+        estimated_inputs_enabled=reference_inputs,
+        usage_limits=usage_limits,
     )
     decisions.configure_repairs(
         lambda source: SqlModelRepairs(source, inputs, authorization, bindings.collector)
@@ -276,15 +382,27 @@ def cognitive_activities(
         authorizations=SqlModelSendAuthorizations(
             authorization, bindings.collector, blobs, environment=settings.env.value
         ),
+        usage_limits=usage_limits,
     )
     gateway = JournaledModelGateway(
-        SqlModelInvocationStore(sessions, authority, journal, observations, repairs),
+        SqlModelInvocationStore(
+            sessions, authority, journal, observations, repairs, usage_limits=usage_limits
+        ),
         JournaledModelSender(
             send_preparation,
             journal,
-            ObservedModelTransport(HttpModelTransport(), telemetry)
+            ObservedModelTransport(
+                HttpModelTransport(estimated_inputs_enabled=True)
+                if reference_inputs
+                else HttpModelTransport(),
+                telemetry,
+            )
             if telemetry is not None
-            else HttpModelTransport(),
+            else (
+                HttpModelTransport(estimated_inputs_enabled=True)
+                if reference_inputs
+                else HttpModelTransport()
+            ),
             observations,
             inputs,
         ),

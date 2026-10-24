@@ -16,7 +16,7 @@ from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gridcrew_persistence.model_budget import BudgetGrant
+from gridcrew_persistence.model_budget import BudgetGrant, TestCostVerification
 from gridcrew_persistence.model_call_models import (
     ModelCall,
     ModelCallAttempt,
@@ -33,9 +33,14 @@ from gridcrew_persistence.models import ActivityOperation, Task
 
 class SqlModelTaskUsageLimits:
     def __init__(
-        self, observations: SqlModelTransportObservations, *, enabled: bool = False
+        self,
+        observations: SqlModelTransportObservations,
+        *,
+        enabled: bool = False,
+        test_costs: TestCostVerification | None = None,
     ) -> None:
         self._observations, self._enabled = observations, enabled
+        self._test_costs = test_costs
 
     async def lock_receipt(self, session: AsyncSession, request: ModelCallRequest) -> None:
         # Late facts remain recordable after sends are disabled or a Task is cancelled.
@@ -72,6 +77,8 @@ class SqlModelTaskUsageLimits:
         assert grant.model_policy_definition is not None
         if total >= grant.model_policy_definition.max_case_tokens:
             raise ModelTaskUsageExceeded("Task actual token allowance is exhausted")
+        if self._test_costs is not None:
+            await self._test_costs.assert_available(session, request.context.scope.tenant_id)
 
     async def verify_candidate(
         self,
@@ -80,6 +87,8 @@ class SqlModelTaskUsageLimits:
         grant: BudgetGrant,
     ) -> None:
         await self._total(session, request, grant, expected_claim=None)
+        if self._test_costs is not None:
+            await self._test_costs.assert_available(session, request.context.scope.tenant_id)
 
     async def _total(
         self,

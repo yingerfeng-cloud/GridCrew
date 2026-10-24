@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
@@ -221,6 +222,37 @@ class Harness:
             await self.guard.verify_sending(
                 cast(AsyncSession, self), self.request, self.grant, claim
             )
+
+
+@pytest.mark.parametrize("phase", ["send", "candidate", "receipt"])
+@pytest.mark.parametrize("discrepancy", [False, True])
+async def test_budget_discrepancy_stops_execution_but_never_blocks_late_receipt_facts(
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+    discrepancy: bool,
+) -> None:
+    f = Harness(monkeypatch)
+    try:
+        f.add()
+        available = AsyncMock(
+            side_effect=InvalidMutation("billing discrepancy") if discrepancy else None
+        )
+        f.guard._test_costs = cast(Any, SimpleNamespace(assert_available=available))
+        if phase == "receipt":
+            await f.guard.lock_receipt(cast(AsyncSession, f), f.request)
+            available.assert_not_awaited()
+        else:
+            claim = f.add(sent=False) if phase == "send" else None
+            if discrepancy:
+                with pytest.raises(InvalidMutation, match="billing discrepancy"):
+                    await f.check(claim)
+            else:
+                await f.check(claim)
+            available.assert_awaited_once_with(
+                cast(AsyncSession, f), f.request.context.scope.tenant_id
+            )
+    finally:
+        await f.client.aclose()
 
 
 @pytest.mark.parametrize("enabled", [False, None, 1, "true"])

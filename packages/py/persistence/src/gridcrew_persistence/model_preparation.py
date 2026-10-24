@@ -68,7 +68,11 @@ class SqlModelCallPreparer:
         return await self._prepare(inputs)
 
     async def _prepare(
-        self, inputs: ModelCallInputs, *, estimator: ModelMessageInputEstimator | None = None
+        self,
+        inputs: ModelCallInputs,
+        *,
+        estimator: ModelMessageInputEstimator | None = None,
+        composer: ModelMessageComposer | None = None,
     ) -> ModelCallRequest:
         # Do not accept a caller-supplied reservation or a forged model_copy value.
         inputs = ModelCallInputs.model_validate(inputs.model_dump())
@@ -144,7 +148,7 @@ class SqlModelCallPreparer:
                 inputs.policy,
             ):
                 raise InvalidMutation("Prepared model identity or fixed policy differs")
-            messages = await self._messages(session, inputs, grant)
+            messages = await self._messages(session, inputs, grant, composer=composer)
             if previous is not None:
                 recovered = await self._recover(session, inputs, previous, messages)
                 if recovered is not None:
@@ -314,7 +318,12 @@ class SqlModelCallPreparer:
         return request
 
     async def _messages(
-        self, session: AsyncSession, inputs: ModelCallInputs, grant: BudgetGrant
+        self,
+        session: AsyncSession,
+        inputs: ModelCallInputs,
+        grant: BudgetGrant,
+        *,
+        composer: ModelMessageComposer | None = None,
     ) -> bytes:
         c = inputs.context
         release = await session.scalar(
@@ -359,7 +368,9 @@ class SqlModelCallPreparer:
             await self._export.verify_export(session, subject, inputs, reference, source)
             sources.append(source)
         revisions = await read_input_revisions(self._revisions, session, subject, inputs)
-        return self._composer.compose(inputs, snapshot, prompt, tuple(sources), revisions=revisions)
+        return (composer if composer is not None else self._composer).compose(
+            inputs, snapshot, prompt, tuple(sources), revisions=revisions
+        )
 
 
 class SqlEstimatedModelCallPreparer:
@@ -371,10 +382,14 @@ class SqlEstimatedModelCallPreparer:
         estimator: ModelMessageInputEstimator,
         *,
         enabled: bool = False,
+        composer: ModelMessageComposer | None = None,
     ) -> None:
         self._controlled, self._estimator, self._enabled = controlled, estimator, enabled
+        self._composer = composer
 
     async def prepare(self, inputs: ModelCallInputs) -> ModelCallRequest:
         if self._enabled is not True:
             raise InvalidMutation("Estimated model funding preparation is disabled")
-        return await self._controlled._prepare(inputs, estimator=self._estimator)
+        return await self._controlled._prepare(
+            inputs, estimator=self._estimator, composer=self._composer
+        )

@@ -47,6 +47,7 @@ from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
 from gridcrew_contracts.model_observations import ModelWireContext
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
 from gridcrew_domain.assembly import payload_checksum, require_checksum
@@ -69,12 +70,14 @@ from gridcrew_persistence.model_calls import (
 )
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof
 from gridcrew_persistence.model_input_evidence import _binding as input_binding
+from gridcrew_persistence.model_input_evidence import input_document
 from gridcrew_persistence.model_observations import (
     ObservationBlobs,
     SqlModelTransportObservations,
     bound_send,
     model_collector_context,
 )
+from gridcrew_persistence.model_task_usage_ports import ModelTaskUsageProof
 from gridcrew_persistence.models import (
     ActivityOperation,
     EmployeeRelease,
@@ -130,6 +133,8 @@ class SqlAgentDecisionEvidence:
         *,
         environment: str,
         read_only: bool = False,
+        estimated_inputs_enabled: bool = False,
+        usage_limits: ModelTaskUsageProof | None = None,
     ) -> None:
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit decision storage environment required")
@@ -139,6 +144,7 @@ class SqlAgentDecisionEvidence:
         self._observations, self._inputs, self._decoder = observations, inputs, decoder
         self._blobs, self._environment = blobs, environment
         self._read_only = read_only
+        self._estimated_inputs_enabled, self._usage_limits = estimated_inputs_enabled, usage_limits
         self._repair_factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof] | None = None
         self._repairs: ModelRepairProof | None = None
         sources = {
@@ -202,6 +208,8 @@ class SqlAgentDecisionEvidence:
             self._blobs,
             environment=self._environment,
             read_only=self._read_only,
+            estimated_inputs_enabled=self._estimated_inputs_enabled,
+            usage_limits=self._usage_limits,
         )
         if self._repair_factory is not None:
             result.configure_repairs(self._repair_factory)
@@ -440,7 +448,13 @@ class SqlAgentDecisionEvidence:
         input_row = await session.get(Evidence, sent.input_evidence_id)
         if input_row is None:
             raise ResourceNotFound("Original model input Evidence is unavailable")
-        input_doc = ModelInputEnvelopeDocument.model_validate(input_row.verification_details)
+        input_doc = input_document(
+            input_row, estimated_inputs_enabled=self._estimated_inputs_enabled
+        )
+        if isinstance(input_doc, EstimatedModelInputEnvelopeDocument):
+            if self._usage_limits is None:
+                raise InvalidMutation("Estimated decision requires its actual Task usage proof")
+            await self._usage_limits.verify_candidate(session, request, grant)
         original_input = input_binding(input_doc, input_row.id)
         if (sent.input_evidence_checksum, sent.input_payload_checksum) != (
             original_input.evidence_checksum,
@@ -464,7 +478,8 @@ class SqlAgentDecisionEvidence:
         )
         await self._inputs.verify_input(session, request, claim, send.target, original_input)
         if (
-            receipt.usage.input_tokens is not None
+            isinstance(input_doc, ModelInputEnvelopeDocument)
+            and receipt.usage.input_tokens is not None
             and receipt.usage.input_tokens > input_doc.token_count.input_token_upper_bound
         ):
             # The original response stays recorded. A contradicted input bound

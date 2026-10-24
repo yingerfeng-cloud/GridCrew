@@ -94,7 +94,11 @@ class SqlModelSendPreparer:
         return PreparedModelExchange(request, target, messages, count, credential)
 
     async def _compose(
-        self, request: ModelCallRequest, claim: ModelAttemptClaim
+        self,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        *,
+        composer: ModelMessageComposer | None = None,
     ) -> tuple[ModelTargetDescriptor, bytes]:
         if (
             claim.tenant_id != request.context.scope.tenant_id
@@ -177,7 +181,7 @@ class SqlModelSendPreparer:
                 await self._export.verify_export(session, subject, request, reference, source)
                 sources.append(source)
             revisions = await read_input_revisions(self._revisions, session, subject, request)
-            messages = self._composer.compose(
+            messages = (composer if composer is not None else self._composer).compose(
                 request, snapshot, prompt, tuple(sources), revisions=revisions
             )
             if self._repairs is not None:
@@ -196,15 +200,17 @@ class SqlEstimatedModelSendPreparer:
         estimator: ModelMessageInputEstimator,
         *,
         enabled: bool = False,
+        composer: ModelMessageComposer | None = None,
     ) -> None:
         self._controlled, self._estimator, self._enabled = controlled, estimator, enabled
+        self._composer = composer
 
     async def prepare(
         self, request: ModelCallRequest, claim: ModelAttemptClaim
     ) -> PreparedEstimatedModelExchange:
         if self._enabled is not True:
             raise InvalidMutation("Estimated input preparation is disabled")
-        target, messages = await self._controlled._compose(request, claim)
+        target, messages = await self._controlled._compose(request, claim, composer=self._composer)
         try:
             estimate = ModelInputTokenEstimate.model_validate(
                 self._estimator.estimate(request, target, messages).model_dump()

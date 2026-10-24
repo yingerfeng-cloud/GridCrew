@@ -31,6 +31,7 @@ from gridcrew_application.agent_decisions import (
 )
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.model_input_exports import classify_model_input
+from gridcrew_application.model_schema_context import schema_context
 from gridcrew_application.position_blueprints import (
     CITE,
     FILE,
@@ -89,7 +90,11 @@ class ModelMessageComposer:
         outputs: Sequence[CompiledModelOutput],
         *,
         agent_capabilities: Sequence[AgentCapabilityContract] = (),
+        compact_schema_annotations: bool = False,
     ) -> None:
+        if type(compact_schema_annotations) is not bool:
+            raise ValueError("Model context profile must be explicit")
+        self._compact_schema_annotations = compact_schema_annotations
         schemas = {}
         identities = set()
         for output in outputs:
@@ -196,7 +201,9 @@ class ModelMessageComposer:
         if cases != 1:
             raise InvalidMutation("An acceptance message requires exactly one approved case input")
         system = {
-            "profile": "gridcrew.model.acceptance-context.v1",
+            "profile": "gridcrew.model.acceptance-context.v2"
+            if self._compact_schema_annotations
+            else "gridcrew.model.acceptance-context.v1",
             "instructions": p.definition.instructions,
             "role": {
                 "key": role.key,
@@ -206,7 +213,9 @@ class ModelMessageComposer:
             },
             "operation": request.operation,
             "output_contract": request.output_contract.model_dump(mode="json"),
-            "output_json_schema": schema,
+            "output_json_schema": schema_context(json.loads(schema))
+            if self._compact_schema_annotations
+            else schema,
             "capabilities": [
                 dep.model_dump(mode="json")
                 for dep in (*release.content.skills, *release.content.tools)
@@ -242,6 +251,9 @@ class ModelMessageComposer:
                         "effect": contract.effect,
                     }
                 )
+                if self._compact_schema_annotations:
+                    for key in ("input_json_schema", "output_json_schema"):
+                        capabilities[-1][key] = schema_context(capabilities[-1][key])
             system.update(
                 decision_identity=decision_identity(request).model_dump(mode="json"),
                 position_reference=release.content.position.model_dump(mode="json"),

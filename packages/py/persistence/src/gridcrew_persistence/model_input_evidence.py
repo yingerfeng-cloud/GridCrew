@@ -68,6 +68,16 @@ ESTIMATED_KIND = "model_input_envelope_v2"
 NAMESPACE = uuid5(NAMESPACE_URL, SOURCE)
 
 
+def input_document(row: Evidence, *, estimated_inputs_enabled: bool = False) -> ModelInputEnvelope:
+    if row.source_kind == ESTIMATED_KIND:
+        if estimated_inputs_enabled is not True:
+            raise InvalidMutation("Estimated input document reading is disabled")
+        return EstimatedModelInputEnvelopeDocument.model_validate(row.verification_details)
+    if row.source_kind != KIND:
+        raise InvalidMutation("Original model input kind is invalid")
+    return ModelInputEnvelopeDocument.model_validate(row.verification_details)
+
+
 def _identity(claim: ModelAttemptClaim) -> UUID:
     return uuid5(NAMESPACE, f"{claim.tenant_id}/{claim.call_id}/{claim.number}/{claim.fence}")
 

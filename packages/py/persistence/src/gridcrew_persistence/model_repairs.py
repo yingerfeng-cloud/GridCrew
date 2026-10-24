@@ -22,7 +22,7 @@ from gridcrew_contracts.model_repairs import (
     ModelRepairDocument,
     repair_evidence_id,
 )
-from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
+from gridcrew_contracts.model_sending import ModelAttemptClaim
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallSendBinding,
     ModelCallStoredReceipt,
 )
-from gridcrew_persistence.model_input_evidence import SqlModelInputReader, _binding
+from gridcrew_persistence.model_input_evidence import SqlModelInputReader, _binding, input_document
 from gridcrew_persistence.model_observations import bound_send, model_collector_context
 from gridcrew_persistence.models import Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -66,7 +66,7 @@ class SqlModelRepairs:
         row = await session.get(Evidence, sent.input_evidence_id)
         if row is None:
             raise InvalidMutation("Repair source input Evidence is unavailable")
-        doc = ModelInputEnvelopeDocument.model_validate(row.verification_details)
+        doc = input_document(row, estimated_inputs_enabled=self._inputs._estimated_inputs_enabled)
         _, snapshot = await bound_send(session, request, claim.call_id, claim.number)
         return await self._inputs.read_messages(
             session, request, claim, snapshot.target, _binding(doc, row.id)
