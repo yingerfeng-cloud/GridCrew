@@ -26,7 +26,7 @@ from gridcrew_contracts.model_targets import (
 from gridcrew_domain.assembly import AssetScope, payload_checksum
 from gridcrew_domain.model_prices import quote_reservation
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget import BudgetGrant
@@ -96,6 +96,14 @@ class SqlModelTargetProof:
         # Only server-verified evidence qualifies; the public Evidence create route is unverified.
         query = select(Evidence).where(
             Evidence.tenant_id == scope.tenant_id,
+            or_(
+                Evidence.organization_id.is_(None),
+                Evidence.organization_id == scope.organization_id,
+            ),
+            or_(
+                Evidence.workspace_id.is_(None),
+                Evidence.workspace_id == scope.workspace_id,
+            ),
             Evidence.source_kind == kind,
             Evidence.verification_status == "verified",
             Evidence.service_or_model_version == target.model,

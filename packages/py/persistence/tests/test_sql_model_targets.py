@@ -1,11 +1,12 @@
-"""Verified target/evidence and reservation composition with explicit SQL doubles only."""
+"""Verified target composition; bounded SELECT regressions use SQLite, not PostgreSQL."""
 
+import json
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, cast
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 from gridcrew_application import (
@@ -21,6 +22,7 @@ from gridcrew_application.model_call_identity import (
 )
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_preparation import ModelPreparationDocument, ModelTargetQuotePin
 from gridcrew_contracts.model_targets import (
@@ -36,7 +38,9 @@ from gridcrew_persistence.model_budget_models import ModelBudgetReservation
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import ActivityOperation, Evidence
 from pydantic import SecretStr, ValidationError
+from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import BinaryExpression, BindParameter
 
 from tests.fixtures.m3_model_call_inputs import inputs
 
@@ -213,7 +217,11 @@ class Fixture:
             v for v in params.values() if v in ("model_account_access_v1", "model_account_price_v1")
         )
         identities = [
-            v for v in params.values() if isinstance(v, UUID) and v != self.inventory.tenant_id
+            criterion.right.value
+            for criterion in query._where_criteria
+            if isinstance(criterion, BinaryExpression)
+            and criterion.left.compare(Evidence.__table__.c.id)
+            and isinstance(criterion.right, BindParameter)
         ]
         return Rows(
             [
@@ -235,6 +243,54 @@ class Fixture:
 
     def price(self, key: str | None = None) -> Evidence:
         return self.rows[key or self.policy.primary_target, "model_account_price_v1"][0]
+
+
+class BoundedSelectSession:
+    """Execute the actual SELECT in memory; these rows are not native PostgreSQL evidence."""
+
+    def __init__(self, rows: list[Evidence]) -> None:
+        self.rows = {row.id: row for row in rows}
+        self.queries: list[Any] = []
+
+    async def scalars(self, query: Any) -> Rows:
+        self.queries.append(query)
+        engine = create_engine("sqlite://")
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "CREATE TABLE evidence (id TEXT, tenant_id TEXT, organization_id TEXT, "
+                        "workspace_id TEXT, source_kind TEXT, verification_status TEXT, "
+                        "service_or_model_version TEXT, verification_details TEXT, created_at TEXT)"
+                    )
+                )
+                for row in self.rows.values():
+                    connection.execute(
+                        text(
+                            "INSERT INTO evidence VALUES "
+                            "(:id, :tenant, :organization, :workspace, :kind, :status, "
+                            ":model, :details, :created)"
+                        ),
+                        {
+                            "id": row.id.hex,
+                            "tenant": row.tenant_id.hex,
+                            "organization": row.organization_id.hex
+                            if row.organization_id is not None
+                            else None,
+                            "workspace": row.workspace_id.hex
+                            if row.workspace_id is not None
+                            else None,
+                            "kind": row.source_kind,
+                            "status": row.verification_status,
+                            "model": row.service_or_model_version,
+                            "details": json.dumps(row.verification_details),
+                            "created": row.created_at.isoformat(),
+                        },
+                    )
+                identities = connection.scalars(query.with_only_columns(Evidence.id)).all()
+            return Rows([self.rows[identity] for identity in identities])
+        finally:
+            engine.dispose()
 
 
 def update_document(row: Evidence, **updates: Any) -> None:
@@ -322,6 +378,154 @@ async def test_quote_works_before_any_reservation_and_pins_both_exact_evidence_r
     assert {p.price_evidence_id for p in quote.pins} == {
         f.price(k).id for k in f.grant.allowed_model_targets
     }
+
+
+@pytest.mark.parametrize("kind", ["model_account_access_v1", "model_account_price_v1"])
+@pytest.mark.parametrize("total", [21, 23])
+async def test_scope_is_filtered_before_bounded_select_of_current_proofs(
+    kind: str, total: int
+) -> None:
+    """Actual SQLite SELECT order/LIMIT, followed by the production document checks."""
+    f = Fixture()
+    scope = f.request.context.scope
+    target = ModelTargetDescriptor.model_validate(
+        f.inventory.descriptor_data(f.policy.primary_target)
+    )
+    original = f.rows[f.policy.primary_target, kind][0]
+    original.organization_id, original.workspace_id = scope.organization_id, scope.workspace_id
+    assert original.request_id is not None and original.data_time is not None
+    siblings = []
+    for index in range(total - 1):
+        sibling = f.evidence(
+            target,
+            kind,
+            original.verification_details,
+            original.source,
+            original.request_id,
+            original.data_time,
+        )
+        sibling.organization_id, sibling.workspace_id = scope.organization_id, uuid4()
+        sibling.created_at = original.created_at + timedelta(microseconds=index + 1)
+        siblings.append(sibling)
+    session = BoundedSelectSession([*siblings, original])
+    if kind == "model_account_access_v1":
+        row, _ = await SqlModelTargetProof.account_document(
+            cast(AsyncSession, session),
+            scope,
+            target,
+            kind,
+            ModelAccountAccessDocument,
+            deadline=f.request.deadline,
+        )
+    else:
+        row, _ = await SqlModelTargetProof.account_document(
+            cast(AsyncSession, session),
+            scope,
+            target,
+            kind,
+            ModelAccountPriceDocument,
+            deadline=f.request.deadline,
+        )
+    assert row is original
+    assert len(session.queries) == 1 and session.queries[0]._limit_clause.value == 20
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize(
+    ("target_depth", "proof_scope", "allowed"),
+    [
+        ("tenant", "tenant", True),
+        ("tenant", "organization", False),
+        ("tenant", "workspace", False),
+        ("organization", "tenant", True),
+        ("organization", "organization", True),
+        ("organization", "workspace", False),
+        ("organization", "other_organization", False),
+        ("workspace", "tenant", True),
+        ("workspace", "organization", True),
+        ("workspace", "workspace", True),
+        ("workspace", "other_organization", False),
+        ("workspace", "other_workspace", False),
+        ("workspace", "other_tenant", False),
+    ],
+)
+async def test_bounded_select_preserves_ancestor_scope_and_rejects_siblings(
+    target_depth: str, proof_scope: str, allowed: bool, pinned: bool
+) -> None:
+    f = Fixture()
+    task_scope = f.request.context.scope
+    scope = AssetScopeContract(
+        tenant_id=task_scope.tenant_id,
+        organization_id=task_scope.organization_id if target_depth != "tenant" else None,
+        workspace_id=task_scope.workspace_id if target_depth == "workspace" else None,
+    )
+    target = ModelTargetDescriptor.model_validate(
+        f.inventory.descriptor_data(f.policy.primary_target)
+    )
+    original = f.rows[f.policy.primary_target, "model_account_access_v1"][0]
+    original.organization_id = task_scope.organization_id if proof_scope != "tenant" else None
+    original.workspace_id = task_scope.workspace_id if "workspace" in proof_scope else None
+    if proof_scope == "other_organization":
+        original.organization_id = uuid4()
+    elif proof_scope == "other_workspace":
+        original.workspace_id = uuid4()
+    elif proof_scope == "other_tenant":
+        original.tenant_id = uuid4()
+    session = BoundedSelectSession([original])
+
+    async def read() -> Evidence:
+        row, _ = await SqlModelTargetProof.account_document(
+            cast(AsyncSession, session),
+            scope,
+            target,
+            "model_account_access_v1",
+            ModelAccountAccessDocument,
+            deadline=f.request.deadline,
+            identity=original.id if pinned else None,
+        )
+        return row
+
+    if allowed:
+        assert await read() is original
+    else:
+        with pytest.raises(ResourceNotFound):
+            await read()
+    assert (session.queries[0]._limit_clause is None) is pinned
+
+
+async def test_original_scoped_identity_remains_addressable_after_newer_same_scope_proofs() -> None:
+    f = Fixture()
+    scope = f.request.context.scope
+    target = ModelTargetDescriptor.model_validate(
+        f.inventory.descriptor_data(f.policy.primary_target)
+    )
+    original = f.rows[f.policy.primary_target, "model_account_access_v1"][0]
+    original.organization_id, original.workspace_id = scope.organization_id, scope.workspace_id
+    assert original.request_id is not None and original.data_time is not None
+    newer = []
+    for index in range(25):
+        row = f.evidence(
+            target,
+            "model_account_access_v1",
+            original.verification_details,
+            original.source,
+            original.request_id,
+            original.data_time,
+        )
+        row.organization_id, row.workspace_id = scope.organization_id, scope.workspace_id
+        row.created_at = original.created_at + timedelta(microseconds=index + 1)
+        newer.append(row)
+    session = BoundedSelectSession([*newer, original])
+    selected, _ = await SqlModelTargetProof.account_document(
+        cast(AsyncSession, session),
+        scope,
+        target,
+        "model_account_access_v1",
+        ModelAccountAccessDocument,
+        deadline=f.request.deadline,
+        identity=original.id,
+    )
+    assert selected is original and session.queries[0]._limit_clause is None
 
 
 async def test_send_requires_original_preparation_but_legacy_register_is_readable() -> None:
