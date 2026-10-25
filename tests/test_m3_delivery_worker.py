@@ -398,10 +398,11 @@ async def test_main_registers_delivery_on_same_existing_artifact_poller_and_clos
 
     monkeypatch.setattr(main, "Worker", worker)
     monkeypatch.setattr(main, "run_owned_workers", AsyncMock())
-    await main.run_worker(
-        generated_settings(),
-        delivery_bindings=cast(DeliveryBindings, object()) if enabled else None,
+    f = AgentEvidenceFixture(monkeypatch)
+    bindings = (
+        DeliveryBindings(f.collector, f.producer, ConnectorTargetCatalog(())) if enabled else None
     )
+    await main.run_worker(generated_settings(), delivery_bindings=bindings)
     assert len(registrations) == 2
     owned = next(r for r in registrations if r["task_queue"] == TASK_ARTIFACT_TASK_QUEUE)
     assert len(owned["activities"]) == (4 if enabled else 3)

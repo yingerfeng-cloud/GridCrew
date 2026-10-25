@@ -169,7 +169,7 @@ async def test_validation_metadata_scope_source_and_independence_are_required(
         ("target_key", "another-target"),
         ("candidate_checksum", "b" * 64),
         ("checker_checksum", "b" * 64),
-        ("collector_id", str(uuid4())),
+        pytest.param("collector_id", str(uuid4()), id="collector_id-random_uuid"),
     ],
 )
 async def test_repair_needs_original_failure_target_fence_and_independent_collector(

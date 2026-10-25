@@ -207,7 +207,7 @@ async def test_actual_http_archive_precedes_all_180_task_intents_and_replay_keep
         f.writer._journals = EvaluationJournalOpeningService(reader, artifacts)
         prior_get = f.get
 
-        async def get(cls: type[Any], key: Any) -> Any:
+        async def get(cls: type[Any], key: Any, *, populate_existing: bool = False) -> Any:
             # SQL read boundary projects only actual M1 service-produced records.
             if cls is Artifact and key in m1.artifacts:
                 a = m1.artifacts[key]
@@ -218,7 +218,7 @@ async def test_actual_http_archive_precedes_all_180_task_intents_and_replay_keep
                 return ArtifactVersion(tenant_id=key[0], **asdict(m1.versions[key[1], key[2]]))
             if cls is Evidence and key in m1.evidence:
                 return Evidence(**asdict(m1.evidence[key]))
-            return await prior_get(cls, key)
+            return await prior_get(cls, key, populate_existing=populate_existing)
 
         monkeypatch.setattr(f, "get", get)
         reads = 0

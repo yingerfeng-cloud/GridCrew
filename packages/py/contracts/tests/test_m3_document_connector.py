@@ -19,7 +19,7 @@ from pydantic import ValidationError
         ("expected_checksum", "wrong"),
         ("endpoint", "http://127.0.0.1:8000"),
         ("authorization_allowed", True),
-        ("credential_ref", str(uuid4())),
+        pytest.param("credential_ref", str(uuid4()), id="credential_ref-random_uuid"),
     ],
 )
 def test_read_input_cannot_select_endpoint_or_bypass_bounds(field: str, value: object) -> None:

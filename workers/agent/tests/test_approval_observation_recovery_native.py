@@ -5,6 +5,7 @@ read-only observation failure; no model, external Tool, PostgreSQL or S3 is used
 """
 
 import asyncio
+import hashlib
 import json
 from datetime import timedelta
 from pathlib import Path
@@ -15,6 +16,14 @@ from gridcrew_contracts import (
     ApprovalCommandMessage,
     ApprovalWorkflowOutcome,
     CommandProcessingResult,
+)
+from gridcrew_contracts.approval_authorizations import (
+    APPROVAL_AUTHORIZATION_KIND,
+    ApprovalDecisionAuthorizationBinding,
+    ApprovalDecisionAuthorizationDocument,
+    ApprovalDecisionAuthorizationEnvelope,
+    approval_authorization_checksum,
+    approval_authorization_identity,
 )
 from gridcrew_contracts.task_agent_approval_round import (
     ApprovalRoundPhase,
@@ -198,6 +207,7 @@ async def test_native_timeout_observation_recovers_or_stops_with_original_bounds
             try:
                 await asyncio.wait_for(actions.begun.wait(), timeout=12)
                 initial_writes = f.blobs.writes
+                initial_blobs, initial_metadata = dict(f.blobs.data), dict(f.blobs.meta)
                 if mode in {"begin", "decide", "decide_after_flush"}:
                     command = f.command("approved")
                     result = await env.client.get_workflow_handle(
@@ -245,7 +255,14 @@ async def test_native_timeout_observation_recovers_or_stops_with_original_bounds
                     expected = [1, 2, 3, 4, 5] if mode == "exhausted" else [1]
                     assert sorted(set(actions.round_proof.timeout_attempts)) == expected
                     assert not f.commands and not f.decisions and not f.command_receipts
-                assert f.blobs.writes == initial_writes
+                assert all(f.blobs.data[key] == raw for key, raw in initial_blobs.items())
+                assert all(f.blobs.meta[key] == meta for key, meta in initial_metadata.items())
+                if mode in {"begin", "decide", "decide_after_flush"}:
+                    assert isinstance(outcome, ApprovalWorkflowOutcome)
+                    _decision_archives(f, mode, initial_blobs, initial_writes, outcome)
+                else:
+                    assert f.blobs.writes == initial_writes
+                    assert f.blobs.data == initial_blobs and f.blobs.meta == initial_metadata
             finally:
                 # Retain actual, controlled native input/attempt/history on failures too.
                 histories = [
@@ -293,3 +310,64 @@ def _save(root: Path, mode: Mode, histories: list[Any], proof: FaultingRoundProo
         )
         + "\n"
     )
+
+
+def _decision_archives(
+    f: ApprovalRoundFixture,
+    mode: Mode,
+    initial_blobs: dict[str, bytes],
+    initial_writes: int,
+    outcome: ApprovalWorkflowOutcome,
+) -> None:
+    # A human decision archives its actual IAM. A failure after flush rolls back
+    # SQL, retaining one uncommitted private original before the successful retry.
+    expected = 2 if mode == "decide_after_flush" else 1
+    additions = set(f.blobs.data) - set(initial_blobs)
+    assert f.blobs.writes == initial_writes + expected and len(additions) == expected
+    envelopes = {}
+    for key in additions:
+        raw = f.blobs.data[key]
+        checksum = hashlib.sha256(raw).hexdigest()
+        envelope = ApprovalDecisionAuthorizationEnvelope.model_validate_json(raw)
+        assert key == (
+            f"test/tenants/{f.task.tenant_id}/approval-authorizations/"
+            f"{outcome.command_id}/{checksum}.bin"
+        )
+        assert f.blobs.meta[key] == ("application/octet-stream", checksum)
+        assert (
+            envelope.message.tenant_id,
+            envelope.message.task_id,
+            envelope.message.approval_id,
+            envelope.message.command_id,
+            envelope.message.round,
+        ) == (f.task.tenant_id, f.task.id, f.frame.approval_id, outcome.command_id, f.frame.round)
+        assert envelope.outcome.decision == "approved"
+        envelopes[key] = envelope
+    evidence = [
+        row for row in f.evidence.values() if row.source_kind == APPROVAL_AUTHORIZATION_KIND
+    ]
+    assert len(evidence) == 1 and evidence[0].id == approval_authorization_identity(
+        outcome.command_id
+    )
+    document = ApprovalDecisionAuthorizationDocument.model_validate(
+        evidence[0].verification_details
+    )
+    assert evidence[0].checksum == approval_authorization_checksum(document)
+    binding = ApprovalDecisionAuthorizationBinding.model_validate(
+        f.decisions[0].authorization_result["original_authorization"]
+    )
+    assert (binding.evidence_id, binding.evidence_checksum) == (
+        evidence[0].id,
+        evidence[0].checksum,
+    )
+    assert document.object_key in envelopes
+    accepted = envelopes[document.object_key]
+    assert (
+        accepted.outcome == outcome
+        and accepted.decision_id == document.decision_id == f.decisions[0].id
+    )
+    raw = f.blobs.data[document.object_key]
+    assert document.body_checksum == hashlib.sha256(raw).hexdigest() and document.body_bytes == len(
+        raw
+    )
+    assert len({envelope.decision_id for envelope in envelopes.values()}) == expected

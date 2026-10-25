@@ -265,9 +265,11 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
     monkeypatch.setattr(main, "Worker", worker)
     run = AsyncMock()
     monkeypatch.setattr(main, "run_owned_workers", run)
-    await main.run_worker(
-        generated_settings(), bindings=cast(CapabilityBindings, object()) if enabled else None
+    f = AgentEvidenceFixture(monkeypatch)
+    bindings = (
+        CapabilityBindings(f.collector, f.producer, ConnectorTargetCatalog(())) if enabled else None
     )
+    await main.run_worker(generated_settings(), bindings=bindings)
     assert len(registrations) == (3 if enabled else 2)
     assert len(approval_stores) == 1
     assert approval_stores[0]._authorizations is (

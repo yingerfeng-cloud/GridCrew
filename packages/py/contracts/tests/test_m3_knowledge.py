@@ -29,7 +29,7 @@ def source() -> dict[str, object]:
         ("artifact_version", 0),
         ("artifact_version", "1"),
         ("artifact_id", None),
-        ("evidence_id", str(uuid4())),
+        pytest.param("evidence_id", str(uuid4()), id="evidence_id-random_uuid"),
         ("kind", "url"),
         ("kind", "evidence"),
         ("checksum", "wrong"),

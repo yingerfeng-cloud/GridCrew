@@ -290,7 +290,9 @@ async def test_missing_prior_history_keeps_unknown() -> None:
         await p.observe()
 
 
-@pytest.mark.parametrize("identity", ["not-a-uuid", str(uuid4()).upper()])
+@pytest.mark.parametrize(
+    "identity", ["not-a-uuid", pytest.param(str(uuid4()).upper(), id="uppercase_uuid")]
+)
 def test_noncanonical_original_request_identity_is_refused(identity: str) -> None:
     with pytest.raises(ValueError):
         patch_identity(identity)
