@@ -122,7 +122,7 @@ class MemoryArtifacts:
                 source.size_bytes,
                 source.media_type,
                 "available",
-                "clean",
+                "not_scanned",
                 c.actor_principal_id,
             )
 
@@ -212,7 +212,7 @@ class MemoryArtifacts:
             upload.size_bytes,
             upload.media_type,
             "pending",
-            "pending",
+            "not_scanned",
             context.principal_id,
         )
         evidence = EvidenceRecord(
@@ -257,7 +257,9 @@ class MemoryArtifacts:
             value.actor_id == context.principal_id
             and value.artifact_version.checksum == expected_checksum
         )
-        version = replace(value.artifact_version, storage_status="available", scan_status="clean")
+        version = replace(
+            value.artifact_version, storage_status="available", scan_status="not_scanned"
+        )
         artifact = replace(value.artifact, current_version=1)
         self.artifacts[artifact.id] = artifact
         self.versions[artifact.id, 1] = version

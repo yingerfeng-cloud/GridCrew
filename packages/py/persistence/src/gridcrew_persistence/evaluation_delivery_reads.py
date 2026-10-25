@@ -86,21 +86,26 @@ class DeliveryReads:
             raise InvalidMutation("Delivery has no unique original Artifact version")
         version = versions[0]
         if (
-            artifact.tenant_id,
-            artifact.organization_id,
-            artifact.workspace_id,
-            artifact.status,
-        ) != (
-            self.scope.tenant_id,
-            self.scope.organization_id,
-            self.scope.workspace_id,
-            "active",
-        ) or (
-            version.artifact_id,
-            version.checksum,
-            version.storage_status,
-            version.scan_status,
-        ) != (pin.artifact_id, pin.checksum, "available", "clean"):
+            (
+                artifact.tenant_id,
+                artifact.organization_id,
+                artifact.workspace_id,
+                artifact.status,
+            )
+            != (
+                self.scope.tenant_id,
+                self.scope.organization_id,
+                self.scope.workspace_id,
+                "active",
+            )
+            or version.scan_status not in {"not_scanned", "clean"}
+            or (
+                version.artifact_id,
+                version.checksum,
+                version.storage_status,
+            )
+            != (pin.artifact_id, pin.checksum, "available")
+        ):
             raise InvalidMutation("Delivery Artifact is unavailable or belongs to another scope")
         previous = self.artifacts.setdefault(pin, (artifact, version))
         if previous != (artifact, version):

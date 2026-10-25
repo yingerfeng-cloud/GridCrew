@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from threading import Thread
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock
 from urllib.parse import urlsplit
 from urllib.request import getproxies_environment
@@ -117,12 +117,15 @@ def test_key_builder_rejects_unsafe_paths(key: str) -> None:
 
 
 @pytest.mark.parametrize("mode", ["normal", "oversized", "lying_length", "unknown_length"])
-def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str) -> None:
+@pytest.mark.parametrize("size", [6, 360957])
+def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str, size: int) -> None:
+    payload = b"x" * size
+
     class Body(BytesIO):
         sizes: list[int | None]
 
         def __init__(self) -> None:
-            super().__init__(b"123456")
+            super().__init__(payload)
             self.sizes = []
 
         def read(self, size: int | None = -1) -> bytes:
@@ -137,27 +140,67 @@ def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str) -> Non
                 "Body": body,
                 "ContentLength": None
                 if mode == "unknown_length"
-                else 100
+                else size + 1
                 if mode == "oversized"
-                else 2
+                else size - 1
                 if mode == "lying_length"
-                else 6,
+                else size,
             }
 
     store = S3ObjectStore(settings(), client=Client())
     if mode == "normal":
-        assert store.get_bytes_bounded("synthetic", 6) == b"123456"
+        assert store.get_bytes_bounded("synthetic", size) == payload
     else:
         with pytest.raises(ValueError):
-            store.get_bytes_bounded("synthetic", 6)
+            store.get_bytes_bounded("synthetic", size)
     assert body.closed
-    assert body.sizes == ([] if mode in {"oversized", "unknown_length"} else [7])
+    assert body.sizes == ([] if mode in {"oversized", "unknown_length"} else [size + 1])
 
 
-@pytest.mark.parametrize("bound", [True, -1, 262145])
-def test_invalid_bounded_read_never_queries_storage(bound: int) -> None:
+@pytest.mark.parametrize("bound", [True, False, -1, 8388609, 1.0, "1024", None])
+def test_invalid_bounded_read_never_queries_storage(bound: object) -> None:
     with pytest.raises(ValueError, match="invalid_bounded"):
-        S3ObjectStore(settings(), client=FakeS3Client()).get_bytes_bounded("not-present", bound)
+        S3ObjectStore(settings(), client=FakeS3Client()).get_bytes_bounded(
+            "not-present", cast(int, bound)
+        )
+
+
+@pytest.mark.parametrize("bound", [0, 1048576, 2097152, 4194304, 8388608])
+def test_bounded_object_read_supports_existing_caller_contracts(bound: int) -> None:
+    payload = b"x" * min(bound, 360957)
+    reads: list[int | None] = []
+
+    class Body(BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            reads.append(size)
+            return super().read(size)
+
+    body = Body(payload)
+
+    class Client(FakeS3Client):
+        def get_object(self, **kwargs: Any) -> dict[str, Any]:
+            return {"Body": body, "ContentLength": len(payload)}
+
+    assert (
+        S3ObjectStore(settings(), client=Client()).get_bytes_bounded("synthetic", bound) == payload
+    )
+    assert body.closed and reads == [bound + 1]
+
+
+def test_bounded_object_read_closes_stream_when_read_raises() -> None:
+    class Body(BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            raise OSError("synthetic bounded stream failure")
+
+    body = Body(b"synthetic")
+
+    class Client(FakeS3Client):
+        def get_object(self, **kwargs: Any) -> dict[str, Any]:
+            return {"Body": body, "ContentLength": 9}
+
+    with pytest.raises(OSError, match="synthetic bounded stream failure"):
+        S3ObjectStore(settings(), client=Client()).get_bytes_bounded("synthetic", 1048576)
+    assert body.closed
 
 
 @pytest.mark.parametrize(

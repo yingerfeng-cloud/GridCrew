@@ -281,6 +281,7 @@ def _create_app(
             "Authorization",
             "Content-Type",
             "Idempotency-Key",
+            "If-Match",
             "Traceparent",
             "X-Correlation-ID",
             "X-CSRF-Token",

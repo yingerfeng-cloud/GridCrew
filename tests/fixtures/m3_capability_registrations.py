@@ -21,6 +21,7 @@ from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrat
 from gridcrew_persistence.models import (
     ActivityOperation,
     ApprovalRound,
+    ArtifactVersion,
     EmployeeRelease,
     Evidence,
     Principal,
@@ -30,6 +31,7 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.task_agent_steps import SqlTaskAgentStepReader
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.sql.operators import in_op
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
@@ -105,7 +107,7 @@ class RegistrationFixture:
                 all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
                 for r in self.rows.get(ToolCallAttempt, [])
             )
-        records = (
+        records: list[Any] = (
             [self.f.task]
             if model is Task
             else [self.f.release]
@@ -113,6 +115,18 @@ class RegistrationFixture:
             else self.rows.get(model, [])
         )
         values = query.compile().params
+        readable_scans = values.pop("scan_status_1", None)
+        if readable_scans is not None:
+            # Preserve the production SQL admission predicate rather than treating
+            # its IN operand as an equality to a Python collection.
+            assert model is ArtifactVersion
+            assert tuple(readable_scans) == ("not_scanned", "clean")
+            assert any(
+                clause.operator is in_op
+                and clause.left.key == "scan_status"
+                and tuple(clause.right.value) == tuple(readable_scans)
+                for clause in query._where_criteria
+            )
         if query._limit_clause is not None:
             # Explicit result lookup boundary: honor its bounded deterministic order.
             assert model.__tablename__ in {
@@ -130,7 +144,8 @@ class RegistrationFixture:
             (
                 r
                 for r in records
-                if all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
+                if (readable_scans is None or r.scan_status in readable_scans)
+                and all(getattr(r, k.rsplit("_", 1)[0]) == v for k, v in values.items())
             ),
             None,
         )

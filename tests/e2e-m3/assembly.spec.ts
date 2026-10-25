@@ -363,11 +363,20 @@ for (const role of roleKeys) {
       `${api}/api/v1/employee-releases/${String(candidate.release_id)}/assembly-snapshot`,
     );
     expect(frozenResponse.status()).toBe(200);
-    const storedCandidate = record(await frozenResponse.json());
+    const candidateHistory = record(await frozenResponse.json());
+    const storedCandidate = record(candidateHistory.receipt);
     expect(storedCandidate.checksum).toBe(candidate.checksum);
     expect(storedCandidate.snapshot).toEqual(candidate.snapshot);
     await step(region, "评测与发布");
-    await expect(region.getByRole("button", { name: "开始评测", exact: true })).toBeDisabled();
+    await expect(region.getByRole("button", { name: "核对评测配置", exact: true })).toBeDisabled();
+    await expect(region.getByRole("button", { name: "开始三轮评测", exact: true })).toHaveCount(0);
+    await expect(region.getByRole("button", { name: "提交发布核验", exact: true })).toHaveCount(0);
+    await expect(
+      region.getByRole("button", { name: "激活到所选空间", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      region.getByRole("button", { name: "按所选空间灰度切换", exact: true }),
+    ).toBeDisabled();
     expect(
       writes.some((path) => /\/evaluation-runs(?:\/|$)|\/publication-requests(?:\/|$)/.test(path)),
     ).toBe(false);

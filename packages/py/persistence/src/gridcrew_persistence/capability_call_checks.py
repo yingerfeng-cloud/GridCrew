@@ -323,13 +323,13 @@ class SqlCapabilityCallChecks:
                 )
             versions = await self._artifacts.list_versions(subject, artifact.id)
             if not any(
-                (v.version, v.checksum, v.size_bytes, v.media_type, v.scan_status, v.storage_status)
+                v.scan_status in {"not_scanned", "clean"}
+                and (v.version, v.checksum, v.size_bytes, v.media_type, v.storage_status)
                 == (
                     parameters.artifact.artifact_version,
                     parameters.artifact.checksum,
                     parameters.expected_size_bytes,
                     parameters.expected_media_type,
-                    "clean",
                     "available",
                 )
                 for v in versions

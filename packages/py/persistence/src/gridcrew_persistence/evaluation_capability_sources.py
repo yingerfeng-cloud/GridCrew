@@ -707,7 +707,7 @@ class SqlEvaluationCapabilitySources:
             or artifact.status != "active"
             or version is None
             or version.checksum != doc.output.checksum
-            or version.scan_status != "clean"
+            or version.scan_status not in {"not_scanned", "clean"}
             or version.storage_status != "available"
         ):
             raise InvalidMutation("Historical output Artifact metadata is unavailable")

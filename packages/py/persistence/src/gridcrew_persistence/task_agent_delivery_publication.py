@@ -139,7 +139,7 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                 ArtifactVersion.tenant_id == c.scope.tenant_id,
                 ArtifactVersion.artifact_id == primary.artifact_id,
                 ArtifactVersion.version == primary.artifact_version,
-                ArtifactVersion.scan_status == "clean",
+                ArtifactVersion.scan_status.in_(("not_scanned", "clean")),
                 ArtifactVersion.storage_status == "available",
             )
             .execution_options(populate_existing=True)

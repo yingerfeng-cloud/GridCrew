@@ -185,6 +185,7 @@ def _required(
         value = artifacts.get((pin.artifact_id, pin.artifact_version))
         if (
             value is None
+            or value.version.scan_status not in {"not_scanned", "clean"}
             or (
                 value.artifact.id,
                 value.artifact.tenant_id,
@@ -193,7 +194,6 @@ def _required(
                 value.artifact.status,
                 value.version.checksum,
                 value.version.storage_status,
-                value.version.scan_status,
             )
             != (
                 pin.artifact_id,
@@ -203,7 +203,6 @@ def _required(
                 "active",
                 pin.checksum,
                 "available",
-                "clean",
             )
             or (creator is not None and value.version.created_by != creator)
         ):

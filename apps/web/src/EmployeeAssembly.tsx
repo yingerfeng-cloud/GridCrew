@@ -107,7 +107,7 @@ export function candidateMissing(content: AssemblyContent): string[] {
 }
 
 function explanation(error: Error): string {
-  if (error instanceof GridCrewApiError && error.code.includes("VERSION-CONFLICT")) {
+  if (error instanceof GridCrewApiError && error.code === "GC-CONFLICT-VERSION") {
     return "草稿已被其他人修改。本地内容已保留，请重新载入后合并修改。";
   }
   return error.message;

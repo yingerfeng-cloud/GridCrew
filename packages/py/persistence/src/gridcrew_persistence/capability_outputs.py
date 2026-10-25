@@ -243,8 +243,9 @@ class SqlTaskCapabilityOutputs:
         version = next((v for v in versions if v.version == doc.output.artifact_version), None)
         if (
             version is None
-            or (version.checksum, version.media_type, version.scan_status, version.storage_status)
-            != (doc.output.checksum, "application/json", "clean", "available")
+            or version.scan_status not in {"not_scanned", "clean"}
+            or (version.checksum, version.media_type, version.storage_status)
+            != (doc.output.checksum, "application/json", "available")
             or not 0 < version.size_bytes <= 131072
         ):
             raise InvalidMutation(

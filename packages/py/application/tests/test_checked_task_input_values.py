@@ -14,17 +14,66 @@ from gridcrew_domain import ActorType
 from tests.fixtures.m3_task_input_values import InputValueFixture
 
 
-async def test_exact_requested_fields_and_sources_are_read_and_rechecked_without_execution() -> (
-    None
-):
+@pytest.mark.parametrize("scan_status", ["clean", "not_scanned"])
+@pytest.mark.parametrize("cognition", [False, True])
+async def test_exact_requested_fields_and_sources_are_read_and_rechecked_without_execution(
+    scan_status: str, cognition: bool
+) -> None:
     f = await InputValueFixture().initialize("artifact", "expected_size_bytes")
+    f.d.scan_status = scan_status
     values = f.values(artifact=f.artifact.model_dump(mode="json"), expected_size_bytes=7)
     initial_registry_reads = f.d.registry.get_version.await_count
-    result = await f.validator.validate(f.subject, f.target, f.schema, values)
+    if cognition:
+        result = await f.validator.validate_for_cognition(
+            replace(f.subject, actor_type=ActorType.SERVICE), f.target, f.schema, values
+        )
+    else:
+        result = await f.validator.validate(f.subject, f.target, f.schema, values)
     assert result.values == values and result.artifacts == (f.artifact,)
     assert "synthetic-private" not in f.schema.model_dump_json()
     f.d.artifacts.download.assert_awaited_once()
     assert f.d.registry.get_version.await_count - initial_registry_reads == 4
+    assert f.d.scan_status == scan_status
+
+
+@pytest.mark.parametrize("scan_status", ["blocked", "failed", "pending", "unknown"])
+@pytest.mark.parametrize("cognition", [False, True])
+async def test_input_source_scan_rejection_precedes_download_for_human_and_cognition(
+    scan_status: str, cognition: bool
+) -> None:
+    f = await InputValueFixture().initialize("artifact")
+    f.d.scan_status = scan_status
+    values = f.values(artifact=f.artifact.model_dump(mode="json"))
+    before = f.d.artifacts.download.await_count
+    with pytest.raises(InvalidMutation, match="version is unavailable or not readable"):
+        if cognition:
+            await f.validator.validate_for_cognition(
+                replace(f.subject, actor_type=ActorType.SERVICE), f.target, f.schema, values
+            )
+        else:
+            await f.validator.validate(f.subject, f.target, f.schema, values)
+    assert f.d.artifacts.download.await_count == before
+    assert f.d.scan_status == scan_status
+
+
+@pytest.mark.parametrize("initial_scan", ["clean", "not_scanned"])
+@pytest.mark.parametrize("final_scan", ["blocked", "failed", "unknown"])
+async def test_input_source_scan_is_rechecked_after_download(
+    initial_scan: str, final_scan: str
+) -> None:
+    f = await InputValueFixture().initialize("artifact")
+    f.d.scan_status = initial_scan
+
+    async def change_scan_during_download(*args: Any) -> object:
+        result = await f.d.download(*args)
+        f.d.scan_status = final_scan
+        return result
+
+    f.d.artifacts.download.side_effect = change_scan_during_download
+    with pytest.raises(InvalidMutation, match="version is unavailable or not readable"):
+        await f.validator.validate(
+            f.subject, f.target, f.schema, f.values(artifact=f.artifact.model_dump(mode="json"))
+        )
 
 
 @pytest.mark.parametrize("value", [True, "7", 0, 65537, None, 7.0, {}, []])

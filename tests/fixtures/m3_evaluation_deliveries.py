@@ -126,11 +126,14 @@ class EvaluationDeliveryFixture:
             from gridcrew_application.model_input_exports import approved_model_payloads
 
             payloads = approved_model_payloads()
+            case = next(c for c in evaluation_preset().cases if c.case_id == case_id)
+            source = case.input_fixture_references[0]
             file_payload = next(
                 p
                 for p in payloads
                 if p.fixture is not None
-                and (p.fixture.fixture_key, p.fixture.version) == ("file.records", 1)
+                and (p.fixture.fixture_key, p.fixture.version)
+                == (source.fixture_key, source.version)
             )
             goal_payload = next(p for p in payloads if p.case_id == case_id)
             monkeypatch.setattr(
@@ -287,7 +290,7 @@ class EvaluationDeliveryFixture:
                     source_version=v.version,
                     source_registration_id=uuid4(),
                     artifact=x.d.request.decision.inputs.input_references[1]
-                    if corpus and (v.fixture_key, v.version) == ("file.records", 1)
+                    if corpus and (v.fixture_key, v.version) == (source.fixture_key, source.version)
                     else PayloadReference(
                         artifact_id=uuid4(), artifact_version=1, checksum=v.checksum
                     ),

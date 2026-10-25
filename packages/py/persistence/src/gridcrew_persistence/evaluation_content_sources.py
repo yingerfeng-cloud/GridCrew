@@ -222,9 +222,9 @@ class SqlEvaluationContentSources:
             or artifact.id != ref.artifact_id
             or artifact.status != "active"
             or version is None
+            or version.scan_status not in {"not_scanned", "clean"}
             or version.artifact_id != ref.artifact_id
-            or (version.checksum, version.storage_status, version.scan_status)
-            != (ref.checksum, "available", "clean")
+            or (version.checksum, version.storage_status) != (ref.checksum, "available")
         ):
             raise InvalidMutation("Historical content Artifact is unavailable or outside its scope")
         return artifact, version

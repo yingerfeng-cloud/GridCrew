@@ -458,8 +458,8 @@ class SqlTaskPublicationRecovery:
                 artifact is None
                 or artifact.workspace_id != task.workspace_id
                 or version is None
-                or (version.checksum, version.storage_status, version.scan_status)
-                != (source.checksum, "available", "clean")
+                or version.scan_status not in {"not_scanned", "clean"}
+                or (version.checksum, version.storage_status) != (source.checksum, "available")
             ):
                 raise ResourceConflict(
                     "Publication review has no exact original source in its Task scope"

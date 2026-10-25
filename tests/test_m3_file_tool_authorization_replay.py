@@ -172,7 +172,7 @@ async def test_file_source_and_last_download_authorization_are_exact(
             if envelope.version.media_type == "text/plain"
             else "text/plain"
         },
-        "scan": {"scan_status": "not_scanned"},
+        "scan": {"scan_status": "blocked"},
         "storage": {"storage_status": "pending"},
     }
     if damage in artifact_fields:

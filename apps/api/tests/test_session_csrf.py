@@ -18,6 +18,7 @@ from gridcrew_application import (
     AccessControlService,
     ArtifactService,
     AuditService,
+    AuthorizationDenied,
     AuthorizationService,
     ExecutionFactService,
     IdentityService,
@@ -449,3 +450,105 @@ def test_allowed_browser_origin_schedule_delete_preflight_is_allowed() -> None:
     assert response.status_code == 200
     assert "DELETE" in response.headers["access-control-allow-methods"]
     assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+
+
+@pytest.mark.parametrize(
+    "origin,extra_header,status,reason",
+    [
+        ("http://127.0.0.1:52219", "", 200, "OK"),
+        ("https://outside.invalid", "", 400, "Disallowed CORS origin"),
+        ("http://127.0.0.1:52219", ",x-unapproved-header", 400, "Disallowed CORS headers"),
+    ],
+)
+def test_assembly_patch_preflight_allows_revision_headers_only_for_configured_origins(
+    origin: str, extra_header: str, status: int, reason: str
+) -> None:
+    settings = api_settings().model_copy(update={"cors_origins": "http://127.0.0.1:52219"})
+    service = AuthenticationService(
+        settings,
+        cast(AuthenticationStore, StubStore(identity())),
+        cast(OidcProvider, StubProvider()),
+    )
+    requested_headers = "content-type,if-match,x-csrf-token,idempotency-key" + extra_header
+    with TestClient(create_app(settings, runtime_override=ApiRuntimeStub(service))) as client:
+        response = client.options(
+            f"/api/v1/employee-assembly-drafts/{uuid4()}",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "PATCH",
+                "Access-Control-Request-Headers": requested_headers,
+            },
+        )
+
+    assert response.status_code == status
+    assert response.text == reason
+    if origin == "http://127.0.0.1:52219":
+        assert response.headers["access-control-allow-origin"] == origin
+    else:
+        assert "access-control-allow-origin" not in response.headers
+    if status == 200:
+        assert "PATCH" in response.headers["access-control-allow-methods"]
+        allowed_headers = {
+            value.strip().lower()
+            for value in response.headers["access-control-allow-headers"].split(",")
+        }
+        assert {"if-match", "x-csrf-token", "idempotency-key"} <= allowed_headers
+        assert response.headers["access-control-allow-credentials"] == "true"
+
+
+def test_allowed_revision_headers_do_not_bypass_session_csrf_or_assembly_permission() -> None:
+    class DeniedAssemblyUpdates:
+        calls = 0
+
+        async def update_draft(self, *_: Any, **__: Any) -> Any:
+            self.calls += 1
+            raise AuthorizationDenied("Synthetic assembly update permission denied")
+
+    settings = api_settings()
+    store = StubStore(identity())
+    store.session_hash = digest("browser-session")
+    store.csrf_hash = digest("valid-csrf")
+    service = AuthenticationService(
+        settings, cast(AuthenticationStore, store), cast(OidcProvider, StubProvider())
+    )
+    updates = DeniedAssemblyUpdates()
+    runtime = ApiRuntimeStub(service)
+    runtime.assembly_drafts = cast(AssemblyDraftService, updates)
+    path = f"/api/v1/employee-assembly-drafts/{uuid4()}"
+    headers = {
+        "Origin": "http://127.0.0.1:5173",
+        "If-Match": '"1"',
+        "Idempotency-Key": str(uuid4()),
+    }
+    payload = {
+        "content": {
+            "position": {
+                "kind": "position",
+                "object_id": str(uuid4()),
+                "version": 1,
+                "checksum": "a" * 64,
+                "scope": {"tenant_id": str(store.identity.selected_tenant_id)},
+            }
+        },
+        "reason": "Synthetic revision header regression",
+    }
+    with TestClient(create_app(settings, runtime_override=runtime)) as client:
+        anonymous = client.patch(
+            path, json=payload, headers={**headers, "X-CSRF-Token": "valid-csrf"}
+        )
+        assert anonymous.status_code == 401
+        assert anonymous.json()["error"]["code"] == "GC-AUTH-REQUIRED"
+        client.cookies.set(settings.session_cookie_name, "browser-session")
+        for csrf_headers in ({}, {"X-CSRF-Token": "wrong-csrf"}):
+            denied = client.patch(path, json=payload, headers={**headers, **csrf_headers})
+            assert denied.status_code == 403
+            assert denied.json()["error"]["code"] == "GC-AUTH-CSRF"
+        assert updates.calls == 0
+        permission_denied = client.patch(
+            path, json=payload, headers={**headers, "X-CSRF-Token": "valid-csrf"}
+        )
+
+    assert permission_denied.status_code == 403
+    assert permission_denied.json()["error"]["code"] == "GC-AUTHZ-DENIED"
+    assert permission_denied.headers["access-control-allow-origin"] == headers["Origin"]
+    assert updates.calls == 1

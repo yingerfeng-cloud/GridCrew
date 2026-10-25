@@ -245,9 +245,10 @@ class SqlTaskAgentPreparer:
             version = await session.get(
                 ArtifactVersion, (task.tenant_id, link.artifact_id, link.artifact_version)
             )
-            if version is None or (version.storage_status, version.scan_status) != (
-                "available",
-                "clean",
+            if (
+                version is None
+                or version.storage_status != "available"
+                or version.scan_status not in {"not_scanned", "clean"}
             ):
                 raise InvalidMutation("Input revision source version is unavailable")
             added.add(

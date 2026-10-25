@@ -146,11 +146,11 @@ class SqlPublicationPreviewEvidence:
             (artifact.tenant_id, artifact.organization_id, artifact.workspace_id, artifact.status)
             != (c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id, "active")
             or version is None
+            or version.scan_status not in {"not_scanned", "clean"}
             or (
                 version.checksum,
                 version.size_bytes,
                 version.media_type,
-                version.scan_status,
                 version.storage_status,
                 version.created_by,
             )
@@ -158,7 +158,6 @@ class SqlPublicationPreviewEvidence:
                 pin.checksum,
                 len(expected),
                 "application/json",
-                "clean",
                 "available",
                 self.collector.principal_id,
             )

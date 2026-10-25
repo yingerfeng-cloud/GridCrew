@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25",
+  "checkpoint_cutoff": "original_0065_application_verified_at_2026-10-25T08:10:41.815693Z_before_new_application_activation",
+  "status": "readable_chain_software_and_isolated_PG_passed_original_0065_applied_runtime_pending",
+  "baseline_source_sha256": "3dc430b33b89f5ec397b1eb41f9152804e718f23eedf2ce73cf15645ba98c063",
+  "current_source_sha256": "d3e5ce3f22e529027d88a223c93a5fd43df0c488df2a0c7aba20674615391bc2",
+  "repair_boundary": {
+    "production_modules": 19,
+    "SQL_functions": 3,
+    "SQL_scan_predicates_changed": 4,
+    "scan_read_allowlist": [
+      "not_scanned",
+      "clean"
+    ],
+    "blocked_failed_pending_unknown_rejected": true,
+    "scan_state_rewritten_to_clean": false,
+    "nonexecuting_data_reads_and_generated_JSON_originals_only": true,
+    "scope_SHA_storage_owner_creator_size_media_and_current_permissions_preserved": true,
+    "knowledge_and_actual_bill_strict_scan_checks_preserved": true,
+    "database_metadata_rows_modified_by_scan_repair": false
+  },
+  "software": {
+    "baseline_passed": 2373,
+    "baseline_source_sha256": "3dc430b33b89f5ec397b1eb41f9152804e718f23eedf2ce73cf15645ba98c063",
+    "current_focused_recheck_passed": 102,
+    "focused_rechecks_subset_of_baseline_not_additional_unique_cases": true,
+    "broad_software_claimed_on_current_source_without_equivalence": false,
+    "production_migrations_and_contracts_byte_unchanged": true,
+    "only_differing_source_files": [
+      "tests/fixtures/m3_capability_registrations.py",
+      "tests/integration/test_m3_task_delivery_constraints.py"
+    ],
+    "fixture_annotation_erased_AST_equivalent": true,
+    "SQL_CTE_local_body_qualification_only_predicate_and_assertions_preserved": true,
+    "current_mypy_source_files": 1571,
+    "current_Ruff_and_format_python_files": 2019,
+    "failures_preserved": true
+  },
+  "isolated_PostgreSQL": {
+    "passed": 389,
+    "unique_nodeids": 389,
+    "groups": [
+      {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0
+      },
+      {
+        "passed": 388,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0
+      }
+    ],
+    "owned_resources_cleaned": true,
+    "preexisting_resources_protected": true,
+    "old_attempt": {
+      "passed": 387,
+      "failed": 2,
+      "total_required": 389,
+      "test_harness_body_ambiguity_preserved": true,
+      "failure_and_only_owned_cleanup_preserved": true
+    },
+    "full_S7_acceptance_claimed": false
+  },
+  "original_database": {
+    "migration_head": "0065_m3_readable_artifact_graph",
+    "applied_and_verified": true,
+    "finished_at": "2026-10-25T08:10:41.815693+00:00",
+    "business_tables_byte_preserved": 137,
+    "identity_funding_and_old_unsent_call_preserved": true,
+    "public_trigger_identities_preserved": true,
+    "function_identity_owner_permissions_preserved": true,
+    "original_resources_preserved": true,
+    "application_roles_restarted_by_migration": false,
+    "provider_credentials_reloaded_by_migration": false,
+    "model_requests_by_migration": 0
+  },
+  "new_runtime_package": {
+    "path": ".tools/m3-minimum-acceptance-20261024/prepared-readable-chain-verified/runtime/plan.json",
+    "sha256": "f629a7cd02d2c2551bb5b15ab085f3f94971a1230b7da23cb92d6a7dfc6d9897",
+    "source_sha256": "d3e5ce3f22e529027d88a223c93a5fd43df0c488df2a0c7aba20674615391bc2",
+    "application_activation_at_checkpoint": false,
+    "File_Tool_and_Skill_version_2": "prepared_not_registered_at_checkpoint",
+    "candidate_v11": "prepared_not_registered_at_checkpoint",
+    "old_v10_failures_and_179_pending_intents_preserved": true
+  },
+  "budget_at_checkpoint": {
+    "currency": "CNY",
+    "held_amount": "31.49560000",
+    "actual_vendor_bill": "unknown",
+    "held_amount_is_not_confirmed_spend": true,
+    "caps": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "Task": "1"
+    },
+    "funding_reset": false
+  },
+  "acceptance": {
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "new_normal_Task_passed": false,
+    "M3_accepted": false,
+    "S8_separate_authorization_required": true
+  },
+  "historical_63_reference_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-runtime-checks.json",
+      "sha256": "71f7e55daa4797be69d051f28501a6d4e63153a3ae638f9f5226f7b20af9e6d0",
+      "bytes": 3639
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-pre-annotation-manifest.json",
+      "sha256": "efaed36b1f671b65624b8b442a9b98d46af37407314ef022b923480f83065c20",
+      "bytes": 216656
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-type-annotation-scope.json",
+      "sha256": "abcc710f70a06914b892426e63f21ffd63c1055482290e890980baca9ff8ac50",
+      "bytes": 983
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-artifact-cte-qualification.json",
+      "sha256": "12f450948bc90f08d7efb917e02994bb34e397fba6f015a9853aed6ff865095c",
+      "bytes": 982
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-software/result.json",
+      "sha256": "4bcd540b892edfee8eb513cc44c24419a1baf9d6dea571eede0215e012ee1ef0",
+      "bytes": 1150
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-software/actual-results.json",
+      "sha256": "45eca1c0c6d5874dd2166dd1a20c0f8f56f53b7bae9c47d25e30687ab0376c5c",
+      "bytes": 828488
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-verified-software/result.json",
+      "sha256": "69ab8910efe40c07d41ae1a61fc37bcf813792412c838e84bf5028e184d6a5ee",
+      "bytes": 1021
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-verified-software/actual-results.json",
+      "sha256": "ad7144ade5a47bd3523ba7b00e4b65b04521a43bc9b9d8909d77da787afa6cc2",
+      "bytes": 31422
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-verified-types/result.json",
+      "sha256": "bb9ffe7e08aa4921960697f0dd3490f69c1f3630067167d84e7059d0dd57ecaa",
+      "bytes": 254
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-verified-style/result.json",
+      "sha256": "eb8cde39176db30403a69413bba5caeb03cc9844acddf74a0f10704fd4f6703b",
+      "bytes": 245
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-verified-format/result.json",
+      "sha256": "bdf04090c73d2ec42235f7c7a2dc9f247dfe434dde56ad5e752ec0a6af784959",
+      "bytes": 261
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/plan.json",
+      "sha256": "3de49d51c82c130bb2fcd537446bb0b3e773ef736ba1dc183b24e6996ebc60f2",
+      "bytes": 2355
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/execution/result.json",
+      "sha256": "da26e1059b4d0f40a242a49e9a8de682dae9e90463e74dc192f02be6400b66ab",
+      "bytes": 81253
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a",
+      "bytes": 439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/execution/m3-database-integration.json",
+      "sha256": "0ad2590ec06405be531f3b079f80829d500c06bfab90b35bb0872a285cc948fb",
+      "bytes": 126316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/execution/resources-before.json",
+      "sha256": "cc8fefb082493caff69039dcca5641d7d23c50b1b6b2631d6ff0a034196730f4",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-verified-database/execution/resources-after.json",
+      "sha256": "cc8fefb082493caff69039dcca5641d7d23c50b1b6b2631d6ff0a034196730f4",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-database/execution/result.json",
+      "sha256": "e847d6069715b86e0a32652754af450efc65f4892f6af1fc3c4264c77e9516b0",
+      "bytes": 199
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a",
+      "bytes": 439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-database/execution/m3-database-integration.json",
+      "sha256": "52fe30607b89751d79a4f0525c1b2fbb56ea760334b24478c199ba5bb5c3ecb5",
+      "bytes": 126316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-database/failed-cleanup/result.json",
+      "sha256": "b7c5f1c720f14c7b91f369674ea18a966715dd46b7d8d4ff8222ce944004d4f5",
+      "bytes": 378
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/intent.json",
+      "sha256": "1c397346bb1b6ca3783c201dc871aef33b5dcd20ab0a56772f282b5898d0c208",
+      "bytes": 689
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/result.json",
+      "sha256": "829858de32c27797135780b2ab0b951b20f9c7aff136926b7fdebc1094c53022",
+      "bytes": 653
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/before.json",
+      "sha256": "5c9a7f446cbc90c34b31b96d6e59396c1dd329a4b7c840633130ff4ba65b1627",
+      "bytes": 911240
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/after.json",
+      "sha256": "4fa55e69610d58e05cc609de97b4b36e55c358e44113ecd0622a543d7df1141f",
+      "bytes": 911325
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/resources-before.json",
+      "sha256": "cc8fefb082493caff69039dcca5641d7d23c50b1b6b2631d6ff0a034196730f4",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0065/resources-after.json",
+      "sha256": "cc8fefb082493caff69039dcca5641d7d23c50b1b6b2631d6ff0a034196730f4",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-readable-chain-verified/runtime/plan.json",
+      "sha256": "f629a7cd02d2c2551bb5b15ab085f3f94971a1230b7da23cb92d6a7dfc6d9897",
+      "bytes": 3595
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepare_readable_chain_candidate.py",
+      "sha256": "8f3c5d79ce4e62d4c47b0b6bbf9d2b2291bb366d1e065badd788dce1924fb869",
+      "bytes": 7425
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-chain-types/result.json",
+      "sha256": "efa00cf14826ad9db1bd80284675072f5e6cd6de6e521020ab95274d6b64598b",
+      "bytes": 255
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_and_hash_metadata_only_no_private_model_or_file_bodies_or_credentials"
+}

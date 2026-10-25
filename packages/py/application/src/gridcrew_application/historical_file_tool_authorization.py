@@ -126,7 +126,7 @@ def _required_file_targets(
             parameters.expected_media_type,
         )
         or version.storage_status != "available"
-        or version.scan_status != "clean"
+        or version.scan_status not in {"not_scanned", "clean"}
     ):
         return None
     definition = envelope.data_scope_policy.definition

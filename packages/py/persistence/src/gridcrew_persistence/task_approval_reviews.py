@@ -277,14 +277,14 @@ class SqlTaskApprovalReviews:
                 if (
                     artifact is None
                     or artifact_version is None
+                    or artifact_version.scan_status not in {"not_scanned", "clean"}
                     or artifact.workspace_id != task.workspace_id
                     or (
                         artifact.status,
                         artifact_version.checksum,
                         artifact_version.storage_status,
-                        artifact_version.scan_status,
                     )
-                    != ("active", source_ref.checksum, "available", "clean")
+                    != ("active", source_ref.checksum, "available")
                 ):
                     raise AuthorizationDenied("Approval source is unavailable in the current scope")
                 for action in (Action.ARTIFACT_READ, Action.ARTIFACT_DOWNLOAD):

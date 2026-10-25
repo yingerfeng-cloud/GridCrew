@@ -205,14 +205,18 @@ class SqlPublicationResultReader:
             raise InvalidMutation("Publication result Artifact is outside the active Task scope")
         versions = await self.artifacts.list_versions(subject, pin.artifact_id)
         version = next((v for v in versions if v.version == pin.artifact_version), None)
-        if version is None or (
-            version.checksum,
-            version.size_bytes,
-            version.media_type,
-            version.scan_status,
-            version.storage_status,
-            version.created_by,
-        ) != (pin.checksum, len(raw), "application/json", "clean", "available", collector_id):
+        if (
+            version is None
+            or version.scan_status not in {"not_scanned", "clean"}
+            or (
+                version.checksum,
+                version.size_bytes,
+                version.media_type,
+                version.storage_status,
+                version.created_by,
+            )
+            != (pin.checksum, len(raw), "application/json", "available", collector_id)
+        ):
             raise InvalidMutation("Publication result has no exact committed M1 version")
         loaded = await self.artifacts.download_bounded(
             subject, pin.artifact_id, pin.artifact_version, max_bytes=8192

@@ -242,11 +242,11 @@ class CheckedTaskAgentInputValues:
             v.version == reference.artifact_version
             and v.checksum == reference.checksum
             and v.storage_status == "available"
-            and v.scan_status == "clean"
+            and v.scan_status in {"not_scanned", "clean"}
             and 0 < v.size_bytes <= 65536
             for v in versions
         ):
-            raise InvalidMutation("Task input Artifact version is unavailable or not clean")
+            raise InvalidMutation("Task input Artifact version is unavailable or not readable")
         if read:
             value = await self._artifacts.download(
                 subject, reference.artifact_id, reference.artifact_version

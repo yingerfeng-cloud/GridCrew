@@ -29,8 +29,13 @@ from gridcrew_domain.registry import canonical_object
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 
 
-async def test_real_schemas_check_and_materialize_concrete_plan_without_invoking_a_tool() -> None:
-    f = DecisionFixture()
+@pytest.mark.parametrize("scan_status", ["clean", "not_scanned"])
+@pytest.mark.parametrize("semantic_v2", [False, True])
+async def test_real_schemas_check_and_materialize_concrete_plan_without_invoking_a_tool(
+    scan_status: str, semantic_v2: bool
+) -> None:
+    f = DecisionFixture(semantic_v2=semantic_v2)
+    f.scan_status = scan_status
     result = await f.check()
     value = result.materialize("verify", {})
     assert isinstance(value, FileInspectionInput)
@@ -39,6 +44,20 @@ async def test_real_schemas_check_and_materialize_concrete_plan_without_invoking
     assert f.native_calls == 2
     assert "核验固定文件" not in repr(result)
     f.artifacts.download.assert_awaited_once()
+    assert f.scan_status == scan_status
+
+
+@pytest.mark.parametrize("scan_status", ["blocked", "failed", "pending", "unknown"])
+@pytest.mark.parametrize("semantic_v2", [False, True])
+async def test_blocked_failed_or_unknown_source_scan_never_produces_a_checked_plan(
+    scan_status: str, semantic_v2: bool
+) -> None:
+    f = DecisionFixture(semantic_v2=semantic_v2)
+    f.scan_status = scan_status
+    with pytest.raises(AgentDecisionError, match=r"agent\.source_version_unavailable"):
+        await f.check()
+    f.artifacts.download.assert_not_awaited()
+    assert f.scan_status == scan_status
 
 
 @pytest.mark.parametrize("field", ["approved", "authorization_allowed", "task_status"])

@@ -139,7 +139,7 @@ class S3ObjectStore:
         return cast(bytes, body.read())
 
     def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes:
-        if type(max_bytes) is not int or not 0 <= max_bytes <= 262144:
+        if type(max_bytes) is not int or not 0 <= max_bytes <= 8388608:
             raise ValueError("invalid_bounded_model_response_size")
         response = self._client.get_object(Bucket=self.bucket, Key=key)
         body = response["Body"]

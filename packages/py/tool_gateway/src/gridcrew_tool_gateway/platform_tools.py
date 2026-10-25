@@ -261,7 +261,7 @@ async def _inspect_file(
     version = next((v for v in versions if v.version == request.artifact.artifact_version), None)
     if (
         version is None
-        or version.scan_status != "clean"
+        or version.scan_status not in {"not_scanned", "clean"}
         or version.storage_status != "available"
         or version.size_bytes != request.expected_size_bytes
         or version.checksum != request.artifact.checksum

@@ -642,12 +642,12 @@ class SqlEvaluationDeliverySources:
             or link.status not in {"active", "revoked"}
             or (artifact.business_key, artifact.created_by)
             != ("task-agent-delivery-" + identity.hex, proof.collector_principal_id)
+            or version.scan_status not in {"not_scanned", "clean"}
             or (
                 version.checksum,
                 version.size_bytes,
                 version.media_type,
                 version.storage_status,
-                version.scan_status,
                 version.created_by,
             )
             != (
@@ -655,7 +655,6 @@ class SqlEvaluationDeliverySources:
                 proof.output_bytes,
                 "application/json",
                 "available",
-                "clean",
                 proof.collector_principal_id,
             )
         ):

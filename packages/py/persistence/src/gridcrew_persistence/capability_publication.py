@@ -224,20 +224,23 @@ class SqlCapabilityResultPublication:
             raise InvalidMutation("Capability result Artifact is outside its active Task scope")
         versions = await self._artifacts.list_versions(self._collector, pin.artifact_id)
         version = next((v for v in versions if v.version == pin.artifact_version), None)
-        if version is None or (
-            version.checksum,
-            version.size_bytes,
-            version.media_type,
-            version.scan_status,
-            version.storage_status,
-            version.created_by,
-        ) != (
-            pin.checksum,
-            len(raw),
-            "application/json",
-            "clean",
-            "available",
-            self._collector.principal_id,
+        if (
+            version is None
+            or version.scan_status not in {"not_scanned", "clean"}
+            or (
+                version.checksum,
+                version.size_bytes,
+                version.media_type,
+                version.storage_status,
+                version.created_by,
+            )
+            != (
+                pin.checksum,
+                len(raw),
+                "application/json",
+                "available",
+                self._collector.principal_id,
+            )
         ):
             raise InvalidMutation(
                 "Capability result output version differs from its actual observation"

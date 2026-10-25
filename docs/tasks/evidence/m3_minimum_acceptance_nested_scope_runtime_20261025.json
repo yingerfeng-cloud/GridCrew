@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T09:47:37.921082+00:00",
+  "source_sha256": "bb3e9336c6d802c4d8d4511b530b2b5c0d9fcefcec8ef246c06da0235981d442",
+  "status": "0066_nested_Tool_insert_observed_Task_failed_before_File_authorization_readback_completed",
+  "run_id": "640fb574-ee7b-5124-9028-1df2dd3d213c",
+  "Task_id": "449ad536-3b9e-5f8f-b862-78b3df09a281",
+  "case_id": "file_verify-N02",
+  "round": 1,
+  "real_Task_outcome": {
+    "native_status": "FAILED",
+    "closed_at": "2026-10-25T09:23:16.717257053Z",
+    "failure_type": "GridCrewInvalidTaskFact",
+    "non_retryable": true,
+    "native_activity": "gridcrew.task.agent.execute_step.v1",
+    "full_Task_passed": false,
+    "0066_Tool_insert_succeeded_in_actual_runtime": true,
+    "not_a_complete_delivery": true
+  },
+  "real_model": {
+    "call_id": "648b08b8-5a29-4ce8-a1c1-4d84e4a3e971",
+    "receipt_id": "f71cf9b7-4ecc-4f10-a0ac-8926afae0a08",
+    "physical_requests": 1,
+    "http_status": 200,
+    "actual_model": "qwen3.8-flash",
+    "usage": {
+      "completion_tokens": 1502,
+      "prompt_tokens": 5708,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 5708
+      },
+      "total_tokens": 7210
+    },
+    "first_answer_schema_valid": true,
+    "schema_repairs": 0,
+    "Agent_result": "checked_candidate",
+    "Agent_reason_code": "agent.decision.checked_candidate",
+    "original_input_captures": 1,
+    "all_original_S3_lengths_and_SHA_verified": true
+  },
+  "actual_capability_facts": {
+    "SkillRuns": 1,
+    "Skill_attempts": 1,
+    "ToolCalls": 1,
+    "Tool_attempts": 1,
+    "File_dispatch_records": 1,
+    "Skill_results": 0,
+    "Tool_results": 0,
+    "File_output_Artifact_records": 0,
+    "File_output_or_authorization_Evidence_records": 0,
+    "all_Task_Evidence_count_includes_preparation_and_Agent_only": 2,
+    "File_GET_completion_proven": false,
+    "dispatch_registration_does_not_prove_completed_Artifact_read": true
+  },
+  "original_File_authorization_object": {
+    "exists": true,
+    "bytes": 360957,
+    "sha256": "268a397abb2338083195ccde14380a926e1d4c3b8e8bdd6264a10892d1dfc36c",
+    "checks": 624,
+    "snapshots": 4,
+    "checks_by_origin": {
+      "iam": 520,
+      "selected_policy": 56,
+      "final_action": 48
+    },
+    "original_authorization_replay_violation_count": 0,
+    "diagnostic_actual_bytes_length_and_SHA_verified": true,
+    "authorization_capture_missing_is_not_the_cause": true,
+    "object_store_persistence_precedes_product_readback_and_Evidence_commit": true
+  },
+  "confirmed_root_cause": {
+    "kind": "bounded_read_parameter_contract_mismatch",
+    "generic_S3_getter_max_accepted_parameter_bytes": 262144,
+    "File_authorization_helper_fixed_max_bytes": 2097152,
+    "actual_authorization_object_bytes": 360957,
+    "product_readback_rejects_parameter_before_S3_GET": true,
+    "error": "invalid_bounded_model_response_size",
+    "no_claim_that_original_File_GET_completed": true,
+    "fix_under_independent_implementation": true,
+    "fix_verified": false,
+    "fix_enabled": false
+  },
+  "diagnostic_scope": {
+    "read_only": true,
+    "new_model_requests": 0,
+    "persistent_business_mutations": 0,
+    "initial_SQL_read_failures": 2,
+    "initial_SQL_failure_reason": "wrong_audit_column_names",
+    "initial_S3_read_failure_count": 1,
+    "initial_S3_failure_reason": "same_generic_bounded_getter_parameter_rejection",
+    "failed_private_helpers_and_tool_outputs_preserved": true,
+    "tool_outputs_retained_in_task_conversation_not_fabricated_as_local_files": true
+  },
+  "exact_stop": {
+    "four_owned_core_roles_stopped": true,
+    "dispatcher_status": "owned_first_normal_dispatcher_stopped",
+    "tenant_ordinary_model_operations": 9,
+    "original_held_CNY": "35.6372",
+    "settled_CNY": "0",
+    "collector_status": "CANCELED",
+    "collector_closed_at": "2026-10-25T09:31:04.329440+00:00",
+    "unstarted_pending_intents_preserved": 179,
+    "cancellation_new_model_calls": 0,
+    "cancellation_funding_or_registry_mutation": false,
+    "hold_is_not_confirmed_provider_spend": true,
+    "provider_bill": "unknown"
+  },
+  "additional_saved_validation": {
+    "secret_scan_exit_code": 0,
+    "secret_scan_files": 2622,
+    "source_sha256": "bb3e9336c6d802c4d8d4511b530b2b5c0d9fcefcec8ef246c06da0235981d442",
+    "not_a_runtime_acceptance_result": true
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "current_v11_complete_suite_qualified": false,
+    "remaining_179_blind_dispatch_allowed": false,
+    "complete_candidate_real_Fixture_and_Operator_Member_paths_still_required": true,
+    "human_business_review_completed": false,
+    "complete_browser_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13",
+      "bytes": 20622
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095",
+      "bytes": 17900
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/persistence.json",
+      "sha256": "7929712bd44ae782c2b7856245af0ed91ef2fed00b40fc1e7c1e019f4e7887de",
+      "bytes": 61958
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/persistence-summary.json",
+      "sha256": "c083b55a2b19f0bcd5278f0a41a22391051ce355f8564cd253450098befb1659",
+      "bytes": 564
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/outputs.json",
+      "sha256": "9c0dc82998b8fb92be3b2c11356d5a7472396f0e535862e6dff14a1a3df8e4fc",
+      "bytes": 218
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/authorization-blob-readback.json",
+      "sha256": "0e0643ef53338522fd899356bafb15bc6a3a426380d80266206aa26a17e0e639",
+      "bytes": 1052
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/capture/summary.json",
+      "sha256": "cb89d2f585921df37f2cd30894bdf3dcf6e1682e1631d1adfcad3ed9b0ca4c1a",
+      "bytes": 6603
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/capture/diagnostic.json",
+      "sha256": "3dedd3f98eae6be0a55372b9e3f244030c4ee3bde36e51858de3afe7a190580d",
+      "bytes": 58629
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-dispatcher-stop/intent.json",
+      "sha256": "22d1ce1bc0a70ca8cba574d76b9617038c14767781bf8da54f2cc0d9809ba91e",
+      "bytes": 200
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-dispatcher-stop/result.json",
+      "sha256": "a3c6415b4bc1dbfa8cde48cff1dea104838689b43685b676d537ca8c6634220d",
+      "bytes": 183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/request.json",
+      "sha256": "fd03c41cdc9aba02a20ceefaaf9187c5c82a33efd25b367042f748bd6402d626",
+      "bytes": 654
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/result.json",
+      "sha256": "9b72573a7776be3e0b9d2b23269d24fba863ffa8ec582405d78c437c392876c1",
+      "bytes": 385
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/before.history.json",
+      "sha256": "ec11369c111cce482e2bb592e48a68093d36fad39cdb03ab685291a3d9e49453",
+      "bytes": 122178
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/after.history.json",
+      "sha256": "615cce8caf692528d82e0532f9fb9925854fa2964077248d38b3748149878611",
+      "bytes": 124764
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/parent-statuses.json",
+      "sha256": "aef1a9cd0a78cd4a016afa1fab059e3e2ea202c37d03829b9a3a9527b61900b5",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-failed-evaluation-root-stop/449ad536-3b9e-5f8f-b862-78b3df09a281.history.json",
+      "sha256": "2a81b7a757dab449cb5219dd696e4737a3e5456974ac55cd8648d365935beafd",
+      "bytes": 57971
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-idle-role-stop/result.json",
+      "sha256": "fda6db7b64ba10776ebbdac297a2fcc30257d5e09c56305ec4fa9682570a9149",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-idle-role-stop/agent-result.json",
+      "sha256": "9999b7a73c8c1322f7210971e10888d24be5911749fde2fd8cefd8dbfabc9003",
+      "bytes": 140
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-idle-role-stop/tool-result.json",
+      "sha256": "0b8097053d907068f40266a03a8b050bdf789fd2e46471d323339dccafd591a5",
+      "bytes": 139
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-idle-role-stop/artifact-result.json",
+      "sha256": "a9d71aa652049884c2e9563629a282ea002e4a627122d928bdc38bd44260184b",
+      "bytes": 143
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-idle-role-stop/api-result.json",
+      "sha256": "2a21b7ba5bc0fa7117de6f5799c627e92d3cc05ca2c37019bb36b5f7bbea9135",
+      "bytes": 138
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/read_nested_scope_outputs_first_attempt.py",
+      "sha256": "dcf4b037812a7df8778bfd9a61d655cdc6d80019a22ffcf74c3802a19a576465",
+      "bytes": 2417
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/read_nested_scope_outputs_second_attempt.py",
+      "sha256": "bf4a3962fe5ef4317065e7daabcc9dafd898bc13e08d63391112a0a35a23b295",
+      "bytes": 2419
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/read_nested_scope_authorization_blob_first_attempt.py",
+      "sha256": "52005bc59667ac71b68641b6f8cd1ddc6a92592ab10994a215170afe7a18321d",
+      "bytes": 2705
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/read_nested_scope_outputs.py",
+      "sha256": "0958b48f0ee815cec4782e4d71014a737ae18613c1cf6d9c2585e688b6f1e1f5",
+      "bytes": 2418
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/read_nested_scope_authorization_blob.py",
+      "sha256": "518532e19f980c5d1abc5aa16582dcc1f4457e9c538dbdfa9a1df3ac41910c5c",
+      "bytes": 3024
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-evaluation-reachability-readonly.json",
+      "sha256": "402f998af504efbea98a2e0d0b45524da72c0d442d09582e5793030254abeed8",
+      "bytes": 20637
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/authorization-268a397abb2338083195ccde14380a926e1d4c3b8e8bdd6264a10892d1dfc36c.bin",
+      "sha256": "268a397abb2338083195ccde14380a926e1d4c3b8e8bdd6264a10892d1dfc36c",
+      "bytes": 360957
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/capture/call-648b08b8-5a29-4ce8-a1c1-4d84e4a3e971-decision-content-attempt-1.json",
+      "sha256": "5b81d5ae9723a5302f52a97be1954a4bb7262807ebfa353256fa79e3656be592",
+      "bytes": 3551
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/capture/call-648b08b8-5a29-4ce8-a1c1-4d84e4a3e971-input-original-attempt-1.json",
+      "sha256": "ee2934821ddd582073fd8e049b5ffba3b1369dde6b01093311432846b4c90857",
+      "bytes": 57844
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-diagnostic/capture/call-648b08b8-5a29-4ce8-a1c1-4d84e4a3e971-transport-response-attempt-1.json",
+      "sha256": "f69c0e3dd4f4c33e6fff811442d500fa781992b2c4177d1e6cf47576a62c6e63",
+      "bytes": 4178
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-secrets/result.json",
+      "sha256": "00d0c340a98e88fb3dfcf3a7aa53ca0e8941a7dbc8065623bdddd8de6f6e23b8",
+      "bytes": 257
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-secrets/stdout.log",
+      "sha256": "d1aedac6c985a7716381104561585d49dc7e5d841c78744795b046247494a5c4",
+      "bytes": 41
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_usage_and_hash_metadata_only_no_private_authorization_model_or_document_body_or_credentials"
+}

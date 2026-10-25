@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25",
+  "runtime_source_sha256": "51d4294a8d35290aa123554cad140e9ec21a7a58e0b07b3487f529fdce042bd9",
+  "status": "recharged_primary_and_backup_access_and_three_role_browser_assembly_verified_first_normal_Task_failed",
+  "authorization": "existing_approved_minimum_M3_plan_and_user_recharge_retry",
+  "approval_pending": false,
+  "s8_authorized": false,
+  "provider_access": {
+    "requests": 2,
+    "same_model_gateway_and_budget_pool": true,
+    "receipts": [
+      {
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "task_id": "5d7b6e03-e804-554a-b2fd-8eac0e8cbb3f",
+        "input_tokens": 181,
+        "output_tokens": 5,
+        "output_evidence_id": "03cd839e-9f23-528b-8f62-99ce251f2864"
+      },
+      {
+        "actual_model": "qwen3.8-flash",
+        "task_id": "1794cfbf-869c-5d16-9e70-22e9ca824c44",
+        "input_tokens": 36,
+        "output_tokens": 5,
+        "output_evidence_id": "67425b2a-da05-5fc0-af84-83c4b1547cb7"
+      }
+    ],
+    "framing_verified": false,
+    "real_failover_demonstrated": false,
+    "actual_vendor_bill_confirmed": false,
+    "old_arrearage_and_holds_retained": true
+  },
+  "browser_assembly": {
+    "scope": "three roles template_employee_saved_reloaded_draft_immutable_candidate_and_file_real_CAS_only",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "real_CAS_HTTP_status": 409,
+    "file_draft_revision": 3,
+    "complete_receipt_checksum_and_snapshot_equality_checked": true,
+    "evaluation_start_unavailable_without_suite": true,
+    "publication_start_unavailable_without_result": true,
+    "activation_and_rollout_disabled": true,
+    "candidates": [
+      {
+        "role": "delivery_review",
+        "employee_id": "56145329-9686-4368-9e7a-1a01e8b8502d",
+        "candidate_id": "2d1fa7fc-85e9-4cf1-8a0e-87c13c937741",
+        "candidate_checksum": "37b9aff1688ba13e4b644568d6de254936a249debf8b4cdc02ddf5ca3cae1eba",
+        "draft_revision": 2
+      },
+      {
+        "role": "file_verify",
+        "employee_id": "df3971cd-7d65-4ac1-bf94-27a2f943da41",
+        "candidate_id": "f34c0761-e915-4b36-b14d-184686a04a42",
+        "candidate_checksum": "97057affd4f148321af83c7c0fe9aaa5b1510b45e3ab2272dcb73aeedadd965f",
+        "draft_revision": 3
+      },
+      {
+        "role": "source_cite",
+        "employee_id": "94f5c22e-f604-4c86-8080-d9bf0e758712",
+        "candidate_id": "8a557dbf-9764-44b7-baca-b92ca693e708",
+        "candidate_checksum": "a5945127a724862976b20db60b76cf2cd4069fcd9dbfc3da998ee27cd3d8ef7a",
+        "draft_revision": 2
+      }
+    ],
+    "requests_triggered_by_this_browser": {
+      "models": 0,
+      "evaluations": 0,
+      "publications": 0
+    },
+    "other_authorized_runtime_activity_excluded_from_browser_request_counts": true,
+    "page_return_event_supplied_in_headless": true,
+    "native_focus_not_proven": true,
+    "session_revoked": true,
+    "session_file_deleted": true,
+    "owned_browser_processes_exited": true,
+    "full_browser_Task_evaluation_publication_acceptance": false,
+    "related_frontend_software_passed": 7,
+    "web_and_E2E_types_passed": true,
+    "format_passed": true
+  },
+  "first_qwen38_normal_Task": {
+    "evaluation_run_id": "153f1eee-3869-50ab-8a7b-bbcabee99ebd",
+    "candidate_id": "4c341a8f-a286-4207-889c-1950a3928fca",
+    "candidate_version": 10,
+    "case_id": "file_verify-N02",
+    "round_number": 1,
+    "task_id": "1549aa80-9c6b-5611-8692-2b911e060c52",
+    "native_run_id": "01a171d2-3c30-7d87-b527-f57d3cb21896",
+    "native_status": "FAILED",
+    "call_id": "1cc17888-496b-40bb-a97a-f12d6e1aa8a0",
+    "actual_http_requests": 2,
+    "replies": [
+      {
+        "attempt": 1,
+        "http_status": 200,
+        "actual_model": "qwen3.8-flash",
+        "input_tokens": 5690,
+        "output_tokens": 1688,
+        "schema_valid": false
+      },
+      {
+        "attempt": 2,
+        "http_status": 200,
+        "actual_model": "qwen3.8-flash",
+        "input_tokens": 5746,
+        "output_tokens": 1330,
+        "schema_valid": true
+      }
+    ],
+    "bounded_schema_repairs": 1,
+    "initial_schema_error": "evidence_references[1].json_field.path_empty",
+    "repair_schema_valid": true,
+    "final_semantic_rejection": "agent.source_version_unavailable",
+    "actual_sources": {
+      "count": 2,
+      "status": "active",
+      "storage_status": "available",
+      "scan_status": "not_scanned",
+      "scope_and_exact_version_checks_before_scan_passed": true
+    },
+    "block": "actual_not_scanned_Artifact_status_rejected_by_clean_only_semantic_source_read_check",
+    "later_semantic_checks_passed": false,
+    "native_scheduled_activity_types": [
+      "gridcrew.execution.task.prepare.v1",
+      "gridcrew.agent.cognitive.model_step.v1"
+    ],
+    "Tool_executions": 0,
+    "failure_history_and_originals_retained": true,
+    "repair_status": "independently_in_progress_not_yet_runtime_verified"
+  },
+  "evaluation_collector": {
+    "evaluation_run_id": "153f1eee-3869-50ab-8a7b-bbcabee99ebd",
+    "native_run_id": "01a171d2-3cb6-7c19-8608-3ef14e76db3c",
+    "status": "CANCELED",
+    "closed_at": "2026-10-25T07:05:13.027675+00:00",
+    "failed_native_parents": 1,
+    "unstarted_pending_intents_preserved": 179,
+    "new_model_calls_by_cancel": 0,
+    "funding_or_registry_mutation_by_cancel": false
+  },
+  "budget_observed": {
+    "currency": "CNY",
+    "caps": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "Task": "1"
+    },
+    "held_amount": "29.42480000",
+    "settled_amount": "0",
+    "actual_vendor_bill": "unknown",
+    "held_amount_is_not_confirmed_spend": true,
+    "unknown_holds_not_released_or_reset": true
+  },
+  "acceptance": {
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "complete_normal_chain_passed": false,
+    "complete_real_failover_passed": false,
+    "full_browser_Task_and_publication_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_separate_authorization_required": true
+  },
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/recharged-qwen38-startup-readback.json",
+      "sha256": "1625fa5edce77206788c47271d738fb51a8bedd29ac15f6e6ebe65cc9387c43a",
+      "bytes": 2235
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-assembly-cors-final/runtime/plan.json",
+      "sha256": "a72bfcc92f12942c2608e199eab0633234040a5202edd52d5f43f896b8f9e2ba",
+      "bytes": 3583
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-checkpoint-20261025.json",
+      "sha256": "c25b795ac3b0b81a6fdde385f3e6b46d12799e444597ec3150f86438dd54bc27",
+      "bytes": 16170
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-20261025-07/summary.json",
+      "sha256": "0ccee100a26d174c7202be4d199ae2da68a88cf5341b90c89e247f64904880a6",
+      "bytes": 892
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-20261025-07/actual-results.json",
+      "sha256": "aa1b6ee45e34ad3aa3bb1f53761441ce7d917f24e2cc57f4a3d4b9529e1fcc92",
+      "bytes": 4844
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-20261025-07/created-assembly-readback.json",
+      "sha256": "fa60a78c931fc0bf7ca7cd48e8235a636bb9dac254f68ce0a1a5c81c1c944250",
+      "bytes": 265733
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-20261025-07/owned-browser-finished-result.json",
+      "sha256": "d3dd2ed76b9fa725c905f0f76403f90bc0bb3f151a81a7f433044c69294c6f0e",
+      "bytes": 164
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-cors-fixed-precheck.json",
+      "sha256": "040829809975b8d0b05976a4dfda057d888ffff2777f6a95f4b23ca6a6103b29",
+      "bytes": 2531
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-assembly-20261025-02/cors-patch-preflight-observation.json",
+      "sha256": "b054884c1ad07364b96a10c96795e0f3cc976e5619d04510f65b7fe171082aa3",
+      "bytes": 771
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-conflict-fix/checks.json",
+      "sha256": "6bb006c860a968054e3b389ebd73e835d4ee6aae98a0e27ee4e57e72ccadaa44",
+      "bytes": 1689
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-conflict-fix/software.stdout.log",
+      "sha256": "170c0d200f7dc35652de4c922a4eb5125b56951bcfc4153227b4834a52319521",
+      "bytes": 228
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-three-role-current-gates-fix/checks.json",
+      "sha256": "f3f1d9431e6ae7e2c54e13967faa2c3f54693cf476ec01bbc3e099115d0afc6f",
+      "bytes": 860
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/summary.json",
+      "sha256": "0b47b7e51ffc0915a1de538b2b568a431df4adebbb605e70dfaad362a366bcda",
+      "bytes": 36355
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-evaluation/summary.json",
+      "sha256": "df8d33e6788d6e7b9270afae5c1d67a5ce81e64214ad81bde96b97cc74df2179",
+      "bytes": 84474
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-evaluation-start/summary.json",
+      "sha256": "9485141651877bf0eab93cf621cca493f074a7ce9510baabe27c369ba5c6f02f",
+      "bytes": 870
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-run-plan.json",
+      "sha256": "13313a7134470a72a6f0899692474c793e49cbfb7115d75b4c68fb601e58296e",
+      "bytes": 2231
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-observations/after-model/summary.json",
+      "sha256": "c89ce5ab31321373deda1190f4872d3d964c6c5aafbf576fdbdf87d0e3e80a40",
+      "bytes": 1113
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-observations/after-model/history.json",
+      "sha256": "7c59b6edca9b2f1b0aa6b5548c90bf2383a5c884327dcd2cbcac662502e66653",
+      "bytes": 34836
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-diagnostic/capture/summary.json",
+      "sha256": "2d9867ef16449a66b2a88237e3289f38f4974cff81bc2c1deba01dd60e610af7",
+      "bytes": 3797
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-diagnostic/capture/root-cause-and-policy-readback.json",
+      "sha256": "b57053334920df1b5f4d957b7af8f0270570f9e328b69433a8b4e2b480b2e60c",
+      "bytes": 1977
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-diagnostic/capture/diagnostic.json",
+      "sha256": "abfaac598326cd831f8c844ad7e6b6b5f861065e40121ab8b5e69ada950c23f9",
+      "bytes": 55698
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-diagnostic/capture/transport-response-attempt-1.json",
+      "sha256": "ed827b0e915d213e41403ec86c0190a00ca00a878efc2397c86e68499764343e",
+      "bytes": 4273
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-normal-diagnostic/capture/transport-response-attempt-2.json",
+      "sha256": "074bf4b7ece2214b1019c1b7bf47d02a98a3dc95c4eb96b501c50a279fe248c9",
+      "bytes": 3414
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-first-dispatcher-stop/result.json",
+      "sha256": "a8160f208def70eb06f82783f7a41982876d62cbed7f7904389a563ab1b8bc8d",
+      "bytes": 183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-run-collection-before-stop.json",
+      "sha256": "25572207bef05bb0b5e72e244e39170e87d9c59defda67b448235180e143e014",
+      "bytes": 1183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-failed-evaluation-root-stop/result.json",
+      "sha256": "59eec5fb5054dc19b38733aba76b1e9841392cc8cfaffa3bfe808e13f645d405",
+      "bytes": 385
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-failed-evaluation-root-stop/parent-statuses.json",
+      "sha256": "814ddaa3b3af023130ba3d8eaddaa13e15a6d6f1e1d9dab118af07e66d458775",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-failed-evaluation-root-stop/after.history.json",
+      "sha256": "319216662fb859123e3f9a93f690335873931d68a501b660cd695735090f58ac",
+      "bytes": 216307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-assembly-cors-final/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "84eab3db2e2e6a3e3cf4e35e74849951b47ba947b4da26d53c4c4aa6d8a2afc6",
+      "bytes": 1561
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-assembly-cors-final/runtime/bootstrap-ark.cn.lite.260915.access.json",
+      "sha256": "03afa3dd21a033c6c4c25f26a0556abf98fa1dee32252a94a2b733e0593a1207",
+      "bytes": 410
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-assembly-cors-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "sha256": "9f08432dd2992200452b9f42f3b199aa6f911bc0e2ed7f0e73a4b4603442daa9",
+      "bytes": 1531
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-assembly-cors-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.access.json",
+      "sha256": "c12ed8978ed2085d40e02e4aea259e6564ccc31add3f07f96c678a2c975e1f0a",
+      "bytes": 410
+    }
+  ],
+  "public_data_boundary": "only identifiers_status_counts_amounts_and_hash_references; original_messages_responses_payloads_and_credentials_not_copied"
+}

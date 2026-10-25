@@ -427,7 +427,6 @@ async def delivered_facts(
             version.size_bytes,
             version.media_type,
             version.storage_status,
-            version.scan_status,
             version.created_by,
         )
         != (
@@ -435,9 +434,9 @@ async def delivered_facts(
             doc.output_bytes,
             "application/json",
             "available",
-            "clean",
             doc.collector_principal_id,
         )
+        or version.scan_status not in {"not_scanned", "clean"}
         or (
             link.artifact_id,
             link.artifact_version,

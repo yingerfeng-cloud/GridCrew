@@ -44,7 +44,7 @@ class DecisionFixture:
         self.m = MessageFixture()
         self.contracts = platform_agent_contracts()
         self.status = "active"
-        self.scan_status = "clean"
+        self.scan_status = "not_scanned"
         self.native_calls = 0
         self.cancel_on = 0
         self.records: dict[UUID, RegistryVersion] = {}

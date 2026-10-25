@@ -194,7 +194,7 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
     const fetch = fixture(
       () =>
         new Response(
-          JSON.stringify({ error: { code: "GC-VERSION-CONFLICT", message: "conflict" } }),
+          JSON.stringify({ error: { code: "GC-CONFLICT-VERSION", message: "conflict" } }),
           { status: 409 },
         ),
     );

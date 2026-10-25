@@ -487,7 +487,7 @@ class AgentDecisionChecker:
                     v.version == ref.artifact_version
                     and v.checksum == ref.checksum
                     and v.storage_status == "available"
-                    and v.scan_status == "clean"
+                    and v.scan_status in {"not_scanned", "clean"}
                     for v in versions
                 ):
                     raise AgentDecisionError("agent.source_version_unavailable")
