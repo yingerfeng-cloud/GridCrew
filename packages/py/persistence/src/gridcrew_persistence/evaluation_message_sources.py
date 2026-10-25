@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 from importlib.resources import files
+from typing import cast
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
@@ -18,8 +19,9 @@ from gridcrew_application import (
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
-from gridcrew_application.model_messages import ModelMessageComposer
+from gridcrew_application.model_messages import ModelContextProfile, ModelMessageComposer
 from gridcrew_application.model_repairs import repair_messages
+from gridcrew_application.model_schema_context import validate_fragment_context
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -265,20 +267,33 @@ class SqlEvaluationMessageSources:
         assert captured is not None and attempt.sent_at is not None
         original = await self._original(request, call_id, attempt, reads, subject)
         composer = self._composer
+        frames = decode_json(original, max_bytes=65536)
+        if not isinstance(frames, list) or not frames or not isinstance(frames[0], dict):
+            raise InvalidMutation("Original message partition is invalid")
+        content = frames[0].get("content")
+        if not isinstance(content, str):
+            raise InvalidMutation("Original message context is invalid")
+        system = decode_json(content, max_bytes=65536)
+        if not isinstance(system, dict):
+            raise InvalidMutation("Original message context is invalid")
+        profile = system.get("profile")
+        allowed = {"gridcrew.model.acceptance-context.v1"}
         if isinstance(captured, HistoricalEstimatedModelInput):
-            frames = decode_json(original, max_bytes=65536)
-            if not isinstance(frames, list) or not frames or not isinstance(frames[0], dict):
-                raise InvalidMutation("Original estimated message partition is invalid")
-            content = frames[0].get("content")
-            if not isinstance(content, str):
-                raise InvalidMutation("Original estimated message context is invalid")
-            system = decode_json(content, max_bytes=65536)
-            if not isinstance(system, dict):
-                raise InvalidMutation("Original estimated message context is invalid")
-            if system.get("profile") == "gridcrew.model.acceptance-context.v2":
-                if self._reference_composer is None:
-                    return _unavailable(identity, "compiled_output_missing")
-                composer = self._reference_composer
+            allowed |= {
+                "gridcrew.model.acceptance-context.v2",
+                "gridcrew.model.acceptance-context.v3",
+            }
+        if not isinstance(profile, str) or profile not in allowed:
+            raise InvalidMutation("Original message context profile is unsupported")
+        if profile != "gridcrew.model.acceptance-context.v1":
+            if self._reference_composer is None:
+                return _unavailable(identity, "compiled_output_missing")
+            composer = self._reference_composer
+        if profile == "gridcrew.model.acceptance-context.v3":
+            try:
+                validate_fragment_context(system)
+            except (ValueError, TypeError, KeyError):
+                raise InvalidMutation("Original schema fragment context is invalid") from None
         if not composer.supports_contract(request.output_contract):
             return _unavailable(identity, "compiled_output_missing")
         release = await self._release(session, subject, request)
@@ -311,7 +326,12 @@ class SqlEvaluationMessageSources:
             artifacts.append(artifact)
             sources.append(value)
         rebuilt = composer.compose(
-            request, release, prompt, tuple(sources), revisions=revisions.revisions
+            request,
+            release,
+            prompt,
+            tuple(sources),
+            revisions=revisions.revisions,
+            context_profile=cast(ModelContextProfile, profile),
         )
         repair_refs = [v for v in repairs if (v.call_id, v.attempt) == (call_id, attempt.number)]
         repair_id = None

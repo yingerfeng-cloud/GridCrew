@@ -36,6 +36,7 @@ from gridcrew_application.model_messages import (
     APPROVED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
 )
+from gridcrew_application.model_schema_context import validate_fragment_context
 from gridcrew_application.position_blueprints import platform_position_templates
 
 
@@ -187,13 +188,22 @@ def observe_input_boundary(
         if (
             system.get("profile")
             not in (
-                {"gridcrew.model.acceptance-context.v1", "gridcrew.model.acceptance-context.v2"}
+                {
+                    "gridcrew.model.acceptance-context.v1",
+                    "gridcrew.model.acceptance-context.v2",
+                    "gridcrew.model.acceptance-context.v3",
+                }
                 if estimated_contexts_enabled is True
                 else {"gridcrew.model.acceptance-context.v1"}
             )
             or system.get("instructions") not in APPROVED_ACCEPTANCE_PROMPTS
         ):
             violations.add("system_instructions")
+        if system.get("profile") == "gridcrew.model.acceptance-context.v3":
+            try:
+                validate_fragment_context(system)
+            except (ValueError, TypeError, KeyError):
+                violations.add("system_instructions")
         roles = [
             {
                 "key": r.key,

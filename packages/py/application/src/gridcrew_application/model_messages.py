@@ -5,7 +5,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Protocol
+from typing import Literal, Protocol
 
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
@@ -31,7 +31,7 @@ from gridcrew_application.agent_decisions import (
 )
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.model_input_exports import classify_model_input
-from gridcrew_application.model_schema_context import schema_context
+from gridcrew_application.model_schema_context import fragment_context, schema_context
 from gridcrew_application.position_blueprints import (
     CITE,
     FILE,
@@ -66,6 +66,11 @@ ACCEPTANCE_PROMPT_V3 = ACCEPTANCE_PROMPT_V2 + (
     "不能视为缺少;所需参数仍以能力Schema为准。"
 )
 APPROVED_ACCEPTANCE_PROMPTS = (ACCEPTANCE_PROMPT_V1, ACCEPTANCE_PROMPT_V2, ACCEPTANCE_PROMPT_V3)
+ModelContextProfile = Literal[
+    "gridcrew.model.acceptance-context.v1",
+    "gridcrew.model.acceptance-context.v2",
+    "gridcrew.model.acceptance-context.v3",
+]
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
@@ -161,7 +166,20 @@ class ModelMessageComposer:
         sources: tuple[ArtifactDownload, ...],
         *,
         revisions: TaskModelInputRevisions | None = None,
+        context_profile: ModelContextProfile | None = None,
     ) -> bytes:
+        if context_profile not in {
+            None,
+            "gridcrew.model.acceptance-context.v1",
+            "gridcrew.model.acceptance-context.v2",
+            "gridcrew.model.acceptance-context.v3",
+        }:
+            raise InvalidMutation("Model context profile is not compiled into this deployment")
+        compact = (
+            self._compact_schema_annotations
+            if context_profile is None
+            else context_profile != "gridcrew.model.acceptance-context.v1"
+        )
         revised_inputs = require_revision_context(request, revisions)
         c, pin = request.context, request.context.release
         if (
@@ -235,7 +253,7 @@ class ModelMessageComposer:
             raise InvalidMutation("An acceptance message requires exactly one approved case input")
         system = {
             "profile": "gridcrew.model.acceptance-context.v2"
-            if self._compact_schema_annotations
+            if compact
             else "gridcrew.model.acceptance-context.v1",
             "instructions": p.definition.instructions,
             "role": {
@@ -246,9 +264,7 @@ class ModelMessageComposer:
             },
             "operation": request.operation,
             "output_contract": request.output_contract.model_dump(mode="json"),
-            "output_json_schema": schema_context(json.loads(schema))
-            if self._compact_schema_annotations
-            else schema,
+            "output_json_schema": schema_context(json.loads(schema)) if compact else schema,
             "capabilities": [
                 dep.model_dump(mode="json")
                 for dep in (*release.content.skills, *release.content.tools)
@@ -284,7 +300,7 @@ class ModelMessageComposer:
                         "effect": contract.effect,
                     }
                 )
-                if self._compact_schema_annotations:
+                if compact:
                     for key in ("input_json_schema", "output_json_schema"):
                         capabilities[-1][key] = schema_context(capabilities[-1][key])
             system.update(
@@ -329,6 +345,18 @@ class ModelMessageComposer:
             },
         ]
         raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
+        # The unchanged visible estimator counts the larger provider envelope as
+        # ceil(bytes/3) + 512 + 24/message. A successful v2 send cannot satisfy
+        # this strict lower-bound test, so its original message bytes remain v2.
+        # Historical reconstruction explicitly selects its archived profile.
+        if context_profile == "gridcrew.model.acceptance-context.v3" or (
+            context_profile is None
+            and compact
+            and (len(raw) + 2) // 3 + 512 + 24 * len(messages) > request.max_input_tokens
+        ):
+            system = fragment_context(system)
+            messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
+            raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
         try:
             decode_json(raw, max_bytes=65536)
         except JsonShapeError:
