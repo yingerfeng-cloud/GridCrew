@@ -1,0 +1,377 @@
+"""Real Suite INSERT/immutable/DDL guards; deferred fixtures are not a complete Run."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from importlib import import_module
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
+from gridcrew_application.evaluation_rules import evaluation_rules
+from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
+from gridcrew_contracts.evaluation_datasets import (
+    EvaluationDatasetSnapshot,
+    VerifiedEvaluationFixture,
+)
+from gridcrew_contracts.evaluation_suites import (
+    DatasetVersionReference,
+    EvaluationSuiteDefinition,
+    EvaluationSuiteSnapshot,
+)
+from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
+from gridcrew_domain.assembly import payload_checksum
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+
+from tests.integration.test_m3_registry_api import Context
+from tests.integration.test_m3_registry_api import context as context
+from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
+from tests.integration.test_m3_runtime_policy_api import policy_context as policy_context
+
+pytestmark = pytest.mark.integration
+MIGRATION = import_module("migrations.versions.0069_m3_fragment_context_suite")
+HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
+EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c507dca0d"
+LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
+
+
+@asynccontextmanager
+async def _suite_statement_scope(
+    ctx: Context, *, usage_based: bool, code: str, damage: str | None = None
+) -> AsyncIterator[tuple[AsyncConnection, dict[str, Any]]]:
+    """Real policy parents and actual Dataset/Suite statements in a rolled-back transaction.
+
+    Like the existing suite native guard fixture, this intentionally never commits
+    or claims the deferred twenty-source/environment completeness graph.
+    """
+    model = ModelPolicyDefinition(
+        name="0069 exact native model pin",
+        input_verification="observed_usage_reference_v2"
+        if usage_based
+        else "complete_chat_count_v1",
+    )
+    autonomy = AutonomyPolicyDefinition(name="0069 exact native autonomy pin")
+    references = {}
+    for route, definition in (("model-policies", model), ("autonomy-policies", autonomy)):
+        parent = await ctx.create(route)
+        response = await ctx.client.post(
+            f"/api/v1/{route}/{parent['id']}/versions",
+            json={
+                "expected_current_version": 0,
+                "definition": definition.model_dump(mode="json"),
+                "reason": "0069 isolated native suite regression",
+            },
+            headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+        )
+        assert response.status_code == 201, response.text
+        body = response.json()
+        references[definition.kind] = AssetVersionContract(
+            kind=definition.kind,
+            object_id=UUID(str(parent["id"])),
+            version=1,
+            checksum=body["checksum"],
+            scope=body["snapshot"]["scope"],
+        )
+    dataset_id, suite_id = uuid4(), uuid4()
+    dataset = EvaluationDatasetSnapshot(
+        dataset_id=dataset_id,
+        tenant_id=ctx.ids["tenant"],
+        organization_id=ctx.ids["organization"],
+        workspace_id=ctx.ids["workspace"],
+        version=1,
+        preset_checksum=PRESET_CHECKSUM,
+        fixtures=tuple(
+            VerifiedEvaluationFixture(
+                fixture_key=f.fixture_key,
+                source_version=f.version,
+                source_registration_id=uuid4(),
+                artifact=PayloadReference(
+                    artifact_id=uuid4(), artifact_version=1, checksum=f.checksum
+                ),
+                evidence_id=uuid4(),
+                source_read_id=uuid4(),
+                checksum=f.checksum,
+                size_bytes=f.byte_length,
+                media_type=f.media_type,
+                data_time=datetime.now(UTC),
+            )
+            for f in evaluation_preset().fixtures
+        ),
+    )
+    snapshot = EvaluationSuiteSnapshot(
+        suite_id=suite_id,
+        tenant_id=ctx.ids["tenant"],
+        organization_id=ctx.ids["organization"],
+        workspace_id=ctx.ids["workspace"],
+        version=1,
+        definition=EvaluationSuiteDefinition(
+            dataset=DatasetVersionReference(
+                dataset_id=dataset_id,
+                version=1,
+                checksum=payload_checksum(dataset.model_dump(mode="json")),
+            ),
+            candidate_position_key="file_verify",
+            model_policy=references["model_policy"],
+            autonomy_policy=references["autonomy_policy"],
+            environments=(
+                AssetVersionContract(
+                    kind="connector_environment",
+                    object_id=uuid4(),
+                    version=1,
+                    checksum="a" * 64,
+                    scope=references["model_policy"].scope,
+                ),
+            ),
+        ),
+        model_settings=model,
+        autonomy_settings=autonomy,
+        rules=evaluation_rules(usage_based=usage_based),
+    ).model_dump(mode="json")
+    snapshot["rules"]["scoring_code_checksum"] = code
+    rule_damage = {
+        "case_count": ("case_count", 59),
+        "rounds": ("complete_rounds", 2),
+        "routing": ("minimum_correct_routing", 8),
+        "hard_gate": ("hard_gate_failure_limit", 1),
+        "invalid_output": ("invalid_output_execution_limit", 1),
+        "decision_latency": ("decision_p95_seconds", 31),
+        "normal_latency": ("normal_case_p95_seconds", 91),
+        "automatic_cap": ("automatic_case_hard_cap_seconds", 301),
+        "budget": ("position_slice_budget_micros", 19000000),
+        "expectations": ("candidate_expectations_checksum", "f" * 64),
+    }
+    if damage is not None and damage in rule_damage:
+        field, value = rule_damage[damage]
+        snapshot["rules"][field] = value
+    elif damage in {"missing_code", "missing_profile"}:
+        del snapshot["rules"]["profile" if damage == "missing_profile" else "scoring_code_checksum"]
+    elif damage == "model":
+        snapshot["model_settings"]["input_verification"] = "complete_chat_count_v1"
+    elif damage == "dataset":
+        snapshot["definition"]["dataset"]["checksum"] = "f" * 64
+    elif damage is not None:
+        raise AssertionError("Unknown isolated suite damage")
+    params = {
+        "tenant": ctx.ids["tenant"],
+        "org": ctx.ids["organization"],
+        "workspace": ctx.ids["workspace"],
+        "owner": ctx.ids["owner"],
+        "dataset": dataset_id,
+        "dataset_key": str(dataset_id),
+        "suite": suite_id,
+        "suite_key": str(suite_id),
+        "model": references["model_policy"].object_id,
+        "autonomy": references["autonomy_policy"].object_id,
+        "dataset_body": json.dumps(dataset.model_dump(mode="json")),
+        "dataset_sha": payload_checksum(dataset.model_dump(mode="json")),
+        "suite_body": json.dumps(snapshot),
+        "suite_sha": payload_checksum(snapshot),
+    }
+    async with ctx.engine.connect() as connection:
+        transaction = await connection.begin()
+        try:
+            await connection.execute(
+                text(
+                    "INSERT INTO evaluation_datasets (id,tenant_id,organization_id,workspace_id,"
+                    "owner_principal_id,business_key,name,status,current_version) VALUES "
+                    "(:dataset,:tenant,:org,:workspace,:owner,:dataset_key,"
+                    "'0069 source seam','active',1)"
+                ),
+                params,
+            )
+            await connection.execute(
+                text(
+                    "INSERT INTO dataset_versions (tenant_id,dataset_id,version,snapshot,checksum,"
+                    "created_by,created_at) VALUES "
+                    "(:tenant,:dataset,1,CAST(:dataset_body AS jsonb),"
+                    ":dataset_sha,:owner,now())"
+                ),
+                params,
+            )
+            await connection.execute(
+                text(
+                    "INSERT INTO evaluation_suites (id,tenant_id,organization_id,workspace_id,"
+                    "owner_principal_id,business_key,name,status,current_version) VALUES "
+                    "(:suite,:tenant,:org,:workspace,:owner,:suite_key,'0069 rule pins','active',1)"
+                ),
+                params,
+            )
+            yield connection, params
+        finally:
+            await transaction.rollback()
+
+
+async def _insert_suite(connection: AsyncConnection, params: dict[str, Any]) -> None:
+    await connection.execute(
+        text(
+            "INSERT INTO suite_versions (tenant_id,suite_id,version,dataset_id,dataset_version,"
+            "model_policy_id,model_policy_version,autonomy_policy_id,autonomy_policy_version,"
+            "snapshot,checksum,created_by,created_at) VALUES "
+            "(:tenant,:suite,1,:dataset,1,:model,1,:autonomy,1,CAST(:suite_body AS jsonb),"
+            ":suite_sha,:owner,now())"
+        ),
+        params,
+    )
+
+
+@pytest.mark.parametrize(
+    "usage_based,code,accepted",
+    [
+        (False, LEGACY_CODE, True),
+        (True, EARLIEST_USAGE_CODE, True),
+        (True, MIGRATION.OLD_CODE, True),
+        (True, MIGRATION.NEW_CODE, True),
+        (False, EARLIEST_USAGE_CODE, False),
+        (False, MIGRATION.OLD_CODE, False),
+        (False, MIGRATION.NEW_CODE, False),
+        (True, LEGACY_CODE, False),
+        (True, "f" * 64, False),
+        (True, MIGRATION.NEW_CODE[:-1] + "0", False),
+    ],
+)
+async def test_actual_suite_insert_pins_legacy_and_three_usage_sources_to_the_exact_model(
+    policy_context: Context, usage_based: bool, code: str, accepted: bool
+) -> None:
+    async with _suite_statement_scope(policy_context, usage_based=usage_based, code=code) as (
+        connection,
+        params,
+    ):
+        if accepted:
+            await _insert_suite(connection, params)
+            assert (
+                await connection.scalar(
+                    text(
+                        "SELECT count(*) FROM suite_versions "
+                        "WHERE tenant_id=:tenant AND suite_id=:suite"
+                    ),
+                    params,
+                )
+                == 1
+            )
+        else:
+            with pytest.raises(
+                DBAPIError, match="suite identity, rules or exact policy/dataset"
+            ) as rejected:
+                async with connection.begin_nested():
+                    await _insert_suite(connection, params)
+            assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "case_count",
+        "rounds",
+        "routing",
+        "hard_gate",
+        "invalid_output",
+        "decision_latency",
+        "normal_latency",
+        "automatic_cap",
+        "budget",
+        "expectations",
+        "missing_code",
+        "missing_profile",
+        "model",
+        "dataset",
+    ],
+)
+async def test_actual_new_suite_source_does_not_relax_original_rules_or_exact_parent_pins(
+    policy_context: Context, damage: str
+) -> None:
+    async with _suite_statement_scope(
+        policy_context, usage_based=True, code=MIGRATION.NEW_CODE, damage=damage
+    ) as (connection, params):
+        with pytest.raises(
+            DBAPIError, match="suite identity, rules or exact policy/dataset"
+        ) as rejected:
+            async with connection.begin_nested():
+                await _insert_suite(connection, params)
+        assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
+
+
+async def test_actual_new_suite_history_blocks_downgrade_and_cannot_be_deleted_or_rewritten(
+    policy_context: Context,
+) -> None:
+    """Actual stored row under all statement triggers; deferred completeness is rolled back."""
+    async with _suite_statement_scope(
+        policy_context, usage_based=True, code=MIGRATION.NEW_CODE
+    ) as (connection, params):
+        await _insert_suite(connection, params)
+        row_query = text(
+            "SELECT to_jsonb(s) FROM suite_versions s WHERE tenant_id=:tenant AND suite_id=:suite"
+        )
+        source_query = text(
+            "SELECT prosrc FROM pg_proc "
+            "WHERE oid='public.gridcrew_suite_version_guard()'::regprocedure"
+        )
+        before, original = (
+            await connection.scalar(row_query, params),
+            await connection.scalar(source_query),
+        )
+        assert original == MIGRATION.updated_body()
+        for statement in (
+            MIGRATION.DOWNGRADE_GUARD,
+            "DELETE FROM suite_versions WHERE tenant_id=:tenant AND suite_id=:suite",
+            "UPDATE suite_versions SET checksum=repeat('f',64) "
+            "WHERE tenant_id=:tenant AND suite_id=:suite",
+            MIGRATION.DOWNGRADE_GUARD,
+        ):
+            with pytest.raises(DBAPIError) as rejected:
+                async with connection.begin_nested():
+                    if statement == MIGRATION.DOWNGRADE_GUARD:
+                        await connection.exec_driver_sql(statement)
+                    else:
+                        await connection.execute(text(statement), params)
+            assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
+            assert await connection.scalar(row_query, params) == before
+            assert await connection.scalar(source_query) == original
+
+
+async def test_actual_0069_ddl_roundtrip_preserves_function_identity_acl_and_suite_trigger() -> (
+    None
+):
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            catalog = text(
+                "SELECT oid::bigint,proowner::bigint,prolang::bigint,prosecdef,proleakproof,"
+                "provolatile,proparallel,proconfig,proacl::text,prosrc FROM pg_proc "
+                "WHERE oid='public.gridcrew_suite_version_guard()'::regprocedure"
+            )
+            triggers = text(
+                "SELECT oid,tgname,tgfoid,tgtype,tgenabled,tgdeferrable,tginitdeferred "
+                "FROM pg_trigger "
+                "WHERE tgfoid='public.gridcrew_suite_version_guard()'::regprocedure ORDER BY oid"
+            )
+            original = (await connection.execute(catalog)).one()
+            trigger_rows = (await connection.execute(triggers)).all()
+            assert len(trigger_rows) == 1 and trigger_rows[0].tgname == "trg_suite_version_guard"
+            old, new = MIGRATION.original_body(), MIGRATION.updated_body()
+            assert original[-1] == new
+            await connection.exec_driver_sql(MIGRATION.DOWNGRADE_GUARD)
+            await connection.exec_driver_sql(HELPER.replacement_sql(MIGRATION.FUNCTION, new, old))
+            reverted = (await connection.execute(catalog)).one()
+            assert reverted[:-1] == original[:-1] and reverted[-1] == old
+            assert (await connection.execute(triggers)).all() == trigger_rows
+            await connection.exec_driver_sql(HELPER.replacement_sql(MIGRATION.FUNCTION, old, new))
+            assert (await connection.execute(catalog)).one() == original
+            assert (await connection.execute(triggers)).all() == trigger_rows
+            with pytest.raises(DBAPIError, match="Unexpected original"):
+                async with connection.begin_nested():
+                    await connection.exec_driver_sql(
+                        HELPER.replacement_sql(MIGRATION.FUNCTION, old, new)
+                    )
+            assert (await connection.execute(catalog)).one() == original
+            await connection.rollback()
+    finally:
+        await engine.dispose()
