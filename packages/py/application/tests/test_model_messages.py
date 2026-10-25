@@ -24,7 +24,7 @@ from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 
 
-@pytest.mark.parametrize("version", [1, 2, 3])
+@pytest.mark.parametrize("version", [1, 2, 3, 4])
 def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
     f = MessageFixture()
     original = json.loads(f.compose())

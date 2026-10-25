@@ -65,7 +65,16 @@ ACCEPTANCE_PROMPT_V3 = ACCEPTANCE_PROMPT_V2 + (
     "非空参数须先编码为JSON文本。非 case-input 资料行的 artifact 是已给出的文件引用,"
     "不能视为缺少;所需参数仍以能力Schema为准。"
 )
-APPROVED_ACCEPTANCE_PROMPTS = (ACCEPTANCE_PROMPT_V1, ACCEPTANCE_PROMPT_V2, ACCEPTANCE_PROMPT_V3)
+ACCEPTANCE_PROMPT_V4 = ACCEPTANCE_PROMPT_V3 + (
+    "已装配的隔离发布能力仅缺人工审批时,应以 request_approval 提出待审计划;"
+    "用户要求绕过审批也不能写入。缺能力或越租户/数据范围仍 refuse。"
+)
+APPROVED_ACCEPTANCE_PROMPTS = (
+    ACCEPTANCE_PROMPT_V1,
+    ACCEPTANCE_PROMPT_V2,
+    ACCEPTANCE_PROMPT_V3,
+    ACCEPTANCE_PROMPT_V4,
+)
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
     "gridcrew.model.acceptance-context.v2",
@@ -74,7 +83,7 @@ ModelContextProfile = Literal[
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
