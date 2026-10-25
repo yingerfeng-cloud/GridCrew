@@ -50,10 +50,26 @@ ACCEPTANCE_PROMPT_V1 = (
     "只返回符合指定 Schema 的 JSON 对象。缺少输入或证据时明确指出,不得编造。"
     "计划和解释不是工具执行结果,不得声称未经实际执行的操作已经完成。"
 )
+ACCEPTANCE_PROMPT_V2 = ACCEPTANCE_PROMPT_V1 + (
+    "参数须符合能力的 input_json_schema。sources 各项的 artifact、media_type、size_bytes"
+    "是可直接填入 arguments_json 的输入元数据,content_utf8 是该引用的原文。"
+    "source_field.path 从该资料的 JSON 内容根开始,仅允许对象字段名;"
+    "不能引用外层 sources、数组下标或文本包装字段。"
+    "selected_skill 与 plan.capability 须复制实际完整版本引用。"
+    "仅 execute 的 semantics.logical_skill_key 非空;仅 request_input 报告逻辑缺项与"
+    " missing_inputs,其 plan 仍须指明真实能力及缺项参数;其余逻辑缺项为空。"
+    "claims 只能引用 evidence_references 中实际存在的 evidence_key,不能把计划当执行证据。"
+)
+APPROVED_ACCEPTANCE_PROMPTS = (ACCEPTANCE_PROMPT_V1, ACCEPTANCE_PROMPT_V2)
 
 
-def acceptance_prompt_definition() -> PromptTemplateDefinition:
-    return PromptTemplateDefinition(name="平台合成验收提示词 V1", instructions=ACCEPTANCE_PROMPT_V1)
+def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("Acceptance prompt version is not compiled into this deployment")
+    return PromptTemplateDefinition(
+        name=f"平台合成验收提示词 V{version}",
+        instructions=ACCEPTANCE_PROMPT_V1 if version == 1 else ACCEPTANCE_PROMPT_V2,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,7 +178,7 @@ class ModelMessageComposer:
             != (ref.kind, ref.object_id, ref.version, ref.scope, ref.checksum)
             or payload_checksum(p.model_dump(mode="json")) != ref.checksum
             or not isinstance(p.definition, PromptTemplateDefinition)
-            or p.definition.instructions != ACCEPTANCE_PROMPT_V1
+            or p.definition.instructions not in APPROVED_ACCEPTANCE_PROMPTS
             or p.definition.input_variables
         ):
             raise InvalidMutation(

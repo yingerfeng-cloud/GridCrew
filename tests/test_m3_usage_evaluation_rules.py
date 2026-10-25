@@ -325,3 +325,15 @@ def test_new_round_budget_regressions_are_visible_while_actual_billing_remains_u
     )
     assert round_regression(before, after)
     assert after.actual_round_budget == "unknown" and after.cost.actual_amount_cny is None
+
+
+def test_current_usage_scoring_source_has_an_exact_native_migration_pin() -> None:
+    from importlib import import_module
+
+    from gridcrew_application.evaluation_rules import evaluation_rules
+
+    migration = import_module("migrations.versions.0063_m3_guided_prompt_suite")
+    assert evaluation_rules(usage_based=True).scoring_code_checksum == migration.NEW_CODE
+    assert migration.OLD_CODE in migration.NEW_CHECK
+    assert migration.NEW_CODE in migration.NEW_CHECK
+    assert migration.original_body().count(migration.OLD_CHECK) == 1

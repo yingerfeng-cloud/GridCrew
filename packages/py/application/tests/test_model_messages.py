@@ -8,7 +8,13 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
-from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.model_messages import (
+    ACCEPTANCE_PROMPT_V1,
+    ACCEPTANCE_PROMPT_V2,
+    CompiledModelOutput,
+    ModelMessageComposer,
+    acceptance_prompt_definition,
+)
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.model_sending import ModelInputTokenCount
@@ -17,6 +23,39 @@ from pydantic import ValidationError
 
 from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
+    f = MessageFixture()
+    original = json.loads(f.compose())
+    definition = acceptance_prompt_definition(version=1 if version == 1 else 2)
+    snapshot = f.prompt.snapshot.model_copy(update={"definition": definition})
+    f.prompt = RuntimePolicyVersionRecord(
+        snapshot, payload_checksum(snapshot.model_dump(mode="json"))
+    )
+    f.rebind()
+    frames = json.loads(f.compose())
+    system = json.loads(frames[0]["content"])
+    assert system["instructions"] == (
+        ACCEPTANCE_PROMPT_V1 if version == 1 else ACCEPTANCE_PROMPT_V2
+    )
+    assert frames[1] == original[1]
+    assert system["output_json_schema"] == json.loads(original[0]["content"])["output_json_schema"]
+    # Guidance cannot become a free-text egress bypass, even with a matching new hash.
+    changed = snapshot.model_copy(
+        update={
+            "definition": definition.model_copy(
+                update={"instructions": definition.instructions + "x"}
+            )
+        }
+    )
+    f.prompt = RuntimePolicyVersionRecord(
+        changed, payload_checksum(changed.model_dump(mode="json"))
+    )
+    f.rebind()
+    with pytest.raises(InvalidMutation, match="pinned synthetic acceptance prompt"):
+        f.compose()
 
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])

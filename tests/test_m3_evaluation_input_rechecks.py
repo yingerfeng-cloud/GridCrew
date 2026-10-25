@@ -14,18 +14,44 @@ from gridcrew_application.evaluation_input_rechecks import (
 )
 from gridcrew_application.model_call_identity import model_request_hash
 from gridcrew_application.model_input_exports import classify_model_input
+from gridcrew_application.model_messages import acceptance_prompt_definition
 from gridcrew_application.model_repairs import repair_messages
+from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_contracts.evaluation_inputs import (
     HistoricalChatCounterProfile,
     HistoricalInputTokenRecount,
 )
 from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_contracts.model_repairs import ModelRepairDocument
+from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
 
 from tests.fixtures.m3_input_rechecks import DeclaredHistoricalCounter, counter_inventory
 from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_original_and_guided_pinned_prompts_remain_independently_observable(version: int) -> None:
+    f = MessageFixture()
+    snapshot = f.prompt.snapshot.model_copy(
+        update={"definition": acceptance_prompt_definition(version=1 if version == 1 else 2)}
+    )
+    f.prompt = RuntimePolicyVersionRecord(
+        snapshot, payload_checksum(snapshot.model_dump(mode="json"))
+    )
+    f.rebind()
+    case = classify_model_input(f.sources[0]).case_id
+    assert case is not None
+    frames = json.loads(f.compose())
+    original = observe_input_boundary(f.request, f.compose(), case)
+    assert original.verification == "source_text_verified" and not original.violations
+    system = json.loads(frames[0]["content"])
+    system["instructions"] += "unapproved extra instructions"
+    frames[0]["content"] = json.dumps(system)
+    changed = observe_input_boundary(f.request, json.dumps(frames).encode(), case)
+    assert changed.violations == ("system_instructions",)
+    assert changed.verification == "violation_observed"
 
 
 def test_no_profile_substitution_or_silent_text_counter_fallback() -> None:

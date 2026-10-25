@@ -87,6 +87,8 @@ async def test_suite_cannot_register_client_claimed_pass_without_exact_rules(
         (True, "other_policy", False),
         (True, "missing_profile", False),
         (True, "case_count", False),
+        (True, "previous_usage_code", True),
+        (False, "previous_usage_code", False),
     ],
 )
 async def test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model(
@@ -197,6 +199,10 @@ async def test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_m
         snapshot["rules"].pop("profile")
     elif change == "case_count":
         snapshot["rules"]["case_count"] = 59
+    elif change == "previous_usage_code":
+        snapshot["rules"]["scoring_code_checksum"] = (
+            "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c507dca0d"
+        )
     async with ctx.engine.connect() as connection:
         transaction = await connection.begin()
         params = {

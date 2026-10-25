@@ -32,7 +32,10 @@ from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
 from gridcrew_application.model_input_exports import classify_model_input
-from gridcrew_application.model_messages import ACCEPTANCE_PROMPT_V1, ModelMessageTokenCounter
+from gridcrew_application.model_messages import (
+    APPROVED_ACCEPTANCE_PROMPTS,
+    ModelMessageTokenCounter,
+)
 from gridcrew_application.position_blueprints import platform_position_templates
 
 
@@ -188,7 +191,7 @@ def observe_input_boundary(
                 if estimated_contexts_enabled is True
                 else {"gridcrew.model.acceptance-context.v1"}
             )
-            or system.get("instructions") != ACCEPTANCE_PROMPT_V1
+            or system.get("instructions") not in APPROVED_ACCEPTANCE_PROMPTS
         ):
             violations.add("system_instructions")
         roles = [
