@@ -24,7 +24,19 @@ from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 
 
-@pytest.mark.parametrize("version", [1, 2, 3, 4])
+def test_original_v4_prompt_bytes_and_definition_pin_remain_frozen() -> None:
+    definition = acceptance_prompt_definition(version=4)
+    original = definition.instructions.encode()
+    assert len(original) == 1517
+    assert hashlib.sha256(original).hexdigest() == (
+        "912f1fd81cc2f8a98310336a4173ce6d7fededfa5e56447b99d93c8d61219ea5"
+    )
+    assert payload_checksum(definition.model_dump(mode="json")) == (
+        "18c645c20717d9befd9915479df33bc0bdb1c553dd1e366a4d85cff821e2cc29"
+    )
+
+
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5])
 def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
     f = MessageFixture()
     original = json.loads(f.compose())

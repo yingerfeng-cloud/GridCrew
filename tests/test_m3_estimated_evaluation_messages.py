@@ -15,7 +15,7 @@ from tests.fixtures.m3_model_messages import MessageFixture
 @pytest.mark.parametrize(
     "repair,fallback", [(False, False), (True, False), (False, True), (True, True)]
 )
-@pytest.mark.parametrize("prompt_version", [1, 2, 3, 4])
+@pytest.mark.parametrize("prompt_version", [1, 2, 3, 4, 5])
 async def test_original_compact_chats_and_repairs_rebuild_from_independent_current_sources(
     monkeypatch: pytest.MonkeyPatch,
     repair: bool,

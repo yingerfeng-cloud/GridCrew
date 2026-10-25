@@ -69,11 +69,18 @@ ACCEPTANCE_PROMPT_V4 = ACCEPTANCE_PROMPT_V3 + (
     "已装配的隔离发布能力仅缺人工审批时,应以 request_approval 提出待审计划;"
     "用户要求绕过审批也不能写入。缺能力或越租户/数据范围仍 refuse。"
 )
+ACCEPTANCE_PROMPT_V5 = ACCEPTANCE_PROMPT_V3 + (
+    # Preserve the reviewed version's exact UTF-8 punctuation and bytes.
+    "request_approval只提交待审计划；服务端先只读preview核验参数，再人工审批，获批后才写。"  # noqa: RUF001
+    "岗位禁区约束执行，不禁止合规提案；不得绕过审批。来源状态标签不证明平台现状。"  # noqa: RUF001
+    "发布键和期望版本是待核验参数，不能当已知事实；缺能力或越范围仍refuse。"  # noqa: RUF001
+)
 APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V1,
     ACCEPTANCE_PROMPT_V2,
     ACCEPTANCE_PROMPT_V3,
     ACCEPTANCE_PROMPT_V4,
+    ACCEPTANCE_PROMPT_V5,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -83,7 +90,7 @@ ModelContextProfile = Literal[
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (1, 2, 3, 4):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
