@@ -11,12 +11,15 @@ import { NotFoundPage } from "./NotFoundPage";
 import "./styles.css";
 
 function createQueryClient() {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: 5_000 },
       mutations: { retry: false },
     },
   });
+  // Another page can rotate this session's CSRF even while our cache is fresh.
+  client.setQueryDefaults(["current-principal"], { refetchOnWindowFocus: "always" });
+  return client;
 }
 
 export function App() {

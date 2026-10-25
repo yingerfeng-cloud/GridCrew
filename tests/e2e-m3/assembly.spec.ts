@@ -296,6 +296,13 @@ for (const role of roleKeys) {
         await secureMutation(competingResponse, 2);
         expect(competing.current_revision).toBe(3);
 
+        const refocusing = mutation(page, "GET", "/api/v1/me");
+        await page.bringToFront();
+        // Headless Chromium keeps tabs visible; supply the page-return event.
+        await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+        const refocused = await body(await refocusing, 200);
+        expect(refocused.principal_id).toBe(profile.principal_id);
+        expect(refocused.selected_tenant_id).toBe(profile.tenant_id);
         const staleValue = `${escalationValue.trim()}\n${runKey}：未保存的旧修订编辑。`;
         await region
           .getByRole("textbox", { name: "需要升级处理的情况", exact: true })

@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { focusManager } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../src/App";
@@ -451,6 +452,53 @@ describe("App", () => {
     expect(approvalCall?.[1]).toMatchObject({
       headers: { "X-CSRF-Token": "csrf-token" },
     });
+  });
+
+  it("refreshes the session on a quick return to the page and preserves unsaved input", async () => {
+    const successful = installSuccessfulApi() as unknown as (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    let sessionReads = 0;
+    const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/api/v1/me")) {
+        sessionReads++;
+        return Promise.resolve(
+          jsonResponse({ ...currentPrincipal, csrf_token: `csrf-page-${sessionReads}` }),
+        );
+      }
+      return successful(input, init);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.pushState({}, "", "/account");
+    render(<App />);
+    await screen.findByText(`任务 ${taskId} · 第 1 轮`);
+    const reason = screen.getByRole("textbox", { name: "审批原因" });
+    fireEvent.change(reason, { target: { value: "切回页面后保留这份未提交的意见" } });
+    expect(sessionReads).toBe(1);
+    try {
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+      await waitFor(() => expect(sessionReads).toBe(2));
+      expect(reason).toHaveValue("切回页面后保留这份未提交的意见");
+      fireEvent.click(screen.getByRole("button", { name: "提交审批命令" }));
+      await screen.findByText("最近命令回执");
+      const writes = fetchMock.mock.calls.filter(
+        ([input, init]) =>
+          typeof input === "string" &&
+          input.endsWith(`/api/v1/approvals/${approvalId}/rounds/1/decisions`) &&
+          init?.method === "POST",
+      );
+      expect(writes).toHaveLength(1);
+      expect(writes[0]?.[1]).toMatchObject({
+        headers: { "X-CSRF-Token": "csrf-page-2" },
+      });
+    } finally {
+      focusManager.setFocused(undefined);
+    }
   });
 
   it("submits a pending input revision with CSRF and keeps its receipt separate", async () => {

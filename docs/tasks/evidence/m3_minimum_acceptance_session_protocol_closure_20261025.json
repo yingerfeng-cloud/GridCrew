@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "505a086cef45e226b31daee514b9816cc04623d4",
+  "current_python_source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+  "status": "complete_original_software_failed_once_fixture_repaired_native_and_web_passed_not_M3_acceptance",
+  "changed_source_files": [
+    "apps/web/src/App.tsx",
+    "apps/web/tests/App.test.tsx",
+    "tests/e2e-m3/assembly.spec.ts",
+    "tests/test_m3_evaluation_timings.py"
+  ],
+  "runtime_python_migration_dependency_changes": false,
+  "frontend_source_sha256": {
+    "apps/web/src/App.tsx": "ae816a705227bea4424297326c0f153e7adea17a43b48e1d6a235857f86b007c",
+    "apps/web/tests/App.test.tsx": "e556670e27130fc3f8944156238ac20abd905ac30cd50533259ce81896ec440c",
+    "tests/e2e-m3/assembly.spec.ts": "abf6efd45d5fb4b86236c179535d5533286360d3cb9550f972ba3bc23abcbf9a"
+  },
+  "complete_original_software": {
+    "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+    "required": 9438,
+    "passed": 9437,
+    "failed": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "scope_exact_no_duplicates": true,
+    "strict_gate_passed": false,
+    "failed_case_ids": [
+      "tests/test_m3_evaluation_timings.py::test_physical_run_gap_is_automatic_and_missing_run_clock_is_unknown"
+    ],
+    "aggregate": {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-software-balanced-final/actual-results-failed.json",
+      "sha256": "03e750e4a63606cf3cc6025dd9691278fea3b6bf18e9dba820ff4f36125bc063"
+    },
+    "scope_verification": {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-software-balanced-final/complete-failed-scope.json",
+      "sha256": "7370fcb9a069dfb65546104e0e010cd985aa650659ecff99bf6269e0cea36071"
+    },
+    "components": [
+      {
+        "group": 0,
+        "cases": 3153,
+        "passed": 3152,
+        "failed": 1,
+        "duration_seconds": 3043.224,
+        "report": {
+          "path": ".tools/m3-minimum-acceptance-20261024/full-software-balanced-final/group-0/actual-results.json",
+          "sha256": "37858a9700acbb6adfb032b6c3215a9caa588e0ce8dffd44db6a2d4757b9bc67"
+        },
+        "wrapper": {
+          "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-balanced-software-0/result.json",
+          "sha256": "0f6468df0b57704ac3a31fa17751df973f5857de7530b7d96af25808ba845fb6"
+        }
+      },
+      {
+        "group": 1,
+        "cases": 3252,
+        "passed": 3252,
+        "failed": 0,
+        "duration_seconds": 2019.408,
+        "report": {
+          "path": ".tools/m3-minimum-acceptance-20261024/full-software-balanced-final/group-1/actual-results.json",
+          "sha256": "bfc793aae09a7bf7a3e3d5a7c7ab96c531c203c07d519c92d80919865fc302d6"
+        },
+        "wrapper": {
+          "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-balanced-software-1/result.json",
+          "sha256": "e595daaf0f06086ae40897eb92abf7bfe9b5a21032a74af35409911389e6c4e9"
+        }
+      },
+      {
+        "group": 2,
+        "cases": 3033,
+        "passed": 3033,
+        "failed": 0,
+        "duration_seconds": 2430.881,
+        "report": {
+          "path": ".tools/m3-minimum-acceptance-20261024/full-software-balanced-final/group-2/actual-results.json",
+          "sha256": "edbd9865377412d54c9c4751852802cd20e280968ae13a9870013114a9a5c20b"
+        },
+        "wrapper": {
+          "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-balanced-software-2/result.json",
+          "sha256": "0effbc027d075d8b9a8132077a4f66f8edddbbaf90e059629721a5968432a18f"
+        }
+      }
+    ]
+  },
+  "canonical_timing_repair": {
+    "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+    "passed": 19,
+    "report": {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-timing-input-canonical-repair/actual-results.json",
+      "sha256": "71b72dde10e8f810cfded61e7287957d3b689dd7d7d3fd75a1aad0edafa521d2"
+    },
+    "verified": {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-timing-input-canonical-repair/verified.json",
+      "sha256": "3037b454ae22a86c93bb5158289b9f02c004b7c518542f166ff222f8162d2c4f"
+    },
+    "all_original_case_ids_preserved": true,
+    "repair": "Timing-only synthesized Runs explicitly omit original start/continued input rather than inherit another execution identity. Original gap and missing-clock assertions retained."
+  },
+  "local_native_protocol": {
+    "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+    "passed": 267,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "verified": {
+      "path": ".tools/m3-minimum-acceptance-20261024/local-native-protocol-repaired/verified.json",
+      "sha256": "e7202d29a4d888ad0091ae9e7d46e6fc9ce14ce3687ebfb3df56c1cbc6db684f"
+    },
+    "report": {
+      "path": ".tools/m3-minimum-acceptance-20261024/local-native-protocol-repaired/actual-results.json",
+      "sha256": "69af31eeed8d0e9ba390923e62762e56a6c8839ebf72fa177646c3b5aac12a71"
+    },
+    "real_owned_loopback_temporal_http_and_sqlite": true,
+    "real_provider_or_business_database_acceptance": false
+  },
+  "web_full": {
+    "files": 50,
+    "passed_assertion_entries": 518,
+    "failed": 0,
+    "pending": 0,
+    "unique_display_names": 504,
+    "parameterized_display_names_can_repeat": true,
+    "report": {
+      "path": ".tools/m3-minimum-acceptance-20261024/page-return-web-full.json",
+      "sha256": "047fb4b7d0f14ae83c3a73af98c722963b2652c2ea8fafee4546f68800d99c9a"
+    },
+    "all_front_files_unchanged_since_capture": true
+  },
+  "browser_session": {
+    "summary": {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-multipage-focus-event-refresh/summary.json",
+      "sha256": "b028b038229d48962fc11b40ea825ca2baea6d897ce6079956dd69b3a940d687"
+    },
+    "actual_results": {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-multipage-focus-event-refresh/actual-results.json",
+      "sha256": "096191b35803510fa99e6b55225bfb5b41bb8974522f2a9eca33478d144e8fd2"
+    },
+    "launch": {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-multipage-focus-event-refresh/launch.json",
+      "sha256": "954cee6179328b1a97c13055a1d48543994a5bff9d978c00658235ef3751d96a"
+    },
+    "real_browser_UI_session_API": true,
+    "page_return_event": "explicit_visibilitychange_input_for_headless_Chromium",
+    "native_tab_visibility_change_proven": false,
+    "full_three_role_assembly_proven": false,
+    "session_revoked": true,
+    "credential_file_retained": false
+  },
+  "passing_checks": [
+    {
+      "label": "m3-timing-input-canonical-repair",
+      "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-timing-input-canonical-repair/result.json",
+        "sha256": "198d87bad0315e84512e0da19dc0e011f311f86025043366da5346442d4d80d7"
+      }
+    },
+    {
+      "label": "m3-page-return-timing-types",
+      "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-timing-types/result.json",
+        "sha256": "98d84c9805a550eff543f4d81e9c0e809c3b86f9734f7b56357f8ed483417181"
+      }
+    },
+    {
+      "label": "m3-timing-input-source-style",
+      "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-timing-input-source-style/result.json",
+        "sha256": "baa5446359d43abcd13e467b08e8c9e8d0988d76d8bdd5748927c30d3936c2a2"
+      }
+    },
+    {
+      "label": "m3-timing-input-source-format",
+      "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-timing-input-source-format/result.json",
+        "sha256": "630325aebf24f7f8623641ff7704d17f1f59186c1e21c850e1b30aabe03a82d3"
+      }
+    },
+    {
+      "label": "m3-page-return-web-full",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-full/result.json",
+        "sha256": "d6dfc1d9eed2046d7c96f16a0def5f72eb34a0b56713ac67fae65ac3d83c7c0a"
+      }
+    },
+    {
+      "label": "m3-page-return-web-types-final",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-types-final/result.json",
+        "sha256": "e45c8890b386e1da14f04c552a692a96bb71e2f4248ba5cbfcbcb0d3ab245907"
+      }
+    },
+    {
+      "label": "m3-page-return-web-lint-final",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-lint-final/result.json",
+        "sha256": "a8b39af69b3a758504f88728739e1b52a264a1a6b487b886f87ba035e31a73b6"
+      }
+    },
+    {
+      "label": "m3-page-return-browser-types",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-browser-types/result.json",
+        "sha256": "154cf2fcae9eed6ebab69a055b6605c8e21e84245710ff29649996efa4bfa0ad"
+      }
+    },
+    {
+      "label": "m3-page-return-browser-lint",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-browser-lint/result.json",
+        "sha256": "4f7576893cf364e7ebb91caa1abc28076ccd993fc918de2eeaa34dc59576f4f0"
+      }
+    },
+    {
+      "label": "m3-page-return-format-final",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-format-final/result.json",
+        "sha256": "e91af07b3eed3c5177ca0ea58e6c79dc9d68c127821b13c3b94bc016b69861cb"
+      }
+    },
+    {
+      "label": "m3-page-return-web-build-direct",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-build-direct/result.json",
+        "sha256": "d9b4d60b7ad519b8c09f1c9faee42290fd21e7bbedeeffb77e9b43570036b4e2"
+      }
+    },
+    {
+      "label": "m3-page-return-browser-discovery-direct",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-browser-discovery-direct/result.json",
+        "sha256": "85dd3cd53dabfaabd3b91d0a35ce762694e146b7ac420d12e57bcc314fee294c"
+      }
+    },
+    {
+      "label": "m3-browser-focus-event-refresh",
+      "source_sha256": "f06ffa3e29f06067df05fbb88847014129972f90e2a0dc3bb3fdfcb782df569c",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-browser-focus-event-refresh/result.json",
+        "sha256": "8d9c6561461b90f34626ca127f0ff221c106743b431e620a5c6a3fb5cd71aa48"
+      }
+    },
+    {
+      "label": "m3-session-timing-permission-offline",
+      "source_sha256": "0f5154ebb9e4a40d0d917797e9707b99f8464a85085211dc4d1cc84354ed1078",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-session-timing-permission-offline/result.json",
+        "sha256": "0f7fbc472c629c6ecc5b302d76b1c7fe097b611bbb69f6578dfd83ba1b858616"
+      }
+    }
+  ],
+  "retained_failures": [
+    {
+      "label": "m3-browser-multipage-session-baseline",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-browser-multipage-session-baseline/result.json",
+        "sha256": "6480b5846b0e3406212735e468051dc299d9b54b8c782799e24a1d04cfdb9448"
+      }
+    },
+    {
+      "label": "m3-page-return-regression-before",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-regression-before/result.json",
+        "sha256": "ce54e0bec83d53cd4db54c9badaf65bcf9a3ef18d9784502aa57b8e8722eb782"
+      }
+    },
+    {
+      "label": "m3-page-return-regression-before-v2",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-regression-before-v2/result.json",
+        "sha256": "99dd734ae3cc49ccbc0a38c633d98cf01aaec805cba0511a335f1730cf9cbb21"
+      }
+    },
+    {
+      "label": "m3-browser-multipage-session-refresh",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-browser-multipage-session-refresh/result.json",
+        "sha256": "12ca105a9f3b0739a2a9cd10b2ae7de8bfe438bedc7889dc2ef78e4aa109e3f8"
+      }
+    },
+    {
+      "label": "m3-browser-native-focus-refresh",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-browser-native-focus-refresh/result.json",
+        "sha256": "728b1259cdab42db04e0ad469874fe14cb10af7aa5af0c890896911cfebb66c6"
+      }
+    },
+    {
+      "label": "m3-page-return-web-types",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-types/result.json",
+        "sha256": "faba3b808274b62967eca807c8563d02e1e52bde9054b3dd19f80f12fec31038"
+      }
+    },
+    {
+      "label": "m3-page-return-web-lint",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-lint/result.json",
+        "sha256": "a63c0fa89f252de05fc4d25afe347941c5a904352a6efb4e4de7111ac896920d"
+      }
+    },
+    {
+      "label": "m3-page-return-web-lint-v2",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-lint-v2/result.json",
+        "sha256": "0f50375aac4738066f3f5fb2226e37cd56dd2458def0b9aa5eec66f60b40b6ab"
+      }
+    },
+    {
+      "label": "m3-page-return-web-build",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-web-build/result.json",
+        "sha256": "51c788baca78c99dc8252944c9aa406301389edcee1a4a67c2bf8507b3077e42"
+      }
+    },
+    {
+      "label": "m3-page-return-browser-discovery",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-page-return-browser-discovery/result.json",
+        "sha256": "d2e7a3f8926cbbe1ce544d65db75dec7a7bc810900fa62c6018a3dcbbc178097"
+      }
+    }
+  ],
+  "prior_data_readback": {
+    "reference": {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-browser-session-protocol-checkpoint.json",
+      "sha256": "c516a4c7a34cf572b8c10d7d9db5763f6cf4b7b920613cd481a141bf69fc33d7"
+    },
+    "ordinary_model_operations": 0,
+    "old_failed_rows_byte_preserved": true,
+    "held_cny": "17",
+    "settled_cny": "0",
+    "official_billed_actual": "unknown",
+    "observed_before_test_only_python_repair": true
+  },
+  "offline_runtime_plan": {
+    "plan": {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-session-timing-final/runtime/plan.json",
+      "sha256": "0a7f2b4e810369fd593face188f10e015207da98ca1ac09b535b74121423005d"
+    },
+    "activated": false,
+    "services_or_models_started": false
+  },
+  "pending_permission_continuation": {
+    "script": {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepare_export_authorized_candidate_session_timing.py",
+      "sha256": "a74a5c34cdcb89688058769dbc045cb62b2c85b9fd8521fe1ba6743b58546fef"
+    },
+    "provenance": {
+      "path": ".tools/m3-minimum-acceptance-20261024/permission-session-timing-provenance.json",
+      "sha256": "9e73a736cd317662146a767c84b50d11c4e8c70645f24e7f39fe7c3216b846bb"
+    },
+    "api_bodies_and_operations_unchanged": true,
+    "persistent_mutations_executed": false,
+    "original_user_confirmation_pending": true
+  },
+  "qualified_case_runs": 0,
+  "required_qualified_case_runs": 720,
+  "full_software_for_repaired_source_passed": false,
+  "s7_passed": false,
+  "m3_accepted": false,
+  "s8_authorized": false
+}
