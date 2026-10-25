@@ -16,6 +16,7 @@ from gridcrew_application import (
     InvalidMutation,
 )
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.model_budget import BudgetExhausted
 from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_models import (
@@ -151,9 +152,7 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
                 state="claimed",
                 first_run_id="unexecuted-budget-fixture",
                 attempt_count=0,
-                external_receipt={"profile": "gridcrew.model.preparation.v2"}
-                if calculation
-                else None,
+                external_receipt=None,
             )
             for identity in operations
         )
@@ -208,6 +207,80 @@ async def test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_histor
         rows = tuple((await session.scalars(select(ModelBudgetAccount))).all())
         assert all(row.held_amount == Decimal("0.8") and row.settled_amount == 0 for row in rows)
     original = await ledger.reserve(ctx.ids["tenant"], admitted[0], request_hash, Decimal("0.4"))
+    if calculation:
+        # Native bookkeeping/quote graph fixture, not supplier access or price proof.
+        # Only the admitted operation has real funds and may acquire a preparation.
+        pins = []
+        async with sessions() as session, session.begin():
+            for target_key in ("synthetic-sql-primary", "synthetic-sql-backup"):
+                target = {"target_key": target_key}
+                access, price = uuid4(), uuid4()
+                access_doc = {"target": target, "synthetic_bookkeeping_fixture": True}
+                price_doc = {
+                    "profile": "gridcrew.model.public-reference-price.v1",
+                    "target": target,
+                    "access_evidence_checksum": payload_checksum(access_doc),
+                    "status": "public_reference_only",
+                    "account_price_verified": False,
+                    "account_billing_verified": False,
+                    "synthetic_bookkeeping_fixture": True,
+                }
+                for identity, kind, source, doc in (
+                    (access, "model_account_access_v1", "synthetic SQL access fixture", access_doc),
+                    (
+                        price,
+                        "model_public_reference_price_v1",
+                        "gridcrew.model.public-reference-price.v1",
+                        price_doc,
+                    ),
+                ):
+                    session.add(
+                        Evidence(
+                            id=identity,
+                            tenant_id=ctx.ids["tenant"],
+                            organization_id=ctx.ids["organization"],
+                            workspace_id=ctx.ids["workspace"],
+                            source_kind=kind,
+                            source=source,
+                            checksum=payload_checksum(doc),
+                            verification_status="verified",
+                            verification_details=doc,
+                            schema_version=1,
+                            actor_id=ctx.ids["owner"],
+                            correlation_id="synthetic-preparation-budget-fixture",
+                            trace_id="a" * 32,
+                        )
+                    )
+                pins.append(
+                    {
+                        "target": target,
+                        "access_evidence_id": str(access),
+                        "access_evidence_checksum": payload_checksum(access_doc),
+                        "price_evidence_id": str(price),
+                        "price_evidence_checksum": payload_checksum(price_doc),
+                    }
+                )
+            operation = await session.get(ActivityOperation, (ctx.ids["tenant"], admitted[0]))
+            assert operation is not None
+            operation.external_receipt = {
+                "profile": "gridcrew.model.preparation.v2",
+                "tenant_id": str(ctx.ids["tenant"]),
+                "task_id": str(task_id),
+                "operation_id": str(admitted[0]),
+                "request_hash": request_hash,
+                "reservation_id": str(original.id),
+                "amount_cny": "0.4",
+                "quote_pins": pins,
+                "messages_checksum": "a" * 64,
+                "estimate_profiles": ["gridcrew.model.visible-utf8-estimate.v1"] * 2,
+                "estimate_checksums": ["b" * 64, "c" * 64],
+            }
+            operation.result_digest = payload_checksum(operation.external_receipt)
+        with pytest.raises(DBAPIError, match="model preparation is immutable"):
+            async with sessions() as session, session.begin():
+                operation = await session.get(ActivityOperation, (ctx.ids["tenant"], admitted[0]))
+                assert operation is not None
+                operation.external_receipt = None
     assert await ledger.mark_sending(ctx.ids["tenant"], admitted[0], request_hash)
     assert not await ledger.mark_sending(ctx.ids["tenant"], admitted[0], request_hash)
     assert (

@@ -68,12 +68,16 @@ def _input_graph_rows(version: int) -> dict[str, Any]:
         "a": {
             "number": 1,
             "fence": 1,
+            "target_key": "synthetic-test-target",
             "sent_at": "2026-10-25T01:00:01Z",
             "lease_until": "2026-10-25T01:01:00Z",
         },
         "c": {
             "request_hash": "a" * 64,
-            "request_body": {"max_input_tokens": 8000},
+            "request_body": {
+                "max_input_tokens": 8000,
+                "context": {"actor_principal_id": str(uuid4())},
+            },
             "deadline": "2026-10-25T01:02:00Z",
         },
         "o": {
@@ -83,7 +87,7 @@ def _input_graph_rows(version: int) -> dict[str, Any]:
                 "messages_checksum": "d" * 64,
             }
         },
-        "t": {"organization_id": organization, "workspace_id": workspace},
+        "t": {"id": str(uuid4()), "organization_id": organization, "workspace_id": workspace},
         "e": {
             "id": evidence,
             "organization_id": organization,
@@ -98,11 +102,22 @@ def _input_graph_rows(version: int) -> dict[str, Any]:
             "service_or_model_version": "synthetic-model",
             "verification_details": details,
         },
-        "p": {"snapshot": {"definition": {"input_verification": "observed_usage_reference_v2"}}},
+        "p": {
+            "snapshot": {
+                "definition": {
+                    "input_verification": "observed_usage_reference_v2",
+                    "max_repairs": 1,
+                }
+            }
+        },
     }
 
 
-async def _native_input_graph_rejects(rows: dict[str, Any]) -> bool:
+async def _native_input_graph_rejects(
+    rows: dict[str, Any],
+    repair_evidence: list[dict[str, Any]] | None = None,
+    source_receipts: list[dict[str, Any]] | None = None,
+) -> bool:
     """Evaluate the installed trigger's exact predicate using native composite types.
 
     This is SQL content/clock validation; FK/transaction guards and the real
@@ -132,14 +147,22 @@ async def _native_input_graph_rejects(rows: dict[str, Any]) -> bool:
                 "p": "model_policy_versions",
             }
             sources = " CROSS JOIN ".join(
-                f"jsonb_populate_record(NULL::{table}, CAST(:{alias} AS jsonb)) {alias}"
+                f"jsonb_populate_record(NULL::public.{table}, CAST(:{alias} AS jsonb)) {alias}"
                 for alias, table in tables.items()
             )
             result = await connection.scalar(
                 text(
-                    "SELECT " + predicate + " FROM " + sources  # noqa: S608 -- installed DDL, fixed tables
+                    "WITH evidence AS (SELECT * FROM jsonb_populate_recordset("  # noqa: S608 -- fixed DDL
+                    "NULL::public.evidence, CAST(:repair_evidence AS jsonb))), "
+                    "model_call_receipts AS (SELECT * FROM jsonb_populate_recordset("
+                    "NULL::public.model_call_receipts, CAST(:source_receipts AS jsonb))) "
+                    "SELECT " + predicate + " FROM " + sources
                 ),
-                {key: json.dumps(value) for key, value in rows.items()},
+                {
+                    **{key: json.dumps(value) for key, value in rows.items()},
+                    "repair_evidence": json.dumps(repair_evidence or []),
+                    "source_receipts": json.dumps(source_receipts or []),
+                },
             )
             assert type(result) is bool
             return result
@@ -284,6 +307,184 @@ async def test_native_estimated_input_cannot_claim_counting_or_change_fixed_meas
     else:
         estimate["estimator_checksum"] = "invalid"
     assert await _native_input_graph_rejects(rows) is True
+
+
+def _estimated_repair_graph_rows() -> tuple[
+    dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]
+]:
+    """Synthetic native SQL metadata, not a real validation, repair or execution permit."""
+    rows = _input_graph_rows(2)
+    rows["a"].update(number=2, fence=2)
+    details = rows["e"]["verification_details"]
+    details.update(attempt=2, fence=2)
+    details["input_estimate"]["messages_checksum"] = "f" * 64
+    tenant, call, task = rows["b"]["tenant_id"], rows["b"]["call_id"], rows["t"]["id"]
+    repair, validation, receipt, collector = (str(uuid4()) for _ in range(4))
+    identity = {"run_generation": 1, "input_revision": 1, "context_checksum": "1" * 64}
+    source = {
+        "evidence_id": validation,
+        "evidence_checksum": "2" * 64,
+        "receipt_id": receipt,
+        "call_id": call,
+        "result": "invalid",
+        "reason_code": "agent.structure.schema_validation",
+        "identity": identity,
+    }
+    common = {
+        "tenant_id": tenant,
+        "organization_id": rows["t"]["organization_id"],
+        "workspace_id": rows["t"]["workspace_id"],
+        "verification_status": "verified",
+        "schema_version": 1,
+        "actor_id": collector,
+    }
+    bound = "2026-10-25T00:59:59Z"
+    checked = "2026-10-25T00:59:58Z"
+    repair_row = {
+        **common,
+        "id": repair,
+        "source_kind": "model_structured_repair_v1",
+        "source": "gridcrew.model.structured-repair.v1",
+        "request_id": repair,
+        "service_or_model_version": "3" * 64,
+        "data_time": bound,
+        "verification_details": {
+            "profile": "gridcrew.model.structured-repair.v1",
+            "tenant_id": tenant,
+            "call_id": call,
+            "task_id": task,
+            "request_hash": "a" * 64,
+            "attempt": 2,
+            "fence": 2,
+            "target_key": "synthetic-test-target",
+            "collector_id": collector,
+            "checker_checksum": "3" * 64,
+            "candidate_checksum": "4" * 64,
+            "bound_at": bound,
+            "source_attempt": 1,
+            "source": source,
+        },
+    }
+    validation_row = {
+        **common,
+        "id": validation,
+        "source_kind": "agent_decision_validation_v1",
+        "source": "gridcrew.agent-runtime.decision-validation.v1",
+        "request_id": validation,
+        "checksum": "2" * 64,
+        "data_time": checked,
+        "verification_details": {
+            "profile": "gridcrew.agent.decision-validation.v1",
+            "tenant_id": tenant,
+            "call_id": call,
+            "task_id": task,
+            "request_hash": "a" * 64,
+            "result": "invalid",
+            "reason_code": source["reason_code"],
+            "identity": identity,
+            "candidate_checksum": "4" * 64,
+            "checker_checksum": "3" * 64,
+            "receipt_id": receipt,
+            "receipt_checksum": "5" * 64,
+            "checked_at": checked,
+        },
+    }
+    receipt_row = {
+        "id": receipt,
+        "tenant_id": tenant,
+        "call_id": call,
+        "attempt_number": 1,
+        "checksum": "5" * 64,
+        "body": {
+            "request_hash": "a" * 64,
+            "error": {"reason_code": "model.semantic_validation_required"},
+        },
+    }
+    return rows, [repair_row, validation_row], [receipt_row]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "valid",
+        "missing_repair",
+        "missing_validation",
+        "missing_receipt",
+        "tenant",
+        "workspace",
+        "task",
+        "call",
+        "attempt",
+        "fence",
+        "target",
+        "collector",
+        "collector_equals_actor",
+        "bound_after_capture",
+        "source_attempt_same",
+        "source_result_valid",
+        "reason_nonstructural",
+        "validation_checksum",
+        "validation_result_valid",
+        "validation_identity",
+        "validation_candidate",
+        "validation_checker",
+        "receipt_checksum",
+        "receipt_hash",
+        "receipt_reason",
+        "policy_repairs_disabled",
+    ],
+)
+async def test_native_estimated_repair_requires_original_scoped_validation_and_receipt(
+    fault: str,
+) -> None:
+    rows, evidence, receipts = _estimated_repair_graph_rows()
+    repair, validation = evidence
+    doc, original = repair["verification_details"], validation["verification_details"]
+    if fault == "missing_repair":
+        evidence = [validation]
+    elif fault == "missing_validation":
+        evidence = [repair]
+    elif fault == "missing_receipt":
+        receipts = []
+    elif fault in {"tenant", "workspace"}:
+        repair[fault + "_id"] = str(uuid4())
+    elif fault in {"task", "call"}:
+        doc[fault + "_id"] = str(uuid4())
+    elif fault in {"attempt", "fence"}:
+        doc[fault] = 3
+    elif fault == "target":
+        doc["target_key"] = "different-target"
+    elif fault == "collector":
+        doc["collector_id"] = str(uuid4())
+    elif fault == "collector_equals_actor":
+        repair["actor_id"] = doc["collector_id"] = rows["c"]["request_body"]["context"][
+            "actor_principal_id"
+        ]
+    elif fault == "bound_after_capture":
+        repair["data_time"] = doc["bound_at"] = "2026-10-25T01:00:00.500000Z"
+    elif fault == "source_attempt_same":
+        doc["source_attempt"] = receipts[0]["attempt_number"] = 2
+    elif fault == "source_result_valid":
+        doc["source"]["result"] = "checked_candidate"
+    elif fault == "reason_nonstructural":
+        doc["source"]["reason_code"] = original["reason_code"] = "agent.authorization_denied"
+    elif fault == "validation_checksum":
+        validation["checksum"] = "6" * 64
+    elif fault == "validation_result_valid":
+        original["result"] = "checked_candidate"
+    elif fault == "validation_identity":
+        original["identity"] = {**original["identity"], "run_generation": 2}
+    elif fault in {"validation_candidate", "validation_checker"}:
+        original[fault.removeprefix("validation_") + "_checksum"] = "6" * 64
+    elif fault == "receipt_checksum":
+        receipts[0]["checksum"] = "6" * 64
+    elif fault == "receipt_hash":
+        receipts[0]["body"]["request_hash"] = "6" * 64
+    elif fault == "receipt_reason":
+        receipts[0]["body"]["error"]["reason_code"] = "model.unknown"
+    elif fault == "policy_repairs_disabled":
+        rows["p"]["snapshot"]["definition"]["max_repairs"] = 0
+    assert await _native_input_graph_rejects(rows, evidence, receipts) is (fault != "valid")
 
 
 @pytest.mark.parametrize("version", [1, 2])
@@ -682,5 +883,491 @@ async def test_capability_results_have_scoped_output_graph_and_atomic_evidence_g
                 row for row in guards if row.tgname == "trg_capability_result_evidence_graph"
             )
             assert deferred.tgdeferrable and deferred.tginitdeferred
+    finally:
+        await engine.dispose()
+
+
+def _decision_graph_rows(version: int) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
+    """Typed SQL metadata only; no model response or execution approval is fabricated."""
+    rows = _input_graph_rows(version)
+    tenant, call, task = rows["b"]["tenant_id"], rows["b"]["call_id"], rows["t"]["id"]
+    operation, receipt, observed = (str(uuid4()) for _ in range(3))
+    context = {
+        "release": {"checksum": "a" * 64},
+        "input_revision": 1,
+        "input_digest": "b" * 64,
+        "run_generation": 1,
+    }
+    rows["c"].update(
+        id=call, tenant_id=tenant, operation_id=operation, request_body={"context": context}
+    )
+    rows["o"].update(tenant_id=tenant, operation_id=operation, task_id=task)
+    rows["t"]["tenant_id"] = tenant
+    rows["b"]["attempt_number"] = 1
+    rows["e"]["tenant_id"] = tenant
+    observation = {
+        "id": observed,
+        "tenant_id": tenant,
+        "organization_id": rows["t"]["organization_id"],
+        "workspace_id": rows["t"]["workspace_id"],
+        "source_kind": "model_transport_observation_v1",
+        "verification_status": "verified",
+        "checksum": "e" * 64,
+        "data_time": "2026-10-25T01:00:03Z",
+        "verification_details": {"call_id": call, "attempt": 1},
+    }
+    probe = {
+        "tenant_id": tenant,
+        "organization_id": rows["t"]["organization_id"],
+        "workspace_id": rows["t"]["workspace_id"],
+        "data_time": "2026-10-25T01:00:04Z",
+        "verification_details": {
+            "receipt_id": receipt,
+            "receipt_checksum": "f" * 64,
+            "call_id": call,
+            "task_id": task,
+            "request_hash": rows["c"]["request_hash"],
+            "identity": {
+                "release_checksum": "a" * 64,
+                "input_revision": 1,
+                "input_digest": "b" * 64,
+                "run_generation": 1,
+            },
+            "input_evidence_id": rows["e"]["id"],
+            "input_evidence_checksum": rows["e"]["checksum"],
+            "observation_evidence_id": observed,
+            "observation_evidence_checksum": observation["checksum"],
+        },
+    }
+    sources = {
+        "model_calls": [rows["c"]],
+        "activity_operations": [rows["o"]],
+        "tasks": [rows["t"]],
+        "model_call_send_bindings": [rows["b"]],
+        "evidence": [rows["e"], observation],
+        "model_call_receipts": [
+            {
+                "id": receipt,
+                "tenant_id": tenant,
+                "call_id": call,
+                "attempt_number": 1,
+                "checksum": "f" * 64,
+                "body": {"evidence_ids": [observed]},
+            }
+        ],
+    }
+    return probe, sources
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "valid",
+        "tenant",
+        "organization",
+        "workspace",
+        "receipt",
+        "receipt_hash",
+        "request",
+        "release",
+        "input_revision",
+        "input_digest",
+        "generation",
+        "input_hash",
+        "binding_hash",
+        "input_kind",
+        "input_unverified",
+        "observation_hash",
+        "observation_scope",
+        "observation_attempt",
+        "observation_clock",
+        "receipt_observation",
+    ],
+)
+async def test_native_agent_validation_binds_counted_and_estimated_original_graph(
+    version: int,
+    fault: str,
+) -> None:
+    probe, sources = _decision_graph_rows(version)
+    details = probe["verification_details"]
+    if fault in {"tenant", "organization", "workspace"}:
+        probe[fault + "_id"] = str(uuid4())
+    elif fault == "receipt":
+        details["receipt_id"] = str(uuid4())
+    elif fault == "receipt_hash":
+        details["receipt_checksum"] = "0" * 64
+    elif fault == "request":
+        details["request_hash"] = "0" * 64
+    elif fault in {"release", "input_revision", "input_digest", "generation"}:
+        key = {"release": "release_checksum", "generation": "run_generation"}.get(fault, fault)
+        details["identity"][key] = 2 if key in {"input_revision", "run_generation"} else "0" * 64
+    elif fault == "input_hash":
+        details["input_evidence_checksum"] = "0" * 64
+    elif fault == "binding_hash":
+        sources["model_call_send_bindings"][0]["input_evidence_checksum"] = "0" * 64
+    elif fault == "input_kind":
+        sources["evidence"][0]["source_kind"] = "untrusted_model_input"
+    elif fault == "input_unverified":
+        sources["evidence"][0]["verification_status"] = "unverified"
+    elif fault == "observation_hash":
+        details["observation_evidence_checksum"] = "0" * 64
+    elif fault == "observation_scope":
+        sources["evidence"][1]["workspace_id"] = str(uuid4())
+    elif fault == "observation_attempt":
+        sources["evidence"][1]["verification_details"]["attempt"] = 2
+    elif fault == "observation_clock":
+        sources["evidence"][1]["data_time"] = "2026-10-25T01:00:05Z"
+    elif fault == "receipt_observation":
+        sources["model_call_receipts"][0]["body"]["evidence_ids"] = [str(uuid4())]
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.connect() as connection:
+            body = await connection.scalar(
+                text(
+                    "SELECT prosrc FROM pg_proc WHERE oid="
+                    "'gridcrew_agent_decision_evidence_graph()'::regprocedure"
+                )
+            )
+            query = body.split("IF NOT EXISTS (", 1)[1].split("\n    ) THEN", 1)[0]
+            query = query.replace("NEW.", "probe.")
+            ctes = ",".join(
+                f"{table} AS (SELECT * FROM jsonb_populate_recordset("  # noqa: S608 -- fixed table map
+                f"NULL::public.{table},CAST(:{table} AS jsonb)))"
+                for table in sources
+            )
+            result = await connection.scalar(
+                text(
+                    "WITH " + ctes + " SELECT EXISTS (" + query + ") "
+                    "FROM jsonb_populate_record(NULL::public.evidence,CAST(:probe AS jsonb)) probe"
+                ),
+                {"probe": json.dumps(probe), **{k: json.dumps(v) for k, v in sources.items()}},
+            )
+            assert result is (fault == "valid")
+    finally:
+        await engine.dispose()
+
+
+def _preparation_shape(version: int) -> dict[str, Any]:
+    tenant, operation, task, release = (str(uuid4()) for _ in range(4))
+    doc = {
+        "profile": f"gridcrew.model.preparation.v{version}",
+        "tenant_id": tenant,
+        "operation_id": operation,
+        "task_id": task,
+        "request_hash": "a" * 64,
+        "messages_checksum": "b" * 64,
+        "reservation_id": str(uuid4()),
+        "amount_cny": "0.4",
+        "quote_pins": [{}, {}],
+    }
+    if version == 1:
+        doc.update(counter_profiles=["synthetic-counter"] * 2, count_checksums=["c" * 64] * 2)
+    else:
+        doc.update(
+            estimate_profiles=["gridcrew.model.visible-utf8-estimate.v1"] * 2,
+            estimate_checksums=["c" * 64] * 2,
+        )
+    return {
+        "tenant_id": tenant,
+        "operation_id": operation,
+        "task_id": task,
+        "operation_type": "model_call",
+        "target_type": "employee_release",
+        "target_id": release,
+        "request_hash": "a" * 64,
+        "result_digest": "d" * 64,
+        "external_receipt": doc,
+        "state": "claimed",
+        "first_run_id": "synthetic-native-shape",
+        "attempt_count": 0,
+    }
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "valid_shape",
+        "tenant",
+        "task",
+        "operation",
+        "request",
+        "result",
+        "messages",
+        "pins",
+        "measurement",
+        "checksums",
+    ],
+)
+async def test_native_preparation_checks_both_shapes_before_actual_funds(
+    version: int,
+    fault: str,
+) -> None:
+    """Invoke the installed trigger on a temporary row; no public guard is disabled."""
+    row = _preparation_shape(version)
+    doc = row["external_receipt"]
+    if fault in {"tenant", "task", "operation"}:
+        doc[fault + "_id"] = str(uuid4())
+    elif fault == "request":
+        doc["request_hash"] = "0" * 64
+    elif fault == "result":
+        row["result_digest"] = None
+    elif fault == "messages":
+        doc["messages_checksum"] = None
+    elif fault == "pins":
+        doc["quote_pins"] = [{}]
+    elif fault == "measurement":
+        doc["counter_profiles" if version == 1 else "estimate_profiles"] = None
+    elif fault == "checksums":
+        doc["count_checksums" if version == 1 else "estimate_checksums"] = None
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TEMP TABLE m3_preparation_shape_probe AS "
+                    "SELECT * FROM public.activity_operations WITH NO DATA"
+                )
+            )
+            await connection.execute(
+                text(
+                    "CREATE TRIGGER preparation_shape_probe BEFORE INSERT "
+                    "ON m3_preparation_shape_probe FOR EACH ROW "
+                    "EXECUTE FUNCTION gridcrew_model_preparation_graph()"
+                )
+            )
+            expected = (
+                "actual funds" if fault == "valid_shape" else "invalid model preparation shape"
+            )
+            with pytest.raises(DBAPIError, match=expected):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO m3_preparation_shape_probe SELECT * FROM "
+                            "jsonb_populate_record(NULL::public.activity_operations,"
+                            "CAST(:row AS jsonb))"
+                        ),
+                        {"row": json.dumps(row)},
+                    )
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "count_field", "profile", "checksum_type", "checksum"]
+)
+async def test_native_estimated_preparation_rejects_false_counting_and_invalid_estimates(
+    fault: str,
+) -> None:
+    row = _preparation_shape(2)
+    doc = row["external_receipt"]
+    if fault == "missing":
+        del doc["estimate_checksums"]
+    elif fault == "count_field":
+        doc["counter_profiles"] = ["not-a-real-counter"] * 2
+    elif fault == "profile":
+        doc["estimate_profiles"][1] = "synthetic-pretend-counter"
+    elif fault == "checksum_type":
+        doc["estimate_checksums"][1] = None
+    else:
+        doc["estimate_checksums"][1] = "not-a-checksum"
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TEMP TABLE m3_preparation_invalid_probe AS "
+                    "SELECT * FROM public.activity_operations WITH NO DATA"
+                )
+            )
+            await connection.execute(
+                text(
+                    "CREATE TRIGGER preparation_invalid_probe BEFORE INSERT "
+                    "ON m3_preparation_invalid_probe FOR EACH ROW "
+                    "EXECUTE FUNCTION gridcrew_model_preparation_graph()"
+                )
+            )
+            with pytest.raises(DBAPIError, match="invalid model preparation shape"):
+                async with connection.begin_nested():
+                    await connection.execute(
+                        text(
+                            "INSERT INTO m3_preparation_invalid_probe SELECT * FROM "
+                            "jsonb_populate_record(NULL::public.activity_operations,"
+                            "CAST(:row AS jsonb))"
+                        ),
+                        {"row": json.dumps(row)},
+                    )
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("mutation", ["lifecycle", "delete", "profile", "funds", "digest", "run"])
+async def test_native_preparation_immutable_identity_allows_only_lifecycle_changes(
+    version: int,
+    mutation: str,
+) -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TEMP TABLE m3_preparation_guard_probe AS "
+                    "SELECT * FROM public.activity_operations WITH NO DATA"
+                )
+            )
+            await connection.execute(
+                text(
+                    "CREATE TRIGGER preparation_guard_probe BEFORE UPDATE OR DELETE "
+                    "ON m3_preparation_guard_probe FOR EACH ROW "
+                    "EXECUTE FUNCTION gridcrew_model_preparation_guard()"
+                )
+            )
+            await connection.execute(
+                text(
+                    "INSERT INTO m3_preparation_guard_probe SELECT * FROM "
+                    "jsonb_populate_record(NULL::public.activity_operations,CAST(:row AS jsonb))"
+                ),
+                {"row": json.dumps(_preparation_shape(version))},
+            )
+            statements = {
+                "lifecycle": "UPDATE m3_preparation_guard_probe "
+                "SET state='applied',attempt_count=1",
+                "delete": "DELETE FROM m3_preparation_guard_probe",
+                "profile": "UPDATE m3_preparation_guard_probe SET external_receipt=NULL",
+                "funds": "UPDATE m3_preparation_guard_probe SET request_hash=repeat('e',64)",
+                "digest": "UPDATE m3_preparation_guard_probe SET result_digest=repeat('e',64)",
+                "run": "UPDATE m3_preparation_guard_probe SET first_run_id='other-native-run'",
+            }
+            if mutation == "lifecycle":
+                await connection.execute(text(statements[mutation]))
+                assert (
+                    await connection.scalar(text("SELECT state FROM m3_preparation_guard_probe"))
+                    == "applied"
+                )
+            else:
+                with pytest.raises(DBAPIError, match="model preparation is immutable"):
+                    async with connection.begin_nested():
+                        await connection.execute(text(statements[mutation]))
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "valid",
+        "tenant",
+        "access_hash",
+        "price_hash",
+        "unverified",
+        "target",
+        "access_binding",
+        "wrong_price_kind",
+        "public_account_claim",
+        "public_billing_claim",
+        "public_version",
+    ],
+)
+async def test_native_preparation_quote_pins_preserve_original_access_and_price_kind(
+    version: int,
+    fault: str,
+) -> None:
+    """Evaluate the installed quote predicate, not a supplier or billing proof."""
+    row = _preparation_shape(version)
+    tenant = row["tenant_id"]
+    access, price = (str(uuid4()) for _ in range(2))
+    target = {"target_key": "synthetic-sql-quote"}
+    pin = {
+        "target": target,
+        "access_evidence_id": access,
+        "price_evidence_id": price,
+        "access_evidence_checksum": "b" * 64,
+        "price_evidence_checksum": "c" * 64,
+    }
+    source = "gridcrew.model.public-reference-price.v1"
+    prices = [
+        {
+            "id": access,
+            "tenant_id": tenant,
+            "source_kind": "model_account_access_v1",
+            "checksum": "b" * 64,
+            "verification_status": "verified",
+            "verification_details": {"target": target},
+        },
+        {
+            "id": price,
+            "tenant_id": tenant,
+            "source_kind": "model_account_price_v1"
+            if version == 1
+            else "model_public_reference_price_v1",
+            "source": source,
+            "schema_version": 1,
+            "checksum": "c" * 64,
+            "verification_status": "verified",
+            "verification_details": {
+                "profile": source,
+                "target": target,
+                "access_evidence_checksum": "b" * 64,
+                "status": "public_reference_only",
+                "account_price_verified": False,
+                "account_billing_verified": False,
+            },
+        },
+    ]
+    if fault == "tenant":
+        prices[1]["tenant_id"] = str(uuid4())
+    elif fault in {"access_hash", "price_hash"}:
+        pin["access_evidence_checksum" if fault == "access_hash" else "price_evidence_checksum"] = (
+            "d" * 64
+        )
+    elif fault == "unverified":
+        prices[1]["verification_status"] = "unverified"
+    elif fault == "target":
+        prices[1]["verification_details"]["target"] = {"target_key": "different-target"}
+    elif fault == "access_binding":
+        prices[1]["verification_details"]["access_evidence_checksum"] = "d" * 64
+    elif fault == "wrong_price_kind":
+        prices[1]["source_kind"] = "untrusted_price"
+    elif fault.startswith("public_"):
+        # A v1 preparation cannot acquire a public-reference price through any branch.
+        prices[1]["source_kind"] = "model_public_reference_price_v1"
+        if fault == "public_account_claim":
+            prices[1]["verification_details"]["account_price_verified"] = True
+        elif fault == "public_billing_claim":
+            prices[1]["verification_details"]["account_billing_verified"] = True
+        else:
+            prices[1]["schema_version"] = 2
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.connect() as connection:
+            body = await connection.scalar(
+                text(
+                    "SELECT prosrc FROM pg_proc WHERE oid="
+                    "'gridcrew_model_preparation_graph()'::regprocedure"
+                )
+            )
+            query = body.rsplit("IF NOT EXISTS (", 1)[1].split("\n        ) THEN", 1)[0]
+            query = query.replace("NEW.", "probe.").replace("d->", "probe.external_receipt->")
+            query = query.replace("pin->", "(CAST(:pin AS jsonb))->")
+            result = await connection.scalar(
+                text(
+                    "WITH evidence AS (SELECT * FROM jsonb_populate_recordset("  # noqa: S608 -- fixed SQL
+                    "NULL::public.evidence,CAST(:evidence AS jsonb))) SELECT EXISTS ("
+                    + query
+                    + ") "
+                    "FROM jsonb_populate_record(NULL::public.activity_operations,"
+                    "CAST(:row AS jsonb)) probe"
+                ),
+                {"pin": json.dumps(pin), "row": json.dumps(row), "evidence": json.dumps(prices)},
+            )
+            assert result is (fault == "valid")
     finally:
         await engine.dispose()
