@@ -91,3 +91,73 @@ it("creates a real request sequence from selected template and organization in t
     organization_id: "organization",
   });
 });
+
+it.each([1, 2] as const)(
+  "imports the exact selected platform V%i when the same template key has both versions",
+  async (version) => {
+    const checksums = { 1: "a".repeat(64), 2: "b".repeat(64) };
+    const fetch = vi.fn((url: string, init?: RequestInit) => {
+      const json = (value: unknown, status = 200) =>
+        Promise.resolve(new Response(JSON.stringify(value), { status }));
+      if (url.endsWith("/position-templates/platform-imports") && init?.method === "POST")
+        return json({ template_id: "imported-template", version: 1 }, 201);
+      if (url.endsWith("/platform-position-templates"))
+        return json({
+          items: ([1, 2] as const).map((sourceVersion) => ({
+            key: "file_verify",
+            version: sourceVersion,
+            name: "文件核验员",
+            checksum: checksums[sourceVersion],
+            responsibilities: [`V${sourceVersion} 的固定职责`],
+          })),
+        });
+      if (url.includes("/position-templates?") || url.includes("/organizations?"))
+        return json({ items: [], next_cursor: null });
+      throw new Error(`Unexpected platform import UI test request ${url}`);
+    });
+    vi.stubGlobal("fetch", fetch);
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <CreateAssemblyEmployee
+          principal={{
+            principal_id: "author",
+            display_name: "Author",
+            actor_type: "human",
+            selected_tenant_id: "tenant",
+            tenants: [],
+            csrf_token: "csrf",
+          }}
+          actions={["position_template:manage"]}
+          onCreated={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.mouseDown(await screen.findByRole("combobox", { name: "平台岗位模板" }));
+    expect(await screen.findByText("文件核验员 · V1")).toBeInTheDocument();
+    expect(await screen.findByText("文件核验员 · V2")).toBeInTheDocument();
+    fireEvent.click(screen.getByText(`文件核验员 · V${version}`));
+    expect(await screen.findByText(`V${version} 的固定职责`)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "租户模板标识" }), {
+      target: { value: "file.template" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "创建或复制说明" }), {
+      target: { value: "复制明确版本的模板" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "复制到当前租户" }));
+    await screen.findByText("租户模板版本 1 已保存");
+    const imports = fetch.mock.calls.filter(
+      ([url, init]) => url.endsWith("/platform-imports") && init?.method === "POST",
+    );
+    expect(imports).toHaveLength(1);
+    const body = imports[0]?.[1]?.body;
+    if (typeof body !== "string") throw new Error("Expected platform import JSON");
+    expect(JSON.parse(body) as unknown).toEqual({
+      source: { key: "file_verify", version, checksum: checksums[version] },
+      business_key: "file.template",
+      reason: "复制明确版本的模板",
+    });
+  },
+);

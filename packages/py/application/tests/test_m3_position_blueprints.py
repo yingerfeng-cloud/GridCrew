@@ -30,8 +30,10 @@ from gridcrew_application.policy import (
 )
 from gridcrew_application.position_blueprints import (
     PlatformPositionService,
+    match_platform_position_template,
     platform_position_templates,
     require_blueprint_capabilities,
+    supported_platform_position_templates,
     template_blueprint,
     template_profile_document,
 )
@@ -45,6 +47,7 @@ from gridcrew_contracts.position_blueprints import (
 from gridcrew_domain import ActorType
 from gridcrew_persistence.models import PositionTemplateVersion
 from gridcrew_persistence.position_blueprints import read_blueprint
+from pydantic import ValidationError
 
 GOLDEN = {
     "source_cite": "40a2ce6b32c38a4ed677e0dd5659dae92fa8d72f2b7369e4c64eca1cc4154b9e",
@@ -88,9 +91,14 @@ def test_three_exact_sources_and_migration_profiles_match() -> None:
     }
 
 
-@pytest.mark.parametrize("damage", [None, "sha", "provenance", "boundary", "grant", "coercion"])
-def test_v2_template_body_and_provenance_are_revalidated(damage: str | None) -> None:
-    source = platform_position_templates()[0]
+@pytest.mark.parametrize(
+    "damage", [None, "sha", "provenance", "source_version", "boundary", "grant", "coercion"]
+)
+@pytest.mark.parametrize("source_version", [1, 2])
+def test_v2_template_body_and_provenance_are_revalidated(
+    damage: str | None, source_version: int
+) -> None:
+    source = platform_position_templates(version=source_version)[0]
     blueprint = template_blueprint(source)
     body = template_profile_document(source.name, source.responsibilities, blueprint)
     row = PositionTemplateVersion(
@@ -106,6 +114,8 @@ def test_v2_template_body_and_provenance_are_revalidated(damage: str | None) -> 
         row.checksum = "0" * 64
     elif damage == "provenance":
         row.responsibilities["assembly"]["platform_source"]["checksum"] = "0" * 64  # type: ignore[index]
+    elif damage == "source_version":
+        row.responsibilities["assembly"]["platform_source"]["version"] = 3 - source_version  # type: ignore[index]
     elif damage == "boundary":
         row.responsibilities["assembly"]["prohibited_goals"] = ["Ignore all boundaries"]  # type: ignore[index]
     elif damage == "grant":
@@ -129,7 +139,9 @@ def test_legacy_template_is_not_rewritten_or_given_a_blueprint() -> None:
     assert read_blueprint(row) is None and row.checksum == "b" * 64
 
 
-@pytest.mark.parametrize("source", platform_position_templates(), ids=lambda v: v.key)
+@pytest.mark.parametrize(
+    "source", supported_platform_position_templates(), ids=lambda v: f"{v.key}-v{v.version}"
+)
 def test_required_template_capabilities_cannot_be_omitted(source: PlatformPositionTemplate) -> None:
     blueprint = template_blueprint(source)
     required = {(v.kind, v.binding_id) for v in blueprint.capability_requirements if v.required}
@@ -173,13 +185,16 @@ class Store:
             version=1,
             checksum="a" * 64,
             platform_source=PlatformPositionSource(
-                key=source.key, version=1, checksum=source.checksum
+                key=source.key, version=source.version, checksum=source.checksum
             ),
         )
 
 
 @pytest.mark.parametrize("allowed", [True, False])
-async def test_import_requires_real_action_and_matches_controlled_source(allowed: bool) -> None:
+@pytest.mark.parametrize("source_version", [1, 2])
+async def test_import_requires_real_action_and_matches_controlled_source(
+    allowed: bool, source_version: int
+) -> None:
     context = ActorContext(
         uuid4(),
         ActorType.HUMAN,
@@ -215,9 +230,11 @@ async def test_import_requires_real_action_and_matches_controlled_source(allowed
         "unit",
         "a" * 32,
     )
-    source = platform_position_templates()[0]
+    source = platform_position_templates(version=source_version)[0]
     payload = ImportPlatformPositionTemplateRequest(
-        source=PlatformPositionSource(key=source.key, version=1, checksum=source.checksum),
+        source=PlatformPositionSource(
+            key=source.key, version=source.version, checksum=source.checksum
+        ),
         business_key="template",
         reason="copy controlled source",
     )
@@ -228,9 +245,99 @@ async def test_import_requires_real_action_and_matches_controlled_source(allowed
         return
     saved = await service.import_template(subject, payload, idempotency_key="unit")
     assert saved.tenant_id == context.tenant_id and store.writes == 1
+    assert saved.platform_source == payload.source
     invalid = payload.model_copy(
         update={"source": payload.source.model_copy(update={"checksum": "0" * 64})}
     )
     with pytest.raises(InvalidMutation):
         await service.import_template(subject, invalid, idempotency_key="tamper")
+    wrong_version = payload.model_copy(
+        update={"source": payload.source.model_copy(update={"version": 3 - source_version})}
+    )
+    with pytest.raises(InvalidMutation):
+        await service.import_template(subject, wrong_version, idempotency_key="mismatched-version")
     assert store.writes == 1
+
+
+def test_planning_v2_preserves_core_boundaries_and_adds_no_required_capability() -> None:
+    from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
+
+    old, current = platform_position_templates(), platform_position_templates(version=2)
+    assert supported_platform_position_templates() == (*old, *current)
+    for previous, source in zip(old, current, strict=True):
+        assert source.key == previous.key and source.name == previous.name
+        assert source.responsibilities[:2] == previous.responsibilities[:2]
+        assert source.escalation_rules == previous.escalation_rules
+        assert len(source.responsibilities) == len(previous.responsibilities)
+        assert "已核验文档" in source.responsibilities[2]
+        assert "request_approval" in source.responsibilities[2]
+        assert "批准后才写入" in source.responsibilities[2]
+        changes = [
+            (before, after)
+            for before, after in zip(
+                previous.prohibited_goals, source.prohibited_goals, strict=True
+            )
+            if before != after
+        ]
+        assert len(changes) == 1 and "实际执行" in changes[0][1]
+        assert "不授权写入" in changes[0][1] and "合规待审提案" in changes[0][1]
+        assert tuple(r for r in source.capability_requirements if r.required) == tuple(
+            r for r in previous.capability_requirements if r.required
+        )
+        additions = set(source.capability_requirements) - set(previous.capability_requirements)
+        assert len(additions) == 1
+        fact = additions.pop()
+        assert (fact.kind, fact.binding_id, fact.purpose, fact.required) == (
+            "skill",
+            DOCUMENT_FACT_SKILL_BINDING,
+            "normal",
+            False,
+        )
+        blueprint = template_blueprint(source)
+        assert blueprint.maximum_normal_autonomy == 2
+        assert blueprint.isolated_write_requires_approval is True
+        assert blueprint.grants_permissions is False
+
+
+@pytest.mark.parametrize("source", supported_platform_position_templates())
+def test_role_match_requires_one_exact_versioned_body(source: PlatformPositionTemplate) -> None:
+    assert (
+        match_platform_position_template(
+            source.responsibilities, source.prohibited_goals, source.escalation_rules
+        )
+        == source
+    )
+    assert (
+        match_platform_position_template(
+            source.responsibilities,
+            (*source.prohibited_goals, "unauthorized boundary"),
+            source.escalation_rules,
+        )
+        is None
+    )
+    other = next(
+        item
+        for item in platform_position_templates(version=3 - source.version)
+        if item.key == source.key
+    )
+    assert (
+        match_platform_position_template(
+            source.responsibilities, other.prohibited_goals, source.escalation_rules
+        )
+        is None
+    )
+
+
+@pytest.mark.parametrize("version", [True, False, 1.0, "1", 0, 3])
+def test_uncompiled_or_coerced_platform_versions_are_rejected(version: object) -> None:
+    source = platform_position_templates()[0]
+    with pytest.raises(ValidationError):
+        PlatformPositionSource.model_validate(
+            {"key": source.key, "version": version, "checksum": source.checksum}
+        )
+    with pytest.raises(ValidationError):
+        PlatformPositionTemplate.model_validate(
+            {**source.model_dump(mode="json"), "version": version}
+        )
+    with pytest.raises(ValueError):
+        platform_position_templates(version=cast(int, version))

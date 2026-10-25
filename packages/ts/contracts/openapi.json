@@ -11625,8 +11625,11 @@
             "$ref": "#/components/schemas/PositionKey"
           },
           "version": {
-            "const": 1,
             "default": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Version",
             "type": "integer"
           }
@@ -11692,8 +11695,11 @@
             "type": "array"
           },
           "version": {
-            "const": 1,
             "default": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Version",
             "type": "integer"
           }

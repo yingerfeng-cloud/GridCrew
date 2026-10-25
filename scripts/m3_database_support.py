@@ -47,6 +47,7 @@ DATABASE_MODULES = tuple(
         "evaluation_datasets",
         "evaluation_suites",
         "fragment_context_suite_constraints",
+        "role_v2_constraints",
         "task_delivery_constraints",
         "release_execution_schema",
         "initial_local_authorization",

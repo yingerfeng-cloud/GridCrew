@@ -45,6 +45,7 @@ from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.gateways import StructuredOutputValidator
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
 from gridcrew_application.platform import AuthorizationSubject
+from gridcrew_application.position_blueprints import PUBLISH, match_platform_position_template
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -354,9 +355,15 @@ class AgentDecisionChecker:
     ) -> CheckedAgentDecision:
         parsed = self.validator_for(request.output_contract).validate(response)
         proposal = parsed.value
-        if (
-            isinstance(proposal, AcceptanceAgentDecisionV2)
-            and proposal.semantics.catalog_checksum != acceptance_semantic_catalog_checksum()
+        role = match_platform_position_template(
+            release.content.responsibilities,
+            release.content.prohibited_goals,
+            release.content.escalation_rules,
+        )
+        if isinstance(proposal, AcceptanceAgentDecisionV2) and (
+            role is None
+            or proposal.semantics.catalog_checksum
+            != acceptance_semantic_catalog_checksum(version=role.version)
         ):
             raise AgentDecisionError("agent.semantic_catalog_mismatch")
         c, pin = request.context, request.context.release
@@ -459,7 +466,10 @@ class AgentDecisionChecker:
             loaded[ref] = tuple(rules)
             return loaded[ref]
 
+        direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
         for key, step in steps.items():
+            if role is not None and role.version == 2 and step.capability not in direct:
+                raise AgentDecisionError("agent.capability_not_directly_assembled")
             node = allowed.get(step.capability)
             if node is None:
                 raise AgentDecisionError("agent.capability_not_in_release")
@@ -573,6 +583,17 @@ class AgentDecisionChecker:
                     contract.input_type.model_validate_json(_encode(arguments), strict=True)
             except ValidationError:
                 raise AgentDecisionError("agent.parameters_invalid") from None
+            if (
+                role is not None
+                and role.version == 2
+                and contract.binding.binding_id == PUBLISH
+                and (
+                    arguments.get("publication_key") != "task." + c.owner_id.hex
+                    or type(arguments.get("expected_version")) is not int
+                    or arguments["expected_version"] != 0
+                )
+            ):
+                raise AgentDecisionError("agent.publication_proposal_mismatch")
             for reference in referenced_payloads:
                 await source(reference)
             checked_steps.append(

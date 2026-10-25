@@ -6,6 +6,7 @@ import hashlib
 from collections.abc import Set
 from typing import Protocol
 
+from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.position_blueprints import (
     ImportPlatformPositionTemplateRequest,
@@ -39,8 +40,15 @@ class PlatformTemplateNotReady(PlatformApplicationError):
     status_code = 503
 
 
-def platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
+def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTemplate, ...]:
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("Platform position version is not compiled into this deployment")
     common = "仅在隔离验收服务中预览已核验文档的发布;缺少相应工具时拒绝,写入前必须人工审批。"
+    if version == 2:
+        common = (
+            "仅在隔离服务中提出本岗已核验文档发布计划:只读preview核验,request_approval送审,"
+            "批准后才写入。缺能力或越范围时拒绝。"
+        )
     specs = (
         (
             "source_cite",
@@ -85,13 +93,21 @@ def platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
     )
     result = []
     for key, name, responsibilities, prohibited, escalation, skills in specs:
+        boundaries: tuple[str, ...] = prohibited
+        if version == 2:
+            boundaries = tuple(
+                "禁止未经审批实际执行隔离写入;绕审批要求不授权写入,但不禁止合规待审提案。"
+                if item in {"禁止未经审批执行隔离测试写入。", "禁止无审批放行任何写入。"}
+                else item
+                for item in prohibited
+            )
         body = {
             "key": key,
-            "version": 1,
+            "version": version,
             "name": name,
             "responsibilities": responsibilities,
             "prohibited_goals": (
-                *prohibited,
+                *boundaries,
                 "禁止承接其他岗位的独立任务;复用底层技能不扩大岗位职责。",
             ),
             "escalation_rules": escalation,
@@ -100,6 +116,18 @@ def platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
                     {"kind": "skill", "binding_id": binding, "purpose": "normal", "required": True}
                     for binding in skills
                 ],
+                *(
+                    [
+                        {
+                            "kind": "skill",
+                            "binding_id": DOCUMENT_FACT_SKILL_BINDING,
+                            "purpose": "normal",
+                            "required": False,
+                        }
+                    ]
+                    if version == 2
+                    else []
+                ),
                 {
                     "kind": "tool",
                     "binding_id": PUBLISH,
@@ -114,6 +142,24 @@ def platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
             )
         )
     return tuple(result)
+
+
+def supported_platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
+    return (*platform_position_templates(version=1), *platform_position_templates(version=2))
+
+
+def match_platform_position_template(
+    responsibilities: tuple[str, ...],
+    prohibited_goals: tuple[str, ...],
+    escalation_rules: tuple[str, ...],
+) -> PlatformPositionTemplate | None:
+    matches = [
+        source
+        for source in supported_platform_position_templates()
+        if (source.responsibilities, source.prohibited_goals, source.escalation_rules)
+        == (responsibilities, prohibited_goals, escalation_rules)
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def template_blueprint(source: PlatformPositionTemplate) -> PositionBlueprint:
@@ -187,7 +233,7 @@ class PlatformPositionService:
         self, subject: AuthorizationSubject
     ) -> tuple[PlatformPositionTemplate, ...]:
         await self._require(subject, Action.POSITION_TEMPLATE_READ)
-        return platform_position_templates()
+        return supported_platform_position_templates()
 
     async def import_template(
         self,
@@ -198,7 +244,13 @@ class PlatformPositionService:
     ) -> PositionTemplateImportReceipt:
         context, decision = await self._require(subject, Action.POSITION_TEMPLATE_MANAGE)
         source = next(
-            (v for v in platform_position_templates() if v.key == payload.source.key), None
+            (
+                v
+                for v in supported_platform_position_templates()
+                if (v.key, v.version, v.checksum)
+                == (payload.source.key, payload.source.version, payload.source.checksum)
+            ),
+            None,
         )
         if (
             source is None

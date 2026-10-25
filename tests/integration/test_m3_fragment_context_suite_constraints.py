@@ -42,9 +42,27 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0069_guard(connection: AsyncConnection) -> None:
+    """Select the exact historical function within this caller's rollback transaction."""
+    current = import_module("migrations.versions.0070_m3_role_catalog_v2")
+    actual = await connection.scalar(
+        text("SELECT prosrc FROM pg_proc WHERE oid='gridcrew_suite_version_guard()'::regprocedure")
+    )
+    assert actual == current.updated_suite_body()
+    assert current.original_suite_body() == MIGRATION.updated_body()
+    await connection.exec_driver_sql(
+        HELPER.replacement_sql(MIGRATION.FUNCTION, actual, MIGRATION.updated_body())
+    )
+
+
 @asynccontextmanager
 async def _suite_statement_scope(
-    ctx: Context, *, usage_based: bool, code: str, damage: str | None = None
+    ctx: Context,
+    *,
+    usage_based: bool,
+    code: str,
+    damage: str | None = None,
+    historical_guard: bool = False,
 ) -> AsyncIterator[tuple[AsyncConnection, dict[str, Any]]]:
     """Real policy parents and actual Dataset/Suite statements in a rolled-back transaction.
 
@@ -177,6 +195,8 @@ async def _suite_statement_scope(
     async with ctx.engine.connect() as connection:
         transaction = await connection.begin()
         try:
+            if historical_guard:
+                await _use_0069_guard(connection)
             await connection.execute(
                 text(
                     "INSERT INTO evaluation_datasets (id,tenant_id,organization_id,workspace_id,"
@@ -239,7 +259,9 @@ async def _insert_suite(connection: AsyncConnection, params: dict[str, Any]) -> 
 async def test_actual_suite_insert_pins_legacy_and_three_usage_sources_to_the_exact_model(
     policy_context: Context, usage_based: bool, code: str, accepted: bool
 ) -> None:
-    async with _suite_statement_scope(policy_context, usage_based=usage_based, code=code) as (
+    async with _suite_statement_scope(
+        policy_context, usage_based=usage_based, code=code, historical_guard=True
+    ) as (
         connection,
         params,
     ):
@@ -287,7 +309,11 @@ async def test_actual_new_suite_source_does_not_relax_original_rules_or_exact_pa
     policy_context: Context, damage: str
 ) -> None:
     async with _suite_statement_scope(
-        policy_context, usage_based=True, code=MIGRATION.NEW_CODE, damage=damage
+        policy_context,
+        usage_based=True,
+        code=MIGRATION.NEW_CODE,
+        damage=damage,
+        historical_guard=True,
     ) as (connection, params):
         with pytest.raises(
             DBAPIError, match="suite identity, rules or exact policy/dataset"
@@ -302,7 +328,7 @@ async def test_actual_new_suite_history_blocks_downgrade_and_cannot_be_deleted_o
 ) -> None:
     """Actual stored row under all statement triggers; deferred completeness is rolled back."""
     async with _suite_statement_scope(
-        policy_context, usage_based=True, code=MIGRATION.NEW_CODE
+        policy_context, usage_based=True, code=MIGRATION.NEW_CODE, historical_guard=True
     ) as (connection, params):
         await _insert_suite(connection, params)
         row_query = text(
@@ -353,7 +379,10 @@ async def test_actual_0069_ddl_roundtrip_preserves_function_identity_acl_and_sui
                 "FROM pg_trigger "
                 "WHERE tgfoid='public.gridcrew_suite_version_guard()'::regprocedure ORDER BY oid"
             )
+            installed = (await connection.execute(catalog)).one()
+            await _use_0069_guard(connection)
             original = (await connection.execute(catalog)).one()
+            assert original[:-1] == installed[:-1]
             trigger_rows = (await connection.execute(triggers)).all()
             assert len(trigger_rows) == 1 and trigger_rows[0].tgname == "trg_suite_version_guard"
             old, new = MIGRATION.original_body(), MIGRATION.updated_body()
@@ -373,5 +402,6 @@ async def test_actual_0069_ddl_roundtrip_preserves_function_identity_acl_and_sui
                     )
             assert (await connection.execute(catalog)).one() == original
             await connection.rollback()
+            assert (await connection.execute(catalog)).one() == installed
     finally:
         await engine.dispose()

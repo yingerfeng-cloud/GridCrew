@@ -8,7 +8,7 @@ from uuid import uuid4
 from gridcrew_application import ActorContext, MutationMetadata, ResourceConflict
 from gridcrew_application.position_blueprints import (
     PlatformTemplateNotReady,
-    platform_position_templates,
+    supported_platform_position_templates,
     template_blueprint,
     template_profile_document,
 )
@@ -42,7 +42,16 @@ def read_blueprint(model: PositionTemplateVersion) -> PositionBlueprint | None:
         ):
             raise ValueError("noncanonical blueprint fields")
         source = next(
-            (v for v in platform_position_templates() if v.key == blueprint.platform_source.key),
+            (
+                v
+                for v in supported_platform_position_templates()
+                if (v.key, v.version, v.checksum)
+                == (
+                    blueprint.platform_source.key,
+                    blueprint.platform_source.version,
+                    blueprint.platform_source.checksum,
+                )
+            ),
             None,
         )
         if (

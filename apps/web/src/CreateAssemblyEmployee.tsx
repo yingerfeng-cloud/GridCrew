@@ -30,7 +30,7 @@ export function CreateAssemblyEmployee({
   const [businessKey, setBusinessKey] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [reason, setReason] = useState("");
-  const [platformKey, setPlatformKey] = useState<string>();
+  const [platformVersionKey, setPlatformVersionKey] = useState<string>();
   const [importKey, setImportKey] = useState("");
   const createAttempt = useRef<{ payload: string; operation: string } | null>(null);
   const importAttempt = useRef<{ payload: string; operation: string } | null>(null);
@@ -49,7 +49,7 @@ export function CreateAssemblyEmployee({
   const selected = templates.data?.find(
     (v) => `${v.template.id}:${v.version.version}` === templateKey,
   );
-  const platformSource = platform.data?.find((v) => v.key === platformKey);
+  const platformSource = platform.data?.find((v) => `${v.key}:${v.version}` === platformVersionKey);
   const canCreate =
     principal.actor_type === "human" &&
     ["position:manage", "digital_employee:manage", "employee_assembly:manage"].every((v) =>
@@ -121,18 +121,18 @@ export function CreateAssemblyEmployee({
       {actions.includes("position_template:manage") ? (
         <>
           <Typography.Paragraph>
-            可将平台验收模板复制到当前租户。模板只提供职责与装配要求，不授予权限。
+            选择平台模板及版本后复制到当前租户。模板只提供职责与装配要求，不授予权限。
           </Typography.Paragraph>
           <div className="assembly-field">
             <label htmlFor="assembly-platform-source">平台岗位模板</label>
             <Select
               id="assembly-platform-source"
-              value={platformKey}
-              onChange={setPlatformKey}
+              value={platformVersionKey}
+              onChange={setPlatformVersionKey}
               disabled={frozen || importSource.isPending}
               options={platform.data?.map((v) => ({
-                value: v.key,
-                label: `${v.name} · v${v.version}`,
+                value: `${v.key}:${v.version}`,
+                label: `${v.name} · V${v.version}`,
               }))}
             />
           </div>

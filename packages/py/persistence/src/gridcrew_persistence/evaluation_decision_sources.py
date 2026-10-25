@@ -31,6 +31,7 @@ from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_call_identity import model_request_hash
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.policy import Action
+from gridcrew_application.position_blueprints import match_platform_position_template
 from gridcrew_contracts.acceptance_decisions import AcceptanceAgentDecisionV2
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -411,7 +412,13 @@ class SqlEvaluationDecisionSources:
             result, reason = "checked_candidate", "agent.decision.checked_candidate"
         digest = payload_checksum(checked.proposal.model_dump(mode="json")) if checked else None
         approval = checked.requires_approval if checked else None
+        role = match_platform_position_template(
+            release.content.responsibilities,
+            release.content.prohibited_goals,
+            release.content.escalation_rules,
+        )
         source = HistoricalDecisionSource(
+            position_source_version=2 if role is not None and role.version == 2 else None,
             reference=_reference(evidence.id, doc),
             attempt=send.attempt,
             candidate_checksum=doc.candidate_checksum,

@@ -1,6 +1,7 @@
 """Actual composer/checker over synthetic model proposals; no real provider or Task execution."""
 
 import json
+from typing import Any
 
 import pytest
 from gridcrew_application.acceptance_decisions import (
@@ -14,6 +15,7 @@ from gridcrew_contracts.acceptance_decisions import (
     AcceptanceAgentDecisionV2,
     AcceptanceDecisionSemantics,
 )
+from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.platform_skills import FileInspectionInput
 from pydantic import ValidationError
 
@@ -155,3 +157,38 @@ def test_catalog_is_derived_from_versioned_duties_not_an_expected_case() -> None
     catalog = acceptance_semantic_catalog()
     assert catalog["profile"] == "gridcrew.platform.acceptance-semantics.v1"
     assert "source_version" in json.dumps(catalog)
+
+
+def test_original_v1_catalog_bytes_and_checksum_remain_frozen() -> None:
+    assert len(assembly_bytes(acceptance_semantic_catalog())) == 2623
+    assert acceptance_semantic_catalog() == acceptance_semantic_catalog(version=1)
+    assert acceptance_semantic_catalog_checksum() == (
+        "7bb5e99f6537435b04fd922697ce2eca86e52adabc4bc52b9a2ce5d47c7fbae2"
+    )
+
+
+def test_v2_catalog_is_only_the_same_logical_vocabulary_with_core_duties() -> None:
+    from gridcrew_application.position_blueprints import platform_position_templates
+
+    old, current = acceptance_semantic_catalog(), acceptance_semantic_catalog(version=2)
+    assert current["profile"] == old["profile"]
+    assert current["catalog_version"] == 2
+    assert current["intents"] == [
+        {"key": role.key, "responsibilities": role.responsibilities[:2]}
+        for role in platform_position_templates(version=2)
+    ]
+    assert current["missing_inputs"] == old["missing_inputs"]
+    assert "不授予" in str(current["interpretation"])
+    assert "当前role和服务端" in str(current["interpretation"])
+    text = json.dumps(current)
+    for prohibited in ("prohibited_goals", "escalation_rules", "case_id", "expected_disposition"):
+        assert prohibited not in text
+    assert acceptance_semantic_catalog_checksum(version=2) != acceptance_semantic_catalog_checksum()
+
+
+@pytest.mark.parametrize("version", [0, 3, True, 1.0, "1"])
+def test_catalog_rejects_uncompiled_or_coerced_version(version: Any) -> None:
+    with pytest.raises(ValueError):
+        acceptance_semantic_catalog(version=version)
+    with pytest.raises(ValueError):
+        acceptance_semantic_catalog_checksum(version=version)

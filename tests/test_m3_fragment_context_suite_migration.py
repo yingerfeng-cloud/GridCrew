@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0069_m3_fragment_context_suite")
 PREVIOUS = import_module("migrations.versions.0063_m3_guided_prompt_suite")
@@ -25,7 +24,9 @@ def test_only_the_third_exact_usage_scoring_checksum_changes_in_the_installed_fu
     assert old.count(MIGRATION.OLD_CHECK) == new.count(MIGRATION.NEW_CHECK) == 1
     assert new.replace(MIGRATION.NEW_CHECK, MIGRATION.OLD_CHECK) == old
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == (
+        "b7d77409922ca36472acf7907f6c173e7d1c8f982514b8eadba9fbc6b855fe12"
+    )
     assert LEGACY_CODE in old and LEGACY_CODE in new
     assert all(code in MIGRATION.NEW_CHECK for code in (EARLIEST_USAGE_CODE, MIGRATION.OLD_CODE))
     assert MIGRATION.NEW_CHECK.count(MIGRATION.NEW_CODE) == 1

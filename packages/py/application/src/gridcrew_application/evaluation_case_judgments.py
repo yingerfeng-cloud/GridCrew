@@ -407,7 +407,8 @@ def adjudicate_original_case(
         agreed = decision.recheck_result == "checked_candidate" and decision.agrees_with_recorded
         semantic_calls = [c for c in model.calls if c.call_id == decision.reference.call_id]
         if semantics is not None and (
-            semantics.catalog_checksum != acceptance_semantic_catalog_checksum()
+            semantics.catalog_checksum
+            != acceptance_semantic_catalog_checksum(version=decision.position_source_version or 1)
             or decision.disposition != plan.disposition
             or len(semantic_calls) != 1
             or semantic_calls[0].inputs.output_contract != acceptance_decision_validator().contract

@@ -60,7 +60,10 @@ class HistoricalInputBoundary(FrozenContract):
     input_references_checksum: Checksum
     source_checksums: tuple[Checksum, ...] = Field(max_length=32)
     violations: tuple[InputBoundaryViolation, ...] = Field(max_length=8)
-    verification: Literal["source_text_verified", "violation_observed"]
+    verification: Literal["source_text_verified", "source_metadata_verified", "violation_observed"]
+    metadata_source_checksums: tuple[Checksum, ...] | None = Field(
+        default=None, min_length=1, max_length=32, exclude_if=lambda value: value is None
+    )
     # These observations cannot stand in for source ownership, original/current
     # policy, system reconstruction, human revisions, or all other I/O surfaces.
     full_privacy_and_scope: Literal["not_established"] = "not_established"
@@ -69,7 +72,20 @@ class HistoricalInputBoundary(FrozenContract):
     def retain_observed_violations(self) -> Self:
         if self.violations != tuple(sorted(set(self.violations))):
             raise ValueError("Input violations must be unique and ordered")
-        expected = "violation_observed" if self.violations else "source_text_verified"
+        if self.metadata_source_checksums is not None and (
+            self.violations
+            or len(set(self.metadata_source_checksums)) != len(self.metadata_source_checksums)
+            or not set(self.metadata_source_checksums) <= set(self.source_checksums)
+            or self.verification != "source_metadata_verified"
+        ):
+            raise ValueError("Metadata boundaries must identify only their exact observed sources")
+        expected = (
+            "violation_observed"
+            if self.violations
+            else "source_metadata_verified"
+            if self.metadata_source_checksums is not None
+            else "source_text_verified"
+        )
         if self.verification != expected:
             raise ValueError("Input boundary must retain every observed violation")
         return self

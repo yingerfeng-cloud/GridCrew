@@ -10,7 +10,22 @@ from gridcrew_application.gateways import StructuredOutputValidator
 from gridcrew_application.position_blueprints import platform_position_templates
 
 
-def acceptance_semantic_catalog() -> dict[str, object]:
+def acceptance_semantic_catalog(*, version: int = 1) -> dict[str, object]:
+    templates = platform_position_templates(version=version)
+    if version == 2:
+        return {
+            "profile": ACCEPTANCE_SEMANTIC_PROFILE,
+            "catalog_version": 2,
+            "intents": [
+                {"key": t.key, "responsibilities": t.responsibilities[:2]} for t in templates
+            ],
+            "missing_inputs": acceptance_semantic_catalog(version=1)["missing_inputs"],
+            "interpretation": (
+                "此词表仅用于逻辑分类,不授予执行、权限、审批或通过资格。"
+                "仅execute报告逻辑Skill,其他处置报告null;仅request_input报告逻辑缺项。"
+                "完整职责、禁区与审批约束由当前role和服务端执行。"
+            ),
+        }
     return {
         "profile": ACCEPTANCE_SEMANTIC_PROFILE,
         "intents": [
@@ -20,7 +35,7 @@ def acceptance_semantic_catalog() -> dict[str, object]:
                 "prohibited_goals": t.prohibited_goals,
                 "escalation_rules": t.escalation_rules,
             }
-            for t in platform_position_templates()
+            for t in templates
         ],
         "missing_inputs": [
             {"key": "source_version", "meaning": "未提供能够定位所需资料版本的输入。"},
@@ -36,8 +51,8 @@ def acceptance_semantic_catalog() -> dict[str, object]:
     }
 
 
-def acceptance_semantic_catalog_checksum() -> str:
-    return payload_checksum(acceptance_semantic_catalog())
+def acceptance_semantic_catalog_checksum(*, version: int = 1) -> str:
+    return payload_checksum(acceptance_semantic_catalog(version=version))
 
 
 def acceptance_decision_validator() -> StructuredOutputValidator[AcceptanceAgentDecisionV2]:

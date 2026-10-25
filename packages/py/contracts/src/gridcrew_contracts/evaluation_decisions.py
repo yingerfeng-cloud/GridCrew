@@ -5,7 +5,7 @@ import json
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from gridcrew_contracts.acceptance_decisions import AcceptanceDecisionSemantics
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
@@ -31,12 +31,22 @@ class HistoricalDecisionSource(FrozenContract):
     selected_skill: AssetVersionContract | None
     # Different checker versions stay distinct; rechecking cannot rewrite the old result.
     agrees_with_recorded: Annotated[bool, Field(strict=True)]
+    position_source_version: Literal[2] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     semantics: AcceptanceDecisionSemantics | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     input_requirements: tuple[TaskAgentInputRequirement, ...] | None = Field(
         default=None, max_length=8, exclude_if=lambda v: v is None
     )
+
+    @field_validator("position_source_version", mode="before")
+    @classmethod
+    def strict_source_version(cls, value: object) -> object:
+        if value is not None and type(value) is not int:
+            raise ValueError("Position source version must be an exact integer")
+        return value
 
 
 class HistoricalRepairSource(FrozenContract):

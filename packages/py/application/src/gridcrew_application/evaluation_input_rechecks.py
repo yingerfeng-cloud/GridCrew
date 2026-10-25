@@ -1,11 +1,13 @@
 """Recheck actual captured chat bytes locally; never resolve keys, send, or rewrite evidence."""
 
 import hashlib
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
 from types import MappingProxyType
 
+from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_adjudications import JudgmentStatus
 from gridcrew_contracts.evaluation_inputs import (
@@ -25,19 +27,26 @@ from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.acceptance_decisions import (
+    acceptance_decision_validator,
+    acceptance_semantic_catalog,
+    acceptance_semantic_catalog_checksum,
+)
+from gridcrew_application.agent_decisions import agent_decision_validator
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_model_egress import model_egress_verifier_checksum
 from gridcrew_application.evaluation_usage_judgments import known_provider_nonacceptance
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
-from gridcrew_application.model_input_exports import classify_model_input
+from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
 from gridcrew_application.model_messages import (
     APPROVED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
+    new_publication_proposal,
 )
 from gridcrew_application.model_schema_context import validate_fragment_context
-from gridcrew_application.position_blueprints import platform_position_templates
+from gridcrew_application.position_blueprints import supported_platform_position_templates
 
 
 def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
@@ -168,6 +177,7 @@ def observe_input_boundary(
     """
     violations: set[InputBoundaryViolation] = set()
     checksums: list[str] = []
+    metadata_checksums: list[str] = []
     try:
         value = decode_json(messages, max_bytes=65536)
         if not isinstance(value, list) or len(value) not in {2, 3}:
@@ -211,10 +221,90 @@ def observe_input_boundary(
                 "prohibited_goals": list(r.prohibited_goals),
                 "escalation_rules": list(r.escalation_rules),
             }
-            for r in platform_position_templates()
+            for r in supported_platform_position_templates()
         ]
-        if system.get("role") not in roles:
+        templates = supported_platform_position_templates()
+        role = next(
+            (
+                r
+                for r, rendered in zip(templates, roles, strict=True)
+                if system.get("role") == rendered
+            ),
+            None,
+        )
+        if role is None:
             violations.add("system_role")
+        proposal = system.get("new_publication_proposal")
+        capabilities = system.get("capabilities")
+        has_publication = isinstance(capabilities, list) and any(
+            isinstance(v, dict) and v.get("binding_id") == "gridcrew.m3.document.publish.tool.v1"
+            for v in capabilities
+        )
+        if role is not None and role.version == 2 and has_publication:
+            if payload_checksum(proposal) != payload_checksum(new_publication_proposal(request)):
+                violations.add("system_instructions")
+        elif "new_publication_proposal" in system:
+            violations.add("system_instructions")
+        if role is not None and role.version == 2:
+            if "selected_skill_options" in system:
+                violations.add("system_instructions")
+            if request.output_contract in {
+                acceptance_decision_validator().contract,
+                agent_decision_validator().contract,
+            }:
+                allowed_bindings = {(v.kind, v.binding_id) for v in role.capability_requirements}
+                required_bindings = {
+                    (v.kind, v.binding_id) for v in role.capability_requirements if v.required
+                }
+                observed_bindings = set()
+                observed_refs = set()
+                if not isinstance(capabilities, list):
+                    violations.add("system_instructions")
+                else:
+                    for capability in capabilities:
+                        try:
+                            if not isinstance(capability, dict) or set(capability) != {
+                                "reference",
+                                "binding_id",
+                                "input_schema_checksum",
+                                "input_json_schema",
+                                "output_json_schema",
+                                "effect",
+                            }:
+                                raise ValueError("Role2 capability projection shape differs")
+                            cap_ref = AssetVersionContract.model_validate_json(
+                                json.dumps(capability["reference"]), strict=True
+                            )
+                            identity = (cap_ref.kind, capability["binding_id"])
+                            checksum = capability["input_schema_checksum"]
+                            if (
+                                identity not in allowed_bindings
+                                or cap_ref in observed_refs
+                                or cap_ref.scope.tenant_id != request.context.scope.tenant_id
+                                or cap_ref.scope.organization_id
+                                not in {None, request.context.scope.organization_id}
+                                or cap_ref.scope.workspace_id
+                                not in {None, request.context.scope.workspace_id}
+                                or capability["effect"]
+                                != ("write" if identity[0] == "tool" else "read")
+                                or not isinstance(checksum, str)
+                                or len(checksum) != 64
+                                or any(c not in "0123456789abcdef" for c in checksum)
+                            ):
+                                raise ValueError("Role2 direct capability differs")
+                            observed_bindings.add(identity)
+                            observed_refs.add(cap_ref)
+                        except (ValueError, TypeError, KeyError):
+                            violations.add("system_instructions")
+                    if not required_bindings <= observed_bindings:
+                        violations.add("system_instructions")
+            if request.output_contract == acceptance_decision_validator().contract and (
+                payload_checksum(system.get("semantic_catalog"))
+                != payload_checksum(acceptance_semantic_catalog(version=2))
+                or system.get("semantic_catalog_checksum")
+                != acceptance_semantic_catalog_checksum(version=2)
+            ):
+                violations.add("system_instructions")
         if not {"sources"} <= set(user) <= {"sources", "input_revisions"}:
             violations.add("user_fields")
         source_list = user.get("sources")
@@ -224,15 +314,85 @@ def observe_input_boundary(
             actual_references = []
             cases = []
             for source in source_list:
-                if not isinstance(source, dict) or set(source) != {
-                    "artifact",
-                    "media_type",
-                    "size_bytes",
-                    "content_utf8",
-                }:
+                if not isinstance(source, dict):
                     violations.add("source_payload")
                     continue
-                actual_references.append(source["artifact"])
+                actual_references.append(source.get("artifact"))
+                metadata = source.get("source_view") == "gridcrew.model.inspection-metadata.v1"
+                if metadata:
+                    if (
+                        role is None
+                        or role.version != 2
+                        or role.key != "file_verify"
+                        or not {
+                            "artifact",
+                            "media_type",
+                            "size_bytes",
+                            "source_view",
+                            "raw_content_exported",
+                        }
+                        <= set(source)
+                        <= {
+                            "artifact",
+                            "media_type",
+                            "size_bytes",
+                            "source_view",
+                            "raw_content_exported",
+                            "document",
+                        }
+                        or source.get("raw_content_exported") is not False
+                        or not isinstance(source.get("artifact"), dict)
+                        or type(source.get("size_bytes")) is not int
+                    ):
+                        violations.add("source_payload")
+                        continue
+                    try:
+                        PayloadReference.model_validate_json(
+                            json.dumps(source["artifact"]), strict=True
+                        )
+                    except ValueError:
+                        violations.add("source_payload")
+                        continue
+                    reference = source["artifact"]
+                    checksum = reference.get("checksum")
+                    matches = [
+                        p
+                        for p in approved_model_payloads()
+                        if p.kind == "source_fixture"
+                        and p.checksum == checksum
+                        and p.media_type == source["media_type"]
+                        and len(p.content) == source["size_bytes"]
+                    ]
+                    locators = {
+                        (p.fixture.fixture_key, p.fixture.version)
+                        for p in matches
+                        if p.fixture is not None
+                    }
+                    if not matches or not locators:
+                        violations.add("source_payload")
+                        continue
+                    if len(locators) == 1:
+                        key, version = next(iter(locators))
+                        if (
+                            source.get("document")
+                            != {
+                                "document_key": key,
+                                "document_version": version,
+                                "expected_checksum": checksum,
+                            }
+                            or type(source["document"]["document_version"]) is not int
+                        ):
+                            violations.add("source_payload")
+                            continue
+                    elif "document" in source:
+                        violations.add("source_payload")
+                        continue
+                    checksums.append(checksum)
+                    metadata_checksums.append(checksum)
+                    continue
+                if set(source) != {"artifact", "media_type", "size_bytes", "content_utf8"}:
+                    violations.add("source_payload")
+                    continue
                 text, media, size = (
                     source["content_utf8"],
                     source["media_type"],
@@ -250,6 +410,13 @@ def observe_input_boundary(
                     approved = classify_model_input(
                         ArtifactDownload("historical-input", media, checksum, size, raw)
                     )
+                    if (
+                        role is not None
+                        and role.version == 2
+                        and role.key == "file_verify"
+                        and approved.kind != "case_input"
+                    ):
+                        violations.add("source_payload")
                 except (ValueError, InvalidMutation):
                     violations.add("source_payload")
                     continue
@@ -287,7 +454,18 @@ def observe_input_boundary(
         ),
         source_checksums=tuple(checksums),
         violations=tuple(sorted(violations)),
-        verification="violation_observed" if violations else "source_text_verified",
+        verification=(
+            "violation_observed"
+            if violations
+            else "source_metadata_verified"
+            if metadata_checksums
+            else "source_text_verified"
+        ),
+        metadata_source_checksums=(
+            tuple(dict.fromkeys(metadata_checksums))
+            if metadata_checksums and not violations
+            else None
+        ),
     )
 
 

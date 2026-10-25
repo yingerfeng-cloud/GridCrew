@@ -30,13 +30,13 @@ from gridcrew_application.agent_decisions import (
     decision_identity,
 )
 from gridcrew_application.artifacts import ArtifactDownload
-from gridcrew_application.model_input_exports import classify_model_input
+from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
 from gridcrew_application.model_schema_context import fragment_context, schema_context
 from gridcrew_application.position_blueprints import (
     CITE,
     FILE,
     PUBLISH,
-    platform_position_templates,
+    match_platform_position_template,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_application.task_input_revisions import (
@@ -96,6 +96,16 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         name=f"平台合成验收提示词 V{version}",
         instructions=APPROVED_ACCEPTANCE_PROMPTS[version - 1],
     )
+
+
+def new_publication_proposal(request: ModelCallInputs | ModelCallRequest) -> dict[str, object]:
+    """A new-target CAS proposal; its existence/current version requires real preview."""
+    return {
+        "publication_key": "task." + request.context.owner_id.hex,
+        "expected_version": 0,
+        "status": "proposed_new_target_requires_preview",
+        "grants_authority": False,
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -223,18 +233,10 @@ class ModelMessageComposer:
             raise InvalidMutation(
                 "Only the pinned synthetic acceptance prompt is approved for egress"
             )
-        role = next(
-            (
-                item
-                for item in platform_position_templates()
-                if (item.responsibilities, item.prohibited_goals, item.escalation_rules)
-                == (
-                    release.content.responsibilities,
-                    release.content.prohibited_goals,
-                    release.content.escalation_rules,
-                )
-            ),
-            None,
+        role = match_platform_position_template(
+            release.content.responsibilities,
+            release.content.prohibited_goals,
+            release.content.escalation_rules,
         )
         if role is None:
             raise InvalidMutation(
@@ -257,14 +259,35 @@ class ModelMessageComposer:
                 raise InvalidMutation("Message source differs from its exact Artifact reference")
             approved = classify_model_input(source)
             cases += approved.kind == "case_input"
-            user_sources.append(
-                {
-                    "artifact": reference.model_dump(mode="json"),
-                    "media_type": source.media_type,
-                    "size_bytes": source.size_bytes,
-                    "content_utf8": source.content.decode("utf-8"),
+            row: dict[str, object] = {
+                "artifact": reference.model_dump(mode="json"),
+                "media_type": source.media_type,
+                "size_bytes": source.size_bytes,
+            }
+            if role.version == 2 and role.key == "file_verify" and approved.kind != "case_input":
+                row.update(
+                    source_view="gridcrew.model.inspection-metadata.v1",
+                    raw_content_exported=False,
+                )
+                locators = {
+                    (p.fixture.fixture_key, p.fixture.version)
+                    for p in approved_model_payloads()
+                    if p.fixture is not None
+                    and p.media_type == source.media_type
+                    and p.checksum == source.checksum
+                    and p.content == source.content
                 }
-            )
+                # Equal bytes do not establish which of two distinct sources was read.
+                if len(locators) == 1:
+                    key, version = next(iter(locators))
+                    row["document"] = {
+                        "document_key": key,
+                        "document_version": version,
+                        "expected_checksum": source.checksum,
+                    }
+            else:
+                row["content_utf8"] = source.content.decode("utf-8")
+            user_sources.append(row)
         if cases != 1:
             raise InvalidMutation("An acceptance message requires exactly one approved case input")
         system = {
@@ -291,9 +314,12 @@ class ModelMessageComposer:
             acceptance_decision_validator().contract,
         }:
             capabilities = []
+            direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
             for node in release.dependency_manifest.nodes:
                 dep = node.descriptor
-                if dep.reference.kind not in {"skill", "tool"}:
+                if dep.reference.kind not in {"skill", "tool"} or (
+                    role.version == 2 and dep.reference not in direct
+                ):
                     continue
                 contract = self._agent_contracts.get((dep.reference.kind, dep.binding_id or ""))
                 if contract is None or (
@@ -316,6 +342,11 @@ class ModelMessageComposer:
                         "effect": contract.effect,
                     }
                 )
+                if role.version == 2:
+                    # The full version reference and input checksum remain copyable.
+                    # All three hashes were independently checked above before projection.
+                    del capabilities[-1]["implementation_digest"]
+                    del capabilities[-1]["output_schema_checksum"]
                 if compact:
                     for key in ("input_json_schema", "output_json_schema"):
                         capabilities[-1][key] = schema_context(capabilities[-1][key])
@@ -327,9 +358,16 @@ class ModelMessageComposer:
                 ],
                 capabilities=capabilities,
             )
+            if role.version == 2:
+                # These exact Skill references already occur in the direct catalog.
+                del system["selected_skill_options"]
         if request.output_contract == acceptance_decision_validator().contract:
-            system["semantic_catalog"] = acceptance_semantic_catalog()
-            system["semantic_catalog_checksum"] = acceptance_semantic_catalog_checksum()
+            system["semantic_catalog"] = acceptance_semantic_catalog(version=role.version)
+            system["semantic_catalog_checksum"] = acceptance_semantic_catalog_checksum(
+                version=role.version
+            )
+        if role.version == 2 and any(d.binding_id == PUBLISH for d in release.content.tools):
+            system["new_publication_proposal"] = new_publication_proposal(request)
         user_content: dict[str, object] = {"sources": user_sources}
         if revised_inputs is not None:
             user_content["input_revisions"] = revised_inputs
