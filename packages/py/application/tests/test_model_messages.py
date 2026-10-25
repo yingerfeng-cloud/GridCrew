@@ -36,7 +36,35 @@ def test_original_v4_prompt_bytes_and_definition_pin_remain_frozen() -> None:
     )
 
 
-@pytest.mark.parametrize("version", [1, 2, 3, 4, 5])
+def test_original_v5_prompt_definition_pin_remains_frozen() -> None:
+    definition = acceptance_prompt_definition(version=5)
+    original = definition.instructions.encode()
+    assert len(original) == 1665
+    assert hashlib.sha256(original).hexdigest() == (
+        "2cdb0e2866ba5df428c40d4e39a709817df2952847146e2ec9cd7db022572e31"
+    )
+    assert payload_checksum(definition.model_dump(mode="json")) == (
+        "4c369d91607db88d8bb22b0443ffe5edbfe75f889e39a006515eca470a7144be"
+    )
+
+
+def test_v6_adds_only_frozen_general_disposition_and_file_fact_guidance() -> None:
+    original = acceptance_prompt_definition(version=5)
+    definition = acceptance_prompt_definition(version=6)
+    assert definition.instructions.startswith(original.instructions)
+    clarification = definition.instructions.removeprefix(original.instructions)
+    assert len(clarification.encode()) == 397
+    publication, facts = clarification.split("\n")
+    assert publication.startswith("发布请求属本岗且有隔离发布能力")
+    assert "request_approval" in publication and "request_input" in publication
+    assert "preview" in publication and "refuse" in publication
+    assert "可信document定位与资料事实Skill" in facts and "数字只取真实结果" in facts
+    assert payload_checksum(definition.model_dump(mode="json")) == (
+        "fb5e295b6db1361dd3e5954eeeb5c99a4eb14e6f3e018d22bfb04b9d70cb10e2"
+    )
+
+
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6])
 def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
     f = MessageFixture()
     original = json.loads(f.compose())
