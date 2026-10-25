@@ -6,27 +6,39 @@ import asyncio
 import hashlib
 import json
 from collections.abc import AsyncIterator
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+from asyncpg.exceptions import CheckViolationError  # type: ignore[import-untyped]
 from gridcrew_api.connector_target_configuration import load_connector_targets
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
+from gridcrew_application.document_publications import PublicationTarget
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.policy import Action
+from gridcrew_application.registry import RegistryService
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
+from gridcrew_contracts.document_publications import (
+    PUBLICATION_CONNECTOR_BINDING,
+    PUBLICATION_PROFILE,
+    publication_protocol_schemas,
+)
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_domain.assembly import AssetScope
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.employee_assembly import SqlAssemblyDraftStore
+from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.publication_bindings import publication_bindings
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker, create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import create as create_draft
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
@@ -616,3 +628,526 @@ async def test_environment_history_cannot_lose_snapshot_protection(environments:
     async with ctx.engine.connect() as connection:
         assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
     assert await facts(ctx) == before
+
+
+# The publication cases below use the actual Registry/Environment services and
+# production SQL stores. Only their session ownership changes: API commits release
+# savepoints inside one caller-owned transaction, which is rolled back after the
+# case. No trigger is disabled and no business table is replaced or shadowed.
+@pytest.fixture
+async def publication_environments(
+    environments: Context, tmp_path: Path
+) -> AsyncIterator[tuple[Context, AsyncConnection]]:
+    ctx = environments
+    runtime = ctx.app.state.runtime
+    original_registry = runtime.registry
+    original_environments = runtime.connector_environments
+    async with ctx.engine.connect() as connection:
+        transaction = await connection.begin()
+        sessions = async_sessionmaker(
+            connection, expire_on_commit=False, join_transaction_mode="create_savepoint"
+        )
+        runtime.registry = RegistryService(
+            runtime.authorization, SqlRegistryStore(sessions), server_deployment_catalog()
+        )
+        runtime.connector_environments = ConnectorEnvironmentService(
+            runtime.authorization,
+            SqlConnectorEnvironmentStore(sessions),
+            runtime.registry,
+            original_environments._targets,
+        )
+        _publication_targets(ctx, tmp_path)
+        try:
+            yield ctx, connection
+        finally:
+            runtime.registry = original_registry
+            runtime.connector_environments = original_environments
+            if transaction.is_active:
+                await transaction.rollback()
+
+
+def _publication_targets(ctx: Context, directory: Path, *, timeout: int = 10) -> None:
+    scope = AssetScope(ctx.ids["tenant"], ctx.scopes[0])
+    origin = "http://127.0.0.1:18443"
+    entries = (
+        PublicationTarget(
+            "publication.v1",
+            scope,
+            origin,
+            "env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN",
+            timeout,
+        ),
+        # Same physical source, with the independently enrolled old read pair.
+        # Optional credentials and the original 60-second read limit stay valid.
+        ConnectorTarget("publication-reader.v1", scope, origin, None, 60),
+    )
+    path = directory / "publication-targets.json"
+    path.write_text(json.dumps({"targets": [value.payload() for value in entries]}))
+    path.chmod(0o600)
+    ctx.app.state.runtime.connector_environments._targets = load_connector_targets(path)
+
+
+async def _publication_connector(ctx: Context) -> dict[str, Any]:
+    parent = await ctx.create("connectors")
+    binding = publication_bindings()[1]
+    input_schema, output_schema = publication_protocol_schemas()
+    response = await ctx.client.post(
+        f"/api/v1/connectors/{parent['id']}/versions",
+        json={
+            "expected_current_version": 0,
+            "name": "Actual packaged publication connector",
+            "binding_id": binding.binding_id,
+            "schemas": {
+                "input_schema_json": json.dumps(input_schema),
+                "output_schema_json": json.dumps(output_schema),
+                "input_schema_checksum": binding.input_schema_checksum,
+                "output_schema_checksum": binding.output_schema_checksum,
+            },
+            "governance": {"summary": "Isolated synthetic document publication"},
+            "reason": "actual protected publication handler pin",
+        },
+        headers={"If-Match": "1", "Idempotency-Key": uuid4().hex},
+    )
+    assert response.status_code == 201, response.text
+    row = response.json()
+    snapshot, definition = row["snapshot"], row["snapshot"]["definition"]
+    assert row["checksum"] == hashlib.sha256(assembly_bytes(snapshot)).hexdigest()
+    return {
+        "reference": {
+            "kind": "connector",
+            "scope": snapshot["scope"],
+            "object_id": snapshot["object_id"],
+            "version": 1,
+            "checksum": row["checksum"],
+            "schema_version": 1,
+        },
+        **{
+            name: definition[name]
+            for name in (
+                "binding_id",
+                "implementation_digest",
+                "input_schema_checksum",
+                "output_schema_checksum",
+            )
+        },
+    }
+
+
+async def _publication_facts(ctx: Context, connection: AsyncConnection) -> str:
+    """Same business set as facts(), including this outer transaction's real rows."""
+    values = {}
+    for table in (
+        "connector_environments",
+        "connector_environment_bindings",
+        "connectors",
+        "connector_versions",
+        "audit_events",
+        "outbox_events",
+        "employee_assembly_drafts",
+        "employee_assembly_draft_revisions",
+        "employee_releases",
+        "tasks",
+        "temporal_dispatch_records",
+    ):
+        rows = await connection.execute(
+            text(
+                f'SELECT row_to_json(t)::text FROM "{table}" t '  # noqa: S608 -- fixed tables
+                "WHERE tenant_id=:tenant"
+            ),
+            {"tenant": ctx.ids["tenant"]},
+        )
+        values[table] = sorted(rows.scalars())
+    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
+
+
+async def _environment_row(
+    ctx: Context, connection: AsyncConnection, identity: str
+) -> dict[str, Any]:
+    rows = await connection.execute(
+        text(
+            "SELECT * FROM connector_environment_bindings "
+            "WHERE tenant_id=:tenant AND object_id=:identity AND version=1"
+        ),
+        {"tenant": ctx.ids["tenant"], "identity": UUID(identity)},
+    )
+    return dict(rows.mappings().one())
+
+
+async def _check_environment_constraints(connection: AsyncConnection) -> None:
+    await connection.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+    await connection.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+
+
+@pytest.mark.parametrize("request_seconds", [1, 30])
+async def test_publication_environment_actual_api_and_same_source_read_alias(
+    publication_environments: tuple[Context, AsyncConnection], tmp_path: Path, request_seconds: int
+) -> None:
+    """Real API/SQL/typed target; no HTTP write, Tool approval or model is performed."""
+    ctx, connection = publication_environments
+    _publication_targets(ctx, tmp_path, timeout=request_seconds)
+    dependency = await _publication_connector(ctx)
+    body = {**creation(ctx, dependency), "target_key": "publication.v1"}
+    key = uuid4().hex
+    published = await create(ctx, body, key)
+    await _check_environment_constraints(connection)
+    assert published["protocol_profile"] == PUBLICATION_PROFILE
+    assert published["connector"]["binding_id"] == PUBLICATION_CONNECTOR_BINDING
+    assert published["credential_reference_configured"] is True
+    before = await _publication_facts(ctx, connection)
+    assert await create(ctx, body, key) == published
+    await _check_environment_constraints(connection)
+    assert await _publication_facts(ctx, connection) == before
+    path = "/api/v1/connector-environment-bindings/" + published["id"]
+    for suffix in ("", "/versions/1"):
+        response = await ctx.client.get(path + suffix)
+        assert response.status_code == 200, response.text
+        assert response.json()["reference"] == published["reference"]
+        assert "127.0.0.1" not in response.text
+        assert "GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN" not in response.text
+    stored = await _environment_row(ctx, connection, published["id"])
+    snapshot = stored["snapshot"]
+    target = snapshot["definition"]["target"]
+    assert target["request_timeout_seconds"] == request_seconds
+    assert snapshot["definition"]["connector"] == dependency
+    assert stored["checksum"] == hashlib.sha256(assembly_bytes(snapshot)).hexdigest()
+    assert stored["checksum"] == published["reference"]["checksum"]
+    assert (
+        snapshot["definition"]["target_checksum"]
+        == hashlib.sha256(assembly_bytes(target)).hexdigest()
+    )
+    assert (
+        stored["endpoint_allowlist_checksum"]
+        == hashlib.sha256(assembly_bytes(target["endpoint_allowlist"])).hexdigest()
+    )
+    old_dependency = await connector(ctx)
+    reader = await create(
+        ctx, {**creation(ctx, old_dependency), "target_key": "publication-reader.v1"}
+    )
+    await _check_environment_constraints(connection)
+    read_row = await _environment_row(ctx, connection, reader["id"])
+    read_target = read_row["snapshot"]["definition"]["target"]
+    assert reader["protocol_profile"] == "gridcrew.synthetic.documents.http.v1"
+    assert reader["credential_reference_configured"] is False
+    assert read_target["endpoint_allowlist"] == target["endpoint_allowlist"]
+    assert read_target["request_timeout_seconds"] == 60
+    assert read_target["credential_ref"] is None
+    assert read_row["checksum"] == hashlib.sha256(assembly_bytes(read_row["snapshot"])).hexdigest()
+
+
+def _constraint_probe_checksum(value: object) -> str:
+    """Reseal invalid SQL probes without Python's earlier integer-only rejection.
+
+    Encoding matches assembly_bytes for legal snapshots. A float remains invalid
+    in both production canonical JSON and the publication timeout predicate; the
+    real installed database constraints, rather than this helper, must reject it.
+    """
+    encoded = json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+async def _insert_environment_snapshot(
+    ctx: Context, connection: AsyncConnection, snapshot: dict[str, Any]
+) -> UUID:
+    """Insert a complete legal parent/version graph; constraints remain installed."""
+    identity = uuid4()
+    snapshot["object_id"], snapshot["version"] = str(identity), 1
+    definition, scope = snapshot["definition"], snapshot["scope"]
+    target = definition["target"]
+    allowlist = target["endpoint_allowlist"]
+    definition["target_checksum"] = _constraint_probe_checksum(target)
+    definition["endpoint_allowlist_checksum"] = _constraint_probe_checksum(allowlist)
+    values = {
+        "identity": identity,
+        "tenant": ctx.ids["tenant"],
+        "organization": UUID(scope["organization_id"]) if scope["organization_id"] else None,
+        "workspace": UUID(scope["workspace_id"]) if scope["workspace_id"] else None,
+        "actor": ctx.ids["owner"],
+        "key": "publication.constraint." + identity.hex,
+        "name": definition["name"],
+        "body": json.dumps(snapshot),
+        "checksum": _constraint_probe_checksum(snapshot),
+        "connector": UUID(definition["connector"]["reference"]["object_id"]),
+        "connector_version": definition["connector"]["reference"]["version"],
+        "allowlist": json.dumps(allowlist),
+        "allowlist_checksum": definition["endpoint_allowlist_checksum"],
+        "credential": target.get("credential_ref"),
+    }
+    await connection.execute(
+        text(
+            "INSERT INTO connector_environments (id,tenant_id,organization_id,workspace_id,"
+            "owner_principal_id,business_key,name,created_by,updated_by) VALUES "
+            "(:identity,:tenant,:organization,:workspace,:actor,:key,:name,:actor,:actor)"
+        ),
+        values,
+    )
+    await connection.execute(
+        text(
+            "INSERT INTO connector_environment_bindings (tenant_id,object_id,version,snapshot,"
+            "checksum,created_by,connector_id,connector_version,endpoint_allowlist,"
+            "endpoint_allowlist_checksum,credential_ref) VALUES "
+            "(:tenant,:identity,1,CAST(:body AS jsonb),:checksum,:actor,:connector,"
+            ":connector_version,CAST(:allowlist AS jsonb),:allowlist_checksum,:credential)"
+        ),
+        values,
+    )
+    await connection.execute(
+        text(
+            "UPDATE connector_environments SET current_version=1 "
+            "WHERE tenant_id=:tenant AND id=:identity"
+        ),
+        values,
+    )
+    return identity
+
+
+def _damage_publication_target(snapshot: dict[str, Any], case: str) -> None:
+    target = snapshot["definition"]["target"]
+    if case == "read_binding_publication_profile":
+        target.update(
+            protocol_profile=PUBLICATION_PROFILE,
+            credential_ref="env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN",
+            request_timeout_seconds=10,
+        )
+    elif case == "publication_binding_read_profile":
+        target["protocol_profile"] = "gridcrew.synthetic.documents.http.v1"
+    elif case.startswith("unknown_"):
+        target[case.removeprefix("unknown_")] = "gridcrew.unknown.v1"
+    elif case.startswith("null_"):
+        target[case.removeprefix("null_")] = None
+    elif case.startswith("missing_"):
+        target.pop(case.removeprefix("missing_"))
+    elif case == "publication_without_organization":
+        target["scope"]["organization_id"] = None
+    elif case == "wrong_credential":
+        target["credential_ref"] = "env:UNRELATED"
+    else:
+        timeouts: dict[str, object] = {
+            "timeout_zero": 0,
+            "timeout_31": 31,
+            "timeout_float": 1.5,
+            "timeout_bool": True,
+            "timeout_string": "10",
+        }
+        target["request_timeout_seconds"] = timeouts[case]
+
+
+@pytest.mark.parametrize(
+    "cases",
+    [
+        pytest.param(
+            ("read_binding_publication_profile", "publication_binding_read_profile"),
+            id="crossed-protocol-binding-pairs",
+        ),
+        pytest.param(
+            (
+                "unknown_protocol_profile",
+                "unknown_binding_id",
+                "null_protocol_profile",
+                "null_binding_id",
+                "missing_protocol_profile",
+                "missing_binding_id",
+            ),
+            id="unknown-null-missing-pairs",
+        ),
+        pytest.param(("publication_without_organization",), id="publication-organization"),
+        pytest.param(
+            ("null_credential_ref", "missing_credential_ref", "wrong_credential"),
+            id="publication-credentials",
+        ),
+        pytest.param(
+            (
+                "timeout_zero",
+                "timeout_31",
+                "timeout_float",
+                "timeout_bool",
+                "timeout_string",
+                "null_request_timeout_seconds",
+                "missing_request_timeout_seconds",
+            ),
+            id="strict-publication-timeout",
+        ),
+    ],
+)
+async def test_publication_graph_rejects_rehashed_invalid_inserts_and_immutable_updates(
+    publication_environments: tuple[Context, AsyncConnection], cases: tuple[str, ...]
+) -> None:
+    ctx, connection = publication_environments
+    pub = await create(
+        ctx, {**creation(ctx, await _publication_connector(ctx)), "target_key": "publication.v1"}
+    )
+    read = await create(
+        ctx, {**creation(ctx, await connector(ctx)), "target_key": "publication-reader.v1"}
+    )
+    await _check_environment_constraints(connection)
+    pub_row = await _environment_row(ctx, connection, pub["id"])
+    read_row = await _environment_row(ctx, connection, read["id"])
+    # A positive real INSERT using the same helper proves that negative cases
+    # are not failing because of an incomplete parent/dependency graph.
+    async with connection.begin_nested():
+        await _insert_environment_snapshot(
+            ctx, connection, json.loads(json.dumps(pub_row["snapshot"]))
+        )
+        await _check_environment_constraints(connection)
+    before = await _publication_facts(ctx, connection)
+    for case in cases:
+        # Match the dependency to the target binding in both crossed-pair cases;
+        # otherwise an unrelated binding/dependency mismatch could mask the pair.
+        source = read_row if case == "read_binding_publication_profile" else pub_row
+        damaged = json.loads(json.dumps(source["snapshot"]))
+        _damage_publication_target(damaged, case)
+        with pytest.raises(DBAPIError) as rejected:
+            async with connection.begin_nested():
+                await _insert_environment_snapshot(ctx, connection, damaged)
+                await _check_environment_constraints(connection)
+        assert getattr(rejected.value.orig, "sqlstate", None) == "23514", case
+        message = str(rejected.value.orig)
+        if case == "timeout_float":
+            # Both are installed SQL guards; do not claim predicate coverage if
+            # the shared canonical JSON guard rejects the float first.
+            assert (
+                "typed environment" in message
+                or "M3 canonical JSON requires integer numbers" in message
+            ), case
+        else:
+            assert "typed environment" in message, case
+        assert await _publication_facts(ctx, connection) == before
+        # Independently exercise the existing immutable-version UPDATE guard.
+        # This is explicitly not counted as proof of the INSERT predicate.
+        damaged["object_id"] = str(source["object_id"])
+        definition, target = damaged["definition"], damaged["definition"]["target"]
+        definition["target_checksum"] = _constraint_probe_checksum(target)
+        definition["endpoint_allowlist_checksum"] = _constraint_probe_checksum(
+            target["endpoint_allowlist"]
+        )
+        with pytest.raises(DBAPIError, match="immutable"):
+            async with connection.begin_nested():
+                await connection.execute(
+                    text(
+                        "UPDATE connector_environment_bindings SET snapshot=CAST(:body AS jsonb),"
+                        "checksum=:checksum,credential_ref=:credential "
+                        "WHERE tenant_id=:tenant AND object_id=:identity AND version=1"
+                    ),
+                    {
+                        "body": json.dumps(damaged),
+                        "checksum": _constraint_probe_checksum(damaged),
+                        "credential": target.get("credential_ref"),
+                        "tenant": ctx.ids["tenant"],
+                        "identity": source["object_id"],
+                    },
+                )
+                await _check_environment_constraints(connection)
+        assert await _publication_facts(ctx, connection) == before
+
+
+def _publication_environment_migration() -> ModuleType:
+    return import_module("migrations.versions.0068_m3_publication_environment")
+
+
+def _downgrade_publication_environment(connection: Any) -> None:
+    """Actual target revision; the old shared helper only permits0020/0021."""
+    from alembic.config import Config
+    from alembic.operations import Operations
+    from alembic.runtime.environment import EnvironmentContext
+    from alembic.script import ScriptDirectory
+
+    from tests.integration.test_m3_registry_migrations import ROOT
+
+    config = Config(ROOT / "migrations/alembic.ini")
+    script = ScriptDirectory.from_config(config)
+    with EnvironmentContext(config, script) as environment:
+        environment.configure(connection=connection)
+        with Operations.context(environment.get_context()):
+            script.get_revision("0068_m3_publication_environment").module.downgrade()
+
+
+async def _environment_function_catalog(connection: AsyncConnection) -> list[tuple[Any, ...]]:
+    return [
+        tuple(row)
+        for row in await connection.execute(
+            text(
+                "SELECT oid::bigint,proname,proowner::bigint,prolang::bigint,prosecdef,"
+                "proleakproof,proisstrict,provolatile,proparallel,proconfig,proacl::text,prosrc "
+                "FROM pg_proc WHERE oid IN "
+                "('public.gridcrew_check_environment_snapshot(uuid,uuid,integer,boolean)'"
+                "::regprocedure,'public.gridcrew_require_environment_snapshot()'::regprocedure) "
+                "ORDER BY proname"
+            )
+        )
+    ]
+
+
+@pytest.mark.parametrize("history", ["actual_read_environment", "standalone_publication_connector"])
+async def test_0068_actual_nonpublication_history_allows_exact_function_roundtrip(
+    publication_environments: tuple[Context, AsyncConnection], history: str
+) -> None:
+    """Read history is not an empty DB; the complete migration test covers empty DBs."""
+    ctx, connection = publication_environments
+    if history == "actual_read_environment":
+        await create(
+            ctx, {**creation(ctx, await connector(ctx)), "target_key": "publication-reader.v1"}
+        )
+    else:
+        await _publication_connector(ctx)
+    await _check_environment_constraints(connection)
+    migration = _publication_environment_migration()
+    guard_query = migration.DOWNGRADE_GUARD.split("IF EXISTS (", 1)[1].split(") THEN", 1)[0]
+    assert not await connection.scalar(text("SELECT EXISTS (" + guard_query + ")"))
+    catalog = await _environment_function_catalog(connection)
+    assert len(catalog) == 2
+    checker = next(row for row in catalog if row[1] == migration.FUNCTION)
+    assert checker[-1] == migration.updated_body()
+    triggers = text(
+        "SELECT oid,tgname,tgfoid,tgtype,tgenabled,tgdeferrable,tginitdeferred,"
+        "pg_get_triggerdef(oid) FROM pg_trigger "
+        "WHERE tgrelid='public.connector_environment_bindings'::regclass "
+        "AND NOT tgisinternal ORDER BY oid"
+    )
+    original_triggers = (await connection.execute(triggers)).all()
+    assert any(row[1] == "trg_environment_bindings_snapshot" for row in original_triggers)
+    before = await _publication_facts(ctx, connection)
+    await connection.run_sync(_downgrade_publication_environment)
+    reverted = await _environment_function_catalog(connection)
+    for old, current in zip(catalog, reverted, strict=True):
+        assert old[:-1] == current[:-1]
+        assert current[-1] == (
+            migration.original_body() if old[1] == migration.FUNCTION else old[-1]
+        )
+    assert (await connection.execute(triggers)).all() == original_triggers
+    await connection.exec_driver_sql(
+        migration.replacement_sql(migration.original_body(), migration.updated_body())
+    )
+    assert await _environment_function_catalog(connection) == catalog
+    assert (await connection.execute(triggers)).all() == original_triggers
+    with pytest.raises(DBAPIError, match="Unexpected original"):
+        async with connection.begin_nested():
+            await connection.exec_driver_sql(
+                migration.replacement_sql(migration.original_body(), migration.updated_body())
+            )
+    assert await _environment_function_catalog(connection) == catalog
+    assert await _publication_facts(ctx, connection) == before
+    assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
+
+
+async def test_0068_actual_publication_environment_history_prevents_downgrade(
+    publication_environments: tuple[Context, AsyncConnection],
+) -> None:
+    ctx, connection = publication_environments
+    published = await create(
+        ctx, {**creation(ctx, await _publication_connector(ctx)), "target_key": "publication.v1"}
+    )
+    await _check_environment_constraints(connection)
+    before = await _publication_facts(ctx, connection)
+    original = await _environment_row(ctx, connection, published["id"])
+    catalog = await _environment_function_catalog(connection)
+    with pytest.raises(
+        CheckViolationError, match="publication environment snapshot history"
+    ) as rejected:
+        async with connection.begin_nested():
+            await connection.run_sync(_downgrade_publication_environment)
+    assert rejected.value.sqlstate == "23514"
+    assert await _environment_row(ctx, connection, published["id"]) == original
+    assert await _publication_facts(ctx, connection) == before
+    assert await _environment_function_catalog(connection) == catalog
+    assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD

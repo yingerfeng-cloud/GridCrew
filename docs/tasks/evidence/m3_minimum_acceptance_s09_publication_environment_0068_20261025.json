@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T14:16:36.991922+00:00",
+  "status": "0068_original_migration_verified_actual_publication_pending",
+  "milestone": "M3-S5",
+  "source_sha256": "c158de90d4292549445e01d5d4a18b3bebee6764524fe7175165dba2349d6299",
+  "authorization": "human:同意按最小方案执行 M3 验收",
+  "change": {
+    "migration": "0068_m3_publication_environment",
+    "only_installed_function_body": "public.gridcrew_check_environment_snapshot(uuid,uuid,integer,boolean)",
+    "existing_read_semantics_preserved": true,
+    "accepted_pairs": [
+      "gridcrew.m3.synthetic.documents.connector.v1 / gridcrew.synthetic.documents.http.v1",
+      "gridcrew.m3.synthetic.document-publish.connector.v1 / gridcrew.synthetic.document-publication.http.v1"
+    ],
+    "publication_organization_and_fixed_credential_required": true,
+    "publication_integer_timeout_seconds": [1, 30],
+    "historical_publication_environment_prevents_downgrade": true,
+    "standalone_connector_does_not_block_downgrade": true
+  },
+  "verification": {
+    "software_unique_passed": 380,
+    "postgresql_unique_passed": 411,
+    "failed_skipped_unexpected": 0,
+    "mypy_source_files": 1580,
+    "ruff_formatted_files": 2029,
+    "source_unchanged_at_final_gates": true,
+    "first_pg_round": {
+      "passed": 409,
+      "failed": 2,
+      "reason": "test helper rejected float before SQL; wrong exception layer for actual asyncpg downgrade guard",
+      "not_accepted": true
+    },
+    "second_pg_round": {
+      "case_assertions_passed": 411,
+      "gate_passed": false,
+      "source_changed_by_type_annotation": true,
+      "preexisting_resources_unchanged": false,
+      "observed_other_project_change": "optiforge-backend-1 replaced and same existing network endpoint changed; cause unknown; no such mutation in this run commands",
+      "cleanup": "exact owned resources only after explicit observation and separate cleanup baseline"
+    },
+    "final_pg_resources_cleaned": true
+  },
+  "original_database": {
+    "status": "verified",
+    "source_sha256": "c158de90d4292549445e01d5d4a18b3bebee6764524fe7175165dba2349d6299",
+    "migration_attempted": true,
+    "model_requests": 0,
+    "automatic_retry": false,
+    "started_at": "2026-10-25T14:16:03.891892+00:00",
+    "migration_head": "0068_m3_publication_environment",
+    "isolated_pg_cases_passed": 411,
+    "business_tables_byte_preserved": 137,
+    "original_funding_and_claim_preserved": true,
+    "original_resources_preserved": true,
+    "all_public_trigger_identities_preserved": true,
+    "application_roles_restarted": false,
+    "provider_credentials_reloaded": false,
+    "finished_at": "2026-10-25T14:16:09.883975+00:00"
+  },
+  "current_boundary": {
+    "new_model_calls_this_batch": 0,
+    "new_Task_or_Run_this_batch": 0,
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "real_human_approval_and_publication_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "private_original_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-runtime-checks.json",
+      "bytes": 3332,
+      "sha256": "9d668cb68fec5ad31041b660f166f01939e31a36118ca40c24a0dce98c4df5a2"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-software/result.json",
+      "bytes": 1928,
+      "sha256": "60c8e3f02d7e9f444bee6d8853facb54512d7cf105622b26d1c42cb73525aa77"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-software/actual-results.json",
+      "bytes": 122640,
+      "sha256": "9c592a8f850936ef2480437a6c8dd3bf0ce474d75952a8396fcf141300890a88"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-software/actual-junit.xml",
+      "bytes": 64367,
+      "sha256": "662e06b67ec59e5b1f8c0c15f77923d79645e241b1db6e2b72ae7c263b009f64"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-software/stdout.log",
+      "bytes": 1218,
+      "sha256": "ad9df6d54ceb1ee18dbb8372d0681a7250171c27ded0976b39972676feb15051"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-types/result.json",
+      "bytes": 256,
+      "sha256": "ab70dfaeef6207371c2be4b88d11ef47886b08b031ec69a090d28ae09b0e7787"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-types/stdout.log",
+      "bytes": 46,
+      "sha256": "0626843eb391e13779737831711789599c33d97f9f94cc933e7397264a69b703"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-style/result.json",
+      "bytes": 245,
+      "sha256": "6050d80ca70a1b4f40c3b4d7c295bb0bcc66b3f849001c0be5459f35155ccfcf"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-style/stdout.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-format/result.json",
+      "bytes": 261,
+      "sha256": "a49ea579052a7cc015981624ca8d366b509a5a61e177cce384b927c69d2ba585"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified2-format/stdout.log",
+      "bytes": 29,
+      "sha256": "f11b702f0203d59dfa8af595bbbd610153490fbae6bb05fd5265de1f44b2b76a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/plan.json",
+      "bytes": 2355,
+      "sha256": "7798f4fe5d133f9876a027930cc0289c294cb178919920e0e5e6b6d534f3834d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/result.json",
+      "bytes": 85904,
+      "sha256": "a7cfe123eed4e356fc9539201d7bd48a934f59c57002c9a9d819533cf9503e48"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/m3-database-integration.json",
+      "bytes": 133792,
+      "sha256": "bf566becd7869bf354abc055c22956694258c671d4398912fafa5fb4f478793c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/resources-before.json",
+      "bytes": 36058,
+      "sha256": "a49bd9d7b44f5d108c1ccb9dd2f16e0e911240c3bf18d2f93357b955a4899c05"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/owned-resources.json",
+      "bytes": 215,
+      "sha256": "1cf40bc21259a2f98d0826cf034de598b9d72551900cb80f5d304d4a4aa4dec2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified2-database/execution/resources-after.json",
+      "bytes": 36058,
+      "sha256": "a49bd9d7b44f5d108c1ccb9dd2f16e0e911240c3bf18d2f93357b955a4899c05"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/intent.json",
+      "bytes": 718,
+      "sha256": "fe36021c91b7d701fd2f608191a9dc4dbb18792d7b8d2c786cc04483cdf76500"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/result.json",
+      "bytes": 653,
+      "sha256": "08d510f067b1a18949df1cea61a6502a1b3a0af41361f5e4030b0bd7ffd57989"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/before.json",
+      "bytes": 899291,
+      "sha256": "953de62b9841a178b3b92080d10cbb89de9b17cc6e7f7afe5bc4c6612820487f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/after.json",
+      "bytes": 900682,
+      "sha256": "a735f21458fd06d6987c178738b546079c785857c5b5bb42f817996098a43215"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/resources-before.json",
+      "bytes": 36058,
+      "sha256": "a49bd9d7b44f5d108c1ccb9dd2f16e0e911240c3bf18d2f93357b955a4899c05"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/resources-after.json",
+      "bytes": 36058,
+      "sha256": "a49bd9d7b44f5d108c1ccb9dd2f16e0e911240c3bf18d2f93357b955a4899c05"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0068/roles-closed-before-migration.json",
+      "bytes": 651,
+      "sha256": "8815748100402b05d17239ae56d5d78025030c5d355bb7675030f17492cfa974"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/plan.json",
+      "bytes": 2355,
+      "sha256": "67619d6c81b4f2b3ff7f1cea67ac94a4f0f972bf50be98b3559b57d4d7b112a1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/execution/result.json",
+      "bytes": 199,
+      "sha256": "1af250052840c64d0ecc387ea6be4ed174cfe41af4b2eb44e3152ccacf74259a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/execution/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/execution/m3-database-integration.json",
+      "bytes": 133792,
+      "sha256": "bb420b0c6b26f6a144b670d2ff5318dac07d4b23d15b1c414aeac9c2f79c6eee"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/execution/m3-database-integration.log",
+      "bytes": 12961,
+      "sha256": "a0b9cb017cd1aaf642306fd6c3151f82814dd8902a3c6b9c65d5b2e399e6d9b2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/execution/failure.txt",
+      "bytes": 541,
+      "sha256": "ecab0745579c91d96f9a8718b11d64d8a1b2c8df4abd1f85418593779a248307"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/plan.json",
+      "bytes": 2355,
+      "sha256": "b1ea5546f85b55e3963e5bb22cdd497964ca4442fa765ff2a9877b4db032878f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/execution/result.json",
+      "bytes": 200,
+      "sha256": "42feb87fad62a15f6eff38e7bc2fa8fef9aaf79a7af9b6f4ae30a55ac0edc1bb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/execution/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/execution/m3-database-integration.json",
+      "bytes": 133792,
+      "sha256": "bf566becd7869bf354abc055c22956694258c671d4398912fafa5fb4f478793c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/execution/m3-database-integration.log",
+      "bytes": 526,
+      "sha256": "c1a3545785002849e3d994513055ab63f6624541e1324c92fb893d1e7c181788"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/execution/failure.txt",
+      "bytes": 502,
+      "sha256": "02ea444b1dba9fa501eee7d057436996bcc7df391cd4c46d45a69afeceda454c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-database/owned-cleanup/result.json",
+      "bytes": 177,
+      "sha256": "7bc645a60b51798a2dd9388e95b5779aaf7bf1aa39c47eee93579e0b4cdd273c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/reconciled-owned-cleanup/result.json",
+      "bytes": 429,
+      "sha256": "56f322807118a9edea829e2cd411e56c4f912eac8618feaf19741ede0251dea1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-verified-database/reconciled-owned-cleanup/preexisting-resource-changes-observed.json",
+      "bytes": 2623,
+      "sha256": "e174f28118e046d468bd686bbcb14e2cc7212535d924386e0c955f8a33bfc388"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-publication-environment-verified2/review.json",
+      "bytes": 1474,
+      "sha256": "0da0a2adb5ac2df12aaae4b49e37ff696219f1abf833ac2779d9ae442c5ac1d5"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified-types/result.json",
+      "bytes": 256,
+      "sha256": "5adbeacc32045af8debacdbf6b82cbc2b3a03170a6b30777654e2d3e46fdf5bb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified-types/stdout.log",
+      "bytes": 364,
+      "sha256": "011a30b454ee4f5cd39220bdc7a0fa803ecca7cd210d8f2b8a1bc3cb312db501"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified-software/result.json",
+      "bytes": 1926,
+      "sha256": "dd172749d57490801e194b949fa5f4a584f35fbde37f8e69b443df0996b2f54b"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-environment-verified-software/stdout.log",
+      "bytes": 1217,
+      "sha256": "988f346ec7968ae2fb02b4f7652d8b2af76aa00ef3a023ff616aee4058b9d156"
+    }
+  ],
+  "previous_public_snapshots_byte_preserved": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_authorized_input_graph_20261025.json",
+      "bytes": 18316,
+      "sha256": "dc63d2da728696e3de5fbf5a64d3597e1093348479e5592b486259564c582b09"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_resume_20261025.json",
+      "bytes": 20293,
+      "sha256": "6a9176c7929baf9c78532ad39fe1614380f89c82087e4e0279c4b8a2aeea76dc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_runtime_20261025.json",
+      "bytes": 17593,
+      "sha256": "0fde372d18b6d2bb1d0c711f09282dda585c1c31fd265b8311fa2f92bbce02de"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_browser_software_20261025.json",
+      "bytes": 18005,
+      "sha256": "d4d60184df8bbf29139e1a225f58c20450daf5527107a4e2aa2bffd7513aa6eb"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_calibration_holds_20261025.json",
+      "bytes": 43196,
+      "sha256": "5dbb249328c9983e763e5a55f6f099a1d820bfeea9ce2725b85a25759d7e7039"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_clock_unlock_20261025.json",
+      "bytes": 11455,
+      "sha256": "2d1f9af1ef4786ad3943eaeb5a85f007e1dac400b7ed454d375aaefb0ec69eb4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_fix_20261025.json",
+      "bytes": 23934,
+      "sha256": "749a68bff2045a5bfcbaaafefcb083c8d68b23a106ee71f04f4a51bbdb80aebf"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_runtime_20261025.json",
+      "bytes": 16837,
+      "sha256": "ae482919f9a0b13097e9c025f43452d83454078caf4e77660b88d6101bbb074a"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_estimated_decision_graph_20261025.json",
+      "bytes": 11530,
+      "sha256": "7b5564e987bfb76992150d4b8947e410a928b32b2cb5437cc8da2c930632ac10"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_guided_prompt_20261025.json",
+      "bytes": 11486,
+      "sha256": "741d209c95107bef94c2490fcc0a1cef018dffea2b9849209403ddd400ab6e66"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_local_protocol_20261025.json",
+      "bytes": 11430,
+      "sha256": "880992baa8abf4114597c0a424a8504a28bb9394901ecb5ce942f53ebfdb8427"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_native_build_20261025.json",
+      "bytes": 12412,
+      "sha256": "f9e47efc3984ca14a2c0b5e87c79f31e1ec89a3122cd1680da2c33bb0c8d6643"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "bytes": 17900,
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "bytes": 13548,
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_qwen38_switch_20261025.json",
+      "bytes": 10448,
+      "sha256": "43c46d875ffa4b133af24d311fd09aec610b14b458754407596d8c91b8246ece"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "bytes": 12051,
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "bytes": 6512,
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "bytes": 7726,
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "bytes": 13533,
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_repaired_full_scope_20261025.json",
+      "bytes": 18559,
+      "sha256": "944d84b197794f135223731e9023deafef61940082f691ff7f66b86db066b4f2"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_role_locks_20261024.json",
+      "bytes": 6630,
+      "sha256": "b4f24e0c5e4cebc37abdd6e76458d10b4d51c3557f5d3a82ff041b4abfba44a4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_runtime_start_20261024.json",
+      "bytes": 8344,
+      "sha256": "85c38bbf31ce91a9803f9a71fb6079e002465e7568f1b4677181e68de6840623"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_diagnostic_20261025.json",
+      "bytes": 8861,
+      "sha256": "c24f1da566b355dcf74718723be39b080614f3e81cf7e212b1d3691f6a3941a3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_registration_20261025.json",
+      "bytes": 23795,
+      "sha256": "7a0c9a646b36bddb4e1b3397b1627d4631ae861f1ed5fb86a72f17f5a6a0dbfc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_runtime_bindings_20261025.json",
+      "bytes": 54037,
+      "sha256": "abdf01445954e6f6f0e87a7591c0b3d19fae3322199c6e6f6492e4109005b809"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_selected_dispatch_20261025.json",
+      "bytes": 12255,
+      "sha256": "ad1b86e8275436376af68e5af5842e3299b04b452d21aa54ad50b3c7f650eb49"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_session_protocol_closure_20261025.json",
+      "bytes": 16728,
+      "sha256": "127ca8163a2dbbbcec09ec497c677d65ccd15a091a75fb71bfd650120857a117"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_suite_scope_20261025.json",
+      "bytes": 11230,
+      "sha256": "17e7f2d2b855d1881205f812646465e1e837ffe2655dbeace2cabbe45faa2f53"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_task_dispatch_20261025.json",
+      "bytes": 11389,
+      "sha256": "fbc990354a46f8c335d0a18871637c89e8e4ea938d3b9b40c3c1e6cdc77165e3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "bytes": 20622,
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_workspace_proofs_20261025.json",
+      "bytes": 7589,
+      "sha256": "c7e04f6e23cfd5f0f9edf4b68413609003272c9a736f3e3cb874baf81d9b8807"
+    }
+  ],
+  "limits": [
+    "Public metadata and hashes do not substitute for actual approval or publication.",
+    "Fractional timeout SQL probe can be rejected by shared canonical JSON or the publication predicate; no claim of exclusive predicate coverage.",
+    "Previous test/source/resource failures remain preserved and are not summed into current pass counts."
+  ]
+}
