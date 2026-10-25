@@ -19,11 +19,13 @@ from gridcrew_application.dispatch import (
 )
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_rules import evaluation_rules
+from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
+from gridcrew_persistence.evaluation_dataset_models import DatasetVersion
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
 from gridcrew_persistence.evaluation_suite_models import SuiteVersion
 from gridcrew_persistence.evaluation_task_start import (
@@ -35,6 +37,42 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_evaluation_observers import changed_pin
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
+
+
+@pytest.mark.parametrize("change", [None, "dataset_sha", "dataset_scope", "source", "other_case"])
+async def test_selected_runtime_profile_native_source_rechecks_exact_dataset_and_all_cases(
+    change: str | None,
+) -> None:
+    from gridcrew_persistence.evaluation_run_models import EvaluationRun
+
+    f = EvaluationRunSqlFixture()
+    f.request_run = f.request_run.model_copy(update={"runtime_bindings": runtime_binding_pin()})
+    await f.writer.create(f.subject, f.request_run, "runtime-start")
+    assigned = next(
+        row
+        for row in f.rows[EvaluationCaseTask]
+        if (row.case_id, row.round_number) == ("file_verify-S09", 1)
+    )
+    task = next(row for row in f.rows[Task] if row.id == assigned.task_id)
+    run = f.rows[EvaluationRun][0]
+    if change == "dataset_sha":
+        f.rows[DatasetVersion][0].checksum = "a" * 64
+    elif change == "dataset_scope":
+        f.rows[DatasetVersion][0].snapshot["workspace_id"] = str(uuid4())
+    elif change in {"source", "other_case"}:
+        case = next(
+            case
+            for case in run.snapshot["cases"]
+            if case["case_id"] == ("source_cite-S09" if change == "source" else "file_verify-N02")
+        )
+        case["sources"] = []
+        run.checksum = payload_checksum(run.snapshot)
+    if change is None:
+        actual = await assembled_task_start_source(cast(AsyncSession, f), task, f.release_row)
+        assert actual.release_id == f.release_row.id
+    else:
+        with pytest.raises(InvalidMutation):
+            await assembled_task_start_source(cast(AsyncSession, f), task, f.release_row)
 
 
 async def prepare(

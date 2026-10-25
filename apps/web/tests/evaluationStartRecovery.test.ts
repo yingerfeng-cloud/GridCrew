@@ -1,6 +1,7 @@
 // Actual journal, API helpers and JSDOM storage; Web Locks and HTTP are explicit ports.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { evaluationStartAttempt } from "../src/evaluationStartApi";
+import { approvalDocumentBindings } from "../src/evaluationRuntimeBindings";
 import {
   evaluationRecoveryKey,
   readEvaluationRecovery,
@@ -25,10 +26,12 @@ afterEach(() => {
   restoreBrowser();
 });
 
-function fixture() {
+function fixture(bindApprovalDocument = false) {
   const f = startVectors();
   const scope = evaluationRecoveryScope(f.principal, f.candidate);
-  const create = vi.fn(() => evaluationStartAttempt(f.principal, f.candidate, f.plan, f.checked));
+  const create = vi.fn(() =>
+    evaluationStartAttempt(f.principal, f.candidate, f.plan, f.checked, bindApprovalDocument),
+  );
   const onRecord = vi.fn<(record: EvaluationRecoveryRecord) => void>();
   return {
     ...f,
@@ -100,6 +103,30 @@ it("saves an accepted receipt before a denied read and subsequently uses GET onl
   expect(await recoverEvaluationStart({ ...f.options, create })).toEqual(f.run);
   expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
   expect(create).not.toHaveBeenCalled();
+});
+
+it("restores the exact document binding after reload instead of adopting new selection", async () => {
+  const f = fixture(true);
+  f.run.runtime_bindings = approvalDocumentBindings();
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockRejectedValueOnce(new TypeError("software receipt lost"))
+    .mockResolvedValueOnce(accepted(f))
+    .mockResolvedValueOnce(json(f.run));
+  vi.stubGlobal("fetch", fetch);
+  await expect(recoverEvaluationStart(f.options)).rejects.toMatchObject({ outcomeUnknown: true });
+  expect(readEvaluationRecovery(f.scope)!.attempt.payload.runtime_bindings).toEqual(
+    approvalDocumentBindings(),
+  );
+  const create = vi.fn(() =>
+    evaluationStartAttempt(f.principal, f.candidate, f.plan, f.checked, false),
+  );
+  await recoverEvaluationStart({ ...f.options, create });
+  expect(create).not.toHaveBeenCalled();
+  expect(fetch.mock.calls[0]![1]!.body).toBe(fetch.mock.calls[1]![1]!.body);
+  expect(JSON.parse(fetch.mock.calls[1]![1]!.body as string)).toMatchObject({
+    runtime_bindings: approvalDocumentBindings(),
+  });
 });
 
 it("a later rejection after reload cannot erase earlier uncertainty or archive it", async () => {
@@ -234,31 +261,49 @@ it.each(["checksum", "organization", "workspace", "version"])(
   },
 );
 
-it.each(["json", "duplicate", "oversize", "extra", "case-set", "truthy"])(
-  "blocks %s recovery corruption without overwriting it or sending",
-  async (change) => {
-    const f = fixture();
-    const record: EvaluationRecoveryRecord = {
-      profile: "gridcrew.evaluation.start-recovery.v1",
-      attempt: f.create(),
-      archived: false,
-    };
-    if (change === "extra") Object.assign(record, { untrusted_extra: "synthetic-private-source" });
-    if (change === "case-set") record.attempt.expected.case_ids.pop();
-    if (change === "truthy") Object.assign(record.attempt, { mayHaveCommitted: "false" });
-    let raw = JSON.stringify(record);
-    if (change === "json") raw = "{";
-    if (change === "duplicate")
-      raw = raw.replace('"archived":false', '"archived":true,"archived":false');
-    if (change === "oversize") raw = "x".repeat(17000);
-    localStorage.setItem(evaluationRecoveryKey(f.scope), raw);
-    const fetch = vi.fn<typeof globalThis.fetch>();
-    vi.stubGlobal("fetch", fetch);
-    await expect(recoverEvaluationStart(f.options)).rejects.toMatchObject({ outcomeUnknown: true });
-    expect(fetch).not.toHaveBeenCalled();
-    expect(localStorage.getItem(evaluationRecoveryKey(f.scope))).toBe(raw);
-  },
-);
+it.each([
+  "json",
+  "duplicate",
+  "oversize",
+  "extra",
+  "case-set",
+  "truthy",
+  "binding-profile",
+  "binding-checksum",
+  "binding-extra",
+  "binding-null",
+])("blocks %s recovery corruption without overwriting it or sending", async (change) => {
+  const f = fixture();
+  const record: EvaluationRecoveryRecord = {
+    profile: "gridcrew.evaluation.start-recovery.v1",
+    attempt: f.create(),
+    archived: false,
+  };
+  if (change === "extra") Object.assign(record, { untrusted_extra: "synthetic-private-source" });
+  if (change === "case-set") record.attempt.expected.case_ids.pop();
+  if (change === "truthy") Object.assign(record.attempt, { mayHaveCommitted: "false" });
+  if (change.startsWith("binding-")) {
+    const binding = approvalDocumentBindings();
+    if (change === "binding-profile") Object.assign(binding, { profile_key: "untrusted" });
+    else if (change === "binding-checksum") binding.checksum = "b".repeat(64);
+    else if (change === "binding-extra")
+      Object.assign(binding, { artifact_id: crypto.randomUUID() });
+    Object.assign(record.attempt.payload, {
+      runtime_bindings: change === "binding-null" ? null : binding,
+    });
+  }
+  let raw = JSON.stringify(record);
+  if (change === "json") raw = "{";
+  if (change === "duplicate")
+    raw = raw.replace('"archived":false', '"archived":true,"archived":false');
+  if (change === "oversize") raw = "x".repeat(17000);
+  localStorage.setItem(evaluationRecoveryKey(f.scope), raw);
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  vi.stubGlobal("fetch", fetch);
+  await expect(recoverEvaluationStart(f.options)).rejects.toMatchObject({ outcomeUnknown: true });
+  expect(fetch).not.toHaveBeenCalled();
+  expect(localStorage.getItem(evaluationRecoveryKey(f.scope))).toBe(raw);
+});
 
 it("isolates actor, tenant and candidate namespaces and refuses same-key body substitution", async () => {
   const f = fixture();
@@ -277,4 +322,10 @@ it("isolates actor, tenant and candidate namespaces and refuses same-key body su
     withEvaluationRecovery(f.scope, (journal) => Promise.resolve(journal.write(changed))),
   ).rejects.toThrow("不能被替换");
   expect(readEvaluationRecovery(f.scope)!.attempt.payload).toEqual(record.attempt.payload);
+  const bound = structuredClone(record);
+  bound.attempt.payload.runtime_bindings = approvalDocumentBindings();
+  await expect(
+    withEvaluationRecovery(f.scope, (journal) => Promise.resolve(journal.write(bound))),
+  ).rejects.toThrow("不能被替换");
+  expect(readEvaluationRecovery(f.scope)!.attempt.payload).not.toHaveProperty("runtime_bindings");
 });

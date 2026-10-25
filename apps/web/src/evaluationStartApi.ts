@@ -1,6 +1,11 @@
 import type { components, CurrentPrincipal } from "@gridcrew/contracts";
 
 import { GridCrewApiError, request, requestWithHeaders } from "./api";
+import {
+  approvalDocumentBindings,
+  isApprovalDocumentBindings,
+  sameEvaluationRuntimeBindings,
+} from "./evaluationRuntimeBindings";
 import { realId } from "./formalTaskApi";
 
 type S = components["schemas"];
@@ -41,6 +46,7 @@ export function evaluationStartAttempt(
   candidate: Candidate,
   plan: Plan,
   checked: CheckedAssignment,
+  bindApprovalDocument = false,
 ): EvaluationStartAttempt {
   const human = checked.human_approval;
   const excluded = [
@@ -98,6 +104,7 @@ export function evaluationStartAttempt(
       suite_version: plan.suite_version,
       suite_checksum: plan.suite_checksum,
       human_approval: human,
+      ...(bindApprovalDocument ? { runtime_bindings: approvalDocumentBindings() } : {}),
     },
   });
 }
@@ -112,6 +119,11 @@ export async function submitEvaluationStart(
       "身份或租户已变化，不能提交原评测请求",
       attempt.mayHaveCommitted,
     );
+  if (
+    attempt.payload.runtime_bindings !== undefined &&
+    !isApprovalDocumentBindings(attempt.payload.runtime_bindings)
+  )
+    throw new EvaluationStartError("评测文档绑定配置无效，请重新核对", attempt.mayHaveCommitted);
   let accepted: { data: S["EvaluationRunReceipt"]; headers: Headers };
   const previousUncertainty = attempt.mayHaveCommitted;
   attempt.mayHaveCommitted = true;
@@ -205,6 +217,7 @@ export async function readEvaluationStartRun(
       run.dataset.dataset_id !== expected.dataset.dataset_id ||
       run.dataset.version !== expected.dataset.version ||
       run.dataset.checksum !== expected.dataset.checksum ||
+      !sameEvaluationRuntimeBindings(p.runtime_bindings, run.runtime_bindings) ||
       run.human_approval?.approver_principal_id !== p.human_approval.approver_principal_id ||
       (run.human_approval?.escalation_principal_id ?? null) !==
         (p.human_approval.escalation_principal_id ?? null) ||
@@ -214,7 +227,7 @@ export async function readEvaluationStartRun(
       run.rules.complete_rounds !== 3 ||
       run.assessment !== "not_scored"
     )
-      throw new Error("评测运行回读与原候选、套件或人工指派不一致");
+      throw new Error("评测运行回读与原候选、套件、文档绑定或人工指派不一致");
     return run;
   } catch (error) {
     throw new EvaluationStartError(

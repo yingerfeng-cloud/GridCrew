@@ -4470,6 +4470,7 @@ export interface components {
        * Format: uuid
        */
       release_id: string;
+      runtime_bindings?: components["schemas"]["EvaluationRuntimeBindingPin"] | null;
       /** Suite Checksum */
       suite_checksum: string;
       /**
@@ -6640,6 +6641,7 @@ export interface components {
        * Format: uuid
        */
       run_id: string;
+      runtime_bindings?: components["schemas"]["EvaluationRuntimeBindingPin"] | null;
       scope: components["schemas"]["AssetScopeContract"];
       /** Suite Checksum */
       suite_checksum: string;
@@ -6650,6 +6652,19 @@ export interface components {
       suite_id: string;
       /** Suite Version */
       suite_version: number;
+    };
+    /**
+     * EvaluationRuntimeBindingPin
+     * @description Select one server-defined source profile; no caller-provided source mappings.
+     */
+    EvaluationRuntimeBindingPin: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Profile Key
+       * @constant
+       */
+      profile_key: "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1";
     };
     /** EvaluationSuiteDefinition */
     EvaluationSuiteDefinition: {

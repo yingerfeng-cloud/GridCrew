@@ -16,6 +16,7 @@ from gridcrew_application.capability_identity import (
     capability_request_hash,
     nested_tool_request_hash,
 )
+from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
@@ -39,6 +40,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
 from tests.integration.test_m2_task_delivery import _seed_task_source
 from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
 
@@ -47,6 +49,7 @@ pytestmark = pytest.mark.integration
 READABLE_MIGRATION = import_module("migrations.versions.0065_m3_readable_artifact_graph")
 REPLACEMENT_HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 NESTED_SCOPE_MIGRATION = import_module("migrations.versions.0066_m3_nested_tool_scope")
+RUNTIME_BINDING_MIGRATION = import_module("migrations.versions.0067_m3_runtime_input_bindings")
 READ_GRAPHS = (
     ("gridcrew_capability_result_graph", "SELECT 1 FROM artifacts a", "tool_call_results"),
     (
@@ -57,6 +60,263 @@ READ_GRAPHS = (
     ("gridcrew_task_agent_delivery_graph", "SELECT 1 FROM task_input_artifacts i", "evidence"),
     ("gridcrew_task_agent_delivery_graph", "SELECT 1 FROM task_deliverables td", "evidence"),
 )
+
+
+async def _installed_runtime_source_function(connection: AsyncConnection) -> str:
+    """Run entire installed new guard/source blocks over typed JSON ports, not a Run INSERT."""
+    source = await connection.scalar(
+        text(
+            "SELECT prosrc FROM pg_proc "
+            "WHERE oid='public.gridcrew_evaluation_run_graph()'::regprocedure"
+        )
+    )
+    assert isinstance(source, str) and source == RUNTIME_BINDING_MIGRATION.updated_body()
+    guard_start = source.index("    IF r.snapshot ? 'runtime_bindings'")
+    guard_end = source.index(RUNTIME_BINDING_MIGRATION.OLD_CONFIG, guard_start)
+    guard = source[guard_start:guard_end]
+    assert guard == RUNTIME_BINDING_MIGRATION.PROFILE_GUARD
+    block_start = source.index("        expected_refs:='[]'::jsonb;")
+    block_end = source.index("        manifest:=", block_start)
+    block = source[block_start:block_end]
+    assert "SELECT f->'artifact' INTO pin" in block
+    assert "IF c->'sources' IS DISTINCT FROM expected_refs THEN" in block
+    assert RUNTIME_BINDING_MIGRATION.NEW_PIN_CHECK in block
+    frozen_start = source.index("frozen jsonb:=")
+    frozen_end = source.index(";\n    c jsonb;", frozen_start)
+    frozen = source[frozen_start : frozen_end + 1]
+    sql = (
+        "CREATE FUNCTION pg_temp.m3_runtime_source_ports(run_data jsonb,dataset_data jsonb,"  # noqa: S608 -- exact installed guard/source blocks, never caller SQL
+        "case_data jsonb) RETURNS jsonb LANGUAGE plpgsql AS $ports$\n"
+        "DECLARE r public.evaluation_runs%ROWTYPE; dv public.dataset_versions%ROWTYPE;\n"
+        + frozen
+        + "\n c jsonb; wanted jsonb; pin jsonb; expected_refs jsonb;\nBEGIN\n"
+        " SELECT * INTO r FROM jsonb_populate_record(NULL::public.evaluation_runs,run_data);\n"
+        " SELECT * INTO dv FROM "
+        "jsonb_populate_record(NULL::public.dataset_versions,dataset_data);\n"
+        " c:=case_data;\n" + guard + block + " RETURN expected_refs;\nEND $ports$;"
+    )
+    await connection.exec_driver_sql(sql)
+    return source
+
+
+async def _runtime_source_ports(
+    connection: AsyncConnection, run: dict[str, Any], dataset: dict[str, Any], case: dict[str, Any]
+) -> list[dict[str, Any]]:
+    raw = await connection.scalar(
+        text(
+            "SELECT pg_temp.m3_runtime_source_ports(CAST(:run AS jsonb),"
+            "CAST(:dataset AS jsonb),CAST(:case AS jsonb))::text"
+        ),
+        {"run": json.dumps(run), "dataset": json.dumps(dataset), "case": json.dumps(case)},
+    )
+    assert isinstance(raw, str)
+    result = json.loads(raw)
+    assert isinstance(result, list)
+    return cast(list[dict[str, Any]], result)
+
+
+async def _runtime_source_rows(
+    selected: bool,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
+
+    fixture = EvaluationRunFixture()
+    request = fixture.request_run.model_copy(
+        update={"runtime_bindings": runtime_binding_pin() if selected else None}
+    )
+    source = await fixture.authority.prepare(fixture.subject, request)
+    snapshot = SqlEvaluationRunStore._snapshot(uuid4(), source)
+    return (
+        {"id": str(snapshot.run_id), "snapshot": snapshot.model_dump(mode="json")},
+        {
+            "dataset_id": str(source.dataset.dataset.id),
+            "tenant_id": str(source.dataset.snapshot.tenant_id),
+            "version": source.dataset.snapshot.version,
+            "snapshot": source.dataset.snapshot.model_dump(mode="json"),
+        },
+        [case.model_dump(mode="json") for case in source.cases],
+    )
+
+
+@pytest.mark.parametrize("selected", [False, True])
+async def test_0067_installed_complete_source_block_checks_all_60_typed_case_ports(
+    selected: bool,
+) -> None:
+    """The complete installed source block agrees with Python for 60 old/new mappings.
+
+    These public table row types are ports: no 180-Task assignment, FK, business
+    authorization, model execution or whole Run trigger INSERT is claimed here.
+    """
+    run, dataset, cases = await _runtime_source_rows(selected)
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            await _installed_runtime_source_function(connection)
+            assert len(cases) == 60
+            for case in cases:
+                assert (
+                    await _runtime_source_ports(connection, run, dataset, case) == case["sources"]
+                )
+                if case["case_id"].endswith("-S09"):
+                    assert len(case["sources"]) == int(selected)
+                    changed = deepcopy(case)
+                    changed["sources"] = [] if selected else [case["goal_input"]]
+                    with pytest.raises(DBAPIError) as rejected:
+                        async with connection.begin_nested():
+                            await _runtime_source_ports(connection, run, dataset, changed)
+                    assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
+    finally:
+        await engine.dispose()
+
+
+async def test_0067_installed_profile_and_source_blocks_reject_typed_json_port_tampering() -> None:
+    """Real PL/pgSQL guard, fixture SELECT and final exact pin comparison, not a Run INSERT."""
+    baseline_run, baseline_dataset, cases = await _runtime_source_rows(True)
+    baseline_case = next(case for case in cases if case["case_id"] == "file_verify-S09")
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            await _installed_runtime_source_function(connection)
+            for fault in (
+                "unknown_profile",
+                "profile_sha",
+                "null_profile",
+                "extra_profile_key",
+                "missing_sha",
+                "profile_array",
+                "missing_fixture",
+                "fixture_version",
+                "fixture_sha",
+                "artifact_sha",
+                "artifact_id",
+                "artifact_version",
+                "empty_sources",
+                "other_case",
+            ):
+                run, dataset, case = deepcopy((baseline_run, baseline_dataset, baseline_case))
+                profile = run["snapshot"]["runtime_bindings"]
+                fixtures = dataset["snapshot"]["fixtures"]
+                fixture = next(
+                    f
+                    for f in fixtures
+                    if (f["fixture_key"], f["source_version"]) == ("file.records", 1)
+                )
+                if fault == "unknown_profile":
+                    profile["profile_key"] += ".unknown"
+                elif fault == "profile_sha":
+                    profile["checksum"] = "a" * 64
+                elif fault == "null_profile":
+                    run["snapshot"]["runtime_bindings"] = None
+                elif fault == "extra_profile_key":
+                    profile["case_sources"] = {}
+                elif fault == "missing_sha":
+                    profile.pop("checksum")
+                elif fault == "profile_array":
+                    run["snapshot"]["runtime_bindings"] = [profile]
+                elif fault == "missing_fixture":
+                    fixtures.remove(fixture)
+                elif fault == "fixture_version":
+                    fixture["source_version"] = 2
+                elif fault == "fixture_sha":
+                    fixture["checksum"] = "a" * 64
+                elif fault == "artifact_sha":
+                    fixture["artifact"]["checksum"] = "a" * 64
+                elif fault == "artifact_id":
+                    case["sources"][0]["artifact_id"] = str(uuid4())
+                elif fault == "artifact_version":
+                    case["sources"][0]["artifact_version"] += 1
+                elif fault == "empty_sources":
+                    case["sources"] = []
+                else:
+                    case = deepcopy(next(c for c in cases if c["case_id"] == "file_verify-N02"))
+                    case["sources"] = []
+                with pytest.raises(DBAPIError) as rejected:
+                    async with connection.begin_nested():
+                        await _runtime_source_ports(connection, run, dataset, case)
+                assert getattr(rejected.value.orig, "sqlstate", None) == "23514", fault
+    finally:
+        await engine.dispose()
+
+
+async def test_0067_actual_ddl_roundtrip_preserves_oid_acl_owner_and_original_run_trigger() -> None:
+    """Real DDL and actual empty selected-history guard; no evaluation rows inserted."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            name = RUNTIME_BINDING_MIGRATION.FUNCTION
+            catalog = text(
+                "SELECT oid::bigint,proowner::bigint,prolang::bigint,prosecdef,proleakproof,"
+                "provolatile,proparallel,proconfig,proacl::text,prosrc FROM pg_proc "
+                "WHERE oid='public.gridcrew_evaluation_run_graph()'::regprocedure"
+            )
+            triggers = text(
+                "SELECT oid,tgname,tgfoid,tgtype,tgenabled,tgdeferrable,tginitdeferred "
+                "FROM pg_trigger "
+                "WHERE tgfoid='public.gridcrew_evaluation_run_graph()'::regprocedure "
+                "ORDER BY oid"
+            )
+            original = (await connection.execute(catalog)).one()
+            trigger_rows = (await connection.execute(triggers)).all()
+            assert len(trigger_rows) == 1 and trigger_rows[0].tgname == "trg_evaluation_run_graph"
+            old, new = (
+                RUNTIME_BINDING_MIGRATION.original_body(),
+                RUNTIME_BINDING_MIGRATION.updated_body(),
+            )
+            assert original[-1] == new
+            await connection.exec_driver_sql(RUNTIME_BINDING_MIGRATION.DOWNGRADE_GUARD)
+            await connection.exec_driver_sql(REPLACEMENT_HELPER.replacement_sql(name, new, old))
+            reverted = (await connection.execute(catalog)).one()
+            assert reverted[:-1] == original[:-1] and reverted[-1] == old
+            assert (await connection.execute(triggers)).all() == trigger_rows
+            await connection.exec_driver_sql(REPLACEMENT_HELPER.replacement_sql(name, old, new))
+            assert (await connection.execute(catalog)).one() == original
+            assert (await connection.execute(triggers)).all() == trigger_rows
+            with pytest.raises(DBAPIError, match="Unexpected original"):
+                async with connection.begin_nested():
+                    await connection.exec_driver_sql(
+                        REPLACEMENT_HELPER.replacement_sql(name, old, new)
+                    )
+            assert (await connection.execute(catalog)).one() == original
+            await connection.rollback()
+    finally:
+        await engine.dispose()
+
+
+async def test_0067_exact_history_guard_select_detects_present_field_in_explicit_values_ports() -> (
+    None
+):
+    """Actual history predicate with VALUES JSON ports, not fabricated constrained Run rows."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        async with engine.connect() as connection:
+            query = RUNTIME_BINDING_MIGRATION.DOWNGRADE_HISTORY_QUERY
+            assert query.count("public.evaluation_runs") == 1
+            query = query.replace(
+                "public.evaluation_runs", "(VALUES (CAST(:snapshot AS jsonb))) AS history(snapshot)"
+            )
+            for snapshot, expected in (
+                ({}, False),
+                ({"unrelated": True}, False),
+                ({"runtime_bindings": None}, True),
+                ({"runtime_bindings": runtime_binding_pin().model_dump(mode="json")}, True),
+                ({"runtime_bindings": {"unrecognized": True}}, True),
+            ):
+                assert (
+                    await connection.scalar(
+                        text("SELECT EXISTS (" + query + ")"), {"snapshot": json.dumps(snapshot)}
+                    )
+                    is expected
+                )
+    finally:
+        await engine.dispose()
 
 
 async def _usage_lock_task(

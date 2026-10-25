@@ -13,7 +13,9 @@ from fastapi import FastAPI
 from gridcrew_api.app import _register_exception_handlers, _register_middleware
 from gridcrew_api.evaluation_query_routes import register_evaluation_query_routes
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
+from gridcrew_application import evaluation_comparisons as comparison_module
 from gridcrew_application.evaluation_comparisons import (
+    ComparisonSources,
     CurrentEvaluationComparisonReader,
     EvaluationComparisonService,
     compare_original_results,
@@ -21,8 +23,13 @@ from gridcrew_application.evaluation_comparisons import (
 )
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_queries import EvaluationQueryService
+from gridcrew_application.evaluation_runtime_bindings import (
+    resolve_runtime_case_sources,
+    runtime_binding_pin,
+)
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_contracts.evaluation_adjudications import judgment_status
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import create_noop_observability
 
 from tests.fixtures.m3_evaluation_comparisons import (
@@ -61,6 +68,138 @@ def test_separate_scoped_registrations_compare_all_original_cases_without_fillin
     assert all(
         v.decision_p95_delta_ns is None and v.normal_case_p95_delta_ns is None for v in value.rounds
     )
+
+
+def test_legacy_none_keeps_original_condition_keys_hashes_and_comparison(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b, _ = source_pair()
+    hashed_suites: list[dict[str, Any]] = []
+
+    def capture(value: Any) -> str:
+        if isinstance(value, dict) and "dataset_equivalence_checksum" in value:
+            hashed_suites.append(value)
+        return payload_checksum(value)
+
+    monkeypatch.setattr(comparison_module, "payload_checksum", capture)
+    original = conditions(a)
+    explicit_none = replace(
+        a,
+        run=replace(a.run, snapshot=a.run.snapshot.model_copy(update={"runtime_bindings": None})),
+    )
+    assert "runtime_bindings" not in explicit_none.run.snapshot.model_dump(mode="json")
+    assert conditions(explicit_none) == original
+    old = compare_original_results(a, b, result_view(a), result_view(b))
+    restored = compare_original_results(
+        explicit_none, b, result_view(explicit_none), result_view(b)
+    )
+    assert old.model_dump(exclude={"observed_at"}) == restored.model_dump(exclude={"observed_at"})
+    assert hashed_suites and all(
+        set(suite)
+        == {
+            "dataset_equivalence_checksum",
+            "position",
+            "model_policy",
+            "model_settings",
+            "autonomy_policy",
+            "autonomy_settings",
+            "environments",
+            "rules",
+            "human_approval",
+        }
+        for suite in hashed_suites
+    )
+
+
+@pytest.mark.parametrize("profiled_side", ["baseline", "candidate"])
+def test_different_runtime_profiles_reject_identical_materialized_input_checksums(
+    profiled_side: str,
+) -> None:
+    a, b, _ = source_pair()
+    original = a if profiled_side == "baseline" else b
+    profiled = rebind(
+        replace(
+            original,
+            run=replace(
+                original.run,
+                snapshot=original.run.snapshot.model_copy(
+                    update={"runtime_bindings": runtime_binding_pin()}
+                ),
+            ),
+        )
+    )
+    a, b = (profiled, b) if profiled_side == "baseline" else (a, profiled)
+    left, right = conditions(a), conditions(b)
+    assert left[0] == right[0] and left[2] == right[2]
+    assert left[1] != right[1]
+    with pytest.raises(InvalidMutation, match="equivalent"):
+        compare_original_results(a, b, result_view(a), result_view(b))
+
+
+def test_same_runtime_pin_preserves_separate_scoped_registration_equivalence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b, _ = source_pair()
+    pin = runtime_binding_pin()
+    sources: list[ComparisonSources] = []
+    for original in (a, b):
+        fixtures = tuple(
+            fixture.model_copy(
+                update={
+                    "artifact": fixture.artifact.model_copy(update={"artifact_id": uuid4()}),
+                    "source_registration_id": uuid4(),
+                    "evidence_id": uuid4(),
+                }
+            )
+            for fixture in original.dataset.snapshot.fixtures
+        )
+        scoped = rebind(
+            replace(
+                original,
+                dataset=original.dataset.model_copy(
+                    update={
+                        "snapshot": original.dataset.snapshot.model_copy(
+                            update={"fixtures": fixtures}
+                        )
+                    }
+                ),
+            )
+        )
+        bound_sources = resolve_runtime_case_sources(pin, scoped.dataset.snapshot)
+        snapshot = scoped.run.snapshot.model_copy(
+            update={
+                "runtime_bindings": pin,
+                "cases": tuple(
+                    case.model_copy(
+                        update={
+                            "goal_input": case.goal_input.model_copy(
+                                update={"artifact_id": uuid4()}
+                            ),
+                            "sources": bound_sources[case.case_id],
+                        }
+                    )
+                    for case in scoped.run.snapshot.cases
+                ),
+            }
+        )
+        sources.append(rebind(replace(scoped, run=replace(scoped.run, snapshot=snapshot))))
+    left, right = sources
+    assert left.run.snapshot.scope.workspace_id != right.run.snapshot.scope.workspace_id
+    assert left.dataset.snapshot.dataset_id != right.dataset.snapshot.dataset_id
+    assert left.run.snapshot.cases != right.run.snapshot.cases
+    assert conditions(left) == conditions(right)
+    hashed_pins: list[object] = []
+
+    def capture(value: Any) -> str:
+        if isinstance(value, dict) and "dataset_equivalence_checksum" in value:
+            hashed_pins.append(value["runtime_bindings"])
+        return payload_checksum(value)
+
+    monkeypatch.setattr(comparison_module, "payload_checksum", capture)
+    compared = compare_original_results(left, right, result_view(left), result_view(right))
+    assert len(compared.cases) == 180 and len(compared.rounds) == 3
+    assert compared.publication_qualification == "not_issued"
+    assert hashed_pins == [pin.model_dump(mode="json")] * 2
 
 
 @pytest.mark.parametrize(

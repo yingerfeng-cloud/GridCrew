@@ -1,5 +1,6 @@
 // Local request coordination only. No credentials, source text, eligibility or scores.
 import type { EvaluationStartAttempt, EvaluationStartReference } from "./evaluationStartApi";
+import { isApprovalDocumentBindings } from "./evaluationRuntimeBindings";
 
 export type EvaluationRecoveryScope = { actor: string; tenant: string; release: string };
 export type EvaluationRecoveryRecord = {
@@ -67,20 +68,25 @@ function valid(value: unknown, scope: EvaluationRecoveryScope): value is Evaluat
   const p = a.payload,
     e = a.expected;
   if (
-    !fields(p, [
-      "release_id",
-      "candidate_checksum",
-      "suite_id",
-      "suite_version",
-      "suite_checksum",
-      "human_approval",
-    ]) ||
+    !fields(
+      p,
+      [
+        "release_id",
+        "candidate_checksum",
+        "suite_id",
+        "suite_version",
+        "suite_checksum",
+        "human_approval",
+      ],
+      ["runtime_bindings"],
+    ) ||
     p.release_id !== scope.release ||
     !checksum(p.candidate_checksum) ||
     !uuid(p.suite_id) ||
     !positive(p.suite_version) ||
     !checksum(p.suite_checksum) ||
-    !object(p.human_approval)
+    !object(p.human_approval) ||
+    (p.runtime_bindings !== undefined && !isApprovalDocumentBindings(p.runtime_bindings))
   )
     return false;
   const human = p.human_approval;

@@ -2852,6 +2852,16 @@
             "title": "Release Id",
             "type": "string"
           },
+          "runtime_bindings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationRuntimeBindingPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "suite_checksum": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Suite Checksum",
@@ -8052,6 +8062,16 @@
             "title": "Run Id",
             "type": "string"
           },
+          "runtime_bindings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationRuntimeBindingPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scope": {
             "$ref": "#/components/schemas/AssetScopeContract"
           },
@@ -8087,6 +8107,28 @@
           "created_at"
         ],
         "title": "EvaluationRunView",
+        "type": "object"
+      },
+      "EvaluationRuntimeBindingPin": {
+        "additionalProperties": false,
+        "description": "Select one server-defined source profile; no caller-provided source mappings.",
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "profile_key": {
+            "const": "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+            "title": "Profile Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile_key",
+          "checksum"
+        ],
+        "title": "EvaluationRuntimeBindingPin",
         "type": "object"
       },
       "EvaluationSuiteDefinition": {

@@ -1,6 +1,6 @@
 import type { components, CurrentPrincipal } from "@gridcrew/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Space, Typography } from "antd";
+import { Alert, Button, Checkbox, Space, Typography } from "antd";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 import {
@@ -61,6 +61,7 @@ function EvaluationRunStartSession({
   const client = useQueryClient();
   const scope = evaluationRecoveryScope(principal, candidate);
   const scopeKey = evaluationRecoveryKey(scope);
+  const [bindApprovalDocument, setBindApprovalDocument] = useState(false);
   const [recovery, setRecovery] = useState<RecoveryState>(() => {
     try {
       let record = readEvaluationRecovery(scope);
@@ -145,7 +146,7 @@ function EvaluationRunStartSession({
         create: () => {
           if (!checked || !plan)
             throw new EvaluationStartError("请先核对配置和独立人工指派", false);
-          return evaluationStartAttempt(principal, candidate, plan, checked);
+          return evaluationStartAttempt(principal, candidate, plan, checked, bindApprovalDocument);
         },
       }),
     onSuccess: () => {
@@ -164,7 +165,10 @@ function EvaluationRunStartSession({
         onRecord: adopt,
       });
     },
-    onSuccess: () => start.reset(),
+    onSuccess: () => {
+      start.reset();
+      setBindApprovalDocument(false);
+    },
   });
   const confirmed =
     active?.receipt &&
@@ -183,6 +187,17 @@ function EvaluationRunStartSession({
         将为当前候选创建 60 案例 × 3 轮评测任务，并使用已配置模型；费用计入现有额度。
         服务端会核对运行条件，实际成绩在运行归档后读取。
       </Typography.Paragraph>
+      <Checkbox
+        checked={active ? Boolean(active.attempt.payload.runtime_bindings) : bindApprovalDocument}
+        disabled={Boolean(active || recovery.error || start.isPending || reset.isPending)}
+        onChange={(event) => setBindApprovalDocument(event.target.checked)}
+      >
+        审批案例绑定真实文档
+      </Checkbox>
+      <Typography.Text type="secondary">
+        使用数据集中固定的合成文档，由服务端核对来源；仍须人工审阅，不代表批准发布。
+        未勾选时沿用原评测输入。原请求登记后保留此次选择。
+      </Typography.Text>
       {active && !confirmed ? (
         <Alert
           type="info"

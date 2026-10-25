@@ -13,10 +13,12 @@ from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_journals import EvaluationJournalStartAdmission
 from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_runs import require_evaluation_action
+from gridcrew_application.evaluation_runtime_bindings import require_runtime_case_sources
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.policy import Action
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, AssemblyCandidateView
+from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot, evaluation_case_task_manifest
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteSnapshot
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
@@ -26,7 +28,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_case_inputs import SqlEvaluationActorReader
-from gridcrew_persistence.evaluation_dataset_models import EvaluationDataset
+from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
 from gridcrew_persistence.evaluation_journals import require_opening_pin
 from gridcrew_persistence.evaluation_run_models import (
     EvaluationCaseTask,
@@ -65,6 +67,16 @@ async def assembled_task_start_source(
     if run is None:
         raise InvalidMutation("Evaluation Task has no original run configuration")
     snapshot = EvaluationRunSnapshot.model_validate(run.snapshot)
+    if snapshot.runtime_bindings is not None:
+        dataset = await session.get(
+            DatasetVersion,
+            (task.tenant_id, snapshot.dataset.dataset_id, snapshot.dataset.version),
+        )
+        if dataset is None or dataset.checksum != snapshot.dataset.checksum:
+            raise InvalidMutation("Runtime binding requires its exact original Dataset version")
+        require_runtime_case_sources(
+            snapshot, EvaluationDatasetSnapshot.model_validate(dataset.snapshot)
+        )
     await require_opening_pin(session, snapshot, run.requested_by)
     body = AssembledReleaseSnapshot.model_validate(release.snapshot)
     expected = next((c for c in snapshot.cases if c.case_id == assignment.case_id), None)

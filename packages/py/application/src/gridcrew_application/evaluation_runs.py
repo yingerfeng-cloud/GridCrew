@@ -13,6 +13,7 @@ from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
 from gridcrew_contracts.evaluation_runs import (
     EvaluationCaseInputs,
     EvaluationRunReceipt,
+    EvaluationRuntimeBindingPin,
     StartEvaluationRun,
 )
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteVersionView
@@ -41,6 +42,7 @@ from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_runtime_bindings import resolve_runtime_case_sources
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.execution import ExecutionFactService
 from gridcrew_application.model_input_exports import case_input_payload
@@ -261,6 +263,7 @@ class EvaluationRunSource:
     configuration_checksum: str
     owner_principal_id: UUID
     human_approval: TaskAgentHumanAssignment | None = None
+    runtime_bindings: EvaluationRuntimeBindingPin | None = None
 
 
 class EvaluationRunAuthorizer:
@@ -512,6 +515,7 @@ class EvaluationRunAuthorizer:
                 source.checksum,
                 source.media_type,
             )
+        resolved_sources = resolve_runtime_case_sources(request.runtime_bindings, dataset.snapshot)
         cases = []
         for case in preset.cases:
             payload = case_input_payload(case)
@@ -529,10 +533,7 @@ class EvaluationRunAuthorizer:
                 EvaluationCaseInputs(
                     case_id=case.case_id,
                     goal_input=goal,
-                    sources=tuple(
-                        fixtures[(r.fixture_key, r.version)].artifact
-                        for r in case.input_fixture_references
-                    ),
+                    sources=resolved_sources[case.case_id],
                 )
             )
         # Current caller authorization is repeated after all object reads, before any
@@ -578,4 +579,5 @@ class EvaluationRunAuthorizer:
             plan.configuration_checksum,
             owner,
             request.human_approval,
+            request.runtime_bindings,
         )

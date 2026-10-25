@@ -164,6 +164,8 @@ def conditions(source: ComparisonSources) -> tuple[str, str, str]:
         "rules": r.rules.model_dump(mode="json"),
         "human_approval": r.human_approval.model_dump(mode="json") if r.human_approval else None,
     }
+    if r.runtime_bindings is not None:
+        suite["runtime_bindings"] = r.runtime_bindings.model_dump(mode="json")
     inputs = [
         {
             "case_id": v.case_id,

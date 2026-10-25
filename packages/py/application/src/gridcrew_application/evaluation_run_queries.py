@@ -127,6 +127,7 @@ class EvaluationRunQueryService:
             configuration_checksum=s.configuration_checksum,
             position_key=s.position_key,
             human_approval=s.human_approval,
+            runtime_bindings=s.runtime_bindings,
             checksum=record.receipt.checksum,
             created_by=record.receipt.created_by,
             created_at=record.receipt.created_at,

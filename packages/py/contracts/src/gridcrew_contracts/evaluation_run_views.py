@@ -12,7 +12,10 @@ from gridcrew_contracts.assembly import (
     FrozenContract,
 )
 from gridcrew_contracts.evaluation import PositionKey
-from gridcrew_contracts.evaluation_runs import EvaluationCaseTaskReference
+from gridcrew_contracts.evaluation_runs import (
+    EvaluationCaseTaskReference,
+    EvaluationRuntimeBindingPin,
+)
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
 from gridcrew_contracts.execution import ExecutionProjectionView
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
@@ -30,6 +33,9 @@ class EvaluationRunView(FrozenContract):
     configuration_checksum: Checksum
     position_key: PositionKey
     human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    runtime_bindings: EvaluationRuntimeBindingPin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     complete_rounds: Literal[3] = 3

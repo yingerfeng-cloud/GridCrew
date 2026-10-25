@@ -21,6 +21,21 @@ from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 
 EVALUATION_RUN_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
+S09_RUNTIME_BINDING_PROFILE = "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1"
+S09_RUNTIME_BINDING_CHECKSUM = "117eef7ae610e2add69f7f750a3d34a276cee06098a0820cbe6f387b2c8e7254"
+
+
+class EvaluationRuntimeBindingPin(FrozenContract):
+    """Select one server-defined source profile; no caller-provided source mappings."""
+
+    profile_key: Literal["gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1"]
+    checksum: Checksum
+
+    @model_validator(mode="after")
+    def fixed_profile(self) -> Self:
+        if self.checksum != S09_RUNTIME_BINDING_CHECKSUM:
+            raise ValueError("evaluation runtime binding profile checksum differs")
+        return self
 
 
 class StartEvaluationRun(FrozenContract):
@@ -30,6 +45,9 @@ class StartEvaluationRun(FrozenContract):
     suite_version: Annotated[int, Field(strict=True, ge=1)]
     suite_checksum: Checksum
     human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    runtime_bindings: EvaluationRuntimeBindingPin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -94,6 +112,9 @@ class EvaluationRunSnapshot(FrozenContract):
     evaluation_context_id: UUID
     execution_principal_id: UUID
     human_approval: TaskAgentHumanAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    runtime_bindings: EvaluationRuntimeBindingPin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     complete_rounds: Literal[3] = 3

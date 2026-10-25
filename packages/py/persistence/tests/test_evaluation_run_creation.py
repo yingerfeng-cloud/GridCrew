@@ -3,8 +3,17 @@
 from decimal import Decimal
 
 import pytest
-from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceNotFound
+from gridcrew_application import (
+    AuthorizationDenied,
+    IdempotencyConflict,
+    InvalidMutation,
+    ResourceNotFound,
+)
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_runtime_bindings import (
+    S09_RUNTIME_BINDING_CASES,
+    runtime_binding_pin,
+)
 from gridcrew_contracts.evaluation_runs import EvaluationRunReceipt, StartEvaluationRun
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
@@ -22,6 +31,53 @@ from gridcrew_persistence.models import AuditEvent, OutboxEvent, Task, TemporalD
 from pydantic import ValidationError
 
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
+
+
+async def test_selected_profile_freezes_180_task_manifests_and_replays_exact_request() -> None:
+    f = EvaluationRunSqlFixture()
+    request = f.request_run.model_copy(update={"runtime_bindings": runtime_binding_pin()})
+    first = await f.writer.create(f.subject, request, "runtime-profile")
+    assert first == await f.writer.create(f.subject, request, "runtime-profile")
+    assert len(f.rows[EvaluationRun]) == 1 and len(f.rows[Task]) == 180
+    assert f.rows[EvaluationRun][0].snapshot[
+        "runtime_bindings"
+    ] == runtime_binding_pin().model_dump(mode="json")
+    by_id = {task.id: task for task in f.rows[Task]}
+    for assignment in f.rows[EvaluationCaseTask]:
+        task = by_id[assignment.task_id]
+        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        if assignment.case_id in S09_RUNTIME_BINDING_CASES:
+            assert manifest.require_approval and len(manifest.sources) == 1
+        assert task.input_digest == assignment.input_digest == payload_checksum(task.input_manifest)
+    before = {model: len(rows) for model, rows in f.rows.items()}
+    with pytest.raises(IdempotencyConflict):
+        await f.writer.create(f.subject, f.request_run, "runtime-profile")
+    assert {model: len(rows) for model, rows in f.rows.items()} == before
+
+
+@pytest.mark.parametrize("flush", [1, 4, 6])
+async def test_selected_profile_storage_failure_rolls_back_every_assignment_and_budget(
+    flush: int,
+) -> None:
+    f = EvaluationRunSqlFixture()
+    request = f.request_run.model_copy(update={"runtime_bindings": runtime_binding_pin()})
+    f.fail_at_flush = flush
+    with pytest.raises(RuntimeError, match="synthetic transaction"):
+        await f.writer.create(f.subject, request, "runtime-rollback")
+    assert all(
+        not f.rows.get(model)
+        for model in (
+            EvaluationRun,
+            EvaluationRound,
+            Task,
+            ModelBudgetAccount,
+            ModelBudgetTaskBinding,
+            TemporalDispatchRecord,
+            EvaluationCaseTask,
+            AuditEvent,
+            OutboxEvent,
+        )
+    )
 
 
 async def test_three_rounds_create_180_actual_task_rows_with_original_inputs_and_dispatches() -> (

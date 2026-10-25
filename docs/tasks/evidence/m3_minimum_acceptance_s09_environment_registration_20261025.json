@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T12:53:57.860772+00:00",
+  "source_sha256": "48d918b6847dfea608b310031d4bda5eeaa6edaa0beb66a1f4e6581afa788319",
+  "status": "four_real_registry_mutations_verified_then_environment_HTTP409_stopped_no_automatic_retry",
+  "operations": [
+    {
+      "step": "01-connector-object",
+      "HTTP_status": 201,
+      "request_method": "POST",
+      "request_path": "/api/v1/connectors",
+      "request_body_sha256": "84da91dd6db54ef67ca68738387e50adbaa86e065773c3ea551d505e9d96f018",
+      "response_raw_sha256": "64dae09e4b0eebf493e32fcf4c3a0d80c3f495f5043ec1f96d180fa947bbc3d6",
+      "object_id": "0885e19a-3fcb-4db6-a654-ae3245d2e334"
+    },
+    {
+      "step": "01-connector-version",
+      "HTTP_status": 201,
+      "request_method": "POST",
+      "request_path": "/api/v1/connectors/0885e19a-3fcb-4db6-a654-ae3245d2e334/versions",
+      "request_body_sha256": "50f592c9604c64cbc8c6fdd769e6b778743eafd62101f5d24554957f2ff8289c",
+      "response_raw_sha256": "aebc5b6799884f8c11a095b5e99717f256f1e9ed19c0d1111e08e6eb3db0cf33",
+      "object_id": "0885e19a-3fcb-4db6-a654-ae3245d2e334",
+      "version": 1,
+      "checksum": "95e8754feaa8c88dc9d7bfe7a313d509af05721d480a846afe79daf64e03cecd"
+    },
+    {
+      "step": "02-tool-object",
+      "HTTP_status": 201,
+      "request_method": "POST",
+      "request_path": "/api/v1/tools",
+      "request_body_sha256": "fcd4ad92211108d5f40b44c047d8f894f88939b7f3d0559f92dc49669fcfeeef",
+      "response_raw_sha256": "d78fc527f016842f61e41c88637a8b2ffbe819bbb2d23bc10c5840a5d9f63208",
+      "object_id": "daec3779-c3ed-41a1-9af1-6aa819edfdde"
+    },
+    {
+      "step": "02-tool-version",
+      "HTTP_status": 201,
+      "request_method": "POST",
+      "request_path": "/api/v1/tools/daec3779-c3ed-41a1-9af1-6aa819edfdde/versions",
+      "request_body_sha256": "4392445df3ff9c554550409979d6129c85b004f5260fd43408f750ebabd3da22",
+      "response_raw_sha256": "50cc018a47d4d53c1d334b3f3156d9a03cf786e005a58d764762a5befbced951",
+      "object_id": "daec3779-c3ed-41a1-9af1-6aa819edfdde",
+      "version": 1,
+      "checksum": "98d117e33149810ecd9d77077bc846b4b33e4b139959f588faa03bf18eaa4879"
+    },
+    {
+      "step": "03-publication-environment",
+      "HTTP_status": 409,
+      "request_method": "POST",
+      "request_path": "/api/v1/connector-environment-bindings",
+      "request_body_sha256": "55d78b99174836094ca6dcd0a0fcd6fb1567b3aca5213836086f38f882702fc8",
+      "response_raw_sha256": "5b99dff7dcd0dcacfe725a2fe550a3b033906f2319e3e9a5a5a2d52fcf08a9f8",
+      "error_code": "GC-CONFLICT-RESOURCE"
+    }
+  ],
+  "successful_registry_mutations": 4,
+  "new_business_write_requests": 5,
+  "new_model_requests": 0,
+  "workflow_starts": 0,
+  "OIDC_session_revoked": true,
+  "new_candidate_registered": false,
+  "new_Task_or_Run_created": false,
+  "failed_environment_transaction_rollback_independently_proven_yet": false,
+  "diagnosis": {
+    "confirmed_static_constraint": "0021 still requires only original documents read binding/profile in gridcrew_check_environment_snapshot(uuid,uuid,integer,boolean)",
+    "installed_function_and_original_PG_error_readback_pending": true,
+    "environment_or_candidate_not_reported_as_success": true
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "M3_accepted": false,
+    "S7_passed": false,
+    "S8_requires_separate_authorization": true
+  },
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-object.request.json",
+      "sha256": "7753cb2b5c3ec56dcbb8aa18e40d4d59e11b26b98518a2b46ec0473d33aa3b8e",
+      "bytes": 640
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-object.request.raw",
+      "sha256": "84da91dd6db54ef67ca68738387e50adbaa86e065773c3ea551d505e9d96f018",
+      "bytes": 337
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-object.response.json",
+      "sha256": "e12e83dcab7ace96d617b71f2d970143f51498c1ac596b303f9814d814275b95",
+      "bytes": 637
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-object.response.raw",
+      "sha256": "64dae09e4b0eebf493e32fcf4c3a0d80c3f495f5043ec1f96d180fa947bbc3d6",
+      "bytes": 403
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-version.request.json",
+      "sha256": "e8ee0c04da6c5b0ebc38e6a92f154eda1ebf10769ea6daffe85cec644fc22716",
+      "bytes": 12812
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-version.request.raw",
+      "sha256": "50f592c9604c64cbc8c6fdd769e6b778743eafd62101f5d24554957f2ff8289c",
+      "bytes": 12336
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-version.response.json",
+      "sha256": "702e67dba188491119e2ebe7a6c9703259bea7e3e1f4d9bf105a6a4f6a879d3f",
+      "bytes": 21991
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/01-connector-version.response.raw",
+      "sha256": "aebc5b6799884f8c11a095b5e99717f256f1e9ed19c0d1111e08e6eb3db0cf33",
+      "bytes": 10546
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-object.request.json",
+      "sha256": "f1479c34a9ccee8d31ad0aa96208132fbde0bb7b9565803654a751b3073d557d",
+      "bytes": 627
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-object.request.raw",
+      "sha256": "fcd4ad92211108d5f40b44c047d8f894f88939b7f3d0559f92dc49669fcfeeef",
+      "bytes": 329
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-object.response.json",
+      "sha256": "ab24126314bcadf8f5191fccca2dd0bac83a97d531726a5a0052a4228acd26b6",
+      "bytes": 624
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-object.response.raw",
+      "sha256": "d78fc527f016842f61e41c88637a8b2ffbe819bbb2d23bc10c5840a5d9f63208",
+      "bytes": 390
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-version.request.json",
+      "sha256": "3b6fed11430e2da67d153753e5afc02cdcb8576b3052198f3980cf9d42460c36",
+      "bytes": 5524
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-version.request.raw",
+      "sha256": "4392445df3ff9c554550409979d6129c85b004f5260fd43408f750ebabd3da22",
+      "bytes": 4850
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-version.response.json",
+      "sha256": "82165d4978b989586689ec0dcd9af6d7a7d6619c2da94b2a01eb0b056aa1e6b1",
+      "bytes": 7849
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/02-tool-version.response.raw",
+      "sha256": "50cc018a47d4d53c1d334b3f3156d9a03cf786e005a58d764762a5befbced951",
+      "bytes": 4549
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/03-publication-environment.request.json",
+      "sha256": "ed613afae5629c68866de6488fa957f72280485fed5c3164d19abb1a9b699f78",
+      "bytes": 1572
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/03-publication-environment.request.raw",
+      "sha256": "55d78b99174836094ca6dcd0a0fcd6fb1567b3aca5213836086f38f882702fc8",
+      "bytes": 1057
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/03-publication-environment.response.json",
+      "sha256": "87e1a938aa9204ddeee42a6d2d8f86136591ddee5dac9903f505529b521e95cb",
+      "bytes": 424
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/operations/03-publication-environment.response.raw",
+      "sha256": "5b99dff7dcd0dcacfe725a2fe550a3b033906f2319e3e9a5a5a2d52fcf08a9f8",
+      "bytes": 228
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0001-old-candidate.request.json",
+      "sha256": "27c5f95ae6bc7886d57554c6c93d621a6bd8d626efdd36c5f840b79a02a8088a",
+      "bytes": 134
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0001-old-candidate.response.json",
+      "sha256": "a6c800ee69c8e131ae8b5c9d5217b43f2de5b11ccaa3f7255371aa2e760690db",
+      "bytes": 29703
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0001-old-candidate.response.raw",
+      "sha256": "e7d4ed608f97f8e42821c6326d662eeeeac8f4c4ef66362101f9ddbfbd3a9d88",
+      "bytes": 18195
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0002-draft-before.request.json",
+      "sha256": "bd8cddff475543521ef29e1f86c774180f555d3b1d518be897c3ce64b706ee7d",
+      "bytes": 123
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0002-draft-before.response.json",
+      "sha256": "09f8c6df75a1d15867a1d57a93aad2b8d02b035fe32378a4cb9570ba97e0bec4",
+      "bytes": 9097
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0002-draft-before.response.raw",
+      "sha256": "7565c7fb28f6912eaf4c0e875d9e528239ca31d67a754dfbc73c8856f748e46f",
+      "bytes": 6348
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0003-targets.request.json",
+      "sha256": "dd5102a82f2015fec1e0c420cf08b8841299f497809667a9dd10625edd97a9a6",
+      "bytes": 163
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0003-targets.response.json",
+      "sha256": "6223acd0f486a48649786e4a7a3c495f1384e716f5a2f0b617df9864c3b21809",
+      "bytes": 2173
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0003-targets.response.raw",
+      "sha256": "a63c0388987aa01d89f6fab7f79be625d56f54fa4f8b8e6836502c50f0978ac9",
+      "bytes": 1589
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0004-connectors-version.request.json",
+      "sha256": "aee4f78a2e68fd4e865f247e971ff8190a1a58e6d907a2b97e6f7e5b0ae1e637",
+      "bytes": 120
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0004-connectors-version.response.json",
+      "sha256": "559f40477cf356c61bbe7a875c014c9a40822f6b5021d89685b9e030ff16906f",
+      "bytes": 4608
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0004-connectors-version.response.raw",
+      "sha256": "2f0597f87cdf12fef7bf6cf28d8f29cf9cb1f6e0d8a01af9eae8318808897a95",
+      "bytes": 2644
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0005-connectors-catalog.request.json",
+      "sha256": "b28de2f766c086afb4fd4574b70428a3690366898e1e61356f3a4b5d23459535",
+      "bytes": 151
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0005-connectors-catalog.response.json",
+      "sha256": "a8dc40d7a80f43469aa0fbe9cd6ff545b1d6b5283749f09efa3fb101f6d459a9",
+      "bytes": 15662
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0005-connectors-catalog.response.raw",
+      "sha256": "0d6b4a9b036b44bff4b9c5c59e9f7f10bbe1a03ef4b666d5cd38ee2d56d6bc4f",
+      "bytes": 15079
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0006-connectors-page-1.request.json",
+      "sha256": "c0b1a0b5731f8795737dfc095bd1835bbc7098773becb1cb5974b7654ece79d3",
+      "bytes": 90
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0006-connectors-page-1.response.json",
+      "sha256": "349bc2f0e94ea26d15debd1155468428731e914eb8a099a9596ca0db63b83d1d",
+      "bytes": 747
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0006-connectors-page-1.response.raw",
+      "sha256": "ff1303a29e35bb5570e4465e5dea40cf1ce2f7106f82b0c2501c8f81597f4359",
+      "bytes": 455
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0007-tools-catalog.request.json",
+      "sha256": "195a928b8ccce1ebef78c4fbffadbbeb3b03a5a9f592404b58428126c4739dfe",
+      "bytes": 146
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0007-tools-catalog.response.json",
+      "sha256": "985acc459b0d67819626788257bb2ef8c59408fc09f9b347f1471d271509a9ed",
+      "bytes": 11183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0007-tools-catalog.response.raw",
+      "sha256": "17231e8df38acc6c98caa75bf5ad0f2151d93e2c12d98fbb9ec53432074acd11",
+      "bytes": 10289
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0008-tools-page-1.request.json",
+      "sha256": "afc0449194bdaf975351f382630c781c6db5f00d79cd806d6dcf0c828b6cc616",
+      "bytes": 85
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0008-tools-page-1.response.json",
+      "sha256": "3f1e04a26b32bdde3ab6e5d86e42a5a2e66fc5d1e416e911f9d4e1cf58e14739",
+      "bytes": 1257
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0008-tools-page-1.response.raw",
+      "sha256": "23743e00bab15dc27dd9c0c2b5a45b7cf1c2b95db9139e2d9ca43289c736be89",
+      "bytes": 841
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0009-connector-environment-bindings-page-1.request.json",
+      "sha256": "e0cc0a18322fbca9c97815c6eda25768c519a4945a788a3a8ef853e14caacf06",
+      "bytes": 110
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0009-connector-environment-bindings-page-1.response.json",
+      "sha256": "949e75c190e67ab16ccfcdd67b1a252dbc43987033ab479ca7f2fbe6dbf0e549",
+      "bytes": 2357
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0009-connector-environment-bindings-page-1.response.raw",
+      "sha256": "cf9e9a91f373c12f05d987787b588a25fc8092fa80c848a0c036ee749f7df37e",
+      "bytes": 1656
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0010-connectors-versions.request.json",
+      "sha256": "d4e239a8d455b5019c0ae70659409e1698f25922e2ee2ee09c32f2717b193959",
+      "bytes": 118
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0010-connectors-versions.response.json",
+      "sha256": "795a0bbb94e7d9f8cfca4b513d238daa2eca5bdac2ef00377f91861319889ff9",
+      "bytes": 5217
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0010-connectors-versions.response.raw",
+      "sha256": "100d671c0be81af304b23390d2fcb943bbee7b0f7dd2ead131a27531b6388057",
+      "bytes": 2666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0011-connectors-created-parent.request.json",
+      "sha256": "e85931f2354f42d19a4f35ad35110f2c0cfcb6357d9511a04bd69a90f3d7e3f7",
+      "bytes": 109
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0011-connectors-created-parent.response.json",
+      "sha256": "2288c6077f702912cacaac143afa4344d453f7cf54facddec7c326cc7466f91e",
+      "bytes": 637
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0011-connectors-created-parent.response.raw",
+      "sha256": "64dae09e4b0eebf493e32fcf4c3a0d80c3f495f5043ec1f96d180fa947bbc3d6",
+      "bytes": 403
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0012-connectors-version.request.json",
+      "sha256": "4ff1728371f1449eaa7fa036d5ac3df3b01864cda25e7f9a348845b304f7a884",
+      "bytes": 120
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0012-connectors-version.response.json",
+      "sha256": "bb3511932ecbcbba0c7f431303b9ca495830a667c557570bf2b8e888e8f75a83",
+      "bytes": 21991
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0012-connectors-version.response.raw",
+      "sha256": "aebc5b6799884f8c11a095b5e99717f256f1e9ed19c0d1111e08e6eb3db0cf33",
+      "bytes": 10546
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0013-tools-versions.request.json",
+      "sha256": "6844f9c78b18ac422f4d5dcd20ca9c3ab10833726309e392d42ab32cebb297b9",
+      "bytes": 113
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0013-tools-versions.response.json",
+      "sha256": "8d95b0dccfcc5abb679a6f9d2e550940336bc03cf5b5b3033222164406aa38f6",
+      "bytes": 6269
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0013-tools-versions.response.raw",
+      "sha256": "81e64a4ded8a28f6bbf8ae898986ec3a834fe63cb8673151bf12ce8e8bc9524e",
+      "bytes": 3363
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0014-tools-versions.request.json",
+      "sha256": "480671389fa36d53aa2dd962c46438d382a2d6598da1f2c4f4ac01f91e2e01bd",
+      "bytes": 113
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0014-tools-versions.response.json",
+      "sha256": "0cab1694b21018bccb2b51d483ec79084a8951d73ad2c03b3ab8b5a534da1f27",
+      "bytes": 12971
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0014-tools-versions.response.raw",
+      "sha256": "d263aa25e3f3864a30957ea05e533c4f46ab2ab7598842114cc84739baab6ea4",
+      "bytes": 6249
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0015-tools-created-parent.request.json",
+      "sha256": "ad2dc3e9f3d9366a1a8c0a332b481bb360f01779549044da68fca58f3db7277c",
+      "bytes": 104
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0015-tools-created-parent.response.json",
+      "sha256": "8b4dcca831dd8ec0645cee89e15354a8a73d618dffde84aa0823a0f020e9197d",
+      "bytes": 624
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0015-tools-created-parent.response.raw",
+      "sha256": "d78fc527f016842f61e41c88637a8b2ffbe819bbb2d23bc10c5840a5d9f63208",
+      "bytes": 390
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0016-tools-version.request.json",
+      "sha256": "bc2c468efaeb1c1a53e8b87118fe76e1e3fb5c7cb1a1c5259174d661a336fa7c",
+      "bytes": 115
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0016-tools-version.response.json",
+      "sha256": "b455da430252abda6b5b0a1bcb9c087bae4a54bb1c3fa5c29368ee2801a52373",
+      "bytes": 7849
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/0016-tools-version.response.raw",
+      "sha256": "50cc018a47d4d53c1d334b3f3156d9a03cf786e005a58d764762a5befbced951",
+      "bytes": 4549
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-1/readback-0001/summary.json",
+      "sha256": "f8d290cf1ee9f164493596383a68f5ff29aaad9da2836b196205a396051b2d94",
+      "bytes": 630
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/register_candidate_assets.py",
+      "sha256": "2b3a2d22b1a0e1c3583516b455aa74dd94be818a504843f70c87803c065d61e2",
+      "bytes": 37988
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/asset-registration-script-checks-v2.json",
+      "sha256": "50c7e1132370b85439ad00e1460cc5bf8692d69ee918115cd328166d8e56bbf7",
+      "bytes": 1022
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/existing-asset-references.json",
+      "sha256": "e238f6a49248f05dfcb78570aff8134c67ed46799961018cdd502399befcd911",
+      "bytes": 29886
+    }
+  ],
+  "public_data_boundary": "Actual statuses, object IDs and source hashes only; raw protected API bodies and all credentials remain private."
+}

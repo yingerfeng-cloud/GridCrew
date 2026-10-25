@@ -23,6 +23,7 @@ from gridcrew_application.evaluation_journals import EvaluationRunJournalOpening
 from gridcrew_application.evaluation_privacy_openings import EvaluationRunPrivacyOpenings
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, EvaluationRunSource
+from gridcrew_application.evaluation_runtime_bindings import require_runtime_case_sources
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyOpening
@@ -385,7 +386,7 @@ class SqlEvaluationRunStore:
     @staticmethod
     def _snapshot(identity: UUID, source: EvaluationRunSource) -> EvaluationRunSnapshot:
         c, s = source.candidate, source.suite.snapshot
-        return EvaluationRunSnapshot(
+        snapshot = EvaluationRunSnapshot(
             run_id=identity,
             scope=AssetScopeContract(
                 tenant_id=s.tenant_id,
@@ -411,8 +412,11 @@ class SqlEvaluationRunStore:
             evaluation_context_id=c.evaluation_context_id,
             execution_principal_id=c.evaluation_principal_id,
             human_approval=source.human_approval,
+            runtime_bindings=source.runtime_bindings,
             cases=source.cases,
         )
+        require_runtime_case_sources(snapshot, source.dataset.snapshot)
+        return snapshot
 
     async def _current_sources(self, session: AsyncSession, source: EvaluationRunSource) -> None:
         c, s, d = source.candidate, source.suite.snapshot, source.dataset.snapshot

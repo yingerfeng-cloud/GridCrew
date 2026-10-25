@@ -17,6 +17,7 @@ from gridcrew_application import (
     ResourceNotFound,
     task_workflow_id,
 )
+from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.tasks import TaskProjectionRecord
 from gridcrew_contracts.evaluation_runs import EVALUATION_RUN_NAMESPACE
@@ -31,6 +32,24 @@ async def prepared() -> EvaluationQueryFixture:
     f = EvaluationQueryFixture()
     await f.writer.create(f.subject, f.request_run, "query-ready")
     return f
+
+
+async def test_runtime_binding_pin_is_read_back_without_changing_assignment_match_logic() -> None:
+    f = EvaluationQueryFixture()
+    f.request_run = f.request_run.model_copy(update={"runtime_bindings": runtime_binding_pin()})
+    receipt = await f.writer.create(f.subject, f.request_run, "profile-audit")
+    view = await f.query_service.get(f.subject, receipt.run_id)
+    assert view.runtime_bindings == runtime_binding_pin()
+    assert view.model_dump(mode="json")["runtime_bindings"] == runtime_binding_pin().model_dump(
+        mode="json"
+    )
+    page = await f.query_service.cases(f.subject, receipt.run_id, offset=0, limit=60)
+    assert all(case.input_matches_assignment for case in page.items)
+    old = await prepared()
+    legacy = await old.query_service.get(old.subject, old.rows[EvaluationRun][0].id)
+    assert legacy.runtime_bindings is None and "runtime_bindings" not in legacy.model_dump(
+        mode="json"
+    )
 
 
 def client_for(f: EvaluationQueryFixture) -> TestClient:
