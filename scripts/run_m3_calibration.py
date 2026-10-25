@@ -40,7 +40,6 @@ from scripts import m3_calibration_bindings as bindings
 from scripts import m3_funding_database as funding_database
 from scripts.m3_application_support import canonical, checksum, private_json
 from scripts.m3_calibration_package import (
-    REFERENCE,
     CalibrationPackage,
     CalibrationPackageStopped,
     MaterializedCalibration,
@@ -49,6 +48,7 @@ from scripts.m3_calibration_package import (
     materialize,
     model_settings,
     prepare,
+    reference_selection,
     service_settings,
 )
 from scripts.m3_database_support import write_private
@@ -316,7 +316,7 @@ async def run_package(pack: CalibrationPackage) -> dict[str, Any]:
             collector=collector,
             sessions=sessions,
             blobs=store,
-            reference_path=REFERENCE,
+            reference_path=reference_selection(pack.plan["target_keys"][0])[0],
             environment="development",
             switch=switch,
         )

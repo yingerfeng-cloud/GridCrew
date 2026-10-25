@@ -23,6 +23,7 @@ from gridcrew_contracts.model_calibration import (
     CalibrationTask,
     calibration_identity,
 )
+from gridcrew_contracts.model_reference_prices import QWEN38_REFERENCE_PRICE_SNAPSHOT
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from pydantic import SecretStr
 
@@ -34,6 +35,19 @@ from scripts.m3_funding_continuity import load as load_funding
 
 TARGETS = ("bailian.cn.flash.20260715", "ark.cn.lite.260915")
 REFERENCE = ROOT / "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
+
+
+def reference_selection(primary_target: str) -> tuple[Path, str]:
+    if primary_target == "bailian.cn.flash.20260715":
+        return REFERENCE, CALIBRATION_REFERENCE_PRICE_SHA256
+    if primary_target == "bailian.cn.qwen38flash.v1":
+        return (
+            ROOT
+            / "packages/py/model_gateway/src/gridcrew_model_gateway/data"
+            / "m3_model_price_reference_20261025.json",
+            QWEN38_REFERENCE_PRICE_SNAPSHOT,
+        )
+    raise CalibrationPackageStopped("approved_primary_target_required")
 
 
 class CalibrationPackageStopped(ValueError):
@@ -97,7 +111,13 @@ def historical_executor(path: Path, funding: FundingPack) -> dict[str, Any]:
 
 
 def metadata(
-    directory: Path, funding_path: Path, executor_path: Path, model_env: Path, request_id: UUID
+    directory: Path,
+    funding_path: Path,
+    executor_path: Path,
+    model_env: Path,
+    request_id: UUID,
+    *,
+    primary_target: str = TARGETS[0],
 ) -> dict[str, Any]:
     if request_id.version != 4 or not all(
         p.is_absolute() for p in (directory, funding_path, executor_path, model_env)
@@ -105,9 +125,10 @@ def metadata(
         raise CalibrationPackageStopped("explicit_run_request_and_absolute_references_required")
     funding = load_funding(funding_path)
     original = historical_executor(executor_path, funding)
+    reference_path, reference_sha = reference_selection(primary_target)
     if (
-        REFERENCE.is_symlink()
-        or hashlib.sha256(REFERENCE.read_bytes()).hexdigest() != CALIBRATION_REFERENCE_PRICE_SHA256
+        reference_path.is_symlink()
+        or hashlib.sha256(reference_path.read_bytes()).hexdigest() != reference_sha
     ):
         raise CalibrationPackageStopped("frozen_calibration_reference_changed")
     return {
@@ -128,9 +149,9 @@ def metadata(
         "executor_reference": str(executor_path.parent / "executor-reference.json"),
         "model_environment_reference": str(model_env),
         "provider_credential_values_in_plan": False,
-        "reference_price_sha256": CALIBRATION_REFERENCE_PRICE_SHA256,
+        "reference_price_sha256": reference_sha,
         "catalog_sha256": CATALOG_CHECKSUM,
-        "target_keys": list(TARGETS),
+        "target_keys": [primary_target, TARGETS[1]],
         "task_limit": 2,
         "request_limit": 8,
         "task_request_limit": 4,
@@ -174,6 +195,7 @@ def load(path: Path) -> CalibrationPackage:
         Path(plan["historical_executor_plan"]),
         Path(plan["model_environment_reference"]),
         UUID(plan["run_request_id"]),
+        primary_target=plan["target_keys"][0],
     )
     if canonical(plan) != canonical(expected):
         raise CalibrationPackageStopped("calibration_package_source_scope_or_original_changed")
@@ -187,7 +209,14 @@ def load(path: Path) -> CalibrationPackage:
     )
 
 
-def prepare(funding: Path, executor: Path, model_env: Path, output: Path) -> dict[str, Any]:
+def prepare(
+    funding: Path,
+    executor: Path,
+    model_env: Path,
+    output: Path,
+    *,
+    primary_target: str = TARGETS[0],
+) -> dict[str, Any]:
     if (
         output.exists()
         or output.is_symlink()
@@ -196,7 +225,12 @@ def prepare(funding: Path, executor: Path, model_env: Path, output: Path) -> dic
     ):
         raise CalibrationPackageStopped("new_private_calibration_output_required")
     value = metadata(
-        output.absolute(), funding.absolute(), executor.absolute(), model_env.absolute(), uuid4()
+        output.absolute(),
+        funding.absolute(),
+        executor.absolute(),
+        model_env.absolute(),
+        uuid4(),
+        primary_target=primary_target,
     )
     output.mkdir(mode=0o700)
     write_private(output / "plan.json", json.dumps(value, ensure_ascii=False, indent=2) + "\n")
@@ -355,6 +389,8 @@ def materialize(
         raise CalibrationPackageStopped("closed_approved_model_configuration_required")
     refs = pack.funding.intent.references
     inventory = ModelTargetInventory(settings, UUID(refs["tenant_id"]))
+    if list(inventory.target_keys) != pack.plan["target_keys"]:
+        raise CalibrationPackageStopped("configured_targets_differ_from_prepared_plan")
     run_id = UUID(pack.plan["run_request_id"])
     created = now or datetime.now(UTC)
     plan = CalibrationPlan(
@@ -371,11 +407,11 @@ def materialize(
                 employee_release_id=UUID(refs["associated_release"]["id"]),
                 target=ModelTargetDescriptor.model_validate(inventory.descriptor_data(key)),
             )
-            for key in TARGETS
+            for key in inventory.target_keys
         ),
         created_at=created,
         expires_at=created + timedelta(seconds=pack.plan["run_window_seconds"]),
-        reference_price_checksum=CALIBRATION_REFERENCE_PRICE_SHA256,
+        reference_price_checksum=pack.plan["reference_price_sha256"],
     )
     # The production encoder validates every exact target before a Worker or hold exists.
     from gridcrew_contracts.model_calibration import CalibrationProbe

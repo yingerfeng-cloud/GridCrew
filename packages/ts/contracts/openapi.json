@@ -11303,14 +11303,20 @@
             "type": "string"
           },
           "primary_price_version": {
-            "const": "bailian-cn-flash-reference-20261012-v1",
             "default": "bailian-cn-flash-reference-20261012-v1",
+            "enum": [
+              "bailian-cn-flash-reference-20261012-v1",
+              "bailian-cn-qwen38flash-reference-20261025-v1"
+            ],
             "title": "Primary Price Version",
             "type": "string"
           },
           "primary_target": {
-            "const": "bailian.cn.flash.20260715",
             "default": "bailian.cn.flash.20260715",
+            "enum": [
+              "bailian.cn.flash.20260715",
+              "bailian.cn.qwen38flash.v1"
+            ],
             "title": "Primary Target",
             "type": "string"
           },

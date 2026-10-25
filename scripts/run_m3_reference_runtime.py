@@ -26,7 +26,6 @@ from gridcrew_api.reference_app import prepared_reference_app
 from gridcrew_config.model_calibration import CalibrationSwitch
 from gridcrew_contracts.model_calibration import (
     CALIBRATION_QUEUE,
-    CALIBRATION_REFERENCE_PRICE_SHA256,
     CALIBRATION_WORKFLOW,
     CalibrationPlan,
     CalibrationRunResult,
@@ -59,10 +58,9 @@ from temporalio.client import Client, WorkflowExecutionStatus
 
 from scripts import m3_calibration_bindings as bindings
 from scripts.m3_calibration_package import (
-    REFERENCE,
-    TARGETS,
     CalibrationPackageStopped,
     executor_reference,
+    reference_selection,
 )
 from scripts.m3_database_support import ROOT, write_private
 from scripts.m3_local_otlp import LocalOtlpSession, local_otlp
@@ -124,8 +122,10 @@ def bootstrap_plans(
     ):
         raise CalibrationPackageStopped("explicit_enabled_same_inventory_and_collector_required")
     created = datetime.now(UTC)
+    if list(inventory.target_keys) != base.plan["target_keys"]:
+        raise CalibrationPackageStopped("configured_targets_differ_from_prepared_plan")
     plans = []
-    for key in TARGETS:
+    for key in inventory.target_keys:
         run = calibration_identity(UUID(pack.plan["run_request_id"]), key)
         plans.append(
             CalibrationPlan(
@@ -145,7 +145,7 @@ def bootstrap_plans(
                 ),
                 created_at=created,
                 expires_at=created + timedelta(seconds=900),
-                reference_price_checksum=CALIBRATION_REFERENCE_PRICE_SHA256,
+                reference_price_checksum=base.plan["reference_price_sha256"],
             )
         )
     return tuple(plans)
@@ -340,7 +340,7 @@ async def run_agent(pack: ReferenceRuntimePackage) -> None:
                     collector=collector,
                     sessions=sessions,
                     blobs=blobs,
-                    reference_path=REFERENCE,
+                    reference_path=reference_selection(pack.calibration.plan["target_keys"][0])[0],
                     environment="development",
                     switch=CalibrationSwitch(True, plan.run_id, plan.checksum),
                 )

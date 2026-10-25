@@ -10,6 +10,7 @@ from gridcrew_config.model_calibration import CalibrationSwitch
 from gridcrew_config.model_gateway import (
     ARK_CREDENTIAL_REF,
     BAILIAN_CREDENTIAL_REF,
+    BAILIAN_MODELS,
     ModelGatewaySettings,
 )
 
@@ -33,6 +34,19 @@ class ModelTargetInventory:
     def calls_enabled(self) -> bool:
         return self._settings.calls_enabled
 
+    @property
+    def primary_target_key(self) -> str:
+        matches = [
+            key for key, model in BAILIAN_MODELS.items() if model == self._settings.bailian_model
+        ]
+        if len(matches) != 1:
+            raise ValueError("approved primary model is unavailable")
+        return matches[0]
+
+    @property
+    def target_keys(self) -> tuple[str, str]:
+        return self.primary_target_key, "ark.cn.lite.260915"
+
     def resolve_credential(
         self, tenant_id: UUID, target_key: str, credential_binding_id: UUID
     ) -> SecretStr:
@@ -47,7 +61,7 @@ class ModelTargetInventory:
         self.descriptor_data(target_key)
         secret = (
             self._settings.bailian_api_key
-            if target_key == "bailian.cn.flash.20260715"
+            if target_key in BAILIAN_MODELS
             else self._settings.ark_api_key
         )
         if secret is None:
@@ -56,8 +70,8 @@ class ModelTargetInventory:
 
     def descriptor_data(self, target_key: str) -> dict[str, object]:
         s = self._settings
-        if target_key == "bailian.cn.flash.20260715":
-            if s.bailian_model != "qwen3.7-flash-2026-07-15" or s.bailian_api_key is None:
+        if target_key in BAILIAN_MODELS:
+            if s.bailian_model != BAILIAN_MODELS[target_key] or s.bailian_api_key is None:
                 raise ValueError("approved primary model or credential is unavailable")
             return {
                 "target_key": target_key,
@@ -105,7 +119,7 @@ class ModelTargetInventory:
         self.descriptor_data(target_key)
         secret = (
             self._settings.bailian_api_key
-            if target_key == "bailian.cn.flash.20260715"
+            if target_key in BAILIAN_MODELS
             else self._settings.ark_api_key
         )
         if secret is None:

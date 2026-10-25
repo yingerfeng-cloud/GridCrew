@@ -12,6 +12,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.gateways import TokenUsage
+from gridcrew_contracts.model_reference_prices import QWEN38_REFERENCE_PRICE_SNAPSHOT
 from gridcrew_contracts.model_targets import ModelTargetDescriptor, TargetKey
 
 CALIBRATION_WORKFLOW = "GridCrewBoundedModelCalibrationWorkflow"
@@ -130,9 +131,24 @@ class CalibrationPlan(FrozenContract):
             raise ValueError("calibration.bounded_plan_window_required")
         if self.catalog_checksum != CATALOG_CHECKSUM:
             raise ValueError("calibration.fixed_catalog_required")
-        if self.reference_price_checksum != CALIBRATION_REFERENCE_PRICE_SHA256:
+        if self.reference_price_checksum not in {
+            CALIBRATION_REFERENCE_PRICE_SHA256,
+            QWEN38_REFERENCE_PRICE_SNAPSHOT,
+        }:
             raise ValueError("calibration.frozen_reference_price_required")
         keys = [task.target.target_key for task in self.tasks]
+        if (
+            (
+                "bailian.cn.qwen38flash.v1" in keys
+                and self.reference_price_checksum != QWEN38_REFERENCE_PRICE_SNAPSHOT
+            )
+            or (
+                "bailian.cn.flash.20260715" in keys
+                and self.reference_price_checksum != CALIBRATION_REFERENCE_PRICE_SHA256
+            )
+            or {"bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"}.issubset(keys)
+        ):
+            raise ValueError("calibration.fixed_model_reference_pair_required")
         if len(set(keys)) != len(keys) or len({t.task_id for t in self.tasks}) != len(keys):
             raise ValueError("calibration.unique_task_and_target_required")
         for task in self.tasks:

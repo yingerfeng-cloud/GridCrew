@@ -18,6 +18,10 @@ BAILIAN_CREDENTIAL_REF = "env:GRIDCREW_M3_BAILIAN_API_KEY"
 ARK_CREDENTIAL_REF = "env:GRIDCREW_M3_ARK_API_KEY"
 BAILIAN_BEIJING_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 ARK_BEIJING_URL = "https://ark.cn-beijing.volces.com/api/v3"
+BAILIAN_MODELS = {
+    "bailian.cn.flash.20260715": "qwen3.7-flash-2026-07-15",
+    "bailian.cn.qwen38flash.v1": "qwen3.8-flash",
+}
 MAX_MODEL_ENV_BYTES = 32768
 
 

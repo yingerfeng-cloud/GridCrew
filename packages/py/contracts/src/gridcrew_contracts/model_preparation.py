@@ -75,10 +75,11 @@ class EstimatedModelPreparationDocument(FrozenContract):
     def identities(self) -> Self:
         for name in ("tenant_id", "task_id", "operation_id", "reservation_id"):
             non_nil_uuid(getattr(self, name), name)
-        if {p.target.target_key for p in self.quote_pins} != {
-            "bailian.cn.flash.20260715",
-            "ark.cn.lite.260915",
-        }:
+        keys = {p.target.target_key for p in self.quote_pins}
+        if keys not in (
+            {"bailian.cn.flash.20260715", "ark.cn.lite.260915"},
+            {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"},
+        ):
             raise ValueError("preparation must bind both exact targets")
         return self
 

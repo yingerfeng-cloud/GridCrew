@@ -60,15 +60,20 @@ ACCEPTANCE_PROMPT_V2 = ACCEPTANCE_PROMPT_V1 + (
     " missing_inputs,其 plan 仍须指明真实能力及缺项参数;其余逻辑缺项为空。"
     "claims 只能引用 evidence_references 中实际存在的 evidence_key,不能把计划当执行证据。"
 )
-APPROVED_ACCEPTANCE_PROMPTS = (ACCEPTANCE_PROMPT_V1, ACCEPTANCE_PROMPT_V2)
+ACCEPTANCE_PROMPT_V3 = ACCEPTANCE_PROMPT_V2 + (
+    'arguments_json 是字符串,空参数写 "arguments_json":"{}",不能写 "arguments_json":{};'
+    "非空参数须先编码为JSON文本。非 case-input 资料行的 artifact 是已给出的文件引用,"
+    "不能视为缺少;所需参数仍以能力Schema为准。"
+)
+APPROVED_ACCEPTANCE_PROMPTS = (ACCEPTANCE_PROMPT_V1, ACCEPTANCE_PROMPT_V2, ACCEPTANCE_PROMPT_V3)
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (1, 2):
+    if type(version) is not int or version not in (1, 2, 3):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
-        instructions=ACCEPTANCE_PROMPT_V1 if version == 1 else ACCEPTANCE_PROMPT_V2,
+        instructions=APPROVED_ACCEPTANCE_PROMPTS[version - 1],
     )
 
 

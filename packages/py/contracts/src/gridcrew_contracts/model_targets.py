@@ -14,7 +14,8 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 
-TargetKey = Literal["bailian.cn.flash.20260715", "ark.cn.lite.260915"]
+PrimaryTargetKey = Literal["bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"]
+TargetKey = Literal["bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"]
 CredentialReference = Literal["env:GRIDCREW_M3_BAILIAN_API_KEY", "env:GRIDCREW_M3_ARK_API_KEY"]
 Rate = Annotated[Decimal, Field(gt=0, allow_inf_nan=False, max_digits=18, decimal_places=8)]
 

@@ -9,8 +9,7 @@ import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.model_messages import (
-    ACCEPTANCE_PROMPT_V1,
-    ACCEPTANCE_PROMPT_V2,
+    APPROVED_ACCEPTANCE_PROMPTS,
     CompiledModelOutput,
     ModelMessageComposer,
     acceptance_prompt_definition,
@@ -25,11 +24,11 @@ from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 
 
-@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("version", [1, 2, 3])
 def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
     f = MessageFixture()
     original = json.loads(f.compose())
-    definition = acceptance_prompt_definition(version=1 if version == 1 else 2)
+    definition = acceptance_prompt_definition(version=version)
     snapshot = f.prompt.snapshot.model_copy(update={"definition": definition})
     f.prompt = RuntimePolicyVersionRecord(
         snapshot, payload_checksum(snapshot.model_dump(mode="json"))
@@ -37,9 +36,7 @@ def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version:
     f.rebind()
     frames = json.loads(f.compose())
     system = json.loads(frames[0]["content"])
-    assert system["instructions"] == (
-        ACCEPTANCE_PROMPT_V1 if version == 1 else ACCEPTANCE_PROMPT_V2
-    )
+    assert system["instructions"] == APPROVED_ACCEPTANCE_PROMPTS[version - 1]
     assert frames[1] == original[1]
     assert system["output_json_schema"] == json.loads(original[0]["content"])["output_json_schema"]
     # Guidance cannot become a free-text egress bypass, even with a matching new hash.

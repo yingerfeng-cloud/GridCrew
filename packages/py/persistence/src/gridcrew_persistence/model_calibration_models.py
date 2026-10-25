@@ -45,7 +45,8 @@ class ModelCalibrationTask(Base):
         UniqueConstraint("tenant_id", "run_id", "target_key", name="uq_calibration_target"),
         UniqueConstraint("tenant_id", "run_id", "task_id", name="uq_calibration_run_task"),
         CheckConstraint(
-            "target_key IN ('bailian.cn.flash.20260715','ark.cn.lite.260915')",
+            "target_key IN ('bailian.cn.flash.20260715',"
+            "'bailian.cn.qwen38flash.v1','ark.cn.lite.260915')",
             name="ck_calibration_target",
         ),
     )

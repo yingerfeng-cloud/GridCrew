@@ -16,7 +16,6 @@ from gridcrew_contracts.model_calibration import (
     CALIBRATION_BUILD,
     CALIBRATION_PROJECT,
     CALIBRATION_QUEUE,
-    CALIBRATION_REFERENCE_PRICE_SHA256,
     CALIBRATION_WORKFLOW,
     CalibrationObservation,
     CalibrationPlan,
@@ -79,24 +78,21 @@ class CalibrationCredentials:
 def verify_calibration_reference(path: Path, plan: CalibrationPlan) -> None:
     """Read only the public frozen source. Estimates remain separate from account quotes."""
     if (
-        path.name != "M3_MODEL_PRICE_REFERENCE.json"
+        path.name not in {"M3_MODEL_PRICE_REFERENCE.json", "m3_model_price_reference_20261025.json"}
         or path.is_symlink()
         or path.stat().st_size > 131072
     ):
         raise ValueError("calibration.frozen_reference_original_required")
     raw = path.read_bytes()
-    if (
-        hashlib.sha256(raw).hexdigest() != CALIBRATION_REFERENCE_PRICE_SHA256
-        or plan.reference_price_checksum != CALIBRATION_REFERENCE_PRICE_SHA256
-    ):
+    if hashlib.sha256(raw).hexdigest() != plan.reference_price_checksum:
         raise ValueError("calibration.frozen_reference_original_required")
+    from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
+
+    prices = FrozenPublicModelPrices()
     # Budget basis is a hypothetical diagnostic stop threshold, never a token-count result.
     for task in plan.tasks:
-        rates = (
-            (Decimal("0.20"), Decimal("0.80"))
-            if task.target.target_key == "bailian.cn.flash.20260715"
-            else (Decimal("0.80"), Decimal("2.70"))
-        )
+        quote = prices.quote(task.target, "0" * 64, plan.created_at, plan.expires_at)
+        rates = quote.input_cny_per_million, quote.output_cny_per_million
         estimate = 4 * (Decimal(8000) * rates[0] + Decimal(64) * rates[1]) / Decimal(1_000_000)
         if estimate > Decimal("1"):
             raise ValueError("calibration.reference_estimate_exceeds_task_hold")

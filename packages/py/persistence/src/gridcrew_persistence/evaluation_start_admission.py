@@ -76,9 +76,9 @@ async def _require(
         or (usage_based and reference_prices is None)
     ):
         raise InvalidMutation("Evaluation model, scoring and deployment profiles differ")
-    if (policy.primary_target, policy.fallback_target) != (
-        "bailian.cn.flash.20260715",
-        "ark.cn.lite.260915",
+    if (policy.primary_target, policy.fallback_target) not in (
+        ("bailian.cn.flash.20260715", "ark.cn.lite.260915"),
+        ("bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"),
     ):
         raise InvalidMutation("Evaluation model pair differs from the approved targets")
     deadline = datetime.now(UTC) + timedelta(seconds=suite.rules.automatic_case_hard_cap_seconds)
@@ -88,7 +88,9 @@ async def _require(
             {
                 "target_key": policy.primary_target,
                 "provider_profile": "bailian_cn_chat_v1",
-                "model": "qwen3.7-flash-2026-07-15",
+                "model": "qwen3.8-flash"
+                if policy.primary_target == "bailian.cn.qwen38flash.v1"
+                else "qwen3.7-flash-2026-07-15",
                 "base_url": BAILIAN_BEIJING_URL,
                 "price_version": policy.primary_price_version,
                 "credential_ref": BAILIAN_CREDENTIAL_REF,

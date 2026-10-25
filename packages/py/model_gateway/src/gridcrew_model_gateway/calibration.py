@@ -42,6 +42,13 @@ def calibration_target(plan: CalibrationPlan, probe: CalibrationProbe) -> ModelT
         raise ValueError("calibration.original_target_required")
     target = tasks[0].target
     expected = {
+        "bailian.cn.qwen38flash.v1": (
+            "bailian_cn_chat_v1",
+            "qwen3.8-flash",
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "env:GRIDCREW_M3_BAILIAN_API_KEY",
+            "bailian-cn-qwen38flash-reference-20261025-v1",
+        ),
         "bailian.cn.flash.20260715": (
             "bailian_cn_chat_v1",
             "qwen3.7-flash-2026-07-15",
@@ -70,7 +77,7 @@ def calibration_target(plan: CalibrationPlan, probe: CalibrationProbe) -> ModelT
 
 def encode_calibration_payload(plan: CalibrationPlan, probe: CalibrationProbe) -> bytes:
     target = calibration_target(plan, probe)
-    primary = target.target_key == "bailian.cn.flash.20260715"
+    primary = target.provider_profile == "bailian_cn_chat_v1"
     body = {
         "model": target.model,
         "messages": json.loads(calibration_messages(probe.number)),

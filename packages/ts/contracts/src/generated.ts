@@ -8162,15 +8162,17 @@ export interface components {
       /**
        * Primary Price Version
        * @default bailian-cn-flash-reference-20261012-v1
-       * @constant
+       * @enum {string}
        */
-      primary_price_version: "bailian-cn-flash-reference-20261012-v1";
+      primary_price_version:
+        | "bailian-cn-flash-reference-20261012-v1"
+        | "bailian-cn-qwen38flash-reference-20261025-v1";
       /**
        * Primary Target
        * @default bailian.cn.flash.20260715
-       * @constant
+       * @enum {string}
        */
-      primary_target: "bailian.cn.flash.20260715";
+      primary_target: "bailian.cn.flash.20260715" | "bailian.cn.qwen38flash.v1";
       /**
        * Request Timeout Seconds
        * @default 60

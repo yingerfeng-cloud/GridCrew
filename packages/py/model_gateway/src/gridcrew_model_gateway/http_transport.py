@@ -100,7 +100,7 @@ def _encode_text_chat_payload(
         "text",
     ):
         raise ModelTransportInputError("approved_exact_model_endpoint_required")
-    primary = t.target_key == "bailian.cn.flash.20260715"
+    primary = t.target_key in {"bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"}
     if primary:
         endpoint_allowed = t.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1" or (
             re.fullmatch(
@@ -111,7 +111,9 @@ def _encode_text_chat_payload(
         )
         expected = (
             "bailian_cn_chat_v1",
-            "qwen3.7-flash-2026-07-15",
+            "qwen3.8-flash"
+            if t.target_key == "bailian.cn.qwen38flash.v1"
+            else "qwen3.7-flash-2026-07-15",
             "env:GRIDCREW_M3_BAILIAN_API_KEY",
         )
     elif t.target_key == "ark.cn.lite.260915":

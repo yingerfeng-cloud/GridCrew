@@ -12,22 +12,32 @@ from gridcrew_contracts.model_calibration import (
     CalibrationTask,
     calibration_identity,
 )
+from gridcrew_contracts.model_reference_prices import QWEN38_REFERENCE_PRICE_SNAPSHOT
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 
 def plan(
-    *, targets: int = 2, binding_id: UUID | None = None, tenant_id: UUID | None = None
+    *,
+    targets: int = 2,
+    binding_id: UUID | None = None,
+    tenant_id: UUID | None = None,
+    primary: str = "qwen3.7-flash-2026-07-15",
 ) -> CalibrationPlan:
+    if primary not in {"qwen3.7-flash-2026-07-15", "qwen3.8-flash"}:
+        raise ValueError("Synthetic fixture requires an explicitly supported primary")
+    successor = primary == "qwen3.8-flash"
     run, binding = uuid4(), binding_id or uuid4()
     now = datetime.now(UTC)
     descriptions = (
         (
-            "bailian.cn.flash.20260715",
+            "bailian.cn.qwen38flash.v1" if successor else "bailian.cn.flash.20260715",
             "bailian_cn_chat_v1",
-            "qwen3.7-flash-2026-07-15",
+            primary,
             "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "env:GRIDCREW_M3_BAILIAN_API_KEY",
-            "bailian-cn-flash-reference-20261012-v1",
+            "bailian-cn-qwen38flash-reference-20261025-v1"
+            if successor
+            else "bailian-cn-flash-reference-20261012-v1",
         ),
         (
             "ark.cn.lite.260915",
@@ -67,7 +77,9 @@ def plan(
         tasks=entries,
         created_at=now,
         expires_at=now + timedelta(minutes=30),
-        reference_price_checksum=CALIBRATION_REFERENCE_PRICE_SHA256,
+        reference_price_checksum=QWEN38_REFERENCE_PRICE_SNAPSHOT
+        if successor
+        else CALIBRATION_REFERENCE_PRICE_SHA256,
     )
 
 

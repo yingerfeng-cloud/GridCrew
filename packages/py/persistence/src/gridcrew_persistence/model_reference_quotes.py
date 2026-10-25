@@ -17,8 +17,8 @@ from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_preparation import ModelTargetQuotePin
 from gridcrew_contracts.model_reference_prices import (
-    REFERENCE_PRICE_SNAPSHOT,
     ModelReferencePriceDocument,
+    reference_snapshot_for_target,
 )
 from gridcrew_contracts.model_targets import ModelAccountAccessDocument, ModelTargetDescriptor
 from gridcrew_domain.assembly import AssetScope, payload_checksum
@@ -44,7 +44,7 @@ def reference_quote_identity(
                 "scope": scope.model_dump(mode="json"),
                 "target": target.model_dump(mode="json"),
                 "access_checksum": access_checksum,
-                "snapshot_checksum": REFERENCE_PRICE_SNAPSHOT,
+                "snapshot_checksum": reference_snapshot_for_target(target),
             }
         ),
     )

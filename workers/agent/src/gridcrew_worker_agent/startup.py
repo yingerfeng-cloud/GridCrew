@@ -50,7 +50,7 @@ def _model_inventory(path: Path | None, tenant: UUID) -> ModelTargetInventory:
         inventory = ModelTargetInventory(configured, tenant)
         if not inventory.authorized_configuration:
             raise ValueError("Incomplete model configuration")
-        for target in ("bailian.cn.flash.20260715", "ark.cn.lite.260915"):
+        for target in inventory.target_keys:
             inventory.descriptor_data(target)
     except (OSError, ValueError):
         raise WorkerRuntimeConfigurationError(

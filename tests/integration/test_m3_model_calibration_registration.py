@@ -60,13 +60,15 @@ class NoExternalIO:
 @asynccontextmanager
 async def fixture(
     revision: str = M3_HEAD,
+    *,
+    new_primary: bool = False,
 ) -> AsyncIterator[tuple[AsyncEngine, SqlCalibrationStore, CalibrationPlan, Authorization]]:
     url = owned_url()
     await asyncio.to_thread(migrate, url, revision)
     engine = create_async_engine(url)
     try:
         ids, _ = await _seed_task_source(engine)
-        initial = plan()
+        initial = plan(primary="qwen3.8-flash" if new_primary else "qwen3.7-flash-2026-07-15")
         p = CalibrationPlan.model_validate(
             initial.model_copy(
                 update={
@@ -161,6 +163,64 @@ async def test_shared_funding_retains_original_calibration_holds_without_mutatio
                 )
         finally:
             await runtime.dispose()
+        assert await counts(engine) == before
+
+
+async def test_new_primary_upgrade_registers_shared_budget_without_rewriting_old_schema() -> None:
+    async with fixture("0063_m3_guided_prompt_suite", new_primary=True) as (engine, store, p, _):
+        before = await counts(engine)
+        with pytest.raises(DBAPIError, match="ck_calibration_target"):
+            await store.register_plan(p)
+        assert await counts(engine) == before
+        await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+        await store.register_plan(p)
+        after = await counts(engine)
+        assert after["model_calibration_runs"] - before["model_calibration_runs"] == 1
+        assert after["model_calibration_tasks"] - before["model_calibration_tasks"] == 2
+        async with engine.connect() as connection:
+            rows = (
+                (
+                    await connection.execute(
+                        text("SELECT target_key FROM model_calibration_tasks ORDER BY target_key")
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            assert rows == ["ark.cn.lite.260915", "bailian.cn.qwen38flash.v1"]
+            assert await connection.scalar(
+                text("SELECT held_amount FROM model_budget_accounts WHERE kind='total'")
+            ) == Decimal("2")
+            assert await connection.scalar(
+                text("SELECT settled_amount FROM model_budget_accounts WHERE kind='total'")
+            ) == Decimal("0")
+
+
+@pytest.mark.parametrize("change", ["reference", "model", "price"])
+async def test_tampered_primary_plan_is_rejected_before_database_writes(
+    change: str,
+) -> None:
+    async with fixture(new_primary=True) as (engine, store, p, _):
+        if change == "reference":
+            from gridcrew_contracts.model_calibration import CALIBRATION_REFERENCE_PRICE_SHA256
+
+            bad = p.model_copy(
+                update={"reference_price_checksum": CALIBRATION_REFERENCE_PRICE_SHA256}
+            )
+        else:
+            target = p.tasks[0].target.model_copy(
+                update={"model" if change == "model" else "price_version": "wrong-reference"}
+            )
+            bad = p.model_copy(
+                update={"tasks": (p.tasks[0].model_copy(update={"target": target}), p.tasks[1])}
+            )
+        before = await counts(engine)
+        # The changed immutable plan also changes its checksum. The original
+        # explicit run grant must reject it before entering the SQL transaction.
+        with pytest.raises(
+            ValueError, match=r"calibration\.explicit_current_run_enablement_required"
+        ):
+            await store.register_plan(bad)
         assert await counts(engine) == before
 
 

@@ -17,6 +17,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.base import ContractModel
+from gridcrew_contracts.model_targets import PrimaryTargetKey
 from gridcrew_contracts.registry import (
     CreateRegistryObjectRequest,
     Name,
@@ -69,11 +70,11 @@ class ModelPolicyDefinition(PolicyDefinition):
         Field(default=None, exclude_if=lambda value: value is None)
     )
     # Immutable logical targets resolve through approved server configuration, never arbitrary URLs.
-    primary_target: Literal["bailian.cn.flash.20260715"] = "bailian.cn.flash.20260715"
+    primary_target: PrimaryTargetKey = "bailian.cn.flash.20260715"
     fallback_target: Literal["ark.cn.lite.260915"] = "ark.cn.lite.260915"
-    primary_price_version: Literal["bailian-cn-flash-reference-20261012-v1"] = (
-        "bailian-cn-flash-reference-20261012-v1"
-    )
+    primary_price_version: Literal[
+        "bailian-cn-flash-reference-20261012-v1", "bailian-cn-qwen38flash-reference-20261025-v1"
+    ] = "bailian-cn-flash-reference-20261012-v1"
     fallback_price_version: Literal["ark-cn-lite-standard-reference-20261012-v1"] = (
         "ark-cn-lite-standard-reference-20261012-v1"
     )
@@ -97,6 +98,14 @@ class ModelPolicyDefinition(PolicyDefinition):
     def bounded_connection_deadline(self) -> Self:
         if self.connect_timeout_seconds > self.request_timeout_seconds:
             raise ValueError("connect timeout exceeds request deadline")
+        prices = {
+            "bailian.cn.flash.20260715": "bailian-cn-flash-reference-20261012-v1",
+            "bailian.cn.qwen38flash.v1": "bailian-cn-qwen38flash-reference-20261025-v1",
+        }
+        if self.primary_price_version != prices[self.primary_target]:
+            raise ValueError("primary model and reference price versions differ")
+        if self.primary_target == "bailian.cn.qwen38flash.v1" and not self.uses_observed_usage:
+            raise ValueError("new primary requires the approved observed usage policy")
         return self
 
 

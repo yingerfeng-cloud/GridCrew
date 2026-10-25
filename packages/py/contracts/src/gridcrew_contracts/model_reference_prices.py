@@ -8,6 +8,17 @@ from gridcrew_contracts.assembly import Checksum, FrozenContract, PositiveIntege
 from gridcrew_contracts.model_targets import ModelTargetDescriptor, Rate
 
 REFERENCE_PRICE_SNAPSHOT: Final = "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d"
+QWEN38_REFERENCE_PRICE_SNAPSHOT: Final = (
+    "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c"
+)
+
+
+def reference_snapshot_for_target(target: ModelTargetDescriptor) -> str:
+    return (
+        QWEN38_REFERENCE_PRICE_SNAPSHOT
+        if target.target_key == "bailian.cn.qwen38flash.v1"
+        else REFERENCE_PRICE_SNAPSHOT
+    )
 
 
 class ModelReferencePriceDocument(FrozenContract):
@@ -17,9 +28,10 @@ class ModelReferencePriceDocument(FrozenContract):
     target: ModelTargetDescriptor = Field(repr=False)
     access_evidence_checksum: Checksum
     snapshot_checksum: Literal[
-        "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d"
+        "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d",
+        "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c",
     ] = REFERENCE_PRICE_SNAPSHOT
-    snapshot_checked_on: Literal["2026-10-12"] = "2026-10-12"
+    snapshot_checked_on: Literal["2026-10-12", "2026-10-25"] = "2026-10-12"
     status: Literal["public_reference_only"] = "public_reference_only"
     bound_at: AwareDatetime
     expires_at: AwareDatetime
@@ -42,6 +54,14 @@ class ModelReferencePriceDocument(FrozenContract):
 
     @model_validator(mode="after")
     def binding_window(self) -> Self:
+        expected_date = (
+            "2026-10-25" if self.target.target_key == "bailian.cn.qwen38flash.v1" else "2026-10-12"
+        )
+        if (
+            self.snapshot_checksum != reference_snapshot_for_target(self.target)
+            or self.snapshot_checked_on != expected_date
+        ):
+            raise ValueError("reference snapshot differs from the fixed model version")
         if (
             self.bound_at >= self.expires_at
             or self.bound_at.date().isoformat() < self.snapshot_checked_on

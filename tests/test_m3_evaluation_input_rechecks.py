@@ -31,11 +31,11 @@ from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 
 
-@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("version", [1, 2, 3])
 def test_original_and_guided_pinned_prompts_remain_independently_observable(version: int) -> None:
     f = MessageFixture()
     snapshot = f.prompt.snapshot.model_copy(
-        update={"definition": acceptance_prompt_definition(version=1 if version == 1 else 2)}
+        update={"definition": acceptance_prompt_definition(version=version)}
     )
     f.prompt = RuntimePolicyVersionRecord(
         snapshot, payload_checksum(snapshot.model_dump(mode="json"))

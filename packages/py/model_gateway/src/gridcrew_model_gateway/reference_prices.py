@@ -6,6 +6,7 @@ from datetime import datetime
 from importlib.resources import files
 
 from gridcrew_contracts.model_reference_prices import (
+    QWEN38_REFERENCE_PRICE_SNAPSHOT,
     REFERENCE_PRICE_SNAPSHOT,
     ModelReferencePriceDocument,
 )
@@ -22,6 +23,17 @@ class FrozenPublicModelPrices:
         if len(raw) != 4220 or hashlib.sha256(raw).hexdigest() != REFERENCE_PRICE_SNAPSHOT:
             raise ValueError("Frozen public reference price snapshot differs")
         self._raw = raw
+        successor = (
+            files("gridcrew_model_gateway")
+            .joinpath("data/m3_model_price_reference_20261025.json")
+            .read_bytes()
+        )
+        if (
+            len(successor) != 1448
+            or hashlib.sha256(successor).hexdigest() != QWEN38_REFERENCE_PRICE_SNAPSHOT
+        ):
+            raise ValueError("Frozen public reference price snapshot differs")
+        self._successor = successor
 
     def quote(
         self,
@@ -30,7 +42,8 @@ class FrozenPublicModelPrices:
         bound_at: datetime,
         expires_at: datetime,
     ) -> ModelReferencePriceDocument:
-        document = json.loads(self._raw)
+        new_primary = target.target_key == "bailian.cn.qwen38flash.v1"
+        document = json.loads(self._successor if new_primary else self._raw)
         matches = [
             q
             for q in document["quotes"]
@@ -60,6 +73,10 @@ class FrozenPublicModelPrices:
         selected = matches[0]
         return ModelReferencePriceDocument(
             target=target,
+            snapshot_checksum=QWEN38_REFERENCE_PRICE_SNAPSHOT
+            if new_primary
+            else REFERENCE_PRICE_SNAPSHOT,
+            snapshot_checked_on="2026-10-25" if new_primary else "2026-10-12",
             access_evidence_checksum=access_checksum,
             bound_at=bound_at,
             expires_at=expires_at,
