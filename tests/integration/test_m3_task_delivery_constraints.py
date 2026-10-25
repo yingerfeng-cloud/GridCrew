@@ -6,20 +6,38 @@ import re
 from copy import deepcopy
 from datetime import UTC, datetime
 from importlib import import_module
-from typing import Any
-from uuid import uuid4, uuid5
+from typing import Any, cast
+from uuid import UUID, uuid4, uuid5
 
 import pytest
+from gridcrew_application import InvalidMutation
+from gridcrew_application.agent_decisions import decision_identity
 from gridcrew_application.capability_identity import (
     capability_request_hash,
     nested_tool_request_hash,
 )
+from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_contracts.task_delivery import TASK_DELIVERY_KIND, TASK_DELIVERY_SOURCE
 from gridcrew_domain.assembly import payload_checksum
-from sqlalchemy import text
+from gridcrew_persistence.agent_decision_evidence import (
+    RecordedAgentDecision,
+    SqlAgentDecisionEvidence,
+)
+from gridcrew_persistence.model_observations import SqlModelTransportObservations
+from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
+from gridcrew_persistence.models import EmployeeRelease, Task
+from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from tests.integration.test_m2_task_delivery import _seed_task_source
 from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
@@ -39,6 +57,233 @@ READ_GRAPHS = (
     ("gridcrew_task_agent_delivery_graph", "SELECT 1 FROM task_input_artifacts i", "evidence"),
     ("gridcrew_task_agent_delivery_graph", "SELECT 1 FROM task_deliverables td", "evidence"),
 )
+
+
+async def _usage_lock_task(
+    engine: AsyncEngine,
+) -> tuple[async_sessionmaker[AsyncSession], ModelCallRequest]:
+    """Persist a legal Task, without model facts or an executable M3 delivery graph."""
+    from tests.fixtures.m3_model_messages import MessageFixture
+
+    ids, checksum = await _seed_task_source(engine)
+    task_id = uuid4()
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    async with sessions() as session, session.begin():
+        release_checksum = await session.scalar(
+            select(EmployeeRelease.checksum).where(
+                EmployeeRelease.tenant_id == ids["tenant"], EmployeeRelease.id == ids["release"]
+            )
+        )
+        assert isinstance(release_checksum, str)
+        session.add(
+            Task(
+                id=task_id,
+                tenant_id=ids["tenant"],
+                organization_id=ids["organization"],
+                workspace_id=ids["workspace"],
+                requester_principal_id=ids["owner"],
+                owner_principal_id=ids["owner"],
+                employee_release_id=ids["release"],
+                business_key="delivery-lock-" + task_id.hex,
+                goal="Unexecuted PostgreSQL session ownership fixture",
+                risk_level="low",
+                input_manifest={},
+                input_digest=payload_checksum({}),
+            )
+        )
+    semantic = MessageFixture().request.model_dump(
+        mode="json", exclude={"call_key", "request_hash", "budget_reservation_id"}
+    )
+    scope = {
+        "tenant_id": str(ids["tenant"]),
+        "organization_id": str(ids["organization"]),
+        "workspace_id": str(ids["workspace"]),
+    }
+    semantic["context"].update(
+        scope=scope,
+        owner_type="task",
+        owner_id=str(task_id),
+        actor_principal_id=str(ids["owner"]),
+        input_digest=payload_checksum({}),
+    )
+    semantic["context"]["release"].update(
+        scope={**scope, "workspace_id": None},
+        object_id=str(ids["release"]),
+        version=1,
+        checksum=release_checksum,
+    )
+    semantic["policy"]["scope"] = {**scope, "workspace_id": None}
+    semantic["input_references"] = [
+        {"artifact_id": str(ids["artifact"]), "artifact_version": 1, "checksum": checksum}
+    ]
+    inputs = ModelCallInputs.model_validate_json(json.dumps(semantic), strict=True)
+    request = ModelCallRequest(
+        **inputs.model_dump(),
+        call_key=model_call_key(inputs),
+        request_hash=model_request_hash(inputs),
+        budget_reservation_id=uuid4(),
+    )
+    return sessions, request
+
+
+def _usage_locks() -> SqlModelTaskUsageLimits:
+    # lock_receipt itself uses real SQL; the observation port is never reached here.
+    return SqlModelTaskUsageLimits(cast(SqlModelTransportObservations, object()))
+
+
+async def _other_session_lock_is_rejected(
+    sessions: async_sessionmaker[AsyncSession], request: ModelCallRequest, caller_pid: int
+) -> None:
+    async with sessions() as other:
+        other_pid = await other.scalar(text("SELECT pg_backend_pid()"))
+        assert isinstance(other_pid, int) and other_pid != caller_pid
+        await other.execute(text("SET LOCAL lock_timeout = '100ms'"))
+        with pytest.raises(DBAPIError) as rejected:
+            await _usage_locks().lock_receipt(other, request)
+        assert getattr(rejected.value.orig, "sqlstate", None) == "55P03"
+        await other.rollback()
+
+
+@pytest.mark.parametrize("outer_lock", ["update", "key_share"])
+async def test_real_task_usage_lock_blocks_other_sessions_and_reenters_caller(
+    outer_lock: str,
+) -> None:
+    """Actual PostgreSQL locks, including the KEY SHARE mode held by a referencing FK."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        sessions, request = await _usage_lock_task(engine)
+        c = request.context
+        async with sessions() as caller:
+            transaction = await caller.begin()
+            caller_pid = await caller.scalar(text("SELECT pg_backend_pid()"))
+            assert isinstance(caller_pid, int)
+            query = select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
+            query = (
+                query.with_for_update()
+                if outer_lock == "update"
+                else query.with_for_update(read=True, key_share=True)
+            )
+            assert await caller.scalar(query) is not None
+            await _other_session_lock_is_rejected(sessions, request, caller_pid)
+            await asyncio.wait_for(_usage_locks().lock_receipt(caller, request), timeout=2)
+            assert caller.get_transaction() is transaction and bool(transaction.is_active)
+            await caller.rollback()
+            assert not transaction.is_active
+        async with sessions() as released, released.begin():
+            await released.execute(text("SET LOCAL lock_timeout = '100ms'"))
+            await _usage_locks().lock_receipt(released, request)
+    finally:
+        await engine.dispose()
+
+
+async def test_bound_decision_native_clone_reuses_real_pg_transaction_and_caller_controls_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Production clone/record entry and real usage lock; decision data is an explicit port.
+
+    No model receipt, native execution or complete delivery graph is certified by this test.
+    """
+    from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    try:
+        sessions, request = await _usage_lock_task(engine)
+        fixture = AgentEvidenceFixture(monkeypatch)
+        producer = fixture.producer
+        original_factory, original_read_only = producer._sessions, producer._read_only
+        reference = AgentDecisionEvidenceReference(
+            evidence_id=uuid4(),
+            evidence_checksum="a" * 64,
+            call_id=uuid4(),
+            receipt_id=uuid4(),
+            identity=decision_identity(request),
+            result="checked_candidate",
+            reason_code="agent.decision.checked_candidate",
+        )
+        marker = RecordedAgentDecision(reference, None)
+        observed: list[tuple[AsyncSession, int]] = []
+
+        async def decision_data_port(
+            self: SqlAgentDecisionEvidence,
+            session: AsyncSession,
+            actual: ModelCallRequest,
+            call_id: UUID,
+            receipt_id: UUID,
+            *,
+            expected: AgentDecisionEvidenceReference | None = None,
+            historical: bool = False,
+        ) -> RecordedAgentDecision:
+            assert self._read_only and actual == request and expected == reference
+            assert (call_id, receipt_id, historical) == (
+                reference.call_id,
+                reference.receipt_id,
+                False,
+            )
+            await _usage_locks().lock_receipt(session, actual)
+            pid = await session.scalar(text("SELECT pg_backend_pid()"))
+            assert isinstance(pid, int)
+            observed.append((session, pid))
+            return marker
+
+        monkeypatch.setattr(SqlAgentDecisionEvidence, "_record_in_session", decision_data_port)
+        async with sessions() as caller:
+            with pytest.raises(InvalidMutation):
+                producer.with_session(caller)
+            transaction = await caller.begin()
+            caller_pid = await caller.scalar(text("SELECT pg_backend_pid()"))
+            assert isinstance(caller_pid, int)
+            await _usage_locks().lock_receipt(caller, request)
+            scoped = producer.with_session(caller)
+            native = scoped.with_native(fixture.d)
+            for reader in (scoped, native):
+                with pytest.raises(InvalidMutation):
+                    await reader.record(request, reference.call_id, reference.receipt_id)
+                wrong = reference.model_copy(
+                    update={
+                        "identity": reference.identity.model_copy(
+                            update={"input_revision": request.context.input_revision + 1}
+                        )
+                    }
+                )
+                with pytest.raises(InvalidMutation):
+                    await reader.record(
+                        request, reference.call_id, reference.receipt_id, expected=wrong
+                    )
+                assert (
+                    await asyncio.wait_for(
+                        reader.record(
+                            request, reference.call_id, reference.receipt_id, expected=reference
+                        ),
+                        timeout=2,
+                    )
+                    is marker
+                )
+                assert caller.get_transaction() is transaction and bool(transaction.is_active)
+            assert observed == [(caller, caller_pid), (caller, caller_pid)]
+            assert (
+                producer._sessions is original_factory and producer._read_only == original_read_only
+            )
+            await _other_session_lock_is_rejected(sessions, request, caller_pid)
+            await caller.rollback()
+            assert not transaction.is_active
+            # Closing/replacing the root transaction cannot revive an old request-scoped reader.
+            await caller.begin()
+            for reader in (scoped, native):
+                with pytest.raises(InvalidMutation):
+                    await reader.record(
+                        request, reference.call_id, reference.receipt_id, expected=reference
+                    )
+            assert len(observed) == 2
+            await caller.rollback()
+        async with sessions() as released, released.begin():
+            await released.execute(text("SET LOCAL lock_timeout = '100ms'"))
+            await _usage_locks().lock_receipt(released, request)
+    finally:
+        await engine.dispose()
 
 
 def _read_graph_rows() -> dict[str, Any]:

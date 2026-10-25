@@ -113,16 +113,27 @@ class ExecutionRows(PreviewRows):
         TemporalDispatchRecord,
     }
     metadata_view: Any = None
+    _transaction: SimpleNamespace | None = None
+
+    def get_transaction(self) -> SimpleNamespace | None:
+        return self._transaction
 
     def begin_nested(self) -> Any:
         return self.begin()
 
     @asynccontextmanager
     async def begin(self):  # type: ignore[no-untyped-def]
+        previous = self._transaction
+        if previous is None:
+            self._transaction = SimpleNamespace(is_active=True)
         try:
             async with super().begin():
                 yield self
         finally:
+            if previous is None:
+                assert self._transaction is not None
+                self._transaction.is_active = False
+            self._transaction = previous
             if self.metadata_view is not None:
                 self.metadata_view.rows = self.rows
 

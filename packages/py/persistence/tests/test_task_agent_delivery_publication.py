@@ -2,18 +2,22 @@
 
 import hashlib
 from dataclasses import replace
+from typing import Any, cast
 from uuid import uuid5
 
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_application.task_delivery import (
+    TaskAgentDeliveryAssembler,
     task_delivery_operation_id,
     task_delivery_request_hash,
 )
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument, TaskAgentDeliveryEvidence
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.agent_decision_evidence import SqlAgentDecisionEvidence
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.models import (
     ActivityOperation,
     ArtifactEvidenceLink,
@@ -26,6 +30,67 @@ from gridcrew_persistence.models import (
 )
 
 from tests.fixtures.m3_task_delivery_publication import publication_fixture
+
+
+async def test_all_delivery_captures_and_retry_recheck_in_local_caller_transaction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    d, publisher = await publication_fixture(monkeypatch)
+    shared = publisher._reader, publisher._outputs, publisher._assembler
+    store = d.f.f.f
+    decisions = store.f.producer
+    original_decisions = len(store.f.evidence)
+    writer = publisher._authorizations
+    assert writer is not None
+    original_record = SqlAgentDecisionEvidence._record_in_session
+    original_sources = writer.sources
+    original_prepare = TaskAgentDeliveryAssembler.prepare
+    bound: list[tuple[object, object]] = []
+    captures: list[tuple[SqlTaskCapabilityOutputs, bool]] = []
+    assembled: list[object] = []
+
+    async def record(reader: SqlAgentDecisionEvidence, session: Any, *args: Any, **kw: Any) -> Any:
+        if reader._bound_session is not None:
+            assert session is store and reader._read_only
+            transaction = session.get_transaction()
+            assert transaction is not None and transaction.is_active
+            assert cast(object, transaction) is reader._bound_transaction
+            bound.append((session, transaction))
+        return await original_record(reader, session, *args, **kw)
+
+    async def sources(*args: Any, **kw: Any) -> Any:
+        session, _, _, outputs = args
+        assert session is store and outputs is not shared[1]
+        assert outputs._delivery is not shared[0]
+        assert outputs._delivery._decisions._bound_session is session
+        captures.append((outputs, bool(store.rows.get(TaskDeliverable))))
+        return await original_sources(*args, **kw)
+
+    async def prepare(assembler: TaskAgentDeliveryAssembler, *args: Any, **kw: Any) -> Any:
+        if assembler is not shared[2]:
+            assembled.append(assembler._outputs)
+        return await original_prepare(assembler, *args, **kw)
+
+    monkeypatch.setattr(SqlAgentDecisionEvidence, "_record_in_session", record)
+    monkeypatch.setattr(writer, "sources", sources)
+    monkeypatch.setattr(TaskAgentDeliveryAssembler, "prepare", prepare)
+    first = await publisher.deliver(d.request)
+    assert len(captures) == 3 and [written for _, written in captures] == [False, False, True]
+    local = captures[0][0]
+    assert all(outputs is local for outputs, _ in captures)
+    assert assembled and all(outputs is local for outputs in assembled)
+    assert bound and len({id(token) for _, token in bound}) == 1
+    first_token = bound[0][1]
+    bound.clear()
+    assembled.clear()
+    assert await publisher.deliver(d.request) == first
+    assert bound and all(token is not first_token for _, token in bound)
+    assert len({id(token) for _, token in bound}) == 1
+    assert assembled and all(outputs is not local for outputs in assembled)
+    assert len({id(outputs) for outputs in assembled}) == 1 and len(captures) == 3
+    assert (publisher._reader, publisher._outputs, publisher._assembler) == shared
+    assert shared[1]._delivery is shared[0] and decisions._bound_session is None
+    assert not decisions._read_only and len(store.f.evidence) == original_decisions
 
 
 @pytest.mark.parametrize("multiple", [False, True])
@@ -177,7 +242,7 @@ async def test_final_collector_snapshot_is_checked_after_whole_source_revalidati
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     d, publisher = await publication_fixture(monkeypatch)
-    prepare = publisher._assembler.prepare
+    prepare = TaskAgentDeliveryAssembler.prepare
     calls = 0
 
     async def revoke(*args: object) -> object:
@@ -188,7 +253,7 @@ async def test_final_collector_snapshot_is_checked_after_whole_source_revalidati
             d.f.f.f.f.grants = ()
         return result
 
-    monkeypatch.setattr(publisher._assembler, "prepare", revoke)
+    monkeypatch.setattr(TaskAgentDeliveryAssembler, "prepare", revoke)
     with pytest.raises(AuthorizationDenied):
         await publisher.deliver(d.request)
     assert not d.f.f.f.rows.get(TaskDeliverable)

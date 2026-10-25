@@ -3,6 +3,8 @@
 No caller output model is accepted. This module does not produce a result or dispatch a tool.
 """
 
+from __future__ import annotations
+
 import base64
 import binascii
 import hashlib
@@ -158,6 +160,20 @@ class SqlTaskCapabilityOutputs:
         self._publications = publications
         if len(self._contracts) != len(contracts):
             raise ValueError("Capability result output catalog must be unambiguous")
+
+    def with_delivery(self, delivery: SqlTaskAgentDeliveryReader) -> SqlTaskCapabilityOutputs:
+        """Use a request-local delivery reader without altering the shared output catalog."""
+        return SqlTaskCapabilityOutputs(
+            self._sessions,
+            self._registrations,
+            self._registry,
+            self._policies,
+            self._artifacts,
+            tuple(self._contracts.values()),
+            environments=self._environments,
+            delivery=delivery,
+            publications=self._publications,
+        )
 
     async def _policy(
         self, session: AsyncSession, request: TaskAgentStepRequest, subject: AuthorizationSubject

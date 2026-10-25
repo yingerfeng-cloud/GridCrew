@@ -1,5 +1,6 @@
 """Actual codec/producer composition with SQL, native, preparation and token doubles."""
 
+import asyncio
 import base64
 import json
 from dataclasses import replace
@@ -23,12 +24,161 @@ from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
 from gridcrew_model_gateway.transport_receipt import ModelCandidateDecoder
-from gridcrew_persistence.agent_decision_evidence import KIND, SqlAgentDecisionEvidence
+from gridcrew_persistence.agent_decision_evidence import (
+    KIND,
+    RecordedAgentDecision,
+    SqlAgentDecisionEvidence,
+)
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+
+
+async def test_borrowed_decision_reader_retains_native_proof_and_requires_original_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt = await f.capture_receipt()
+    original = await f.producer.record(f.prepared.request, f.call.id, receipt)
+    sessions, evidence_count = f.producer._sessions, len(f.evidence)
+    observed: list[AsyncSession] = []
+
+    async def data_port(
+        reader: SqlAgentDecisionEvidence, session: AsyncSession, *_: object, **kwargs: object
+    ) -> RecordedAgentDecision:
+        assert reader._read_only and kwargs["expected"] == original.evidence
+        observed.append(session)
+        return original
+
+    monkeypatch.setattr(SqlAgentDecisionEvidence, "_record_in_session", data_port)
+    async with AsyncSession() as session:
+        with pytest.raises(InvalidMutation, match="active caller transaction"):
+            f.producer.with_session(session)
+        async with session.begin() as transaction:
+            bound = f.producer.with_session(session)
+            native = bound.with_native(f.d)
+            assert native._bound_session is session
+            assert native._bound_transaction is transaction and native._read_only
+            for reader in (bound, native):
+                with pytest.raises(InvalidMutation, match="exact existing"):
+                    await reader.record(f.prepared.request, f.call.id, receipt)
+                wrong = original.evidence.model_copy(update={"call_id": uuid4()})
+                with pytest.raises(InvalidMutation, match="exact original"):
+                    await reader.record(f.prepared.request, f.call.id, receipt, expected=wrong)
+                assert (
+                    await reader.record(
+                        f.prepared.request, f.call.id, receipt, expected=original.evidence
+                    )
+                    is original
+                )
+            assert session.get_transaction() is transaction and transaction.is_active
+        assert observed == [session, session]
+    assert f.producer._sessions is sessions and not f.producer._read_only
+    assert f.producer._bound_session is None and len(f.evidence) == evidence_count
+
+
+@pytest.mark.parametrize("finish", ["commit", "rollback", "close"])
+async def test_borrowed_reader_rejects_finished_or_replaced_root_transaction(
+    monkeypatch: pytest.MonkeyPatch, finish: str
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt = await f.capture_receipt()
+    original = await f.producer.record(f.prepared.request, f.call.id, receipt)
+    async with AsyncSession() as session:
+        transaction = await session.begin()
+        bound = f.producer.with_session(session)
+        await getattr(session, finish)()
+        assert not transaction.is_active
+        for replaced in (False, True):
+            if replaced:
+                await session.begin()
+            with pytest.raises(InvalidMutation, match="no longer active"):
+                await bound.record(
+                    f.prepared.request, f.call.id, receipt, expected=original.evidence
+                )
+            with pytest.raises(InvalidMutation, match="no longer active"):
+                bound.with_session(session)
+
+
+async def test_borrowed_reader_rejects_root_transaction_ended_during_revalidation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt = await f.capture_receipt()
+    original = await f.producer.record(f.prepared.request, f.call.id, receipt)
+
+    async def data_port(
+        _: SqlAgentDecisionEvidence, session: AsyncSession, *args: object, **kwargs: object
+    ) -> RecordedAgentDecision:
+        await session.rollback()
+        return original
+
+    monkeypatch.setattr(SqlAgentDecisionEvidence, "_record_in_session", data_port)
+    async with AsyncSession() as session:
+        await session.begin()
+        bound = f.producer.with_session(session)
+        with pytest.raises(InvalidMutation, match="no longer active"):
+            await bound.record(f.prepared.request, f.call.id, receipt, expected=original.evidence)
+
+
+async def test_parallel_borrowed_readers_do_not_share_transactions_or_mutate_producer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt = await f.capture_receipt()
+    original = await f.producer.record(f.prepared.request, f.call.id, receipt)
+    reached = asyncio.Event()
+    observed: list[tuple[SqlAgentDecisionEvidence, AsyncSession]] = []
+
+    async def data_port(
+        reader: SqlAgentDecisionEvidence, session: AsyncSession, *args: object, **kwargs: object
+    ) -> RecordedAgentDecision:
+        observed.append((reader, session))
+        if len(observed) == 2:
+            reached.set()
+        await asyncio.wait_for(reached.wait(), timeout=2)
+        assert reader._bound_session is session
+        return original
+
+    monkeypatch.setattr(SqlAgentDecisionEvidence, "_record_in_session", data_port)
+
+    async def read() -> None:
+        async with AsyncSession() as session, session.begin():
+            bound = f.producer.with_session(session).with_native(f.d)
+            assert (
+                await bound.record(
+                    f.prepared.request, f.call.id, receipt, expected=original.evidence
+                )
+                is original
+            )
+
+    await asyncio.gather(read(), read())
+    assert observed[0][0] is not observed[1][0] and observed[0][1] is not observed[1][1]
+    assert f.producer._bound_session is None and not f.producer._read_only
+
+
+async def test_borrowed_reader_rechecks_original_invalid_repair_source_without_new_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt = await f.capture_receipt(content="not-json")
+    original = await f.producer.record(f.prepared.request, f.call.id, receipt)
+    count, writes = len(f.evidence), f.blobs.writes
+    # Only the transaction lifetime is a double; all stored model/input/response checks run.
+    async with AsyncSession() as transaction_owner, transaction_owner.begin():
+        monkeypatch.setattr(f, "get_transaction", transaction_owner.get_transaction, raising=False)
+        session = cast(AsyncSession, f)
+        bound = f.producer.with_session(session).with_native(f.d)
+        async with AsyncSession() as wrong, wrong.begin():
+            with pytest.raises(InvalidMutation, match="no longer active"):
+                await bound._record_in_session(
+                    wrong, f.prepared.request, f.call.id, receipt, expected=original.evidence
+                )
+        doc = await bound.verify_invalid(session, f.prepared.request, original.evidence)
+        assert doc.result == "invalid" and doc.reason_code == "agent.structure.invalid_json"
+    assert len(f.evidence) == count and f.blobs.writes == writes
 
 
 async def test_actual_stored_input_and_response_produce_private_decision_evidence(

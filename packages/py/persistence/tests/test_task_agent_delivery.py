@@ -1,6 +1,8 @@
 """Full completed-plan reads use actual Skill/Tool/Artifact graphs; native/SQL/blob are doubles."""
 
 from dataclasses import replace
+from datetime import timedelta
+from typing import Any
 from uuid import uuid4
 
 import pytest
@@ -8,10 +10,89 @@ from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.platform_skills import FileVerificationOutput
+from gridcrew_contracts.task_agent import TaskAgentDeliveryRequest
+from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.capability_result_models import SkillRunResult
 from gridcrew_persistence.models import ArtifactEvidenceLink
+from gridcrew_persistence.task_agent_approved_plans import SqlTaskAgentApprovedPlans
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_delivery import delivery_fixture
+
+
+async def test_delivery_reader_clone_preserves_native_and_approval_recheck_ports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    d = await delivery_fixture(monkeypatch)
+    reader = d.f.outputs._delivery
+    assert reader is not None
+    async with AsyncSession() as session, session.begin():
+        local = reader.with_session(session)
+        assert local is not reader
+        assert local._native is reader._native and local._previews is reader._previews
+        assert local._sessions is reader._sessions
+        assert local._decisions._bound_session is session and local._decisions._read_only
+    assert reader._decisions._bound_session is None
+
+
+@pytest.mark.parametrize("lifetime", ["active", "closed", "replaced", "during_read"])
+async def test_approved_reader_transaction_lifetime_surrounds_source_port(
+    monkeypatch: pytest.MonkeyPatch, lifetime: str
+) -> None:
+    """Typed approved envelope and a declared source port; not an approval-history proof."""
+    d = await delivery_fixture(monkeypatch)
+    reader = d.f.outputs._delivery
+    assert reader is not None
+    original = await reader.read_execution(d.request)
+    deadline = d.request.decision.inputs.deadline
+    paused = deadline - timedelta(seconds=30)
+    resumed = paused + timedelta(seconds=1)
+    approval = TaskAgentApprovalExecution(
+        approval_id=uuid4(),
+        round=1,
+        subject_digest="a" * 64,
+        preparation_operation_id=uuid4(),
+        preparation_checksum="b" * 64,
+        plan_checksum=payload_checksum(d.request.plan.model_dump(mode="json")),
+        child_workflow_id="software-approved-lifetime",
+        child_run_id="software-approved-lifetime-run",
+        outcome_checksum="c" * 64,
+        original_deadline=deadline,
+        approval_deadline=deadline + timedelta(minutes=1),
+        paused_at=paused,
+        resumed_at=resumed,
+        remaining_microseconds=30_000_000,
+        deadline=deadline + timedelta(seconds=1),
+    )
+    request = TaskAgentDeliveryRequest.model_validate(
+        {**d.request.model_dump(), "approval": approval}
+    )
+    entered = False
+    async with AsyncSession() as session:
+        transaction = await session.begin()
+        bound = reader.with_session(session)
+
+        async def source_port(_: SqlTaskAgentApprovedPlans, actual: Any, verify: Any) -> Any:
+            nonlocal entered
+            entered = True
+            assert actual == request and transaction.is_active
+            if lifetime == "during_read":
+                await session.rollback()
+            return original
+
+        monkeypatch.setattr(SqlTaskAgentApprovedPlans, "read", source_port)
+        if lifetime in {"closed", "replaced"}:
+            await session.rollback()
+            if lifetime == "replaced":
+                await session.begin()
+        if lifetime == "active":
+            assert await bound.read_execution(request) == original
+            assert entered and session.get_transaction() is transaction and transaction.is_active
+        else:
+            with pytest.raises(InvalidMutation, match="no longer active"):
+                await bound.read_execution(request)
+            assert entered == (lifetime == "during_read")
 
 
 @pytest.mark.parametrize("multiple", [False, True])

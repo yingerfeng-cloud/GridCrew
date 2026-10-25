@@ -280,6 +280,9 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                 .with_for_update()
                 .execution_options(populate_existing=True)
             )
+            reader = self._reader.with_session(session)
+            outputs = self._outputs.with_delivery(reader)
+            assembler = TaskAgentDeliveryAssembler(outputs)
             operation = await self._operation(session, request, binding)
             evidence = await session.scalar(
                 select(Evidence).where(
@@ -301,12 +304,12 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
             )
 
             async def current_execution() -> None:
-                if (await self._reader.read_execution(request))[2] != binding:
+                if (await reader.read_execution(request))[2] != binding:
                     raise InvalidMutation("Task delivery execution source changed during upload")
                 if await self._primary(session, request) != primary:
                     raise InvalidMutation("Task delivery primary input changed during upload")
                 await self._bytes(pin, material.content, request)
-                if await self._assembler.prepare(request) != material:
+                if await assembler.prepare(request) != material:
                     raise InvalidMutation("Task delivery facts changed during upload")
 
             async def current() -> tuple[ActorContext, Task]:
@@ -356,7 +359,7 @@ class SqlTaskAgentDeliveryPublisher(SqlCapabilityResultPublication):
                     current_context, current_task = await self._collector_context(
                         session, request, operation_id, artifact.id
                     )
-                    sources = await writer.sources(session, request, original_doc, self._outputs)
+                    sources = await writer.sources(session, request, original_doc, outputs)
                     await current_execution()
                 envelope = TaskDeliveryAuthorizationEnvelope.model_validate(
                     dict(

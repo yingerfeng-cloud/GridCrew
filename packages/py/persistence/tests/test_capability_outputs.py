@@ -19,9 +19,36 @@ from gridcrew_persistence.capability_attempt_models import SkillAttempt, ToolCal
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_result_models import SkillRunResult
 from gridcrew_persistence.models import ArtifactEvidenceLink
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_capability_calls import ACTIONS
 from tests.fixtures.m3_capability_outputs import OutputFixture, output_fixture
+from tests.fixtures.m3_delivery import delivery_fixture
+
+
+async def test_local_output_reader_preserves_policies_catalog_and_publication_ports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    d = await delivery_fixture(monkeypatch)
+    outputs = d.f.outputs
+    reader = outputs._delivery
+    assert reader is not None
+    async with AsyncSession() as session, session.begin():
+        local_reader = reader.with_session(session)
+        local = outputs.with_delivery(local_reader)
+        assert local is not outputs and local._delivery is local_reader
+        for name in (
+            "_sessions",
+            "_registrations",
+            "_registry",
+            "_policies",
+            "_artifacts",
+            "_environments",
+            "_publications",
+        ):
+            assert getattr(local, name) is getattr(outputs, name)
+        assert local._contracts == outputs._contracts and local._contracts is not outputs._contracts
+    assert outputs._delivery is reader and reader._decisions._bound_session is None
 
 
 @pytest.mark.parametrize("document", [False, True])

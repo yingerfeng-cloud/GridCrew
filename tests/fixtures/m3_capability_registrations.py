@@ -18,6 +18,13 @@ from gridcrew_contracts.task_agent import (
 )
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
+from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBudgetReservation
+from gridcrew_persistence.model_call_models import (
+    ModelCall,
+    ModelCallAttempt,
+    ModelCallSendBinding,
+    ModelCallStoredReceipt,
+)
 from gridcrew_persistence.models import (
     ActivityOperation,
     ApprovalRound,
@@ -41,19 +48,27 @@ from tests.fixtures.m3_task_plan import plan_request
 class Transaction:
     def __init__(self, store: "RegistrationFixture") -> None:
         self.store = store
+        self.is_active = False
 
     async def __aenter__(self) -> None:
         self.snapshot = deepcopy(self.store.rows)
+        self.previous = self.store.transaction
+        self.is_active = True
+        if self.previous is None:
+            self.store.transaction = self
 
     async def __aexit__(self, error: object, *_: object) -> None:
         if error is not None:
             self.store.rows = self.snapshot
+        self.is_active = False
+        self.store.transaction = self.previous
 
 
 class RegistrationFixture:
     def __init__(self, f: AgentEvidenceFixture, request: TaskAgentStepRequest) -> None:
         self.f, self.request = f, request
         self.rows: dict[type[Any], list[Any]] = {}
+        self.transaction: Transaction | None = None
         self.locks: list[object] = []
         self.native_calls = 0
         self.deny_native = False
@@ -82,6 +97,9 @@ class RegistrationFixture:
     def begin(self) -> Transaction:
         return Transaction(self)
 
+    def get_transaction(self) -> Transaction | None:
+        return self.transaction
+
     async def verify(self, binding: object, request: TaskAgentStepRequest) -> None:
         self.native_calls += 1
         assert request == self.request
@@ -90,6 +108,8 @@ class RegistrationFixture:
 
     async def scalar(self, query: Any) -> object:
         model = query.column_descriptions[0]["entity"]
+        if model in {ModelCall, ModelCallStoredReceipt, ModelBudgetReservation}:
+            return await self.f.scalar(query)
         if model is None:
             values = query.compile().params
             table = query.get_final_froms()[0].name
@@ -140,7 +160,7 @@ class RegistrationFixture:
                 if model.__tablename__ == "input_revisions"
                 else sorted(records, key=lambda r: (r.created_at, r.id))
             )
-        return next(
+        result = next(
             (
                 r
                 for r in records
@@ -149,10 +169,18 @@ class RegistrationFixture:
             ),
             None,
         )
+        if result is None and model is ActivityOperation:
+            return await self.f.scalar(query)
+        return result
 
     async def get(self, model: type[Any], identity: object) -> object:
         if model is Evidence:
-            return next((r for r in self.rows.get(Evidence, []) if r.id == identity), None)
+            return next(
+                (r for r in self.rows.get(Evidence, []) if r.id == identity),
+                await self.f.get(model, identity),
+            )
+        if model in {ModelCall, ModelCallAttempt, ModelCallSendBinding, ModelBudgetReservation}:
+            return await self.f.get(model, identity)
         if model is Principal:
             assert identity == self.actor.id
             return self.actor
@@ -163,6 +191,8 @@ class RegistrationFixture:
 
     async def scalars(self, query: Any) -> Any:
         model = query.column_descriptions[0]["entity"]
+        if model in {ModelCallStoredReceipt, ModelBudgetAccount}:
+            return await self.f.scalars(query)
         if model is ApprovalRound:
             # This capability-only fixture has no approval rows. The separate
             # cancellation fixture exercises actual owned approval graphs.

@@ -52,7 +52,7 @@ from gridcrew_contracts.model_observations import ModelWireContext
 from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
 from gridcrew_domain.assembly import payload_checksum, require_checksum
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, AsyncSessionTransaction, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_budget import BudgetGrant
@@ -147,6 +147,8 @@ class SqlAgentDecisionEvidence:
         self._estimated_inputs_enabled, self._usage_limits = estimated_inputs_enabled, usage_limits
         self._repair_factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof] | None = None
         self._repairs: ModelRepairProof | None = None
+        self._bound_session: AsyncSession | None = None
+        self._bound_transaction: AsyncSessionTransaction | None = None
         sources = {
             f"{package}/{name}": hashlib.sha256(
                 files(package).joinpath(name).read_bytes()
@@ -193,15 +195,16 @@ class SqlAgentDecisionEvidence:
             }
         )
 
-    def with_native(self, native: NativeModelExecutionVerifier) -> SqlAgentDecisionEvidence:
-        """Create an isolated rechecker for the caller's actual native Activity proof."""
+    def _clone(
+        self, execution: SqlTaskExecutionProof, checker: AgentDecisionChecker
+    ) -> SqlAgentDecisionEvidence:
         result = SqlAgentDecisionEvidence(
             self._sessions,
             self._admission,
-            SqlTaskExecutionProof(native),
+            execution,
             self._authorization,
             self._collector,
-            self._checker.with_native(native),
+            checker,
             self._observations,
             self._inputs,
             self._decoder,
@@ -211,9 +214,43 @@ class SqlAgentDecisionEvidence:
             estimated_inputs_enabled=self._estimated_inputs_enabled,
             usage_limits=self._usage_limits,
         )
+        result._bound_session, result._bound_transaction = (
+            self._bound_session,
+            self._bound_transaction,
+        )
         if self._repair_factory is not None:
             result.configure_repairs(self._repair_factory)
         return result
+
+    def with_native(self, native: NativeModelExecutionVerifier) -> SqlAgentDecisionEvidence:
+        """Create an isolated rechecker, retaining a borrowed transaction if present."""
+        return self._clone(SqlTaskExecutionProof(native), self._checker.with_native(native))
+
+    def with_session(self, session: AsyncSession) -> SqlAgentDecisionEvidence:
+        """Recheck existing decisions in the caller's current root transaction only."""
+        if self._bound_session is not None:
+            self._require_bound_session(session)
+        transaction = session.get_transaction()
+        if transaction is None or not transaction.is_active:
+            raise InvalidMutation("Decision reader requires an active caller transaction")
+        result = self._clone(self._execution, self._checker)
+        result._read_only = True
+        result._bound_session, result._bound_transaction = session, transaction
+        return result
+
+    def _require_bound_session(self, session: AsyncSession) -> None:
+        if self._bound_session is not None and (
+            session is not self._bound_session
+            or session.get_transaction() is not self._bound_transaction
+            or self._bound_transaction is None
+            or not self._bound_transaction.is_active
+        ):
+            raise InvalidMutation("Decision reader caller transaction is no longer active")
+
+    def require_active_session(self) -> None:
+        """Reject an expired borrowed transaction, including direct source rechecks."""
+        if self._bound_session is not None:
+            self._require_bound_session(self._bound_session)
 
     def configure_repairs(
         self, factory: Callable[[SqlAgentDecisionEvidence], ModelRepairProof]
@@ -331,6 +368,13 @@ class SqlAgentDecisionEvidence:
             or expected.identity != decision_identity(request)
         ):
             raise InvalidMutation("Task requires its exact original checked decision")
+        if self._bound_session is not None:
+            self._require_bound_session(self._bound_session)
+            result = await self._record_in_session(
+                self._bound_session, request, call_id, receipt_id, expected=expected
+            )
+            self._require_bound_session(self._bound_session)
+            return result
         async with self._sessions() as session, session.begin():
             return await self._record_in_session(
                 session, request, call_id, receipt_id, expected=expected
@@ -369,6 +413,7 @@ class SqlAgentDecisionEvidence:
         expected: AgentDecisionEvidenceReference | None = None,
         historical: bool = False,
     ) -> RecordedAgentDecision:
+        self._require_bound_session(session)
         if self._read_only and expected is None:
             raise InvalidMutation("Decision reader cannot create new decision Evidence")
         tenant = request.context.scope.tenant_id

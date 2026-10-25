@@ -1,5 +1,7 @@
 """Revalidate a complete delivery under its own native Activity; never impersonate a step."""
 
+from __future__ import annotations
+
 from gridcrew_application import InvalidMutation
 from gridcrew_application.agent_decisions import CheckedAgentDecision
 from gridcrew_application.model_execution import NativeTaskAgentDeliveryVerifier
@@ -52,6 +54,12 @@ class SqlTaskAgentDeliveryReader:
         self._sessions, self._decisions, self._native = sessions, decisions, native
         self._previews = previews
 
+    def with_session(self, session: AsyncSession) -> SqlTaskAgentDeliveryReader:
+        """Keep decision/usage revalidation inside the caller's delivery transaction."""
+        return SqlTaskAgentDeliveryReader(
+            self._sessions, self._decisions.with_session(session), self._native, self._previews
+        )
+
     async def read_checked(
         self, request: TaskAgentDeliveryRequest
     ) -> tuple[TaskAgentPlan, CheckedAgentDecision]:
@@ -61,6 +69,7 @@ class SqlTaskAgentDeliveryReader:
     async def read_execution(
         self, request: TaskAgentDeliveryRequest
     ) -> tuple[TaskAgentPlan, CheckedAgentDecision, ModelExecutionBinding]:
+        self._decisions.require_active_session()
         request = TaskAgentDeliveryRequest.model_validate(request.model_dump())
         if request.approval is not None:
 
@@ -72,6 +81,7 @@ class SqlTaskAgentDeliveryReader:
             ).read(request, verify)
             if plan != request.plan:
                 raise InvalidMutation("Approved delivery differs from its exact original plan")
+            self._decisions.require_active_session()
             return plan, checked, binding
         proof = _DeliveryProof(self._native, request)
         plan, checked = await SqlTaskAgentPlanReader(
@@ -81,6 +91,7 @@ class SqlTaskAgentDeliveryReader:
             raise InvalidMutation("Delivery differs from its entire actual executable plan")
         if proof.binding is None:
             raise InvalidMutation("Delivery requires an actual verified native source")
+        self._decisions.require_active_session()
         return plan, checked, proof.binding
 
     async def step(
