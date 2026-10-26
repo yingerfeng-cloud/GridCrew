@@ -35,6 +35,7 @@ from gridcrew_application.evaluation_decision_sources import (
     EvaluationDecisionAnalysisReader,
     HistoricalDecisionAnalysis,
 )
+from gridcrew_application.file_inspection_v2 import verify_file_v2
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
@@ -53,7 +54,14 @@ from gridcrew_contracts.evaluation_contents import (
     HistoricalCapabilityContent,
 )
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+from gridcrew_contracts.file_inspection_v2 import (
+    FILE_SKILL_BINDING_V2,
+    FILE_TOOL_BINDING_V2,
+    FileInspectionOutputV2,
+    FileVerificationOutputV2,
+)
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING, FileToolDispatchDocument
+from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -82,6 +90,7 @@ from gridcrew_persistence.evaluation_capability_sources import (
     _rows,
 )
 from gridcrew_persistence.evaluation_publication_contents import HistoricalPublicationContents
+from gridcrew_persistence.file_content_v2 import RecordedFileToolV2, recheck_file_output_v2
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ArtifactEvidenceLink
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -145,17 +154,21 @@ class SqlEvaluationContentSources:
                             (
                                 "agent_decisions.py",
                                 "platform_skills.py",
+                                "file_inspection_v2.py",
                                 "document_facts.py",
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
                                 "connector_environments.py",
                                 "evaluation_approval_sources.py",
+                                "historical_file_tool_authorization_v2.py",
                             ),
                         ),
                         (
                             "gridcrew_persistence",
                             (
                                 "evaluation_content_sources.py",
+                                "file_content_v2.py",
+                                "historical_file_tool_authorizations.py",
                                 "evaluation_publication_contents.py",
                                 "evaluation_capability_sources.py",
                                 "evaluation_decision_sources.py",
@@ -176,6 +189,8 @@ class SqlEvaluationContentSources:
                                 "document_connector.py",
                                 "document_transport.py",
                                 "platform_skills.py",
+                                "file_inspection_v2.py",
+                                "file_tool_dispatches_v2.py",
                                 "document_facts.py",
                                 "document_publications.py",
                                 "task_publication_previews.py",
@@ -450,7 +465,9 @@ class SqlEvaluationContentSources:
                 raise InvalidMutation("Historical verified Tool result needs its actual dispatch")
             sent_row = dispatches[0]
             sent = (
-                FileToolDispatchDocument
+                FileToolDispatchDocumentV2
+                if contract.binding.binding_id == FILE_TOOL_BINDING_V2
+                else FileToolDispatchDocument
                 if contract.binding.binding_id == FILE_TOOL_BINDING
                 else DocumentToolDispatchDocument
             ).model_validate(sent_row.body)
@@ -462,7 +479,17 @@ class SqlEvaluationContentSources:
                 or doc.recorded_at < sent.dispatched_at
             ):
                 raise InvalidMutation("Historical Tool dispatch differs from its actual parameters")
-            if (
+            if contract.binding.binding_id == FILE_TOOL_BINDING_V2:
+                if (
+                    type(parameters) is not FileInspectionInput
+                    or type(output) is not FileInspectionOutputV2
+                ):
+                    raise InvalidMutation("Historical V2 File binding/schema differs")
+                source_bytes = await self._download(
+                    state, parameters.artifact, parameters.expected_size_bytes
+                )
+                recheck_file_output_v2(parameters, source_bytes, output)
+            elif (
                 isinstance(parameters, FileInspectionInput)
                 and isinstance(output, FileInspectionOutput)
                 and contract.binding.binding_id == FILE_TOOL_BINDING
@@ -540,7 +567,14 @@ class SqlEvaluationContentSources:
                 return None
             tools = _RecordedTool(*value)
             rebuilt_skill: FrozenContract
-            if isinstance(parameters, FileInspectionInput) and isinstance(
+            if contract.binding.binding_id == FILE_SKILL_BINDING_V2:
+                if (
+                    type(parameters) is not FileInspectionInput
+                    or type(output) is not FileVerificationOutputV2
+                ):
+                    raise InvalidMutation("Historical V2 File Skill binding/schema differs")
+                rebuilt_skill = await verify_file_v2(parameters, RecordedFileToolV2(*value))
+            elif isinstance(parameters, FileInspectionInput) and isinstance(
                 output, FileVerificationOutput
             ):
                 rebuilt_skill = await verify_file(parameters, tools)

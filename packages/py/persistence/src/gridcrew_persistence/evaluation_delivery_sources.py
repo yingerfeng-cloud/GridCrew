@@ -45,6 +45,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeDeliveryReference,
 )
 from gridcrew_contracts.execution import InspectTaskArtifactResult
+from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
@@ -105,6 +106,8 @@ def delivery_source_verifier_checksum() -> str:
                         "evaluation_deliveries.py",
                         "task_delivery.py",
                         "task_delivery_v2.py",
+                        "task_delivery_v3.py",
+                        "file_inspection_v2.py",
                         "document_facts.py",
                         "platform_skills.py",
                         "document_connector.py",
@@ -116,6 +119,7 @@ def delivery_source_verifier_checksum() -> str:
                         "evaluation_delivery_sources.py",
                         "evaluation_delivery_reads.py",
                         "evaluation_content_sources.py",
+                        "file_content_v2.py",
                         "evaluation_publication_contents.py",
                         "selected_permissions.py",
                     ),
@@ -695,6 +699,8 @@ class SqlEvaluationDeliverySources:
         outputs = {}
         result_sources = []
         types: dict[str, type[FrozenContract]] = {
+            "file_inspection_v2": FileInspectionOutputV2,
+            "file_verification_v2": FileVerificationOutputV2,
             "file_inspection": FileInspectionOutput,
             "file_verification": FileVerificationOutput,
             "document_read": DocumentReadOutput,
@@ -759,7 +765,7 @@ class SqlEvaluationDeliverySources:
                 )
             raw = await reads.download(result.output, 131072)
             value = types[step.result.kind].model_validate_json(raw.content)
-            if _facts(value) != step.result:
+            if _facts(value).model_dump() != step.result.model_dump():
                 raise InvalidMutation(
                     "Delivery factual summary differs from actual Tool/Skill output"
                 )

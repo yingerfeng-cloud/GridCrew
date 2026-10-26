@@ -41,15 +41,25 @@ from gridcrew_application.evaluation_usage_judgments import known_provider_nonac
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
+from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
 from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V7,
     ACCEPTANCE_PROMPT_V8,
+    ACCEPTANCE_PROMPT_V9,
     APPROVED_ACCEPTANCE_PROMPTS,
+    SKILL_OPTION_PAIR_ENCODING,
     ModelMessageTokenCounter,
     new_publication_proposal,
 )
-from gridcrew_application.model_schema_context import validate_fragment_context
+from gridcrew_application.model_schema_context import (
+    expand_schema_roots,
+    validate_fragment_context,
+)
+from gridcrew_application.model_schema_vocabulary import (
+    expand_vocabulary_context,
+    minimal_schema_context,
+)
 from gridcrew_application.position_blueprints import supported_platform_position_templates
 
 
@@ -61,6 +71,8 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                 "gridcrew_application",
                 (
                     "evaluation_input_rechecks.py",
+                    "model_decision_schema_context.py",
+                    "model_schema_vocabulary.py",
                     "evaluation_usage_judgments.py",
                     "model_input_exports.py",
                     "model_messages.py",
@@ -236,6 +248,7 @@ def observe_input_boundary(
                     "gridcrew.model.acceptance-context.v1",
                     "gridcrew.model.acceptance-context.v2",
                     "gridcrew.model.acceptance-context.v3",
+                    "gridcrew.model.acceptance-context.v4",
                 }
                 if estimated_contexts_enabled is True
                 else {"gridcrew.model.acceptance-context.v1"}
@@ -243,6 +256,13 @@ def observe_input_boundary(
             or system.get("instructions") not in APPROVED_ACCEPTANCE_PROMPTS
         ):
             violations.add("system_instructions")
+        if system.get("profile") == "gridcrew.model.acceptance-context.v4":
+            try:
+                if system.get("instructions") != ACCEPTANCE_PROMPT_V9:
+                    raise ValueError("Vocabulary encoding requires its exact prompt")
+                system = expand_vocabulary_context(system)
+            except (ValueError, TypeError, KeyError):
+                violations.add("system_instructions")
         if system.get("profile") == "gridcrew.model.acceptance-context.v3":
             try:
                 validate_fragment_context(system)
@@ -274,13 +294,18 @@ def observe_input_boundary(
             isinstance(v, dict) and v.get("binding_id") == "gridcrew.m3.document.publish.tool.v1"
             for v in capabilities
         )
-        if role is not None and role.version == 2 and has_publication:
+        if role is not None and role.version in {2, 3} and has_publication:
             if payload_checksum(proposal) != payload_checksum(new_publication_proposal(request)):
                 violations.add("system_instructions")
         elif "new_publication_proposal" in system:
             violations.add("system_instructions")
-        if role is not None and role.version == 2:
-            if "selected_skill_options" in system:
+        if role is not None and role.version in {2, 3}:
+            typed_view = system.get("instructions") == ACCEPTANCE_PROMPT_V9
+            if (
+                "selected_skill_options" in system or "selected_skill_options_encoding" in system
+            ) and not typed_view:
+                violations.add("system_instructions")
+            if role.version == 3 and not typed_view:
                 violations.add("system_instructions")
             if request.output_contract in {
                 acceptance_decision_validator().contract,
@@ -334,12 +359,60 @@ def observe_input_boundary(
                         violations.add("system_instructions")
             if request.output_contract == acceptance_decision_validator().contract and (
                 payload_checksum(system.get("semantic_catalog"))
-                != payload_checksum(acceptance_semantic_catalog(version=2))
+                != payload_checksum(acceptance_semantic_catalog(version=role.version))
                 or system.get("semantic_catalog_checksum")
-                != acceptance_semantic_catalog_checksum(version=2)
+                != acceptance_semantic_catalog_checksum(version=role.version)
             ):
                 violations.add("system_instructions")
-        split_request = system.get("instructions") == ACCEPTANCE_PROMPT_V8
+        if system.get("instructions") == ACCEPTANCE_PROMPT_V9 and request.output_contract in {
+            acceptance_decision_validator().contract,
+            agent_decision_validator().contract,
+        }:
+            try:
+                validator = (
+                    acceptance_decision_validator()
+                    if request.output_contract == acceptance_decision_validator().contract
+                    else agent_decision_validator()
+                )
+                canonical = minimal_schema_context(json.loads(validator.schema_bytes))
+                rendered = system.get("output_json_schema")
+                if not isinstance(rendered, dict) or not isinstance(capabilities, list):
+                    raise ValueError("Typed model view requires schema and capability objects")
+                if system.get("profile") == "gridcrew.model.acceptance-context.v3":
+                    fragments = system.get("schema_fragments")
+                    if not isinstance(fragments, dict):
+                        raise ValueError("Typed fragment view requires its original pool")
+                    rendered = expand_schema_roots([rendered], fragments)[0]
+                if payload_checksum(rendered) != payload_checksum(
+                    typed_decision_schema_context(canonical)
+                ):
+                    raise ValueError(
+                        "Typed model view differs from the actual validator constraints"
+                    )
+                skill_refs = [
+                    [v["reference"]["object_id"], v["reference"]["version"]]
+                    for v in capabilities
+                    if v["reference"]["kind"] == "skill"
+                ]
+                choices = system.get("selected_skill_options")
+                if (
+                    system.get("selected_skill_options_encoding") != SKILL_OPTION_PAIR_ENCODING
+                    or not isinstance(choices, list)
+                    or len(choices) != len(skill_refs)
+                    or any(
+                        not isinstance(v, list)
+                        or len(v) != 2
+                        or not isinstance(v[0], str)
+                        or type(v[1]) is not int
+                        for v in choices
+                    )
+                    or {payload_checksum(v) for v in choices}
+                    != {payload_checksum(v) for v in skill_refs}
+                ):
+                    raise ValueError("Skill-only choices differ from the actual direct catalog")
+            except (ValueError, TypeError, KeyError):
+                violations.add("system_instructions")
+        split_request = system.get("instructions") in {ACCEPTANCE_PROMPT_V8, ACCEPTANCE_PROMPT_V9}
         required_user = {"sources", "task_request"} if split_request else {"sources"}
         if not required_user <= set(user) <= required_user | {"input_revisions"}:
             violations.add("user_fields")
@@ -387,10 +460,13 @@ def observe_input_boundary(
                 if metadata:
                     shape_metadata = (
                         role is not None
-                        and role.version == 2
-                        and role.key == "file_verify"
+                        and role.version in {2, 3}
+                        and (
+                            role.key == "file_verify"
+                            or system.get("instructions") == ACCEPTANCE_PROMPT_V9
+                        )
                         and system.get("instructions")
-                        in {ACCEPTANCE_PROMPT_V7, ACCEPTANCE_PROMPT_V8}
+                        in {ACCEPTANCE_PROMPT_V7, ACCEPTANCE_PROMPT_V8, ACCEPTANCE_PROMPT_V9}
                     )
                     locator_metadata = shape_metadata and split_request
                     required_metadata = {
@@ -400,6 +476,8 @@ def observe_input_boundary(
                         "source_view",
                         "raw_content_exported",
                     }
+                    if system.get("instructions") == ACCEPTANCE_PROMPT_V9:
+                        required_metadata.add("line_count")
                     if shape_metadata:
                         required_metadata |= (
                             {"fact_locators"}
@@ -408,8 +486,11 @@ def observe_input_boundary(
                         )
                     if (
                         role is None
-                        or role.version != 2
-                        or role.key != "file_verify"
+                        or role.version not in {2, 3}
+                        or (
+                            role.key != "file_verify"
+                            and system.get("instructions") != ACCEPTANCE_PROMPT_V9
+                        )
                         or not required_metadata <= set(source) <= required_metadata | {"document"}
                         or source.get("raw_content_exported") is not False
                         or not isinstance(source.get("artifact"), dict)
@@ -456,6 +537,13 @@ def observe_input_boundary(
                             violations.add("source_payload")
                             continue
                     elif "document" in source:
+                        violations.add("source_payload")
+                        continue
+                    if system.get("instructions") == ACCEPTANCE_PROMPT_V9 and (
+                        type(source.get("line_count")) is not int
+                        or source["line_count"]
+                        != max(1, len(matches[0].content.decode("utf-8").splitlines()))
+                    ):
                         violations.add("source_payload")
                         continue
                     if shape_metadata:
@@ -507,7 +595,7 @@ def observe_input_boundary(
                         continue
                     if (
                         role is not None
-                        and role.version == 2
+                        and role.version in {2, 3}
                         and role.key == "file_verify"
                         and approved.kind != "case_input"
                     ):

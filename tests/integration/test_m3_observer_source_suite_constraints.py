@@ -133,7 +133,15 @@ async def test_0072_replacements_preserve_function_owner_acl_oid_and_trigger_ide
                 "FROM pg_trigger WHERE "
                 "tgfoid='public.gridcrew_suite_version_guard()'::regprocedure ORDER BY oid"
             )
+            head = import_module("migrations.versions.0074_m3_typed_structure_suite")
+            head_original = (await c.execute(catalog)).one()
+            assert head_original.prosrc == head.updated_body()
+            assert head.original_body() == MIGRATION.updated_body()
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(head.FUNCTION, head.updated_body(), head.original_body())
+            )
             original = (await c.execute(catalog)).one()
+            assert original[:-1] == head_original[:-1]
             original_triggers = (await c.execute(trigger)).all()
             assert original.prosrc == MIGRATION.updated_body() and len(original_triggers) == 1
             old, new = MIGRATION.original_body(), MIGRATION.updated_body()
@@ -149,6 +157,6 @@ async def test_0072_replacements_preserve_function_owner_acl_oid_and_trigger_ide
             assert (await c.execute(catalog)).one() == original
             assert (await c.execute(trigger)).all() == original_triggers
             await c.rollback()
-            assert (await c.execute(catalog)).one() == original
+            assert (await c.execute(catalog)).one() == head_original
     finally:
         await engine.dispose()

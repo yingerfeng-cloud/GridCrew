@@ -17,6 +17,10 @@ from gridcrew_contracts.platform_skills import DocumentCitationOutput, FileVerif
 from gridcrew_contracts.task_agent import TaskAgentStep
 from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument, TaskDeliveredStep
 from gridcrew_contracts.task_delivery_v2 import DeliveredDocumentFacts
+from gridcrew_contracts.task_delivery_v3 import (
+    DeliveredFileInspectionV2,
+    DeliveredFileVerificationV2,
+)
 
 from tests.fixtures.m3_evaluation_deliveries import EvaluationDeliveryFixture
 
@@ -27,7 +31,9 @@ def frame(x: EvaluationDeliveryFixture, value: FrozenContract) -> TaskAgentDeliv
     doc = TaskAgentDeliveryDocument.model_validate_json(x.blobs.data[v.object_key][0])
     old = doc.results[0]
     facts = _facts(value)
-    assert not isinstance(facts, DeliveredDocumentFacts)
+    assert not isinstance(
+        facts, (DeliveredDocumentFacts, DeliveredFileInspectionV2, DeliveredFileVerificationV2)
+    )
     kind = "tool" if isinstance(value, DocumentReadOutput) else "skill"
     capability = old.receipt.capability.model_copy(update={"kind": kind})
     receipt = old.receipt.model_copy(update={"capability": capability})

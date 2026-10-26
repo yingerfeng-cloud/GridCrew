@@ -8,6 +8,12 @@ from gridcrew_contracts.document_publications import (
     DocumentPublicationInput,
     DocumentPublicationReceipt,
 )
+from gridcrew_contracts.file_inspection_v2 import (
+    FILE_SKILL_BINDING_V2,
+    FILE_TOOL_BINDING_V2,
+    FileInspectionOutputV2,
+    FileVerificationOutputV2,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
     DocumentCitationOutput,
@@ -17,6 +23,7 @@ from gridcrew_contracts.platform_skills import (
 )
 
 from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
+from gridcrew_tool_gateway.file_inspection_v2 import file_inspection_v2_bindings
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
@@ -53,6 +60,19 @@ def publication_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
     )
 
 
+def file_inspection_v2_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
+    outputs: dict[str, type[FrozenContract]] = {
+        FILE_TOOL_BINDING_V2: FileInspectionOutputV2,
+        FILE_SKILL_BINDING_V2: FileVerificationOutputV2,
+    }
+    return tuple(
+        AgentCapabilityContract(
+            binding, FileInspectionInput, outputs[binding.binding_id], "read", 1
+        )
+        for binding in file_inspection_v2_bindings()
+    )
+
+
 def deployed_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
     """One server-owned catalog for cognition, inputs, Tool execution and delivery.
 
@@ -62,6 +82,7 @@ def deployed_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
     return (
         *platform_agent_contracts(),
         *publication_agent_contracts(),
+        *file_inspection_v2_agent_contracts(),
         AgentCapabilityContract(
             document_fact_binding(), DocumentFactsInput, DocumentFactsOutput, "read", 1
         ),

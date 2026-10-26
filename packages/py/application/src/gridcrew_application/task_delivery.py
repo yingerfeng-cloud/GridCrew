@@ -14,6 +14,7 @@ from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
@@ -37,6 +38,11 @@ from gridcrew_contracts.task_delivery_v2 import (
     DeliveredDocumentFacts,
     DeliveryDocument,
     TaskAgentDeliveryDocumentV2,
+)
+from gridcrew_contracts.task_delivery_v3 import (
+    DeliveredFileInspectionV2,
+    DeliveredFileVerificationV2,
+    TaskAgentDeliveryDocumentV3,
 )
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -76,11 +82,20 @@ class TaskDeliveryContent:
     checksum: str
 
 
-def _facts(output: FrozenContract) -> DeliveredFacts | DeliveredDocumentFacts:
+def _facts(
+    output: FrozenContract,
+) -> (
+    DeliveredFacts
+    | DeliveredDocumentFacts
+    | DeliveredFileInspectionV2
+    | DeliveredFileVerificationV2
+):
     # Exact installed output types only; neither model-authored tags nor subclasses choose a path.
     if type(output) not in (
         FileInspectionOutput,
         FileVerificationOutput,
+        FileInspectionOutputV2,
+        FileVerificationOutputV2,
         DocumentReadOutput,
         DocumentCitationOutput,
         DocumentPublicationReceipt,
@@ -88,6 +103,10 @@ def _facts(output: FrozenContract) -> DeliveredFacts | DeliveredDocumentFacts:
     ):
         raise InvalidMutation("Delivery output has an unsupported capability contract")
     output = type(output).model_validate_json(output.model_dump_json(), strict=True)
+    if type(output) is FileInspectionOutputV2:
+        return DeliveredFileInspectionV2(facts=output)
+    if type(output) is FileVerificationOutputV2:
+        return DeliveredFileVerificationV2(facts=output)
     if isinstance(output, FileInspectionOutput):
         return DeliveredFileInspection(facts=output)
     if isinstance(output, FileVerificationOutput):
@@ -137,14 +156,19 @@ class TaskAgentDeliveryAssembler:
                     dict(
                         receipt=receipts[key],
                         depends_on=tuple(sorted(expected[key].depends_on)),
-                        result=_facts(outputs[key]),
+                        result=_facts(outputs[key]).model_dump(),
                     )
                     for key in sorted(expected)
                 ),
                 tool_operations=sum(r.tool_operations for r in request.receipts),
             )
             document: DeliveryDocument
-            if any(type(v) is DocumentFactsOutput for v in outputs.values()):
+            if any(
+                type(v) in {FileInspectionOutputV2, FileVerificationOutputV2}
+                for v in outputs.values()
+            ):
+                document = TaskAgentDeliveryDocumentV3.model_validate(fields)
+            elif any(type(v) is DocumentFactsOutput for v in outputs.values()):
                 document = TaskAgentDeliveryDocumentV2.model_validate(fields)
             else:
                 document = TaskAgentDeliveryDocument.model_validate(fields)

@@ -132,12 +132,19 @@ async def test_0071_replacements_preserve_function_owner_acl_oid_and_trigger_ide
                 "FROM pg_trigger WHERE "
                 "tgfoid='public.gridcrew_suite_version_guard()'::regprocedure ORDER BY oid"
             )
-            head = import_module("migrations.versions.0072_m3_observer_source_suite")
+            head = import_module("migrations.versions.0074_m3_typed_structure_suite")
+            observer = import_module("migrations.versions.0072_m3_observer_source_suite")
             head_original = (await c.execute(catalog)).one()
             assert head_original.prosrc == head.updated_body()
-            assert head.original_body() == MIGRATION.updated_body()
+            assert head.original_body() == observer.updated_body()
+            assert observer.original_body() == MIGRATION.updated_body()
             await c.exec_driver_sql(
                 HELPER.replacement_sql(head.FUNCTION, head.updated_body(), head.original_body())
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    observer.FUNCTION, observer.updated_body(), observer.original_body()
+                )
             )
             original = (await c.execute(catalog)).one()
             assert original[:-1] == head_original[:-1]

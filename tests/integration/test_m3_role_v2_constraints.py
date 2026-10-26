@@ -66,7 +66,7 @@ async def test_real_api_import_preserves_each_exact_role_version(
     assert {(v["key"], v["version"]) for v in sources.json()["items"]} == {
         (role, number)
         for role in ("source_cite", "file_verify", "delivery_review")
-        for number in (1, 2)
+        for number in (1, 2, 3)
     }
     receipt = await _import(ctx, key, version)
     expected = next(v for v in platform_position_templates(version=version) if v.key == key)
@@ -139,7 +139,7 @@ async def test_native_role_guard_rejects_rehashed_but_unauthorized_blueprints(
                 v.checksum for v in platform_position_templates() if v.key == "file_verify"
             )
         elif damage == "unknown_version":
-            blueprint["platform_source"]["version"] = 3
+            blueprint["platform_source"]["version"] = 4
         elif damage == "source_key":
             blueprint["platform_source"]["key"] = "source_cite"
         elif damage == "removed_boundary":
@@ -339,11 +339,22 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
             old, new = MIGRATION.original_bodies(), MIGRATION.updated_bodies()
             latest = import_module("migrations.versions.0071_m3_source_shape_suite")
             head = import_module("migrations.versions.0072_m3_observer_source_suite")
+            roles = import_module("migrations.versions.0073_m3_file_structure_roles")
+            typed = import_module("migrations.versions.0074_m3_typed_structure_suite")
             assert head.original_body() == latest.updated_body()
+            assert roles.original_body() == new[roles.FUNCTION]
             assert {row.proname: row.prosrc for row in original} == {
                 **new,
-                head.FUNCTION: head.updated_body(),
+                head.FUNCTION: typed.updated_body(),
+                roles.FUNCTION: roles.updated_body(),
             }
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(roles.FUNCTION, roles.updated_body(), roles.original_body())
+            )
+            assert typed.original_body() == head.updated_body()
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(typed.FUNCTION, typed.updated_body(), typed.original_body())
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(head.FUNCTION, head.updated_body(), head.original_body())
             )

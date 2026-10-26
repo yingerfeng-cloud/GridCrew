@@ -12,10 +12,10 @@ from gridcrew_application.position_blueprints import platform_position_templates
 
 def acceptance_semantic_catalog(*, version: int = 1) -> dict[str, object]:
     templates = platform_position_templates(version=version)
-    if version == 2:
+    if version in (2, 3):
         return {
             "profile": ACCEPTANCE_SEMANTIC_PROFILE,
-            "catalog_version": 2,
+            "catalog_version": version,
             "intents": [
                 {"key": t.key, "responsibilities": t.responsibilities[:2]} for t in templates
             ],

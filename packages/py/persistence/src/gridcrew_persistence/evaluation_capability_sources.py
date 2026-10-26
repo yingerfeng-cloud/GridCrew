@@ -57,8 +57,10 @@ from gridcrew_contracts.evaluation_native import (
     NativePublicationPreviewFact,
     NativeStepFact,
 )
+from gridcrew_contracts.file_inspection_v2 import FILE_TOOL_BINDING_V2
 from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
+from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
 from gridcrew_contracts.publication_authorizations import (
     PUBLICATION_AUTHORIZATION_KIND,
     HistoricalPublicationAuthorization,
@@ -740,7 +742,11 @@ class SqlEvaluationCapabilitySources:
                 raise InvalidMutation("Tool dispatch has no original admission")
             registration, attempt = pair
             doc = (
-                FileToolDispatchDocument.model_validate(row.body)
+                (
+                    FileToolDispatchDocumentV2
+                    if row.body.get("binding_id") == FILE_TOOL_BINDING_V2
+                    else FileToolDispatchDocument
+                ).model_validate(row.body)
                 if isinstance(row, FileToolDispatchRecord)
                 else DocumentToolDispatchDocument.model_validate(row.body)
             )
@@ -875,7 +881,13 @@ class SqlEvaluationCapabilitySources:
                 HistoricalToolDispatch(
                     dispatch_id=row.id,
                     registration_id=registration.registration_id,
-                    kind="file" if isinstance(row, FileToolDispatchRecord) else "document",
+                    kind=(
+                        "file_v2"
+                        if type(doc) is FileToolDispatchDocumentV2
+                        else "file"
+                        if isinstance(row, FileToolDispatchRecord)
+                        else "document"
+                    ),
                     document_checksum=digest,
                     native=attempt.native,
                     authorized_at=doc.dispatched_at,

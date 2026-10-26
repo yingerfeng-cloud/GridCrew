@@ -418,7 +418,9 @@ class SqlEvaluationDecisionSources:
             release.content.escalation_rules,
         )
         source = HistoricalDecisionSource(
-            position_source_version=2 if role is not None and role.version == 2 else None,
+            position_source_version=(3 if role.version == 3 else 2)
+            if role is not None and role.version in {2, 3}
+            else None,
             reference=_reference(evidence.id, doc),
             attempt=send.attempt,
             candidate_checksum=doc.candidate_checksum,

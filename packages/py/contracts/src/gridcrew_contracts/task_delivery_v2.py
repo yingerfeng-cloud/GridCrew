@@ -18,6 +18,7 @@ from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.task_agent import TaskAgentPlan, TaskAgentReceipt
 from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument, TaskDeliveredStep
+from gridcrew_contracts.task_delivery_v3 import TaskAgentDeliveryDocumentV3
 
 TASK_DELIVERY_V2_SOURCE: Literal["gridcrew.task.agent.delivery.v2"] = (
     "gridcrew.task.agent.delivery.v2"
@@ -103,7 +104,9 @@ class TaskAgentDeliveryDocumentV2(FrozenContract):
         return self
 
 
-type DeliveryDocument = TaskAgentDeliveryDocument | TaskAgentDeliveryDocumentV2
+type DeliveryDocument = (
+    TaskAgentDeliveryDocument | TaskAgentDeliveryDocumentV2 | TaskAgentDeliveryDocumentV3
+)
 _DOCUMENTS: TypeAdapter[DeliveryDocument] = TypeAdapter(
     Annotated[DeliveryDocument, Field(discriminator="profile")]
 )

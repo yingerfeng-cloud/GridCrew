@@ -186,9 +186,22 @@ def test_v2_catalog_is_only_the_same_logical_vocabulary_with_core_duties() -> No
     assert acceptance_semantic_catalog_checksum(version=2) != acceptance_semantic_catalog_checksum()
 
 
-@pytest.mark.parametrize("version", [0, 3, True, 1.0, "1"])
+@pytest.mark.parametrize("version", [0, 4, True, 1.0, "1"])
 def test_catalog_rejects_uncompiled_or_coerced_version(version: Any) -> None:
     with pytest.raises(ValueError):
         acceptance_semantic_catalog(version=version)
     with pytest.raises(ValueError):
         acceptance_semantic_catalog_checksum(version=version)
+
+
+def test_v3_semantic_vocabulary_keeps_prior_catalog_and_logical_roles_frozen() -> None:
+    from gridcrew_domain.assembly import payload_checksum
+
+    old, current = acceptance_semantic_catalog(version=2), acceptance_semantic_catalog(version=3)
+    assert (
+        payload_checksum(old) == "bd07857a561e2787723eff2a45305034a792bbc1a1bbf0e4c56ecacff99d3b99"
+    )
+    assert current == {**old, "catalog_version": 3}
+    assert acceptance_semantic_catalog_checksum(version=3) != acceptance_semantic_catalog_checksum(
+        version=2
+    )

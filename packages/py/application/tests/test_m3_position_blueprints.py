@@ -94,7 +94,7 @@ def test_three_exact_sources_and_migration_profiles_match() -> None:
 @pytest.mark.parametrize(
     "damage", [None, "sha", "provenance", "source_version", "boundary", "grant", "coercion"]
 )
-@pytest.mark.parametrize("source_version", [1, 2])
+@pytest.mark.parametrize("source_version", [1, 2, 3])
 def test_v2_template_body_and_provenance_are_revalidated(
     damage: str | None, source_version: int
 ) -> None:
@@ -191,7 +191,7 @@ class Store:
 
 
 @pytest.mark.parametrize("allowed", [True, False])
-@pytest.mark.parametrize("source_version", [1, 2])
+@pytest.mark.parametrize("source_version", [1, 2, 3])
 async def test_import_requires_real_action_and_matches_controlled_source(
     allowed: bool, source_version: int
 ) -> None:
@@ -263,7 +263,11 @@ def test_planning_v2_preserves_core_boundaries_and_adds_no_required_capability()
     from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 
     old, current = platform_position_templates(), platform_position_templates(version=2)
-    assert supported_platform_position_templates() == (*old, *current)
+    assert supported_platform_position_templates() == (
+        *old,
+        *current,
+        *platform_position_templates(version=3),
+    )
     for previous, source in zip(old, current, strict=True):
         assert source.key == previous.key and source.name == previous.name
         assert source.responsibilities[:2] == previous.responsibilities[:2]
@@ -317,7 +321,7 @@ def test_role_match_requires_one_exact_versioned_body(source: PlatformPositionTe
     )
     other = next(
         item
-        for item in platform_position_templates(version=3 - source.version)
+        for item in platform_position_templates(version=2 if source.version == 1 else 1)
         if item.key == source.key
     )
     assert (
@@ -328,7 +332,7 @@ def test_role_match_requires_one_exact_versioned_body(source: PlatformPositionTe
     )
 
 
-@pytest.mark.parametrize("version", [True, False, 1.0, "1", 0, 3])
+@pytest.mark.parametrize("version", [True, False, 1.0, "1", 0, 4])
 def test_uncompiled_or_coerced_platform_versions_are_rejected(version: object) -> None:
     source = platform_position_templates()[0]
     with pytest.raises(ValidationError):
@@ -341,3 +345,28 @@ def test_uncompiled_or_coerced_platform_versions_are_rejected(version: object) -
         )
     with pytest.raises(ValueError):
         platform_position_templates(version=cast(int, version))
+
+
+def test_v3_templates_require_exact_new_file_binding_and_preserve_historical_v2_pins() -> None:
+    from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2
+
+    old = platform_position_templates(version=2)
+    current = platform_position_templates(version=3)
+    for previous, source in zip(old, current, strict=True):
+        assert source.responsibilities[:-1] == previous.responsibilities
+        assert source.prohibited_goals == previous.prohibited_goals
+        assert source.escalation_rules == previous.escalation_rules
+        assert "真实文件结构" in source.responsibilities[-1]
+        assert source.checksum != previous.checksum
+        blueprint = template_blueprint(source)
+        required = {(r.kind, r.binding_id) for r in source.capability_requirements if r.required}
+        assert ("skill", FILE_SKILL_BINDING_V2) in required
+        require_blueprint_capabilities(blueprint, required)
+        legacy = (required - {("skill", FILE_SKILL_BINDING_V2)}) | {
+            ("skill", "gridcrew.m3.file.verify.skill.v1")
+        }
+        with pytest.raises(InvalidMutation):
+            require_blueprint_capabilities(blueprint, legacy)
+        assert blueprint.grants_permissions is False
+        assert blueprint.maximum_normal_autonomy == 2
+        assert blueprint.isolated_write_requires_approval is True

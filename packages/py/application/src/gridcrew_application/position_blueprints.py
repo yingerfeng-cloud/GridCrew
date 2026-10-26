@@ -31,6 +31,7 @@ from gridcrew_application import (
 from gridcrew_application.policy import Action, AuthorizationService
 
 FILE = "gridcrew.m3.file.verify.skill.v1"
+FILE_V2 = "gridcrew.m3.file.verify.skill.v2"
 CITE = "gridcrew.m3.document.cite.skill.v1"
 PUBLISH = "gridcrew.m3.document.publish.tool.v1"
 
@@ -41,8 +42,25 @@ class PlatformTemplateNotReady(PlatformApplicationError):
 
 
 def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTemplate, ...]:
-    if type(version) is not int or version not in (1, 2):
+    if type(version) is not int or version not in (1, 2, 3):
         raise ValueError("Platform position version is not compiled into this deployment")
+    if version == 3:
+        result = []
+        for previous in platform_position_templates(version=2):
+            body = previous.model_dump(mode="json", exclude={"checksum"})
+            body["version"] = 3
+            body["responsibilities"].append(
+                "涉及集合数量时按真实文件结构统计,空集合为0,未支持结构保留未知。"
+            )
+            for requirement in body["capability_requirements"]:
+                if requirement["kind"] == "skill" and requirement["binding_id"] == FILE:
+                    requirement["binding_id"] = FILE_V2
+            result.append(
+                PlatformPositionTemplate.model_validate(
+                    {**body, "checksum": hashlib.sha256(assembly_bytes(body)).hexdigest()}
+                )
+            )
+        return tuple(result)
     common = "仅在隔离验收服务中预览已核验文档的发布;缺少相应工具时拒绝,写入前必须人工审批。"
     if version == 2:
         common = (
@@ -145,7 +163,11 @@ def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTe
 
 
 def supported_platform_position_templates() -> tuple[PlatformPositionTemplate, ...]:
-    return (*platform_position_templates(version=1), *platform_position_templates(version=2))
+    return (
+        *platform_position_templates(version=1),
+        *platform_position_templates(version=2),
+        *platform_position_templates(version=3),
+    )
 
 
 def match_platform_position_template(

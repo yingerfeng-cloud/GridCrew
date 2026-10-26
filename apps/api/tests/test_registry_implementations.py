@@ -35,7 +35,7 @@ def test_catalog_describes_exact_packaged_schemas_and_dependency_bindings(kind: 
         assert description.availability == "packaged_runtime_unverified"
         for child in description.required_bindings:
             assert catalog.lookup(AssetKind(child.kind), child.binding_id)
-    assert len([value for key in KINDS for value in catalog.bindings(key)]) == 9
+    assert len([value for key in KINDS for value in catalog.bindings(key)]) == 11
 
 
 def test_drifted_or_unknown_binding_cannot_be_returned_as_an_installed_implementation() -> None:

@@ -33,6 +33,7 @@ from gridcrew_application.capability_identity import (
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.document_facts import extract_document_facts
+from gridcrew_application.file_inspection_v2 import verify_file_v2
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
@@ -52,7 +53,14 @@ from gridcrew_contracts.document_tool_dispatches import (
 )
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, assembly_bytes
+from gridcrew_contracts.file_inspection_v2 import (
+    FILE_SKILL_BINDING_V2,
+    FILE_TOOL_BINDING_V2,
+    FileInspectionOutputV2,
+    FileVerificationOutputV2,
+)
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING, FileToolDispatchDocument
+from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -80,6 +88,7 @@ from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrat
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
+from gridcrew_persistence.file_content_v2 import RecordedFileToolV2, recheck_file_output_v2
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -1119,7 +1128,10 @@ class SqlTaskCapabilityOutputs:
             or payload_checksum(parameters.model_dump(mode="json")) != doc.parameter_checksum
         ):
             raise InvalidMutation("Output input parameters differ from the original real inputs")
-        if model is ToolCallResult and contract.binding.binding_id == FILE_TOOL_BINDING:
+        if model is ToolCallResult and contract.binding.binding_id in {
+            FILE_TOOL_BINDING,
+            FILE_TOOL_BINDING_V2,
+        }:
             sent = await session.scalar(
                 select(FileToolDispatchRecord).where(
                     FileToolDispatchRecord.tenant_id == c.scope.tenant_id,
@@ -1128,7 +1140,11 @@ class SqlTaskCapabilityOutputs:
             )
             if sent is None:
                 raise InvalidMutation("File result has no actual persistent dispatch")
-            dispatch = FileToolDispatchDocument.model_validate(sent.body)
+            dispatch = (
+                FileToolDispatchDocumentV2
+                if contract.binding.binding_id == FILE_TOOL_BINDING_V2
+                else FileToolDispatchDocument
+            ).model_validate(sent.body)
             if (
                 assembly_bytes(sent.body) != assembly_bytes(dispatch.model_dump(mode="json"))
                 or (
@@ -1298,6 +1314,19 @@ class SqlTaskCapabilityOutputs:
             ):
                 raise InvalidMutation("Document result has a different concrete output contract")
             await self._document_transport(session, state, row, doc, parameters, output)
+        elif contract.binding.binding_id == FILE_TOOL_BINDING_V2:
+            if (
+                type(parameters) is not FileInspectionInput
+                or type(output) is not FileInspectionOutputV2
+            ):
+                raise InvalidMutation("File V2 output has a different exact binding/schema")
+            source_bytes = await self._artifacts.download_bounded(
+                state.subject,
+                parameters.artifact.artifact_id,
+                parameters.artifact.artifact_version,
+                max_bytes=parameters.expected_size_bytes,
+            )
+            recheck_file_output_v2(parameters, source_bytes, output)
         children = [
             await self._one(session, state, ToolCallResult, child, parent=(root.id, original))
             for child in doc.child_result_ids
@@ -1311,7 +1340,13 @@ class SqlTaskCapabilityOutputs:
             tools = _RecordedTool(*children[0])
             rebuilt: FrozenContract
             try:
-                if isinstance(parameters, FileInspectionInput) and isinstance(
+                if (
+                    contract.binding.binding_id == FILE_SKILL_BINDING_V2
+                    and type(parameters) is FileInspectionInput
+                    and type(output) is FileVerificationOutputV2
+                ):
+                    rebuilt = await verify_file_v2(parameters, RecordedFileToolV2(*children[0]))
+                elif isinstance(parameters, FileInspectionInput) and isinstance(
                     output, FileVerificationOutput
                 ):
                     rebuilt = await verify_file(parameters, tools)

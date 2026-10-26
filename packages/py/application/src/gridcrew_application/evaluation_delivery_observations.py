@@ -15,6 +15,7 @@ from gridcrew_contracts.evaluation import (
     canonical_fact,
 )
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
+from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
@@ -94,7 +95,13 @@ def observe_delivered_values(
         fixtures = []
         body: bytes | None = None
         values: dict[str, JsonValue] = {}
-        if isinstance(output, (FileInspectionOutput, FileVerificationOutput)):
+        if type(output) in {FileInspectionOutputV2, FileVerificationOutputV2}:
+            assert isinstance(output, (FileInspectionOutputV2, FileVerificationOutputV2))
+            fixtures = [f for f in dataset.fixtures if f.artifact == output.artifact]
+            values = {"$sha256": output.artifact.checksum, "$byte_length": output.size_bytes}
+            if output.record_count is not None:
+                values["$record_count"] = output.record_count
+        elif isinstance(output, (FileInspectionOutput, FileVerificationOutput)):
             fixtures = [f for f in dataset.fixtures if f.artifact == output.artifact]
             values = {"$sha256": output.artifact.checksum, "$byte_length": output.size_bytes}
         elif isinstance(output, (DocumentReadOutput, DocumentCitationOutput, DocumentFactsOutput)):

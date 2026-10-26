@@ -27,6 +27,12 @@ from gridcrew_contracts.document_publications import (
     DocumentPublicationReceipt,
     publication_protocol_schemas,
 )
+from gridcrew_contracts.file_inspection_v2 import (
+    FILE_SKILL_BINDING_V2,
+    FILE_TOOL_BINDING_V2,
+    FileInspectionOutputV2,
+    FileVerificationOutputV2,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
     DocumentCitationOutput,
@@ -95,6 +101,12 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             DocumentReadInput.model_json_schema(),
             DocumentReadOutput.model_json_schema(),
         ),
+        FILE_TOOL_BINDING_V2: (
+            "成果文件结构核验工具",
+            "读取固定成果版本并从真实根数组或records集合计算记录数;不采用自报数量。",
+            FileInspectionInput.model_json_schema(),
+            FileInspectionOutputV2.model_json_schema(),
+        ),
         FILE_SKILL_BINDING: (
             "文件核验技能",
             "核对文件字节、摘要、大小与格式。",
@@ -106,6 +118,12 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             "读取固定资料并生成可核对的来源引用。",
             DocumentCitationInput.model_json_schema(),
             DocumentCitationOutput.model_json_schema(),
+        ),
+        FILE_SKILL_BINDING_V2: (
+            "文件结构核验技能",
+            "核对真实字节、摘要、大小和结构数量;空集合为0,未支持结构保留未知。",
+            FileInspectionInput.model_json_schema(),
+            FileVerificationOutputV2.model_json_schema(),
         ),
         DOCUMENT_FACT_SKILL_BINDING: (
             "资料事实提取技能",

@@ -71,7 +71,12 @@ class HistoricalToolDispatch(FrozenContract):
     dispatch_id: UUID
     registration_id: UUID
     kind: Literal[
-        "file", "document", "publication_preview", "publication_lookup", "publication_write"
+        "file",
+        "file_v2",
+        "document",
+        "publication_preview",
+        "publication_lookup",
+        "publication_write",
     ]
     document_checksum: Checksum
     native: TaskAgentNativeAttempt

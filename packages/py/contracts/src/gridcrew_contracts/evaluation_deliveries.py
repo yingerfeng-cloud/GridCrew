@@ -17,6 +17,8 @@ class ObservedDeliveryResult(FrozenContract):
     result_id: UUID
     output: PayloadReference
     kind: Literal[
+        "file_inspection_v2",
+        "file_verification_v2",
         "file_inspection",
         "file_verification",
         "document_read",

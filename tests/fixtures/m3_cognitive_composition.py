@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock, Mock
 
+import gridcrew_worker_agent.factory as factory
 import pytest
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.model_messages import ModelMessageTokenCounter
@@ -22,7 +23,6 @@ from gridcrew_model_gateway.transport_receipt import (
 )
 from gridcrew_persistence.decision_reading import DecisionReadAssets
 from gridcrew_persistence.model_budget_admission import BudgetChargeVerification
-from gridcrew_worker_agent import factory
 from gridcrew_worker_agent.cognition import CognitiveActivities
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client

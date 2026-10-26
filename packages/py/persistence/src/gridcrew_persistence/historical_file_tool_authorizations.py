@@ -9,6 +9,10 @@ from gridcrew_application.historical_file_tool_authorization import (
     original_file_tool_authorization_verifier_checksum,
     original_file_tool_authorization_violations,
 )
+from gridcrew_application.historical_file_tool_authorization_v2 import (
+    original_file_tool_authorization_verifier_checksum_v2,
+    original_file_tool_authorization_violations_v2,
+)
 from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts.file_tool_authorizations import (
     FileToolAuthorizationDocument,
@@ -16,6 +20,7 @@ from gridcrew_contracts.file_tool_authorizations import (
     file_tool_authorization_key,
 )
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
+from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_contracts.tool_authorizations import HistoricalToolAuthorization
@@ -39,7 +44,7 @@ async def historical_file_tool_authorization(
     subject: AuthorizationSubject,
     blobs: ModelSourceBlobs,
     request: FileToolRequest,
-    dispatch: FileToolDispatchDocument,
+    dispatch: FileToolDispatchDocument | FileToolDispatchDocumentV2,
     expected: Evidence,
     environment: str,
 ) -> HistoricalToolAuthorization:
@@ -110,7 +115,13 @@ async def historical_file_tool_authorization(
         or envelope.iam.evaluator_checksum != doc.evaluator_checksum
     ):
         raise InvalidMutation("Tool authorization private bytes differ from their evidence")
-    violations = original_file_tool_authorization_violations(envelope, dispatch, request)
+    if type(dispatch) is FileToolDispatchDocumentV2:
+        violations = original_file_tool_authorization_violations_v2(envelope, dispatch, request)
+        verifier_checksum = original_file_tool_authorization_verifier_checksum_v2()
+    else:
+        assert isinstance(dispatch, FileToolDispatchDocument)
+        violations = original_file_tool_authorization_violations(envelope, dispatch, request)
+        verifier_checksum = original_file_tool_authorization_verifier_checksum()
     replayed = envelope.iam.evaluator_checksum == authorization_evaluator_checksum()
     if evidence_stamp(await artifacts.get_evidence(subject, row.id)) != stamp:
         raise InvalidMutation("Tool authorization changed during private source reads")
@@ -122,7 +133,7 @@ async def historical_file_tool_authorization(
         body_checksum=doc.body_checksum,
         confirmed_at=doc.confirmed_at,
         evaluator_checksum=doc.evaluator_checksum,
-        verifier_checksum=original_file_tool_authorization_verifier_checksum(),
+        verifier_checksum=verifier_checksum,
         check_count=doc.check_count,
         replayed_check_count=doc.check_count if replayed else 0,
         verification="original_checks_replayed" if replayed else "unavailable_evaluator",

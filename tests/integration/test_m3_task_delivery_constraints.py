@@ -1069,6 +1069,15 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
             before_triggers = (await connection.execute(triggers)).all()
             assert len(before_triggers) == 4
             old, new = READABLE_MIGRATION.original_bodies(), READABLE_MIGRATION.updated_bodies()
+            current = import_module("migrations.versions.0075_m3_file_v2_result_graph")
+            latest = current.updated_bodies()[current.DELIVERY]
+            assert current.original_bodies()[current.DELIVERY] == new[current.DELIVERY]
+            assert {row[1]: row[-1] for row in original} == {**new, current.DELIVERY: latest}
+            await connection.exec_driver_sql(
+                REPLACEMENT_HELPER.replacement_sql(current.DELIVERY, latest, new[current.DELIVERY])
+            )
+            historical = await _read_function_catalog(connection)
+            assert [row[:-1] for row in historical] == [row[:-1] for row in original]
             await connection.exec_driver_sql(READABLE_MIGRATION.DOWNGRADE_GUARD)
             for name in old:
                 await connection.exec_driver_sql(
@@ -1082,7 +1091,7 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
                 await connection.exec_driver_sql(
                     REPLACEMENT_HELPER.replacement_sql(name, old[name], new[name])
                 )
-            assert await _read_function_catalog(connection) == original
+            assert await _read_function_catalog(connection) == historical
             assert (await connection.execute(triggers)).all() == before_triggers
             with pytest.raises(DBAPIError, match="Unexpected original"):
                 async with connection.begin_nested():
@@ -1090,8 +1099,14 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
                     await connection.exec_driver_sql(
                         REPLACEMENT_HELPER.replacement_sql(name, old[name], new[name])
                     )
+            assert await _read_function_catalog(connection) == historical
+            await connection.exec_driver_sql(
+                REPLACEMENT_HELPER.replacement_sql(current.DELIVERY, new[current.DELIVERY], latest)
+            )
             assert await _read_function_catalog(connection) == original
+            assert (await connection.execute(triggers)).all() == before_triggers
             await connection.rollback()
+            assert await _read_function_catalog(connection) == original
     finally:
         await engine.dispose()
 

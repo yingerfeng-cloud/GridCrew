@@ -8300,7 +8300,7 @@ export interface components {
        * @default 1
        * @enum {integer}
        */
-      version: 1 | 2;
+      version: 1 | 2 | 3;
     };
     /** PlatformPositionTemplate */
     PlatformPositionTemplate: {
@@ -8322,7 +8322,7 @@ export interface components {
        * @default 1
        * @enum {integer}
        */
-      version: 1 | 2;
+      version: 1 | 2 | 3;
     };
     /** PlatformPositionTemplateList */
     PlatformPositionTemplateList: {

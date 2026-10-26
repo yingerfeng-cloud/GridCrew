@@ -22,6 +22,7 @@ from gridcrew_application.model_call_identity import model_call_key, model_reque
 from gridcrew_application.model_messages import ModelContextProfile, ModelMessageComposer
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.model_schema_context import validate_fragment_context
+from gridcrew_application.model_schema_vocabulary import expand_vocabulary_context
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -282,6 +283,7 @@ class SqlEvaluationMessageSources:
             allowed |= {
                 "gridcrew.model.acceptance-context.v2",
                 "gridcrew.model.acceptance-context.v3",
+                "gridcrew.model.acceptance-context.v4",
             }
         if not isinstance(profile, str) or profile not in allowed:
             raise InvalidMutation("Original message context profile is unsupported")
@@ -289,6 +291,11 @@ class SqlEvaluationMessageSources:
             if self._reference_composer is None:
                 return _unavailable(identity, "compiled_output_missing")
             composer = self._reference_composer
+        if profile == "gridcrew.model.acceptance-context.v4":
+            try:
+                expand_vocabulary_context(system)
+            except (ValueError, TypeError, KeyError):
+                raise InvalidMutation("Original schema vocabulary context is invalid") from None
         if profile == "gridcrew.model.acceptance-context.v3":
             try:
                 validate_fragment_context(system)

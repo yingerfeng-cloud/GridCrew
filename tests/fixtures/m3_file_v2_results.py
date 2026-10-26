@@ -1,0 +1,212 @@
+"""Production V2 dispatch/result/delivery paths with explicit SQL/native/blob doubles."""
+
+import hashlib
+from dataclasses import dataclass, replace
+from typing import Any, cast
+from uuid import UUID
+
+import pytest
+from gridcrew_application import ArtifactService
+from gridcrew_application.agent_decisions import AgentDecisionChecker, decision_identity
+from gridcrew_application.model_input_exports import ApprovedModelPayload, approved_model_payloads
+from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.registry import RegistryService
+from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.task_file_tools import FileToolRequest
+from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2, FILE_TOOL_BINDING_V2
+from gridcrew_contracts.task_agent import TaskAgentDeliveryRequest, TaskAgentPlan, TaskAgentStep
+from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.file_skill_results_v2 import SqlFileSkillResultsV2
+from gridcrew_persistence.file_tool_authorizations_v2 import SqlFileToolReadAuthorizationsV2
+from gridcrew_persistence.file_tool_dispatches_v2 import SqlFileToolDispatchesV2
+from gridcrew_persistence.file_tool_results_v2 import SqlFileToolResultsV2
+from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
+from gridcrew_tool_gateway.agent_contracts import file_inspection_v2_agent_contracts
+from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.file_inspection_v2 import (
+    TaskFileInspectionGatewayV2,
+    file_inspection_v2_bindings,
+    file_inspection_v2_dependency_requirements,
+)
+from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
+from gridcrew_worker_tool.file_skill_execution_v2 import TaskFileSkillExecutorV2
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from tests.fixtures import m3_capability_calls
+from tests.fixtures.m3_agent_decisions import DecisionFixture
+from tests.fixtures.m3_capability_calls import CallFixture
+from tests.fixtures.m3_delivery import DeliveryNative
+from tests.fixtures.m3_file_results import MemoryArtifacts, MemoryBlobs, file_result_fixture
+
+
+@dataclass
+class FileResultFixtureV2:
+    f: CallFixture
+    artifacts: ArtifactService
+    store: MemoryArtifacts
+    blobs: MemoryBlobs
+    outputs: SqlTaskCapabilityOutputs
+    attempts: SqlCapabilityAttempts
+    request: FileToolRequest
+    dispatches: SqlFileToolDispatchesV2
+    publisher: SqlFileToolResultsV2
+    gateway: TaskFileInspectionGatewayV2
+
+
+@dataclass
+class DeliveryFixtureV2:
+    f: FileResultFixtureV2
+    request: TaskAgentDeliveryRequest
+    native: DeliveryNative
+
+
+def v2_decision(raw: bytes) -> DecisionFixture:
+    d = DecisionFixture()
+    d.contracts = (*d.contracts, *file_inspection_v2_agent_contracts())
+    d.checker = AgentDecisionChecker(
+        cast(RegistryService, d.registry),
+        cast(RuntimePolicyService, d.policies),
+        cast(ArtifactService, d.artifacts),
+        d,
+        d.contracts,
+        DeploymentCatalog(
+            (*platform_bindings(), *file_inspection_v2_bindings(), document_connector_binding()),
+            required_dependencies={
+                **platform_dependency_requirements(),
+                **file_inspection_v2_dependency_requirements(),
+            },
+        ),
+    )
+    tool = d.version(FILE_TOOL_BINDING_V2, UUID(int=100))
+    skill = d.version(FILE_SKILL_BINDING_V2, UUID(int=12))
+    skill = d.finish_version(
+        skill.reference, replace(skill.definition, dependencies=(tool.descriptor(),))
+    )
+    d.records[skill.reference.object_id] = skill
+    d.skill = AssetVersionContract.model_validate(skill.reference.to_payload())
+    d.tool = AssetVersionContract.model_validate(tool.reference.to_payload())
+    d.m.body["content"]["skills"] = [skill.descriptor().to_payload()]
+    for node in d.m.body["dependency_manifest"]["nodes"]:
+        kind = node["descriptor"]["reference"]["kind"]
+        if kind == "skill":
+            node.update(
+                descriptor=skill.descriptor().to_payload(),
+                dependencies=[tool.descriptor().to_payload()],
+            )
+        elif kind == "tool":
+            node.update(descriptor=tool.descriptor().to_payload(), dependencies=[])
+    sha = hashlib.sha256(raw).hexdigest()
+    d.m.sources = (
+        d.m.sources[0],
+        replace(
+            d.m.sources[1],
+            content=raw,
+            checksum=sha,
+            size_bytes=len(raw),
+            media_type="application/json",
+        ),
+    )
+    d.m.references = (d.m.references[0], d.m.references[1].model_copy(update={"checksum": sha}))
+    d.m.validator = cast(Any, d.checker.validator)
+    d.m.composer = ModelMessageComposer(
+        (CompiledModelOutput(d.checker.validator.contract, d.checker.validator.schema_bytes),),
+        agent_capabilities=d.contracts,
+    )
+    d.rebind()
+    d.decision["selected_skill"] = d.skill.model_dump(mode="json")
+    d.decision["plan"] = [d.step("verify")]
+    d.decision["identity"] = decision_identity(d.m.request).model_dump(mode="json")
+    return d
+
+
+async def file_result_fixture_v2(
+    monkeypatch: pytest.MonkeyPatch,
+    raw: bytes = b'{"records":[1,2],"record_count":999}',
+    *,
+    nested: bool = True,
+) -> FileResultFixtureV2:
+    d = v2_decision(raw)
+    # Unit-only corpus port: no model/egress is used; custom source shapes exercise byte semantics.
+    corpus = approved_model_payloads()
+    added = ApprovedModelPayload(
+        "source_fixture", "application/json", hashlib.sha256(raw).hexdigest(), raw
+    )
+    monkeypatch.setattr(
+        "gridcrew_application.model_input_exports.approved_model_payloads", lambda: (*corpus, added)
+    )
+    with monkeypatch.context() as local:
+        local.setattr(m3_capability_calls, "DecisionFixture", lambda: d)
+        f = await file_result_fixture(monkeypatch, nested=nested, prepare_parent=False)
+    sessions = cast(async_sessionmaker[AsyncSession], f.f.f)
+    binding = next(b for b in file_inspection_v2_bindings() if b.binding_id == FILE_TOOL_BINDING_V2)
+    dispatches = SqlFileToolDispatchesV2(
+        sessions,
+        f.f.checks,
+        f.attempts,
+        f.f.f,
+        binding,
+        authorizations=SqlFileToolReadAuthorizationsV2(
+            sessions, f.f.f.f.authorization, f.f.f.f.collector, f.blobs, environment="test"
+        ),
+    )
+    publisher = SqlFileToolResultsV2(
+        sessions, dispatches, f.f.f.f.authorization, f.f.f.f.collector, f.artifacts, f.outputs
+    )
+    gateway = TaskFileInspectionGatewayV2(dispatches, f.artifacts)
+    return FileResultFixtureV2(
+        f.f,
+        f.artifacts,
+        f.store,
+        f.blobs,
+        f.outputs,
+        f.attempts,
+        f.request,
+        dispatches,
+        publisher,
+        gateway,
+    )
+
+
+async def delivery_fixture_v2(
+    monkeypatch: pytest.MonkeyPatch, raw: bytes = b'{"records":[1,2],"record_count":999}'
+) -> DeliveryFixtureV2:
+    f = await file_result_fixture_v2(monkeypatch, raw)
+    original = f.f.f.request
+    source = await f.f.f.writer._source.read(original)
+    assert original.decision.cognition.decision is not None
+    plan = TaskAgentPlan(
+        decision=original.decision.cognition.decision,
+        disposition=source.decision.proposal.disposition,
+        requires_approval=source.decision.requires_approval,
+        steps=tuple(
+            TaskAgentStep(
+                step_key=s.proposal.step_key,
+                capability=s.proposal.capability,
+                depends_on=s.proposal.depends_on,
+                tool_operations=s.contract.tool_operations,
+            )
+            for s in source.decision.steps
+        ),
+    )
+    skills = SqlFileSkillResultsV2(
+        cast(async_sessionmaker[AsyncSession], f.f.f),
+        f.f.checks,
+        f.attempts,
+        f.f.f,
+        f.f.f.f.authorization,
+        f.f.f.f.collector,
+        f.artifacts,
+        f.outputs,
+        next(b for b in file_inspection_v2_bindings() if b.binding_id == FILE_SKILL_BINDING_V2),
+    )
+    result = await TaskFileSkillExecutorV2(skills, f.gateway, f.publisher).execute(original)
+    delivery = TaskAgentDeliveryRequest(decision=original.decision, plan=plan, receipts=(result,))
+    native = DeliveryNative(delivery)
+    f.outputs._delivery = SqlTaskAgentDeliveryReader(
+        cast(async_sessionmaker[AsyncSession], f.f.f.f), f.f.f.f.producer, native
+    )
+    f.f.f.deny_native = True
+    return DeliveryFixtureV2(f, delivery, native)
