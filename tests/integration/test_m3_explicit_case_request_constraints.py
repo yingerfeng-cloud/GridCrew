@@ -36,6 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
     _suite_statement_scope,
+    _use_0077_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -486,6 +487,8 @@ async def test_three_function_replacements_keep_oid_owner_acl_and_all_trigger_pr
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
+            head_catalog, head_triggers = await function_catalog(c)
+            await _use_0077_guard(c)
             original, triggers = await function_catalog(c)
             for name in m.FUNCTIONS:
                 row = next(r for r in original if r.proname == name)
@@ -510,7 +513,7 @@ async def test_three_function_replacements_keep_oid_owner_acl_and_all_trigger_pr
                 )
                 assert await function_catalog(c) == (original, triggers)
             await c.rollback()
-            assert await function_catalog(c) == (original, triggers)
+            assert await function_catalog(c) == (head_catalog, head_triggers)
     finally:
         await engine.dispose()
 

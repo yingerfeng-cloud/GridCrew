@@ -51,9 +51,11 @@ from gridcrew_application.model_input_exports import (
 from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V7,
     ACCEPTANCE_PROMPT_V8,
+    ACCEPTANCE_PROMPT_V9,
+    ACCEPTANCE_PROMPT_V10,
+    ACCEPTANCE_PROMPT_V11,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
-    TYPED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
     new_publication_proposal,
 )
@@ -66,6 +68,13 @@ from gridcrew_application.model_schema_vocabulary import (
     minimal_schema_context,
 )
 from gridcrew_application.position_blueprints import supported_platform_position_templates
+
+# Independently reviewed input views; future composer versions need explicit observer adoption.
+TYPED_ACCEPTANCE_PROMPTS = (
+    ACCEPTANCE_PROMPT_V9,
+    ACCEPTANCE_PROMPT_V10,
+    ACCEPTANCE_PROMPT_V11,
+)
 
 
 def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:

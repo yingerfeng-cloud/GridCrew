@@ -54,6 +54,7 @@ DATABASE_MODULES = tuple(
         "typed_structure_suite_constraints",
         "prompt_parameter_suite_constraints",
         "explicit_case_request_constraints",
+        "required_fact_prompt_constraints",
         "file_v2_results",
         "task_delivery_constraints",
         "release_execution_schema",

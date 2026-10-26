@@ -9,7 +9,6 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0077_m3_explicit_case_requests")
 PREVIOUS = import_module("migrations.versions.0076_m3_prompt_parameter_suite")
@@ -23,7 +22,9 @@ def test_frozen_manifest_and_source_pin_preserve_the_original_case_corpus() -> N
         mode="json"
     )
     assert len(MIGRATION.FROZEN_V2_INPUTS) == 60
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == (
+        "55a7d813caf2443723251ba679b911be15805c181cfeeb6a23dae633926e4226"
+    )
     name = "gridcrew_suite_version_guard"
     before, after = MIGRATION.original_body(name), MIGRATION.updated_body(name)
     assert before == PREVIOUS.updated_body()
