@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "status": "implemented_and_original_0071_verified_not_new_model_acceptance",
+  "milestone": "M3-S5",
+  "commit": "8974b520c65c2e6c715c3e4948632e3f18b1688f",
+  "source_sha256": "323fe1b477bad948048e24afc1bc0f9610d636542056960b2d801e2ef716ab92",
+  "Prompt_V7_definition_checksum": "76d6f51b8f7d4b054541a9fe398d0fd0aba75f474e2ebc8dcfa2ef48e59c9ec4",
+  "scoring_implementation_checksum": "ebc31d309ddede9ea7f19560533d797d66d2346f5542a0a6e7bb8c6bc71c1767",
+  "scoring_formulas_thresholds_casebytes_unchanged": true,
+  "old_native_scoring_pins_preserved": true,
+  "input_shapes": {
+    "record_collection": "Boolean from approved exact application/json bytes, never expected values",
+    "fact_paths": "At most15 legal scalar-leaf paths; object keys sorted; arrays first item only; depth16/path128; no values/counts; incomplete sample",
+    "gate": "Only exact PromptV7 plus FileRole2 non-case source metadata",
+    "independent_recheck": "Separate historical verifier recomputes both fields from approved original bytes and rejects malformed/omitted/extra shapes"
+  },
+  "verification": {
+    "software_unique_passed": 927,
+    "PG_unique_passed": 505,
+    "failed_skipped_unexpected": 0,
+    "mypy_source_files": 1591,
+    "formatted_files": 2043,
+    "secret_scanned_files": 2666,
+    "old_V1_to_V6_byte_comparisons": 54,
+    "compiled_all60_initial_estimate_max": 7856,
+    "compiled_all60_structural_repair_estimate_max": 7984,
+    "actual_provider_framing_claim": false,
+    "original_migration": {
+      "status": "verified",
+      "migration_attempted": true,
+      "source_sha256": "323fe1b477bad948048e24afc1bc0f9610d636542056960b2d801e2ef716ab92",
+      "started_at": "2026-10-26T07:38:15.300922+00:00",
+      "model_requests": 0,
+      "automatic_retry": false,
+      "migration_head": "0071_m3_source_shape_suite",
+      "PG_unique_passed": 505,
+      "business_tables_preserved": 137,
+      "old_suites_runs_targets_funding_retained": true,
+      "held_cny_preserved": "56.2744",
+      "original_funding_and_claim_preserved": true,
+      "function_attributes_and_trigger_identities_preserved": true,
+      "resources_preserved": true,
+      "application_roles_restarted": false,
+      "finished_at": "2026-10-26T07:38:20.614986+00:00"
+    }
+  },
+  "first_failures_preserved": {
+    "passed": 826,
+    "failed": 2,
+    "errors": 30,
+    "reason": "One new depth expectation wrong; exact native migration pin missing;30 temporary localhost bind errors under sandbox. Corrected tests/native migration and rerun with local-test network permission; originals retained."
+  },
+  "old54_1328_readonly_probe_assertion_preserved": true,
+  "current_models_API_or_application_starts": 0,
+  "new_candidate_registered": false,
+  "qualified_case_runs": 0,
+  "required_case_run_scope": 720,
+  "M3_or_S7_passed": false,
+  "S8_requires_separate_authorization": true,
+  "next": "Prepare new runtime/candidate/versioned assets and rerun actual cases under original budget",
+  "old_public_JSON_count": 309,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prompt-v7-runtime-checks.json",
+      "bytes": 16599,
+      "sha256": "76d1db8d9823254c1344dd75b6b9c9ff5536db07241adf0da7d63cd9392b7785"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0071/result.json",
+      "bytes": 684,
+      "sha256": "bd91a674b1e5068614f8719ee1867d8536df9e8b720b538dd79d318abdab9936"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0071/before.json",
+      "bytes": 898908,
+      "sha256": "62f9f5645e9dc61a14123762c4d54fd088da93d1fedb8998520686462603e213"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0071/after.json",
+      "bytes": 899000,
+      "sha256": "3dd1ad44292b4f90cd5bb4ed695e61f60007dc195a2b7d1993d46ad8c0f10023"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prompt-v7-compiled-final-input-checks-20261026/result.json",
+      "bytes": 201125,
+      "sha256": "35a907986e0730af5b0143e5d1595460700b0f8c24fdf56bd00ac74fed3bb53c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prompt-v7-public-checkpoint-20261026/old-public-JSON.json",
+      "bytes": 67425,
+      "sha256": "b50f30807dc07fdaa904812193500024c70c1e2eee84c2875743dd61ffff37de"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/migrations/versions/0071_m3_source_shape_suite.py",
+      "bytes": 2568,
+      "sha256": "7c27a4fe3edfe80ded00fc8fc3f58bbaba58b0f49d42f0e93c807b9838464abb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+      "bytes": 28361,
+      "sha256": "6bb5548e3a39f6c13465230f7ff2a1b36a19bc59058bdce5c8c7f6a040e5b8e3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/model_messages.py",
+      "bytes": 23409,
+      "sha256": "9c5dc7e9176e1666d333e684789d74b78bb3d4b19d9446969dcf1fe80c48f9ca"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/application/tests/test_model_messages.py",
+      "bytes": 12991,
+      "sha256": "7eae85b65b61e15d0e79c2fe1acb574b0c60c7990a68cf784ea2bbeb3329a7d3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/scripts/m3_database_support.py",
+      "bytes": 11873,
+      "sha256": "4734eb7d08ad0b3ed01d43b54d74ae5187c66328c2e7bc92e60976d3a53b0899"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_fragment_context_suite_constraints.py",
+      "bytes": 17259,
+      "sha256": "1c28032245ed06f6125177e5266948e240d55d00948c97092308bdc55cf899ca"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_role_v2_constraints.py",
+      "bytes": 15945,
+      "sha256": "77feaa55c86a9d1e166b79b4bafe4cb305353ba5cfe25119e0a7abba8cf80cfd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_source_shape_suite_constraints.py",
+      "bytes": 6131,
+      "sha256": "ecbf0e0cc4fcd964ea99509c9add87f1ddfd224a7198486ccf752c5b27f1885f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_database_validation.py",
+      "bytes": 17164,
+      "sha256": "a3bbd7cc5a91e881362457a32e281596f85a8648b504e915af21f903ee66ac3f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_evaluation_input_rechecks.py",
+      "bytes": 17232,
+      "sha256": "27421e4c953eefb508263ae3e4ea2f784a4d31387dcc1dccc391405e7e2da24a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_role_v2_migration.py",
+      "bytes": 5118,
+      "sha256": "572f06cce0fde09f0e0ed4a49eb735a9536da4a5079e3fcdae6239c886ab2d5d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_source_shape_suite_migration.py",
+      "bytes": 4151,
+      "sha256": "8b04f887137d62b168cd0a7ca353a92c0c38317165b3338f4427cef3ff78a429"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_usage_evaluation_rules.py",
+      "bytes": 14402,
+      "sha256": "7ad5895d0b3f994935994af8933a5d08d61c732231a828b657a5aaa7c5658e13"
+    }
+  ]
+}
