@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "status": "V7_actual_failures_V8_implementation_and_rejected_Run_preserved_not_M3_pass",
+  "prepared_at": "2026-10-26T10:34:02.385143+00:00",
+  "public_publication_allowed": true,
+  "current_source": {
+    "commit": "6d44173",
+    "sha256": "95266c6b1acbdf73bf86cdf0c58a87d5b9119193ec87b581a0950912a9c21a23",
+    "software_passed": 984,
+    "independent_PG_passed": 531,
+    "original_migration": "0072_m3_observer_source_suite",
+    "original_business_tables_preserved": 137,
+    "scoring_code_checksum": "039a347b39b3aa922f7e771ab36bbe8819db2d1395ef4c5c2efc6e1171948840",
+    "prompt_definition_checksum": "293132e0233b2ff641ba096ca8b66ecc8b07e9f808ea2536e4a8acfdd8000af7",
+    "formulas_thresholds_fixtures_history_unchanged": true
+  },
+  "V7_actual_run": {
+    "run_id": "32ab8248-3f4c-550d-9b28-ebcbbd94222e",
+    "source_sha256": "323fe1b477bad948048e24afc1bc0f9610d636542056960b2d801e2ef716ab92",
+    "S09": {
+      "task_id": "2b2cb245-1bfa-507b-acda-0ae22c4f060d",
+      "usage": [
+        5378,
+        1522
+      ],
+      "status": "FAILED",
+      "reason": "agent.selected_skill_not_planned",
+      "Skill_Tool_approval_publication": 0
+    },
+    "N07": {
+      "task_id": "c23bb192-0a75-50aa-a788-8720af4ac2f4",
+      "usage": [
+        5406,
+        1800
+      ],
+      "status": "FAILED",
+      "first_File_Skill_and_Tool_succeeded": true,
+      "document_HTTP": 0,
+      "deliverables": 0,
+      "internal_exact_failure_cause_not_preserved": true
+    },
+    "collector_canceled_before_seven_SIGTERMs": true,
+    "funds_held_CNY": "58.4160",
+    "ordinary_model_operations": 20,
+    "pending_preserved": 178,
+    "original_business_history_source_bootstrap_and_Docker_preserved": true,
+    "Task_controls": 0,
+    "stop_model_requests": 0
+  },
+  "candidate_environment_correction": {
+    "old_proposal_not_executed": true,
+    "old_structural_only_check_preserved": true,
+    "retain": [
+      "258eae60:v2",
+      "33d83a2c:v1"
+    ],
+    "remove": "0df62582:v1",
+    "resolver_recompute_equal": true,
+    "all20_exact_source_environments_in_candidate_and_proposed_Suite": true,
+    "proposed_Suite_candidate_environment_sets_equal": true,
+    "actual_new_candidate_registered_by_this_draft": false
+  },
+  "acceptance": {
+    "phase": "M3-S5",
+    "qualified": 0,
+    "required": 720,
+    "M3_passed": false,
+    "S7_passed": false,
+    "S8_separate_authorization_required": true
+  },
+  "references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt7-run-preparation-20261026/runtime-readback-1/summary.json",
+      "bytes": 4757,
+      "sha256": "c34577c6b7255cbe6f7e6586e3db872e9381795a74a3e5ae6f074257757690ed"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt7-run-preparation-20261026/runtime-readback-1/received-responses-diagnostic.json",
+      "bytes": 18806,
+      "sha256": "123f111c3e39042b8a5383eb5e3d32ec5d3f096f717780ace53abf39e20ffaeb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt7-run-preparation-20261026/n07-readback-1/summary.json",
+      "bytes": 5127,
+      "sha256": "6b2d49a8f2ca16ab814db7f5b768864134b726f0cc299c46746b5b3ec366b093"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt7-run-preparation-20261026/n07-readback-1/task-history.json",
+      "bytes": 70617,
+      "sha256": "53c30217060dcb6dc82c7bd3713128ec4a52bea8b3eb4be6355319252e9a18ab"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt7-run-preparation-20261026/safe-stop-1/result.json",
+      "bytes": 2190,
+      "sha256": "28e6f040aa32c9f571157ce98c8bf51fcc6e12330b7e64df3f5c58952b7c1b8c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prompt-v8-runtime-checks.json",
+      "bytes": 13905,
+      "sha256": "99a7355e088056e13c05a0e9e8d673359b32e3d57ea45e5e1eccef21bb3739d5"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0072/result.json",
+      "bytes": 687,
+      "sha256": "27f5daa086730d1a83656d89fab5a3c4c7307172476b1c0e925fe46387e93300"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-account-scope-readonly-20261026/execution-1/result.json",
+      "bytes": 4637,
+      "sha256": "b56e908b2294dbe9aa7fad735f7f4ab13b03f3b5182b238a2357d5279d927506"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-candidate-preparation-20261026/source-environment-correction.json",
+      "bytes": 762,
+      "sha256": "803540682b73d233ed3b201591a8a997a0a08d759231cdcc5458866c6059345d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-candidate-preparation-20261026/offline-checks-v2.json",
+      "bytes": 11891,
+      "sha256": "a012e6b211ff3ee456c743829a4f79b61e15cf81fb68f8937eaf59d4480ba581"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-runtime-20261026/runtime-binding.json",
+      "bytes": 3023,
+      "sha256": "8f506ef0a44611de210f475319f6cea0559d831e6d9f35238723726d4d08fae0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-runtime-20261026/prepared/runtime/plan.json",
+      "bytes": 3616,
+      "sha256": "7db521eb9ed66a9c11377244adbdd12b80da2491abbdcbde9e7bdd508e9de6e8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-candidate-preparation-20261026/execution-1/summary.json",
+      "bytes": 41677,
+      "sha256": "2ba2a3726d26155463dfa41409a32f3fdc0c4591c4a1ee1337dcc45bbb960c3e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-source-preparation-20261026/execution-1/readback/summary.json",
+      "bytes": 94078,
+      "sha256": "9c08dc84966ec449fb5d936abe3cf5c8dcb8970c672e6fd32df254afb77743c7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-iam-preparation-20261026/registration-1/summary.json",
+      "bytes": 7113,
+      "sha256": "59abaf34d3fd82b764db12c0a28a99ad12c25bf682dea4be9c0d24ee767537c8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-iam-preparation-20261026/member-access-readonly-1/summary.json",
+      "bytes": 5554,
+      "sha256": "540c8facd4a8f0b0f6ede66e7d210e22bd0a2e218bbc9af409a9e81bb72ec521"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-run-preparation-20261026/registration-1/readback-0001/execution-outcome.json",
+      "bytes": 427,
+      "sha256": "54d80624a452f66e28a0ff4a82f68b07c07db7fa7480b270e7600e9b22942490"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-run-preparation-20261026/run-admission-readonly-1/result.json",
+      "bytes": 5268,
+      "sha256": "ed3164bc0473162852972ecb323b996913c8efe345d4955d57bf5028a2759c83"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "2be0d98de26bddae1dffc62cd4c2344cd29a7b1a1dcd66f41dacc40144b3d8a4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt8-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "fd67b2604a76eebd4f44691732800cb1501ed209ee2a8934f92e27c3f100e5a5"
+    }
+  ],
+  "V8_actual": {
+    "candidate_id": "8bded73e-6d92-4bd2-acf3-a2b8a3a134ac",
+    "candidate_version": 4,
+    "candidate_checksum": "7864824c6379c12a191c948e8b266a161c2995907845cd1a242f5978c2533824",
+    "candidate_writes": 3,
+    "source_writes": 63,
+    "IAM_writes": 7,
+    "Member_protected_GETs": 11,
+    "Run_POSTs": 1,
+    "Run_http_status": 422,
+    "Run_error": "A frozen service has no admitted document journal reader",
+    "rejected_Run_id": "61e3e46d-d0f9-5655-b4d1-8eca48b5dbd0",
+    "new_Run_Task_dispatch_counts": 0,
+    "ordinary_model_operations": 20,
+    "ordinary_new_case_model_requests": 0,
+    "startup_model_responses": 2,
+    "startup_primary_usage": [
+      36,
+      5
+    ],
+    "startup_fallback_target_usage": [
+      181,
+      5
+    ],
+    "startup_is_not_actual_failover": true,
+    "actual_model_cost": "unknown",
+    "current_total_hold_cny": "60.41600000",
+    "all22_prior_registered_Runs_preserved": true,
+    "publication_journal_counts": 0,
+    "new_five_asset_configuration": "planned_not_registered_at_checkpoint",
+    "qualified_cases": 0,
+    "M3_pass": false
+  },
+  "next_configuration_requires_distinct_journal_connector": true
+}
