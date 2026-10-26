@@ -30,7 +30,6 @@ from gridcrew_application.model_execution import (
     NativeTaskAgentRestoreVerifier,
     NativeTaskAgentResumeVerifier,
 )
-from gridcrew_application.model_input_exports import classify_model_input
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts import PrepareTaskActivityResult, TaskWorkflowInput
@@ -64,6 +63,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.dispatch import _append_execution_event
+from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
 from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
@@ -714,7 +714,9 @@ class SqlTaskAgentPreparer:
                 source = await self._artifacts.download(
                     subject, reference.artifact_id, reference.artifact_version
                 )
-                approved = classify_model_input(source)
+                approved = await classify_task_model_input(
+                    session, task.tenant_id, task.id, reference, source
+                )
                 if reference.checksum != source.checksum or (
                     (
                         role == "primary"

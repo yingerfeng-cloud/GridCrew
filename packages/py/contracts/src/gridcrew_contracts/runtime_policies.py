@@ -17,7 +17,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.base import ContractModel
-from gridcrew_contracts.model_targets import PrimaryTargetKey
+from gridcrew_contracts.model_targets import TargetKey
 from gridcrew_contracts.registry import (
     CreateRegistryObjectRequest,
     Name,
@@ -27,6 +27,16 @@ from gridcrew_contracts.registry import (
 PolicyKind = Literal[
     "model_policy", "autonomy_policy", "memory_policy", "data_scope_policy", "prompt"
 ]
+ModelPriceVersion = Literal[
+    "bailian-cn-flash-reference-20261012-v1",
+    "bailian-cn-qwen38flash-reference-20261025-v1",
+    "ark-cn-lite-standard-reference-20261012-v1",
+]
+APPROVED_MODEL_TARGET_PAIRS: tuple[tuple[TargetKey, TargetKey], ...] = (
+    ("bailian.cn.flash.20260715", "ark.cn.lite.260915"),
+    ("bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"),
+    ("ark.cn.lite.260915", "bailian.cn.qwen38flash.v1"),
+)
 
 
 class PolicyDefinition(FrozenContract):
@@ -70,14 +80,10 @@ class ModelPolicyDefinition(PolicyDefinition):
         Field(default=None, exclude_if=lambda value: value is None)
     )
     # Immutable logical targets resolve through approved server configuration, never arbitrary URLs.
-    primary_target: PrimaryTargetKey = "bailian.cn.flash.20260715"
-    fallback_target: Literal["ark.cn.lite.260915"] = "ark.cn.lite.260915"
-    primary_price_version: Literal[
-        "bailian-cn-flash-reference-20261012-v1", "bailian-cn-qwen38flash-reference-20261025-v1"
-    ] = "bailian-cn-flash-reference-20261012-v1"
-    fallback_price_version: Literal["ark-cn-lite-standard-reference-20261012-v1"] = (
-        "ark-cn-lite-standard-reference-20261012-v1"
-    )
+    primary_target: TargetKey = "bailian.cn.flash.20260715"
+    fallback_target: TargetKey = "ark.cn.lite.260915"
+    primary_price_version: ModelPriceVersion = "bailian-cn-flash-reference-20261012-v1"
+    fallback_price_version: ModelPriceVersion = "ark-cn-lite-standard-reference-20261012-v1"
     egress_scope: Literal["synthetic_non_sensitive_acceptance"] = (
         "synthetic_non_sensitive_acceptance"
     )
@@ -101,10 +107,19 @@ class ModelPolicyDefinition(PolicyDefinition):
         prices = {
             "bailian.cn.flash.20260715": "bailian-cn-flash-reference-20261012-v1",
             "bailian.cn.qwen38flash.v1": "bailian-cn-qwen38flash-reference-20261025-v1",
+            "ark.cn.lite.260915": "ark-cn-lite-standard-reference-20261012-v1",
         }
-        if self.primary_price_version != prices[self.primary_target]:
-            raise ValueError("primary model and reference price versions differ")
-        if self.primary_target == "bailian.cn.qwen38flash.v1" and not self.uses_observed_usage:
+        if (self.primary_target, self.fallback_target) not in APPROVED_MODEL_TARGET_PAIRS:
+            raise ValueError("model target pair differs from the approved ordered targets")
+        if (
+            self.primary_price_version != prices[self.primary_target]
+            or self.fallback_price_version != prices[self.fallback_target]
+        ):
+            raise ValueError("model target and reference price versions differ")
+        if (
+            self.primary_target in {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"}
+            and not self.uses_observed_usage
+        ):
             raise ValueError("new primary requires the approved observed usage policy")
         return self
 

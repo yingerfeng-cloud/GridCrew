@@ -48,6 +48,7 @@ from gridcrew_persistence.evaluation_model_inputs import (
     HistoricalInputEncoder,
     historical_input,
 )
+from gridcrew_persistence.evaluation_request_inputs import approved_evaluation_request
 from gridcrew_persistence.model_authorizations import historical_authorization
 from gridcrew_persistence.model_call_models import (
     ModelCall,
@@ -417,6 +418,13 @@ class SqlEvaluationModelSources:
                 estimated_inputs_enabled=self._estimated_inputs_enabled,
                 estimated_encoder=self._estimated_encoder,
                 input_estimator=self._input_estimator,
+                case_input_resolver=lambda reference: approved_evaluation_request(
+                    session,
+                    request.context.scope.tenant_id,
+                    request.context.owner_id,
+                    reference,
+                    historical=True,
+                ),
             )
             authorization = await historical_authorization(
                 evidence_reader,

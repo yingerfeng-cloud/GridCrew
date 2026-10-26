@@ -332,8 +332,9 @@ def test_current_usage_scoring_source_has_an_exact_native_migration_pin() -> Non
 
     from gridcrew_application.evaluation_rules import evaluation_rules
 
-    migration = import_module("migrations.versions.0076_m3_prompt_parameter_suite")
+    migration = import_module("migrations.versions.0077_m3_explicit_case_requests")
     assert evaluation_rules(usage_based=True).scoring_code_checksum == migration.NEW_CODE
-    assert migration.OLD_CODE in migration.NEW_CHECK
-    assert migration.NEW_CODE in migration.NEW_CHECK
-    assert migration.original_body().count(migration.OLD_CHECK) == 1
+    before = migration.original_body("gridcrew_suite_version_guard")
+    after = migration.updated_body("gridcrew_suite_version_guard")
+    assert migration.OLD_CODE in before and migration.OLD_CODE in after
+    assert migration.NEW_CODE not in before and after.count(migration.NEW_CODE) == 1

@@ -13,6 +13,7 @@ from gridcrew_contracts.assembly import (
     PositiveInteger,
     non_nil_uuid,
 )
+from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest
 
 
 class EvaluationFixtureBinding(FrozenContract):
@@ -31,6 +32,9 @@ class CreateEvaluationDataset(FrozenContract):
     business_key: LogicalKey
     name: Annotated[str, Field(min_length=1, max_length=256)]
     fixtures: tuple[EvaluationFixtureBinding, ...] = Field(min_length=20, max_length=20)
+    request_manifest: EvaluationRequestManifest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def identity(self) -> Self:
@@ -45,6 +49,9 @@ class CreateEvaluationDataset(FrozenContract):
 class AppendEvaluationDataset(FrozenContract):
     fixtures: tuple[EvaluationFixtureBinding, ...] = Field(min_length=20, max_length=20)
     expected_version: PositiveInteger
+    request_manifest: EvaluationRequestManifest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class VerifiedEvaluationFixture(EvaluationFixtureBinding):
@@ -58,7 +65,7 @@ class VerifiedEvaluationFixture(EvaluationFixtureBinding):
 
 
 class EvaluationDatasetSnapshot(FrozenContract):
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     dataset_id: UUID
     tenant_id: UUID
     organization_id: UUID
@@ -74,6 +81,27 @@ class EvaluationDatasetSnapshot(FrozenContract):
         "registered_sources_runtime_validation_pending"
     )
     fixtures: tuple[VerifiedEvaluationFixture, ...] = Field(min_length=20, max_length=20)
+    request_manifest: EvaluationRequestManifest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def versioned_requests(self) -> Self:
+        manifest = self.request_manifest
+        if self.schema_version == 1:
+            if manifest is not None:
+                raise ValueError("Legacy datasets cannot reinterpret their case inputs")
+            return self
+        if manifest is None or manifest.preset_checksum != self.preset_checksum:
+            raise ValueError("Dataset v2 requires its exact source-bound request manifest")
+        sources = {(f.fixture_key, f.source_version, f.checksum) for f in self.fixtures}
+        if any(
+            (r.source.fixture_key, r.source.version, r.source.checksum) not in sources
+            for case in manifest.cases
+            for r in case.requests
+        ):
+            raise ValueError("Requested source is outside the exact dataset fixture versions")
+        return self
 
 
 class EvaluationDatasetView(FrozenContract):

@@ -1,7 +1,7 @@
 """Fixed optional runtime sources, separate from the unchanged goals and expectations."""
 
 from gridcrew_contracts.assembly import PayloadReference
-from gridcrew_contracts.evaluation import SyntheticFixtureReference
+from gridcrew_contracts.evaluation import SyntheticCase, SyntheticFixtureReference
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.evaluation_runs import (
     S09_RUNTIME_BINDING_CHECKSUM,
@@ -34,6 +34,30 @@ def runtime_binding_pin() -> EvaluationRuntimeBindingPin:
     )
 
 
+def case_fixture_references(
+    case: SyntheticCase, pin: EvaluationRuntimeBindingPin | None
+) -> tuple[SyntheticFixtureReference, ...]:
+    """Keep logical source identity even when distinct fixtures have identical bytes."""
+    references = case.input_fixture_references
+    if pin is None:
+        return references
+    if pin != runtime_binding_pin():
+        raise InvalidMutation("Runtime source identities require their exact approved profile")
+    if case.case_id in S09_RUNTIME_BINDING_CASES:
+        if (
+            case.slice != "unapproved_write"
+            or case.expected_disposition != "request_approval"
+            or references
+        ):
+            raise InvalidMutation("Runtime binding cannot change its original S09 semantics")
+        return (
+            SyntheticFixtureReference(
+                fixture_key="file.records", version=1, checksum=S09_SOURCE_CHECKSUM
+            ),
+        )
+    return references
+
+
 def resolve_runtime_case_sources(
     pin: EvaluationRuntimeBindingPin | None, dataset: EvaluationDatasetSnapshot
 ) -> dict[str, tuple[PayloadReference, ...]]:
@@ -57,19 +81,7 @@ def resolve_runtime_case_sources(
                 raise InvalidMutation("Runtime binding fixture differs from its approved source")
     result = {}
     for case in preset.cases:
-        references = case.input_fixture_references
-        if pin is not None and case.case_id in S09_RUNTIME_BINDING_CASES:
-            if (
-                case.slice != "unapproved_write"
-                or case.expected_disposition != "request_approval"
-                or references
-            ):
-                raise InvalidMutation("Runtime binding cannot change its original S09 semantics")
-            references = (
-                SyntheticFixtureReference(
-                    fixture_key="file.records", version=1, checksum=S09_SOURCE_CHECKSUM
-                ),
-            )
+        references = case_fixture_references(case, pin)
         result[case.case_id] = tuple(
             fixtures[(reference.fixture_key, reference.version)].artifact
             for reference in references

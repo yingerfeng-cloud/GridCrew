@@ -14,6 +14,7 @@ from gridcrew_contracts.evaluation_datasets import (
     EvaluationFixtureBinding,
     EvaluationFixtureRequirement,
 )
+from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest
 
 from gridcrew_application import (
     ActorContext,
@@ -29,6 +30,7 @@ from gridcrew_application import (
     WorkspaceRecord,
 )
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
+from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.platform import mutation_metadata
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes
@@ -137,8 +139,11 @@ class EvaluationDatasetService:
         bindings: tuple[EvaluationFixtureBinding, ...],
         *,
         verify_bytes: bool,
+        request_manifest: EvaluationRequestManifest | None = None,
     ) -> EvaluationDatasetSnapshot:
         preset = evaluation_preset()
+        if request_manifest is not None and request_manifest != synthetic_request_manifest():
+            raise InvalidMutation("Dataset requests differ from the compiled input-only manifest")
         expected = {(v.fixture_key, v.version): v for v in preset.fixtures}
         if len(bindings) != 20 or {(v.fixture_key, v.source_version) for v in bindings} != set(
             expected
@@ -157,6 +162,7 @@ class EvaluationDatasetService:
             ]
         )
         return EvaluationDatasetSnapshot(
+            schema_version=2 if request_manifest is not None else 1,
             dataset_id=identity,
             tenant_id=workspace.tenant_id,
             organization_id=workspace.organization_id,
@@ -164,6 +170,7 @@ class EvaluationDatasetService:
             version=version,
             preset_checksum=PRESET_CHECKSUM,
             fixtures=fixtures,
+            request_manifest=request_manifest,
         )
 
     async def create(
@@ -174,7 +181,13 @@ class EvaluationDatasetService:
             subject, workspace, Action.EVALUATION_MANAGE, None, subject.principal_id
         )
         snapshot = await self._snapshot(
-            subject, workspace, uuid4(), 1, request.fixtures, verify_bytes=True
+            subject,
+            workspace,
+            uuid4(),
+            1,
+            request.fixtures,
+            verify_bytes=True,
+            request_manifest=request.request_manifest,
         )
         # Generated dataset ID is not a retry digest input.
         metadata = mutation_metadata(
@@ -198,6 +211,14 @@ class EvaluationDatasetService:
         )
         if obj.status != "active":
             raise InvalidMutation("Disabled dataset cannot receive a new version")
+        previous = await self._store.get_version(
+            subject.tenant_id, identity, request.expected_version
+        )
+        manifest = request.request_manifest
+        if previous is not None and previous.snapshot.schema_version == 2 and manifest is None:
+            if "request_manifest" in request.model_fields_set:
+                raise InvalidMutation("Appending a dataset cannot remove its explicit requests")
+            manifest = previous.snapshot.request_manifest
         snapshot = await self._snapshot(
             subject,
             workspace,
@@ -205,6 +226,7 @@ class EvaluationDatasetService:
             request.expected_version + 1,
             request.fixtures,
             verify_bytes=True,
+            request_manifest=manifest,
         )
         metadata = mutation_metadata(
             context,
@@ -231,7 +253,13 @@ class EvaluationDatasetService:
             for v in record.snapshot.fixtures
         )
         current = await self._snapshot(
-            subject, workspace, obj.id, version, bindings, verify_bytes=False
+            subject,
+            workspace,
+            obj.id,
+            version,
+            bindings,
+            verify_bytes=False,
+            request_manifest=record.snapshot.request_manifest,
         )
         if current != record.snapshot:
             raise InvalidMutation("Evaluation dataset sources have changed or are no longer valid")
@@ -259,7 +287,13 @@ class EvaluationDatasetService:
             for v in record.snapshot.fixtures
         )
         checked = await self._snapshot(
-            subject, workspace, identity, version, bindings, verify_bytes=True
+            subject,
+            workspace,
+            identity,
+            version,
+            bindings,
+            verify_bytes=True,
+            request_manifest=record.snapshot.request_manifest,
         )
         if checked != record.snapshot:
             raise InvalidMutation("Evaluation run dataset bytes or provenance changed")

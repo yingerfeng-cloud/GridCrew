@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation, ResourceNotFound
 from gridcrew_application.artifacts import ArtifactService
+from gridcrew_application.evaluation_dataset_inputs import has_explicit_request_profile
+from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
     ModelMessageComposer,
     ModelMessageInputEstimator,
@@ -29,6 +31,7 @@ from gridcrew_domain.assembly import AssetKind
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
 from gridcrew_persistence.model_call_authority import InputExportProof
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
 from gridcrew_persistence.model_calls import (
@@ -178,16 +181,39 @@ class SqlModelSendPreparer:
                 subject, AssetKind.PROMPT, ref.object_id, ref.version
             )
             sources = []
+            approved_case_input: ApprovedModelPayload | None = None
             for reference in request.input_references:
                 source = await self._artifacts.download(
                     subject, reference.artifact_id, reference.artifact_version
                 )
                 await self._export.verify_export(session, subject, request, reference, source)
+                if has_explicit_request_profile(source):
+                    approved = await classify_task_model_input(
+                        session,
+                        request.context.scope.tenant_id,
+                        request.context.owner_id,
+                        reference,
+                        source,
+                    )
+                    if approved.request_binding is None or approved_case_input is not None:
+                        raise InvalidMutation("Model send needs exactly one bound Dataset request")
+                    approved_case_input = approved
                 sources.append(source)
             revisions = await read_input_revisions(self._revisions, session, subject, request)
-            messages = (composer if composer is not None else self._composer).compose(
-                request, snapshot, prompt, tuple(sources), revisions=revisions
-            )
+            selected_composer = composer if composer is not None else self._composer
+            if approved_case_input is None:
+                messages = selected_composer.compose(
+                    request, snapshot, prompt, tuple(sources), revisions=revisions
+                )
+            else:
+                messages = selected_composer.compose(
+                    request,
+                    snapshot,
+                    prompt,
+                    tuple(sources),
+                    revisions=revisions,
+                    approved_case_input=approved_case_input,
+                )
             if self._repairs is not None:
                 repair = await self._repairs.read(session, request, grant, claim)
                 if repair is not None:

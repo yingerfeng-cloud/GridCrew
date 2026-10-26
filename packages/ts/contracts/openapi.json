@@ -106,6 +106,16 @@
             "minItems": 20,
             "title": "Fixtures",
             "type": "array"
+          },
+          "request_manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationRequestManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2819,6 +2829,16 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "request_manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationRequestManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "workspace_id": {
             "format": "uuid",
@@ -6220,6 +6240,30 @@
         "title": "EvaluationCaseProgressPage",
         "type": "object"
       },
+      "EvaluationCaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "requests": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSourceRequest"
+            },
+            "maxItems": 31,
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id"
+        ],
+        "title": "EvaluationCaseRequest",
+        "type": "object"
+      },
       "EvaluationCaseTaskReference": {
         "additionalProperties": false,
         "properties": {
@@ -6906,9 +6950,22 @@
             "title": "Qualification",
             "type": "string"
           },
+          "request_manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationRequestManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "schema_version": {
-            "const": 1,
             "default": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Schema Version",
             "type": "integer"
           },
@@ -7299,6 +7356,37 @@
           "source_checksum"
         ],
         "title": "EvaluationObserverPackage",
+        "type": "object"
+      },
+      "EvaluationRequestManifest": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseRequest"
+            },
+            "maxItems": 60,
+            "minItems": 60,
+            "title": "Cases",
+            "type": "array"
+          },
+          "preset_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preset Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.m3.synthetic.requests.v1",
+            "default": "gridcrew.m3.synthetic.requests.v1",
+            "title": "Profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset_checksum",
+          "cases"
+        ],
+        "title": "EvaluationRequestManifest",
         "type": "object"
       },
       "EvaluationResultDocument": {
@@ -8129,6 +8217,32 @@
           "checksum"
         ],
         "title": "EvaluationRuntimeBindingPin",
+        "type": "object"
+      },
+      "EvaluationSourceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "locators": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^(\\$(sha256|byte_length|record_count)|[a-zA-Z0-9_][a-zA-Z0-9_-]*(\\.[a-zA-Z0-9_][a-zA-Z0-9_-]*)*)$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Locators",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SyntheticFixtureReference"
+          }
+        },
+        "required": [
+          "source",
+          "locators"
+        ],
+        "title": "EvaluationSourceRequest",
         "type": "object"
       },
       "EvaluationSuiteDefinition": {
@@ -11271,14 +11385,22 @@
             "type": "string"
           },
           "fallback_price_version": {
-            "const": "ark-cn-lite-standard-reference-20261012-v1",
             "default": "ark-cn-lite-standard-reference-20261012-v1",
+            "enum": [
+              "bailian-cn-flash-reference-20261012-v1",
+              "bailian-cn-qwen38flash-reference-20261025-v1",
+              "ark-cn-lite-standard-reference-20261012-v1"
+            ],
             "title": "Fallback Price Version",
             "type": "string"
           },
           "fallback_target": {
-            "const": "ark.cn.lite.260915",
             "default": "ark.cn.lite.260915",
+            "enum": [
+              "bailian.cn.flash.20260715",
+              "bailian.cn.qwen38flash.v1",
+              "ark.cn.lite.260915"
+            ],
             "title": "Fallback Target",
             "type": "string"
           },
@@ -11348,7 +11470,8 @@
             "default": "bailian-cn-flash-reference-20261012-v1",
             "enum": [
               "bailian-cn-flash-reference-20261012-v1",
-              "bailian-cn-qwen38flash-reference-20261025-v1"
+              "bailian-cn-qwen38flash-reference-20261025-v1",
+              "ark-cn-lite-standard-reference-20261012-v1"
             ],
             "title": "Primary Price Version",
             "type": "string"
@@ -11357,7 +11480,8 @@
             "default": "bailian.cn.flash.20260715",
             "enum": [
               "bailian.cn.flash.20260715",
-              "bailian.cn.qwen38flash.v1"
+              "bailian.cn.qwen38flash.v1",
+              "ark.cn.lite.260915"
             ],
             "title": "Primary Target",
             "type": "string"
@@ -15572,6 +15696,33 @@
           "reason"
         ],
         "title": "SubmitInputRevisionRequest",
+        "type": "object"
+      },
+      "SyntheticFixtureReference": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "fixture_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Fixture Key",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fixture_key",
+          "version",
+          "checksum"
+        ],
+        "title": "SyntheticFixtureReference",
         "type": "object"
       },
       "SystemInfo": {

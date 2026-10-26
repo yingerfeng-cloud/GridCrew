@@ -41,11 +41,11 @@ from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
+from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_runtime_bindings import resolve_runtime_case_sources
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.execution import ExecutionFactService
-from gridcrew_application.model_input_exports import case_input_payload
 from gridcrew_application.policy import Action
 from gridcrew_application.task_human_assignments import TaskHumanAssignmentValidator
 
@@ -163,7 +163,7 @@ class EvaluationCaseInputRegistrar:
         )
         existing = await self._store.bindings(subject.tenant_id, identity, version)
         for case in evaluation_preset().cases:
-            approved = case_input_payload(case)
+            approved = case_input_for_dataset(s, dataset.checksum, case)
             reference = existing.get(case.case_id)
             if reference is None:
                 token = payload_checksum(
@@ -518,7 +518,7 @@ class EvaluationRunAuthorizer:
         resolved_sources = resolve_runtime_case_sources(request.runtime_bindings, dataset.snapshot)
         cases = []
         for case in preset.cases:
-            payload = case_input_payload(case)
+            payload = case_input_for_dataset(dataset.snapshot, dataset.checksum, case)
             goal = registered[case.case_id]
             await verify_case_artifact(
                 self._artifacts,

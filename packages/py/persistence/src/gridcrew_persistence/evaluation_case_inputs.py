@@ -13,10 +13,13 @@ from gridcrew_application import (
     MutationMetadata,
 )
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
-from gridcrew_application.model_input_exports import case_input_payload
+from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.employee_assembly import AssemblyCandidateView
-from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
+from gridcrew_contracts.evaluation_datasets import (
+    EvaluationDatasetSnapshot,
+    EvaluationDatasetVersionView,
+)
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select, text
@@ -53,8 +56,15 @@ class SqlEvaluationCaseInputs:
                     )
                 )
             ).all()
+            if not rows:
+                return {}
+            record = await session.get(DatasetVersion, (tenant, dataset, version))
+            if record is None:
+                raise InvalidMutation("Case inputs have no immutable DatasetVersion")
+            snapshot = EvaluationDatasetSnapshot.model_validate(record.snapshot)
             expected = {
-                c.case_id: case_input_payload(c).checksum for c in evaluation_preset().cases
+                c.case_id: case_input_for_dataset(snapshot, record.checksum, c).checksum
+                for c in evaluation_preset().cases
             }
             values = {}
             for r in rows:
@@ -81,7 +91,12 @@ class SqlEvaluationCaseInputs:
         artifact: PayloadReference,
     ) -> PayloadReference:
         expected = next(
-            (case_input_payload(c) for c in evaluation_preset().cases if c.case_id == case_id), None
+            (
+                case_input_for_dataset(dataset.snapshot, dataset.checksum, c)
+                for c in evaluation_preset().cases
+                if c.case_id == case_id
+            ),
+            None,
         )
         if (
             expected is None

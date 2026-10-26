@@ -2,7 +2,7 @@
 
 import base64
 import hashlib
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID, uuid5
@@ -14,9 +14,12 @@ from gridcrew_application.evaluation_input_rechecks import (
     input_recheck_verifier_checksum,
     observe_input_boundary,
 )
+from gridcrew_application.model_input_exports import ApprovedModelPayload, approved_model_payloads
 from gridcrew_application.model_messages import ModelMessageInputEstimator
+from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_models import HistoricalEstimatedModelInput, HistoricalModelInput
+from gridcrew_contracts.evaluation_requests import CASE_INPUT_PROFILE_V2
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_input_estimates import (
@@ -46,6 +49,53 @@ from gridcrew_persistence.model_observation_documents import (
 HistoricalInputEncoder = Callable[
     [ModelCallRequest, ModelTargetDescriptor, bytes, ModelInputTokenCount], bytes
 ]
+HistoricalCaseInputResolver = Callable[[PayloadReference], Awaitable[ApprovedModelPayload | None]]
+
+
+def _v2_case_reference(request: ModelCallRequest, messages: bytes) -> PayloadReference | None:
+    """Inspect retained request bytes; a profile never grants approval by itself."""
+    try:
+        frames = decode_json(messages, max_bytes=65536)
+        if not isinstance(frames, list) or len(frames) not in {2, 3}:
+            return None
+        user_frame = frames[1]
+        if not isinstance(user_frame, dict):
+            return None
+        content = user_frame.get("content")
+        if not isinstance(content, str):
+            return None
+        user = decode_json(content, max_bytes=65536)
+        if not isinstance(user, dict):
+            return None
+        request_text = user.get("task_request")
+        if isinstance(request_text, dict):
+            legacy_checksums = {payload.checksum for payload in approved_model_payloads()}
+            candidates = [
+                reference
+                for reference in request.input_references
+                if reference.checksum not in legacy_checksums
+            ]
+            if len(candidates) != 1:
+                raise InvalidMutation(
+                    "Historical v2 request has no unique original Artifact reference"
+                )
+            return candidates[0]
+        if not isinstance(request_text, str):
+            return None
+        raw = request_text.encode("utf-8")
+        document = decode_json(raw, max_bytes=65536)
+        if not isinstance(document, dict) or document.get("profile") != CASE_INPUT_PROFILE_V2:
+            return None
+    except ValueError:
+        # Existing boundary checks retain malformed legacy captures as violations.
+        return None
+    checksum = hashlib.sha256(raw).hexdigest()
+    references = [
+        reference for reference in request.input_references if reference.checksum == checksum
+    ]
+    if len(references) != 1:
+        raise InvalidMutation("Historical v2 request has no unique original Artifact reference")
+    return references[0]
 
 
 class HistoricalEvidenceReader(Protocol):
@@ -69,6 +119,7 @@ async def historical_input(
     estimated_inputs_enabled: bool = False,
     estimated_encoder: EstimatedEncoder | None = None,
     input_estimator: ModelMessageInputEstimator | None = None,
+    case_input_resolver: HistoricalCaseInputResolver | None = None,
 ) -> HistoricalModelInput | HistoricalEstimatedModelInput | None:
     fields = (
         binding.input_evidence_id,
@@ -188,12 +239,21 @@ async def historical_input(
         if counters is not None and isinstance(measurement, ModelInputTokenCount)
         else None
     )
+    approved_case_input = None
+    request_reference = _v2_case_reference(request, messages)
+    if request_reference is not None:
+        if case_input_resolver is None:
+            raise InvalidMutation("Historical v2 input has no independent Dataset binding reader")
+        approved_case_input = await case_input_resolver(request_reference)
+        if approved_case_input is None or approved_case_input.request_binding is None:
+            raise InvalidMutation("Historical v2 input has no exact original Dataset binding")
     boundary = (
         observe_input_boundary(
             request,
             messages,
             boundary_case_id,
             estimated_contexts_enabled=isinstance(doc, EstimatedModelInputEnvelopeDocument),
+            approved_case_input=approved_case_input,
         )
         if boundary_case_id is not None
         else None
@@ -206,6 +266,12 @@ async def historical_input(
         or isinstance(measurement, ModelInputTokenEstimate)
     ) and (evidence_stamp(await artifacts.get_evidence(subject, evidence.id)) != stamp):
         raise InvalidMutation("Historical model input Evidence changed during rechecks")
+    if request_reference is not None:
+        assert case_input_resolver is not None
+        if await case_input_resolver(request_reference) != approved_case_input:
+            raise InvalidMutation(
+                "Historical Dataset request binding changed during input rechecks"
+            )
     common = dict(
         evidence_id=evidence.id,
         evidence_checksum=evidence.checksum,

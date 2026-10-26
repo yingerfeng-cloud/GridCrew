@@ -19,7 +19,7 @@ from gridcrew_application.model_egress_capture import (
     model_export_check_offset,
     record_export_policy,
 )
-from gridcrew_application.model_input_exports import classify_model_input
+from gridcrew_application.model_input_exports import approved_model_payloads
 from gridcrew_application.policy import (
     Action,
     AuthorizationService,
@@ -29,14 +29,20 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.evaluation import SyntheticFixture
 from gridcrew_contracts.evaluation_datasets import EvaluationFixtureBinding
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
+from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from gridcrew_persistence.evaluation_request_inputs import (
+    approved_evaluation_request,
+    classify_task_model_input,
+)
 from gridcrew_persistence.models import ArtifactEvidenceLink, EmployeeRelease, Evidence, Task
 from gridcrew_persistence.selected_permissions import require_selected_permissions
 from gridcrew_persistence.source_read_models import ConnectorSourceRegistration
@@ -115,7 +121,9 @@ class SqlModelInputExportProof:
         task = await self._policy(
             session, subject, request, reference.artifact_id, reference=reference
         )
-        approved = classify_model_input(source)
+        approved = await classify_task_model_input(
+            session, task.tenant_id, task.id, reference, source
+        )
         artifact = await self._artifacts.get_artifact(subject, reference.artifact_id)
         if artifact.status != "active" or (
             artifact.tenant_id,
@@ -128,6 +136,9 @@ class SqlModelInputExportProof:
                 raise InvalidMutation("Synthetic case input is bound to a different Task goal")
             return
         assert approved.fixture is not None
+        fixture = await self._source_fixture(
+            session, request, task, reference, source, approved.fixture
+        )
         identity = await session.scalar(
             select(ConnectorSourceRegistration.id)
             .join(
@@ -158,15 +169,75 @@ class SqlModelInputExportProof:
             subject,
             workspace,
             EvaluationFixtureBinding(
-                fixture_key=approved.fixture.fixture_key,
-                source_version=approved.fixture.version,
+                fixture_key=fixture.fixture_key,
+                source_version=fixture.version,
                 source_registration_id=identity,
             ),
-            approved.fixture,
+            fixture,
             verify_bytes=False,
         )
         if actual.artifact != reference:
             raise InvalidMutation("Model source lineage points to another Artifact version")
+
+    async def _source_fixture(
+        self,
+        session: AsyncSession,
+        request: ModelCallInputs | ModelCallRequest,
+        task: Task,
+        reference: PayloadReference,
+        source: ArtifactDownload,
+        legacy_fixture: SyntheticFixture,
+    ) -> SyntheticFixture:
+        # Old Tasks and canonical v1 inputs retain their DB-free fixture classifier.
+        if task.input_manifest is None or task.input_manifest == {}:
+            return legacy_fixture
+        legacy_checksums = {
+            payload.checksum
+            for payload in approved_model_payloads()
+            if payload.kind == "case_input"
+        }
+        original_goal = (
+            task.input_manifest.get("goal_input") if isinstance(task.input_manifest, dict) else None
+        )
+        if (
+            isinstance(original_goal, dict)
+            and isinstance(original_goal.get("checksum"), str)
+            and original_goal["checksum"] in legacy_checksums
+        ):
+            return legacy_fixture
+        try:
+            manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        except ValidationError:
+            raise InvalidMutation(
+                "Model source has no valid original Task input manifest"
+            ) from None
+        bound = await approved_evaluation_request(
+            session, task.tenant_id, task.id, manifest.goal_input
+        )
+        if bound is None or bound.request_binding is None:
+            raise InvalidMutation("Model source has no exact bound Dataset request")
+        refs = tuple(binding.artifact for binding in bound.source_bindings)
+        if (
+            refs != manifest.sources
+            or len({(ref.artifact_id, ref.artifact_version) for ref in refs}) != len(refs)
+            or request.input_references.count(manifest.goal_input) != 1
+            or tuple(ref for ref in request.input_references if ref != manifest.goal_input) != refs
+        ):
+            raise InvalidMutation("Model source bindings differ from the exact Task/model inputs")
+        matches = [binding for binding in bound.source_bindings if binding.artifact == reference]
+        if len(matches) != 1:
+            raise InvalidMutation("Model source has no unique bound Artifact identity")
+        fixtures = [
+            payload.fixture
+            for payload in approved_model_payloads()
+            if payload.fixture is not None
+            and payload.fixture.reference() == matches[0].source
+            and payload.content == source.content
+            and payload.media_type == source.media_type
+        ]
+        if len(fixtures) != 1:
+            raise InvalidMutation("Bound model source differs from its exact frozen fixture")
+        return fixtures[0]
 
     async def verify_revision_export(
         self,

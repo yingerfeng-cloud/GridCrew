@@ -3272,6 +3272,7 @@ export interface components {
       expected_version: number;
       /** Fixtures */
       fixtures: components["schemas"]["EvaluationFixtureBinding"][];
+      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
     };
     /** AppendEvaluationSuite */
     AppendEvaluationSuite: {
@@ -4451,6 +4452,7 @@ export interface components {
       fixtures: components["schemas"]["EvaluationFixtureBinding"][];
       /** Name */
       name: string;
+      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
       /**
        * Workspace Id
        * Format: uuid
@@ -5886,6 +5888,16 @@ export interface components {
        */
       source: "task_query_projections";
     };
+    /** EvaluationCaseRequest */
+    EvaluationCaseRequest: {
+      /** Case Id */
+      case_id: string;
+      /**
+       * Requests
+       * @default []
+       */
+      requests: components["schemas"]["EvaluationSourceRequest"][];
+    };
     /** EvaluationCaseTaskReference */
     EvaluationCaseTaskReference: {
       /** Case Id */
@@ -6139,12 +6151,13 @@ export interface components {
        * @constant
        */
       qualification: "registered_sources_runtime_validation_pending";
+      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
       /**
        * Schema Version
        * @default 1
-       * @constant
+       * @enum {integer}
        */
-      schema_version: 1;
+      schema_version: 1 | 2;
       /**
        * Tenant Id
        * Format: uuid
@@ -6305,6 +6318,19 @@ export interface components {
       source_checksum: string;
       /** Version */
       version: string;
+    };
+    /** EvaluationRequestManifest */
+    EvaluationRequestManifest: {
+      /** Cases */
+      cases: components["schemas"]["EvaluationCaseRequest"][];
+      /** Preset Checksum */
+      preset_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.m3.synthetic.requests.v1
+       * @constant
+       */
+      profile: "gridcrew.m3.synthetic.requests.v1";
     };
     /** EvaluationResultDocument */
     EvaluationResultDocument: {
@@ -6665,6 +6691,12 @@ export interface components {
        * @constant
        */
       profile_key: "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1";
+    };
+    /** EvaluationSourceRequest */
+    EvaluationSourceRequest: {
+      /** Locators */
+      locators: string[];
+      source: components["schemas"]["SyntheticFixtureReference"];
     };
     /** EvaluationSuiteDefinition */
     EvaluationSuiteDefinition: {
@@ -8131,15 +8163,21 @@ export interface components {
       /**
        * Fallback Price Version
        * @default ark-cn-lite-standard-reference-20261012-v1
-       * @constant
+       * @enum {string}
        */
-      fallback_price_version: "ark-cn-lite-standard-reference-20261012-v1";
+      fallback_price_version:
+        | "bailian-cn-flash-reference-20261012-v1"
+        | "bailian-cn-qwen38flash-reference-20261025-v1"
+        | "ark-cn-lite-standard-reference-20261012-v1";
       /**
        * Fallback Target
        * @default ark.cn.lite.260915
-       * @constant
+       * @enum {string}
        */
-      fallback_target: "ark.cn.lite.260915";
+      fallback_target:
+        | "bailian.cn.flash.20260715"
+        | "bailian.cn.qwen38flash.v1"
+        | "ark.cn.lite.260915";
       /** Input Verification */
       input_verification?: ("complete_chat_count_v1" | "observed_usage_reference_v2") | null;
       /**
@@ -8181,13 +8219,17 @@ export interface components {
        */
       primary_price_version:
         | "bailian-cn-flash-reference-20261012-v1"
-        | "bailian-cn-qwen38flash-reference-20261025-v1";
+        | "bailian-cn-qwen38flash-reference-20261025-v1"
+        | "ark-cn-lite-standard-reference-20261012-v1";
       /**
        * Primary Target
        * @default bailian.cn.flash.20260715
        * @enum {string}
        */
-      primary_target: "bailian.cn.flash.20260715" | "bailian.cn.qwen38flash.v1";
+      primary_target:
+        | "bailian.cn.flash.20260715"
+        | "bailian.cn.qwen38flash.v1"
+        | "ark.cn.lite.260915";
       /**
        * Request Timeout Seconds
        * @default 60
@@ -9987,6 +10029,15 @@ export interface components {
       values:
         | components["schemas"]["ReviewContextValues"]
         | components["schemas"]["TaskAgentInputValues"];
+    };
+    /** SyntheticFixtureReference */
+    SyntheticFixtureReference: {
+      /** Checksum */
+      checksum: string;
+      /** Fixture Key */
+      fixture_key: string;
+      /** Version */
+      version: number;
     };
     /** SystemInfo */
     SystemInfo: {

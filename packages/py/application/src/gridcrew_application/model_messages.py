@@ -11,6 +11,7 @@ from typing import Literal, Protocol
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.evaluation_requests import EvaluationRequestSourceBinding
 from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
@@ -33,7 +34,12 @@ from gridcrew_application.agent_decisions import (
 )
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
-from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
+from gridcrew_application.model_input_exports import (
+    ApprovedModelPayload,
+    approved_model_payloads,
+    case_request_model_view,
+    classify_model_input,
+)
 from gridcrew_application.model_schema_context import fragment_context, schema_context
 from gridcrew_application.model_schema_vocabulary import minimal_schema_context, vocabulary_context
 from gridcrew_application.position_blueprints import (
@@ -307,6 +313,7 @@ class ModelMessageComposer:
         *,
         revisions: TaskModelInputRevisions | None = None,
         context_profile: ModelContextProfile | None = None,
+        approved_case_input: ApprovedModelPayload | None = None,
     ) -> bytes:
         if context_profile not in {
             None,
@@ -359,6 +366,11 @@ class ModelMessageComposer:
             )
         if role.version == 3 and p.definition.instructions not in TYPED_ACCEPTANCE_PROMPTS:
             raise InvalidMutation("Structure-aware roles require their typed prompt view")
+        if approved_case_input is not None and (
+            approved_case_input.request_binding is None
+            or p.definition.instructions not in TYPED_ACCEPTANCE_PROMPTS
+        ):
+            raise InvalidMutation("Dataset requests require their exact binding and typed prompt")
         if any(
             dep.binding_id not in {FILE, CITE, DOCUMENT_FACT_SKILL_BINDING, FILE_SKILL_BINDING_V2}
             for dep in release.content.skills
@@ -369,7 +381,7 @@ class ModelMessageComposer:
         schema = self._schemas.get(request.output_contract)
         if schema is None:
             raise InvalidMutation("Output contract is not compiled into this deployment")
-        user_sources = []
+        user_sources: list[dict[str, object]] = []
         typed_view = p.definition.instructions in TYPED_ACCEPTANCE_PROMPTS
         split_request = p.definition.instructions in (
             ACCEPTANCE_PROMPT_V8,
@@ -377,15 +389,60 @@ class ModelMessageComposer:
         )
         if context_profile == "gridcrew.model.acceptance-context.v4" and not typed_view:
             raise InvalidMutation("Schema vocabulary encoding requires the versioned typed prompt")
-        task_request = None
+        bound_sources: tuple[EvaluationRequestSourceBinding, ...] = ()
+        requested_locations: dict[int, tuple[str, ...]] = {}
+        if approved_case_input is not None and approved_case_input.request_binding is not None:
+            bound_sources = tuple(
+                EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
+                for binding in approved_case_input.source_bindings
+            )
+            primary = [
+                ref
+                for ref in request.input_references
+                if ref.checksum == approved_case_input.checksum
+            ]
+            actual_source_refs = tuple(
+                ref
+                for ref in request.input_references
+                if ref.checksum != approved_case_input.checksum
+            )
+            if (
+                len(primary) != 1
+                or tuple(binding.artifact for binding in bound_sources) != actual_source_refs
+            ):
+                raise InvalidMutation(
+                    "Dataset source bindings differ from the exact ordered model sources"
+                )
+            assert approved_case_input.request_manifest is not None
+            case_requests = [
+                case
+                for case in approved_case_input.request_manifest.cases
+                if case.case_id == approved_case_input.case_id
+            ]
+            if len(case_requests) != 1:
+                raise InvalidMutation("Dataset request has no unique bound manifest case")
+            for wanted in case_requests[0].requests:
+                indices = [
+                    index
+                    for index, binding in enumerate(bound_sources)
+                    if binding.source == wanted.source
+                ]
+                if len(indices) != 1:
+                    raise InvalidMutation("Requested document has no exact actual source binding")
+                requested_locations[indices[0]] = wanted.locators
+        task_request: str | dict[str, object] | None = None
         cases = 0
         for reference, source in zip(request.input_references, sources, strict=True):
             if reference.checksum != source.checksum:
                 raise InvalidMutation("Message source differs from its exact Artifact reference")
-            approved = classify_model_input(source)
+            approved = classify_model_input(source, approved_case_input=approved_case_input)
             cases += approved.kind == "case_input"
             if split_request and approved.kind == "case_input":
-                task_request = source.content.decode("utf-8")
+                task_request = (
+                    case_request_model_view(approved)
+                    if approved.request_binding is not None
+                    else source.content.decode("utf-8")
+                )
                 continue
             row: dict[str, object] = {
                 "artifact": reference.model_dump(mode="json"),
@@ -396,11 +453,21 @@ class ModelMessageComposer:
                 typed_view or (role.version in {2, 3} and role.key == "file_verify")
             ) and approved.kind != "case_input":
                 row.update(
-                    source_view="gridcrew.model.inspection-metadata.v1",
+                    source_view=(
+                        "gridcrew.model.inspection-metadata.v2"
+                        if approved_case_input is not None
+                        and approved_case_input.request_binding is not None
+                        else "gridcrew.model.inspection-metadata.v1"
+                    ),
                     raw_content_exported=False,
                 )
                 if p.definition.instructions == ACCEPTANCE_PROMPT_V7:
                     row.update(inspection_source_shape(source))
+                elif (
+                    approved_case_input is not None
+                    and approved_case_input.request_binding is not None
+                ):
+                    row["requested_locators"] = list(requested_locations.get(len(user_sources), ()))
                 elif split_request:
                     row["fact_locators"] = inspection_fact_locators(source)
                 if typed_view:
@@ -413,8 +480,29 @@ class ModelMessageComposer:
                     and p.checksum == source.checksum
                     and p.content == source.content
                 }
-                # Equal bytes do not establish which of two distinct sources was read.
-                if len(locators) == 1:
+                # Only the v2 Dataset/Run pin may disambiguate equal-byte sources.
+                if (
+                    approved_case_input is not None
+                    and approved_case_input.request_binding is not None
+                ):
+                    binding = bound_sources[len(user_sources)]
+                    known = any(
+                        payload.fixture is not None
+                        and payload.fixture.reference() == binding.source
+                        and payload.content == source.content
+                        and payload.media_type == source.media_type
+                        for payload in approved_model_payloads()
+                    )
+                    if binding.artifact != reference or not known:
+                        raise InvalidMutation(
+                            "Dataset document identity differs from its actual Artifact"
+                        )
+                    row["document"] = {
+                        "document_key": binding.source.fixture_key,
+                        "document_version": binding.source.version,
+                        "expected_checksum": binding.source.checksum,
+                    }
+                elif len(locators) == 1:
                     key, version = next(iter(locators))
                     row["document"] = {
                         "document_key": key,

@@ -5,11 +5,13 @@ from datetime import UTC, datetime
 
 from gridcrew_application import AuthorizationSubject, IdempotencyConflict, InvalidMutation
 from gridcrew_application.artifacts import ArtifactService
+from gridcrew_application.evaluation_dataset_inputs import has_explicit_request_profile
 from gridcrew_application.model_call_identity import (
     model_call_key,
     model_operation_id,
     model_request_hash,
 )
+from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
     ModelMessageComposer,
     ModelMessageInputEstimator,
@@ -30,6 +32,7 @@ from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
 from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
@@ -378,15 +381,35 @@ class SqlModelCallPreparer:
             subject, AssetKind.PROMPT, ref.object_id, ref.version
         )
         sources = []
+        approved_case_input: ApprovedModelPayload | None = None
         for reference in inputs.input_references:
             source = await self._artifacts.download(
                 subject, reference.artifact_id, reference.artifact_version
             )
             await self._export.verify_export(session, subject, inputs, reference, source)
+            if has_explicit_request_profile(source):
+                approved = await classify_task_model_input(
+                    session, c.scope.tenant_id, c.owner_id, reference, source
+                )
+                if approved.request_binding is None:
+                    raise InvalidMutation("Dataset request has no exact evaluation binding")
+                if approved_case_input is not None:
+                    raise InvalidMutation("A model chat cannot combine distinct dataset requests")
+                approved_case_input = approved
             sources.append(source)
         revisions = await read_input_revisions(self._revisions, session, subject, inputs)
-        return (composer if composer is not None else self._composer).compose(
-            inputs, snapshot, prompt, tuple(sources), revisions=revisions
+        selected_composer = composer if composer is not None else self._composer
+        if approved_case_input is None:
+            return selected_composer.compose(
+                inputs, snapshot, prompt, tuple(sources), revisions=revisions
+            )
+        return selected_composer.compose(
+            inputs,
+            snapshot,
+            prompt,
+            tuple(sources),
+            revisions=revisions,
+            approved_case_input=approved_case_input,
         )
 
 

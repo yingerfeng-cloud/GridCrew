@@ -53,6 +53,7 @@ DATABASE_MODULES = tuple(
         "observer_source_suite_constraints",
         "typed_structure_suite_constraints",
         "prompt_parameter_suite_constraints",
+        "explicit_case_request_constraints",
         "file_v2_results",
         "task_delivery_constraints",
         "release_execution_schema",

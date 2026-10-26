@@ -120,3 +120,163 @@ def test_policy_flags_and_deadlines_are_unambiguous(document: dict[str, object])
         CreateRuntimePolicyVersionRequest.model_validate(
             {"expected_current_version": 0, "definition": document, "reason": "strict guard"}
         )
+
+
+# Golden serialized definitions captured before adding the diagnostic reverse pair.
+# They contain synthetic policy metadata only; tests need no private runtime files.
+LEGACY_MODEL_POLICY: dict[str, object] = {
+    "schema_version": 1,
+    "name": "synthetic",
+    "kind": "model_policy",
+    "primary_target": "bailian.cn.flash.20260715",
+    "fallback_target": "ark.cn.lite.260915",
+    "primary_price_version": "bailian-cn-flash-reference-20261012-v1",
+    "fallback_price_version": "ark-cn-lite-standard-reference-20261012-v1",
+    "egress_scope": "synthetic_non_sensitive_acceptance",
+    "max_input_tokens": 8000,
+    "max_output_tokens": 2000,
+    "max_case_tokens": 60000,
+    "max_model_calls": 6,
+    "request_timeout_seconds": 60,
+    "connect_timeout_seconds": 5,
+    "max_repairs": 1,
+    "budgets": {
+        "currency": "CNY",
+        "scale": 1000000,
+        "total": 500000000,
+        "daily": 100000000,
+        "round": 30000000,
+        "task": 1000000,
+    },
+}
+QWEN37 = "bailian.cn.flash.20260715"
+QWEN38 = "bailian.cn.qwen38flash.v1"
+ARK_LITE = "ark.cn.lite.260915"
+PRICES = {
+    QWEN37: "bailian-cn-flash-reference-20261012-v1",
+    QWEN38: "bailian-cn-qwen38flash-reference-20261025-v1",
+    ARK_LITE: "ark-cn-lite-standard-reference-20261012-v1",
+}
+
+
+def policy_pair(primary: str, fallback: str) -> dict[str, object]:
+    return {
+        **LEGACY_MODEL_POLICY,
+        "primary_target": primary,
+        "fallback_target": fallback,
+        "primary_price_version": PRICES[primary],
+        "fallback_price_version": PRICES[fallback],
+        "input_verification": "observed_usage_reference_v2",
+    }
+
+
+def test_default_model_policy_dump_and_checksum_remain_legacy_exact() -> None:
+    actual = ModelPolicyDefinition(name="synthetic").model_dump(mode="json")
+    assert actual == LEGACY_MODEL_POLICY
+    assert "input_verification" not in actual
+    assert payload_checksum(actual) == (
+        "d0817a89d67cb851135c11bf38aa92ad869a89d2bd0bf5222fc091622c75e7cb"
+    )
+
+
+def test_actual_file3_policy_definition_retains_its_original_dump_and_checksum() -> None:
+    original = {
+        **policy_pair(QWEN38, ARK_LITE),
+        "name": "M3 合成验收 Qwen3.8 Flash 主／豆包 Lite 备",  # noqa: RUF001
+    }
+    actual = ModelPolicyDefinition.model_validate(original).model_dump(mode="json")
+    assert actual == original
+    assert payload_checksum(actual) == (
+        "6d28506d9785f8115c4b90ecac9adea46fd911eceaf9f1a148f0b5655b8d317a"
+    )
+
+
+@pytest.mark.parametrize("primary,fallback", [(QWEN37, ARK_LITE), (QWEN38, ARK_LITE)])
+def test_historical_target_pairs_keep_their_actual_target_prices(
+    primary: str, fallback: str
+) -> None:
+    original = policy_pair(primary, fallback)
+    assert ModelPolicyDefinition.model_validate(original).model_dump(mode="json") == original
+
+
+def test_reverse_pair_is_explicit_versioned_policy_with_original_limits() -> None:
+    diagnostic = policy_pair(ARK_LITE, QWEN38)
+    request = CreateRuntimePolicyVersionRequest.model_validate(
+        {
+            "expected_current_version": 0,
+            "definition": diagnostic,
+            "reason": "Separate synthetic diagnostic policy; original policy is retained",
+        }
+    )
+    assert isinstance(request.definition, ModelPolicyDefinition)
+    assert request.definition.model_dump(mode="json") == diagnostic
+    assert request.definition.uses_observed_usage
+    assert request.definition.budgets == BudgetLimits()
+    assert request.definition.max_input_tokens == 8000
+    assert request.definition.max_output_tokens == 2000
+    assert request.definition.max_model_calls == 6
+    assert payload_checksum(diagnostic) != payload_checksum(LEGACY_MODEL_POLICY)
+
+
+@pytest.mark.parametrize(
+    "primary,fallback",
+    [
+        (QWEN37, QWEN37),
+        (QWEN38, QWEN38),
+        (ARK_LITE, ARK_LITE),
+        (QWEN37, QWEN38),
+        (QWEN38, QWEN37),
+        (ARK_LITE, QWEN37),
+    ],
+)
+def test_reverse_support_does_not_allow_identical_same_vendor_or_legacy_reverse_targets(
+    primary: str, fallback: str
+) -> None:
+    with pytest.raises(ValidationError, match="ordered targets"):
+        ModelPolicyDefinition.model_validate(policy_pair(primary, fallback))
+
+
+@pytest.mark.parametrize("primary,fallback", [(QWEN38, ARK_LITE), (ARK_LITE, QWEN38)])
+@pytest.mark.parametrize("field", ["primary_price_version", "fallback_price_version"])
+@pytest.mark.parametrize("wrong_price", [PRICES[QWEN37], "arbitrary-price-version"])
+def test_each_policy_side_rejects_price_for_another_target_or_unknown_price(
+    primary: str, fallback: str, field: str, wrong_price: str
+) -> None:
+    original = policy_pair(primary, fallback)
+    original[field] = wrong_price
+    with pytest.raises(ValidationError):
+        ModelPolicyDefinition.model_validate(original)
+
+
+@pytest.mark.parametrize("primary,fallback", [(QWEN38, ARK_LITE), (ARK_LITE, QWEN38)])
+def test_swapping_price_roles_without_swapping_targets_is_rejected(
+    primary: str, fallback: str
+) -> None:
+    original = policy_pair(primary, fallback)
+    original["primary_price_version"] = PRICES[fallback]
+    original["fallback_price_version"] = PRICES[primary]
+    with pytest.raises(ValidationError, match="reference price"):
+        ModelPolicyDefinition.model_validate(original)
+
+
+@pytest.mark.parametrize("field", ["primary_target", "fallback_target"])
+@pytest.mark.parametrize(
+    "unknown_target", ["arbitrary.vendor.latest", "https://unapproved.invalid"]
+)
+def test_both_policy_target_roles_remain_fixed_logical_targets(
+    field: str, unknown_target: str
+) -> None:
+    original = policy_pair(ARK_LITE, QWEN38)
+    original[field] = unknown_target
+    with pytest.raises(ValidationError):
+        ModelPolicyDefinition.model_validate(original)
+
+
+@pytest.mark.parametrize("mode", [None, "complete_chat_count_v1"])
+@pytest.mark.parametrize("primary,fallback", [(QWEN38, ARK_LITE), (ARK_LITE, QWEN38)])
+def test_new_primary_orders_require_observed_usage_policy(
+    primary: str, fallback: str, mode: str | None
+) -> None:
+    original = {**policy_pair(primary, fallback), "input_verification": mode}
+    with pytest.raises(ValidationError, match="observed usage"):
+        ModelPolicyDefinition.model_validate(original)

@@ -24,6 +24,7 @@ from gridcrew_contracts.model_targets import (
     ModelAccountPriceDocument,
     ModelTargetDescriptor,
 )
+from gridcrew_contracts.runtime_policies import APPROVED_MODEL_TARGET_PAIRS
 from gridcrew_domain.model_prices import quote_reservation
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -76,36 +77,22 @@ async def _require(
         or (usage_based and reference_prices is None)
     ):
         raise InvalidMutation("Evaluation model, scoring and deployment profiles differ")
-    if (policy.primary_target, policy.fallback_target) not in (
-        ("bailian.cn.flash.20260715", "ark.cn.lite.260915"),
-        ("bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"),
-    ):
+    if (policy.primary_target, policy.fallback_target) not in APPROVED_MODEL_TARGET_PAIRS:
         raise InvalidMutation("Evaluation model pair differs from the approved targets")
     deadline = datetime.now(UTC) + timedelta(seconds=suite.rules.automatic_case_hard_cap_seconds)
     quotes = []
     for binding in sorted(bindings, key=str):
-        for data in (
-            {
-                "target_key": policy.primary_target,
-                "provider_profile": "bailian_cn_chat_v1",
-                "model": "qwen3.8-flash"
-                if policy.primary_target == "bailian.cn.qwen38flash.v1"
-                else "qwen3.7-flash-2026-07-15",
-                "base_url": BAILIAN_BEIJING_URL,
-                "price_version": policy.primary_price_version,
-                "credential_ref": BAILIAN_CREDENTIAL_REF,
-            },
-            {
-                "target_key": policy.fallback_target,
-                "provider_profile": "ark_cn_chat_v3",
-                "model": "doubao-seed-2-1-lite-260915",
-                "base_url": ARK_BEIJING_URL,
-                "price_version": policy.fallback_price_version,
-                "credential_ref": ARK_CREDENTIAL_REF,
-            },
+        for target_key, price_version in (
+            (policy.primary_target, policy.primary_price_version),
+            (policy.fallback_target, policy.fallback_price_version),
         ):
             target = ModelTargetDescriptor.model_validate(
-                {**data, "credential_binding_id": binding}
+                {
+                    **_target_configuration(target_key),
+                    "target_key": target_key,
+                    "price_version": price_version,
+                    "credential_binding_id": binding,
+                }
             )
             access, access_doc = await SqlModelTargetProof.account_document(
                 session,
@@ -182,3 +169,26 @@ async def _require(
             precision.prec = 64
             if run_amount > limit - used:
                 raise InvalidMutation("Shared funds cannot cover this fixed three-round forecast")
+
+
+def _target_configuration(target_key: str) -> dict[str, str]:
+    """Provider identity follows the fixed target, independently of policy order."""
+    if target_key == "ark.cn.lite.260915":
+        return {
+            "provider_profile": "ark_cn_chat_v3",
+            "model": "doubao-seed-2-1-lite-260915",
+            "base_url": ARK_BEIJING_URL,
+            "credential_ref": ARK_CREDENTIAL_REF,
+        }
+    models = {
+        "bailian.cn.flash.20260715": "qwen3.7-flash-2026-07-15",
+        "bailian.cn.qwen38flash.v1": "qwen3.8-flash",
+    }
+    if target_key not in models:
+        raise InvalidMutation("Evaluation model target is outside the fixed catalog")
+    return {
+        "provider_profile": "bailian_cn_chat_v1",
+        "model": models[target_key],
+        "base_url": BAILIAN_BEIJING_URL,
+        "credential_ref": BAILIAN_CREDENTIAL_REF,
+    }

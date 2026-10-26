@@ -42,7 +42,12 @@ from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
-from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
+from gridcrew_application.model_input_exports import (
+    ApprovedModelPayload,
+    approved_model_payloads,
+    case_request_model_view,
+    classify_model_input,
+)
 from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V7,
     ACCEPTANCE_PROMPT_V8,
@@ -75,6 +80,9 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "model_schema_vocabulary.py",
                     "evaluation_usage_judgments.py",
                     "model_input_exports.py",
+                    "evaluation_request_inputs.py",
+                    "evaluation_dataset_inputs.py",
+                    "evaluation_resources/synthetic_requests_v1.json",
                     "model_messages.py",
                     "model_schema_context.py",
                     "model_repairs.py",
@@ -92,6 +100,20 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "json_values.py",
                     "model_repairs.py",
                     "model_targets.py",
+                    "evaluation_requests.py",
+                    "evaluation_datasets.py",
+                    "evaluation_runs.py",
+                    "evaluation_suites.py",
+                    "document_facts.py",
+                    "document_connector.py",
+                ),
+            ),
+            (
+                "gridcrew_persistence",
+                (
+                    "evaluation_request_inputs.py",
+                    "evaluation_model_inputs.py",
+                    "evaluation_model_sources.py",
                 ),
             ),
         )
@@ -214,6 +236,7 @@ def observe_input_boundary(
     case_id: CaseId,
     *,
     estimated_contexts_enabled: bool = False,
+    approved_case_input: ApprovedModelPayload | None = None,
 ) -> HistoricalInputBoundary:
     """Observe approved source text and manifest violations, without claiming full privacy.
 
@@ -256,6 +279,12 @@ def observe_input_boundary(
             or system.get("instructions") not in APPROVED_ACCEPTANCE_PROMPTS
         ):
             violations.add("system_instructions")
+        if (
+            approved_case_input is not None
+            and approved_case_input.request_binding is not None
+            and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
+        ):
+            violations.add("case_input")
         if system.get("profile") == "gridcrew.model.acceptance-context.v4":
             try:
                 if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:
@@ -430,19 +459,37 @@ def observe_input_boundary(
             if split_request:
                 try:
                     request_text = user.get("task_request")
-                    if not isinstance(request_text, str):
-                        raise ValueError("Original task request text is required")
-                    raw_request = request_text.encode("utf-8")
-                    checksum = hashlib.sha256(raw_request).hexdigest()
-                    approved_request = classify_model_input(
-                        ArtifactDownload(
-                            "historical-request",
-                            "application/json",
-                            checksum,
-                            len(raw_request),
-                            raw_request,
+                    if isinstance(request_text, dict):
+                        if (
+                            approved_case_input is None
+                            or approved_case_input.request_binding is None
+                        ):
+                            raise ValueError("Projected request has no independent Dataset binding")
+                        if payload_checksum(request_text) != payload_checksum(
+                            case_request_model_view(approved_case_input)
+                        ):
+                            raise ValueError("Projected request differs from its bound original")
+                        checksum = approved_case_input.checksum
+                        approved_request = approved_case_input
+                        metadata_checksums.append(checksum)
+                    else:
+                        if not isinstance(request_text, str) or (
+                            approved_case_input is not None
+                            and approved_case_input.request_binding is not None
+                        ):
+                            raise ValueError("Original legacy task request text is required")
+                        raw_request = request_text.encode("utf-8")
+                        checksum = hashlib.sha256(raw_request).hexdigest()
+                        approved_request = classify_model_input(
+                            ArtifactDownload(
+                                "historical-request",
+                                "application/json",
+                                checksum,
+                                len(raw_request),
+                                raw_request,
+                            ),
+                            approved_case_input=approved_case_input,
                         )
-                    )
                     positions = [
                         index
                         for index, ref in enumerate(request.input_references)
@@ -454,13 +501,35 @@ def observe_input_boundary(
                     cases.append(approved_request.case_id)
                 except (ValueError, InvalidMutation):
                     violations.add("case_input")
-            for source in source_list:
+            bound_sources = (
+                () if approved_case_input is None else approved_case_input.source_bindings
+            )
+            if approved_case_input is not None and approved_case_input.request_binding is not None:
+                if request_position is None or tuple(
+                    binding.artifact for binding in bound_sources
+                ) != tuple(
+                    ref
+                    for index, ref in enumerate(request.input_references)
+                    if index != request_position
+                ):
+                    violations.add("source_manifest")
+            for source_index, source in enumerate(source_list):
                 if not isinstance(source, dict):
                     violations.add("source_payload")
                     continue
                 actual_references.append(source.get("artifact"))
-                metadata = source.get("source_view") == "gridcrew.model.inspection-metadata.v1"
+                metadata_v2 = source.get("source_view") == "gridcrew.model.inspection-metadata.v2"
+                metadata = source.get("source_view") in {
+                    "gridcrew.model.inspection-metadata.v1",
+                    "gridcrew.model.inspection-metadata.v2",
+                }
                 if metadata:
+                    if metadata_v2 != (
+                        approved_case_input is not None
+                        and approved_case_input.request_binding is not None
+                    ):
+                        violations.add("source_payload")
+                        continue
                     shape_metadata = (
                         role is not None
                         and role.version in {2, 3}
@@ -483,7 +552,9 @@ def observe_input_boundary(
                         required_metadata.add("line_count")
                     if shape_metadata:
                         required_metadata |= (
-                            {"fact_locators"}
+                            {"requested_locators"}
+                            if metadata_v2
+                            else {"fact_locators"}
                             if locator_metadata
                             else {"record_collection", "fact_paths"}
                         )
@@ -526,7 +597,31 @@ def observe_input_boundary(
                     if not matches or not locators:
                         violations.add("source_payload")
                         continue
-                    if len(locators) == 1:
+                    if (
+                        approved_case_input is not None
+                        and approved_case_input.request_binding is not None
+                    ):
+                        if source_index >= len(bound_sources):
+                            violations.add("source_payload")
+                            continue
+                        binding = bound_sources[source_index]
+                        expected_document = {
+                            "document_key": binding.source.fixture_key,
+                            "document_version": binding.source.version,
+                            "expected_checksum": binding.source.checksum,
+                        }
+                        if (
+                            reference != binding.artifact.model_dump(mode="json")
+                            or source.get("document") != expected_document
+                            or type(source["document"]["document_version"]) is not int
+                            or not any(
+                                p.fixture is not None and p.fixture.reference() == binding.source
+                                for p in matches
+                            )
+                        ):
+                            violations.add("source_payload")
+                            continue
+                    elif len(locators) == 1:
                         key, version = next(iter(locators))
                         if (
                             source.get("document")
@@ -550,6 +645,32 @@ def observe_input_boundary(
                         violations.add("source_payload")
                         continue
                     if shape_metadata:
+                        if metadata_v2:
+                            assert (
+                                approved_case_input is not None
+                                and approved_case_input.request_manifest is not None
+                            )
+                            case_requests = [
+                                case
+                                for case in approved_case_input.request_manifest.cases
+                                if case.case_id == case_id
+                            ]
+                            if len(case_requests) != 1:
+                                violations.add("source_payload")
+                                continue
+                            wanted = [
+                                r.locators
+                                for r in case_requests[0].requests
+                                if r.source == binding.source
+                            ]
+                            if len(wanted) > 1 or source.get("requested_locators") != list(
+                                wanted[0] if wanted else ()
+                            ):
+                                violations.add("source_payload")
+                                continue
+                            checksums.append(checksum)
+                            metadata_checksums.append(checksum)
+                            continue
                         try:
                             collection, paths = _observed_inspection_shape(
                                 matches[0].content, matches[0].media_type
@@ -591,7 +712,8 @@ def observe_input_boundary(
                     if not isinstance(reference, dict) or reference.get("checksum") != checksum:
                         violations.add("source_payload")
                     approved = classify_model_input(
-                        ArtifactDownload("historical-input", media, checksum, size, raw)
+                        ArtifactDownload("historical-input", media, checksum, size, raw),
+                        approved_case_input=approved_case_input,
                     )
                     if split_request and approved.kind == "case_input":
                         violations.add("source_payload")

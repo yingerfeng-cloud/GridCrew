@@ -19,6 +19,7 @@ from gridcrew_application import (
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import ModelContextProfile, ModelMessageComposer
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.model_schema_context import validate_fragment_context
@@ -47,6 +48,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads
+from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
 from gridcrew_persistence.historical_model_revisions import HistoricalModelRevisions
 from gridcrew_persistence.model_input_evidence import (
     ESTIMATED_KIND,
@@ -107,6 +109,7 @@ class SqlEvaluationMessageSources:
                     "historical_model_revisions.py",
                     "evaluation_model_inputs.py",
                     "evaluation_model_sources.py",
+                    "evaluation_request_inputs.py",
                     "task_agent_handoffs.py",
                     "task_agent_review_sources.py",
                     "task_agent_review_facts.py",
@@ -315,6 +318,7 @@ class SqlEvaluationMessageSources:
         revisions = await self._revisions.read(session, subject, request, native, attempt.sent_at)
         sources = []
         artifacts = []
+        approved_case_input: ApprovedModelPayload | None = None
         for reference in request.input_references:
             artifact = await self._artifacts.get_artifact(subject, reference.artifact_id)
             if (artifact.tenant_id, artifact.organization_id, artifact.workspace_id) != (
@@ -330,6 +334,18 @@ class SqlEvaluationMessageSources:
             )
             if value.checksum != reference.checksum:
                 raise InvalidMutation("Historical message source differs from its original version")
+            approved = await classify_task_model_input(
+                session,
+                subject.tenant_id,
+                request.context.owner_id,
+                reference,
+                value,
+                historical=True,
+            )
+            if approved.request_binding is not None:
+                if approved_case_input is not None:
+                    raise InvalidMutation("Historical message has more than one bound v2 request")
+                approved_case_input = approved
             artifacts.append(artifact)
             sources.append(value)
         rebuilt = composer.compose(
@@ -339,6 +355,7 @@ class SqlEvaluationMessageSources:
             tuple(sources),
             revisions=revisions.revisions,
             context_profile=cast(ModelContextProfile, profile),
+            approved_case_input=approved_case_input,
         )
         repair_refs = [v for v in repairs if (v.call_id, v.attempt) == (call_id, attempt.number)]
         repair_id = None
@@ -383,6 +400,22 @@ class SqlEvaluationMessageSources:
                 != value
             ):
                 raise InvalidMutation("Historical message Artifact changed during reconstruction")
+            if (
+                approved_case_input is not None
+                and reference.checksum == approved_case_input.checksum
+            ):
+                current_approved = await classify_task_model_input(
+                    session,
+                    subject.tenant_id,
+                    request.context.owner_id,
+                    reference,
+                    value,
+                    historical=True,
+                )
+                if current_approved != approved_case_input:
+                    raise InvalidMutation(
+                        "Historical Dataset request binding changed during reconstruction"
+                    )
         rebuilt_hash = hashlib.sha256(rebuilt).hexdigest()
         return HistoricalModelMessage.model_validate(
             {
@@ -395,6 +428,20 @@ class SqlEvaluationMessageSources:
                         "sources": [r.model_dump(mode="json") for r in request.input_references],
                         "revisions": revisions.checksum,
                         "repair": repair_hash,
+                        **(
+                            {
+                                "dataset_request": approved_case_input.request_binding.model_dump(
+                                    mode="json"
+                                ),
+                                "request_sources": [
+                                    binding.model_dump(mode="json")
+                                    for binding in approved_case_input.source_bindings
+                                ],
+                            }
+                            if approved_case_input is not None
+                            and approved_case_input.request_binding is not None
+                            else {}
+                        ),
                     }
                 ),
                 "repair_evidence_id": repair_id,
