@@ -338,10 +338,15 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
             assert len(original) == len(trigger_rows) == 2
             old, new = MIGRATION.original_bodies(), MIGRATION.updated_bodies()
             latest = import_module("migrations.versions.0071_m3_source_shape_suite")
+            head = import_module("migrations.versions.0072_m3_observer_source_suite")
+            assert head.original_body() == latest.updated_body()
             assert {row.proname: row.prosrc for row in original} == {
                 **new,
-                latest.FUNCTION: latest.updated_body(),
+                head.FUNCTION: head.updated_body(),
             }
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(head.FUNCTION, head.updated_body(), head.original_body())
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     latest.FUNCTION, latest.updated_body(), latest.original_body()

@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0071_m3_source_shape_suite")
 PREVIOUS = import_module("migrations.versions.0070_m3_role_catalog_v2")
@@ -23,7 +22,6 @@ def test_only_the_fifth_exact_usage_source_is_added_to_the_complete_previous_gua
     assert old == PREVIOUS.updated_suite_body()
     assert MIGRATION.OLD_CHECK == PREVIOUS.NEW_CHECK
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     assert MIGRATION.NEW_CODE == (
         "ebc31d309ddede9ea7f19560533d797d66d2346f5542a0a6e7bb8c6bc71c1767"
     )

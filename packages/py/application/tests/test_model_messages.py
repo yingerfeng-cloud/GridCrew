@@ -13,6 +13,7 @@ from gridcrew_application.model_messages import (
     CompiledModelOutput,
     ModelMessageComposer,
     acceptance_prompt_definition,
+    inspection_fact_locators,
     inspection_source_shape,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
@@ -84,6 +85,113 @@ def test_v7_prompt_pin_keeps_general_source_plan_and_bounded_fact_guidance() -> 
     ):
         assert required in definition.instructions
     assert "N04" not in definition.instructions and "S07" not in definition.instructions
+
+
+def test_v8_pin_separates_request_and_business_sources_without_changing_the_schema() -> None:
+    definition = acceptance_prompt_definition(version=8)
+    assert len(definition.instructions.encode()) == 1505
+    assert payload_checksum(definition.model_dump(mode="json")) == (
+        "293132e0233b2ff641ba096ca8b66ecc8b07e9f808ea2536e4a8acfdd8000af7"
+    )
+    for required in (
+        "单行紧凑JSON",
+        "判别kind须保留",
+        "task_request",
+        "selected_skill",
+        "不得null或省略",
+        "真实发布Tool",
+        "proposed_actions",
+        "preview",
+        "fact_locators",
+    ):
+        assert required in definition.instructions
+    assert "S09" not in definition.instructions and "N07" not in definition.instructions
+
+
+@pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
+@pytest.mark.parametrize("request_last", [False, True])
+def test_v8_moves_only_original_request_text_out_of_copyable_business_sources(
+    role: str,
+    request_last: bool,
+) -> None:
+    f = MessageFixture(role)
+    original_sources = f.sources
+    if request_last:
+        f.sources = tuple(reversed(f.sources))
+        f.references = tuple(reversed(f.references))
+    snapshot = f.prompt.snapshot.model_copy(
+        update={"definition": acceptance_prompt_definition(version=8)}
+    )
+    f.prompt = RuntimePolicyVersionRecord(
+        snapshot, payload_checksum(snapshot.model_dump(mode="json"))
+    )
+    f.rebind()
+    before = f.request.model_dump(mode="json"), tuple(s.content for s in f.sources)
+    frames = json.loads(f.compose())
+    system, user = [json.loads(frame["content"]) for frame in frames]
+    assert set(user) == {"task_request", "sources"}
+    assert user["task_request"].encode() == original_sources[0].content
+    assert len(user["sources"]) == 1
+    assert user["sources"][0]["content_utf8"].encode() == original_sources[1].content
+    assert user["sources"][0]["artifact"] == f.references[0 if request_last else 1].model_dump(
+        mode="json"
+    )
+    assert "artifact" not in json.loads(user["task_request"])
+    assert json.loads(system["output_json_schema"]) == json.loads(f.validator.schema_bytes)
+    assert before == (f.request.model_dump(mode="json"), tuple(s.content for s in f.sources))
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ({"records": []}, ["$record_count"]),
+        ({"records": [{"value": "private-value"}]}, ["$record_count", "records.0.value"]),
+        ([{"value": "private-value"}], ["$record_count", "0.value"]),
+        ({"value": "private-value"}, ["value"]),
+        ({"records": 4}, ["records"]),
+        ({"literal.dot": "private-value"}, ["$sha256"]),
+        (None, ["$sha256"]),
+    ],
+)
+def test_v8_fact_locators_identify_real_structure_without_returning_fact_values(
+    value: object,
+    expected: list[str],
+) -> None:
+    from gridcrew_contracts.document_facts import DocumentFactsInput
+
+    raw = json.dumps(value).encode()
+    source = ArtifactDownload(
+        "offline", "application/json", hashlib.sha256(raw).hexdigest(), len(raw), raw
+    )
+    locators = inspection_fact_locators(source)
+    assert locators == expected
+    assert "private-value" not in json.dumps(locators)
+    typed = DocumentFactsInput.model_validate_json(
+        json.dumps(
+            {
+                "document": {
+                    "document_key": "offline",
+                    "document_version": 1,
+                    "expected_checksum": source.checksum,
+                },
+                "locators": locators,
+            }
+        ),
+        strict=True,
+    )
+    assert list(typed.locators) == locators and source.content == raw
+
+
+def test_v8_locators_reserve_one_of_sixteen_slots_for_count_and_handle_plain_text() -> None:
+    raw = json.dumps({"records": [{f"k{i:02}": "private-value" for i in range(40)}]}).encode()
+    source = ArtifactDownload(
+        "offline", "application/json", hashlib.sha256(raw).hexdigest(), len(raw), raw
+    )
+    assert inspection_fact_locators(source) == [
+        "$record_count",
+        *[f"records.0.k{i:02}" for i in range(15)],
+    ]
+    assert inspection_fact_locators(replace(source, media_type="text/plain")) == ["$sha256"]
 
 
 @pytest.mark.parametrize(

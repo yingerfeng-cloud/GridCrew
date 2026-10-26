@@ -44,6 +44,7 @@ from gridcrew_application.historical_model_authorization import (
 from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
 from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V7,
+    ACCEPTANCE_PROMPT_V8,
     APPROVED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
     new_publication_proposal,
@@ -338,7 +339,9 @@ def observe_input_boundary(
                 != acceptance_semantic_catalog_checksum(version=2)
             ):
                 violations.add("system_instructions")
-        if not {"sources"} <= set(user) <= {"sources", "input_revisions"}:
+        split_request = system.get("instructions") == ACCEPTANCE_PROMPT_V8
+        required_user = {"sources", "task_request"} if split_request else {"sources"}
+        if not required_user <= set(user) <= required_user | {"input_revisions"}:
             violations.add("user_fields")
         source_list = user.get("sources")
         if not isinstance(source_list, list) or len(source_list) > 32:
@@ -346,6 +349,35 @@ def observe_input_boundary(
         else:
             actual_references = []
             cases = []
+            request_position = None
+            request_checksum = None
+            if split_request:
+                try:
+                    request_text = user.get("task_request")
+                    if not isinstance(request_text, str):
+                        raise ValueError("Original task request text is required")
+                    raw_request = request_text.encode("utf-8")
+                    checksum = hashlib.sha256(raw_request).hexdigest()
+                    approved_request = classify_model_input(
+                        ArtifactDownload(
+                            "historical-request",
+                            "application/json",
+                            checksum,
+                            len(raw_request),
+                            raw_request,
+                        )
+                    )
+                    positions = [
+                        index
+                        for index, ref in enumerate(request.input_references)
+                        if ref.checksum == checksum
+                    ]
+                    if approved_request.kind != "case_input" or len(positions) != 1:
+                        raise ValueError("Task request must match one original case reference")
+                    request_position, request_checksum = positions[0], checksum
+                    cases.append(approved_request.case_id)
+                except (ValueError, InvalidMutation):
+                    violations.add("case_input")
             for source in source_list:
                 if not isinstance(source, dict):
                     violations.add("source_payload")
@@ -357,8 +389,10 @@ def observe_input_boundary(
                         role is not None
                         and role.version == 2
                         and role.key == "file_verify"
-                        and system.get("instructions") == ACCEPTANCE_PROMPT_V7
+                        and system.get("instructions")
+                        in {ACCEPTANCE_PROMPT_V7, ACCEPTANCE_PROMPT_V8}
                     )
+                    locator_metadata = shape_metadata and split_request
                     required_metadata = {
                         "artifact",
                         "media_type",
@@ -367,7 +401,11 @@ def observe_input_boundary(
                         "raw_content_exported",
                     }
                     if shape_metadata:
-                        required_metadata |= {"record_collection", "fact_paths"}
+                        required_metadata |= (
+                            {"fact_locators"}
+                            if locator_metadata
+                            else {"record_collection", "fact_paths"}
+                        )
                     if (
                         role is None
                         or role.version != 2
@@ -428,11 +466,17 @@ def observe_input_boundary(
                         except ValueError:
                             violations.add("source_payload")
                             continue
-                        if (
-                            type(source.get("record_collection")) is not bool
-                            or source["record_collection"] is not collection
-                            or source.get("fact_paths") != paths
-                        ):
+                        expected_locators = (["$record_count"] if collection else []) + paths
+                        shape_differs = (
+                            source.get("fact_locators") != (expected_locators or ["$sha256"])
+                            if locator_metadata
+                            else (
+                                type(source.get("record_collection")) is not bool
+                                or source["record_collection"] is not collection
+                                or source.get("fact_paths") != paths
+                            )
+                        )
+                        if shape_differs:
                             violations.add("source_payload")
                             continue
                     checksums.append(checksum)
@@ -458,6 +502,9 @@ def observe_input_boundary(
                     approved = classify_model_input(
                         ArtifactDownload("historical-input", media, checksum, size, raw)
                     )
+                    if split_request and approved.kind == "case_input":
+                        violations.add("source_payload")
+                        continue
                     if (
                         role is not None
                         and role.version == 2
@@ -471,6 +518,12 @@ def observe_input_boundary(
                 checksums.append(checksum)
                 if approved.kind == "case_input":
                     cases.append(approved.case_id)
+            if request_position is not None and request_checksum is not None:
+                actual_references.insert(
+                    request_position,
+                    request.input_references[request_position].model_dump(mode="json"),
+                )
+                checksums.insert(request_position, request_checksum)
             if actual_references != [r.model_dump(mode="json") for r in request.input_references]:
                 violations.add("source_manifest")
             if cases != [case_id]:

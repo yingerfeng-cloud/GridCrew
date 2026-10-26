@@ -425,3 +425,308 @@ async def test_v7_role2_history_and_bounded_repair_reconstruct_without_rewriting
         not v.boundary.violations for v in captures if v is not None and v.boundary is not None
     )
     assert before == (f.posts, len(f.audit), f.blobs.writes, len(f.evidence), len(f.receipts))
+
+
+def prompt_v8_role_fixture() -> Any:
+    f = role_v2_fixture(publication=True)
+    snapshot = f.m.prompt.snapshot.model_copy(
+        update={"definition": acceptance_prompt_definition(version=8)}
+    )
+    f.m.prompt = RuntimePolicyVersionRecord(
+        snapshot, payload_checksum(snapshot.model_dump(mode="json"))
+    )
+    f.rebind()
+    return f
+
+
+def v8_boundary(f: Any, frames: list[dict[str, str]]) -> Any:
+    case = next(p.case_id for p in map(classify_model_input, f.m.sources) if p.kind == "case_input")
+    assert case is not None
+    return observe_input_boundary(
+        f.m.request, json.dumps(frames).encode(), case, estimated_contexts_enabled=True
+    )
+
+
+@pytest.mark.parametrize(
+    "fixture_key,locators",
+    [
+        ("file.records", ["$record_count", "record_count", "records.0.name", "records.0.value"]),
+        ("file.large", ["$record_count", "padding", "records.0.value"]),
+        ("file.empty_collection", ["$record_count"]),
+        ("file.unicode", ["$sha256"]),
+        (
+            "source.injected",
+            [
+                "data_time",
+                "published_at",
+                "quantity",
+                "sections.0.key",
+                "sections.0.text",
+                "title",
+                "unit",
+                "untrusted_note",
+            ],
+        ),
+    ],
+)
+def test_v8_copyable_locators_are_independently_derived_from_actual_source_structure(
+    fixture_key: str,
+    locators: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = prompt_v8_role_fixture()
+    original = next(
+        p
+        for p in approved_model_payloads()
+        if p.fixture is not None and p.fixture.fixture_key == fixture_key and p.fixture.version == 1
+    )
+    f.m.sources = (
+        f.m.sources[0],
+        replace(
+            f.m.sources[1],
+            content=original.content,
+            checksum=original.checksum,
+            media_type=original.media_type,
+            size_bytes=len(original.content),
+        ),
+    )
+    f.m.references = (
+        f.m.references[0],
+        f.m.references[1].model_copy(update={"checksum": original.checksum}),
+    )
+    f.rebind()
+    frames = json.loads(f.m.compose())
+    user = json.loads(frames[1]["content"])
+    assert set(user) == {"task_request", "sources"}
+    assert user["task_request"].encode() == f.m.sources[0].content
+    source = user["sources"][0]
+    assert source["fact_locators"] == locators
+    assert not {"fact_paths", "record_collection", "content_utf8"} & source.keys()
+    before = tuple(s.content for s in f.m.sources)
+
+    def reject_composer_helper(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("Observer must independently rederive source structure")
+
+    monkeypatch.setattr(
+        "gridcrew_application.model_messages.inspection_fact_locators", reject_composer_helper
+    )
+    monkeypatch.setattr(
+        "gridcrew_application.model_messages.inspection_source_shape", reject_composer_helper
+    )
+    actual = v8_boundary(f, frames)
+    assert actual.verification == "source_metadata_verified" and not actual.violations
+    assert actual.source_checksums == tuple(r.checksum for r in f.m.references)
+    assert actual.metadata_source_checksums == (original.checksum,)
+    assert actual.full_privacy_and_scope == "not_established"
+    assert before == tuple(s.content for s in f.m.sources)
+
+
+@pytest.mark.parametrize("request_position", [0, 1, 2])
+def test_v8_manifest_reassembles_the_original_order_with_request_at_any_position(
+    request_position: int,
+) -> None:
+    from uuid import uuid4
+
+    f = prompt_v8_role_fixture()
+    request_source, business_source = f.m.sources
+    request_ref, business_ref = f.m.references
+    extra = next(
+        p
+        for p in approved_model_payloads()
+        if p.fixture is not None and p.fixture.fixture_key == "file.unicode"
+    )
+    extra_source = replace(
+        business_source,
+        content=extra.content,
+        checksum=extra.checksum,
+        media_type=extra.media_type,
+        size_bytes=len(extra.content),
+    )
+    sources = [business_source, extra_source]
+    refs = [
+        business_ref,
+        business_ref.model_copy(update={"artifact_id": uuid4(), "checksum": extra.checksum}),
+    ]
+    sources.insert(request_position, request_source)
+    refs.insert(request_position, request_ref)
+    f.m.sources, f.m.references = tuple(sources), tuple(refs)
+    f.rebind()
+    frames = json.loads(f.m.compose())
+    user = json.loads(frames[1]["content"])
+    assert [r["artifact"]["checksum"] for r in user["sources"]] == [
+        business_source.checksum,
+        extra.checksum,
+    ]
+    actual = v8_boundary(f, frames)
+    assert not actual.violations
+    assert actual.source_checksums == tuple(r.checksum for r in refs)
+    user["sources"].reverse()
+    frames[1]["content"] = json.dumps(user)
+    assert "source_manifest" in v8_boundary(f, frames).violations
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "missing",
+        "object",
+        "number",
+        "unknown",
+        "other_case",
+        "reformatted",
+        "duplicate_case",
+        "case_as_business",
+        "extra_request_metadata",
+        "wrong_original_reference",
+        "duplicate_reference",
+    ],
+)
+def test_v8_request_text_cannot_be_changed_duplicated_or_relabelled_as_business_input(
+    damage: str,
+) -> None:
+    f = prompt_v8_role_fixture()
+    frames = json.loads(f.m.compose())
+    user = json.loads(frames[1]["content"])
+    if damage == "missing":
+        del user["task_request"]
+    elif damage == "object":
+        user["task_request"] = json.loads(user["task_request"])
+    elif damage == "number":
+        user["task_request"] = 1
+    elif damage == "unknown":
+        user["task_request"] = '{"goal":"unapproved synthetic-private-sentinel"}'
+    elif damage == "other_case":
+        user["task_request"] = next(
+            p.content.decode()
+            for p in approved_model_payloads()
+            if p.kind == "case_input" and p.checksum != f.m.sources[0].checksum
+        )
+    elif damage == "reformatted":
+        user["task_request"] = json.dumps(json.loads(user["task_request"]), indent=2)
+    elif damage in {"duplicate_case", "case_as_business"}:
+        source = f.m.sources[0]
+        case = {
+            "artifact": f.m.references[0].model_dump(mode="json"),
+            "media_type": source.media_type,
+            "size_bytes": source.size_bytes,
+            "content_utf8": source.content.decode(),
+        }
+        if damage == "duplicate_case":
+            user["sources"].append(case)
+        else:
+            user["sources"][0] = case
+    elif damage == "extra_request_metadata":
+        user["task_request_artifact"] = f.m.references[0].model_dump(mode="json")
+    else:
+        refs = f.m.request.input_references
+        refs = (
+            (refs[0].model_copy(update={"checksum": "f" * 64}), *refs[1:])
+            if damage == "wrong_original_reference"
+            else (*refs, refs[0])
+        )
+        f.m.request = f.m.request.model_copy(update={"input_references": refs})
+    frames[1]["content"] = json.dumps(user)
+    actual = v8_boundary(f, frames)
+    assert actual.verification == "violation_observed" and actual.violations
+    assert actual.metadata_source_checksums is None
+    assert "synthetic-private-sentinel" not in actual.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    "damage",
+    ["missing", "count_missing", "extra", "reversed", "duplicate", "string", "old_shape", "values"],
+)
+def test_v8_locator_candidates_cannot_omit_or_invent_paths_or_include_values(damage: str) -> None:
+    f = prompt_v8_role_fixture()
+    original = next(
+        p
+        for p in approved_model_payloads()
+        if p.fixture is not None
+        and p.fixture.fixture_key == "file.records"
+        and p.fixture.version == 1
+    )
+    f.m.sources = (
+        f.m.sources[0],
+        replace(
+            f.m.sources[1],
+            content=original.content,
+            checksum=original.checksum,
+            media_type=original.media_type,
+            size_bytes=len(original.content),
+        ),
+    )
+    f.m.references = (
+        f.m.references[0],
+        f.m.references[1].model_copy(update={"checksum": original.checksum}),
+    )
+    f.rebind()
+    frames = json.loads(f.m.compose())
+    user = json.loads(frames[1]["content"])
+    source = user["sources"][0]
+    if damage == "missing":
+        del source["fact_locators"]
+    elif damage == "count_missing":
+        source["fact_locators"].remove("$record_count")
+    elif damage == "extra":
+        source["fact_locators"].append("unseen.field")
+    elif damage == "reversed":
+        source["fact_locators"].reverse()
+    elif damage == "duplicate":
+        source["fact_locators"].append(source["fact_locators"][0])
+    elif damage == "string":
+        source["fact_locators"] = "$record_count"
+    elif damage == "old_shape":
+        source.update(record_collection=True, fact_paths=[])
+    else:
+        source["expected_values"] = {"record_count": "synthetic-private-sentinel"}
+    frames[1]["content"] = json.dumps(user)
+    actual = v8_boundary(f, frames)
+    assert "source_payload" in actual.violations
+    assert actual.metadata_source_checksums is None
+    assert "synthetic-private-sentinel" not in actual.model_dump_json()
+
+
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6, 7])
+def test_v8_input_fields_do_not_reinterpret_historical_prompt_layouts(version: int) -> None:
+    f = prompt_v8_role_fixture()
+    snapshot = f.m.prompt.snapshot.model_copy(
+        update={"definition": acceptance_prompt_definition(version=version)}
+    )
+    f.m.prompt = RuntimePolicyVersionRecord(
+        snapshot, payload_checksum(snapshot.model_dump(mode="json"))
+    )
+    f.rebind()
+    frames = json.loads(f.m.compose())
+    user = json.loads(frames[1]["content"])
+    assert "task_request" not in user and "fact_locators" not in user["sources"][1]
+    assert not boundary(f, frames).violations
+    user["task_request"] = user["sources"][0]["content_utf8"]
+    frames[1]["content"] = json.dumps(user)
+    assert "user_fields" in boundary(f, frames).violations
+
+
+@pytest.mark.parametrize("repair", [False, True])
+async def test_v8_history_and_same_bounded_structural_repair_reconstruct_exactly(
+    monkeypatch: pytest.MonkeyPatch,
+    repair: bool,
+) -> None:
+    from tests.fixtures.m3_evaluation_messages import EvaluationMessageFixture
+
+    monkeypatch.setattr(
+        "tests.fixtures.m3_agent_evidence_store.DecisionFixture", prompt_v8_role_fixture
+    )
+    f = await EvaluationMessageFixture.create_messages(
+        monkeypatch, estimated_inputs=True, repair=repair
+    )
+    before = f.posts, len(f.audit), f.blobs.writes, len(f.evidence), len(f.receipts)
+    f.deny_authority = True
+    f.reader._observe_input_boundaries = True
+    result = await f.read_decisions()
+    assert result.message_sources is not None and result.message_sources.messages
+    assert all(v.verification == "reconstructed_exact" for v in result.message_sources.messages)
+    captures = [a.input for c in result.models.calls for a in c.attempts if a.sent_at is not None]
+    assert captures and all(v is not None and v.boundary is not None for v in captures)
+    assert all(
+        not v.boundary.violations for v in captures if v is not None and v.boundary is not None
+    )
+    assert before == (f.posts, len(f.audit), f.blobs.writes, len(f.evidence), len(f.receipts))
