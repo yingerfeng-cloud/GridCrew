@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
@@ -25,6 +26,7 @@ from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_repairs import STRUCTURAL_REASONS
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_domain.assembly import payload_checksum
+from pydantic import JsonValue
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.acceptance_decisions import (
@@ -41,6 +43,7 @@ from gridcrew_application.historical_model_authorization import (
 )
 from gridcrew_application.model_input_exports import approved_model_payloads, classify_model_input
 from gridcrew_application.model_messages import (
+    ACCEPTANCE_PROMPT_V7,
     APPROVED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
     new_publication_proposal,
@@ -160,6 +163,36 @@ def _object(value: object) -> Mapping[str, object]:
     if not isinstance(parsed, dict):
         raise ValueError("bounded encoded object required")
     return parsed
+
+
+def _observed_inspection_shape(content: bytes, media_type: str) -> tuple[bool, list[str]]:
+    """Independently derive a bounded sample from the approved original bytes."""
+    if media_type != "application/json":
+        return False, []
+    parsed = decode_json(content, max_bytes=65536)
+    collection = isinstance(parsed, list) or (
+        isinstance(parsed, dict) and isinstance(parsed.get("records"), list)
+    )
+    paths: list[str] = []
+    pending: list[tuple[JsonValue, tuple[str, ...]]] = [(parsed, ())]
+    while pending and len(paths) < 15:
+        item, segments = pending.pop()
+        path = ".".join(segments)
+        if len(segments) > 16 or len(path) > 128:
+            continue
+        if isinstance(item, dict):
+            # Reverse the stack order to inspect valid object keys in sorted order.
+            pending.extend(
+                (item[key], (*segments, key))
+                for key in sorted(item, reverse=True)
+                if re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_-]*", key)
+            )
+        elif isinstance(item, list):
+            if item:
+                pending.append((item[0], (*segments, "0")))
+        elif path:
+            paths.append(path)
+    return collection, paths
 
 
 def observe_input_boundary(
@@ -320,26 +353,26 @@ def observe_input_boundary(
                 actual_references.append(source.get("artifact"))
                 metadata = source.get("source_view") == "gridcrew.model.inspection-metadata.v1"
                 if metadata:
+                    shape_metadata = (
+                        role is not None
+                        and role.version == 2
+                        and role.key == "file_verify"
+                        and system.get("instructions") == ACCEPTANCE_PROMPT_V7
+                    )
+                    required_metadata = {
+                        "artifact",
+                        "media_type",
+                        "size_bytes",
+                        "source_view",
+                        "raw_content_exported",
+                    }
+                    if shape_metadata:
+                        required_metadata |= {"record_collection", "fact_paths"}
                     if (
                         role is None
                         or role.version != 2
                         or role.key != "file_verify"
-                        or not {
-                            "artifact",
-                            "media_type",
-                            "size_bytes",
-                            "source_view",
-                            "raw_content_exported",
-                        }
-                        <= set(source)
-                        <= {
-                            "artifact",
-                            "media_type",
-                            "size_bytes",
-                            "source_view",
-                            "raw_content_exported",
-                            "document",
-                        }
+                        or not required_metadata <= set(source) <= required_metadata | {"document"}
                         or source.get("raw_content_exported") is not False
                         or not isinstance(source.get("artifact"), dict)
                         or type(source.get("size_bytes")) is not int
@@ -387,6 +420,21 @@ def observe_input_boundary(
                     elif "document" in source:
                         violations.add("source_payload")
                         continue
+                    if shape_metadata:
+                        try:
+                            collection, paths = _observed_inspection_shape(
+                                matches[0].content, matches[0].media_type
+                            )
+                        except ValueError:
+                            violations.add("source_payload")
+                            continue
+                        if (
+                            type(source.get("record_collection")) is not bool
+                            or source["record_collection"] is not collection
+                            or source.get("fact_paths") != paths
+                        ):
+                            violations.add("source_payload")
+                            continue
                     checksums.append(checksum)
                     metadata_checksums.append(checksum)
                     continue

@@ -337,7 +337,19 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
             )
             assert len(original) == len(trigger_rows) == 2
             old, new = MIGRATION.original_bodies(), MIGRATION.updated_bodies()
-            assert {row.proname: row.prosrc for row in original} == new
+            latest = import_module("migrations.versions.0071_m3_source_shape_suite")
+            assert {row.proname: row.prosrc for row in original} == {
+                **new,
+                latest.FUNCTION: latest.updated_body(),
+            }
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    latest.FUNCTION, latest.updated_body(), latest.original_body()
+                )
+            )
+            historical = (await c.execute(catalog)).all()
+            assert [row[:-1] for row in historical] == [row[:-1] for row in original]
+            assert {row.proname: row.prosrc for row in historical} == new
             for name in reversed(old):
                 await c.exec_driver_sql(HELPER.replacement_sql(name, new[name], old[name]))
             reverted = (await c.execute(catalog)).all()
@@ -346,12 +358,12 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
             assert (await c.execute(triggers)).all() == trigger_rows
             for name in old:
                 await c.exec_driver_sql(HELPER.replacement_sql(name, old[name], new[name]))
-            assert (await c.execute(catalog)).all() == original
+            assert (await c.execute(catalog)).all() == historical
             for name in old:
                 with pytest.raises(DBAPIError, match="Unexpected original"):
                     async with c.begin_nested():
                         await c.exec_driver_sql(HELPER.replacement_sql(name, old[name], new[name]))
-            assert (await c.execute(catalog)).all() == original
+            assert (await c.execute(catalog)).all() == historical
             assert (await c.execute(triggers)).all() == trigger_rows
             await c.rollback()
             assert (await c.execute(catalog)).all() == original

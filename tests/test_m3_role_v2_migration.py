@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.position_blueprints import platform_position_templates, template_blueprint
 
 MIGRATION = import_module("migrations.versions.0070_m3_role_catalog_v2")
@@ -49,11 +48,13 @@ def test_exact_v2_profiles_are_frozen_literals_and_keep_all_original_v1_profiles
     assert "gridcrew_application" not in code
 
 
-def test_suite_only_adds_the_exact_current_source_and_preserves_historical_pins() -> None:
+def test_suite_only_adds_the_exact_historical_role_source_and_preserves_older_pins() -> None:
     old, new = MIGRATION.original_suite_body(), MIGRATION.updated_suite_body()
     assert old == PREVIOUS.updated_body()
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == (
+        "b4650aa9d7700fa1213df539424b748ca3cad01381b23a1b8f2b1a8ccd239258"
+    )
     assert MIGRATION.NEW_CODE != MIGRATION.OLD_CODE
     assert new.count(MIGRATION.NEW_CODE) == 1
     assert re.sub(r",\s*'" + MIGRATION.NEW_CODE + "'", "", new) == old

@@ -44,12 +44,14 @@ LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 async def _use_0069_guard(connection: AsyncConnection) -> None:
     """Select the exact historical function within this caller's rollback transaction."""
-    current = import_module("migrations.versions.0070_m3_role_catalog_v2")
+    current = import_module("migrations.versions.0071_m3_source_shape_suite")
+    roles = import_module("migrations.versions.0070_m3_role_catalog_v2")
     actual = await connection.scalar(
         text("SELECT prosrc FROM pg_proc WHERE oid='gridcrew_suite_version_guard()'::regprocedure")
     )
-    assert actual == current.updated_suite_body()
-    assert current.original_suite_body() == MIGRATION.updated_body()
+    assert actual == current.updated_body()
+    assert current.original_body() == roles.updated_suite_body()
+    assert roles.original_suite_body() == MIGRATION.updated_body()
     await connection.exec_driver_sql(
         HELPER.replacement_sql(MIGRATION.FUNCTION, actual, MIGRATION.updated_body())
     )

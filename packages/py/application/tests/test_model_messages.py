@@ -13,9 +13,11 @@ from gridcrew_application.model_messages import (
     CompiledModelOutput,
     ModelMessageComposer,
     acceptance_prompt_definition,
+    inspection_source_shape,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_contracts.assembly import OutputContractReference
+from gridcrew_contracts.json_values import JsonShapeError
 from gridcrew_contracts.model_sending import ModelInputTokenCount
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -64,7 +66,74 @@ def test_v6_adds_only_frozen_general_disposition_and_file_fact_guidance() -> Non
     )
 
 
-@pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6])
+def test_v7_prompt_pin_keeps_general_source_plan_and_bounded_fact_guidance() -> None:
+    definition = acceptance_prompt_definition(version=7)
+    assert len(definition.instructions.encode()) == 1331
+    assert payload_checksum(definition.model_dump(mode="json")) == (
+        "76d6f51b8f7d4b054541a9fe398d0fd0aba75f474e2ebc8dcfa2ef48e59c9ec4"
+    )
+    for required in (
+        "selected_skill",
+        "case-input",
+        "request_input",
+        "request_approval",
+        "preview",
+        "fact_paths",
+        "record_collection=true",
+        "$record_count",
+    ):
+        assert required in definition.instructions
+    assert "N04" not in definition.instructions and "S07" not in definition.instructions
+
+
+@pytest.mark.parametrize(
+    "value,collection,paths",
+    [
+        ({"records": []}, True, []),
+        ({"records": 2}, False, ["records"]),
+        ([{"name": "secret"}, {"omitted": 2}], True, ["0.name"]),
+        ({"literal.dot": "secret", "$bad": 1, "a": {"b": 2}}, False, ["a.b"]),
+        (
+            {"z": {f"k{i:02}": "secret" for i in range(40)}},
+            False,
+            [f"z.k{i:02}" for i in range(15)],
+        ),
+        ({"k" * 128: "secret", "x" * 129: 1}, False, ["k" * 128]),
+    ],
+)
+def test_inspection_sample_bounds_paths_without_exporting_values(
+    value: object, collection: bool, paths: list[str]
+) -> None:
+    raw = json.dumps(value).encode()
+    source = ArtifactDownload(
+        "offline", "application/json", hashlib.sha256(raw).hexdigest(), len(raw), raw
+    )
+    result = inspection_source_shape(source)
+    assert result == {"record_collection": collection, "fact_paths": paths}
+    assert "secret" not in json.dumps(result) and source.content == raw
+
+
+def test_inspection_sample_respects_depth_and_declared_media_type() -> None:
+    value: object = "private"
+    for _ in range(16):
+        value = {"a": value}
+    raw = json.dumps(value).encode()
+    source = ArtifactDownload(
+        "offline", "application/json", hashlib.sha256(raw).hexdigest(), len(raw), raw
+    )
+    assert inspection_source_shape(source)["fact_paths"] == [".".join(["a"] * 16)]
+    deeper = json.dumps({"a": value}).encode()
+    from dataclasses import replace
+
+    with pytest.raises(JsonShapeError, match="depth_limit"):
+        inspection_source_shape(replace(source, content=deeper))
+    assert inspection_source_shape(replace(source, media_type="text/plain")) == {
+        "record_collection": False,
+        "fact_paths": [],
+    }
+
+
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6, 7])
 def test_versioned_guidance_keeps_original_sources_and_exact_prompt_pin(version: int) -> None:
     f = MessageFixture()
     original = json.loads(f.compose())
