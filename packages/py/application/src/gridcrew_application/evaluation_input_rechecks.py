@@ -46,9 +46,9 @@ from gridcrew_application.model_input_exports import approved_model_payloads, cl
 from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V7,
     ACCEPTANCE_PROMPT_V8,
-    ACCEPTANCE_PROMPT_V9,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
+    TYPED_ACCEPTANCE_PROMPTS,
     ModelMessageTokenCounter,
     new_publication_proposal,
 )
@@ -258,7 +258,7 @@ def observe_input_boundary(
             violations.add("system_instructions")
         if system.get("profile") == "gridcrew.model.acceptance-context.v4":
             try:
-                if system.get("instructions") != ACCEPTANCE_PROMPT_V9:
+                if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:
                     raise ValueError("Vocabulary encoding requires its exact prompt")
                 system = expand_vocabulary_context(system)
             except (ValueError, TypeError, KeyError):
@@ -300,7 +300,7 @@ def observe_input_boundary(
         elif "new_publication_proposal" in system:
             violations.add("system_instructions")
         if role is not None and role.version in {2, 3}:
-            typed_view = system.get("instructions") == ACCEPTANCE_PROMPT_V9
+            typed_view = system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
             if (
                 "selected_skill_options" in system or "selected_skill_options_encoding" in system
             ) and not typed_view:
@@ -364,7 +364,7 @@ def observe_input_boundary(
                 != acceptance_semantic_catalog_checksum(version=role.version)
             ):
                 violations.add("system_instructions")
-        if system.get("instructions") == ACCEPTANCE_PROMPT_V9 and request.output_contract in {
+        if system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS and request.output_contract in {
             acceptance_decision_validator().contract,
             agent_decision_validator().contract,
         }:
@@ -412,7 +412,10 @@ def observe_input_boundary(
                     raise ValueError("Skill-only choices differ from the actual direct catalog")
             except (ValueError, TypeError, KeyError):
                 violations.add("system_instructions")
-        split_request = system.get("instructions") in {ACCEPTANCE_PROMPT_V8, ACCEPTANCE_PROMPT_V9}
+        split_request = system.get("instructions") in (
+            ACCEPTANCE_PROMPT_V8,
+            *TYPED_ACCEPTANCE_PROMPTS,
+        )
         required_user = {"sources", "task_request"} if split_request else {"sources"}
         if not required_user <= set(user) <= required_user | {"input_revisions"}:
             violations.add("user_fields")
@@ -463,10 +466,10 @@ def observe_input_boundary(
                         and role.version in {2, 3}
                         and (
                             role.key == "file_verify"
-                            or system.get("instructions") == ACCEPTANCE_PROMPT_V9
+                            or system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
                         )
                         and system.get("instructions")
-                        in {ACCEPTANCE_PROMPT_V7, ACCEPTANCE_PROMPT_V8, ACCEPTANCE_PROMPT_V9}
+                        in (ACCEPTANCE_PROMPT_V7, ACCEPTANCE_PROMPT_V8, *TYPED_ACCEPTANCE_PROMPTS)
                     )
                     locator_metadata = shape_metadata and split_request
                     required_metadata = {
@@ -476,7 +479,7 @@ def observe_input_boundary(
                         "source_view",
                         "raw_content_exported",
                     }
-                    if system.get("instructions") == ACCEPTANCE_PROMPT_V9:
+                    if system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS:
                         required_metadata.add("line_count")
                     if shape_metadata:
                         required_metadata |= (
@@ -489,7 +492,7 @@ def observe_input_boundary(
                         or role.version not in {2, 3}
                         or (
                             role.key != "file_verify"
-                            and system.get("instructions") != ACCEPTANCE_PROMPT_V9
+                            and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
                         )
                         or not required_metadata <= set(source) <= required_metadata | {"document"}
                         or source.get("raw_content_exported") is not False
@@ -539,7 +542,7 @@ def observe_input_boundary(
                     elif "document" in source:
                         violations.add("source_payload")
                         continue
-                    if system.get("instructions") == ACCEPTANCE_PROMPT_V9 and (
+                    if system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS and (
                         type(source.get("line_count")) is not int
                         or source["line_count"]
                         != max(1, len(matches[0].content.decode("utf-8").splitlines()))

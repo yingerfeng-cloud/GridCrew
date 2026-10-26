@@ -42,8 +42,23 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0074_guard(connection: AsyncConnection) -> None:
+    """Install the exact prior scoring guard inside the caller's rollback transaction."""
+    latest = import_module("migrations.versions.0076_m3_prompt_parameter_suite")
+    previous = import_module("migrations.versions.0074_m3_typed_structure_suite")
+    actual = await connection.scalar(
+        text("SELECT prosrc FROM pg_proc WHERE oid='gridcrew_suite_version_guard()'::regprocedure")
+    )
+    assert actual == latest.updated_body()
+    assert latest.original_body() == previous.updated_body()
+    await connection.exec_driver_sql(
+        HELPER.replacement_sql(latest.FUNCTION, actual, latest.original_body())
+    )
+
+
 async def _use_0069_guard(connection: AsyncConnection) -> None:
     """Select the exact historical function within this caller's rollback transaction."""
+    await _use_0074_guard(connection)
     current = import_module("migrations.versions.0074_m3_typed_structure_suite")
     observer = import_module("migrations.versions.0072_m3_observer_source_suite")
     shape = import_module("migrations.versions.0071_m3_source_shape_suite")

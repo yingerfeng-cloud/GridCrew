@@ -13,6 +13,7 @@ from tests.integration.test_m3_fragment_context_suite_constraints import (
     LEGACY_CODE,
     _insert_suite,
     _suite_statement_scope,
+    _use_0074_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -133,6 +134,8 @@ async def test_0072_replacements_preserve_function_owner_acl_oid_and_trigger_ide
                 "FROM pg_trigger WHERE "
                 "tgfoid='public.gridcrew_suite_version_guard()'::regprocedure ORDER BY oid"
             )
+            current_head_original = (await c.execute(catalog)).one()
+            await _use_0074_guard(c)
             head = import_module("migrations.versions.0074_m3_typed_structure_suite")
             head_original = (await c.execute(catalog)).one()
             assert head_original.prosrc == head.updated_body()
@@ -157,6 +160,6 @@ async def test_0072_replacements_preserve_function_owner_acl_oid_and_trigger_ide
             assert (await c.execute(catalog)).one() == original
             assert (await c.execute(trigger)).all() == original_triggers
             await c.rollback()
-            assert (await c.execute(catalog)).one() == head_original
+            assert (await c.execute(catalog)).one() == current_head_original
     finally:
         await engine.dispose()

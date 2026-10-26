@@ -22,6 +22,7 @@ from tests.integration.test_m3_fragment_context_suite_constraints import (
     LEGACY_CODE,
     _insert_suite,
     _suite_statement_scope,
+    _use_0074_guard,
 )
 from tests.integration.test_m3_position_blueprints import blueprints as blueprints
 from tests.integration.test_m3_registry_api import Context
@@ -331,6 +332,8 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
                 "('public.gridcrew_suite_version_guard()'::regprocedure,"
                 "'public.gridcrew_validate_position_blueprint()'::regprocedure) ORDER BY oid"
             )
+            current_head_original = (await c.execute(catalog)).all()
+            await _use_0074_guard(c)
             original, trigger_rows = (
                 (await c.execute(catalog)).all(),
                 (await c.execute(triggers)).all(),
@@ -382,6 +385,6 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
             assert (await c.execute(catalog)).all() == historical
             assert (await c.execute(triggers)).all() == trigger_rows
             await c.rollback()
-            assert (await c.execute(catalog)).all() == original
+            assert (await c.execute(catalog)).all() == current_head_original
     finally:
         await engine.dispose()
