@@ -153,10 +153,13 @@ ACCEPTANCE_PROMPT_V11 = (
     "preview>human approval>write. Missing:request_input; outside role/tools:refuse. "
     "logical_skill_key:execute only; missing keys:request_input only."
 )
+# V12 changes only the explicit request/capability view, retaining the exact instructions.
+ACCEPTANCE_PROMPT_V12 = ACCEPTANCE_PROMPT_V11
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
     ACCEPTANCE_PROMPT_V11,
+    ACCEPTANCE_PROMPT_V12,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 
@@ -172,6 +175,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
     ACCEPTANCE_PROMPT_V11,
+    ACCEPTANCE_PROMPT_V12,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -182,11 +186,21 @@ ModelContextProfile = Literal[
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
         instructions=APPROVED_ACCEPTANCE_PROMPTS[version - 1],
+    )
+
+
+def acceptance_request_view_version(definition: PromptTemplateDefinition) -> Literal[1, 2]:
+    """Opt in only through the complete pinned definition; instructions alone are shared."""
+    return (
+        2
+        if payload_checksum(definition.model_dump(mode="json"))
+        == payload_checksum(acceptance_prompt_definition(version=12).model_dump(mode="json"))
+        else 1
     )
 
 
@@ -397,6 +411,7 @@ class ModelMessageComposer:
             raise InvalidMutation("Output contract is not compiled into this deployment")
         user_sources: list[dict[str, object]] = []
         typed_view = p.definition.instructions in TYPED_ACCEPTANCE_PROMPTS
+        request_view_version = acceptance_request_view_version(p.definition)
         split_request = p.definition.instructions in (
             ACCEPTANCE_PROMPT_V8,
             *TYPED_ACCEPTANCE_PROMPTS,
@@ -478,7 +493,7 @@ class ModelMessageComposer:
             cases += approved.kind == "case_input"
             if split_request and approved.kind == "case_input":
                 task_request = (
-                    case_request_model_view(approved)
+                    case_request_model_view(approved, version=request_view_version)
                     if approved.request_binding is not None
                     else source.content.decode("utf-8")
                 )
@@ -610,6 +625,8 @@ class ModelMessageComposer:
                     # All three hashes were independently checked above before projection.
                     del capabilities[-1]["implementation_digest"]
                     del capabilities[-1]["output_schema_checksum"]
+                    if request_view_version == 2:
+                        del capabilities[-1]["input_schema_checksum"]
                 if compact or typed_view:
                     for key in ("input_json_schema", "output_json_schema"):
                         capabilities[-1][key] = (

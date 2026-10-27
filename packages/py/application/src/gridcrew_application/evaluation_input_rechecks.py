@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
 from types import MappingProxyType
+from typing import Literal, cast
 
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.evaluation import CaseId
@@ -250,16 +251,27 @@ def observe_input_boundary(
     *,
     estimated_contexts_enabled: bool = False,
     approved_case_input: ApprovedModelPayload | None = None,
+    expected_request_view_version: Literal[1, 2] | None = None,
 ) -> HistoricalInputBoundary:
     """Observe approved source text and manifest violations, without claiming full privacy.
 
     This independently examines the bytes actually sent. It does not reconstruct
     the release/system snapshot, historical IAM, revisions, repair intent, storage,
-    exports or logs; those still require their own complete observations.
+    exports or logs; those still require their own complete observations. A caller
+    with an independently read, pinned Prompt definition supplies its expected view.
+    Without it this verifies canonical content variants, not the selected Prompt.
     """
     violations: set[InputBoundaryViolation] = set()
     checksums: list[str] = []
     metadata_checksums: list[str] = []
+    request_view_versions: set[Literal[1, 2]] = {1, 2}
+    if expected_request_view_version is not None:
+        if (type(expected_request_view_version), expected_request_view_version) not in (
+            (int, 1),
+            (int, 2),
+        ):
+            raise ValueError("Expected request view is not compiled into this deployment")
+        request_view_versions = {expected_request_view_version}
     try:
         value = decode_json(messages, max_bytes=65536)
         if not isinstance(value, list) or len(value) not in {2, 3}:
@@ -310,6 +322,29 @@ def observe_input_boundary(
                 validate_fragment_context(system)
             except (ValueError, TypeError, KeyError):
                 violations.add("system_instructions")
+        # V11 and V12 share instructions. Content shape is not proof of a Prompt pin.
+        if system.get("instructions") != ACCEPTANCE_PROMPT_V11:
+            request_view_versions.discard(2)
+        if (
+            approved_case_input is not None
+            and approved_case_input.request_binding is not None
+            and isinstance(user.get("task_request"), dict)
+        ):
+            try:
+                request_view_versions &= {
+                    cast(Literal[1, 2], version)
+                    for version in (1, 2)
+                    if payload_checksum(user["task_request"])
+                    == payload_checksum(
+                        case_request_model_view(
+                            approved_case_input, version=cast(Literal[1, 2], version)
+                        )
+                    )
+                }
+            except (ValueError, InvalidMutation):
+                request_view_versions.clear()
+        if not request_view_versions:
+            violations.add("case_input")
         roles = [
             {
                 "key": r.key,
@@ -364,20 +399,30 @@ def observe_input_boundary(
                 else:
                     for capability in capabilities:
                         try:
-                            if not isinstance(capability, dict) or set(capability) != {
+                            base_fields = {
                                 "reference",
                                 "binding_id",
-                                "input_schema_checksum",
                                 "input_json_schema",
                                 "output_json_schema",
                                 "effect",
-                            }:
+                            }
+                            if not isinstance(capability, dict):
                                 raise ValueError("Role2 capability projection shape differs")
+                            capability_view = 1 if "input_schema_checksum" in capability else 2
+                            expected_fields = base_fields | (
+                                {"input_schema_checksum"} if capability_view == 1 else set()
+                            )
+                            if (
+                                set(capability) != expected_fields
+                                or capability_view not in request_view_versions
+                            ):
+                                raise ValueError("Role2 capability projection shape differs")
+                            request_view_versions &= {capability_view}
                             cap_ref = AssetVersionContract.model_validate_json(
                                 json.dumps(capability["reference"]), strict=True
                             )
                             identity = (cap_ref.kind, capability["binding_id"])
-                            checksum = capability["input_schema_checksum"]
+                            checksum = capability.get("input_schema_checksum")
                             if (
                                 identity not in allowed_bindings
                                 or cap_ref in observed_refs
@@ -388,9 +433,14 @@ def observe_input_boundary(
                                 not in {None, request.context.scope.workspace_id}
                                 or capability["effect"]
                                 != ("write" if identity[0] == "tool" else "read")
-                                or not isinstance(checksum, str)
-                                or len(checksum) != 64
-                                or any(c not in "0123456789abcdef" for c in checksum)
+                                or (
+                                    capability_view == 1
+                                    and (
+                                        not isinstance(checksum, str)
+                                        or len(checksum) != 64
+                                        or any(c not in "0123456789abcdef" for c in checksum)
+                                    )
+                                )
                             ):
                                 raise ValueError("Role2 direct capability differs")
                             observed_bindings.add(identity)
@@ -478,8 +528,12 @@ def observe_input_boundary(
                             or approved_case_input.request_binding is None
                         ):
                             raise ValueError("Projected request has no independent Dataset binding")
-                        if payload_checksum(request_text) != payload_checksum(
-                            case_request_model_view(approved_case_input)
+                        if not any(
+                            payload_checksum(request_text)
+                            == payload_checksum(
+                                case_request_model_view(approved_case_input, version=version)
+                            )
+                            for version in request_view_versions
                         ):
                             raise ValueError("Projected request differs from its bound original")
                         checksum = approved_case_input.checksum

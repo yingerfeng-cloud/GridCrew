@@ -258,8 +258,12 @@ def authorized_revision_bindings(
     return bindings
 
 
-def case_request_model_view(approved: ApprovedModelPayload) -> dict[str, object]:
+def case_request_model_view(
+    approved: ApprovedModelPayload, *, version: Literal[1, 2] = 1
+) -> dict[str, object]:
     """Project business input from a bound original; never relabel its bytes as exported text."""
+    if (type(version), version) not in ((int, 1), (int, 2)):
+        raise InvalidMutation("Model request view version is not compiled into this deployment")
     if approved.request_binding is None:
         raise InvalidMutation("A projected model request requires its exact Dataset binding")
     classify_model_input(
@@ -276,4 +280,7 @@ def case_request_model_view(approved: ApprovedModelPayload) -> dict[str, object]
     view: dict[str, object] = {"goal": document.goal}
     if document.parameters:
         view["parameters"] = document.parameters
+    if version == 2:
+        view["request_encoding"] = document.request_encoding
+        view["requests"] = [request.model_dump(mode="json") for request in document.requests]
     return view

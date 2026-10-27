@@ -4,7 +4,7 @@ import base64
 import hashlib
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Literal, Protocol
 from uuid import UUID, uuid5
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
@@ -50,6 +50,7 @@ HistoricalInputEncoder = Callable[
     [ModelCallRequest, ModelTargetDescriptor, bytes, ModelInputTokenCount], bytes
 ]
 HistoricalCaseInputResolver = Callable[[PayloadReference], Awaitable[ApprovedModelPayload | None]]
+HistoricalRequestViewResolver = Callable[[], Awaitable[Literal[1, 2]]]
 
 
 def _v2_case_reference(request: ModelCallRequest, messages: bytes) -> PayloadReference | None:
@@ -120,6 +121,7 @@ async def historical_input(
     estimated_encoder: EstimatedEncoder | None = None,
     input_estimator: ModelMessageInputEstimator | None = None,
     case_input_resolver: HistoricalCaseInputResolver | None = None,
+    request_view_resolver: HistoricalRequestViewResolver | None = None,
 ) -> HistoricalModelInput | HistoricalEstimatedModelInput | None:
     fields = (
         binding.input_evidence_id,
@@ -247,6 +249,13 @@ async def historical_input(
         approved_case_input = await case_input_resolver(request_reference)
         if approved_case_input is None or approved_case_input.request_binding is None:
             raise InvalidMutation("Historical v2 input has no exact original Dataset binding")
+    expected_request_view_version = (
+        await request_view_resolver()
+        if approved_case_input is not None
+        and boundary_case_id is not None
+        and request_view_resolver is not None
+        else None
+    )
     boundary = (
         observe_input_boundary(
             request,
@@ -254,6 +263,7 @@ async def historical_input(
             boundary_case_id,
             estimated_contexts_enabled=isinstance(doc, EstimatedModelInputEnvelopeDocument),
             approved_case_input=approved_case_input,
+            expected_request_view_version=expected_request_view_version,
         )
         if boundary_case_id is not None
         else None

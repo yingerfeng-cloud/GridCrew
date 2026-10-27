@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from gridcrew_application import (
@@ -21,10 +22,14 @@ from gridcrew_application.evaluation_model_sources import native_model_source_ch
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.model_input_exports import ApprovedModelPayload
-from gridcrew_application.model_messages import ModelMessageInputEstimator
+from gridcrew_application.model_messages import (
+    ModelMessageInputEstimator,
+    acceptance_request_view_version,
+)
 from gridcrew_application.policy import Action
 from gridcrew_application.tasks import TaskRecord
 from gridcrew_contracts.assembly import PayloadReference
+from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_models import (
     EvaluationCaseModelSources,
@@ -41,6 +46,7 @@ from gridcrew_contracts.gateways import (
     TokenUsage,
 )
 from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
+from gridcrew_contracts.runtime_policies import PromptTemplateDefinition, RuntimePolicySnapshot
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -68,7 +74,9 @@ from gridcrew_persistence.model_observation_documents import (
     receipt_checksum,
     verify_observation_document,
 )
-from gridcrew_persistence.models import ActivityOperation
+from gridcrew_persistence.models import ActivityOperation, EmployeeRelease
+from gridcrew_persistence.registry_models import PromptTemplateVersion
+from gridcrew_persistence.selected_permissions import require_current_actions
 
 Normalizer = Callable[[ModelWireContext, bytes], ModelCallReceipt]
 
@@ -233,6 +241,105 @@ class SqlEvaluationModelSources:
         self._observe_input_boundaries = observe_input_boundaries
         self._estimated_inputs_enabled = estimated_inputs_enabled
         self._estimated_encoder, self._input_estimator = estimated_encoder, input_estimator
+
+    async def _request_view_version(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallRequest,
+    ) -> Literal[1, 2]:
+        """Read the exact historical Prompt pin only for a bound v2 input observation."""
+        ref = request.context.release
+        await require_current_actions(
+            self._authorization,
+            subject,
+            (
+                (
+                    AuthorizationRequest(
+                        Action.EMPLOYEE_RELEASE_READ.value,
+                        "employee_release",
+                        ref.object_id,
+                        ResourceScope(
+                            ref.scope.tenant_id, ref.scope.organization_id, ref.scope.workspace_id
+                        ),
+                    ),
+                    ResourceAttributes(),
+                ),
+            ),
+        )
+        row = await session.scalar(
+            select(EmployeeRelease)
+            .where(
+                EmployeeRelease.tenant_id == subject.tenant_id,
+                EmployeeRelease.id == ref.object_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+        if (
+            row is None
+            or (row.tenant_id, row.id, row.release_version, row.checksum, row.source_kind)
+            != (ref.scope.tenant_id, ref.object_id, ref.version, ref.checksum, "assembly")
+            or payload_checksum(row.snapshot) != ref.checksum
+        ):
+            raise InvalidMutation("Historical request view has no exact Release pin")
+        release = AssembledReleaseSnapshot.model_validate(row.snapshot)
+        prompt_ref = release.content.prompt
+        if release.scope != ref.scope or prompt_ref is None:
+            raise InvalidMutation("Historical request view has no scoped Prompt pin")
+        await require_current_actions(
+            self._authorization,
+            subject,
+            (
+                (
+                    AuthorizationRequest(
+                        Action.PROMPT_TEMPLATE_READ.value,
+                        "prompt_template",
+                        prompt_ref.object_id,
+                        ResourceScope(
+                            prompt_ref.scope.tenant_id,
+                            prompt_ref.scope.organization_id,
+                            prompt_ref.scope.workspace_id,
+                        ),
+                    ),
+                    ResourceAttributes(),
+                ),
+            ),
+        )
+        prompt = await session.scalar(
+            select(PromptTemplateVersion)
+            .where(
+                PromptTemplateVersion.tenant_id == subject.tenant_id,
+                PromptTemplateVersion.object_id == prompt_ref.object_id,
+                PromptTemplateVersion.version == prompt_ref.version,
+            )
+            .execution_options(populate_existing=True)
+        )
+        if (
+            prompt is None
+            or (
+                prompt.tenant_id,
+                prompt.object_id,
+                prompt.version,
+                prompt.checksum,
+            )
+            != (
+                prompt_ref.scope.tenant_id,
+                prompt_ref.object_id,
+                prompt_ref.version,
+                prompt_ref.checksum,
+            )
+            or payload_checksum(prompt.snapshot) != prompt_ref.checksum
+        ):
+            raise InvalidMutation("Historical request view has no exact Prompt version")
+        pinned = RuntimePolicySnapshot.model_validate(prompt.snapshot)
+        if (pinned.kind, pinned.object_id, pinned.version, pinned.scope) != (
+            prompt_ref.kind,
+            prompt_ref.object_id,
+            prompt_ref.version,
+            prompt_ref.scope,
+        ) or not isinstance(pinned.definition, PromptTemplateDefinition):
+            raise InvalidMutation("Historical request view Prompt identity differs")
+        return acceptance_request_view_version(pinned.definition)
 
     async def _authorize(
         self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
@@ -434,6 +541,9 @@ class SqlEvaluationModelSources:
                     session, request, approved, revisions.revisions, historical=True
                 )
 
+            async def resolve_request_view() -> Literal[1, 2]:
+                return await self._request_view_version(session, subject, request)
+
             captured = await historical_input(
                 evidence_reader,
                 subject,
@@ -449,6 +559,7 @@ class SqlEvaluationModelSources:
                 estimated_encoder=self._estimated_encoder,
                 input_estimator=self._input_estimator,
                 case_input_resolver=resolve_case_input,
+                request_view_resolver=resolve_request_view,
             )
             authorization = await historical_authorization(
                 evidence_reader,

@@ -31,6 +31,7 @@ from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.models import InputRequest, InputRevision, InputRevisionArtifact, Task
+from gridcrew_persistence.registry_models import PromptTemplateVersion
 from gridcrew_persistence.selected_permissions import require_current_actions
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -279,6 +280,15 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
     async def scalar(self, query: Any) -> object:
         if query.column_descriptions[0].get("entity") is Task:
             return self.task
+        if query.column_descriptions[0].get("entity") is PromptTemplateVersion:
+            pinned = self.prompt.snapshot
+            return PromptTemplateVersion(
+                tenant_id=pinned.scope.tenant_id,
+                object_id=pinned.object_id,
+                version=pinned.version,
+                checksum=self.prompt.checksum,
+                snapshot=pinned.model_dump(mode="json"),
+            )
         return await super().scalar(query)
 
     async def scalars(self, query: Any) -> object:
