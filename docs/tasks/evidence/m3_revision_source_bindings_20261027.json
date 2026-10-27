@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-27",
+  "status": "software_and_PG_verified_original0079_adopted_business_retest_pending",
+  "source_sha256": "c98e9afa769a9c0ed50b336ed1594d5f31094f16af6b11bdf4e5cf0b9349e4a8",
+  "scoring_code_checksum": "b5d9a9e3f1d4467ab80c179f406ee586bc20ec1d854270764f264c2040feb7ee",
+  "migration_head": "0079_m3_revision_source_bindings",
+  "validation": {
+    "software_modules": 82,
+    "software_unique_passed": 2157,
+    "PG_modules": 34,
+    "PG_unique_passed": 666,
+    "failed_skipped_unexpected": 0,
+    "other_checks": [
+      "types",
+      "style",
+      "format",
+      "contracts",
+      "secrets",
+      "diff"
+    ]
+  },
+  "original_environment": {
+    "business_tables_preserved": 137,
+    "held_cny_preserved": "68.9824",
+    "registered_Runs": 26,
+    "current_pending": 179,
+    "previous_Run_pending": 177,
+    "model_operations": 28,
+    "File4_candidate_preserved": "577232ef-4ad3-4158-8903-ea0a1f4f5548",
+    "active_evaluation_workspaces": 31,
+    "exact_function_body_changes": 1,
+    "resources_preserved": true,
+    "resource_preservation_policy": "all preexisting resources unchanged; exact failed temporary PG1 retained",
+    "retained_failed_temporary_PG_resources": {
+      "container": "f93143d51bc99cefc4c3ca74b02eccb8b0a27d0b31c3aba72421698231725655",
+      "network": "f23e56a2b6edb72c36a97908637c799f94d52bbb6bfcffdd7503d221d0066292",
+      "volume": "gridcrew-m3-db-3674f892437d-data"
+    }
+  },
+  "retained_failure_facts": {
+    "first_PG_main_passed": 659,
+    "first_PG_main_failed": 6,
+    "first_PG_empty_upgrade_passed": 1,
+    "first_targeted_failed": 1,
+    "second_targeted_passed": 6,
+    "sandbox_software_passed": 2127,
+    "sandbox_software_HTTP_setup_errors": 30,
+    "sandbox_errors_cause": "Loopback bind PermissionError; complete subsequent current-source run passed2157",
+    "initial_Fixture_key_and_nested_scope_test_errors_corrected_without_relaxing_product_guards": true
+  },
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-sources-final2-runtime-checks.json",
+      "bytes": 11899,
+      "sha256": "94340438eaecc50ed5a23811eba162fae58f80761794ff20883ee8da5d7830a0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-sources-final2-software-scope.json",
+      "bytes": 982,
+      "sha256": "8e4aeddd70cb6c0d616b209f779b1492bed3c264c3c2509f61497cb00585406e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0079/root-verification-1.json",
+      "bytes": 12118,
+      "sha256": "aa6b7ab3d52f49ed55293d5cbb3ca7e4d447b5456c9523948b45abbf6170a8ce"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0079/result.json",
+      "bytes": 21747,
+      "sha256": "98e61aca0b814343e024607c96f093829512a9abf3bcd9e5f8a56a5492eb394b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-sources-runtime-20261027/runtime-binding.json",
+      "bytes": 17770,
+      "sha256": "ff6197ef504b8dbaf8de66933a7b8b8c96144081ce03de88310f018931477ae0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-source-bindings-database-validation-20261027/execution/result.json",
+      "bytes": 199,
+      "sha256": "6b7f9250cf9030de7d23302665a4135c9269c26f787d754f27305b941520f945"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-source-bindings-database-validation-20261027/targeted-identity-6-repair-1/result.json",
+      "bytes": 573,
+      "sha256": "c3e5b65abf02d08b548a4bb3ac2ce66ce102c3eaa67bd5265ad6c48a858c8705"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/revision-source-bindings-database-validation-20261027/targeted-identity-6-repair-2/result.json",
+      "bytes": 2065,
+      "sha256": "f28dd6138251ed878d59010ed036d7d877cb17dabb9f19c3ab6b34b5969caf3f"
+    }
+  ],
+  "full_M3_acceptance_claimed": false,
+  "qualified_case_runs": 0,
+  "S7_passed": false,
+  "S8_separate_authorization_required": true
+}

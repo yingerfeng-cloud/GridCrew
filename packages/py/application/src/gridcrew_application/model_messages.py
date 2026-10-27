@@ -37,6 +37,7 @@ from gridcrew_application.model_decision_schema_context import typed_decision_sc
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
     approved_model_payloads,
+    authorized_revision_bindings,
     case_request_model_view,
     classify_model_input,
 )
@@ -405,10 +406,35 @@ class ModelMessageComposer:
         bound_sources: tuple[EvaluationRequestSourceBinding, ...] = ()
         requested_locations: dict[int, tuple[str, ...]] = {}
         if approved_case_input is not None and approved_case_input.request_binding is not None:
-            bound_sources = tuple(
+            initial_sources = tuple(
                 EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
                 for binding in approved_case_input.source_bindings
             )
+            added_sources = authorized_revision_bindings(
+                approved_case_input, request, revised_inputs
+            )
+            if added_sources:
+                assert revisions is not None
+                originals = {
+                    ref
+                    for ref in request.input_references
+                    if ref.checksum == approved_case_input.checksum
+                } | {binding.artifact for binding in initial_sources}
+                accepted = tuple(
+                    sorted(
+                        set(revisions.accepted_artifacts) - originals,
+                        key=lambda ref: (
+                            str(ref.artifact_id),
+                            ref.artifact_version,
+                            ref.checksum,
+                        ),
+                    )
+                )
+                if tuple(binding.artifact for binding in added_sources) != accepted:
+                    raise InvalidMutation(
+                        "Revised source authority differs from accepted revision Artifacts"
+                    )
+            bound_sources = (*initial_sources, *added_sources)
             primary = [
                 ref
                 for ref in request.input_references
@@ -437,7 +463,7 @@ class ModelMessageComposer:
             for wanted in case_requests[0].requests:
                 indices = [
                     index
-                    for index, binding in enumerate(bound_sources)
+                    for index, binding in enumerate(initial_sources)
                     if binding.source == wanted.source
                 ]
                 if len(indices) != 1:

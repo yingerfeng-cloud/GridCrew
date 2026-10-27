@@ -409,6 +409,7 @@ class HistoricalModelRevisions:
                 model_request_hash(request),
                 payload_checksum(c.model_dump(mode="json")),
                 tuple(facts),
+                accepted_artifacts=tuple(sorted(extra, key=_reference_key)),
             )
             if facts
             else None

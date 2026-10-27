@@ -304,6 +304,7 @@ class SqlTaskInputRevisionReader:
                 model_request_hash(request),
                 payload_checksum(c.model_dump(mode="json")),
                 tuple(facts),
+                accepted_artifacts=tuple(sorted(added, key=_reference_key)),
             )
             result.payload(request)
         for opening, revision in zip(requests, revisions, strict=True):

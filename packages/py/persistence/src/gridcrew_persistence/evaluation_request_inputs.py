@@ -1,5 +1,6 @@
 """Read the exact Task/Run/Dataset binding before accepting a v2 synthetic request."""
 
+from dataclasses import replace
 from uuid import UUID, uuid5
 
 from gridcrew_application import InvalidMutation
@@ -7,18 +8,35 @@ from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_application.evaluation_runtime_bindings import resolve_runtime_case_sources
-from gridcrew_application.model_input_exports import ApprovedModelPayload, classify_model_input
+from gridcrew_application.model_call_identity import model_request_hash
+from gridcrew_application.model_input_exports import (
+    ApprovedModelPayload,
+    AuthorizedEvaluationRevisionSources,
+    approved_model_payloads,
+    classify_model_input,
+)
+from gridcrew_application.task_input_revisions import (
+    TaskModelInputRevisions,
+    parse_agent_input_revision,
+    task_agent_revision_digest,
+)
+from gridcrew_application.task_input_values import _reference_key
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
-from gridcrew_contracts.evaluation_requests import CASE_INPUT_PROFILE_V2
+from gridcrew_contracts.evaluation_requests import (
+    CASE_INPUT_PROFILE_V2,
+    EvaluationRequestSourceBinding,
+)
 from gridcrew_contracts.evaluation_runs import (
     EVALUATION_RUN_NAMESPACE,
     EvaluationRunSnapshot,
     evaluation_case_task_manifest,
 )
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteSnapshot
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
+from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -36,7 +54,19 @@ from gridcrew_persistence.evaluation_run_models import (
     EvaluationRun,
 )
 from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteVersion
-from gridcrew_persistence.models import Artifact, ArtifactVersion, EmployeeRelease, Task
+from gridcrew_persistence.models import (
+    Artifact,
+    ArtifactVersion,
+    EmployeeRelease,
+    InputRequest,
+    InputRevision,
+    InputRevisionArtifact,
+    Task,
+    Workspace,
+)
+from gridcrew_persistence.source_read_models import ConnectorSourceRead, ConnectorSourceRegistration
+from gridcrew_persistence.source_reads import _view as source_read_view
+from gridcrew_persistence.source_registrations import _view as source_registration_view
 
 
 async def classify_task_model_input(
@@ -83,6 +113,329 @@ async def approved_evaluation_request(
         raise InvalidMutation(
             "Evaluation request binding has invalid immutable source data"
         ) from None
+
+
+def _additional_references(
+    request: ModelCallInputs | ModelCallRequest, approved: ApprovedModelPayload
+) -> tuple[PayloadReference, ...]:
+    original = {binding.artifact for binding in approved.source_bindings}
+    # The goal is independently anchored by approved_evaluation_request below.
+    if not request.input_references:
+        raise InvalidMutation("Revised evaluation input has no original goal")
+    return tuple(ref for ref in request.input_references[1:] if ref not in original)
+
+
+def _value_references(value: object) -> set[PayloadReference]:
+    """Read actual accepted JSON; no new Artifact identity is inferred from its checksum."""
+    if isinstance(value, dict):
+        if set(value) == {"artifact_id", "artifact_version", "checksum"}:
+            return {PayloadReference.model_validate(value)}
+        return set().union(*(_value_references(item) for item in value.values()))
+    if isinstance(value, list):
+        return set().union(*(_value_references(item) for item in value))
+    return set()
+
+
+async def evaluation_revision_source_bindings(
+    session: AsyncSession,
+    request: ModelCallInputs | ModelCallRequest,
+    approved: ApprovedModelPayload,
+    *,
+    historical: bool = False,
+    verified_revisions: TaskModelInputRevisions | None = None,
+) -> tuple[EvaluationRequestSourceBinding, ...]:
+    """Resolve stored accepted additions, without granting revision/export/send permission.
+
+    The caller still needs the live or historical revision reader. In particular this
+    lookup may run before Artifact exports, while revision-export capture stays after
+    them. It never calls that reader or recursively invokes the exporter.
+    """
+    additions = _additional_references(request, approved)
+    if not additions:
+        return ()
+    c = request.context
+    if approved.request_binding is None or c.owner_type != "task" or not 2 <= c.input_revision <= 7:
+        raise InvalidMutation("Additional evaluation sources need an accepted revision prefix")
+    task = await session.get(Task, c.owner_id, populate_existing=True)
+    if task is None or (task.tenant_id, task.organization_id, task.workspace_id) != (
+        c.scope.tenant_id,
+        c.scope.organization_id,
+        c.scope.workspace_id,
+    ):
+        raise InvalidMutation("Revised evaluation sources differ from the actual Task scope")
+    manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+    release = await session.get(EmployeeRelease, task.employee_release_id, populate_existing=True)
+    bound = await approved_evaluation_request(
+        session, task.tenant_id, task.id, manifest.goal_input, historical=historical
+    )
+    if (
+        bound is None
+        or release is None
+        or (release.tenant_id, release.id, release.release_version, release.checksum)
+        != (task.tenant_id, c.release.object_id, c.release.version, c.release.checksum)
+        or replace(approved, revision_sources=None) != bound
+        or (manifest.execution_principal_id, manifest.purpose) != (c.actor_principal_id, c.purpose)
+        or manifest.sources != tuple(binding.artifact for binding in bound.source_bindings)
+        or task.employee_release_id != c.release.object_id
+        or payload_checksum(manifest.model_dump(mode="json")) != task.input_digest
+        or request.input_references[: 1 + len(manifest.sources)]
+        != (manifest.goal_input, *manifest.sources)
+    ):
+        raise InvalidMutation("Revised evaluation sources changed the immutable initial inputs")
+    openings = list(
+        (
+            await session.scalars(
+                select(InputRequest)
+                .where(
+                    InputRequest.tenant_id == task.tenant_id,
+                    InputRequest.task_id == task.id,
+                    InputRequest.round < c.input_revision,
+                )
+                .order_by(InputRequest.round)
+                .limit(7)
+                .execution_options(populate_existing=True)
+            )
+        ).all()
+    )
+    revisions = list(
+        (
+            await session.scalars(
+                select(InputRevision)
+                .where(
+                    InputRevision.tenant_id == task.tenant_id,
+                    InputRevision.task_id == task.id,
+                    InputRevision.round < c.input_revision,
+                )
+                .order_by(InputRevision.round)
+                .limit(7)
+                .execution_options(populate_existing=True)
+            )
+        ).all()
+    )
+    if len(openings) != c.input_revision - 1 or len(revisions) != len(openings):
+        raise InvalidMutation("Additional sources have no complete accepted revision prefix")
+    added: set[PayloadReference] = set()
+    baseline = task.input_digest
+    for number, (opening, revision) in enumerate(zip(openings, revisions, strict=True), 1):
+        schema, values = parse_agent_input_revision(opening.schema, revision.values)
+        if (
+            (opening.tenant_id, opening.task_id, revision.tenant_id, revision.task_id)
+            != (task.tenant_id, task.id, task.tenant_id, task.id)
+            or (opening.round, revision.round, revision.revision) != (number, number, 1)
+            or revision.request_id != opening.id
+            or revision.submitted_by != opening.assignee_principal_id
+            or opening.close_reason != "provided"
+            or opening.closed_at is None
+            or opening.closed_at > opening.deadline_at
+            or opening.baseline_input_digest != baseline
+            or schema.baseline_input_digest != baseline
+            or schema.scope != c.scope
+            or schema.task_id != task.id
+            or schema.release != c.release
+            or schema.input_revision != number
+            or revision.input_digest != task_agent_revision_digest(task.id, number, schema, values)
+            or revision.values != values.model_dump(mode="json")
+        ):
+            raise InvalidMutation("Additional sources differ from their stored accepted revision")
+        if verified_revisions is not None:
+            if len(verified_revisions.revisions) != len(revisions):
+                raise InvalidMutation("Verified revision prefix differs from stored accepted facts")
+            fact = verified_revisions.revisions[number - 1]
+            if (
+                fact.revision_id,
+                fact.request_id,
+                fact.input_round,
+                fact.input_digest,
+                fact.schema,
+                fact.values,
+                fact.submitted_by,
+            ) != (
+                revision.id,
+                opening.id,
+                number,
+                revision.input_digest,
+                schema,
+                values,
+                revision.submitted_by,
+            ):
+                raise InvalidMutation("Verified revision prefix differs from stored accepted facts")
+        refs: set[PayloadReference] = set()
+        if isinstance(values, TaskAgentInputValues):
+            for field in values.fields:
+                refs.update(
+                    _value_references(
+                        decode_json(field.value_json, max_bytes=4096, max_depth=8, max_nodes=256)
+                    )
+                )
+        links = list(
+            (
+                await session.scalars(
+                    select(InputRevisionArtifact)
+                    .where(
+                        InputRevisionArtifact.tenant_id == task.tenant_id,
+                        InputRevisionArtifact.input_revision_id == revision.id,
+                    )
+                    .limit(33)
+                    .execution_options(populate_existing=True)
+                )
+            ).all()
+        )
+        if len(links) != len(refs) or {
+            (row.tenant_id, row.input_revision_id, row.artifact_id, row.artifact_version)
+            for row in links
+        } != {(task.tenant_id, revision.id, ref.artifact_id, ref.artifact_version) for ref in refs}:
+            raise InvalidMutation("Additional source links differ from accepted Artifact values")
+        added.update(refs)
+        baseline = revision.input_digest
+    original = (manifest.goal_input, *manifest.sources)
+    expected = tuple(sorted(added - set(original), key=_reference_key))
+    if (
+        request.input_references != (*original, *expected)
+        or c.input_digest != baseline
+        or (
+            verified_revisions is not None
+            and verified_revisions.accepted_artifacts != tuple(sorted(added, key=_reference_key))
+        )
+    ):
+        raise InvalidMutation("Revised evaluation input is not the exact accepted source union")
+    return tuple(
+        [
+            await _revision_source_binding(session, task, ref, historical=historical)
+            for ref in expected
+        ]
+    )
+
+
+async def _revision_source_binding(
+    session: AsyncSession, task: Task, reference: PayloadReference, *, historical: bool
+) -> EvaluationRequestSourceBinding:
+    artifact = await session.get(Artifact, reference.artifact_id, populate_existing=True)
+    version = await session.get(
+        ArtifactVersion,
+        (task.tenant_id, reference.artifact_id, reference.artifact_version),
+        populate_existing=True,
+    )
+    workspace = await session.get(Workspace, task.workspace_id, populate_existing=True)
+    scope = (task.tenant_id, task.organization_id, task.workspace_id)
+    if (
+        artifact is None
+        or version is None
+        or workspace is None
+        or (artifact.tenant_id, artifact.workspace_id) != (task.tenant_id, task.workspace_id)
+        or (workspace.tenant_id, workspace.organization_id, workspace.id) != scope
+        or workspace.status not in ({"active", "disabled"} if historical else {"active"})
+        or artifact.status not in ({"active", "disabled"} if historical else {"active"})
+        or (version.tenant_id, version.artifact_id, version.version, version.checksum)
+        != (task.tenant_id, reference.artifact_id, reference.artifact_version, reference.checksum)
+        or version.storage_status != "available"
+        or version.scan_status not in {"clean", "not_scanned"}
+    ):
+        raise InvalidMutation("Accepted additional Artifact version is unavailable or out of scope")
+    registrations = list(
+        (
+            await session.scalars(
+                select(ConnectorSourceRegistration)
+                .where(
+                    ConnectorSourceRegistration.tenant_id == task.tenant_id,
+                    ConnectorSourceRegistration.artifact_id == reference.artifact_id,
+                    ConnectorSourceRegistration.artifact_version == reference.artifact_version,
+                    ConnectorSourceRegistration.checksum == reference.checksum,
+                )
+                .order_by(ConnectorSourceRegistration.created_at, ConnectorSourceRegistration.id)
+                .limit(81)
+                .execution_options(populate_existing=True)
+            )
+        ).all()
+    )
+    if not registrations or len(registrations) > 80:
+        raise InvalidMutation("Accepted additional Artifact has no bounded stored source lineage")
+    identities = set()
+    for row in registrations:
+        registration = await source_registration_view(session, row)
+        stored = await session.get(ConnectorSourceRead, row.source_read_id, populate_existing=True)
+        if stored is None:
+            raise InvalidMutation("Accepted additional source read is missing")
+        source = source_read_view(stored)
+        fixtures = [
+            payload.fixture
+            for payload in approved_model_payloads()
+            if payload.fixture is not None
+            and (
+                payload.fixture.fixture_key,
+                payload.fixture.version,
+                payload.fixture.checksum,
+                payload.fixture.byte_length,
+                payload.fixture.media_type,
+            )
+            == (
+                source.input.document_key,
+                source.input.document_version,
+                source.input.expected_checksum,
+                source.size_bytes,
+                source.media_type,
+            )
+        ]
+        if (
+            (registration.tenant_id, registration.organization_id, registration.workspace_id)
+            != scope
+            or registration.artifact != reference
+            or registration.source_read_id != source.id
+            or registration.link_status != "active"
+            or registration.evidence_verification_status != "verified"
+            or source.tenant_id != task.tenant_id
+            or len(fixtures) != 1
+            or (version.checksum, version.size_bytes, version.media_type)
+            != (source.input.expected_checksum, source.size_bytes, source.media_type)
+        ):
+            raise InvalidMutation(
+                "Accepted additional source differs from real fixed-fixture lineage"
+            )
+        identities.add(fixtures[0].reference())
+    if len(identities) != 1:
+        raise InvalidMutation("Accepted additional Artifact has ambiguous source identities")
+    return EvaluationRequestSourceBinding(source=identities.pop(), artifact=reference)
+
+
+async def attach_evaluation_revision_sources(
+    session: AsyncSession,
+    request: ModelCallInputs | ModelCallRequest,
+    approved: ApprovedModelPayload,
+    revisions: TaskModelInputRevisions | None,
+    *,
+    historical: bool = False,
+) -> ApprovedModelPayload:
+    """Attach only after a live/historical reader verified the actual accepted prefix."""
+    if not _additional_references(request, approved):
+        return approved
+    if revisions is None:
+        raise InvalidMutation(
+            "Additional evaluation sources require independently verified revisions"
+        )
+    payload = revisions.payload(request)
+    bindings = await evaluation_revision_source_bindings(
+        session, request, approved, historical=historical, verified_revisions=revisions
+    )
+    original = {
+        request.input_references[0],
+        *(binding.artifact for binding in approved.source_bindings),
+    }
+    if tuple(sorted(set(revisions.accepted_artifacts) - original, key=_reference_key)) != tuple(
+        binding.artifact for binding in bindings
+    ) or revisions.accepted_artifacts != tuple(
+        sorted(set(revisions.accepted_artifacts), key=_reference_key)
+    ):
+        raise InvalidMutation(
+            "Accepted revision source proof differs from actual reader Artifact facts"
+        )
+    return replace(
+        approved,
+        revision_sources=AuthorizedEvaluationRevisionSources(
+            model_request_hash(request),
+            payload_checksum(request.context.model_dump(mode="json")),
+            payload_checksum(payload),
+            bindings,
+        ),
+    )
 
 
 async def _approved(

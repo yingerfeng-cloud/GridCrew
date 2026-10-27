@@ -45,6 +45,7 @@ from gridcrew_application.model_decision_schema_context import typed_decision_sc
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
     approved_model_payloads,
+    authorized_revision_bindings,
     case_request_model_view,
     classify_model_input,
 )
@@ -97,6 +98,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "model_repairs.py",
                     "position_blueprints.py",
                     "evaluation_catalog.py",
+                    "task_input_revisions.py",
                 ),
             ),
             (
@@ -123,6 +125,8 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "evaluation_request_inputs.py",
                     "evaluation_model_inputs.py",
                     "evaluation_model_sources.py",
+                    "historical_model_revisions.py",
+                    "task_input_revisions.py",
                 ),
             ),
         )
@@ -513,7 +517,17 @@ def observe_input_boundary(
             bound_sources = (
                 () if approved_case_input is None else approved_case_input.source_bindings
             )
+            initial_source_count = len(bound_sources)
             if approved_case_input is not None and approved_case_input.request_binding is not None:
+                try:
+                    bound_sources = (
+                        *bound_sources,
+                        *authorized_revision_bindings(
+                            approved_case_input, request, user.get("input_revisions")
+                        ),
+                    )
+                except InvalidMutation:
+                    violations.add("source_manifest")
                 if request_position is None or tuple(
                     binding.artifact for binding in bound_sources
                 ) != tuple(
@@ -670,7 +684,8 @@ def observe_input_boundary(
                             wanted = [
                                 r.locators
                                 for r in case_requests[0].requests
-                                if r.source == binding.source
+                                if source_index < initial_source_count
+                                and r.source == binding.source
                             ]
                             if len(wanted) > 1 or source.get("requested_locators") != list(
                                 wanted[0] if wanted else ()

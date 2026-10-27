@@ -31,7 +31,10 @@ from gridcrew_domain.assembly import AssetKind
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
+from gridcrew_persistence.evaluation_request_inputs import (
+    attach_evaluation_revision_sources,
+    classify_task_model_input,
+)
 from gridcrew_persistence.model_call_authority import InputExportProof
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
 from gridcrew_persistence.model_calls import (
@@ -200,6 +203,10 @@ class SqlModelSendPreparer:
                     approved_case_input = approved
                 sources.append(source)
             revisions = await read_input_revisions(self._revisions, session, subject, request)
+            if approved_case_input is not None:
+                approved_case_input = await attach_evaluation_revision_sources(
+                    session, request, approved_case_input, revisions
+                )
             selected_composer = composer if composer is not None else self._composer
             if approved_case_input is None:
                 messages = selected_composer.compose(

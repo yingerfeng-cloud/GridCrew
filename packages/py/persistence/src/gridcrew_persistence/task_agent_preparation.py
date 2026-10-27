@@ -30,8 +30,10 @@ from gridcrew_application.model_execution import (
     NativeTaskAgentRestoreVerifier,
     NativeTaskAgentResumeVerifier,
 )
+from gridcrew_application.model_input_exports import approved_model_payloads
 from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.task_input_revisions import TaskModelInputRevisions
 from gridcrew_contracts import PrepareTaskActivityResult, TaskWorkflowInput
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -63,7 +65,11 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.dispatch import _append_execution_event
-from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
+from gridcrew_persistence.evaluation_request_inputs import (
+    approved_evaluation_request,
+    attach_evaluation_revision_sources,
+    classify_task_model_input,
+)
 from gridcrew_persistence.model_budget_accounts import PROFILE, policy_caps
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
@@ -150,6 +156,26 @@ class SqlTaskAgentPreparer:
         self._policies, self._artifacts = policies, artifacts
         self._native_resume, self._revisions = native_resume, revisions
         self._native_restore = native_restore
+
+    async def _revision_sources(
+        self,
+        session: AsyncSession,
+        task: Task,
+        inputs: ModelCallInputs,
+        revisions: TaskModelInputRevisions,
+    ) -> None:
+        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        original = {manifest.goal_input, *manifest.sources}
+        if not (set(revisions.accepted_artifacts) - original) or manifest.goal_input.checksum in {
+            payload.checksum for payload in approved_model_payloads()
+        }:
+            return
+        approved = await approved_evaluation_request(
+            session, task.tenant_id, task.id, manifest.goal_input
+        )
+        if approved is None:
+            raise InvalidMutation("Revised explicit request has no original evaluation binding")
+        await attach_evaluation_revision_sources(session, inputs, approved, revisions)
 
     async def prepare_continued(
         self, request: TaskWorkflowInput, *, namespace: str, workflow_id: str, run_id: str
@@ -283,6 +309,7 @@ class SqlTaskAgentPreparer:
         facts = await self._revisions.read_for_preparation(session, subject, inputs)
         if facts.revisions[-1].revision_id != resume.revision.revision_id:
             raise InvalidMutation("Resume sources differ from the accepted Workflow input")
+        await self._revision_sources(session, task, inputs, facts)
         latest_schema = facts.revisions[-1].schema
         if isinstance(latest_schema, TaskAgentReviewInputSchema):
             origin = latest_schema.origin
@@ -425,7 +452,8 @@ class SqlTaskAgentPreparer:
         inputs = old.inputs.model_copy(
             update={"context": c.model_copy(update={"run_generation": ref.run_generation})}
         )
-        await self._revisions.read_for_preparation(session, subject, inputs)
+        facts = await self._revisions.read_for_preparation(session, subject, inputs)
+        await self._revision_sources(session, task, inputs, facts)
         identity = restore_preparation_operation_id(inputs)
         bootstrap = TaskAgentBootstrap.model_validate(
             {**old.model_dump(), "inputs": inputs, "preparation_operation_id": identity}

@@ -345,6 +345,17 @@ class SqlEvaluationMessageSources:
             if approved.request_binding is not None:
                 if approved_case_input is not None:
                     raise InvalidMutation("Historical message has more than one bound v2 request")
+                if request.input_references != (
+                    reference,
+                    *(binding.artifact for binding in approved.source_bindings),
+                ):
+                    from gridcrew_persistence.evaluation_request_inputs import (
+                        attach_evaluation_revision_sources,
+                    )
+
+                    approved = await attach_evaluation_revision_sources(
+                        session, request, approved, revisions.revisions, historical=True
+                    )
                 approved_case_input = approved
             artifacts.append(artifact)
             sources.append(value)
@@ -412,10 +423,31 @@ class SqlEvaluationMessageSources:
                     value,
                     historical=True,
                 )
+                if approved_case_input.revision_sources is not None:
+                    from gridcrew_persistence.evaluation_request_inputs import (
+                        attach_evaluation_revision_sources,
+                    )
+
+                    current_approved = await attach_evaluation_revision_sources(
+                        session, request, current_approved, revisions.revisions, historical=True
+                    )
                 if current_approved != approved_case_input:
                     raise InvalidMutation(
                         "Historical Dataset request binding changed during reconstruction"
                     )
+        revision_source_basis = {}
+        if approved_case_input is not None and approved_case_input.revision_sources is not None:
+            authority = approved_case_input.revision_sources
+            revision_source_basis = {
+                "revision_sources": {
+                    "request_hash": authority.request_hash,
+                    "context_checksum": authority.context_checksum,
+                    "revisions_checksum": authority.revisions_checksum,
+                    "sources": [
+                        binding.model_dump(mode="json") for binding in authority.source_bindings
+                    ],
+                }
+            }
         rebuilt_hash = hashlib.sha256(rebuilt).hexdigest()
         return HistoricalModelMessage.model_validate(
             {
@@ -437,6 +469,7 @@ class SqlEvaluationMessageSources:
                                     binding.model_dump(mode="json")
                                     for binding in approved_case_input.source_bindings
                                 ],
+                                **revision_source_basis,
                             }
                             if approved_case_input is not None
                             and approved_case_input.request_binding is not None

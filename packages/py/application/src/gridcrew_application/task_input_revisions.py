@@ -85,6 +85,7 @@ class TaskModelInputRevisions:
     request_hash: str
     context_checksum: str
     revisions: tuple[TaskModelInputRevision, ...] = field(repr=False)
+    accepted_artifacts: tuple[PayloadReference, ...] = field(default=(), repr=False)
 
     def payload(self, request: ModelCallInputs | ModelCallRequest) -> dict[str, object]:
         c = request.context

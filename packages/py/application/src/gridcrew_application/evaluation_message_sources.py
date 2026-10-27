@@ -71,6 +71,8 @@ def message_reconstruction_verifier_checksum() -> str:
                         "evaluation_model_inputs.py",
                         "evaluation_model_sources.py",
                         "evaluation_message_sources.py",
+                        "historical_model_revisions.py",
+                        "task_input_revisions.py",
                     ),
                 ),
             )

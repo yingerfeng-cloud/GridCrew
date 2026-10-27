@@ -2,7 +2,8 @@
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from typing import Literal
 
@@ -13,6 +14,7 @@ from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestManifest,
     EvaluationRequestSourceBinding,
 )
+from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
@@ -22,6 +24,45 @@ from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
     compile_case_request_input,
 )
+from gridcrew_application.model_call_identity import model_request_hash
+
+
+@dataclass(frozen=True, slots=True)
+class AuthorizedEvaluationRevisionSources:
+    """Transient accepted-lineage facts; their producer must independently verify SQL authority."""
+
+    request_hash: str
+    context_checksum: str
+    revisions_checksum: str
+    source_bindings: tuple[EvaluationRequestSourceBinding, ...] = field(repr=False)
+
+    def __post_init__(self) -> None:
+        if (
+            any(
+                not isinstance(value, str) or re.fullmatch("[0-9a-f]{64}", value) is None
+                for value in (self.request_hash, self.context_checksum, self.revisions_checksum)
+            )
+            or not isinstance(self.source_bindings, tuple)
+            or not 1 <= len(self.source_bindings) <= 80
+        ):
+            raise InvalidMutation("Revised source authority requires its bounded exact digests")
+        bindings = tuple(
+            EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
+            for binding in self.source_bindings
+        )
+        artifacts = tuple(binding.artifact for binding in bindings)
+        if len({(ref.artifact_id, ref.artifact_version) for ref in artifacts}) != len(
+            artifacts
+        ) or artifacts != tuple(sorted(artifacts, key=_source_reference_key)):
+            raise InvalidMutation("Revised sources require unique, canonically ordered Artifacts")
+
+
+def _source_reference_key(reference: object) -> tuple[str, int, str]:
+    from gridcrew_contracts.assembly import PayloadReference
+
+    if not isinstance(reference, PayloadReference):
+        raise InvalidMutation("Revised source requires an exact Artifact reference")
+    return str(reference.artifact_id), reference.artifact_version, reference.checksum
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +77,7 @@ class ApprovedModelPayload:
     request_binding: EvaluationRequestBinding | None = field(default=None, repr=False)
     request_manifest: EvaluationRequestManifest | None = field(default=None, repr=False)
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = field(default=(), repr=False)
+    revision_sources: AuthorizedEvaluationRevisionSources | None = field(default=None, repr=False)
 
 
 def case_input_payload(case: SyntheticCase) -> ApprovedModelPayload:
@@ -135,13 +177,21 @@ def classify_model_input(
                 approved_case_input.kind != "case_input"
                 or approved_case_input.request_manifest is None
                 or approved_case_input.case_id != approved_case_input.request_binding.case_id
+                or (
+                    approved_case_input.revision_sources is not None
+                    and not isinstance(
+                        approved_case_input.revision_sources, AuthorizedEvaluationRevisionSources
+                    )
+                )
             ):
                 raise InvalidMutation("Explicit case approval requires its bound Dataset request")
             bound = bind_case_request(
                 approved_case_input.request_manifest, approved_case_input.request_binding
             )
             cases = [c for c in evaluation_preset().cases if c.case_id == bound.binding.case_id]
-            if len(cases) != 1 or approved_case_input != case_input_payload_v2(
+            if len(cases) != 1 or replace(
+                approved_case_input, revision_sources=None
+            ) != case_input_payload_v2(
                 cases[0],
                 bound_request=bound,
                 source_bindings=approved_case_input.source_bindings,
@@ -161,6 +211,51 @@ def classify_model_input(
         ):
             return approved
     raise InvalidMutation("Model input is outside the exact approved synthetic acceptance corpus")
+
+
+def authorized_revision_bindings(
+    approved: ApprovedModelPayload,
+    request: ModelCallInputs | ModelCallRequest,
+    revisions_payload: object,
+) -> tuple[EvaluationRequestSourceBinding, ...]:
+    """Check an independently resolved accepted prefix against this concrete cognition call."""
+    proof = approved.revision_sources
+    if proof is None:
+        return ()
+    from gridcrew_domain.assembly import payload_checksum
+
+    if (
+        not isinstance(proof, AuthorizedEvaluationRevisionSources)
+        or approved.request_binding is None
+        or request.context.input_revision <= 1
+        or not isinstance(revisions_payload, dict)
+        or proof.request_hash != model_request_hash(request)
+        or proof.context_checksum != payload_checksum(request.context.model_dump(mode="json"))
+        or proof.revisions_checksum != payload_checksum(revisions_payload)
+    ):
+        raise InvalidMutation(
+            "Revised source authority differs from the exact accepted input prefix"
+        )
+    # Revalidate even a dataclass/model-copy producer before consuming its metadata.
+    checked = AuthorizedEvaluationRevisionSources(
+        proof.request_hash,
+        proof.context_checksum,
+        proof.revisions_checksum,
+        proof.source_bindings,
+    )
+    known = {
+        payload.fixture.reference()
+        for payload in approved_model_payloads()
+        if payload.fixture is not None
+    }
+    original = {binding.artifact for binding in approved.source_bindings}
+    bindings = tuple(
+        EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
+        for binding in checked.source_bindings
+    )
+    if any(binding.source not in known or binding.artifact in original for binding in bindings):
+        raise InvalidMutation("Revised source changes initial bindings or leaves the fixed corpus")
+    return bindings
 
 
 def case_request_model_view(approved: ApprovedModelPayload) -> dict[str, object]:

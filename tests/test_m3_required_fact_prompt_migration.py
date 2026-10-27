@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0078_m3_required_fact_prompt")
 PREVIOUS = import_module("migrations.versions.0077_m3_explicit_case_requests")
@@ -21,7 +20,9 @@ def test_required_fact_prompt_admits_only_one_new_source_and_keeps_all_old_body_
     assert MIGRATION.FUNCTION == "gridcrew_suite_version_guard"
     assert before == PREVIOUS.updated_body(MIGRATION.FUNCTION)
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == (
+        "c2879adc1012ccdf4a9f35e727417eee91f10367cfe7236f45c4dfb68461db05"
+    )
     addition = ",\n                    '" + MIGRATION.NEW_CODE + "'"
     assert MIGRATION.NEW_CODE not in before
     assert after.count(addition) == 1 and after.replace(addition, "", 1) == before

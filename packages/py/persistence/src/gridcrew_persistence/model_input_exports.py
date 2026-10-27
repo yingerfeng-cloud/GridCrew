@@ -42,6 +42,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from gridcrew_persistence.evaluation_request_inputs import (
     approved_evaluation_request,
     classify_task_model_input,
+    evaluation_revision_source_bindings,
 )
 from gridcrew_persistence.models import ArtifactEvidenceLink, EmployeeRelease, Evidence, Task
 from gridcrew_persistence.selected_permissions import require_selected_permissions
@@ -217,14 +218,17 @@ class SqlModelInputExportProof:
         if bound is None or bound.request_binding is None:
             raise InvalidMutation("Model source has no exact bound Dataset request")
         refs = tuple(binding.artifact for binding in bound.source_bindings)
+        additions = await evaluation_revision_source_bindings(session, request, bound)
+        all_bindings = (*bound.source_bindings, *additions)
         if (
             refs != manifest.sources
             or len({(ref.artifact_id, ref.artifact_version) for ref in refs}) != len(refs)
             or request.input_references.count(manifest.goal_input) != 1
-            or tuple(ref for ref in request.input_references if ref != manifest.goal_input) != refs
+            or request.input_references
+            != (manifest.goal_input, *refs, *(binding.artifact for binding in additions))
         ):
             raise InvalidMutation("Model source bindings differ from the exact Task/model inputs")
-        matches = [binding for binding in bound.source_bindings if binding.artifact == reference]
+        matches = [binding for binding in all_bindings if binding.artifact == reference]
         if len(matches) != 1:
             raise InvalidMutation("Model source has no unique bound Artifact identity")
         fixtures = [

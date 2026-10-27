@@ -77,7 +77,15 @@ async def test_required_fact_guard_roundtrip_keeps_all_function_and_trigger_prop
                     MIGRATION.FUNCTION, MIGRATION.original_body(), MIGRATION.updated_body()
                 )
             )
-            assert await function_catalog(c) == head
+            upgraded = await function_catalog(c)
+            assert [row[:-1] for row in upgraded[0]] == [row[:-1] for row in head[0]]
+            assert upgraded[1] == head[1]
+            assert next(r for r in upgraded[0] if r.proname == MIGRATION.FUNCTION).prosrc == (
+                MIGRATION.updated_body()
+            )
+            assert [r for r in upgraded[0] if r.proname != MIGRATION.FUNCTION] == [
+                r for r in head[0] if r.proname != MIGRATION.FUNCTION
+            ]
             with pytest.raises(DBAPIError, match="Unexpected original"):
                 async with c.begin_nested():
                     await c.exec_driver_sql(
@@ -85,7 +93,7 @@ async def test_required_fact_guard_roundtrip_keeps_all_function_and_trigger_prop
                             MIGRATION.FUNCTION, MIGRATION.original_body(), MIGRATION.updated_body()
                         )
                     )
-            assert await function_catalog(c) == head
+            assert await function_catalog(c) == upgraded
             await c.rollback()
             assert await function_catalog(c) == head
     finally:

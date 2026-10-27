@@ -20,9 +20,11 @@ from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounter
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
+from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import ModelMessageInputEstimator
 from gridcrew_application.policy import Action
 from gridcrew_application.tasks import TaskRecord
+from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_models import (
     EvaluationCaseModelSources,
@@ -404,6 +406,34 @@ class SqlEvaluationModelSources:
                 or attempt.owner_principal_id != request.context.actor_principal_id
             ):
                 raise InvalidMutation("Historical model send identities differ")
+
+            async def resolve_case_input(
+                reference: PayloadReference,
+            ) -> ApprovedModelPayload | None:
+                approved = await approved_evaluation_request(
+                    session,
+                    request.context.scope.tenant_id,
+                    request.context.owner_id,
+                    reference,
+                    historical=True,
+                )
+                if approved is None or request.input_references == (
+                    reference,
+                    *(binding.artifact for binding in approved.source_bindings),
+                ):
+                    return approved
+                from gridcrew_persistence.evaluation_request_inputs import (
+                    attach_evaluation_revision_sources,
+                )
+                from gridcrew_persistence.historical_model_revisions import HistoricalModelRevisions
+
+                revisions = await HistoricalModelRevisions(self._authorization).read(
+                    session, subject, request, native, send.sent_at
+                )
+                return await attach_evaluation_revision_sources(
+                    session, request, approved, revisions.revisions, historical=True
+                )
+
             captured = await historical_input(
                 evidence_reader,
                 subject,
@@ -418,13 +448,7 @@ class SqlEvaluationModelSources:
                 estimated_inputs_enabled=self._estimated_inputs_enabled,
                 estimated_encoder=self._estimated_encoder,
                 input_estimator=self._input_estimator,
-                case_input_resolver=lambda reference: approved_evaluation_request(
-                    session,
-                    request.context.scope.tenant_id,
-                    request.context.owner_id,
-                    reference,
-                    historical=True,
-                ),
+                case_input_resolver=resolve_case_input,
             )
             authorization = await historical_authorization(
                 evidence_reader,
