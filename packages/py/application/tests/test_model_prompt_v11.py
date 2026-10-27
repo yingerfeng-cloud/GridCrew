@@ -36,7 +36,7 @@ def test_v11_is_appended_without_replacing_default_or_historical_version10() -> 
     assert acceptance_prompt_definition(version=10).instructions == ACCEPTANCE_PROMPT_V10
 
 
-@pytest.mark.parametrize("version", [True, False, 0, 13, "11", 11.0])
+@pytest.mark.parametrize("version", [True, False, 0, 14, "11", 11.0])
 def test_new_prompt_does_not_widen_explicit_version_selection(version: object) -> None:
     with pytest.raises(ValueError, match="version"):
         acceptance_prompt_definition(version=version)  # type: ignore[arg-type]

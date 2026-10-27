@@ -56,8 +56,10 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
     ACCEPTANCE_PROMPT_V11,
+    ACCEPTANCE_PROMPT_V13,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
+    SKILL_OPTION_PAIR_ENCODING_V13,
     ModelMessageTokenCounter,
     new_publication_proposal,
 )
@@ -76,6 +78,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
     ACCEPTANCE_PROMPT_V11,
+    ACCEPTANCE_PROMPT_V13,
 )
 
 
@@ -251,7 +254,7 @@ def observe_input_boundary(
     *,
     estimated_contexts_enabled: bool = False,
     approved_case_input: ApprovedModelPayload | None = None,
-    expected_request_view_version: Literal[1, 2] | None = None,
+    expected_request_view_version: Literal[1, 2, 3] | None = None,
 ) -> HistoricalInputBoundary:
     """Observe approved source text and manifest violations, without claiming full privacy.
 
@@ -264,11 +267,12 @@ def observe_input_boundary(
     violations: set[InputBoundaryViolation] = set()
     checksums: list[str] = []
     metadata_checksums: list[str] = []
-    request_view_versions: set[Literal[1, 2]] = {1, 2}
+    request_view_versions: set[Literal[1, 2, 3]] = {1, 2, 3}
     if expected_request_view_version is not None:
         if (type(expected_request_view_version), expected_request_view_version) not in (
             (int, 1),
             (int, 2),
+            (int, 3),
         ):
             raise ValueError("Expected request view is not compiled into this deployment")
         request_view_versions = {expected_request_view_version}
@@ -325,6 +329,10 @@ def observe_input_boundary(
         # V11 and V12 share instructions. Content shape is not proof of a Prompt pin.
         if system.get("instructions") != ACCEPTANCE_PROMPT_V11:
             request_view_versions.discard(2)
+        if system.get("instructions") == ACCEPTANCE_PROMPT_V13:
+            request_view_versions &= {3}
+        else:
+            request_view_versions.discard(3)
         if (
             approved_case_input is not None
             and approved_case_input.request_binding is not None
@@ -332,12 +340,12 @@ def observe_input_boundary(
         ):
             try:
                 request_view_versions &= {
-                    cast(Literal[1, 2], version)
-                    for version in (1, 2)
+                    cast(Literal[1, 2, 3], version)
+                    for version in (1, 2, 3)
                     if payload_checksum(user["task_request"])
                     == payload_checksum(
                         case_request_model_view(
-                            approved_case_input, version=cast(Literal[1, 2], version)
+                            approved_case_input, version=cast(Literal[1, 2, 3], version)
                         )
                     )
                 }
@@ -408,9 +416,15 @@ def observe_input_boundary(
                             }
                             if not isinstance(capability, dict):
                                 raise ValueError("Role2 capability projection shape differs")
-                            capability_view = 1 if "input_schema_checksum" in capability else 2
+                            capability_view = (
+                                3
+                                if request_view_versions == {3}
+                                else 1
+                                if "input_schema_checksum" in capability
+                                else 2
+                            )
                             expected_fields = base_fields | (
-                                {"input_schema_checksum"} if capability_view == 1 else set()
+                                {"input_schema_checksum"} if capability_view in (1, 3) else set()
                             )
                             if (
                                 set(capability) != expected_fields
@@ -434,7 +448,7 @@ def observe_input_boundary(
                                 or capability["effect"]
                                 != ("write" if identity[0] == "tool" else "read")
                                 or (
-                                    capability_view == 1
+                                    capability_view in (1, 3)
                                     and (
                                         not isinstance(checksum, str)
                                         or len(checksum) != 64
@@ -488,7 +502,12 @@ def observe_input_boundary(
                 ]
                 choices = system.get("selected_skill_options")
                 if (
-                    system.get("selected_skill_options_encoding") != SKILL_OPTION_PAIR_ENCODING
+                    system.get("selected_skill_options_encoding")
+                    != (
+                        SKILL_OPTION_PAIR_ENCODING_V13
+                        if request_view_versions == {3}
+                        else SKILL_OPTION_PAIR_ENCODING
+                    )
                     or not isinstance(choices, list)
                     or len(choices) != len(skill_refs)
                     or any(

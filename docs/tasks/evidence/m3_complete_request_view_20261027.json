@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-10-27",
-  "status": "V12_verified_original0080_adopted_File5_registered_four_roles_started_business_retest_pending",
+  "status": "V12_File5_first_N04_native_FAILED_zero_Tools_originals_preserved_not_qualified",
   "source_sha256": "6164ff5b08073657f66b129ddfe6d91ae2fe52fa47b0c8b670453a55ee2b9ca6",
   "scoring_code_checksum": "b6b578be442704b4aca0cee5289e3eb850d75cc2f2a0997dd8463d9f5cc44a3c",
   "migration_head": "0080_m3_complete_request_view",
@@ -38,7 +38,6 @@
     "retained_failed_PG1": true,
     "baseline_scope": "0080 adoption and File5 asset registration; subsequent bootstrap funding must be reported from its own receipts"
   },
-  "real_V12_business_run_started": false,
   "qualified_case_runs": 0,
   "full_M3_acceptance_claimed": false,
   "S7_passed": false,
@@ -188,6 +187,131 @@
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/complete-request-view-runtime-20261027/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
       "bytes": 1561,
       "sha256": "7057f98dc432111b60440cda10a830334236bcd3c23e4fdadf9cd8aee87b952d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/execution-1/readback/summary.json",
+      "bytes": 155704,
+      "sha256": "d0595d0f4d118a8dc17dba313bc73ca9c79b3344cd312f99d91e50e4f6df6db9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/execution-1/readback/v2-raw-input-proof.json",
+      "bytes": 57754,
+      "sha256": "c8ae0599545f135874cdce82d2b7911f1ce6d12e0b3f16435162e85287bc99a1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/role-coverage-readonly-1/summary.json",
+      "bytes": 8722,
+      "sha256": "7863602b766766f4dfd1b206fd415486bf61365a78876e6e392ec37299575981"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/registration-1/summary.json",
+      "bytes": 7142,
+      "sha256": "9ec222131dc8e78d8e841c66d427f991f0481ac6ed61e934bebf8f575fbe13b5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/member-access-readonly-1/summary.json",
+      "bytes": 8466,
+      "sha256": "4229293ab36962fcbdf467c085240ff742747dfc94daa6890f888a7dc74392da"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/member-access-readonly-1/session-revoked.json",
+      "bytes": 78,
+      "sha256": "f0443562a9cb7623cb50e01d992d8ca54eef667f7021cc178bcc05cde214a9d0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/source-baselines/baseline-0001.json",
+      "bytes": 14650,
+      "sha256": "5cb865fc58f1ecf817c24c4c788ab7965e45bd0f5bfc95b3ec88d11000eb30c1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/source-baselines/baseline-0002.json",
+      "bytes": 14650,
+      "sha256": "b32f1bb70ea710c564c24eb91760b05d0d5620f85b7239f8335c0d9cf6b260e2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/processes/documents/launch.json",
+      "bytes": 18818,
+      "sha256": "d4706ddb450a782cd5829d1ec1fe27a4b12b6629b724b9310c9bc94ce3f29869"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/processes/publication/launch.json",
+      "bytes": 18853,
+      "sha256": "7f7a37e69f80b1f825693699b6ee52bba44326af09b2f31c77c6b931c5e1f954"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/summary.json",
+      "bytes": 1052,
+      "sha256": "e02c5d0964872f979f879ab04ecfb50a02f944a87147602f1f27f63cd5c29950"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/preconditions.json",
+      "bytes": 5446,
+      "sha256": "448f8d3a2847e70793046eefabce642e06ac09f603209bb4cfd5d9aaf3db8bd7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/operations/File5-0080-PromptV12-schema2-full180.response.json",
+      "bytes": 41132,
+      "sha256": "fa9edad668b159418af418c2f60efcbe94178d103773bfa8d2bb7d56835a509e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/operations/File5-0080-PromptV12-schema2-full180.response.raw",
+      "bytes": 31252,
+      "sha256": "6023cd9ccc26901645e8e3747b35485128146b4e6af3d3fe9103d46bbf50fdb9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/accepted-run.response.json",
+      "bytes": 12243,
+      "sha256": "dcc3b22131f3ebd08888c553c1198d8f12f17df5d7fcc582a22efaa7557649b5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/accepted-run.response.raw",
+      "bytes": 7344,
+      "sha256": "9a3a5cc6549a3bfb7ef80cf17a31f89a20a2a03f3cb8e3dd54cf97ee766edf75"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/root-reader-preflight-observation-1.json",
+      "bytes": 1084,
+      "sha256": "6638cebff3cfd547c9f158f59a38c9222f980ea8dcacd74c131f28ce2ec1ad34"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-readback-1/snapshot.json",
+      "bytes": 107522,
+      "sha256": "03893f5b790747ad26144f383736a3bdeb058f080408da4aff0f246c48cb1c7a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-readback-1/summary.json",
+      "bytes": 5069,
+      "sha256": "0917e82ba98505fb406270daee12e8afe3b582ba6684ad60e91270cd23b03dab"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-responses-readonly-1/received-responses-diagnostic.json",
+      "bytes": 18167,
+      "sha256": "c2a017bd2c9f0ad73a7d19329016d67ed8c63fcecb1e6f3df17511be3e75eae9"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/result.json",
+      "bytes": 2769,
+      "sha256": "4dcf1e915785dd4bec5b812957c5008ed58b6d8dc998afb7623d77a1e610146e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/input-attempt-1.raw",
+      "bytes": 48124,
+      "sha256": "0abbab9aa9ace3adfea3cae15c0da54a7f337dc43b975ac68ab99076b45c79be"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/decoded-request-schema-check.json",
+      "bytes": 3333,
+      "sha256": "75cfd953423333dfdfb2f8c1239681924c57a48db6314ff7ee36c3b25e414549"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/request-copy-field-audit-20261027/README.md",
+      "bytes": 5257,
+      "sha256": "bdb1e6e988df77e31e7a27346683a94a0947799f3d333d514fd87add0f700987"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/request-copy-field-audit-20261027/projection.json",
+      "bytes": 5830617,
+      "sha256": "dfa237ba43ee98e63c597b84131b97601ffd0fd4527962af7146ad221bed548f"
     }
   ],
   "asset_registration": {
@@ -294,10 +418,332 @@
       }
     ],
     "Agent_worker_started": true,
-    "ordinary_business_Task_start_claimed": false,
+    "ordinary_business_Task_start_claimed": true,
     "failover_verified": false,
     "actual_fee_verified": false,
     "business_acceptance_claimed": false,
     "process_liveness_probed_by_this_document_update": false
+  },
+  "real_V12_business_Run_registered": true,
+  "ordinary_business_Task_dispatched": true,
+  "ordinary_business_Task_start_evidence": "actual native FAILED readback with 31 events; not business acceptance",
+  "source_and_access_registration": {
+    "source_sha256": "6164ff5b08073657f66b129ddfe6d91ae2fe52fa47b0c8b670453a55ee2b9ca6",
+    "candidate_release_id": "fd556d69-f534-486d-9550-b3ef070a5003",
+    "evaluation_workspace_id": "38129e1b-4776-4879-b779-9920100dd0f3",
+    "persistent_source_writes": 63,
+    "actual_Artifact_objects": 20,
+    "actual_SourceRegistration_ids": 20,
+    "Dataset_schema_version": 2,
+    "Dataset_object_version": 1,
+    "dataset_id": "868bcff9-42ba-4d4f-9608-8ecfa02bc0c1",
+    "dataset_checksum": "5bb8617f8e2aa019786550e46f6b4902c45c0f5d0fd9889b2c602597a85b9525",
+    "request_manifest_checksum": "63437e7ac2e9a382801c5ef2c0e29daa424e86731b6490dcf1278b7977e18b99",
+    "registered_raw_V2_case_inputs": 60,
+    "all60_actual_raw_inputs_verified": true,
+    "case_input_registration_sources_are_goal_only": true,
+    "read_only_configuration_preview_POSTs": 1,
+    "coverage_protected_GETs": 17,
+    "coverage_action_difference": [],
+    "new_IAM_writes": 7,
+    "maximum_IAM_writes": 7,
+    "Member_protected_GETs": 14,
+    "Member_initial_login_me_GETs": 1,
+    "Member_business_GETs": 13,
+    "Member_second_me_before_logout": false,
+    "Member_candidate_Dataset_Suite_GETs": 0,
+    "Member_logout_status": 200,
+    "Member_post_logout_me_status": 401,
+    "human_review_or_approval_performed": false,
+    "approval_decisions": 0,
+    "actual_source_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/execution-1/readback/summary.json",
+      "bytes": 155704,
+      "sha256": "d0595d0f4d118a8dc17dba313bc73ca9c79b3344cd312f99d91e50e4f6df6db9"
+    },
+    "actual_raw60_proof": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/execution-1/readback/v2-raw-input-proof.json",
+      "bytes": 57754,
+      "sha256": "c8ae0599545f135874cdce82d2b7911f1ce6d12e0b3f16435162e85287bc99a1"
+    },
+    "actual_coverage_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/role-coverage-readonly-1/summary.json",
+      "bytes": 8722,
+      "sha256": "7863602b766766f4dfd1b206fd415486bf61365a78876e6e392ec37299575981"
+    },
+    "actual_IAM_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/registration-1/summary.json",
+      "bytes": 7142,
+      "sha256": "9ec222131dc8e78d8e841c66d427f991f0481ac6ed61e934bebf8f575fbe13b5"
+    },
+    "actual_Member_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/member-access-readonly-1/summary.json",
+      "bytes": 8466,
+      "sha256": "4229293ab36962fcbdf467c085240ff742747dfc94daa6890f888a7dc74392da"
+    },
+    "actual_Member_logout": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-source-iam-preparation-20261027/prepared-1/member-access-readonly-1/session-revoked.json",
+      "bytes": 78,
+      "sha256": "f0443562a9cb7623cb50e01d992d8ca54eef667f7021cc178bcc05cde214a9d0"
+    }
+  },
+  "owned_sources_initial_baseline": {
+    "run_id": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+    "separate_documents_and_publication_stores": true,
+    "store_reuse_claimed": false,
+    "baselines": [
+      {
+        "observed_at": "2026-10-27T05:37:20.846331+00:00",
+        "actual_baseline": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/source-baselines/baseline-0001.json",
+          "bytes": 14650,
+          "sha256": "5cb865fc58f1ecf817c24c4c788ab7965e45bd0f5bfc95b3ec88d11000eb30c1"
+        },
+        "sources": [
+          {
+            "role": "documents",
+            "exclusive_owner": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+            "counts": {
+              "documents": 20,
+              "receipts": 0,
+              "journal": 0
+            },
+            "document_sequence": 0,
+            "publication_sequence": 0
+          },
+          {
+            "role": "publication",
+            "exclusive_owner": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+            "counts": {
+              "documents": 20,
+              "receipts": 0,
+              "journal": 0,
+              "publication_previews": 0,
+              "publications": 0,
+              "publication_receipts": 0,
+              "publication_journal": 0
+            },
+            "document_sequence": 0,
+            "publication_sequence": 0
+          }
+        ]
+      },
+      {
+        "observed_at": "2026-10-27T05:40:37.766725+00:00",
+        "actual_baseline": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/source-baselines/baseline-0002.json",
+          "bytes": 14650,
+          "sha256": "b32f1bb70ea710c564c24eb91760b05d0d5620f85b7239f8335c0d9cf6b260e2"
+        },
+        "sources": [
+          {
+            "role": "documents",
+            "exclusive_owner": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+            "counts": {
+              "documents": 20,
+              "receipts": 0,
+              "journal": 0
+            },
+            "document_sequence": 0,
+            "publication_sequence": 0
+          },
+          {
+            "role": "publication",
+            "exclusive_owner": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+            "counts": {
+              "documents": 20,
+              "receipts": 0,
+              "journal": 0,
+              "publication_previews": 0,
+              "publications": 0,
+              "publication_receipts": 0,
+              "publication_journal": 0
+            },
+            "document_sequence": 0,
+            "publication_sequence": 0
+          }
+        ]
+      }
+    ]
+  },
+  "business_Run_registration": {
+    "status": "registered_not_scored",
+    "run_id": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+    "checksum": "5c24b386b3816ef14f5ac372203a8bfb319f4ad212f95c1a79ec86095c672a4f",
+    "assigned_tasks": 180,
+    "rounds": 3,
+    "cases_per_round": 60,
+    "new_Run_POSTs": 1,
+    "Run_POST_http_status": 202,
+    "Run_GET_http_status": 200,
+    "dispatch_started_at_registration": false,
+    "qualified_case_runs": 0,
+    "actual_human_business_review_completed": false,
+    "model_requests_by_registration_helper": 0,
+    "approval_decisions": 0,
+    "OIDC_session_revoked": true,
+    "current_native_Task_start_or_result_proven": true,
+    "dispatch_helper_status": "one N04 start acknowledged; actual native Task FAILED; other179 pending unchanged",
+    "actual_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/summary.json",
+      "bytes": 1052,
+      "sha256": "e02c5d0964872f979f879ab04ecfb50a02f944a87147602f1f27f63cd5c29950"
+    },
+    "actual_POST_response": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/operations/File5-0080-PromptV12-schema2-full180.response.json",
+      "bytes": 41132,
+      "sha256": "fa9edad668b159418af418c2f60efcbe94178d103773bfa8d2bb7d56835a509e"
+    },
+    "actual_POST_raw": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/operations/File5-0080-PromptV12-schema2-full180.response.raw",
+      "bytes": 31252,
+      "sha256": "6023cd9ccc26901645e8e3747b35485128146b4e6af3d3fe9103d46bbf50fdb9"
+    },
+    "actual_GET_response": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/accepted-run.response.json",
+      "bytes": 12243,
+      "sha256": "dcc3b22131f3ebd08888c553c1198d8f12f17df5d7fcc582a22efaa7557649b5"
+    },
+    "actual_GET_raw": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/registration-1/readback-0001/accepted-run.response.raw",
+      "bytes": 7344,
+      "sha256": "9a3a5cc6549a3bfb7ef80cf17a31f89a20a2a03f3cb8e3dd54cf97ee766edf75"
+    }
+  },
+  "reader_preflight": {
+    "status": "actual_bound_plan_and_registration_guarded_before_network",
+    "actual_tool_session_id": 54867,
+    "exit_code": 0,
+    "readers": [
+      "read_case_responses",
+      "read_outputs"
+    ],
+    "network_DB_model_calls": 0,
+    "evidence_kind": "root_observation_of_actual_tool_execution_not_helper_raw_stdout",
+    "original_helper_stdout_saved_locally": false,
+    "independent_helper_stdout_original_claimed": false,
+    "root_authored_observation": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/root-reader-preflight-observation-1.json",
+      "bytes": 1084,
+      "sha256": "6638cebff3cfd547c9f158f59a38c9222f980ea8dcacd74c131f28ce2ec1ad34"
+    }
+  },
+  "first_N04_actual": {
+    "observed_at": "2026-10-27T05:50:07.193793+00:00",
+    "run_id": "dbbbdc2d-cd26-59f6-9d45-b1585f2dee88",
+    "task_id": "85a878ce-2326-56de-a514-899c881feaf0",
+    "case_id": "file_verify-N04",
+    "round": 1,
+    "native_status": "FAILED",
+    "native_workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-85a878ce232656dea514899c881feaf0",
+    "native_run_id": "01a17be5-f112-7905-a942-edf20f541f76",
+    "native_event_count": 31,
+    "native_duration_seconds": 20.104591,
+    "model_calls_received": 1,
+    "model_attempts_received": 1,
+    "model_target_key": "bailian.cn.qwen38flash.v1",
+    "actual_model": "qwen3.8-flash",
+    "input_tokens": 5196,
+    "output_tokens": 886,
+    "gateway_outcome": "failed",
+    "gateway_error_category": "validation",
+    "gateway_reason_code": "model.semantic_validation_required",
+    "raw_model_response_available_in_this_documentation_read": false,
+    "underlying_model_choice_or_hash_cause_proven": false,
+    "skill_runs": 0,
+    "tool_calls": 0,
+    "deliverables": 0,
+    "approval_decisions": 0,
+    "other179_pending_no_native_chain": true,
+    "ordinary_model_operations": 30,
+    "total_held_cny": "73.12400000",
+    "actual_cost_status": "unknown",
+    "unknown_funds_released": false,
+    "qualified_case_runs": 0,
+    "collector_status_at_readback": "RUNNING",
+    "failed_Task_canceled": false,
+    "actual_snapshot": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-readback-1/snapshot.json",
+      "bytes": 107522,
+      "sha256": "03893f5b790747ad26144f383736a3bdeb058f080408da4aff0f246c48cb1c7a"
+    },
+    "actual_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-readback-1/summary.json",
+      "bytes": 5069,
+      "sha256": "0917e82ba98505fb406270daee12e8afe3b582ba6684ad60e91270cd23b03dab"
+    }
+  },
+  "actual_response_and_input": {
+    "response_status": 200,
+    "disposition": "request_input",
+    "plan_steps": 0,
+    "missing_input_step": "file_verify_step_1",
+    "missing_input_parameter": "artifact_payload_or_content",
+    "declared_step_exists": false,
+    "parameter_in_compiled_input": false,
+    "server_reason": "agent.missing_input_invalid",
+    "input_original_bytes": 48124,
+    "input_original_sha256": "0abbab9aa9ace3adfea3cae15c0da54a7f337dc43b975ac68ab99076b45c79be",
+    "HTTP_payload_messages_exact": true,
+    "registered_artifact_reference_present": true,
+    "requested_locators": 8,
+    "compiled_capability_schema_matches": 3,
+    "input_read_S3_GETs": 1,
+    "new_model_requests_during_read": 0,
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-responses-readonly-1/received-responses-diagnostic.json",
+        "bytes": 18167,
+        "sha256": "c2a017bd2c9f0ad73a7d19329016d67ed8c63fcecb1e6f3df17511be3e75eae9"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/result.json",
+        "bytes": 2769,
+        "sha256": "4dcf1e915785dd4bec5b812957c5008ed58b6d8dc998afb7623d77a1e610146e"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/input-attempt-1.raw",
+        "bytes": 48124,
+        "sha256": "0abbab9aa9ace3adfea3cae15c0da54a7f337dc43b975ac68ab99076b45c79be"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/file5-complete-request-view-run-preparation-20261027/bound/file_verify/n04-input-readonly-1/decoded-request-schema-check.json",
+        "bytes": 3333,
+        "sha256": "75cfd953423333dfdfb2f8c1239681924c57a48db6314ff7ee36c3b25e414549"
+      }
+    ]
+  },
+  "V12_copy_field_defect": {
+    "input_schema_checksum_is_required_copyable_missing_input_field": true,
+    "omission_was_incorrect": true,
+    "sole_cause_of_actual_N04_failure_proven": false,
+    "other_actual_contract_errors": [
+      "missing plan step",
+      "unknown input parameter"
+    ],
+    "V12_historical_messages_must_remain_unchanged": true
+  },
+  "prospective_V13": {
+    "status": "private_design_projection_only_not_implemented",
+    "restores_input_schema_checksum": true,
+    "all_refs_and_schemas_and_request_associations_preserved": true,
+    "shortens_repeated_pair_encoding_explanation": true,
+    "generic_skill_input_reference_access_clarification": true,
+    "projection_measurements": 5040,
+    "projection_max_estimated_tokens": 7995,
+    "projection_over_8000": 0,
+    "formal_compilation_and_real_business_proof": false,
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/request-copy-field-audit-20261027/README.md",
+        "bytes": 5257,
+        "sha256": "bdb1e6e988df77e31e7a27346683a94a0947799f3d333d514fd87add0f700987"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/request-copy-field-audit-20261027/projection.json",
+        "bytes": 5830617,
+        "sha256": "dfa237ba43ee98e63c597b84131b97601ffd0fd4527962af7146ad221bed548f"
+      }
+    ]
   }
 }

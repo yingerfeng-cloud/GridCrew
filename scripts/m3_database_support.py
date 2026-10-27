@@ -58,6 +58,7 @@ DATABASE_MODULES = tuple(
         "revision_source_suite_constraints",
         "revision_source_identity_queries",
         "complete_request_view_constraints",
+        "reference_access_view_constraints",
         "file_v2_results",
         "task_delivery_constraints",
         "release_execution_schema",
