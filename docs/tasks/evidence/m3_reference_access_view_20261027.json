@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-10-27",
-  "status": "V13_software_PG_actual_compiled_capacity_and_original_0081_adoption_verified_runtime_prepared_offline_no_new_business_execution",
+  "status": "V13_actual_File4_single_revocation_File6_three_writes_and_two_fixed_bootstrap_responses_verified_business_retest_pending",
   "source_sha256": "65fab93466be908c60123e84ff74aebf9970e4d0451b7aa4e284f46e0c2842cb",
   "scoring_code_checksum": "3f43e5425f13f299e4880735b2d14ea90d19e52239ee8a368c8b3dce7af71d9e",
   "migration_head": "0081_m3_reference_access_view",
@@ -288,7 +288,7 @@
     "model_requests": 0
   },
   "V13_runtime_started": true,
-  "V13_new_model_requests": 0,
+  "V13_new_model_requests": 2,
   "V13_new_business_Task_starts": 0,
   "qualified_case_runs": 0,
   "required_case_runs": 720,
@@ -618,7 +618,10 @@
     "services_started_at_record_cutoff": 0
   },
   "V13_runtime_roles_started": [
-    "api"
+    "api",
+    "tool",
+    "artifact",
+    "agent"
   ],
   "V13_runtime_startup": {
     "API_pid": 16074,
@@ -642,6 +645,115 @@
         "path": ".tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/api-health-observation-1.json",
         "bytes": 1601,
         "sha256": "0e3b61eab69a257d4156d6a2ad49114daa0e9c876a0f9dbe5b2ea37660de0918"
+      }
+    ]
+  },
+  "last_updated": "2026-10-28",
+  "runtime_resumption_20261028": {
+    "old_API_pid_missing": 16074,
+    "old_API_exit_reason": "unknown",
+    "API_pid": 26660,
+    "API_health_http_status": 200,
+    "API_overall_status": "ok",
+    "retirement": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/execution-1/summary.json",
+      "bytes": 5805,
+      "sha256": "d78a3e86e61c714bb140393d926c8a942aa8b6dbb698c1b1865b0f090c4aa934"
+    },
+    "retirement_POSTs": 1,
+    "retired_only_release": "577232ef-4ad3-4158-8903-ea0a1f4f5548",
+    "active_contexts": [
+      32,
+      31,
+      32
+    ],
+    "active_context_limit_unchanged": 32,
+    "retirement_before_after_snapshot_bytes": {
+      "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/execution-1/before.json": 31133883,
+      "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/execution-1/after.json": 31137837
+    },
+    "new_candidate": {
+      "release_id": "393138af-a131-4433-be91-2c1a6a09a23a",
+      "checksum": "c473183620147e3bc3f69cc7aebe0fff897b91ba07b604f88f88918c2ee4d297",
+      "evaluation_context_id": "45d6c1e6-45aa-4d97-8852-9604c3b306a0",
+      "evaluation_workspace_id": "438bd364-d7f6-47f1-a3f1-5bb495ed6e26",
+      "evaluation_principal_id": "b073447e-449a-4514-9d50-121ee6f51be2",
+      "release_version": 6,
+      "actual_full_candidate_verified_by_ref": true
+    },
+    "new_asset_writes": 3,
+    "new_asset_summary": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-assets-preparation-20261027/execution-1/summary.json",
+      "bytes": 59003,
+      "sha256": "674668f42b566bf103a0f084a2573b7d86d4f2e0e2ddf84ae2366e5c8f4c21e4"
+    },
+    "fixed_two_bootstrap_observation": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/fixed-two-bootstrap-observation-1.json",
+      "bytes": 5940,
+      "sha256": "09b959d7f36072e6982782912f73b05c7365c4721ecb7607ea4486e7466f1a7c"
+    },
+    "bootstrap_only_not_business_qualification": true,
+    "business_Task_starts_at_this_observation": 0,
+    "old_preflight_failures_preserved": [
+      "ProgrammingError: app identity cannot read alembic_version",
+      "ValueError: exact snapshot exceeded16MiB guard",
+      "ConnectError: prior API missing before login"
+    ],
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/execution-1/summary.json",
+        "bytes": 5805,
+        "sha256": "d78a3e86e61c714bb140393d926c8a942aa8b6dbb698c1b1865b0f090c4aa934"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-assets-preparation-20261027/execution-1/summary.json",
+        "bytes": 59003,
+        "sha256": "674668f42b566bf103a0f084a2573b7d86d4f2e0e2ddf84ae2366e5c8f4c21e4"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/fixed-two-bootstrap-observation-1.json",
+        "bytes": 5940,
+        "sha256": "09b959d7f36072e6982782912f73b05c7365c4721ecb7607ea4486e7466f1a7c"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/api-restart-1-health.json",
+        "bytes": 1468,
+        "sha256": "01059d5f2de27e6bb9551add2d6675d84685f0c30be0addd56b733c6f3d56466"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/processes/api-restart-1/launch.json",
+        "bytes": 1391,
+        "sha256": "bfc69f596dc37f563a2e9044cecc3d4b0dd400f23efb508ce27571dbc48b9722"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/processes/tool/launch.json",
+        "bytes": 1098,
+        "sha256": "a571ca960bb802609b8a9cbc50747b7b61d18b18b54ccac207e221418b2bcf53"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/processes/artifact/launch.json",
+        "bytes": 1106,
+        "sha256": "2907dfe7cf7f018e3326cd5b3e52e949b3f00633c6b1ea885a15a58557d3ee2b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-access-runtime-20261027/processes/agent/launch.json",
+        "bytes": 1741,
+        "sha256": "032d89a7c1c0dd3455651edfb3767cb431ae31491ed7d09f4e7e39dbce888ca4"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/preflight-readonly-1/summary.json",
+        "bytes": 949,
+        "sha256": "dc3d0aee58044de5abdf065c3dc66d00b7455a12c01b44f7d863fcee0a5c6119"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/preflight-readonly-2/summary.json",
+        "bytes": 2222,
+        "sha256": "73840b307e57e0dd66b4a1dba77be84a588444d3d15ce78c1c7dd220adae2907"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/retire-old-file4-preparation-20261027/preflight-readonly-3/summary.json",
+        "bytes": 4004,
+        "sha256": "1abcd88f80e924999e10b5e7ae6ba8cdc53c351fd36e52a274fbc33e24e42478"
       }
     ]
   }
