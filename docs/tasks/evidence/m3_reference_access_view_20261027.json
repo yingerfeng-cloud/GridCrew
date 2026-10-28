@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-10-27",
-  "status": "V13_actual_File4_single_revocation_File6_three_writes_and_two_fixed_bootstrap_responses_verified_business_retest_pending",
+  "status": "V13_actual_File6_N04_completed_one_Skill_one_Tool_delivery_but_required_record_field_missing_failed_case_preserved_runtime_safely_stopped",
   "source_sha256": "65fab93466be908c60123e84ff74aebf9970e4d0451b7aa4e284f46e0c2842cb",
   "scoring_code_checksum": "3f43e5425f13f299e4880735b2d14ea90d19e52239ee8a368c8b3dce7af71d9e",
   "migration_head": "0081_m3_reference_access_view",
@@ -288,8 +288,8 @@
     "model_requests": 0
   },
   "V13_runtime_started": true,
-  "V13_new_model_requests": 2,
-  "V13_new_business_Task_starts": 0,
+  "V13_new_model_requests": 3,
+  "V13_new_business_Task_starts": 1,
   "qualified_case_runs": 0,
   "required_case_runs": 720,
   "current_M3_stage": "S5",
@@ -756,5 +756,492 @@
         "sha256": "1abcd88f80e924999e10b5e7ae6ba8cdc53c351fd36e52a274fbc33e24e42478"
       }
     ]
+  },
+  "File6_actual_N04_20261028": {
+    "run_id": "998fd517-0a02-5d54-9e1d-724bf1d0b909",
+    "task_id": "dfae149c-84e1-5708-b8a2-bdce10f67830",
+    "native": {
+      "workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-dfae149c84e15708b8a2bdce10f67830",
+      "run_id": "01a18046-57f6-7648-b851-2f1403f3e528",
+      "status": "COMPLETED",
+      "close_time": "2026-10-28 02:12:12.976799+00:00",
+      "start_time": "2026-10-28 02:10:56.118412+00:00",
+      "pending_activities": 0,
+      "event_summary": [
+        {
+          "event_id": 1,
+          "event_type": 1,
+          "event_time": "2026-10-28T02:10:56.118412922Z"
+        },
+        {
+          "event_id": 2,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:10:56.118707047Z"
+        },
+        {
+          "event_id": 3,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:10:56.126088422Z"
+        },
+        {
+          "event_id": 4,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:10:56.292146380Z"
+        },
+        {
+          "event_id": 5,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.292235297Z"
+        },
+        {
+          "event_id": 6,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.292282755Z"
+        },
+        {
+          "event_id": 7,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.292321797Z"
+        },
+        {
+          "event_id": 8,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.292343964Z"
+        },
+        {
+          "event_id": 9,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.292358255Z"
+        },
+        {
+          "event_id": 10,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.292377005Z"
+        },
+        {
+          "event_id": 11,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.292391589Z"
+        },
+        {
+          "event_id": 12,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.292413005Z"
+        },
+        {
+          "event_id": 13,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.292426505Z"
+        },
+        {
+          "event_id": 14,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.292444964Z"
+        },
+        {
+          "event_id": 15,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:10:56.292484047Z",
+          "activity_type": "gridcrew.execution.task.prepare.v1"
+        },
+        {
+          "event_id": 16,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:10:56.298902672Z"
+        },
+        {
+          "event_id": 17,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:10:56.693771006Z"
+        },
+        {
+          "event_id": 18,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:10:56.693784922Z"
+        },
+        {
+          "event_id": 19,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:10:56.696731131Z"
+        },
+        {
+          "event_id": 20,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:10:56.702532964Z"
+        },
+        {
+          "event_id": 21,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:10:56.702551006Z"
+        },
+        {
+          "event_id": 22,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:10:56.702578464Z"
+        },
+        {
+          "event_id": 23,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:10:56.702603589Z",
+          "activity_type": "gridcrew.agent.cognitive.model_step.v1"
+        },
+        {
+          "event_id": 24,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:10:56.705223547Z"
+        },
+        {
+          "event_id": 25,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:11:20.876002378Z"
+        },
+        {
+          "event_id": 26,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:11:20.876008253Z"
+        },
+        {
+          "event_id": 27,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:11:20.878439961Z"
+        },
+        {
+          "event_id": 28,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:11:20.882509003Z"
+        },
+        {
+          "event_id": 29,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:11:20.882531294Z",
+          "activity_type": "gridcrew.task.agent.load_plan.v1"
+        },
+        {
+          "event_id": 30,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:11:20.884580503Z"
+        },
+        {
+          "event_id": 31,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:11:21.321866753Z"
+        },
+        {
+          "event_id": 32,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:11:21.321871211Z"
+        },
+        {
+          "event_id": 33,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:11:21.324347920Z"
+        },
+        {
+          "event_id": 34,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:11:21.328647503Z"
+        },
+        {
+          "event_id": 35,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:11:21.328660920Z"
+        },
+        {
+          "event_id": 36,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:11:21.328679836Z"
+        },
+        {
+          "event_id": 37,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:11:21.328690920Z"
+        },
+        {
+          "event_id": 38,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:11:21.328698461Z"
+        },
+        {
+          "event_id": 39,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:11:21.328717836Z",
+          "activity_type": "gridcrew.task.agent.execute_step.v1"
+        },
+        {
+          "event_id": 40,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:11:21.330977170Z"
+        },
+        {
+          "event_id": 41,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:12:01.566823966Z"
+        },
+        {
+          "event_id": 42,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:12:01.566828883Z"
+        },
+        {
+          "event_id": 43,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:12:01.569037425Z"
+        },
+        {
+          "event_id": 44,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:12:01.698576883Z"
+        },
+        {
+          "event_id": 45,
+          "event_type": 25,
+          "event_time": "2026-10-28T02:12:01.698604341Z"
+        },
+        {
+          "event_id": 46,
+          "event_type": 40,
+          "event_time": "2026-10-28T02:12:01.698686758Z"
+        },
+        {
+          "event_id": 47,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:12:01.698719008Z",
+          "activity_type": "gridcrew.task.agent.deliver.v1"
+        },
+        {
+          "event_id": 48,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:12:01.702066841Z"
+        },
+        {
+          "event_id": 49,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:12:12.919825347Z"
+        },
+        {
+          "event_id": 50,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:12:12.919829638Z"
+        },
+        {
+          "event_id": 51,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:12:12.921977347Z"
+        },
+        {
+          "event_id": 52,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:12:12.925540430Z"
+        },
+        {
+          "event_id": 53,
+          "event_type": 10,
+          "event_time": "2026-10-28T02:12:12.925562805Z",
+          "activity_type": "gridcrew.task.agent.record_result.v1"
+        },
+        {
+          "event_id": 54,
+          "event_type": 11,
+          "event_time": "2026-10-28T02:12:12.927420430Z"
+        },
+        {
+          "event_id": 55,
+          "event_type": 12,
+          "event_time": "2026-10-28T02:12:12.971231263Z"
+        },
+        {
+          "event_id": 56,
+          "event_type": 5,
+          "event_time": "2026-10-28T02:12:12.971236680Z"
+        },
+        {
+          "event_id": 57,
+          "event_type": 6,
+          "event_time": "2026-10-28T02:12:12.973373680Z"
+        },
+        {
+          "event_id": 58,
+          "event_type": 7,
+          "event_time": "2026-10-28T02:12:12.976777597Z"
+        },
+        {
+          "event_id": 59,
+          "event_type": 2,
+          "event_time": "2026-10-28T02:12:12.976799347Z"
+        }
+      ],
+      "event_count": 59
+    },
+    "duration_seconds": 76.858387,
+    "usage": {
+      "input_tokens": 5384,
+      "output_tokens": 1275,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": null
+    },
+    "model_calls_received": 1,
+    "model_disposition": "execute",
+    "Skill_runs": 1,
+    "Tool_calls": 1,
+    "deliverables": 1,
+    "actual_source_bytes": 81,
+    "actual_source_record_count": 2,
+    "delivered_record_count_matches": true,
+    "missing_frozen_fields": [
+      "file.records.v1.records.0.name"
+    ],
+    "all_required_fields_match": false,
+    "case_pass_claimed": false,
+    "input_requested_locators_full_and_actual_HTTP_payload_verified": true,
+    "Task_API_deliverables_empty_despite_actual_record": true,
+    "Task_query_fix_status": "applied_in_worktree_software33_and_contract_generation_passed_PG15_pending",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-source-iam-preparation-20261028/prepared-1/execution-1/readback/summary.json",
+        "bytes": 155699,
+        "sha256": "97c320263aeec670cd9619dbc4c3f41503cb0e81b890fc7cd80c5b611849a49c"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-source-iam-preparation-20261028/prepared-1/registration-1/summary.json",
+        "bytes": 7137,
+        "sha256": "6e5006420d552d05d4fb462ddc5fa8df928e00329e731fbfc5ff5a795eb211a3"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-source-iam-preparation-20261028/prepared-1/member-access-readonly-1/summary.json",
+        "bytes": 8429,
+        "sha256": "4ce329212b7887047ad767e3a11264a104da880c6de8298d855fae8465681e35"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/plan.json",
+        "bytes": 50499,
+        "sha256": "83ba55ba7541b51ab153b0bfda4fcd8dd071c41ffd9b9969d8befc6ddd97f900"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/registration-1/readback-0001/summary.json",
+        "bytes": 1047,
+        "sha256": "cdec4c0e5d523ddc33b203a38edab666437df54955633ce5a6f0d1fa842602e7"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/reader-preflight-tool-observation-1.json",
+        "bytes": 1007,
+        "sha256": "beeed90743c55a67ea548766c5356cc4c625d50450f0fa6f51a966c57a0a8090"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/n04-readback-1/snapshot.json",
+        "bytes": 169606,
+        "sha256": "f94de32e8cb0c021d2b37fe62462e8e8aa967d62c574f874125edbaa21508eb7"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/n04-responses-readonly-1/received-responses-diagnostic.json",
+        "bytes": 18709,
+        "sha256": "ec1da3f299db1d96d93a0b7a016ccb1f18efbf35a003acd072fcee7bfd30f238"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/n04-outputs-readonly-1/delivered_fields_readonly.json",
+        "bytes": 5045,
+        "sha256": "50df2f6d46cb308c6a2a3e42fe74541080557809b03b0c3fd0c2b52b18a95486"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/n04-input-readonly-1/result.json",
+        "bytes": 2655,
+        "sha256": "2c2a3ad3ac90a35f459e296134a8eec258d7782a6ac30eef92dc5fba87b296c0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/n04-input-readonly-1/decoded-request-schema-check.json",
+        "bytes": 3333,
+        "sha256": "becfd8b10db97ecc9ec05b99c9885e349581755a427d98bbeb89c2587ccd3a36"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/quick-task-observation-1.json",
+        "bytes": 6010,
+        "sha256": "40979e16731a30bcbf459288dffa4000c0ccbf11644b5f478dfd490703ece6d2"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/quick-n04-native-history-1.json",
+        "bytes": 74286,
+        "sha256": "5611b55cf5d28b3fd1659dc8223aaf1a24b94220cfd2103f86993371b1eb24d9"
+      }
+    ]
+  },
+  "File6_safely_stopped_20261028": {
+    "status": "exact_current_File6_0081_collector_and_seven_processes_quiesced",
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/safe-stop-1/result.json",
+      "bytes": 3082,
+      "sha256": "8d81ed249e3bf5f7e26c7fc0aaf466e18f09ab16f5c338dd54f8d5a4041ac96f"
+    },
+    "collector_native": {
+      "workflow_id": "gridcrew.evaluation.ad104a6e-62b5-5382-b8d9-68acd5bf958c.998fd517-0a02-5d54-9e1d-724bf1d0b909",
+      "run_id": "01a18046-58ef-7746-969b-640a7b772a71",
+      "status": "CANCELED",
+      "close_time": "2026-10-28T02:48:16.754533+00:00",
+      "pending_activities": 0
+    },
+    "stopped_processes": [
+      {
+        "role": "dispatcher",
+        "pid": 28327,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "agent",
+        "pid": 27185,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "tool",
+        "pid": 26946,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "artifact",
+        "pid": 27070,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "api",
+        "pid": 26660,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "documents",
+        "pid": 27774,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      },
+      {
+        "role": "publication",
+        "pid": 27775,
+        "signal": "SIGTERM",
+        "status": "stopped"
+      }
+    ],
+    "facts": {
+      "pending": 179,
+      "registered_Runs": 29,
+      "total_held_cny": 75.1948,
+      "model_operations": 31,
+      "claimed_unsent_call_ids": [
+        "366adbb2-4450-417e-bd93-ac7f1aeca586"
+      ]
+    },
+    "all_resources_preserved": true,
+    "Task_controls": 0,
+    "model_requests": 0,
+    "S7_passed": false
+  },
+  "followup_V14_verification": {
+    "source_sha256": "ba93eb002bc60ed56f16976a2e7cfd3d3552422099fac692b95854cee3a7c5c7",
+    "software_passed": 2691,
+    "PG_passed": 702,
+    "capacity_rows": 5040,
+    "actual_model_calls": 0,
+    "original_V13_failure_unchanged": true,
+    "reference": "m3_document_fact_prompt_20261028.json"
   }
 }

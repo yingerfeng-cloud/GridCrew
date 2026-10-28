@@ -11,7 +11,7 @@ from tests.integration.test_m3_explicit_case_request_constraints import function
 from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
     _suite_statement_scope,
-    _use_0080_guard,
+    _use_0081_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -64,8 +64,14 @@ async def test_reference_access_guard_roundtrip_keeps_function_and_trigger_prope
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
+            current_head = await function_catalog(c)
+            await _use_0081_guard(c)
             head = await function_catalog(c)
-            await _use_0080_guard(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    MIGRATION.FUNCTION, MIGRATION.updated_body(), MIGRATION.original_body()
+                )
+            )
             prior = await function_catalog(c)
             assert [row[:-1] for row in prior[0]] == [row[:-1] for row in head[0]]
             assert prior[1] == head[1]
@@ -96,6 +102,6 @@ async def test_reference_access_guard_roundtrip_keeps_function_and_trigger_prope
                     )
             assert await function_catalog(c) == upgraded
             await c.rollback()
-            assert await function_catalog(c) == head
+            assert await function_catalog(c) == current_head
     finally:
         await engine.dispose()

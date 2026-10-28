@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-28",
+  "status": "software_PG_factory_capacity_original0082_adoption_and_real_protected_Task_query_fix_verified_V14_model_retest_pending",
+  "source_sha256": "ba93eb002bc60ed56f16976a2e7cfd3d3552422099fac692b95854cee3a7c5c7",
+  "migration_head": "0082_m3_document_fact_prompt",
+  "original_database_head_at_this_observation": "0082_m3_document_fact_prompt",
+  "scoring_code_checksum": "a0b47b7edb6e5f54be8a4b6e6fcc4c9250a308365ea06680d213688ab470779f",
+  "prompt": {
+    "semantic_version": 14,
+    "trusted_internal_request_view": 4,
+    "wire_shape_same_as_V13": true,
+    "definition_checksum": "63afc2604b52ad320af7173fd8d6b579baff0f5748c4e7fe2382fdf3d6c330f9",
+    "instructions_ASCII_bytes": 498,
+    "instructions_sha256": "b434d047c240a80fc2a014672e738c7e4e74577a9919e20a8cebe867be5090cc",
+    "changed_generic_clause": "Non-$ requested_locators:call document.facts; copy same-source document+locators.",
+    "new_semantic_repair_or_filled_values": false,
+    "V1_through_V13_history_bytes_preserved": true
+  },
+  "task_query": {
+    "M2_relation_preserved": "verification_result",
+    "M3_relation_added": "agent_result",
+    "exact_operation_and_evidence_pin_required": true,
+    "abandon_agent_delivery_supported": true,
+    "public_metadata_permission_unchanged": "task:read",
+    "artifact_body_requires_current_ArtifactService_authorization": true,
+    "contracts_regenerated_and_web_typecheck_passed": true
+  },
+  "validation": {
+    "software_modules": 91,
+    "software_passed": 2691,
+    "PG_modules": 38,
+    "PG_passed": 702,
+    "PG_phases": [
+      1,
+      701
+    ],
+    "PG_plan_run": "6451a222a6c2",
+    "PG_owned_resources_cleaned": true,
+    "required_seven_software_checks_passed": true,
+    "failed_skipped_unexpected": 0,
+    "actual_factory_capacity_rows": 5040,
+    "complete_messages_SHA_verified": 2520,
+    "Artifact_samples": 8,
+    "capacity_over_limit": 0,
+    "max_estimated_tokens": 7995,
+    "max_messages_bytes": 22041,
+    "Artifact_max_estimated_tokens": 7000,
+    "Artifact_max_messages_bytes": 19054,
+    "counter_is_heuristic_not_vendor_usage": true
+  },
+  "preserved_failure": {
+    "V13_File6_actual_N04_native": "COMPLETED",
+    "field_validation_passed": false,
+    "missing_field": "file.records.v1.records.0.name",
+    "references": "m3_reference_access_view_20261027.json"
+  },
+  "PG_prestart_failure": {
+    "run": "65fb31fe2fc5",
+    "port": 59248,
+    "cause": "Address already in use during pre-Docker bind",
+    "Docker_calls_made": 0,
+    "old_originals_preserved": true,
+    "new_plan_is_separately_prepared": true
+  },
+  "V14_actual_model_calls": 0,
+  "V14_actual_business_Task_starts": 0,
+  "qualified_case_runs": 0,
+  "required_case_runs": 720,
+  "M3_stage": "S5",
+  "S7_passed": false,
+  "full_M3_acceptance_claimed": false,
+  "S8_separate_authorization_required": true,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-checks.json",
+      "bytes": 38530,
+      "sha256": "307601d0985c284153623165c587def89bb1b2b4879d4027563b95240b17c36d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-software-scope.json",
+      "bytes": 936,
+      "sha256": "f6773e8991b2d5d844c4fbbfe3b00182984141ca2720c98564504679a9f2ce21"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-independent-verification.json",
+      "bytes": 23003,
+      "sha256": "42c30c9eee1ba1428eac8dc178bc2033b13f2dae0d337823cbdf4a88fd71e289"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-capacity-20261028/execution-1/summary.json",
+      "bytes": 7139,
+      "sha256": "328eb055f7e64d2df76331062f5d340aa4494d445aa648616c4049344b79fe9d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-capacity-20261028/execution-1/verification.json",
+      "bytes": 2768,
+      "sha256": "959dc548dee81a4aabc2410ed7bd5af9ae044bfd651733eef2c9d0e9fafe68f0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-database-validation-20261028-2/plan.json",
+      "bytes": 3425,
+      "sha256": "bf78b19088ddb9ea1cbe3757afbfc03d2b1668a6531e21ba01720927280bd8bf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-database-validation-20261028-2/execution/result.json",
+      "bytes": 153561,
+      "sha256": "6cbaeacf6e10c9890563894b64826acdff9954133c8f4becd7a9122f5696f469"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-database-validation-20261028-2/independent-collection-nodeids.json",
+      "bytes": 103582,
+      "sha256": "f9526139c95c1545b4dbd6932ad1eb262447520b25f1b4c0d3ead14bd890dc43"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-database-validation-20261028/execution/result.json",
+      "bytes": 145,
+      "sha256": "94f240724bd66e48efd563b834b588036bb5b7d159085e1b2ee4b3064b5e912a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-database-validation-20261028/execution/failure.txt",
+      "bytes": 264,
+      "sha256": "ed562b161d43fc18c3186b2910662fa942e37b0a4a1ae36e6c5a0bf9f763d983"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file6-reference-access-run-preparation-20261028/bound/file_verify/safe-stop-1/result.json",
+      "bytes": 3082,
+      "sha256": "8d81ed249e3bf5f7e26c7fc0aaf466e18f09ab16f5c338dd54f8d5a4041ac96f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0082/result.json",
+      "bytes": 7431,
+      "sha256": "116a53a98276ee5e29c6666185c7a412f35542c7bec85321185b9fe6fbee0e13"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/prepared/runtime/plan.json",
+      "bytes": 3628,
+      "sha256": "07c096ba5e89ea4e76add62cea1fef1f9ea38680742916b50de6b1c0134c21d5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/task-query-repair-readback-1.json",
+      "bytes": 2288,
+      "sha256": "b6427557a20fbd018b59e32e4cd4e6d0403dee1aa89853269eb7f5ae868e971c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/processes/api/launch.json",
+      "bytes": 1094,
+      "sha256": "ab43768a4479f066941b064b5ee781873d2335d197f22c4ec366ba110e870654"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-checks-v2.json",
+      "bytes": 19419,
+      "sha256": "97f588a09196a246e17057cefc969ccabf80e8084122055a1ae31ef055626060"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0082/compatibility-notes-1.json",
+      "bytes": 2404,
+      "sha256": "1c3a14ba368d5e4080f50787bee4520091e8f6936591d35f25c190fa0ed1950c"
+    }
+  ],
+  "original_adoption": {
+    "status": "verified",
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0082/result.json",
+      "bytes": 7431,
+      "sha256": "116a53a98276ee5e29c6666185c7a412f35542c7bec85321185b9fe6fbee0e13"
+    },
+    "business_tables_preserved": 137,
+    "registered_Runs": 29,
+    "current_pending": 179,
+    "model_operations": 31,
+    "held_cny_preserved": "75.1948",
+    "exact_function_body_changes": 1,
+    "resources_preserved": true,
+    "model_requests": 0
+  },
+  "current_runtime": {
+    "plan": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/prepared/runtime/plan.json",
+      "bytes": 3628,
+      "sha256": "07c096ba5e89ea4e76add62cea1fef1f9ea38680742916b50de6b1c0134c21d5"
+    },
+    "started_roles": [
+      "api"
+    ],
+    "API_pid": 33680,
+    "API_health_http": 200,
+    "API_overall_health": "degraded",
+    "core_dependencies_ok": true,
+    "model_Workers_started": false,
+    "frontend_started": false,
+    "V14_model_calls": 0
+  },
+  "real_Task_query_verification": {
+    "status": "actual_protected_Task_GET_now_returns_exact_existing_Agent_deliverable",
+    "readback": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/task-query-repair-readback-1.json",
+      "bytes": 2288,
+      "sha256": "b6427557a20fbd018b59e32e4cd4e6d0403dee1aa89853269eb7f5ae868e971c"
+    },
+    "raw": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-20261028/task-query-repair-readback-1.raw",
+      "bytes": 2395,
+      "sha256": "7bf0ca3e71d182042b08062cfc040c308097ed2c1981569c34a22ee388dfb616"
+    },
+    "http_status": 200,
+    "before_count": 0,
+    "after_count": 1,
+    "exact_existing_deliverable_matches": true,
+    "normal_logout": true,
+    "new_model_calls": 0,
+    "old_case_field_failure_relabelled": false
+  },
+  "proof_presentation_recovery": {
+    "V1_preserved": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-checks.json",
+      "bytes": 38530,
+      "sha256": "307601d0985c284153623165c587def89bb1b2b4879d4027563b95240b17c36d"
+    },
+    "compatible_V2": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/document-fact-v14-runtime-checks-v2.json",
+      "bytes": 19419,
+      "sha256": "97f588a09196a246e17057cefc969ccabf80e8084122055a1ae31ef055626060"
+    },
+    "changes": "outer refs private only; exact BA software selection/argv presentation; no source/report/node reduction",
+    "actual_proofs_verify_passed": true,
+    "notes": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0082/compatibility-notes-1.json",
+      "bytes": 2404,
+      "sha256": "1c3a14ba368d5e4080f50787bee4520091e8f6936591d35f25c190fa0ed1950c"
+    }
+  }
+}

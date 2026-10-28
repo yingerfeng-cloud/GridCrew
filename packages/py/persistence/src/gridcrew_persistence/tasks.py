@@ -31,9 +31,10 @@ from gridcrew_application.execution import (
     BUILTIN_TASK_INPUT_SCHEMA,
     BUILTIN_TASK_OUTPUT_SCHEMA,
 )
-from sqlalchemy import func, select
+from sqlalchemy import String, and_, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.sql.elements import ColumnElement
 
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.models import (
@@ -44,6 +45,7 @@ from gridcrew_persistence.models import (
     CompensationReceipt,
     DigitalEmployee,
     EmployeeRelease,
+    Evidence,
     ExecutionProjection,
     ExecutionTimelineEvent,
     Position,
@@ -491,6 +493,61 @@ async def _resolve_creation_source(
     )
 
 
+def _task_deliverable_link_matches(task: Task) -> ColumnElement[bool]:
+    """Keep legacy verification links and bind Agent metadata to its actual delivery receipt."""
+    receipt = ActivityOperation.external_receipt
+    proof = Evidence.verification_details
+    agent_operation = (
+        select(ActivityOperation.operation_id)
+        .where(
+            ActivityOperation.tenant_id == task.tenant_id,
+            ActivityOperation.task_id == task.id,
+            ActivityOperation.operation_type == "agent_delivery",
+            ActivityOperation.target_type == "task",
+            ActivityOperation.target_id == task.id,
+            ActivityOperation.state.in_(("applied", "compensated")),
+            receipt["task_id"].as_string() == str(task.id),
+            receipt["evidence_id"].as_string() == cast(ArtifactEvidenceLink.evidence_id, String),
+            receipt["output_artifact_id"].as_string() == cast(TaskDeliverable.artifact_id, String),
+            receipt["output_artifact_version"].as_integer() == TaskDeliverable.artifact_version,
+            receipt["output_checksum"].as_string() == ArtifactVersion.checksum,
+        )
+        .correlate(TaskDeliverable, ArtifactVersion, ArtifactEvidenceLink)
+        .exists()
+    )
+    agent_evidence = (
+        select(Evidence.id)
+        .where(
+            Evidence.tenant_id == task.tenant_id,
+            Evidence.id == ArtifactEvidenceLink.evidence_id,
+            Evidence.organization_id == task.organization_id,
+            Evidence.workspace_id == task.workspace_id,
+            Evidence.source_kind == "task_agent_delivery_v1",
+            Evidence.source == "gridcrew.task.agent.delivery.v1",
+            Evidence.verification_status == "verified",
+            proof["profile"].as_string() == "gridcrew.task.agent.delivery.v1",
+            proof["task_id"].as_string() == str(task.id),
+            proof["output"]["artifact_id"].as_string() == cast(TaskDeliverable.artifact_id, String),
+            proof["output"]["artifact_version"].as_integer() == TaskDeliverable.artifact_version,
+            proof["output"]["checksum"].as_string() == ArtifactVersion.checksum,
+        )
+        .correlate(TaskDeliverable, ArtifactVersion, ArtifactEvidenceLink)
+        .exists()
+    )
+    return or_(
+        and_(
+            TaskDeliverable.relation_type == "verification_result",
+            ArtifactEvidenceLink.relation_type == "verification_result",
+        ),
+        and_(
+            TaskDeliverable.relation_type == "agent_result",
+            ArtifactEvidenceLink.relation_type == "supports",
+            agent_operation,
+            agent_evidence,
+        ),
+    )
+
+
 async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
     dispatch = await session.scalar(
         select(TemporalDispatchRecord).where(
@@ -526,7 +583,7 @@ async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
                 & (ArtifactEvidenceLink.artifact_id == TaskDeliverable.artifact_id)
                 & (ArtifactEvidenceLink.artifact_version == TaskDeliverable.artifact_version)
                 & (ArtifactEvidenceLink.status == "active")
-                & (ArtifactEvidenceLink.relation_type == "verification_result"),
+                & _task_deliverable_link_matches(task),
             )
             .where(
                 TaskDeliverable.tenant_id == task.tenant_id,
@@ -546,7 +603,16 @@ async def _task_record(session: AsyncSession, task: Task) -> TaskRecord:
             .where(
                 CompensationReceipt.tenant_id == task.tenant_id,
                 CompensationReceipt.task_id == task.id,
-                CompensationReceipt.action == "abandon_verification_delivery",
+                or_(
+                    and_(
+                        CompensationReceipt.action == "abandon_verification_delivery",
+                        ActivityOperation.operation_type == "inspect_artifact",
+                    ),
+                    and_(
+                        CompensationReceipt.action == "abandon_agent_delivery",
+                        ActivityOperation.operation_type == "agent_delivery",
+                    ),
+                ),
                 CompensationReceipt.result == "completed",
                 ActivityOperation.task_id == task.id,
                 ActivityOperation.state == "compensated",

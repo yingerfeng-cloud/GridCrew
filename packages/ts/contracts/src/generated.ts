@@ -10285,9 +10285,9 @@ export interface components {
       evidence_id: string;
       /**
        * Relation Type
-       * @constant
+       * @enum {string}
        */
-      relation_type: "verification_result";
+      relation_type: "verification_result" | "agent_result";
     };
     /** TaskInputArtifactView */
     TaskInputArtifactView: {

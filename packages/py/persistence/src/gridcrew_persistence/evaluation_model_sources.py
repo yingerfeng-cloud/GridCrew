@@ -247,7 +247,7 @@ class SqlEvaluationModelSources:
         session: AsyncSession,
         subject: AuthorizationSubject,
         request: ModelCallRequest,
-    ) -> Literal[1, 2, 3]:
+    ) -> Literal[1, 2, 3, 4]:
         """Read the exact historical Prompt pin only for a bound v2 input observation."""
         ref = request.context.release
         await require_current_actions(
@@ -541,7 +541,7 @@ class SqlEvaluationModelSources:
                     session, request, approved, revisions.revisions, historical=True
                 )
 
-            async def resolve_request_view() -> Literal[1, 2, 3]:
+            async def resolve_request_view() -> Literal[1, 2, 3, 4]:
                 return await self._request_view_version(session, subject, request)
 
             captured = await historical_input(

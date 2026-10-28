@@ -72,7 +72,7 @@ class TaskInputArtifactView(ContractModel):
 class TaskDeliverableView(ContractModel):
     artifact_id: UUID
     artifact_version: int = Field(ge=1)
-    relation_type: Literal["verification_result"]
+    relation_type: Literal["verification_result", "agent_result"]
     checksum: str = Field(pattern="^[0-9a-f]{64}$")
     evidence_id: UUID
     delivery_status: Literal["delivered", "abandoned"] = "delivered"

@@ -16300,7 +16300,10 @@
             "type": "string"
           },
           "relation_type": {
-            "const": "verification_result",
+            "enum": [
+              "verification_result",
+              "agent_result"
+            ],
             "title": "Relation Type",
             "type": "string"
           }
