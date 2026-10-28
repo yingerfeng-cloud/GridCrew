@@ -660,5 +660,78 @@
       "plan and delivery do not enforce full real business observation requirements"
     ],
     "repair_must_preserve_frozen_90_180_300_and_original_budget": true
+  },
+  "post_stop_repair_status": {
+    "collector_actual_native_status": "CANCELED",
+    "collector_native_run_id": "01a18103-64e7-7d3a-971b-72edbe51e88b",
+    "collector_history_events_before_after": [
+      686,
+      690
+    ],
+    "collector_closed_at_observed": "2026-10-28T08:13:48.289098+00:00",
+    "workflow_only_worker_activities_registered": 0,
+    "workflow_only_worker_exited": true,
+    "all_selected_SQL_facts_identical_to_prior_actual_snapshot": true,
+    "old_unknown_calls_preserved": 7,
+    "original_budget_and_assignments_preserved": true,
+    "formal_repairs_uncommitted_and_not_deployed": true,
+    "new_formal_source_PG_or_model_qualification_claimed": false,
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/before-summary.json",
+        "bytes": 996,
+        "sha256": "e949267217a95004a663bfbb4baae8c82101eaf58980b75915686c5df433461b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/before-history.json",
+        "bytes": 440637,
+        "sha256": "7082ac75ce5e11b75faff8b5326f0447f2b613d8cffd407309c017ebffe29a60"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/replay.json",
+        "bytes": 332,
+        "sha256": "485fcae288854f67f07ed18a3990a417c66d7bca84a82f9eb84f77e430bda66b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/intent.json",
+        "bytes": 1291,
+        "sha256": "dce2a1f967cd611b47ddcc85aacd05c894ebc422cd39a987a7460a70d5357c94"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/cancel-accepted.json",
+        "bytes": 115,
+        "sha256": "59b41ad85c24ca1a723209fd7e0b2ba43c95b956b7149656695c3712a28abffa"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/after-summary.json",
+        "bytes": 996,
+        "sha256": "bea53b6a644b75a8f25746fea6a191125e0874d4e9a6540a961769ac8efe3fe5"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/after-history.json",
+        "bytes": 442263,
+        "sha256": "ebd9b7c4afc171ee1599dd41773a56f2dbc0b6c64053688efef6c7b77173699e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/terminal.json",
+        "bytes": 1158,
+        "sha256": "5db787484f869d5ebff3f0832dd95e4bb648f4afde0522d6ab5419999ace4069"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-document-fact-run-preparation-20261028/bound/file_verify/collector-drain-2/post-readonly.json",
+        "bytes": 4417,
+        "sha256": "8cf12d029faa02e7d0bcda717cdec7675e71a391fcac2eae3fdd5b31710a8a50"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-collector-drain-20261028/drain.py",
+        "bytes": 8755,
+        "sha256": "036f4eb6913c9d02774c65a0709eb31c71e611fbfae15976edcd9266178af965"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file7-collector-drain-20261028/post_read.py",
+        "bytes": 3120,
+        "sha256": "948f7d9ad5b5ae735b4926b48a07189a34c2f373f59025bb7fac6cbdd5f47d94"
+      }
+    ]
   }
 }
