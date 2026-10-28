@@ -135,6 +135,12 @@ NativeObservation = tuple[
 ]
 
 
+def _write_native_links(path: Path, links: list[dict[str, Any]]) -> None:
+    # A fresh per-case artifact never replaces retained historical failure evidence.
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(links, stream, indent=2)
+
+
 class TaskModels:
     def __init__(self, client: Client, facts: CognitiveInvocationFixture) -> None:
         self.client, self.f = client, facts
@@ -547,6 +553,7 @@ def observed_activities() -> Iterator[NativeObservation]:
 async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch(
     monkeypatch: pytest.MonkeyPatch,
     temporal_cache: str,
+    tmp_path: Path,
     mode: str,
     observed_activities: NativeObservation,
 ) -> None:
@@ -837,9 +844,19 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                     and e.activity_task_scheduled_event_attributes.activity_type.name
                     in {task_agent.EXECUTE_STEP, task_agent.DELIVER}
                 ]
+                # Frozen artifact/Skill execution is start-to-close 60s. Queue/retry
+                # windows have separate 180s Skill and 300s delivery bounds.
                 assert scheduled and all(
-                    e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=60)
+                    e.start_to_close_timeout.ToTimedelta() <= timedelta(seconds=60)
+                    and e.heartbeat_timeout.ToTimedelta() == timedelta(seconds=10)
                     for e in scheduled
+                )
+                deliveries = [e for e in scheduled if e.activity_type.name == task_agent.DELIVER]
+                assert deliveries and all(
+                    e.schedule_to_close_timeout.ToTimedelta() <= timedelta(seconds=300)
+                    and e.task_queue.name == TASK_ARTIFACT_TASK_QUEUE
+                    and e.retry_policy.maximum_attempts == 4
+                    for e in deliveries
                 )
                 steps = [e for e in scheduled if e.activity_type.name == task_agent.EXECUTE_STEP]
                 assert steps and all(
@@ -890,9 +907,8 @@ async def test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_r
                                 "attempt": getattr(attr, "attempt", None),
                             }
                         )
-                path = Path(f".tools/m3-evaluation-native-20261017/native-links-{mode}.json")
-                await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
-                await asyncio.to_thread(path.write_text, json.dumps(links, indent=2))
+                path = tmp_path / f"native-links-{mode}.json"
+                await asyncio.to_thread(_write_native_links, path, links)
                 raise
             assert snapshot.event_count == len(history.events)
             assert snapshot.original_start_input == request

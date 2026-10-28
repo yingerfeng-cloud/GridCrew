@@ -32,6 +32,7 @@ from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition
+from gridcrew_contracts.source_observations import SourceObservationRequirements
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 from pydantic import TypeAdapter, ValidationError
@@ -49,6 +50,11 @@ from gridcrew_application.position_blueprints import PUBLISH, match_platform_pos
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_observations import (
+    ObservationCoverageError,
+    observation_release,
+    require_planned_observations,
+)
 
 
 class AgentDecisionError(ValueError):
@@ -121,6 +127,7 @@ class CheckedAgentDecision:
     steps: tuple[CheckedAgentStep, ...]
     requires_approval: bool
     planned_tool_operations: int
+    requirements: SourceObservationRequirements | None = field(default=None, repr=False)
 
     def materialize(
         self, step_key: str, prior_outputs: dict[str, FrozenContract]
@@ -305,11 +312,17 @@ class AgentDecisionChecker:
         request: ModelCallRequest,
         release: AssembledReleaseSnapshot,
         response: bytes,
+        requirements: SourceObservationRequirements | None = None,
     ) -> CheckedAgentDecision:
         # A JSON field such as approved/active/authorization_allowed cannot satisfy this check.
         await self._native.verify(binding, request)
         result = await self._check_sources(
-            subject=subject, request=request, release=release, response=response, historical=False
+            subject=subject,
+            request=request,
+            release=release,
+            response=response,
+            historical=False,
+            requirements=requirements,
         )
         await self._native.verify(binding, request)
         return result
@@ -321,6 +334,7 @@ class AgentDecisionChecker:
         request: ModelCallRequest,
         release: AssembledReleaseSnapshot,
         response: bytes,
+        requirements: SourceObservationRequirements | None = None,
     ) -> HistoricalAgentDecisionCheck:
         """Use the current reader's rights and original immutable versions, not a live lease.
 
@@ -329,10 +343,20 @@ class AgentDecisionChecker:
         Current object activation is execution eligibility, not historical content identity.
         """
         result = await self._check_sources(
-            subject=subject, request=request, release=release, response=response, historical=True
+            subject=subject,
+            request=request,
+            release=release,
+            response=response,
+            historical=True,
+            requirements=requirements,
         )
         current = await self._check_sources(
-            subject=subject, request=request, release=release, response=response, historical=True
+            subject=subject,
+            request=request,
+            release=release,
+            response=response,
+            historical=True,
+            requirements=requirements,
         )
         if current != result:
             raise AgentDecisionError("agent.sources_changed")
@@ -352,6 +376,7 @@ class AgentDecisionChecker:
         release: AssembledReleaseSnapshot,
         response: bytes,
         historical: bool,
+        requirements: SourceObservationRequirements | None = None,
     ) -> CheckedAgentDecision:
         parsed = self.validator_for(request.output_contract).validate(response)
         proposal = parsed.value
@@ -630,6 +655,21 @@ class AgentDecisionChecker:
             claim.evidence_key not in evidence_keys for claim in proposal.claims
         ):
             raise AgentDecisionError("agent.claim_without_evidence")
-        return CheckedAgentDecision(
-            proposal, parsed.response_checksum, tuple(checked_steps), approval, operations
+        checked = CheckedAgentDecision(
+            proposal,
+            parsed.response_checksum,
+            tuple(checked_steps),
+            approval,
+            operations,
+            requirements,
         )
+        if observation_release(release):
+            if requirements is None:
+                raise AgentDecisionError("agent.request_observations_unbound")
+            try:
+                require_planned_observations(requirements, request, checked)
+            except ObservationCoverageError:
+                raise AgentDecisionError("agent.request_observations_uncovered") from None
+        elif requirements is not None:
+            raise AgentDecisionError("agent.context_mismatch")
+        return checked

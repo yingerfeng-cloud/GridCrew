@@ -389,7 +389,13 @@ def _compose_cognitive_activities(
     )
     gateway = JournaledModelGateway(
         SqlModelInvocationStore(
-            sessions, authority, journal, observations, repairs, usage_limits=usage_limits
+            sessions,
+            authority,
+            journal,
+            observations,
+            repairs,
+            usage_limits=usage_limits,
+            repair_windows=execution_proof,
         ),
         JournaledModelSender(
             send_preparation,

@@ -15,6 +15,11 @@ from gridcrew_application.model_input_exports import (
     approved_model_payloads,
     classify_model_input,
 )
+from gridcrew_application.source_observations import (
+    empty_source_observations,
+    observation_release,
+    required_source_observations,
+)
 from gridcrew_application.task_input_revisions import (
     TaskModelInputRevisions,
     parse_agent_input_revision,
@@ -36,6 +41,7 @@ from gridcrew_contracts.evaluation_runs import (
 from gridcrew_contracts.evaluation_suites import EvaluationSuiteSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
+from gridcrew_contracts.source_observations import SourceObservationRequirements
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputValues
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 from gridcrew_domain.assembly import payload_checksum
@@ -57,11 +63,14 @@ from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteV
 from gridcrew_persistence.models import (
     Artifact,
     ArtifactVersion,
+    DigitalEmployee,
     EmployeeRelease,
     InputRequest,
     InputRevision,
     InputRevisionArtifact,
+    Position,
     Task,
+    TaskInputArtifact,
     Workspace,
 )
 from gridcrew_persistence.source_read_models import ConnectorSourceRead, ConnectorSourceRegistration
@@ -113,6 +122,179 @@ async def approved_evaluation_request(
         raise InvalidMutation(
             "Evaluation request binding has invalid immutable source data"
         ) from None
+
+
+async def required_evaluation_observations(
+    session: AsyncSession,
+    request: ModelCallRequest,
+    release: AssembledReleaseSnapshot,
+    *,
+    historical: bool = False,
+) -> SourceObservationRequirements | None:
+    """Only a new pinned request profile adds an independently verified SQL binding read."""
+    if not observation_release(release):
+        return None
+    if not request.input_references:
+        raise InvalidMutation("Observation request has no original primary Artifact")
+    approved = await approved_evaluation_request(
+        session,
+        request.context.scope.tenant_id,
+        request.context.owner_id,
+        request.input_references[0],
+        historical=historical,
+    )
+    if approved is None:
+        if request.context.purpose == "evaluation":
+            raise InvalidMutation("Evaluation observations require their actual Dataset request")
+        return await _ordinary_observations(session, request, release, historical=historical)
+    if request.context.purpose != "evaluation":
+        raise InvalidMutation("Evaluation observations require the actual evaluation purpose")
+    return required_source_observations(approved, request)
+
+
+async def _ordinary_observations(
+    session: AsyncSession,
+    request: ModelCallRequest,
+    release: AssembledReleaseSnapshot,
+    *,
+    historical: bool,
+) -> SourceObservationRequirements:
+    """Ordinary authorized legacy input has no inferred requirements.
+
+    The caller has already verified the original input/IAM and accepted revision prefix.
+    These extra reads independently bind the absence of a Dataset request to real Task
+    facts; a caller's descriptive purpose never selects a weaker evaluation path.
+    """
+    c = request.context
+    task = await session.get(Task, c.owner_id, populate_existing=True)
+    if task is None:
+        raise InvalidMutation("Ordinary observations have no actual scoped Task")
+    manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+    originals = (manifest.goal_input, *manifest.sources)
+    if (
+        manifest.purpose not in {"formal", "sandbox"}
+        or manifest.purpose != c.purpose
+        or c.owner_type != "task"
+        or (task.id, task.tenant_id, task.organization_id, task.workspace_id)
+        != (c.owner_id, c.scope.tenant_id, c.scope.organization_id, c.scope.workspace_id)
+        or (task.employee_release_id, manifest.employee_id, manifest.execution_principal_id)
+        != (c.release.object_id, release.employee_id, c.actor_principal_id)
+        or payload_checksum(release.model_dump(mode="json")) != c.release.checksum
+        or (release.scope, release.release_version) != (c.release.scope, c.release.version)
+        or release.scope.tenant_id != task.tenant_id
+        or release.scope.organization_id not in {None, task.organization_id}
+        or release.scope.workspace_id not in {None, task.workspace_id}
+        or task.input_digest != payload_checksum(task.input_manifest)
+        or request.input_references[: len(originals)] != originals
+        or (
+            c.input_revision == 1
+            and (request.input_references != originals or c.input_digest != task.input_digest)
+        )
+    ):
+        raise InvalidMutation("Ordinary request differs from the actual Task purpose/scope/input")
+    primary = await session.scalar(
+        select(TaskInputArtifact)
+        .where(
+            TaskInputArtifact.tenant_id == task.tenant_id,
+            TaskInputArtifact.task_id == task.id,
+            TaskInputArtifact.input_role == "primary",
+        )
+        .execution_options(populate_existing=True)
+    )
+    goal = await session.get(Artifact, manifest.goal_input.artifact_id, populate_existing=True)
+    workspace = await session.get(Workspace, task.workspace_id, populate_existing=True)
+    version = await session.get(
+        ArtifactVersion,
+        (
+            task.tenant_id,
+            manifest.goal_input.artifact_id,
+            manifest.goal_input.artifact_version,
+        ),
+        populate_existing=True,
+    )
+    allowed_states = {"active", "disabled"} if historical else {"active"}
+    employee = await session.get(DigitalEmployee, manifest.employee_id, populate_existing=True)
+    position = (
+        await session.get(Position, employee.position_id, populate_existing=True)
+        if employee is not None
+        else None
+    )
+    known = [
+        p
+        for p in approved_model_payloads()
+        if p.kind == "case_input" and p.checksum == manifest.goal_input.checksum
+    ]
+    if (
+        primary is None
+        or goal is None
+        or version is None
+        or workspace is None
+        or employee is None
+        or position is None
+        or (employee.tenant_id, employee.id, employee.owner_principal_id)
+        != (task.tenant_id, manifest.employee_id, task.owner_principal_id)
+        or (position.tenant_id, position.id, position.organization_id)
+        != (task.tenant_id, employee.position_id, task.organization_id)
+        or employee.status not in allowed_states
+        or (
+            manifest.purpose == "formal"
+            and employee.principal_id != manifest.execution_principal_id
+        )
+        or (workspace.tenant_id, workspace.id, workspace.organization_id)
+        != (task.tenant_id, task.workspace_id, task.organization_id)
+        or workspace.status not in allowed_states
+        or (primary.tenant_id, primary.task_id) != (task.tenant_id, task.id)
+        or (primary.artifact_id, primary.artifact_version)
+        != (manifest.goal_input.artifact_id, manifest.goal_input.artifact_version)
+        or (goal.tenant_id, goal.workspace_id) != (task.tenant_id, task.workspace_id)
+        or goal.id != manifest.goal_input.artifact_id
+        or goal.status not in allowed_states
+        or (version.tenant_id, version.artifact_id, version.version, version.checksum)
+        != (
+            task.tenant_id,
+            manifest.goal_input.artifact_id,
+            manifest.goal_input.artifact_version,
+            manifest.goal_input.checksum,
+        )
+        or version.storage_status != "available"
+        or version.scan_status not in {"not_scanned", "clean"}
+        or not any(
+            (p.media_type, len(p.content)) == (version.media_type, version.size_bytes)
+            for p in known
+        )
+    ):
+        raise InvalidMutation("Ordinary goal is not its actual authorized legacy Artifact version")
+    if manifest.purpose == "sandbox":
+        isolated = await session.get(
+            EmployeeEvaluationContext, manifest.evaluation_context_id, populate_existing=True
+        )
+        binding = await session.get(
+            EmployeeReleaseEvaluationBinding,
+            (task.tenant_id, task.employee_release_id),
+            populate_existing=True,
+        )
+        if (
+            isolated is None
+            or binding is None
+            or (
+                isolated.tenant_id,
+                isolated.employee_id,
+                isolated.organization_id,
+                isolated.workspace_id,
+                isolated.principal_id,
+            )
+            != (
+                task.tenant_id,
+                manifest.employee_id,
+                task.organization_id,
+                task.workspace_id,
+                manifest.execution_principal_id,
+            )
+            or (binding.tenant_id, binding.release_id, binding.employee_id, binding.context_id)
+            != (task.tenant_id, task.employee_release_id, manifest.employee_id, isolated.id)
+        ):
+            raise InvalidMutation("Sandbox observations differ from the actual isolated context")
+    return empty_source_observations(request)
 
 
 def _additional_references(

@@ -11,12 +11,39 @@ from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
+from gridcrew_persistence.dispatch import _evaluation_candidate_capacity as capacity
 from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
 from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.models import TemporalDispatchRecord, WorkflowExecutionChain
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
-from sqlalchemy import create_engine
+from sqlalchemy import Connection, Select, and_, create_engine, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+
+class DriverUUID(UUID):
+    """asyncpg's real UUID is also a stdlib subclass; the SQL gate exercises that driver."""
+
+
+@pytest.mark.parametrize("driver_tenant,driver_run", [(True, False), (False, True), (True, True)])
+def test_native_database_uuid_subclasses_keep_the_same_exact_identity(
+    driver_tenant: bool, driver_run: bool
+) -> None:
+    tenant, run = uuid4(), uuid4()
+    actual = EvaluationDispatchScope(
+        DriverUUID(str(tenant)) if driver_tenant else tenant,
+        DriverUUID(str(run)) if driver_run else run,
+    )
+    assert actual == EvaluationDispatchScope(tenant, run)
+
+
+@pytest.mark.parametrize("nil_tenant", [False, True])
+def test_database_uuid_subclasses_do_not_make_nil_identities_valid(nil_tenant: bool) -> None:
+    with pytest.raises(ValueError, match="non-nil"):
+        EvaluationDispatchScope(
+            DriverUUID(int=0) if nil_tenant else uuid4(),
+            uuid4() if nil_tenant else DriverUUID(int=0),
+        )
 
 
 class Capture:
@@ -39,6 +66,14 @@ class Capture:
     async def scalars(self, query: Any) -> Any:
         self.query = query
         return SimpleNamespace(all=lambda: [])
+
+    async def scalar(self, _query: Any) -> UUID:
+        # The selection tests isolate predicates, not the independently tested
+        # real PostgreSQL per-Run capacity lock or a complete evaluation graph.
+        return UUID(int=1)
+
+    async def connection(self, *, execution_options: dict[str, object]) -> None:
+        assert execution_options == {"isolation_level": "READ COMMITTED"}
 
     execute = scalars
 
@@ -115,10 +150,18 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
                 "target_id TEXT,command_id TEXT,status TEXT,available_at TEXT,created_at TEXT,"
                 "lease_expires_at TEXT)",
                 "CREATE TABLE workflow_execution_chains (tenant_id TEXT,task_id TEXT,"
-                "current_generation INTEGER,workflow_type TEXT)",
+                "current_generation INTEGER,workflow_type TEXT,current_run_id TEXT,"
+                "namespace TEXT,workflow_id TEXT)",
                 "CREATE TABLE workflow_execution_runs (tenant_id TEXT,task_id TEXT,"
                 "run_generation INTEGER,close_status TEXT,last_reconcile_attempt_at TEXT,"
-                "started_at TEXT)",
+                "started_at TEXT,run_id TEXT,closed_at TEXT)",
+                "CREATE TABLE execution_projections (tenant_id TEXT,task_id TEXT,namespace TEXT,"
+                "workflow_id TEXT,run_id TEXT,run_generation INTEGER,source TEXT,"
+                "sync_status TEXT,state TEXT)",
+                "CREATE TABLE model_calls (tenant_id TEXT,id TEXT,operation_id TEXT,state TEXT)",
+                "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT)",
+                "CREATE TABLE activity_operations (tenant_id TEXT,operation_id TEXT,"
+                "task_id TEXT,operation_type TEXT)",
             ):
                 c.exec_driver_sql(ddl)
             for t, r, task in ((tenant, run, current), (tenant, old_run, previous)):
@@ -170,11 +213,14 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
                 )
                 c.exec_driver_sql(
                     "INSERT INTO workflow_execution_chains "
+                    "(tenant_id,task_id,current_generation,workflow_type) "
                     "VALUES (?,?,1,'DigitalEmployeeTaskWorkflow')",
                     (t.hex, task.hex),
                 )
                 c.exec_driver_sql(
-                    "INSERT INTO workflow_execution_runs VALUES (?,?,1,NULL,NULL,?)",
+                    "INSERT INTO workflow_execution_runs "
+                    "(tenant_id,task_id,run_generation,close_status,"
+                    "last_reconcile_attempt_at,started_at) VALUES (?,?,1,NULL,NULL,?)",
                     (t.hex, task.hex, "2000-01-01"),
                 )
             before = c.exec_driver_sql("SELECT * FROM temporal_dispatch_records ORDER BY id").all()
@@ -208,3 +254,112 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
 def test_scope_refuses_incomplete_or_untyped_identity(tenant: Any, run: UUID) -> None:
     with pytest.raises(ValueError, match="non-nil"):
         EvaluationDispatchScope(tenant, run)
+
+
+@pytest.mark.parametrize("status", ["leased", "outcome_unknown", "acknowledged", "quarantined"])
+def test_full_evaluation_run_does_not_starve_other_run_or_ordinary_task(status: str) -> None:
+    """Execute production correlated predicates; PG tests separately prove real locks."""
+    engine = create_engine("sqlite://")
+    tenant, blocked_run, free_run = (uuid4() for _ in range(3))
+    occupied, blocked, free, ordinary = [uuid4(), uuid4()], uuid4(), uuid4(), uuid4()
+    try:
+        with engine.begin() as c:
+            _capacity_tables(c)
+            # Two occupied starts suffice even if batch_size on each poll was one.
+            for task, run, state in (
+                (occupied[0], blocked_run, status),
+                (occupied[1], blocked_run, status),
+                (blocked, blocked_run, "pending"),
+                (free, free_run, "pending"),
+                (ordinary, None, "pending"),
+            ):
+                c.exec_driver_sql(
+                    "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,?)",
+                    (task.hex, tenant.hex, task.hex, state),
+                )
+                if run is not None:
+                    c.exec_driver_sql(
+                        "INSERT INTO evaluation_case_tasks VALUES (?,?,?)",
+                        (tenant.hex, run.hex, task.hex),
+                    )
+            assert set(c.execute(_pending_capacity()).scalars()) == {free, ordinary}
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "call_state,attempt_state", [("unknown", "received"), ("received", "unknown")]
+)
+def test_model_or_attempt_unknown_is_exact_to_its_task_run_and_tenant(
+    call_state: str,
+    attempt_state: str,
+) -> None:
+    engine = create_engine("sqlite://")
+    tenant, foreign, blocked_run, other_run = (uuid4() for _ in range(4))
+    bad, blocked, free, other_tenant_task = (uuid4() for _ in range(4))
+    op, call = uuid4(), uuid4()
+    try:
+        with engine.begin() as c:
+            _capacity_tables(c)
+            for task, t, run in (
+                (bad, tenant, blocked_run),
+                (blocked, tenant, blocked_run),
+                (free, tenant, other_run),
+                (other_tenant_task, foreign, blocked_run),
+            ):
+                c.exec_driver_sql(
+                    "INSERT INTO evaluation_case_tasks VALUES (?,?,?)", (t.hex, run.hex, task.hex)
+                )
+                c.exec_driver_sql(
+                    "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,'pending')",
+                    (task.hex, t.hex, task.hex),
+                )
+            c.exec_driver_sql(
+                "INSERT INTO activity_operations VALUES (?,?,?,'model_call')",
+                (tenant.hex, op.hex, bad.hex),
+            )
+            c.exec_driver_sql(
+                "INSERT INTO model_calls VALUES (?,?,?,?)",
+                (tenant.hex, call.hex, op.hex, call_state),
+            )
+            c.exec_driver_sql(
+                "INSERT INTO model_call_attempts VALUES (?,?,?)",
+                (tenant.hex, call.hex, attempt_state),
+            )
+            assert set(c.execute(_pending_capacity()).scalars()) == {free, other_tenant_task}
+    finally:
+        engine.dispose()
+
+
+def _pending_capacity() -> Select[tuple[UUID]]:
+    return (
+        select(TemporalDispatchRecord.id)
+        .outerjoin(
+            EvaluationCaseTask,
+            and_(
+                EvaluationCaseTask.tenant_id == TemporalDispatchRecord.tenant_id,
+                EvaluationCaseTask.task_id == TemporalDispatchRecord.target_id,
+            ),
+        )
+        .where(TemporalDispatchRecord.status == "pending", capacity())
+    )
+
+
+def _capacity_tables(c: Connection) -> None:
+    for ddl in (
+        "CREATE TABLE temporal_dispatch_records (id TEXT,tenant_id TEXT,kind TEXT,"
+        "target_id TEXT,status TEXT)",
+        "CREATE TABLE evaluation_case_tasks (tenant_id TEXT,run_id TEXT,task_id TEXT)",
+        "CREATE TABLE workflow_execution_chains (tenant_id TEXT,task_id TEXT,namespace TEXT,"
+        "workflow_id TEXT,current_run_id TEXT,current_generation INTEGER)",
+        "CREATE TABLE workflow_execution_runs (tenant_id TEXT,task_id TEXT,run_id TEXT,"
+        "run_generation INTEGER,close_status TEXT,closed_at TEXT)",
+        "CREATE TABLE execution_projections (tenant_id TEXT,task_id TEXT,namespace TEXT,"
+        "workflow_id TEXT,run_id TEXT,run_generation INTEGER,source TEXT,"
+        "sync_status TEXT,state TEXT)",
+        "CREATE TABLE activity_operations (tenant_id TEXT,operation_id TEXT,"
+        "task_id TEXT,operation_type TEXT)",
+        "CREATE TABLE model_calls (tenant_id TEXT,id TEXT,operation_id TEXT,state TEXT)",
+        "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT)",
+    ):
+        c.exec_driver_sql(ddl)

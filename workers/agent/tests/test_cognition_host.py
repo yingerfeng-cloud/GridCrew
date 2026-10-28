@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application import AuthorizationDenied
+from gridcrew_application.model_invocation import ModelRepairDeferred
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_temporal_workflows.model_execution import (
@@ -104,6 +105,21 @@ async def test_error_boundary_hides_original_details_and_never_retries_in_proces
         await activity.step(DecisionFixture().m.request)
     assert caught.value.non_retryable is permanent and "private" not in str(caught.value)
     assert invoke.await_count == 1
+
+
+@pytest.mark.parametrize("attempt", [1, 2])
+async def test_verified_preclaim_repair_deferral_uses_only_remaining_native_attempt(
+    monkeypatch: pytest.MonkeyPatch, attempt: int
+) -> None:
+    handler, invoke, info = host(monkeypatch)
+    info.attempt = attempt
+    invoke.side_effect = ModelRepairDeferred("private original response details")
+    with pytest.raises(ApplicationError) as caught:
+        await handler.step(DecisionFixture().m.request)
+    assert caught.value.type == "GridCrewCognitiveRepairDeferred"
+    assert caught.value.non_retryable is (attempt == 2)
+    assert "private" not in str(caught.value)
+    invoke.assert_awaited_once()
 
 
 async def test_actual_stored_undercount_stops_cognition_without_retry_or_checked_plan(

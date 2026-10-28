@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
 
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_dispatcher.main import run_dispatcher
 from gridcrew_observability.process import run_until_signal
 from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
@@ -44,6 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "original_project": pack.plan["project"],
                     "starts_or_model_calls": 0,
                     "evaluation_run_id": str(selection.run_id) if selection is not None else None,
+                    "evaluation_dispatch_policy": EVALUATION_DISPATCH_POLICY.document(),
                 }
             )
         )

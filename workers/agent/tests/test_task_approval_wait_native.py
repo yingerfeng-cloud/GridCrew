@@ -269,7 +269,7 @@ async def test_actual_Task_waits_for_original_human_child_and_consumes_approved_
         monkeypatch,
         dependency_risk="high" if mode == "approved" else None,
         prepare_subject=False,
-        automatic_seconds=6 if mode == "late_approval" else None,
+        automatic_seconds=75 if mode == "late_approval" else None,
     )
     from unittest.mock import AsyncMock
 

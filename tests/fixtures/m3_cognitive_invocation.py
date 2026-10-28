@@ -25,6 +25,7 @@ from gridcrew_persistence.model_targets import SqlModelTargetProof
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+from tests.fixtures.m3_model_sending import software_native_window
 
 
 class SoftwareBody(httpx.AsyncByteStream):
@@ -43,6 +44,7 @@ class CognitiveInvocationFixture(AgentEvidenceFixture):
             self.grant,
             task_model_call_limit=6,
             model_policy_definition=ModelPolicyDefinition(name="software"),
+            native_send_window=software_native_window(self.prepared.request),
         )
         self.posts = 0
         self.reply_error: Exception | None = None

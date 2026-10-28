@@ -3,7 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import UUID
 
 from gridcrew_application import InvalidMutation
@@ -33,6 +33,13 @@ from gridcrew_persistence.model_task_usage_ports import (
     ModelTaskUsageProof,
     ModelTaskUsageUnavailable,
 )
+from gridcrew_persistence.models import Task
+
+
+class ModelRepairWindowProof(Protocol):
+    async def require_repair_window(
+        self, session: AsyncSession, task: Task, request: ModelCallRequest
+    ) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,11 +58,13 @@ class SqlModelInvocationStore:
         repairs: ModelRepairProof | None = None,
         *,
         usage_limits: ModelTaskUsageProof | None = None,
+        repair_windows: ModelRepairWindowProof | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journal, self._observations = journal, observations
         self._repairs = repairs
         self._usage_limits = usage_limits
+        self._repair_windows = repair_windows
 
     async def _inspect(
         self, request: ModelCallRequest, call_id: UUID, *, allow_fallback: bool = False
@@ -278,6 +287,20 @@ class SqlModelInvocationStore:
             if row is None:
                 raise InvalidMutation("Original repair receipt is unavailable")
             target = ModelCallReceipt.model_validate(row.body).requested_target
+            # Verify the actual invalid Evidence and original unmodified input
+            # before a local retry can be requested. No repair claim exists yet.
+            await self._repairs.verify_source(session, request, source)
+            if self._repair_windows is None:
+                raise InvalidMutation("Structural repair requires its native window proof")
+            task = await session.scalar(
+                select(Task).where(
+                    Task.tenant_id == request.context.scope.tenant_id,
+                    Task.id == request.context.owner_id,
+                )
+            )
+            if task is None:
+                raise InvalidMutation("Structural repair has no original Task")
+            await self._repair_windows.require_repair_window(session, task, request)
         claim = await self._journal.claim(
             request.context.scope.tenant_id,
             original.call_id,

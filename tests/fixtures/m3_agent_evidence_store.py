@@ -19,7 +19,7 @@ from gridcrew_application import (
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
 from gridcrew_contracts.gateways import ModelCallRequest
-from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelNativeSendWindow
 from gridcrew_contracts.model_observations import ModelWireContext
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.transport_receipt import ModelCandidateDecoder
@@ -38,6 +38,7 @@ from sqlalchemy.sql.operators import eq
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.fixtures.m3_model_input_store import InputStoreFixture
+from tests.fixtures.m3_model_sending import software_native_window
 
 
 class AgentEvidenceFixture(InputStoreFixture):
@@ -113,6 +114,7 @@ class AgentEvidenceFixture(InputStoreFixture):
             context=self.original_actor,
             organization_id=self.task.organization_id,
             workspace_id=self.task.workspace_id,
+            native_send_window=software_native_window(request),
         )
         self.claim = replace(self.claim, tenant_id=tenant)
         self.release = EmployeeRelease(
@@ -159,7 +161,14 @@ class AgentEvidenceFixture(InputStoreFixture):
             close_status=None,
         )
         self.execution = SqlTaskExecutionProof(
-            cast(NativeModelExecutionVerifier, SimpleNamespace(verify=self.native))
+            cast(
+                NativeModelExecutionVerifier,
+                SimpleNamespace(
+                    verify=self.native,
+                    send_window=self.native_window,
+                    repair_window=self.native_window,
+                ),
+            )
         )
         self.deny_original = False
         self.native_checks = 0
@@ -200,6 +209,13 @@ class AgentEvidenceFixture(InputStoreFixture):
 
             raise ModelExecutionProofRejected("software-cancelled")
         await self.d.verify(binding, request)
+
+    async def native_window(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        """Explicit software clock proof; live native tests replace this adapter."""
+        await self.native(binding, request)
+        return software_native_window(request, binding)
 
     async def scalar(self, query: Any) -> object:
         entity = query.column_descriptions[0].get("entity")

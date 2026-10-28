@@ -7,7 +7,11 @@ from typing import Any, cast
 
 import pytest
 from gridcrew_application import AuthorizationDenied
-from gridcrew_application.model_call_identity import model_request_hash
+from gridcrew_application.model_call_identity import (
+    model_call_key,
+    model_operation_id,
+    model_request_hash,
+)
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_sending import (
     ModelAttemptClaim,
@@ -23,12 +27,35 @@ from gridcrew_persistence.model_input_evidence import SqlModelInputEnvelopes
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_observation_store import ObservationStoreFixture
-from tests.fixtures.m3_model_sending import prepared_exchange
+from tests.fixtures.m3_model_sending import prepared_exchange, software_native_window
 
 
 class InputStoreFixture(ObservationStoreFixture):
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         super().__init__(monkeypatch)
+        # A new-send fixture uses the actual Task budget of 300 seconds. The
+        # legacy observation/wire fixture remains unchanged for old-byte tests.
+        request = self.context.request.model_copy(
+            update={"deadline": datetime.now(UTC) + timedelta(seconds=300)}
+        )
+        request = request.model_copy(
+            update={
+                "call_key": model_call_key(request),
+                "request_hash": model_request_hash(request),
+            }
+        )
+        self.context = self.context.model_copy(
+            update={
+                "request": request,
+                "send": self.context.send.model_copy(update={"request_hash": request.request_hash}),
+            }
+        )
+        self.call.operation_id = model_operation_id(request)
+        self.call.call_key, self.call.request_hash = request.call_key, request.request_hash
+        self.call.request_body = request.model_dump(mode="json")
+        self.call.deadline = request.deadline
+        self.reservation.operation_id = self.call.operation_id
+        self.reservation.request_hash = request.request_hash
         template, _send = prepared_exchange()
         target = template.target
         self.context = self.context.model_copy(
@@ -64,6 +91,7 @@ class InputStoreFixture(ObservationStoreFixture):
             (),
             allowed_model_targets=(target.target_key,),
             verified_targets=(target,),
+            native_send_window=software_native_window(request),
         )
         self.deny_authority = False
         self.send_checks = 0

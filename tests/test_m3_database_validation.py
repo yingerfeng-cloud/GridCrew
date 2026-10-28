@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from alembic.script import ScriptDirectory
 from dotenv import dotenv_values
 
 from scripts import m3_database_support as support
@@ -45,7 +46,7 @@ def test_preparation_and_default_review_do_no_external_io_and_do_not_read_existi
     output = tmp_path / "plan"
     plan = prepare(ROOT, output)
     assert plan["status"] == "prepared_not_run" and plan["requires_user_resume"]
-    assert plan["migration_head"] == "0082_m3_document_fact_prompt"
+    assert plan["migration_head"] == "0083_m3_observation_window"
     assert stat.S_IMODE(output.stat().st_mode) == 0o700
     for path in output.iterdir():
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
@@ -76,6 +77,21 @@ def test_two_preparations_do_not_share_resources_or_development_credentials(tmp_
     a = dotenv_values(tmp_path / "first/private.env", interpolate=False)
     b = dotenv_values(tmp_path / "second/private.env", interpolate=False)
     assert not set(a.values()).intersection(b.values())
+
+
+def test_unrepresentable_migration_is_rejected_before_owned_resource_preparation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(subprocess, "run", forbidden)
+    monkeypatch.setattr(
+        ScriptDirectory,
+        "from_config",
+        lambda _config: SimpleNamespace(get_heads=lambda: ["0083_" + "x" * 28]),
+    )
+    output = tmp_path / "must-not-be-created"
+    with pytest.raises(ValueError, match="version_num length"):
+        prepare(ROOT, output)
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("symlink", [False, True])
@@ -421,7 +437,7 @@ def test_failed_start_records_drift_without_retry_or_cleanup(
 def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> None:
     from tests.integration.test_m3_registry_migrations import M3_HEAD
 
-    assert M3_HEAD == support.migration_head() == "0082_m3_document_fact_prompt"
+    assert M3_HEAD == support.migration_head() == "0083_m3_observation_window"
     assert support.EMPTY_UPGRADE.split("::")[0] in support.DATABASE_MODULES
     assert "tests/integration/test_m3_initial_local_authorization.py" in support.DATABASE_MODULES
     assert "tests/integration/test_m3_model_budget_enrollment_read.py" in support.DATABASE_MODULES
@@ -440,6 +456,7 @@ def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> N
         "tests/integration/test_m3_complete_request_view_constraints.py",
         "tests/integration/test_m3_reference_access_view_constraints.py",
         "tests/integration/test_m3_document_fact_prompt_constraints.py",
+        "tests/integration/test_m3_source_observation_window_constraints.py",
         "tests/integration/test_m3_task_deliverable_queries.py",
         "tests/integration/test_m3_file_v2_results.py",
     } <= set(support.DATABASE_MODULES)

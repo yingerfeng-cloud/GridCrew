@@ -38,6 +38,7 @@ from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.source_observations import require_delivered_observations
 from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
 from gridcrew_contracts.capability_results import (
     CAPABILITY_RESULT_KIND,
@@ -617,6 +618,9 @@ class SqlTaskCapabilityOutputs:
                 states[-1].subject,
                 tuple(target for state in states for target in state.targets),
             )
+            requirements = original[1].requirements
+            if requirements is not None:
+                require_delivered_observations(requirements, request.decision.inputs, result)
         return result
 
     async def _read(

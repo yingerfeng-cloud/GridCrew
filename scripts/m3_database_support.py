@@ -46,6 +46,8 @@ DATABASE_MODULES = tuple(
         "budget_task_binding",
         "evaluation_datasets",
         "evaluation_suites",
+        "evaluation_dispatch_backpressure",
+        "model_unknown_stop",
         "fragment_context_suite_constraints",
         "role_v2_constraints",
         "file_structure_role_constraints",
@@ -60,6 +62,7 @@ DATABASE_MODULES = tuple(
         "complete_request_view_constraints",
         "reference_access_view_constraints",
         "document_fact_prompt_constraints",
+        "source_observation_window_constraints",
         "file_v2_results",
         "task_delivery_constraints",
         "task_deliverable_queries",
@@ -100,7 +103,10 @@ def migration_head(root: Path = ROOT) -> str:
     heads = script.get_heads()
     if len(heads) != 1:
         raise ValueError("M3 database gate requires one unambiguous migration head")
-    return str(heads[0])
+    head = str(heads[0])
+    if len(head) > 32:
+        raise ValueError("M3 migration head exceeds the existing Alembic version_num length")
+    return head
 
 
 def locked_image(root: Path = ROOT) -> str:

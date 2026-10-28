@@ -31,7 +31,8 @@ class SoftwareAnswer(FrozenContract):
 
 
 class MessageFixture:
-    def __init__(self, role: str = "file_verify") -> None:
+    def __init__(self, role: str = "file_verify", *, automatic_seconds: int = 60) -> None:
+        self.automatic_seconds = automatic_seconds
         self.role = next(item for item in platform_position_templates() if item.key == role)
         self.body = snapshot()
         self.body["content"].update(
@@ -102,7 +103,7 @@ class MessageFixture:
             policy=self.release.content.model_policy,
             input_references=self.references,
             output_contract=self.validator.contract,
-            deadline=datetime.now(UTC) + timedelta(seconds=60),
+            deadline=datetime.now(UTC) + timedelta(seconds=self.automatic_seconds),
         )
         semantic = ModelCallInputs.model_validate(data)
         self.request = ModelCallRequest(

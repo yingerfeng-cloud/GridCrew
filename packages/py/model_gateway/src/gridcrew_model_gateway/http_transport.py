@@ -217,7 +217,26 @@ class HttpModelTransport:
             or send.sent_at > datetime.now(UTC)
         ):
             raise ModelTransportInputError("persisted_exact_send_required")
-        remaining = min(60.0, (request.deadline - datetime.now(UTC)).total_seconds())
+        now = datetime.now(UTC)
+        window = send.native_window
+        if request.context.owner_type == "task":
+            if window is None or (
+                window.tenant_id,
+                window.task_id,
+                window.binding.run_generation,
+            ) != (
+                request.context.scope.tenant_id,
+                request.context.owner_id,
+                request.context.run_generation,
+            ):
+                raise ModelTransportInputError("actual_native_send_window_required")
+            if window.started_at > now:
+                raise ModelTransportInputError("actual_native_send_window_required")
+        remaining = (
+            window.transport_seconds(request.deadline, now)
+            if window is not None
+            else min(60.0, (request.deadline - now).total_seconds())
+        )
         if remaining <= 0:
             raise ModelTransportInputError("bounded_current_request_required")
         failure = "connection_lost"

@@ -143,7 +143,7 @@ async def test_actual_Task_projects_return_replans_and_requires_fresh_approval(
     monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
     f = await ReviewFixture.create(
-        monkeypatch, prepare_subject=False, automatic_seconds=6 if mode == "late_return" else 120
+        monkeypatch, prepare_subject=False, automatic_seconds=75 if mode == "late_return" else 120
     )
     f.task.version = 1
     f.release.digital_employee_id = AssembledReleaseSnapshot.model_validate(

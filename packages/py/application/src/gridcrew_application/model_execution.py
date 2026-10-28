@@ -4,7 +4,7 @@ from typing import Protocol
 
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_execution import ModelExecutionBinding
+from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelNativeSendWindow
 from gridcrew_contracts.task_agent import (
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
@@ -25,6 +25,22 @@ from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewR
 class NativeModelExecutionVerifier(Protocol):
     async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
         """Check this SDK Activity against the pinned native run, current step and cancellation."""
+        ...
+
+
+class NativeModelSendingVerifier(NativeModelExecutionVerifier, Protocol):
+    async def send_window(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        """Prove enough actual SDK time remains before committing a new send."""
+        ...
+
+
+class NativeModelRepairWindowVerifier(NativeModelExecutionVerifier, Protocol):
+    async def repair_window(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        """Check time before a structural repair claim; only native attempt one may defer."""
         ...
 
 

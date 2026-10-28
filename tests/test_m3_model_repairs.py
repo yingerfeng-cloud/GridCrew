@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -14,6 +15,7 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application.model_invocation import ModelRepairDeferred
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallReceipt
@@ -21,6 +23,58 @@ from gridcrew_contracts.model_repairs import REPAIR_KIND, repair_evidence_id
 from gridcrew_persistence.model_repairs import SqlModelRepairs
 
 from tests.fixtures.m3_model_repairs import RepairFixture
+
+
+async def test_slow_first_response_defers_before_claim_and_reuses_exact_invalid_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = RepairFixture(monkeypatch)
+    gate = AsyncMock(side_effect=ModelRepairDeferred("software native first-attempt deferral"))
+    f.store._repair_windows = SimpleNamespace(require_repair_window=gate)
+    try:
+        with pytest.raises(ModelRepairDeferred):
+            await f.runtime.run(f.prepared.request)
+        assert f.posts == 1 and f.call.state == "received" and f.call.attempt_count == 1
+        assert not any(e.source_kind == REPAIR_KIND for e in f.evidence.values())
+        invalid = next(
+            row for row in f.evidence.values() if row.source_kind == "agent_decision_validation_v1"
+        )
+        original_receipt = f.receipts[0].id
+        gate.side_effect = None
+        gate.return_value = None
+        result = await f.runtime.run(f.prepared.request)
+        assert result.decision is not None and result.decision.result == "checked_candidate"
+        assert result.invocation.repair_source is not None
+        assert result.invocation.repair_source.evidence_id == invalid.id
+        assert result.invocation.repair_source.receipt_id == original_receipt
+        assert f.posts == 2 and f.call.attempt_count == 2
+        assert len([e for e in f.evidence.values() if e.source_kind == REPAIR_KIND]) == 1
+        assert gate.await_count == 2
+    finally:
+        await f.http.aclose()
+
+
+@pytest.mark.parametrize("change", ["missing_proof", "changed_source", "unknown"])
+async def test_repair_deferral_requires_exact_received_source_and_native_proof(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = RepairFixture(monkeypatch)
+    gate = AsyncMock(side_effect=ModelRepairDeferred("must not be reached"))
+    f.store._repair_windows = SimpleNamespace(require_repair_window=gate)
+    try:
+        original, source = await initial_failure(f)
+        if change == "missing_proof":
+            f.store._repair_windows = None
+        elif change == "changed_source":
+            f.evidence[source.evidence_id].checksum = "f" * 64
+        else:
+            f.call.state = "unknown"
+        with pytest.raises((InvalidMutation, IdempotencyConflict)):
+            await f.gateway.repair(f.prepared.request, original, source)
+        gate.assert_not_awaited()
+        assert f.posts == 1 and f.call.attempt_count == 1
+    finally:
+        await f.http.aclose()
 
 
 @pytest.mark.parametrize("text", ['{"wrong":true}', "not JSON", '{"x":1,"x":2}', "[]"])

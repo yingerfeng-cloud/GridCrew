@@ -249,8 +249,9 @@ def test_valid_source_text_and_unreconstructed_revision_are_not_whole_chain_priv
     assert "synthetic-private-sentinel" not in result.model_dump_json()
 
 
-def prompt_v7_role_fixture() -> Any:
+def prompt_v7_role_fixture(*, automatic_seconds: int = 60) -> Any:
     f = role_v2_fixture(publication=True)
+    f.m.automatic_seconds = automatic_seconds
     snapshot = f.m.prompt.snapshot.model_copy(
         update={"definition": acceptance_prompt_definition(version=7)}
     )
@@ -427,8 +428,9 @@ async def test_v7_role2_history_and_bounded_repair_reconstruct_without_rewriting
     assert before == (f.posts, len(f.audit), f.blobs.writes, len(f.evidence), len(f.receipts))
 
 
-def prompt_v8_role_fixture() -> Any:
+def prompt_v8_role_fixture(*, automatic_seconds: int = 60) -> Any:
     f = role_v2_fixture(publication=True)
+    f.m.automatic_seconds = automatic_seconds
     snapshot = f.m.prompt.snapshot.model_copy(
         update={"definition": acceptance_prompt_definition(version=8)}
     )

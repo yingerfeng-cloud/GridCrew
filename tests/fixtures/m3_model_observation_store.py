@@ -23,6 +23,7 @@ from gridcrew_contracts.gateways import ModelCallReceipt
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRun
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBudgetReservation
 from gridcrew_persistence.model_call_models import (
@@ -201,11 +202,16 @@ class ObservationStoreFixture:
     async def record_denial(self, **_: object) -> None:
         pass
 
+    async def connection(self, *, execution_options: dict[str, str]) -> None:
+        assert execution_options == {"isolation_level": "READ COMMITTED"}
+
     async def execute(self, query: Any, parameters: object) -> None:
         assert "pg_advisory_xact_lock" in str(query)
 
     async def scalar(self, query: Any) -> object:
         entity = query.column_descriptions[0].get("entity")
+        if entity in {EvaluationCaseTask, EvaluationRun}:
+            return None  # This software fixture is an ordinary Task, not an evaluation Run.
         if entity is ModelCall:
             return self.call
         if entity is Task:

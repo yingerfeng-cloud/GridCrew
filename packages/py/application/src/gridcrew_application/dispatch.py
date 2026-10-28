@@ -21,6 +21,38 @@ from gridcrew_application.policy import Action, AuthorizationService, ResourceAt
 
 
 @dataclass(frozen=True, slots=True)
+class EvaluationDispatchPolicy:
+    """Bound new evaluation starts; this never changes an individual Task deadline."""
+
+    # 180 starts at the unchanged 300s automatic bound / two slots require 7.5h;
+    # polling and admission headroom stay inside the Collector's existing 24h.
+    profile: str = "gridcrew.m3.evaluation-start-window.v1"
+    maximum_in_flight: int = 2
+    start_window_seconds: int = 12 * 60 * 60
+
+    def __post_init__(self) -> None:
+        if (
+            self.profile != "gridcrew.m3.evaluation-start-window.v1"
+            or type(self.maximum_in_flight) is not int
+            or self.maximum_in_flight != 2
+            or type(self.start_window_seconds) is not int
+            or self.start_window_seconds != 43200
+        ):
+            raise ValueError("Evaluation dispatch requires its fixed two-slot twelve-hour policy")
+
+    def document(self) -> dict[str, object]:
+        return {
+            "profile": self.profile,
+            "maximum_in_flight": self.maximum_in_flight,
+            "start_window_seconds": self.start_window_seconds,
+            "task_runtime_limits_changed": False,
+        }
+
+
+EVALUATION_DISPATCH_POLICY = EvaluationDispatchPolicy()
+
+
+@dataclass(frozen=True, slots=True)
 class StartDispatch:
     id: UUID
     tenant_id: UUID

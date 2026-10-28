@@ -1,10 +1,10 @@
 """Actual wire proof, M1 upload and charge reader. Billing, SQL and storage are explicit doubles."""
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from uuid import uuid4
 
 import pytest
@@ -43,6 +43,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_task_agent_controls import ControlFixture, control_fixture
 
+if TYPE_CHECKING:
+    from tests.fixtures.m3_capability_registrations import Transaction
+
 
 class Result(list[Any]):
     def all(self) -> list[Any]:
@@ -75,6 +78,7 @@ class ChargeSQL:
         ]
         self.rows[ActivityOperation].append(inner.operation)
         self.fail_on: type[object] | None = None
+        self.transaction: Transaction | None = None
 
     def __call__(self) -> "ChargeSQL":
         return self
@@ -85,10 +89,13 @@ class ChargeSQL:
     async def __aexit__(self, *_: object) -> None:
         pass
 
-    def begin(self) -> Any:
+    def begin(self) -> "Transaction":
         from tests.fixtures.m3_capability_registrations import Transaction
 
         return Transaction(cast(Any, self))
+
+    def get_transaction(self) -> "Transaction | None":
+        return self.transaction
 
     def matches(self, query: Any) -> Result:
         model = query.column_descriptions[0]["entity"]
@@ -259,7 +266,10 @@ async def attach_statement(
         expected_checksum=sha,
         idempotency_key="synthetic-bill-upload:" + uuid4().hex,
     )
-    v = uploaded.artifact_version
+    # Generic M1 uploads have no scanner. Declare this synthetic statement's
+    # scanner metadata port explicitly, without claiming real AV/account proof.
+    v = replace(uploaded.artifact_version, scan_status="clean")
+    base.delivery.f.store.versions[artifact.id, v.version] = v
     sql.rows.setdefault(Artifact, []).append(
         Artifact(
             id=artifact.id,

@@ -27,6 +27,7 @@ from gridcrew_application.model_budget_observation import (
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.model_calibration import CALIBRATION_OPERATION
+from gridcrew_contracts.model_execution import ModelNativeSendWindow
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
@@ -57,6 +58,7 @@ class BudgetGrant:
     model_policy_reference: AssetVersionContract | None = None
     model_policy_definition: ModelPolicyDefinition | None = None
     verified_targets: tuple[ModelTargetDescriptor, ...] = field(default=(), repr=False)
+    native_send_window: ModelNativeSendWindow | None = field(default=None, repr=False)
     # IDs come from verified server execution/round/calendar bindings, never a model or API payload.
 
 

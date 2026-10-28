@@ -21,7 +21,13 @@ from gridcrew_persistence.model_budget_models import (
 from gridcrew_persistence.model_call_models import ModelCallAttempt, ModelCallStoredReceipt
 from gridcrew_persistence.model_charges import SqlModelChargeVerification
 from gridcrew_persistence.model_preparation import SqlModelCallPreparer
-from gridcrew_persistence.models import Artifact, ArtifactEvidenceLink, AuditEvent, OutboxEvent
+from gridcrew_persistence.models import (
+    Artifact,
+    ArtifactEvidenceLink,
+    ArtifactVersion,
+    AuditEvent,
+    OutboxEvent,
+)
 from gridcrew_worker_agent import factory
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
@@ -282,12 +288,33 @@ async def test_settlement_failure_rolls_back_balances_fact_and_outbox(
     model: type[object],
 ) -> None:
     f = await charge_fixture(monkeypatch)
+    original_counts = {
+        kind: len(f.sql.rows.get(kind, []))
+        for kind in (ModelBudgetSettlement, AuditEvent, OutboxEvent)
+    }
+    assert f.sql.get_transaction() is None
     f.sql.fail_on = model
     with pytest.raises(RuntimeError, match=r"synthetic\.charge\.transaction"):
         await f.settle()
+    assert f.sql.get_transaction() is None
+    assert {kind: len(f.sql.rows.get(kind, [])) for kind in original_counts} == original_counts
     assert not f.sql.rows.get(ModelBudgetSettlement)
     assert all(
         a.held_amount == Decimal("0.1") and a.settled_amount == 0
+        for a in f.sql.rows[ModelBudgetAccount]
+    )
+
+    # Retry after the explicit rollback uses the same original receipt, without
+    # accepting a partial charge or counting the already committed result twice.
+    f.sql.fail_on = None
+    first = await f.settle()
+    assert await f.settle() == first
+    assert first.state == "settled" and f.sql.get_transaction() is None
+    assert {kind: len(f.sql.rows.get(kind, [])) for kind in original_counts} == {
+        kind: count + 1 for kind, count in original_counts.items()
+    }
+    assert all(
+        a.held_amount == 0 and a.settled_amount == Decimal("0.01")
         for a in f.sql.rows[ModelBudgetAccount]
     )
 
@@ -366,3 +393,33 @@ async def test_statement_contract_does_not_convert_estimates_or_round_away_cost(
         value["entries"] = (entry,)
     with pytest.raises(ValueError):
         ModelChargeStatement.model_validate(value)
+
+
+async def test_charge_sql_transaction_port_clears_completed_boundaries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await charge_fixture(monkeypatch)
+    assert f.sql.get_transaction() is None
+    outer = f.sql.begin()
+    async with outer:
+        assert f.sql.get_transaction() is outer and outer.is_active
+    assert f.sql.get_transaction() is None and not outer.is_active
+
+
+@pytest.mark.parametrize("scan", ["not_scanned", "infected"])
+async def test_statement_scan_port_cannot_bypass_production_clean_requirement(
+    monkeypatch: pytest.MonkeyPatch,
+    scan: str,
+) -> None:
+    f = await charge_fixture(monkeypatch)
+    version = next(
+        v for v in f.sql.rows[ArtifactVersion] if v.artifact_id == f.doc.statement.artifact_id
+    )
+    version.scan_status = scan
+    with pytest.raises(InvalidMutation, match="Account statement Artifact"):
+        await f.settle()
+    assert f.sql.get_transaction() is None and not f.sql.rows.get(ModelBudgetSettlement)
+    assert all(
+        a.held_amount == Decimal("0.1") and a.settled_amount == 0
+        for a in f.sql.rows[ModelBudgetAccount]
+    )

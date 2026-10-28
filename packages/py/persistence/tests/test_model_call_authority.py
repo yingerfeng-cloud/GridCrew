@@ -1,6 +1,7 @@
 """Preflight ordering with SQL/artifact/runtime doubles; not live authorization proof."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Literal, cast
@@ -16,6 +17,7 @@ from gridcrew_application import (
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_execution import ModelNativeSendWindow
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain import ActorType
@@ -26,6 +28,7 @@ from gridcrew_persistence.model_call_models import ModelCall
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_model_call_inputs import inputs
+from tests.fixtures.m3_model_sending import software_native_window
 
 
 class Fixture:
@@ -97,10 +100,11 @@ class Fixture:
         self.events.append("budget")
         return self.grant
 
-    async def verify_current_execution(self, *_: object) -> None:
+    async def verify_current_execution(self, *_: object) -> ModelNativeSendWindow:
         self.events.append("execution")
         if self.deny_live:
             raise AuthorizationDenied("closed or stale execution")
+        return software_native_window(self.request)
 
     async def download(self, *_: object) -> ArtifactDownload:
         self.events.append("artifact")
@@ -130,7 +134,9 @@ class Fixture:
 
 async def test_all_proofs_are_required_in_order_before_sending() -> None:
     f = Fixture()
-    assert await f.authority.authorize(cast(AsyncSession, f), f.request, "send") == f.grant
+    grant = await f.authority.authorize(cast(AsyncSession, f), f.request, "send")
+    assert grant.native_send_window is not None
+    assert replace(grant, native_send_window=None) == f.grant
     assert f.events == ["budget", "execution", "artifact", "export", "target", "calendar"]
 
 

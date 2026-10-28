@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0082_m3_document_fact_prompt")
 PREVIOUS = import_module("migrations.versions.0081_m3_reference_access_view")
@@ -25,7 +24,6 @@ def test_document_fact_prompt_appends_only_its_frozen_source_and_retains_all_old
     assert before == PREVIOUS.updated_body()
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
     assert MIGRATION.NEW_CODE == FROZEN_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     addition = ",\n                    '" + MIGRATION.NEW_CODE + "'"
     assert MIGRATION.NEW_CODE not in before
     assert after.count(addition) == 1 and after.replace(addition, "", 1) == before

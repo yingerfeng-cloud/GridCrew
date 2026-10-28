@@ -50,6 +50,10 @@ from gridcrew_application.position_blueprints import (
     match_platform_position_template,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
+from gridcrew_application.source_observations import (
+    OBSERVATION_PROMPT_V15,
+    required_source_observations,
+)
 from gridcrew_application.task_input_revisions import (
     TaskModelInputRevisions,
     require_revision_context,
@@ -165,6 +169,7 @@ ACCEPTANCE_PROMPT_V14 = ACCEPTANCE_PROMPT_V13.replace(
     "requested_locators:deliver all real values; use fact Skills beyond byte checks.",
     "Non-$ requested_locators:call document.facts; copy same-source document+locators.",
 )
+ACCEPTANCE_PROMPT_V15 = OBSERVATION_PROMPT_V15
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -172,6 +177,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V12,
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
+    ACCEPTANCE_PROMPT_V15,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -191,6 +197,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V12,
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
+    ACCEPTANCE_PROMPT_V15,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -201,7 +208,23 @@ ModelContextProfile = Literal[
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
+    if type(version) is not int or version not in (
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+    ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
@@ -209,8 +232,12 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
     )
 
 
-def acceptance_request_view_version(definition: PromptTemplateDefinition) -> Literal[1, 2, 3, 4]:
+def acceptance_request_view_version(definition: PromptTemplateDefinition) -> Literal[1, 2, 3, 4, 5]:
     """Opt in only through the complete pinned definition; instructions alone are shared."""
+    if payload_checksum(definition.model_dump(mode="json")) == payload_checksum(
+        acceptance_prompt_definition(version=15).model_dump(mode="json")
+    ):
+        return 5
     if payload_checksum(definition.model_dump(mode="json")) == payload_checksum(
         acceptance_prompt_definition(version=14).model_dump(mode="json")
     ):
@@ -439,6 +466,8 @@ class ModelMessageComposer:
             raise InvalidMutation("V13 requires its complete fixed Prompt definition")
         if p.definition.instructions == ACCEPTANCE_PROMPT_V14 and request_view_version != 4:
             raise InvalidMutation("V14 requires its complete fixed Prompt definition")
+        if p.definition.instructions == ACCEPTANCE_PROMPT_V15 and request_view_version != 5:
+            raise InvalidMutation("V15 requires its complete fixed Prompt definition")
         split_request = p.definition.instructions in (
             ACCEPTANCE_PROMPT_V8,
             *TYPED_ACCEPTANCE_PROMPTS,
@@ -447,6 +476,14 @@ class ModelMessageComposer:
             raise InvalidMutation("Schema vocabulary encoding requires the versioned typed prompt")
         bound_sources: tuple[EvaluationRequestSourceBinding, ...] = ()
         requested_locations: dict[int, tuple[str, ...]] = {}
+        observation_inputs = (
+            {
+                item.artifact: item.facts_input().model_dump(mode="json")
+                for item in required_source_observations(approved_case_input, request).items
+            }
+            if request_view_version == 5 and approved_case_input is not None
+            else {}
+        )
         if approved_case_input is not None and approved_case_input.request_binding is not None:
             initial_sources = tuple(
                 EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
@@ -548,7 +585,10 @@ class ModelMessageComposer:
                     approved_case_input is not None
                     and approved_case_input.request_binding is not None
                 ):
-                    row["requested_locators"] = list(requested_locations.get(len(user_sources), ()))
+                    if request_view_version != 5:
+                        row["requested_locators"] = list(
+                            requested_locations.get(len(user_sources), ())
+                        )
                 elif split_request:
                     row["fact_locators"] = inspection_fact_locators(source)
                 if typed_view:
@@ -590,6 +630,9 @@ class ModelMessageComposer:
                         "document_version": version,
                         "expected_checksum": source.checksum,
                     }
+                if request_view_version == 5 and reference in observation_inputs:
+                    row.pop("document", None)
+                    row["facts"] = observation_inputs[reference]
             else:
                 row["content_utf8"] = source.content.decode("utf-8")
             user_sources.append(row)
@@ -684,7 +727,7 @@ class ModelMessageComposer:
             ]
             system["selected_skill_options_encoding"] = (
                 SKILL_OPTION_PAIR_ENCODING_V13
-                if request_view_version in (3, 4)
+                if request_view_version in (3, 4, 5)
                 else SKILL_OPTION_PAIR_ENCODING
             )
         if request.output_contract == acceptance_decision_validator().contract:

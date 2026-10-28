@@ -72,6 +72,7 @@ from gridcrew_persistence.agent_decision_evidence import (
     _reference,
 )
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _rows, _value
+from gridcrew_persistence.evaluation_request_inputs import required_evaluation_observations
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_input_evidence import ESTIMATED_KIND
 from gridcrew_persistence.model_observation_documents import (
@@ -185,6 +186,7 @@ class SqlEvaluationDecisionSources:
                             "gridcrew_application",
                             (
                                 "agent_decisions.py",
+                                "source_observations.py",
                                 "acceptance_decisions.py",
                                 "position_blueprints.py",
                                 "gateways.py",
@@ -203,6 +205,7 @@ class SqlEvaluationDecisionSources:
                             "gridcrew_contracts",
                             (
                                 "agent_decisions.py",
+                                "source_observations.py",
                                 "acceptance_decisions.py",
                                 "agent_evidence.py",
                                 "model_repairs.py",
@@ -233,6 +236,7 @@ class SqlEvaluationDecisionSources:
                                 "model_authorizations.py",
                                 "selected_permissions.py",
                                 "model_budget_admission.py",
+                                "evaluation_request_inputs.py",
                                 "model_input_exports.py",
                                 "task_input_revisions.py",
                             ),
@@ -291,6 +295,7 @@ class SqlEvaluationDecisionSources:
 
     async def _decision(
         self,
+        session: AsyncSession,
         subject: AuthorizationSubject,
         evidence: EvidenceRecord,
         request: ModelCallRequest,
@@ -400,9 +405,16 @@ class SqlEvaluationDecisionSources:
         checked = None
         result: Literal["invalid", "checked_candidate"] = "invalid"
         reason = "agent.invalid_decision"
+        requirements = await required_evaluation_observations(
+            session, request, release, historical=True
+        )
         try:
             checked = await self._checker.recheck_for_evaluation(
-                subject=subject, request=request, release=release, response=candidate
+                subject=subject,
+                request=request,
+                release=release,
+                response=candidate,
+                requirements=requirements,
             )
         except StructuredOutputError as error:
             reason = f"agent.structure.{error.reason_code}"
@@ -603,6 +615,7 @@ class SqlEvaluationDecisionSources:
                 release = await self._release(session, subject, request)
                 releases[doc.call_id] = release
                 decision, checked = await self._decision(
+                    session,
                     subject,
                     evidence,
                     request,

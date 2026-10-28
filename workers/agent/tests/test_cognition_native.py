@@ -359,7 +359,10 @@ async def test_native_structured_repair_retry_and_replay_keep_original_lineage(
     monkeypatch: pytest.MonkeyPatch,
     temporal_test_server_cache: str,
     fail_after_repair: bool,
+    tmp_path: Path,
 ) -> None:
+    from test_cognition_repair_window_native import RepairWindowWorkflow
+
     f = RepairFixture(monkeypatch)
     try:
         async with await WorkflowEnvironment.start_time_skipping(
@@ -371,44 +374,102 @@ async def test_native_structured_repair_retry_and_replay_keep_original_lineage(
                 BoundedCognitiveRuntime(models, f.producer, repairs=models),
                 journal=SoftwareCognitionJournal(),
             )
-            async with (
-                Worker(
-                    env.client, task_queue=QUEUE, workflows=[CognitiveProbeWorkflow], build_id=BUILD
-                ),
-                Worker(
-                    env.client,
-                    task_queue=COGNITIVE_TASK_QUEUE,
-                    activities=[host.step],
-                ),
-            ):
-                handle = await env.client.start_workflow(
-                    CognitiveProbeWorkflow.run,
-                    f.prepared.request,
-                    id=f"software-structural-repair-{uuid4()}",
-                    task_queue=QUEUE,
-                )
-                result = await asyncio.wait_for(handle.result(), timeout=30)
-                assert result.decision is not None and result.decision.result == "checked_candidate"
-                assert result.invocation.repair_source is not None
-                assert result.invocation.repair_source.result == "invalid"
-                assert models.attempts == ([1, 2] if fail_after_repair else [1])
-                assert models.repair_attempts == [1] and f.posts == 2 and f.call.attempt_count == 2
-                assert f.native_checks == 0 and f.d.native_calls == 0
-                history = await handle.fetch_history()
+            with env.auto_time_skipping_disabled():
+                async with (
+                    Worker(
+                        env.client,
+                        task_queue=QUEUE,
+                        workflows=[RepairWindowWorkflow],
+                        build_id=BUILD,
+                    ),
+                    Worker(
+                        env.client,
+                        task_queue=COGNITIVE_TASK_QUEUE,
+                        activities=[host.step],
+                    ),
+                ):
+                    handle = await env.client.start_workflow(
+                        RepairWindowWorkflow.run,
+                        f.prepared.request,
+                        id=f"software-structural-repair-{uuid4()}",
+                        task_queue=QUEUE,
+                    )
+                    result = await asyncio.wait_for(handle.result(), timeout=30)
+                    assert result.decision is not None
+                    assert result.decision.result == "checked_candidate"
+                    assert result.invocation.repair_source is not None
+                    assert result.invocation.repair_source.result == "invalid"
+                    assert models.attempts == ([1, 2] if fail_after_repair else [1])
+                    assert (
+                        models.repair_attempts == [1] and f.posts == 2 and f.call.attempt_count == 2
+                    )
+                    assert f.native_checks == 0 and f.d.native_calls == 0
+                    history = await handle.fetch_history()
             raw = history.to_json()
             assert "not_an_agent_decision" not in raw and "goal_summary" not in raw
-            destination = Path(".tools/m3-model-structural-repair-20261017")
-            await asyncio.to_thread(destination.mkdir, parents=True, exist_ok=True)
             await asyncio.to_thread(
-                (destination / f"native-repair-{int(fail_after_repair)}.json").write_text, raw
+                (tmp_path / f"native-repair-v2-{int(fail_after_repair)}.json").write_text, raw
             )
             forbidden = AsyncMock(side_effect=AssertionError("Replay must never request models"))
+            monkeypatch.setattr(f.gateway, "invoke", forbidden)
+            monkeypatch.setattr(f.gateway, "repair", forbidden)
+            await Replayer(
+                workflows=[RepairWindowWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(history)
+            forbidden.assert_not_awaited()
+            assert f.posts == 2
+    finally:
+        await f.http.aclose()
+
+
+async def test_original_short_native_probe_cannot_authorize_a_new_model_send(
+    monkeypatch: pytest.MonkeyPatch,
+    temporal_test_server_cache: str,
+    tmp_path: Path,
+) -> None:
+    """The original 30/60 Workflow and its Replay commands stay unchanged."""
+    f = RepairFixture(monkeypatch)
+    try:
+        async with await WorkflowEnvironment.start_time_skipping(
+            data_converter=DATA_CONVERTER,
+            download_dest_dir=temporal_test_server_cache,
+        ) as env:
+            models = NativeRepairModels(env.client, f, False)
+            handler = CognitiveActivities(
+                BoundedCognitiveRuntime(models, f.producer, repairs=models),
+                journal=SoftwareCognitionJournal(),
+            )
+            with env.auto_time_skipping_disabled():
+                async with (
+                    Worker(
+                        env.client,
+                        task_queue=QUEUE,
+                        workflows=[CognitiveProbeWorkflow],
+                        build_id=BUILD,
+                    ),
+                    Worker(env.client, task_queue=COGNITIVE_TASK_QUEUE, activities=[handler.step]),
+                ):
+                    handle = await env.client.start_workflow(
+                        CognitiveProbeWorkflow.run,
+                        f.prepared.request,
+                        id="software-short-native-send-refused-" + uuid4().hex,
+                        task_queue=QUEUE,
+                    )
+                    with pytest.raises(WorkflowFailureError):
+                        await asyncio.wait_for(handle.result(), timeout=10)
+                    assert f.posts == 0 and not f.receipts
+                    assert models.attempts == [1] and not models.repair_attempts
+                    history = await handle.fetch_history()
+            await asyncio.to_thread(
+                (tmp_path / "short-native-send-refused-history.json").write_text,
+                history.to_json(),
+            )
+            forbidden = AsyncMock(side_effect=AssertionError("Replay cannot request models"))
             monkeypatch.setattr(f.gateway, "invoke", forbidden)
             monkeypatch.setattr(f.gateway, "repair", forbidden)
             await Replayer(
                 workflows=[CognitiveProbeWorkflow], data_converter=DATA_CONVERTER
             ).replay_workflow(history)
             forbidden.assert_not_awaited()
-            assert f.posts == 2
     finally:
         await f.http.aclose()

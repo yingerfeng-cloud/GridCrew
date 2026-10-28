@@ -15,6 +15,7 @@ from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestSourceBinding,
 )
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.source_observations import OBSERVATION_REQUEST_ENCODING
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
@@ -259,10 +260,10 @@ def authorized_revision_bindings(
 
 
 def case_request_model_view(
-    approved: ApprovedModelPayload, *, version: Literal[1, 2, 3, 4] = 1
+    approved: ApprovedModelPayload, *, version: Literal[1, 2, 3, 4, 5] = 1
 ) -> dict[str, object]:
     """Project business input from a bound original; never relabel its bytes as exported text."""
-    if (type(version), version) not in ((int, 1), (int, 2), (int, 3), (int, 4)):
+    if (type(version), version) not in ((int, 1), (int, 2), (int, 3), (int, 4), (int, 5)):
         raise InvalidMutation("Model request view version is not compiled into this deployment")
     if approved.request_binding is None:
         raise InvalidMutation("A projected model request requires its exact Dataset binding")
@@ -280,7 +281,9 @@ def case_request_model_view(
     view: dict[str, object] = {"goal": document.goal}
     if document.parameters:
         view["parameters"] = document.parameters
-    if version in (2, 3, 4):
-        view["request_encoding"] = document.request_encoding
+    if version in (2, 3, 4, 5):
+        view["request_encoding"] = (
+            OBSERVATION_REQUEST_ENCODING if version == 5 else document.request_encoding
+        )
         view["requests"] = [request.model_dump(mode="json") for request in document.requests]
     return view

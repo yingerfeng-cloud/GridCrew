@@ -16,12 +16,19 @@ from gridcrew_application import (
     WorkflowCloseReceipt,
     WorkflowStartReceipt,
 )
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_contracts import TaskWorkflowInput
 from gridcrew_domain import ActorType
-from sqlalchemy import and_, func, or_, select, true, update
+from sqlalchemy import and_, case, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.sql.selectable import FromClause
 
 from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_model_stop import (
+    evaluation_model_unknown as _evaluation_unknown,
+)
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRun
 from gridcrew_persistence.evaluation_task_start import assembled_task_start_source
 from gridcrew_persistence.models import (
     Approval,
@@ -90,6 +97,92 @@ async def _verify_agent_continuation(
         raise ResourceConflict(
             "Agent continuation differs from its actual parent preparation and input"
         )
+
+
+def _evaluation_occupied(record: FromClause) -> ColumnElement[bool]:
+    """Existing leases and unresolved/current native generations reserve a slot."""
+    terminal = (
+        select(ExecutionProjection.task_id)
+        .join(
+            WorkflowExecutionChain,
+            and_(
+                WorkflowExecutionChain.tenant_id == ExecutionProjection.tenant_id,
+                WorkflowExecutionChain.task_id == ExecutionProjection.task_id,
+                WorkflowExecutionChain.namespace == ExecutionProjection.namespace,
+                WorkflowExecutionChain.workflow_id == ExecutionProjection.workflow_id,
+                WorkflowExecutionChain.current_run_id == ExecutionProjection.run_id,
+                WorkflowExecutionChain.current_generation == ExecutionProjection.run_generation,
+            ),
+        )
+        .join(
+            WorkflowExecutionRun,
+            and_(
+                WorkflowExecutionRun.tenant_id == WorkflowExecutionChain.tenant_id,
+                WorkflowExecutionRun.task_id == WorkflowExecutionChain.task_id,
+                WorkflowExecutionRun.run_id == WorkflowExecutionChain.current_run_id,
+                WorkflowExecutionRun.run_generation == WorkflowExecutionChain.current_generation,
+            ),
+        )
+        .where(
+            ExecutionProjection.tenant_id == record.c.tenant_id,
+            ExecutionProjection.task_id == record.c.target_id,
+            ExecutionProjection.source == "temporal_history",
+            ExecutionProjection.sync_status == "current",
+            ExecutionProjection.state.in_(
+                ("completed", "failed", "cancelled", "terminated", "timed_out")
+            ),
+            WorkflowExecutionRun.close_status == ExecutionProjection.state,
+            WorkflowExecutionRun.closed_at.is_not(None),
+        )
+        .correlate(record)
+        .exists()
+    )
+    chain = (
+        select(WorkflowExecutionChain.task_id)
+        .where(
+            WorkflowExecutionChain.tenant_id == record.c.tenant_id,
+            WorkflowExecutionChain.task_id == record.c.target_id,
+        )
+        .correlate(record)
+        .exists()
+    )
+    return or_(
+        record.c.status.in_(("leased", "outcome_unknown")),
+        and_(or_(record.c.status.in_(("acknowledged", "quarantined")), chain), ~terminal),
+    )
+
+
+def _evaluation_candidate_capacity() -> ColumnElement[bool]:
+    """Skip full/unknown Runs before LIMIT, preserving ordinary Task availability."""
+    active = TemporalDispatchRecord.__table__.alias("active_evaluation_start")
+    member = EvaluationCaseTask.__table__.alias("active_evaluation_case")
+    occupied = (
+        select(func.count(func.distinct(active.c.target_id)))
+        .select_from(
+            active.join(
+                member,
+                and_(
+                    member.c.tenant_id == active.c.tenant_id, member.c.task_id == active.c.target_id
+                ),
+            )
+        )
+        .where(
+            member.c.tenant_id == EvaluationCaseTask.tenant_id,
+            member.c.run_id == EvaluationCaseTask.run_id,
+            active.c.kind == "start",
+            _evaluation_occupied(active),
+        )
+        .correlate(EvaluationCaseTask)
+        .scalar_subquery()
+    )
+    return or_(
+        EvaluationCaseTask.task_id.is_(None),
+        _evaluation_occupied(TemporalDispatchRecord.__table__),
+        and_(
+            occupied < EVALUATION_DISPATCH_POLICY.maximum_in_flight,
+            ~_evaluation_unknown(EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id),
+        ),
+    )
 
 
 class SqlTemporalDispatchStore:
@@ -187,11 +280,39 @@ class SqlTemporalDispatchStore:
         batch_size: int,
     ) -> tuple[StartDispatch, ...]:
         async with self._session_factory() as session, session.begin():
+            # The Run lock serializes capacity reservations. Each count after a
+            # wait must see the preceding commit, including with a caller engine
+            # configured for repeatable-read.
+            await session.connection(execution_options={"isolation_level": "READ COMMITTED"})
+            reservations: dict[tuple[UUID, UUID], set[UUID]] = {}
+            if self._evaluation_scope is not None:
+                scoped = self._evaluation_scope
+                locked = await session.scalar(
+                    select(EvaluationRun.id)
+                    .where(
+                        EvaluationRun.tenant_id == scoped.tenant_id,
+                        EvaluationRun.id == scoped.run_id,
+                    )
+                    .with_for_update()
+                )
+                if locked is None:
+                    return ()
+                reservations[(scoped.tenant_id, scoped.run_id)] = await self._evaluation_in_flight(
+                    session, scoped
+                )
             records = (
                 await session.scalars(
                     select(TemporalDispatchRecord)
+                    .outerjoin(
+                        EvaluationCaseTask,
+                        and_(
+                            EvaluationCaseTask.tenant_id == TemporalDispatchRecord.tenant_id,
+                            EvaluationCaseTask.task_id == TemporalDispatchRecord.target_id,
+                        ),
+                    )
                     .where(
                         TemporalDispatchRecord.kind == "start",
+                        _evaluation_candidate_capacity(),
                         self._evaluation_scope.tasks(
                             TemporalDispatchRecord.tenant_id, TemporalDispatchRecord.target_id
                         )
@@ -209,16 +330,61 @@ class SqlTemporalDispatchStore:
                         ),
                     )
                     .order_by(
+                        case(
+                            (
+                                and_(
+                                    EvaluationCaseTask.task_id.is_not(None),
+                                    TemporalDispatchRecord.status.in_(
+                                        ("leased", "outcome_unknown")
+                                    ),
+                                ),
+                                0,
+                            ),
+                            else_=1,
+                        ),
                         TemporalDispatchRecord.available_at,
                         TemporalDispatchRecord.created_at,
                         TemporalDispatchRecord.id,
                     )
                     .limit(batch_size)
-                    .with_for_update(skip_locked=True)
+                    .with_for_update(skip_locked=True, of=TemporalDispatchRecord)
                 )
             ).all()
             claimed: list[StartDispatch] = []
             for record in records:
+                selected = self._evaluation_scope
+                if selected is None:
+                    assigned_run = await session.scalar(
+                        select(EvaluationCaseTask.run_id).where(
+                            EvaluationCaseTask.tenant_id == record.tenant_id,
+                            EvaluationCaseTask.task_id == record.target_id,
+                        )
+                    )
+                    if assigned_run is not None:
+                        selected = EvaluationDispatchScope(record.tenant_id, assigned_run)
+                reserved = None
+                if selected is not None:
+                    key = (selected.tenant_id, selected.run_id)
+                    if key not in reservations:
+                        # A global claimer already holds a dispatch row. Never
+                        # block on the inverse Run->dispatch scope lock order.
+                        locked = await session.scalar(
+                            select(EvaluationRun.id)
+                            .where(
+                                EvaluationRun.tenant_id == selected.tenant_id,
+                                EvaluationRun.id == selected.run_id,
+                            )
+                            .with_for_update(skip_locked=True)
+                        )
+                        if locked is None:
+                            continue
+                        reservations[key] = await self._evaluation_in_flight(session, selected)
+                    reserved = reservations[key]
+                    if record.target_id not in reserved:
+                        if len(reserved) >= selected.maximum_in_flight or await session.scalar(
+                            select(_evaluation_unknown(selected.tenant_id, selected.run_id))
+                        ):
+                            continue
                 task = await session.scalar(
                     select(Task).where(
                         Task.tenant_id == record.tenant_id,
@@ -286,6 +452,8 @@ class SqlTemporalDispatchStore:
                 record.attempt_count += 1
                 record.lease_owner = worker_id
                 record.lease_expires_at = now + lease_duration
+                if reserved is not None:
+                    reserved.add(record.target_id)
                 claimed.append(
                     StartDispatch(
                         id=record.id,
@@ -308,6 +476,26 @@ class SqlTemporalDispatchStore:
                 )
             await session.flush()
             return tuple(claimed)
+
+    async def _evaluation_in_flight(
+        self, session: AsyncSession, scope: EvaluationDispatchScope
+    ) -> set[UUID]:
+        """Read original start leases and trusted current Temporal terminal facts only."""
+        return set(
+            (
+                await session.scalars(
+                    select(TemporalDispatchRecord.target_id)
+                    .where(
+                        TemporalDispatchRecord.kind == "start",
+                        scope.tasks(
+                            TemporalDispatchRecord.tenant_id, TemporalDispatchRecord.target_id
+                        ),
+                        _evaluation_occupied(TemporalDispatchRecord.__table__),
+                    )
+                    .distinct()
+                )
+            ).all()
+        )
 
     async def acknowledge_start(
         self,

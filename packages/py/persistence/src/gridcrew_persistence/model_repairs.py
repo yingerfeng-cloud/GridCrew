@@ -118,6 +118,15 @@ class SqlModelRepairs:
         self._ordinary(messages)
         return attempt.number, attempt.target_key, doc.candidate_checksum, doc.checker_checksum
 
+    async def verify_source(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        source: AgentDecisionEvidenceReference,
+    ) -> None:
+        """Read the exact original invalid source before any repair claim or deferral."""
+        await self._source(session, request, source)
+
     async def bind(
         self,
         session: AsyncSession,

@@ -22,6 +22,7 @@ from gridcrew_application import (
     WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_application.employee_publication_dispatch import EmployeePublicationDispatchService
 from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
 from gridcrew_config import Settings, load_settings
@@ -644,7 +645,13 @@ async def _run_dispatcher(
             interval=settings.execution_observation_interval_seconds,
         )
     )
-    logger.info("temporal_dispatcher_started")
+    logger.info(
+        "temporal_dispatcher_started",
+        extra={
+            "evaluation_maximum_in_flight": EVALUATION_DISPATCH_POLICY.maximum_in_flight,
+            "evaluation_run_id": str(evaluation_scope.run_id) if evaluation_scope else None,
+        },
+    )
     try:
         while not stop_event.is_set():
             if observation_task.done():

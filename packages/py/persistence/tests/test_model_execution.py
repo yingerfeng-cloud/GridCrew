@@ -8,13 +8,20 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_execution import NativeModelExecutionVerifier
+from gridcrew_application.model_invocation import ModelRepairDeferred
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
+from gridcrew_contracts.model_execution import (
+    ModelExecutionBinding,
+    ModelExecutionProofRejected,
+    ModelNativeRepairDeferred,
+    ModelNativeSendWindow,
+)
 from gridcrew_persistence.model_execution import SqlTaskExecutionProof, SqlTaskInputExecutionProof
 from gridcrew_persistence.models import Task, WorkflowExecutionChain, WorkflowExecutionRun
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_model_call_inputs import inputs
+from tests.fixtures.m3_model_sending import software_native_window
 
 
 class Fixture:
@@ -61,7 +68,10 @@ class Fixture:
         self.native_calls: list[ModelExecutionBinding] = []
         self.denied = False
         self.proof = SqlTaskExecutionProof(
-            cast(NativeModelExecutionVerifier, SimpleNamespace(verify=self.native))
+            cast(
+                NativeModelExecutionVerifier,
+                SimpleNamespace(verify=self.native, send_window=self.native_sending),
+            )
         )
 
     async def get(self, model: type[Any], key: object) -> Any:
@@ -72,6 +82,12 @@ class Fixture:
         assert request == self.request
         if self.denied:
             raise ModelExecutionProofRejected("software-rejection-with-no-sensitive-details")
+
+    async def native_sending(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        await self.native(binding, request)
+        return software_native_window(request, binding)
 
 
 async def test_each_mutating_stage_demands_a_fresh_native_proof() -> None:
@@ -121,6 +137,65 @@ async def test_native_denial_is_required_and_does_not_leak_native_error_details(
     with pytest.raises(InvalidMutation, match="cannot be verified") as result:
         await f.proof.verify_current_execution(cast(AsyncSession, f), f.task, f.request, "send")
     assert "software-rejection" not in str(result.value)
+
+
+async def test_a_legacy_verifier_cannot_silently_grant_a_new_send_without_window_proof() -> None:
+    f = Fixture()
+    f.proof = SqlTaskExecutionProof(
+        cast(NativeModelExecutionVerifier, SimpleNamespace(verify=f.native))
+    )
+    with pytest.raises(InvalidMutation, match="cannot be verified"):
+        await f.proof.verify_current_execution(cast(AsyncSession, f), f.task, f.request, "send")
+    assert not f.native_calls
+
+
+async def test_returned_window_must_belong_to_the_actual_SQL_bound_task() -> None:
+    f = Fixture()
+
+    async def sending(
+        binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        return software_native_window(request, binding).model_copy(update={"task_id": uuid4()})
+
+    f.proof = SqlTaskExecutionProof(
+        cast(NativeModelExecutionVerifier, SimpleNamespace(verify=f.native, send_window=sending))
+    )
+    with pytest.raises(InvalidMutation, match="cannot be verified"):
+        await f.proof.verify_current_execution(cast(AsyncSession, f), f.task, f.request, "send")
+
+
+@pytest.mark.parametrize("case", ["valid", "deferred", "rejected", "missing", "wrong_task"])
+async def test_preclaim_repair_window_keeps_typed_native_deferral_and_fails_closed(
+    case: str,
+) -> None:
+    f = Fixture()
+    f.request = f.request.model_copy(
+        update={"deadline": datetime.now(UTC) + timedelta(seconds=300)}
+    )
+
+    async def repair(
+        binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        await f.native(binding, request)
+        if case == "deferred":
+            raise ModelNativeRepairDeferred("private first-attempt native details")
+        if case == "rejected":
+            raise ModelExecutionProofRejected("private native second-attempt details")
+        window = software_native_window(request, binding)
+        return window.model_copy(update={"task_id": uuid4()}) if case == "wrong_task" else window
+
+    native = SimpleNamespace(verify=f.native)
+    if case != "missing":
+        native.repair_window = repair
+    f.proof = SqlTaskExecutionProof(cast(NativeModelExecutionVerifier, native))
+    if case == "valid":
+        await f.proof.require_repair_window(cast(AsyncSession, f), f.task, f.request)
+        assert len(f.native_calls) == 1
+    else:
+        expected = ModelRepairDeferred if case == "deferred" else InvalidMutation
+        with pytest.raises(expected) as caught:
+            await f.proof.require_repair_window(cast(AsyncSession, f), f.task, f.request)
+        assert "private" not in str(caught.value)
 
 
 @pytest.mark.parametrize("denied", [False, True])
@@ -178,9 +253,17 @@ async def test_real_execution_adapter_composes_before_export_and_target_proofs(
         if denied:
             raise ModelExecutionProofRejected("software-native-denied")
 
+    async def native_sending(
+        binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        await native(binding, request)
+        return software_native_window(request, binding)
+
     monkeypatch.setattr(f, "get", get)
     f.authority._execution = SqlTaskExecutionProof(
-        cast(NativeModelExecutionVerifier, SimpleNamespace(verify=native))
+        cast(
+            NativeModelExecutionVerifier, SimpleNamespace(verify=native, send_window=native_sending)
+        )
     )
     if denied:
         with pytest.raises(InvalidMutation):

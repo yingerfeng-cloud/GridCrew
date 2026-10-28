@@ -12,6 +12,7 @@ from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_contracts.assembly import OutputContractReference, PayloadReference
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_execution import ModelNativeSendWindow
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,7 +33,7 @@ from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader, 
 class TaskExecutionProof(Protocol):
     async def verify_current_execution(
         self, session: AsyncSession, task: Task, request: ModelCallRequest, stage: str
-    ) -> None: ...
+    ) -> ModelNativeSendWindow | None: ...
 
 
 class InputExportProof(Protocol):
@@ -197,7 +198,11 @@ class SqlModelCallAuthority:
             raise InvalidMutation("Model Task has no concrete Temporal execution chain")
         # The proof checks current activity/run/generation/input/cancellation against Temporal.
         # Database projections alone are never sufficient permission to run a cognitive step.
-        await self._execution.verify_current_execution(session, task, request, stage)
+        native_window = await self._execution.verify_current_execution(
+            session, task, request, stage
+        )
+        if stage == "send" and not isinstance(native_window, ModelNativeSendWindow):
+            raise InvalidMutation("A new Task send requires its actual native Activity window")
         subject = AuthorizationSubject(
             grant.context.principal_id,
             grant.context.actor_type,
@@ -215,4 +220,4 @@ class SqlModelCallAuthority:
                 raise InvalidMutation("Model input does not match its real artifact version")
             await self._export.verify_export(session, subject, request, reference, source)
         await read_input_revisions(self._revisions, session, subject, request)
-        return grant
+        return replace(grant, native_send_window=native_window)

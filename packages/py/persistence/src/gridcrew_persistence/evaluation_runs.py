@@ -18,6 +18,7 @@ from gridcrew_application import (
     ResourceNotFound,
     task_workflow_id,
 )
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_journals import EvaluationRunJournalOpenings
 from gridcrew_application.evaluation_privacy_openings import EvaluationRunPrivacyOpenings
@@ -333,7 +334,12 @@ class SqlEvaluationRunStore:
                 object_type="evaluation_run",
                 object_id=identity,
                 object_version=1,
-                result={"run_id": str(identity), "checksum": checksum, "task_count": 180},
+                result={
+                    "run_id": str(identity),
+                    "checksum": checksum,
+                    "task_count": 180,
+                    "start_dispatch_policy": EVALUATION_DISPATCH_POLICY.document(),
+                },
                 before=None,
                 organization_id=row.organization_id,
                 workspace_id=row.workspace_id,
@@ -508,6 +514,7 @@ class SqlEvaluationRunStore:
         }
         if c.trace_parent is not None:
             payload["trace_parent"] = c.trace_parent
+        payload["evaluation_dispatch_policy"] = EVALUATION_DISPATCH_POLICY.document()
         return TemporalDispatchRecord(
             id=uuid5(NAMESPACE, f"{task.id}:dispatch"),
             tenant_id=task.tenant_id,
@@ -517,7 +524,7 @@ class SqlEvaluationRunStore:
             payload=payload,
             payload_hash=_digest(payload),
             actor_id=c.principal_id,
-            expires_at=now + timedelta(hours=1),
+            expires_at=now + timedelta(seconds=EVALUATION_DISPATCH_POLICY.start_window_seconds),
             status="pending",
             attempt_count=0,
             available_at=now,

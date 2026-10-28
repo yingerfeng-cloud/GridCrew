@@ -55,6 +55,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, AsyncSessionTransaction, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.evaluation_request_inputs import required_evaluation_observations
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
 from gridcrew_persistence.model_call_models import (
@@ -162,6 +163,7 @@ class SqlAgentDecisionEvidence:
                         "position_blueprints.py",
                         "gateways.py",
                         "model_repairs.py",
+                        "source_observations.py",
                     ),
                 ),
                 (
@@ -172,6 +174,7 @@ class SqlAgentDecisionEvidence:
                         "agent_evidence.py",
                         "json_values.py",
                         "model_repairs.py",
+                        "source_observations.py",
                     ),
                 ),
                 (
@@ -182,6 +185,7 @@ class SqlAgentDecisionEvidence:
                         "model_observations.py",
                         "model_observation_documents.py",
                         "model_input_evidence.py",
+                        "evaluation_request_inputs.py",
                     ),
                 ),
             )
@@ -536,12 +540,16 @@ class SqlAgentDecisionEvidence:
         result = "invalid"
         reason = "agent.invalid_decision"
         try:
+            requirements = await required_evaluation_observations(
+                session, request, body, historical=historical
+            )
             checked = await self._checker.check(
                 subject=subject,
                 binding=binding,
                 request=request,
                 release=body,
                 response=candidate,
+                requirements=requirements,
             )
         except StructuredOutputError as error:
             reason = f"agent.structure.{error.reason_code}"

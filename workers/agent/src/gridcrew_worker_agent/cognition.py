@@ -7,6 +7,7 @@ from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application.cognitive_returns import CognitiveReturnJournal
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_application.model_cost_collection import ClosedTaskCostCollector
+from gridcrew_application.model_invocation import ModelRepairDeferred
 from gridcrew_application.model_preparation import ModelCallPreparer
 from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts.cognition import CognitiveStepResult
@@ -100,6 +101,14 @@ class CognitiveActivities:
                 return result
         except (asyncio.CancelledError, CancelledError):
             raise
+        except ModelRepairDeferred:
+            # A verified, received structural failure was deferred before claim.
+            # Retry only the existing native Activity, never its original POST.
+            raise ApplicationError(
+                "The unclaimed structural repair requires the remaining native attempt",
+                type="GridCrewCognitiveRepairDeferred",
+                non_retryable=info.attempt != 1,
+            ) from None
         except (ValueError, TimeoutError):
             raise ApplicationError(
                 "Cognitive context, limits or deadline rejected the step",

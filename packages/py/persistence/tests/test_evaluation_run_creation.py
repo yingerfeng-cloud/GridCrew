@@ -1,6 +1,8 @@
 """Real SQL writer logic with explicit transaction/IAM/blob doubles, not PG atomicity proof."""
 
+from datetime import timedelta
 from decimal import Decimal
+from typing import Any
 
 import pytest
 from gridcrew_application import (
@@ -9,6 +11,7 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY, EvaluationDispatchPolicy
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_runtime_bindings import (
     S09_RUNTIME_BINDING_CASES,
@@ -117,7 +120,38 @@ async def test_three_rounds_create_180_actual_task_rows_with_original_inputs_and
         assert dispatch.payload["release_id"] == str(t.employee_release_id)
         assert dispatch.status == "pending" and dispatch.attempt_count == 0
         assert dispatch.payload["workflow_type"] == "DigitalEmployeeTaskWorkflow"
+        assert dispatch.expires_at - receipt.created_at == timedelta(hours=12)
+        assert (
+            dispatch.payload["evaluation_dispatch_policy"] == EVALUATION_DISPATCH_POLICY.document()
+        )
     assert len(f.rows[AuditEvent]) == len(f.rows[OutboxEvent]) == 1
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"maximum_in_flight": 3},
+        {"maximum_in_flight": True},
+        {"start_window_seconds": 3600},
+        {"profile": "unreviewed"},
+    ],
+)
+def test_fixed_dispatch_policy_cannot_be_widened_or_relabelled(changed: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        EvaluationDispatchPolicy(**changed)
+
+
+async def test_existing_request_keeps_original_start_expiry_and_payload_on_replay() -> None:
+    """An explicitly legacy row double cannot be rewritten by a new creation policy."""
+    f = EvaluationRunSqlFixture()
+    original = await f.writer.create(f.subject, f.request_run, "preserved-window")
+    records = [row for row in f.rows[TemporalDispatchRecord] if row.kind == "start"]
+    for row in records:
+        row.expires_at = original.created_at + timedelta(hours=1)
+        row.payload = {k: v for k, v in row.payload.items() if k != "evaluation_dispatch_policy"}
+    before = [(r.id, r.expires_at, dict(r.payload)) for r in records]
+    assert await f.writer.create(f.subject, f.request_run, "preserved-window") == original
+    assert [(r.id, r.expires_at, dict(r.payload)) for r in records] == before
 
 
 async def test_same_request_reuses_all_original_tasks_and_budget_accounts() -> None:

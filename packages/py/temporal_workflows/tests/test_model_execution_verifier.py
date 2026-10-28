@@ -11,6 +11,7 @@ from gridcrew_contracts.model_execution import (
     ModelActivityAdmission,
     ModelExecutionBinding,
     ModelExecutionProofRejected,
+    ModelNativeRepairDeferred,
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_temporal_workflows.model_execution import (
@@ -23,6 +24,120 @@ from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
 
 from tests.fixtures.m3_model_call_inputs import inputs
+
+
+def sending_fixture(monkeypatch: pytest.MonkeyPatch) -> "Fixture":
+    fixture = Fixture(monkeypatch)
+    fixture.request = fixture.request.model_copy(
+        update={"deadline": datetime.now(UTC) + timedelta(seconds=300)}
+    )
+    fixture.state = fixture.state.model_copy(
+        update={
+            "inputs": ModelCallInputs.model_validate(
+                fixture.request.model_dump(
+                    exclude={"call_key", "request_hash", "budget_reservation_id"}
+                )
+            )
+        }
+    )
+    fixture.info.scheduled_time = datetime.now(UTC) - timedelta(seconds=1)
+    fixture.info.started_time = datetime.now(UTC) - timedelta(seconds=1)
+    return fixture
+
+
+async def test_send_window_uses_actual_sdk_clocks_after_independent_native_proof(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixture = sending_fixture(monkeypatch)
+    window = await fixture.proof.send_window(fixture.binding, fixture.request)
+    assert window.binding == fixture.binding
+    assert window.task_id == fixture.request.context.owner_id
+    assert window.schedule_deadline == fixture.info.scheduled_time + timedelta(seconds=180)
+    assert window.start_deadline == fixture.info.started_time + timedelta(seconds=90)
+    assert fixture.events == ["query", "describe"]
+
+
+@pytest.mark.parametrize("queued", [159.148, 162.535, 171.699])
+async def test_queued_activity_cannot_use_the_later_task_deadline_to_send(
+    monkeypatch: pytest.MonkeyPatch,
+    queued: float,
+) -> None:
+    fixture = sending_fixture(monkeypatch)
+    fixture.info.scheduled_time = datetime.now(UTC) - timedelta(seconds=175)
+    fixture.info.started_time = fixture.info.scheduled_time + timedelta(seconds=queued)
+    with pytest.raises(ModelExecutionProofRejected, match="insufficient_native_send_window"):
+        await fixture.proof.send_window(fixture.binding, fixture.request)
+    assert fixture.events == ["query", "describe"]
+    # Capturing an actual return is not a new send and must not require another60 seconds.
+    await fixture.proof.native_attempt(fixture.binding, fixture.request)
+
+
+async def test_window_is_rechecked_after_native_query_consumes_the_send_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixture = sending_fixture(monkeypatch)
+    original = fixture.describe
+
+    async def describe(**kwargs: Any) -> Any:
+        fixture.info.scheduled_time = datetime.now(UTC) - timedelta(seconds=175)
+        return await original(**kwargs)
+
+    monkeypatch.setattr(fixture, "describe", describe)
+    with pytest.raises(ModelExecutionProofRejected, match="insufficient_native_send_window"):
+        await fixture.proof.send_window(fixture.binding, fixture.request)
+
+
+@pytest.mark.parametrize("elapsed", [21, 40, 65])
+async def test_only_first_native_attempt_can_defer_an_unclaimed_slow_response_repair(
+    monkeypatch: pytest.MonkeyPatch, elapsed: int
+) -> None:
+    f = sending_fixture(monkeypatch)
+    f.info.scheduled_time = f.info.started_time = datetime.now(UTC) - timedelta(seconds=elapsed)
+    with pytest.raises(ModelNativeRepairDeferred):
+        await f.proof.repair_window(f.binding, f.request)
+    assert f.events == ["query", "describe"]
+    # Metadata/receipt reuse remains possible without requiring a fresh exchange.
+    await f.proof.native_attempt(f.binding, f.request)
+
+
+@pytest.mark.parametrize("change", ["second_attempt", "schedule_exhausted", "call_deadline"])
+async def test_repair_never_refreshes_schedule_deadline_or_native_attempt_limit(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = sending_fixture(monkeypatch)
+    f.info.scheduled_time = f.info.started_time = datetime.now(UTC) - timedelta(seconds=40)
+    if change == "second_attempt":
+        f.info.attempt = 2
+        f.pending.attempt = 2
+    elif change == "schedule_exhausted":
+        f.info.scheduled_time = datetime.now(UTC) - timedelta(seconds=115)
+    else:
+        f.request = f.request.model_copy(
+            update={"deadline": datetime.now(UTC) + timedelta(seconds=50)}
+        )
+        f.state = f.state.model_copy(
+            update={
+                "inputs": ModelCallInputs.model_validate(
+                    f.request.model_dump(
+                        exclude={"call_key", "request_hash", "budget_reservation_id"}
+                    )
+                )
+            }
+        )
+    with pytest.raises(ModelExecutionProofRejected) as caught:
+        await f.proof.repair_window(f.binding, f.request)
+    assert not isinstance(caught.value, ModelNativeRepairDeferred)
+
+
+async def test_fresh_second_native_attempt_can_admit_the_same_structural_repair(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = sending_fixture(monkeypatch)
+    f.info.scheduled_time = datetime.now(UTC) - timedelta(seconds=40)
+    f.info.attempt = f.pending.attempt = 2
+    window = await f.proof.repair_window(f.binding, f.request)
+    assert window.attempt == 2
+    assert window.schedule_deadline == f.info.scheduled_time + timedelta(seconds=180)
 
 
 class Fixture:

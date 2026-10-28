@@ -12,6 +12,10 @@ from gridcrew_application.model_sending import JournaledModelSender
 from gridcrew_application.platform import InvalidMutation
 
 
+class ModelRepairDeferred(Exception):
+    """Trusted pre-claim native proof permits only the existing bounded Activity retry."""
+
+
 @dataclass(frozen=True, slots=True)
 class PreparedModelInvocation:
     fact: ModelInvocationReference | None

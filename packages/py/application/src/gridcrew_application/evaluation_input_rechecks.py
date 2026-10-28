@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Literal, cast
 
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
+from gridcrew_contracts.document_facts import DocumentFactsInput
 from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_adjudications import JudgmentStatus
 from gridcrew_contracts.evaluation_inputs import (
@@ -58,6 +59,7 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V11,
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
+    ACCEPTANCE_PROMPT_V15,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -81,6 +83,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V11,
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
+    ACCEPTANCE_PROMPT_V15,
 )
 
 
@@ -96,6 +99,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "model_schema_vocabulary.py",
                     "evaluation_usage_judgments.py",
                     "model_input_exports.py",
+                    "source_observations.py",
                     "evaluation_request_inputs.py",
                     "evaluation_dataset_inputs.py",
                     "evaluation_resources/synthetic_requests_v1.json",
@@ -122,6 +126,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "evaluation_runs.py",
                     "evaluation_suites.py",
                     "document_facts.py",
+                    "source_observations.py",
                     "document_connector.py",
                 ),
             ),
@@ -256,7 +261,7 @@ def observe_input_boundary(
     *,
     estimated_contexts_enabled: bool = False,
     approved_case_input: ApprovedModelPayload | None = None,
-    expected_request_view_version: Literal[1, 2, 3, 4] | None = None,
+    expected_request_view_version: Literal[1, 2, 3, 4, 5] | None = None,
 ) -> HistoricalInputBoundary:
     """Observe approved source text and manifest violations, without claiming full privacy.
 
@@ -269,13 +274,14 @@ def observe_input_boundary(
     violations: set[InputBoundaryViolation] = set()
     checksums: list[str] = []
     metadata_checksums: list[str] = []
-    request_view_versions: set[Literal[1, 2, 3, 4]] = {1, 2, 3, 4}
+    request_view_versions: set[Literal[1, 2, 3, 4, 5]] = {1, 2, 3, 4, 5}
     if expected_request_view_version is not None:
         if (type(expected_request_view_version), expected_request_view_version) not in (
             (int, 1),
             (int, 2),
             (int, 3),
             (int, 4),
+            (int, 5),
         ):
             raise ValueError("Expected request view is not compiled into this deployment")
         request_view_versions = {expected_request_view_version}
@@ -340,6 +346,10 @@ def observe_input_boundary(
             request_view_versions &= {4}
         else:
             request_view_versions.discard(4)
+        if system.get("instructions") == ACCEPTANCE_PROMPT_V15:
+            request_view_versions &= {5}
+        else:
+            request_view_versions.discard(5)
         if (
             approved_case_input is not None
             and approved_case_input.request_binding is not None
@@ -347,12 +357,12 @@ def observe_input_boundary(
         ):
             try:
                 request_view_versions &= {
-                    cast(Literal[1, 2, 3, 4], version)
-                    for version in (1, 2, 3, 4)
+                    cast(Literal[1, 2, 3, 4, 5], version)
+                    for version in (1, 2, 3, 4, 5)
                     if payload_checksum(user["task_request"])
                     == payload_checksum(
                         case_request_model_view(
-                            approved_case_input, version=cast(Literal[1, 2, 3, 4], version)
+                            approved_case_input, version=cast(Literal[1, 2, 3, 4, 5], version)
                         )
                     )
                 }
@@ -424,7 +434,9 @@ def observe_input_boundary(
                             if not isinstance(capability, dict):
                                 raise ValueError("Role2 capability projection shape differs")
                             capability_view = (
-                                4
+                                5
+                                if request_view_versions == {5}
+                                else 4
                                 if request_view_versions == {4}
                                 else 3
                                 if request_view_versions == {3}
@@ -433,7 +445,9 @@ def observe_input_boundary(
                                 else 2
                             )
                             expected_fields = base_fields | (
-                                {"input_schema_checksum"} if capability_view in (1, 3, 4) else set()
+                                {"input_schema_checksum"}
+                                if capability_view in (1, 3, 4, 5)
+                                else set()
                             )
                             if (
                                 set(capability) != expected_fields
@@ -457,7 +471,7 @@ def observe_input_boundary(
                                 or capability["effect"]
                                 != ("write" if identity[0] == "tool" else "read")
                                 or (
-                                    capability_view in (1, 3, 4)
+                                    capability_view in (1, 3, 4, 5)
                                     and (
                                         not isinstance(checksum, str)
                                         or len(checksum) != 64
@@ -514,7 +528,7 @@ def observe_input_boundary(
                     system.get("selected_skill_options_encoding")
                     != (
                         SKILL_OPTION_PAIR_ENCODING_V13
-                        if request_view_versions in ({3}, {4})
+                        if request_view_versions in ({3}, {4}, {5})
                         else SKILL_OPTION_PAIR_ENCODING
                     )
                     or not isinstance(choices, list)
@@ -655,7 +669,8 @@ def observe_input_boundary(
                     }
                     if system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS:
                         required_metadata.add("line_count")
-                    if shape_metadata:
+                    facts_metadata = metadata_v2 and request_view_versions == {5}
+                    if shape_metadata and not facts_metadata:
                         required_metadata |= (
                             {"requested_locators"}
                             if metadata_v2
@@ -670,7 +685,10 @@ def observe_input_boundary(
                             role.key != "file_verify"
                             and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
                         )
-                        or not required_metadata <= set(source) <= required_metadata | {"document"}
+                        or not required_metadata
+                        <= set(source)
+                        <= required_metadata
+                        | ({"document", "facts"} if facts_metadata else {"document"})
                         or source.get("raw_content_exported") is not False
                         or not isinstance(source.get("artifact"), dict)
                         or type(source.get("size_bytes")) is not int
@@ -685,6 +703,17 @@ def observe_input_boundary(
                         violations.add("source_payload")
                         continue
                     reference = source["artifact"]
+                    fact_request = None
+                    source_document = source.get("document")
+                    if facts_metadata and "facts" in source:
+                        try:
+                            fact_request = DocumentFactsInput.model_validate_json(
+                                json.dumps(source["facts"]), strict=True
+                            )
+                        except ValueError:
+                            violations.add("source_payload")
+                            continue
+                        source_document = fact_request.document.model_dump(mode="json")
                     checksum = reference.get("checksum")
                     matches = [
                         p
@@ -717,8 +746,9 @@ def observe_input_boundary(
                         }
                         if (
                             reference != binding.artifact.model_dump(mode="json")
-                            or source.get("document") != expected_document
-                            or type(source["document"]["document_version"]) is not int
+                            or source_document != expected_document
+                            or not isinstance(source_document, dict)
+                            or type(source_document["document_version"]) is not int
                             or not any(
                                 p.fixture is not None and p.fixture.reference() == binding.source
                                 for p in matches
@@ -769,9 +799,30 @@ def observe_input_boundary(
                                 if source_index < initial_source_count
                                 and r.source == binding.source
                             ]
-                            if len(wanted) > 1 or source.get("requested_locators") != list(
-                                wanted[0] if wanted else ()
-                            ):
+                            if len(wanted) > 1:
+                                violations.add("source_payload")
+                                continue
+                            requested = wanted[0] if wanted else ()
+                            if facts_metadata:
+                                # Only explicit bound requests become copyable inputs. An
+                                # available or added source with no request grants no demand.
+                                expected_keys = required_metadata | (
+                                    {"facts"} if requested else {"document"}
+                                )
+                                if (
+                                    set(source) != expected_keys
+                                    or (
+                                        requested
+                                        and (
+                                            fact_request is None
+                                            or fact_request.locators != requested
+                                        )
+                                    )
+                                    or (not requested and fact_request is not None)
+                                ):
+                                    violations.add("source_payload")
+                                    continue
+                            elif source.get("requested_locators") != list(requested):
                                 violations.add("source_payload")
                                 continue
                             checksums.append(checksum)

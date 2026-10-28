@@ -5,9 +5,13 @@ from datetime import UTC, datetime, timedelta
 
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.model_execution import (
+    MODEL_ARCHIVE_RESERVE_SECONDS,
+    MODEL_EXCHANGE_SECONDS,
     ModelActivityAdmission,
     ModelExecutionBinding,
     ModelExecutionProofRejected,
+    ModelNativeRepairDeferred,
+    ModelNativeSendWindow,
 )
 from gridcrew_contracts.task_agent_cognition import TaskAgentNativeAttempt
 from gridcrew_domain.assembly import payload_checksum
@@ -69,6 +73,62 @@ class TemporalModelExecutionVerifier:
 
     async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
         await self._verify(binding, request)
+
+    async def send_window(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        await self._verify(binding, request)
+        info = _require_activity(binding, self._client)
+        window = self._window(binding, request, info)
+        window.require_sending(request.deadline, datetime.now(UTC))
+        return window
+
+    async def repair_window(
+        self, binding: ModelExecutionBinding, request: ModelCallRequest
+    ) -> ModelNativeSendWindow:
+        # Only the concrete store's exact received/invalid structural source can
+        # reach this check, before creating the repair claim or intent.
+        await self._verify(binding, request)
+        info = _require_activity(binding, self._client)
+        window = self._window(binding, request, info)
+        now = datetime.now(UTC)
+        try:
+            window.require_sending(request.deadline, now)
+        except ModelExecutionProofRejected:
+            # A retry refreshes StartToClose, never the original schedule or the
+            # request deadline. It is still subject to the same 60+10-second gate.
+            assert info.start_to_close_timeout is not None
+            retry_capacity = min(
+                (window.schedule_deadline - now).total_seconds() - MODEL_ARCHIVE_RESERVE_SECONDS,
+                info.start_to_close_timeout.total_seconds() - MODEL_ARCHIVE_RESERVE_SECONDS,
+                (request.deadline - now).total_seconds(),
+            )
+            if (
+                info.attempt == 1
+                and window.started_at <= now
+                and retry_capacity >= MODEL_EXCHANGE_SECONDS
+            ):
+                raise ModelNativeRepairDeferred("model.execution.defer_unclaimed_repair") from None
+            raise
+        return window
+
+    @staticmethod
+    def _window(
+        binding: ModelExecutionBinding, request: ModelCallRequest, info: activity.Info
+    ) -> ModelNativeSendWindow:
+        assert info.schedule_to_close_timeout is not None
+        assert info.start_to_close_timeout is not None
+        return ModelNativeSendWindow(
+            tenant_id=request.context.scope.tenant_id,
+            task_id=request.context.owner_id,
+            binding=binding,
+            activity_id=info.activity_id,
+            attempt=info.attempt,
+            scheduled_at=info.scheduled_time,
+            started_at=info.started_time,
+            schedule_deadline=info.scheduled_time + info.schedule_to_close_timeout,
+            start_deadline=info.started_time + info.start_to_close_timeout,
+        )
 
     async def verify_inputs(self, binding: ModelExecutionBinding, inputs: ModelCallInputs) -> None:
         await self._verify(binding, inputs)

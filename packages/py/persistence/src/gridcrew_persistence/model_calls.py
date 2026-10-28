@@ -20,6 +20,7 @@ from gridcrew_contracts.model_authorizations import (
     ModelAuthorizationBinding,
     ModelAuthorizationEnvelope,
 )
+from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.model_input_estimates import ModelInputEvidenceBinding
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_repairs import ModelRepairDocument
@@ -30,6 +31,10 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.evaluation_model_stop import (
+    lock_evaluation_model_run,
+    require_evaluation_model_sending,
+)
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget import _event as budget_event
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
@@ -69,6 +74,13 @@ class ModelInputProof(Protocol):
 
 
 class ModelRepairProof(Protocol):
+    async def verify_source(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        source: AgentDecisionEvidenceReference,
+    ) -> None: ...
+
     async def bind(
         self,
         session: AsyncSession,
@@ -316,6 +328,7 @@ class SqlModelCallJournal:
                     or target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Retry needs its current fixed policy cap and target")
+            await require_evaluation_model_sending(session, call)
             old_claim = None
             if call.state == "claimed":
                 old = await _attempt(session, call)
@@ -440,6 +453,7 @@ class SqlModelCallJournal:
                 raise InvalidMutation("Send target is not in its current fixed policy")
             if not send_claim_matches(call, attempt, claim, now):
                 return None
+            await require_evaluation_model_sending(session, call)
             await self._verify_fallback(session, call, attempt, request, grant)
             budget = await session.scalar(
                 select(ModelBudgetReservation)
@@ -529,6 +543,22 @@ class SqlModelCallJournal:
                 )
                 if not send_claim_matches(call, attempt, claim, datetime.now(UTC)):
                     raise InvalidMutation("Original authorization claim expired before sending")
+            native_window = grant.native_send_window
+            if native_window is not None:
+                if (
+                    native_window.tenant_id,
+                    native_window.task_id,
+                    native_window.binding.run_generation,
+                ) != (
+                    request.context.scope.tenant_id,
+                    request.context.owner_id,
+                    request.context.run_generation,
+                ):
+                    raise InvalidMutation("Native sending window belongs to another Task")
+                try:
+                    native_window.require_sending(request.deadline, datetime.now(UTC))
+                except ModelExecutionProofRejected:
+                    raise InvalidMutation("Native Activity has insufficient send time") from None
             snapshot = ModelSendSnapshot(
                 tenant_id=call.tenant_id,
                 call_id=call.id,
@@ -538,6 +568,7 @@ class SqlModelCallJournal:
                 target=targets[0],
                 sent_at=now,
                 authorization=authorization_binding,
+                native_window=native_window,
             )
             body = snapshot.model_dump(mode="json")
             session.add(
@@ -701,16 +732,21 @@ async def _lock_operation(session: AsyncSession, tenant: UUID, operation: UUID) 
 
 
 async def _locked_call(session: AsyncSession, tenant: UUID, identity: UUID) -> ModelCall:
+    # Waiting for another receipt must refresh the snapshot before the send gate.
+    # The immutable association is read before acquiring any operation/call lock.
+    await session.connection(execution_options={"isolation_level": "READ COMMITTED"})
     header = await session.scalar(
         select(ModelCall).where(ModelCall.tenant_id == tenant, ModelCall.id == identity)
     )
     if header is None:
         raise ResourceNotFound("Model call not found")
+    await lock_evaluation_model_run(session, tenant, header.operation_id)
     await _lock_operation(session, tenant, header.operation_id)
     call = await session.scalar(
         select(ModelCall)
         .where(ModelCall.tenant_id == tenant, ModelCall.id == identity)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if call is None:
         raise ResourceNotFound("Model call not found")

@@ -90,7 +90,12 @@ class RepairFixture(FailoverFixture):
             sessions, authority, inputs=self.inputs, repairs=self.repairs
         )
         self.store = SqlModelInvocationStore(
-            sessions, authority, self.journal, self.proof, self.repairs
+            sessions,
+            authority,
+            self.journal,
+            self.proof,
+            self.repairs,
+            repair_windows=self.execution,
         )
         self.sender = JournaledModelSender(
             self.send_preparer,

@@ -50,7 +50,7 @@ HistoricalInputEncoder = Callable[
     [ModelCallRequest, ModelTargetDescriptor, bytes, ModelInputTokenCount], bytes
 ]
 HistoricalCaseInputResolver = Callable[[PayloadReference], Awaitable[ApprovedModelPayload | None]]
-HistoricalRequestViewResolver = Callable[[], Awaitable[Literal[1, 2, 3, 4]]]
+HistoricalRequestViewResolver = Callable[[], Awaitable[Literal[1, 2, 3, 4, 5]]]
 
 
 def _v2_case_reference(request: ModelCallRequest, messages: bytes) -> PayloadReference | None:

@@ -40,8 +40,8 @@ from tests.fixtures.m3_model_messages import MessageFixture
 
 
 class DecisionFixture:
-    def __init__(self, *, semantic_v2: bool = False) -> None:
-        self.m = MessageFixture()
+    def __init__(self, *, semantic_v2: bool = False, automatic_seconds: int = 300) -> None:
+        self.m = MessageFixture(automatic_seconds=automatic_seconds)
         self.contracts = platform_agent_contracts()
         self.status = "active"
         self.scan_status = "not_scanned"

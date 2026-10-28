@@ -38,7 +38,7 @@ PROBE_BUILD = "gridcrew.software.model-proof-v1"
 
 class ProbeRequest(FrozenContract):
     request: ModelCallRequest
-    scenario: Literal["current", "changed_input", "retry", "cancel"]
+    scenario: Literal["current", "changed_input", "retry", "cancel", "send_window"]
 
 
 @workflow.defn(name="GridCrewSoftwareModelExecutionProofWorkflow")
@@ -52,8 +52,12 @@ class NativeProofWorkflow:
             activity_id="cognitive-step",
             result_type=str,
             task_queue=COGNITIVE_TASK_QUEUE,
-            start_to_close_timeout=timedelta(seconds=30),
-            schedule_to_close_timeout=timedelta(seconds=60),
+            start_to_close_timeout=timedelta(
+                seconds=90 if request.scenario == "send_window" else 30
+            ),
+            schedule_to_close_timeout=timedelta(
+                seconds=180 if request.scenario == "send_window" else 60
+            ),
             heartbeat_timeout=timedelta(seconds=10),
             retry_policy=RetryPolicy(
                 initial_interval=timedelta(milliseconds=1), maximum_attempts=2
@@ -134,7 +138,13 @@ class NativeProofActivities:
             except asyncio.CancelledError:
                 pass
         try:
-            await TemporalModelExecutionVerifier(self.client).verify(binding, request.request)
+            verifier = TemporalModelExecutionVerifier(self.client)
+            await verifier.verify(binding, request.request)
+            if request.scenario == "send_window":
+                window = await verifier.send_window(binding, request.request)
+                assert window.activity_id == info.activity_id and window.binding == binding
+                assert window.scheduled_at == info.scheduled_time
+                assert window.started_at == info.started_time
         except ModelExecutionProofRejected as error:
             self.events.append(str(error))
             self.finished.set()
@@ -149,7 +159,9 @@ class NativeProofActivities:
         return "verified"
 
 
-def request(scenario: Literal["current", "changed_input", "retry", "cancel"]) -> ProbeRequest:
+def request(
+    scenario: Literal["current", "changed_input", "retry", "cancel", "send_window"],
+) -> ProbeRequest:
     data = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(minutes=5)})
     return ProbeRequest(
         request=ModelCallRequest(
@@ -175,76 +187,91 @@ async def test_native_query_pending_attempt_input_change_retry_cancellation_and_
     async with await WorkflowEnvironment.start_time_skipping(
         data_converter=DATA_CONVERTER, download_dest_dir=temporal_test_server_cache
     ) as environment:
-        activities = NativeProofActivities(environment.client)
-        async with (
-            Worker(
-                environment.client,
-                task_queue=WORKFLOW_QUEUE,
-                workflows=[NativeProofWorkflow, NoAdmissionWorkflow],
-                build_id=PROBE_BUILD,
-            ),
-            Worker(
-                environment.client,
-                task_queue=COGNITIVE_TASK_QUEUE,
-                activities=[activities.check],
-                max_heartbeat_throttle_interval=timedelta(milliseconds=50),
-            ),
-        ):
-            positive = await environment.client.start_workflow(
-                NativeProofWorkflow.run,
-                request("current"),
-                id="model-proof-" + uuid4().hex,
-                task_queue=WORKFLOW_QUEUE,
-            )
-            assert await positive.result() == "verified", (
-                activities.events,
-                activities.retry_limits,
-            )
-            assert activities.events == ["verified.attempt.1"]
-            history = await positive.fetch_history()
-            changed = await environment.client.execute_workflow(
-                NativeProofWorkflow.run,
-                request("changed_input"),
-                id="model-proof-" + uuid4().hex,
-                task_queue=WORKFLOW_QUEUE,
-            )
-            assert (
-                changed == "rejected" and activities.events[-1] == "model.execution.step_mismatch"
-            )
-            unavailable = await environment.client.execute_workflow(
-                NoAdmissionWorkflow.run,
-                request("current"),
-                id="model-proof-" + uuid4().hex,
-                task_queue=WORKFLOW_QUEUE,
-            )
-            assert unavailable == "rejected"
-            assert activities.events[-1] == "model.execution.native_unavailable"
-            retried = await environment.client.execute_workflow(
-                NativeProofWorkflow.run,
-                request("retry"),
-                id="model-proof-" + uuid4().hex,
-                task_queue=WORKFLOW_QUEUE,
-            )
-            assert retried == "verified" and activities.events[-2:] == [
-                "verified.attempt.1",
-                "verified.attempt.2",
-            ]
-            activities.finished.clear()
-            cancelled = await environment.client.start_workflow(
-                NativeProofWorkflow.run,
-                request("cancel"),
-                id="model-proof-" + uuid4().hex,
-                task_queue=WORKFLOW_QUEUE,
-            )
-            await asyncio.wait_for(activities.started.wait(), timeout=5)
-            await cancelled.cancel()
-            await asyncio.wait_for(activities.finished.wait(), timeout=5)
-            with pytest.raises(WorkflowFailureError):
-                await cancelled.result()
-            assert (await cancelled.describe()).status == WorkflowExecutionStatus.CANCELED
-            assert activities.events[-1] == "model.execution.native_context_mismatch"
-        before = tuple(activities.events)
-        await Replayer(
-            workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
-        ).replay_workflow(history)
-        assert tuple(activities.events) == before
+        # This proof compares trusted server timestamps to wall time; keep the
+        # test server clock locked instead of auto-skipping between workflows.
+        with environment.auto_time_skipping_disabled():
+            activities = NativeProofActivities(environment.client)
+            async with (
+                Worker(
+                    environment.client,
+                    task_queue=WORKFLOW_QUEUE,
+                    workflows=[NativeProofWorkflow, NoAdmissionWorkflow],
+                    build_id=PROBE_BUILD,
+                ),
+                Worker(
+                    environment.client,
+                    task_queue=COGNITIVE_TASK_QUEUE,
+                    activities=[activities.check],
+                    max_heartbeat_throttle_interval=timedelta(milliseconds=50),
+                ),
+            ):
+                positive = await environment.client.start_workflow(
+                    NativeProofWorkflow.run,
+                    request("current"),
+                    id="model-proof-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert await positive.result() == "verified", (
+                    activities.events,
+                    activities.retry_limits,
+                )
+                assert activities.events == ["verified.attempt.1"]
+                history = await positive.fetch_history()
+                sending = await environment.client.start_workflow(
+                    NativeProofWorkflow.run,
+                    request("send_window"),
+                    id="model-send-window-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert await sending.result() == "verified", activities.events
+                send_history = await sending.fetch_history()
+                changed = await environment.client.execute_workflow(
+                    NativeProofWorkflow.run,
+                    request("changed_input"),
+                    id="model-proof-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert (
+                    changed == "rejected"
+                    and activities.events[-1] == "model.execution.step_mismatch"
+                )
+                unavailable = await environment.client.execute_workflow(
+                    NoAdmissionWorkflow.run,
+                    request("current"),
+                    id="model-proof-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert unavailable == "rejected"
+                assert activities.events[-1] == "model.execution.native_unavailable"
+                retried = await environment.client.execute_workflow(
+                    NativeProofWorkflow.run,
+                    request("retry"),
+                    id="model-proof-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert retried == "verified" and activities.events[-2:] == [
+                    "verified.attempt.1",
+                    "verified.attempt.2",
+                ]
+                activities.finished.clear()
+                cancelled = await environment.client.start_workflow(
+                    NativeProofWorkflow.run,
+                    request("cancel"),
+                    id="model-proof-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                await asyncio.wait_for(activities.started.wait(), timeout=5)
+                await cancelled.cancel()
+                await asyncio.wait_for(activities.finished.wait(), timeout=5)
+                with pytest.raises(WorkflowFailureError):
+                    await cancelled.result()
+                assert (await cancelled.describe()).status == WorkflowExecutionStatus.CANCELED
+                assert activities.events[-1] == "model.execution.native_context_mismatch"
+            before = tuple(activities.events)
+            await Replayer(
+                workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(history)
+            await Replayer(
+                workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(send_history)
+            assert tuple(activities.events) == before

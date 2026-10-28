@@ -7,8 +7,14 @@ from gridcrew_application.model_execution import (
     NativeModelExecutionVerifier,
     NativeModelInputExecutionVerifier,
 )
+from gridcrew_application.model_invocation import ModelRepairDeferred
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
-from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
+from gridcrew_contracts.model_execution import (
+    ModelExecutionBinding,
+    ModelExecutionProofRejected,
+    ModelNativeRepairDeferred,
+    ModelNativeSendWindow,
+)
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,22 +25,60 @@ class SqlTaskExecutionProof:
     def __init__(self, native: NativeModelExecutionVerifier) -> None:
         self._native = native
 
+    async def require_repair_window(
+        self, session: AsyncSession, task: Task, request: ModelCallRequest
+    ) -> None:
+        binding = await _binding(session, task, request, "claim")
+        try:
+            verify = getattr(self._native, "repair_window", None)
+            if not callable(verify):
+                raise ModelExecutionProofRejected("model.execution.native_repair_window_required")
+            window = await verify(binding, request)
+            if (
+                not isinstance(window, ModelNativeSendWindow)
+                or window.binding != binding
+                or window.tenant_id != task.tenant_id
+                or window.task_id != task.id
+            ):
+                raise ModelExecutionProofRejected("model.execution.native_window_mismatch")
+            window.require_sending(request.deadline, datetime.now(UTC))
+        except ModelNativeRepairDeferred:
+            raise ModelRepairDeferred(
+                "The unclaimed repair requires its bounded native retry"
+            ) from None
+        except ModelExecutionProofRejected:
+            raise InvalidMutation("Native Activity cannot admit this structural repair") from None
+
     async def verify_current_execution(
         self,
         session: AsyncSession,
         task: Task,
         request: ModelCallRequest,
         stage: str,
-    ) -> None:
+    ) -> ModelNativeSendWindow | None:
         if stage not in {"register", "claim", "send", "retry", "reuse"}:
             raise InvalidMutation("Unknown funded model execution stage")
         binding = await _binding(session, task, request, stage)
         try:
+            if stage == "send":
+                sending = getattr(self._native, "send_window", None)
+                if not callable(sending):
+                    raise ModelExecutionProofRejected("model.execution.native_send_window_required")
+                window = await sending(binding, request)
+                if (
+                    not isinstance(window, ModelNativeSendWindow)
+                    or window.binding != binding
+                    or window.tenant_id != task.tenant_id
+                    or window.task_id != task.id
+                ):
+                    raise ModelExecutionProofRejected("model.execution.native_window_mismatch")
+                return window
             await self._native.verify(binding, request)
         except ModelExecutionProofRejected:
             raise InvalidMutation(
                 "Native model Activity is not current or cannot be verified"
             ) from None
+        return None
 
 
 class SqlTaskInputExecutionProof:

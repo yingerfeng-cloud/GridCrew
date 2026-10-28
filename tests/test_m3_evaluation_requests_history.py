@@ -302,8 +302,11 @@ async def collected_v2(
     reads: list[tuple[bool, PayloadReference]] = []
     state = {"authority": "valid"}
 
-    def fixture() -> DecisionFixture:
+    def fixture(*, automatic_seconds: int = 60) -> DecisionFixture:
         value, payload = v2_fixture()
+        if value.m.automatic_seconds != automatic_seconds:
+            value.m.automatic_seconds = automatic_seconds
+            value.rebind()
         approved["value"] = payload
         return value
 

@@ -1,6 +1,7 @@
 """Real export/revision/IAM/capture/send algorithms; budget/native/SQL/blob are explicit ports."""
 
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
 from uuid import uuid4
@@ -27,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fixtures.m3_model_authorizations import AuthorizationModelFixture
 from tests.fixtures.m3_model_export_store import ExportPolicyFixture
 from tests.fixtures.m3_model_input_store import InputStoreFixture
+from tests.fixtures.m3_model_sending import software_native_window
 
 
 class QualifiedExportSession:
@@ -97,6 +99,7 @@ class QualifiedEgressFixture(AuthorizationModelFixture):
                     if k in ModelCallInputs.model_fields
                 },
                 "context": c,
+                "deadline": datetime.now(UTC) + timedelta(seconds=300),
                 "policy": parsed.content.model_policy,
             }
         )
@@ -148,6 +151,7 @@ class QualifiedEgressFixture(AuthorizationModelFixture):
             ),
             organization_id=x.organization,
             workspace_id=x.workspace_id,
+            native_send_window=software_native_window(request),
         )
         self.inputs._collector = self.collector
         self.proof._collector = self.collector
