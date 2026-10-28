@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "observed_at": "2026-10-28T12:58:13.698453+00:00",
+  "status": "actual_0083_adopted_and_single_API_resumed_M3_not_accepted",
+  "source_sha256": "26a485af594ef80f213be0df728f007a9bf97f39d64f5afb0a66f36b0c5a7187",
+  "code_commit": "de3f454",
+  "stage": "S5",
+  "M3_accepted": false,
+  "S7_passed": false,
+  "final_complete_case_run_coverage": 0,
+  "required_final_case_runs": 720,
+  "accepted_candidates": 0,
+  "required_candidates": 4,
+  "workflow_drain": {
+    "native_FAILED": 9,
+    "activities_registered": 0,
+    "model_requests": 0,
+    "post_drain_six_SQL_groups_preserved": true,
+    "namespace_open_count_after": 0
+  },
+  "original_database": {
+    "migration_head": "0083_m3_observation_window",
+    "business_tables_preserved": 137,
+    "existing_Runs_preserved": 30,
+    "unknown_call_count_preserved": 7,
+    "held_cny_preserved": "83.1420",
+    "resource_inventory_preserved": true
+  },
+  "application": {
+    "API_running": true,
+    "API_pid": 55345,
+    "API_http_status": 200,
+    "overall_health": "degraded",
+    "foundations": "ok",
+    "three_workers": "not_started",
+    "full_runtime_ready": false,
+    "first_health_probe_assertion_failure_preserved": true
+  },
+  "provider_requests_this_continuation": 0,
+  "runtime_preparation_mutations": 0,
+  "S8_requires_separate_authorization": true,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/single-case-v15-preparation-20261028/workflow-drain-1/result.json",
+      "bytes": 5444,
+      "sha256": "e264886b91139455dbfee72eedab64e293bbec1207adfed668aa276801c8524b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-live-readonly-20261028/post-drain-1/summary.json",
+      "bytes": 1327,
+      "sha256": "fc65445bd157691cd728820cf61d06ddfd073409b68a8b971810e1ccaf920878"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0083/result.json",
+      "bytes": 38274,
+      "sha256": "90486682eb86df84f17051ff8f061990789a9654b1cb18b625934c7b57a0832c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0083/preparation-verification.json",
+      "bytes": 4958,
+      "sha256": "c8c02ade471e64dd92ad84cedc7f6b937abea1c15c4579711fbc8fafd0641fd6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-v15-runtime-20261028/runtime-binding.json",
+      "bytes": 5020,
+      "sha256": "d6b3e7b15cb6d1ded57128712ced9365c1266a839b7ee591599b9977c30ae9e8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-v15-runtime-20261028/api-launch-1/launch.json",
+      "bytes": 853,
+      "sha256": "4c4846b302408b1194c26a55439b3476a6cec819570bdabb6396f0c594b503c6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-v15-runtime-20261028/api-launch-1/ready.json",
+      "bytes": 2080,
+      "sha256": "c5a6db759ccb1747e5dee724a810e7c7deac4f174f97aed19fd9f00d19d35c63"
+    }
+  ]
+}
