@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "checkpoint": "2026-10-29_File12_current_output_batch",
+  "source_sha256": "927d9371f5e5c8a834daa7169987dde68d1ed71b04306b767b57fb7763f217e4",
+  "implementation_commit": "60b8d7b",
+  "source_change": "capability_outputs._actions uses the existing current selected-policy-set helper once per tuple; empty no-op preserved",
+  "logical_checks_and_source_native_rereads_retained": true,
+  "tests": {
+    "distinct_main_passed": 151,
+    "mypy_ruff_format_changed_files": 2,
+    "initial_fixture_listen_and_import_path_errors_preserved": true
+  },
+  "synthetic_port_graph_counts": {
+    "old": {
+      "file": {
+        "iam_snapshot_loads": 88,
+        "output_session_scalar_selects": 36,
+        "selected_permission_version_selects": 18,
+        "source_reader_calls": 2,
+        "native_verifier_calls": 12
+      },
+      "document": {
+        "iam_snapshot_loads": 124,
+        "output_session_scalar_selects": 51,
+        "selected_permission_version_selects": 30,
+        "source_reader_calls": 2,
+        "native_verifier_calls": 12
+      }
+    },
+    "new": {
+      "file": {
+        "iam_snapshot_loads": 44,
+        "output_session_scalar_selects": 23,
+        "selected_permission_version_selects": 5,
+        "source_reader_calls": 2,
+        "native_verifier_calls": 12
+      },
+      "document": {
+        "iam_snapshot_loads": 54,
+        "output_session_scalar_selects": 31,
+        "selected_permission_version_selects": 10,
+        "source_reader_calls": 2,
+        "native_verifier_calls": 12
+      }
+    },
+    "scope": "Explicit synthetic OutputFixture. Actual SqlTaskCapabilityOutputs, AuthorizationService and generated SELECTs; SQL/native/storage are the existing test ports. These are not PostgreSQL production counts.",
+    "acceptance": "Both old/new return their exact expected synthetic File/Doc graph. Source and native call counts are preserved."
+  },
+  "runtime": {
+    "tool_pid": 7113,
+    "artifact_pid": 7232,
+    "tool_artifact_source": "927d9371",
+    "api_pid": 2267,
+    "agent_pid": 2541,
+    "api_agent_source": "a7baf4bf",
+    "new_model_bootstrap": false,
+    "ten_bindings_unchanged": true,
+    "candidate_iam_migration_unchanged": true
+  },
+  "task": {
+    "task_id": "b4a605f1-da6f-5bd8-83a8-aead18b0cda2",
+    "native_run_id": "01a1883c-469b-7bdc-ab27-0caff6c81f0c",
+    "native_status": "FAILED",
+    "event_count": 53,
+    "pending_activities": 0,
+    "usage": [
+      {
+        "call_id": "79080aca-cb3e-444a-a973-8edf6aa18e12",
+        "attempt": 1,
+        "provider_key": "openai_global_chat_v1",
+        "actual_model": "gpt-6.1-terra",
+        "usage": {
+          "input_tokens": 5268,
+          "output_tokens": 1082,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 24
+        },
+        "outcome": "failed",
+        "error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        }
+      }
+    ],
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 0,
+    "rejection_sources": [
+      {
+        "event_id": 47,
+        "profile": "gridcrew.capability.rejection-source.v1",
+        "module": "gridcrew_persistence.tool_authorizations",
+        "function": "tool_authorization_capture_envelope",
+        "line": 97,
+        "cause_sites": [
+          {
+            "module": "gridcrew_persistence.tool_authorizations",
+            "function": "tool_authorization_capture_envelope",
+            "line": 94
+          }
+        ],
+        "failure_cause_depth": 0
+      }
+    ]
+  },
+  "failure": {
+    "actual_current_guard": "tool_authorization_capture_envelope line94: serialized original IAM bytes exceeded524288",
+    "File_step_seconds": 37.323406,
+    "document_step_seconds": 53.454155,
+    "native_activity_attempts": 1,
+    "model_requests": 1,
+    "no_task_success_or_P95_claim": true,
+    "reconciled": true,
+    "does_not_retroactively_prove_Task9_guard": true
+  },
+  "next": "Explicitly versioned lossless ordered-check representation; retain all checks and encoded512KiB/logical2048/private1MiB bounds; local tests before more model calls",
+  "acceptance": {
+    "phase": "S5",
+    "full720_passed": false,
+    "S7_passed": false,
+    "S8_passed": false,
+    "M3_accepted": false
+  },
+  "references": {
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/observation-1/summary.json": "9b62dae5953d4b20b98611737ee6be050e4a03fc42c79363213e71ef1aab6571",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/observation-1/database.json": "6aabefc058d7337acc3ebca08704c307026a68da80f8e5f953d9265441261c66",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/observation-1/history.json": "8dbefb642d2f7908b45c15609a47edfe98537c21ebc2cb82ebb0a158a01f8be7",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/observation-1/describe.json": "392628cd9fefc6872667065c48a9db6ed8d34507d3eb6de55fdec46aeae66339",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/observation-1/tool-safe-errors.json": "243eb19b05b7119a45e9cb4a05aaae20e7386a5a829cea7bd1858367df5254a5",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/reconciliation.json": "0f01a1d9151020ab35285aba6b5b65a3ac8a6194d7ccb02268ce014a9cbc46f0",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/dispatch-1/after.json": "2a98b806f92d384d3967dde89e63de578ee9d5faf277090d1ca0a95a6e41118f",
+    ".tools/m3-file12-output-batch-20261029/live/task-b4a605f1da6f5bd883a8aead18b0cda2/task-readback.json": "cb526bb1ba94191d944e88036abc350e600be469976ab4d98cb98d903a285a27",
+    ".tools/m3-capability-output-batch-20261029/main-validation.json": "79dd74a525d4086b5dbfc512fd7e3cfb1bb3a0258947b6a9e99ecce0e1f3e38d",
+    ".tools/m3-capability-output-batch-20261029/main-existing-output-tests.json": "0b1daf75fad1678106cff827e403a7e1c9c506d7462b154c1ff8d48e24c7da71",
+    ".tools/m3-capability-output-batch-20261029/graph-query-counts.json": "0f6d6b7b71d73c9235e317690fd6a3338cfc498272747424ba705ce2955ac6a0",
+    ".tools/m3-output-batch-runtime-20261029/tool-health.json": "efeb210f3a6940887b6bbff645639001f962f8defef4db083e5fd9f9d7bd2f7c",
+    ".tools/m3-output-batch-runtime-20261029/artifact-health.json": "efeb210f3a6940887b6bbff645639001f962f8defef4db083e5fd9f9d7bd2f7c",
+    ".tools/m3-output-batch-runtime-20261029/bindings-unchanged.json": "2251ccdee006c773e0486acfb1f5db193097675c5beac2df2d7706decc450b46",
+    ".tools/m3-file12-output-batch-20261029/browser/n04-bound-rejection.png": "2081930c8215aa1d7e44e06e2bcfa8626f1f0350b21825a7c46cae412d2e9d2f"
+  }
+}
