@@ -11,12 +11,12 @@ from gridcrew_application.historical_tool_authorization import (
 )
 from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
-from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_contracts.tool_authorizations import (
     DocumentToolAuthorizationDocument,
     HistoricalToolAuthorization,
-    ToolAuthorizationEnvelope,
+    decode_document_tool_envelope,
+    document_tool_iam,
 )
 from gridcrew_domain.assembly import payload_checksum
 
@@ -103,11 +103,10 @@ async def historical_document_tool_authorization(
     raw = await read_tool_authorization_bytes(
         blobs, doc.object_key, doc.body_checksum, doc.body_bytes
     )
-    envelope = ToolAuthorizationEnvelope.model_validate(
-        decode_json(raw, max_bytes=1048576, max_depth=40, max_nodes=131072)
-    )
+    envelope = decode_document_tool_envelope(raw)
+    iam = document_tool_iam(envelope)
     if (
-        len(envelope.iam.checks) != doc.check_count
+        len(iam.checks) != doc.check_count
         or envelope.iam.evaluator_checksum != doc.evaluator_checksum
     ):
         raise InvalidMutation("Tool authorization private bytes differ from their evidence")

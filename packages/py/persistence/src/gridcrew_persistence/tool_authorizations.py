@@ -4,7 +4,7 @@ import asyncio
 import hashlib
 from dataclasses import dataclass, fields
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, overload
 from uuid import UUID, uuid5
 
 from gridcrew_application import (
@@ -33,14 +33,20 @@ from gridcrew_application.task_document_tools import DocumentToolDispatch
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.connector_environments import StoredConnectorEnvironmentSnapshot
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
 from gridcrew_contracts.runtime_policies import RuntimePolicySnapshot
 from gridcrew_contracts.tool_authorizations import (
     TOOL_AUTHORIZATION_KIND,
     CapturedToolResource,
     DocumentToolAuthorizationDocument,
+    DocumentToolEnvelope,
+    DocumentToolIAMV2,
     ToolAuthorizationEnvelope,
+    ToolAuthorizationEnvelopeV2,
+    decode_document_tool_envelope,
+    document_tool_iam,
+    encode_document_tool_envelope,
+    pack_document_tool_iam,
     tool_authorization_identity,
     tool_authorization_key,
 )
@@ -63,6 +69,7 @@ __all__ = [
     "KIND",
     "SOURCE",
     "SqlDocumentToolSendAuthorizations",
+    "document_tool_authorization_capture",
     "read_tool_authorization_bytes",
     "tool_authorization_capture_envelope",
     "tool_authorization_identity",
@@ -97,6 +104,23 @@ def tool_authorization_capture_envelope(
         raise InvalidMutation(
             "Original Tool authorization capture is absent or exceeds its bound"
         ) from None
+
+
+def document_tool_authorization_capture(
+    capture: AuthorizationCapture,
+) -> ModelAuthorizationEnvelope | DocumentToolIAMV2:
+    """Document-only representation repair; retain every captured logical position."""
+    try:
+        if capture.unavailable:
+            raise ValueError
+        logical = ModelAuthorizationEnvelope(
+            evaluator_checksum=authorization_evaluator_checksum(),
+            snapshots=dict(capture.snapshots),
+            checks=tuple(capture.checks),
+        )
+        return pack_document_tool_iam(logical)
+    except ValueError:
+        raise InvalidMutation("Original Document Tool authorization exceeds its bound") from None
 
 
 async def read_tool_authorization_bytes(
@@ -135,8 +159,19 @@ class DocumentAuthorizationSources:
     data_scope_policy_status: str
     resources: tuple[CapturedToolResource, ...]
 
-    def envelope(self, iam: ModelAuthorizationEnvelope) -> ToolAuthorizationEnvelope:
-        return ToolAuthorizationEnvelope.model_validate(
+    @overload
+    def envelope(self, iam: ModelAuthorizationEnvelope) -> ToolAuthorizationEnvelope: ...
+
+    @overload
+    def envelope(self, iam: DocumentToolIAMV2) -> ToolAuthorizationEnvelopeV2: ...
+
+    def envelope(self, iam: ModelAuthorizationEnvelope | DocumentToolIAMV2) -> DocumentToolEnvelope:
+        contract = (
+            ToolAuthorizationEnvelopeV2
+            if isinstance(iam, DocumentToolIAMV2)
+            else ToolAuthorizationEnvelope
+        )
+        return contract.model_validate(
             {
                 "iam": iam,
                 **{field.name: getattr(self, field.name) for field in fields(self)},
@@ -329,7 +364,7 @@ class SqlDocumentToolSendAuthorizations:
         )
 
     async def prepare(
-        self, dispatch: DocumentToolDispatch, envelope: ToolAuthorizationEnvelope
+        self, dispatch: DocumentToolDispatch, envelope: DocumentToolEnvelope
     ) -> DocumentToolAuthorizationDocument:
         async with self._sessions() as session:
             await self.require_unused(session, dispatch)
@@ -341,11 +376,9 @@ class SqlDocumentToolSendAuthorizations:
             != ()
         ):
             raise InvalidMutation("Document send needs complete allowed original authorization")
-        raw = envelope.model_dump_json().encode()
+        raw = encode_document_tool_envelope(envelope)
         try:
-            ToolAuthorizationEnvelope.model_validate(
-                decode_json(raw, max_bytes=1048576, max_depth=40, max_nodes=131072)
-            )
+            decode_document_tool_envelope(raw)
         except ValueError:
             raise InvalidMutation("Tool authorization exceeds its private shape limit") from None
         doc = self._document(dispatch, envelope, raw)
@@ -418,7 +451,7 @@ class SqlDocumentToolSendAuthorizations:
         )
 
     def _document(
-        self, dispatch: DocumentToolDispatch, envelope: ToolAuthorizationEnvelope, raw: bytes
+        self, dispatch: DocumentToolDispatch, envelope: DocumentToolEnvelope, raw: bytes
     ) -> DocumentToolAuthorizationDocument:
         parent, _, request_checksum = tool_request_identity(dispatch.request)
         context, original = parent.decision.inputs.context, dispatch.document
@@ -434,7 +467,7 @@ class SqlDocumentToolSendAuthorizations:
             actor_principal_id=original.actor_principal_id,
             confirmed_at=datetime.now(UTC),
             evaluator_checksum=envelope.iam.evaluator_checksum,
-            check_count=len(envelope.iam.checks),
+            check_count=len(document_tool_iam(envelope).checks),
             object_key="pending",
             body_checksum=hashlib.sha256(raw).hexdigest(),
             body_bytes=len(raw),

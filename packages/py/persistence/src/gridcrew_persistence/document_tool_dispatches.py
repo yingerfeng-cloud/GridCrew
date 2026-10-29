@@ -54,7 +54,7 @@ from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispa
 from gridcrew_persistence.pending_tool_checks import SqlPendingToolChecks, tool_request_identity
 from gridcrew_persistence.tool_authorizations import (
     SqlDocumentToolSendAuthorizations,
-    tool_authorization_capture_envelope,
+    document_tool_authorization_capture,
 )
 
 
@@ -392,7 +392,7 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
             async with self._sessions() as session:
                 sources = await writer.sources(session, dispatch, self._checks)
             context = await self.validate(dispatch)
-        envelope = sources.envelope(tool_authorization_capture_envelope(first))
+        envelope = sources.envelope(document_tool_authorization_capture(first))
         prepared = await writer.prepare(dispatch, envelope)
         async with self._sessions() as session, session.begin():
             await self._send_lock(session, dispatch)
@@ -402,7 +402,7 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
                 current = await self._validate_current(session, dispatch)
             if (
                 current != context
-                or latest.envelope(tool_authorization_capture_envelope(final)) != envelope
+                or latest.envelope(document_tool_authorization_capture(final)) != envelope
             ):
                 raise InvalidMutation(
                     "Document send authority or source changed during private storage"

@@ -54,7 +54,7 @@ async def test_all_requests_share_two_real_iam_snapshots_and_preserve_targets_an
     )
     with capture_authorizations() as capture:
         await actions(case, state, requests)
-    assert snapshots(case) == 2 and len(case.iam_queries) == 10
+    assert snapshots(case) == 2 and len(case.iam_queries) == 6
     assert len(case.port.queries) == 2
     assert state.targets == [case.targets[0], *requests]
     assert len([c for c in capture.checks if c.origin == "selected_policy"]) == 2 * len(requests)

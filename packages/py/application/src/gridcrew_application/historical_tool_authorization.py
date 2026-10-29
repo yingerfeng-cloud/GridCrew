@@ -23,8 +23,11 @@ from gridcrew_contracts.task_agent import (
     task_step_request_checksum,
 )
 from gridcrew_contracts.tool_authorizations import (
+    DocumentToolEnvelope,
     ToolAuthorizationEnvelope,
+    ToolAuthorizationEnvelopeV2,
     ToolAuthorizationViolation,
+    document_tool_iam,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -157,7 +160,7 @@ def _reference(snapshot: object) -> AssetVersionContract:
 
 
 def _required_targets(
-    envelope: ToolAuthorizationEnvelope,
+    envelope: DocumentToolEnvelope,
     dispatch: DocumentToolDispatchDocument,
     request: TaskAgentStepRequest | TaskAgentNestedToolRequest,
 ) -> tuple[list[_Target], list[_Target], list[_Target]] | None:
@@ -410,7 +413,7 @@ def _selected_matches(
 
 
 def original_document_tool_authorization_violations(
-    envelope: ToolAuthorizationEnvelope,
+    envelope: DocumentToolEnvelope,
     dispatch: DocumentToolDispatchDocument,
     request: TaskAgentStepRequest | TaskAgentNestedToolRequest,
 ) -> tuple[ToolAuthorizationViolation, ...] | None:
@@ -420,7 +423,12 @@ def original_document_tool_authorization_violations(
     the actual request and fixed release graph, including two exact selected-policy
     groups and a shared final IAM snapshot. Repeated production checks are permitted.
     """
-    envelope = ToolAuthorizationEnvelope.model_validate(envelope.model_dump())
+    contract = (
+        ToolAuthorizationEnvelopeV2
+        if isinstance(envelope, ToolAuthorizationEnvelopeV2)
+        else ToolAuthorizationEnvelope
+    )
+    envelope = contract.model_validate(envelope.model_dump())
     dispatch = DocumentToolDispatchDocument.model_validate(dispatch.model_dump())
     request = type(request).model_validate(request.model_dump())
     parent = request.parent if isinstance(request, TaskAgentNestedToolRequest) else request
@@ -429,7 +437,7 @@ def original_document_tool_authorization_violations(
     definition = envelope.data_scope_policy.definition
     assert isinstance(definition, DataScopePolicyDefinition)
     return _replay_original_tool_checks(
-        envelope.iam,
+        document_tool_iam(envelope),
         executor=c.actor_principal_id,
         requester=envelope.requester_principal_id,
         formal=c.purpose == "formal",

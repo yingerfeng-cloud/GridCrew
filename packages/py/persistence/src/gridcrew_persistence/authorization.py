@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import OrderedDict, deque
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from time import monotonic
 from uuid import UUID, uuid4
@@ -16,7 +17,7 @@ from gridcrew_application import (
     ScopeType,
 )
 from gridcrew_domain import ActorType
-from sqlalchemy import select
+from sqlalchemy import literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.models import (
@@ -55,7 +56,7 @@ class SqlAuthorizationReader:
         trace_id: str,
     ) -> AuthorizationSnapshot | None:
         async with self._session_factory() as session:
-            membership = await session.scalar(
+            membership_query = (
                 select(TenantMembership)
                 .join(Tenant, Tenant.id == TenantMembership.tenant_id)
                 .join(Principal, Principal.id == TenantMembership.principal_id)
@@ -68,28 +69,29 @@ class SqlAuthorizationReader:
                     Principal.actor_type == actor_type.value,
                 )
             )
-            if membership is None:
-                return None
             if actor_type is ActorType.SERVICE:
-                service_identity_id = await session.scalar(
-                    select(ServiceIdentity.id).where(
+                membership_query = membership_query.where(
+                    select(ServiceIdentity.id)
+                    .where(
                         ServiceIdentity.tenant_id == tenant_id,
                         ServiceIdentity.principal_id == principal_id,
                         ServiceIdentity.status == "active",
                     )
+                    .exists()
                 )
-                if service_identity_id is None:
-                    return None
-            if actor_type is ActorType.DIGITAL_EMPLOYEE:
-                employee_id = await session.scalar(
-                    select(DigitalEmployee.id).where(
+            elif actor_type is ActorType.DIGITAL_EMPLOYEE:
+                membership_query = membership_query.where(
+                    select(DigitalEmployee.id)
+                    .where(
                         DigitalEmployee.tenant_id == tenant_id,
                         DigitalEmployee.principal_id == principal_id,
                         DigitalEmployee.status == "active",
                     )
+                    .exists()
                 )
-                if employee_id is None:
-                    return None
+            membership = await session.scalar(membership_query)
+            if membership is None:
+                return None
 
             rows = (
                 await session.execute(
@@ -134,28 +136,30 @@ class SqlAuthorizationReader:
                 )
             ).all()
 
-            organizations = (
-                await session.execute(
-                    select(Organization.id, Organization.parent_id).where(
-                        Organization.tenant_id == tenant_id
+            scopes: Sequence[tuple[str, UUID, UUID | None]] = (
+                (
+                    await session.execute(
+                        union_all(
+                            select(
+                                literal("organization"), Organization.id, Organization.parent_id
+                            ).where(Organization.tenant_id == tenant_id),
+                            select(
+                                literal("workspace"), Workspace.id, Workspace.organization_id
+                            ).where(Workspace.tenant_id == tenant_id),
+                        )
                     )
                 )
-            ).all()
-            workspaces = (
-                await session.execute(
-                    select(Workspace.id, Workspace.organization_id).where(
-                        Workspace.tenant_id == tenant_id
-                    )
-                )
-            ).all()
+                .tuples()
+                .all()
+            )
             organization_children: dict[UUID | None, set[UUID]] = {}
-            for organization in organizations:
-                organization_children.setdefault(organization.parent_id, set()).add(organization.id)
             workspaces_by_organization: dict[UUID, set[UUID]] = {}
-            for workspace in workspaces:
-                workspaces_by_organization.setdefault(workspace.organization_id, set()).add(
-                    workspace.id
-                )
+            for kind, identity, parent_id in scopes:
+                if kind == "organization":
+                    organization_children.setdefault(parent_id, set()).add(identity)
+                else:
+                    assert parent_id is not None
+                    workspaces_by_organization.setdefault(parent_id, set()).add(identity)
 
             grants: list[PolicyGrant] = []
             all_organizations: set[UUID] = set()

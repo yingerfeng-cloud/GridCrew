@@ -13,13 +13,17 @@ from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import (
+    ActorContext,
     AuthenticationMethod,
     AuthorizationDenied,
     AuthorizationRequest,
+    AuthorizationSnapshot,
     AuthorizationSubject,
     InvalidMutation,
+    PolicyGrant,
     ResourceAttributes,
     ResourceScope,
+    ScopeType,
     policy_checksum,
 )
 from gridcrew_application.authorization_capture import capture_authorizations, record_authorization
@@ -28,13 +32,13 @@ from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_domain import ActorType
 from gridcrew_persistence import models as m
 from gridcrew_persistence import selected_permissions
-from gridcrew_persistence.authorization import SqlAuthorizationReader
+from gridcrew_persistence.authorization import SqlAuthorizationReader, _organization_descendants
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permission_sets,
     require_selected_permissions,
 )
-from sqlalchemy import Table, create_engine, delete, update
+from sqlalchemy import Table, create_engine, delete, select, update
 from sqlalchemy.dialects.sqlite.base import SQLiteTypeCompiler
 from sqlalchemy.engine import Engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -256,7 +260,10 @@ async def run(case: SimpleNamespace) -> Any:
 
 
 def snapshots(case: SimpleNamespace) -> int:
-    return sum(q.column_descriptions[0]["entity"] is m.TenantMembership for q in case.iam_queries)
+    return sum(
+        getattr(q, "column_descriptions", [{}])[0].get("entity") is m.TenantMembership
+        for q in case.iam_queries
+    )
 
 
 @pytest.mark.parametrize("count", [1, 3, 9])
@@ -279,7 +286,7 @@ async def test_actual_sql_batch_replaces_n_times_iam_with_two_fresh_snapshots(
     case.iam_queries.clear()
     case.port.queries.clear()
     await run(case)
-    assert snapshots(case) == 2 and len(case.iam_queries) == 10
+    assert snapshots(case) == 2 and len(case.iam_queries) == 6
     assert len(case.port.queries) == 2
     for statement, ref in zip(case.port.queries, (case.first, case.second), strict=True):
         assert statement.compile().params == {
@@ -534,3 +541,407 @@ async def test_selected_checks_never_suspend_after_the_final_fresh_snapshot(
     assert len([c for c in capture.checks if c.origin == "selected_policy"]) == 4
     await asyncio.sleep(0)
     assert yielded
+
+
+class LegacyAuthorizationReader(SqlAuthorizationReader):
+    """Frozen e4d3dc8 five-query reference; only exercised on the owned SQLite fixture."""
+
+    async def load(
+        self,
+        *,
+        principal_id: UUID,
+        actor_type: ActorType,
+        authentication_method: AuthenticationMethod,
+        tenant_id: UUID,
+        correlation_id: str,
+        trace_id: str,
+    ) -> AuthorizationSnapshot | None:
+        async with self._session_factory() as session:
+            membership = await session.scalar(
+                select(m.TenantMembership)
+                .join(m.Tenant, m.Tenant.id == m.TenantMembership.tenant_id)
+                .join(m.Principal, m.Principal.id == m.TenantMembership.principal_id)
+                .where(
+                    m.TenantMembership.tenant_id == tenant_id,
+                    m.TenantMembership.principal_id == principal_id,
+                    m.TenantMembership.status == "active",
+                    m.Tenant.status == "active",
+                    m.Principal.status == "active",
+                    m.Principal.actor_type == actor_type.value,
+                )
+            )
+            if membership is None:
+                return None
+            if actor_type is ActorType.SERVICE:
+                service_identity_id = await session.scalar(
+                    select(m.ServiceIdentity.id).where(
+                        m.ServiceIdentity.tenant_id == tenant_id,
+                        m.ServiceIdentity.principal_id == principal_id,
+                        m.ServiceIdentity.status == "active",
+                    )
+                )
+                if service_identity_id is None:
+                    return None
+            if actor_type is ActorType.DIGITAL_EMPLOYEE:
+                employee_id = await session.scalar(
+                    select(m.DigitalEmployee.id).where(
+                        m.DigitalEmployee.tenant_id == tenant_id,
+                        m.DigitalEmployee.principal_id == principal_id,
+                        m.DigitalEmployee.status == "active",
+                    )
+                )
+                if employee_id is None:
+                    return None
+            rows = (
+                await session.execute(
+                    select(
+                        m.RoleAssignment,
+                        m.PermissionPolicyVersion,
+                        m.AccessRole.business_key,
+                        m.PermissionPolicy.business_key,
+                    )
+                    .join(
+                        m.AccessRole,
+                        (m.AccessRole.tenant_id == m.RoleAssignment.tenant_id)
+                        & (m.AccessRole.id == m.RoleAssignment.role_id),
+                    )
+                    .join(
+                        m.RolePolicyBinding,
+                        (m.RolePolicyBinding.tenant_id == m.RoleAssignment.tenant_id)
+                        & (m.RolePolicyBinding.role_id == m.RoleAssignment.role_id),
+                    )
+                    .join(
+                        m.PermissionPolicyVersion,
+                        (m.PermissionPolicyVersion.tenant_id == m.RolePolicyBinding.tenant_id)
+                        & (m.PermissionPolicyVersion.policy_id == m.RolePolicyBinding.policy_id)
+                        & (m.PermissionPolicyVersion.version == m.RolePolicyBinding.policy_version),
+                    )
+                    .join(
+                        m.PermissionPolicy,
+                        (m.PermissionPolicy.tenant_id == m.PermissionPolicyVersion.tenant_id)
+                        & (m.PermissionPolicy.id == m.PermissionPolicyVersion.policy_id),
+                    )
+                    .where(
+                        m.RoleAssignment.tenant_id == tenant_id,
+                        m.RoleAssignment.principal_id == principal_id,
+                        m.RoleAssignment.status == "active",
+                        m.AccessRole.status == "active",
+                    )
+                    .order_by(
+                        m.RoleAssignment.id,
+                        m.PermissionPolicyVersion.policy_id,
+                        m.PermissionPolicyVersion.version,
+                    )
+                )
+            ).all()
+            organizations = (
+                await session.execute(
+                    select(m.Organization.id, m.Organization.parent_id).where(
+                        m.Organization.tenant_id == tenant_id
+                    )
+                )
+            ).all()
+            workspaces = (
+                await session.execute(
+                    select(m.Workspace.id, m.Workspace.organization_id).where(
+                        m.Workspace.tenant_id == tenant_id
+                    )
+                )
+            ).all()
+            organization_children: dict[UUID | None, set[UUID]] = {}
+            for organization in organizations:
+                organization_children.setdefault(organization.parent_id, set()).add(organization.id)
+            workspaces_by_organization: dict[UUID, set[UUID]] = {}
+            for workspace in workspaces:
+                workspaces_by_organization.setdefault(workspace.organization_id, set()).add(
+                    workspace.id
+                )
+            grants: list[PolicyGrant] = []
+            all_organizations: set[UUID] = set()
+            all_workspaces: set[UUID] = set()
+            for assignment, policy, system_key, policy_key in rows:
+                scope_type = ScopeType(assignment.scope_type)
+                organization_scope: frozenset[UUID] = frozenset()
+                workspace_scope: frozenset[UUID] = frozenset()
+                if scope_type is ScopeType.ORGANIZATION:
+                    assert assignment.organization_id is not None
+                    expanded = _organization_descendants(
+                        assignment.organization_id, organization_children
+                    )
+                    organization_scope = frozenset(expanded)
+                    workspace_scope = frozenset(
+                        workspace_id
+                        for organization_id in expanded
+                        for workspace_id in workspaces_by_organization.get(organization_id, set())
+                    )
+                elif scope_type is ScopeType.WORKSPACE:
+                    assert assignment.workspace_id is not None
+                    workspace_scope = frozenset({assignment.workspace_id})
+                all_organizations.update(organization_scope)
+                all_workspaces.update(workspace_scope)
+                grants.append(
+                    PolicyGrant(
+                        policy_id=policy.policy_id,
+                        version=policy.version,
+                        effect=policy.effect,
+                        actions=tuple(
+                            action for action in policy.actions if isinstance(action, str)
+                        ),
+                        conditions=policy.conditions,
+                        schema_version=policy.schema_version,
+                        checksum=policy.checksum,
+                        scope_type=scope_type,
+                        organization_scope=organization_scope,
+                        workspace_scope=workspace_scope,
+                        automatic_baseline=system_key
+                        in {"tenant_admin", "member", "audit_reader", "service_subject"}
+                        and policy_key == f"{system_key}-baseline",
+                    )
+                )
+            policy_versions = tuple(sorted({grant.reference for grant in grants}))
+            return AuthorizationSnapshot(
+                context=ActorContext(
+                    principal_id=principal_id,
+                    actor_type=actor_type,
+                    authentication_method=authentication_method,
+                    tenant_id=tenant_id,
+                    membership_id=membership.id,
+                    organization_scope=frozenset(all_organizations),
+                    workspace_scope=frozenset(all_workspaces),
+                    policy_versions=policy_versions,
+                    correlation_id=correlation_id,
+                    trace_id=trace_id,
+                ),
+                grants=tuple(grants),
+            )
+
+
+def reader_sessions(case: SimpleNamespace, queries: list[Any]) -> async_sessionmaker[AsyncSession]:
+    def sessions() -> SqlPort:
+        return SqlPort(case.engine, queries)
+
+    return cast(async_sessionmaker[AsyncSession], sessions)
+
+
+async def equal_snapshots(
+    case: SimpleNamespace, actor_type: ActorType
+) -> tuple[AuthorizationSnapshot | None, int, int]:
+    old_queries: list[Any] = []
+    new_queries: list[Any] = []
+    arguments: dict[str, Any] = dict(
+        principal_id=case.actor,
+        actor_type=actor_type,
+        authentication_method=AuthenticationMethod.TRUSTED_SYSTEM,
+        tenant_id=case.tenant,
+        correlation_id="equivalence",
+        trace_id="2" * 32,
+    )
+    old = await LegacyAuthorizationReader(reader_sessions(case, old_queries)).load(**arguments)
+    new = await SqlAuthorizationReader(reader_sessions(case, new_queries)).load(**arguments)
+    assert old == new
+    return new, len(old_queries), len(new_queries)
+
+
+def identity(case: SimpleNamespace, actor_type: ActorType) -> None:
+    with Session(case.engine) as session:
+        session.execute(
+            update(m.Principal)
+            .where(m.Principal.id == case.actor)
+            .values(actor_type=actor_type.value)
+        )
+        session.commit()
+    if actor_type is ActorType.DIGITAL_EMPLOYEE:
+        # Only the identity columns read by both EXISTS/scalar queries are fixture DDL.
+        # This is not a DigitalEmployee creation or PostgreSQL migration test.
+        with case.engine.begin() as connection:
+            connection.exec_driver_sql(
+                "CREATE TABLE digital_employees (id CHAR(32) PRIMARY KEY, "
+                "tenant_id CHAR(32), principal_id CHAR(32), status TEXT)"
+            )
+            connection.exec_driver_sql(
+                "INSERT INTO digital_employees VALUES (?, ?, ?, ?)",
+                (uuid4().hex, case.tenant.hex, case.actor.hex, "active"),
+            )
+
+
+@pytest.mark.parametrize(
+    "actor_type", [ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE, ActorType.HUMAN, ActorType.SYSTEM]
+)
+async def test_full_snapshot_matches_retained_old_reader_and_each_load_remains_fresh(
+    case: SimpleNamespace, actor_type: ActorType
+) -> None:
+    identity(case, actor_type)
+    snapshot, old_count, new_count = await equal_snapshots(case, actor_type)
+    assert snapshot is not None and snapshot.grants
+    assert old_count == (5 if actor_type in {ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE} else 4)
+    assert new_count == 3
+    with Session(case.engine) as session:
+        session.execute(delete(m.RolePolicyBinding))
+        session.commit()
+    empty, _, count = await equal_snapshots(case, actor_type)
+    assert empty is not None and empty.grants == () and count == 3
+    assert empty.context.membership_id == snapshot.context.membership_id
+    assert empty.context.policy_versions == ()
+
+
+@pytest.mark.parametrize("actor_type", [ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE])
+@pytest.mark.parametrize(
+    "change",
+    ["identity_disabled", "identity_off_tenant", "principal", "membership", "tenant", "actor_type"],
+)
+async def test_retained_and_new_reader_both_reject_identity_or_membership_changes(
+    case: SimpleNamespace, actor_type: ActorType, change: str
+) -> None:
+    identity(case, actor_type)
+    assert (await equal_snapshots(case, actor_type))[0] is not None
+    if change.startswith("identity_") and actor_type is ActorType.DIGITAL_EMPLOYEE:
+        with case.engine.begin() as connection:
+            if change == "identity_disabled":
+                connection.exec_driver_sql("UPDATE digital_employees SET status='disabled'")
+            else:
+                connection.exec_driver_sql(
+                    "UPDATE digital_employees SET tenant_id=?", (uuid4().hex,)
+                )
+    else:
+        with Session(case.engine) as session:
+            if change == "identity_disabled":
+                session.execute(update(m.ServiceIdentity).values(status="disabled"))
+            elif change == "identity_off_tenant":
+                other = uuid4()
+                session.add(
+                    m.Tenant(
+                        id=other,
+                        business_key="other",
+                        name="other",
+                        created_by=case.actor,
+                        updated_by=case.actor,
+                    )
+                )
+                session.flush()
+                session.add(
+                    m.TenantMembership(
+                        tenant_id=other,
+                        principal_id=case.actor,
+                        created_by=case.actor,
+                        updated_by=case.actor,
+                    )
+                )
+                session.flush()
+                session.execute(update(m.ServiceIdentity).values(tenant_id=other))
+            elif change == "principal":
+                session.execute(update(m.Principal).values(status="disabled"))
+            elif change == "membership":
+                session.execute(update(m.TenantMembership).values(status="disabled"))
+            elif change == "tenant":
+                session.execute(update(m.Tenant).values(status="disabled"))
+            else:
+                session.execute(update(m.Principal).values(actor_type="human"))
+            session.commit()
+    result, _, count = await equal_snapshots(case, actor_type)
+    assert result is None and count == 1
+
+
+async def test_scope_union_preserves_nested_organizations_multi_role_order_and_tenant_isolation(
+    case: SimpleNamespace,
+) -> None:
+    root, child, other_org, workspace, other_workspace = (uuid4() for _ in range(5))
+    other_tenant = uuid4()
+    with Session(case.engine) as session:
+        session.add(
+            m.Tenant(
+                id=other_tenant,
+                business_key="other",
+                name="other",
+                created_by=case.actor,
+                updated_by=case.actor,
+            )
+        )
+        session.flush()
+        for oid, tenant, parent, status in (
+            (root, case.tenant, None, "active"),
+            (child, case.tenant, root, "disabled"),
+            (other_org, other_tenant, None, "active"),
+        ):
+            session.add(
+                m.Organization(
+                    id=oid,
+                    tenant_id=tenant,
+                    parent_id=parent,
+                    business_key=str(oid),
+                    name="org",
+                    status=status,
+                    created_by=case.actor,
+                    updated_by=case.actor,
+                )
+            )
+            session.flush()
+        for wid, tenant, org, status in (
+            (workspace, case.tenant, child, "disabled"),
+            (other_workspace, other_tenant, other_org, "active"),
+        ):
+            session.add(
+                m.Workspace(
+                    id=wid,
+                    tenant_id=tenant,
+                    organization_id=org,
+                    business_key=str(wid),
+                    name="space",
+                    status=status,
+                    created_by=case.actor,
+                    updated_by=case.actor,
+                )
+            )
+        session.flush()
+        for scope, assignment_org, assignment_workspace in (
+            ("organization", root, None),
+            ("workspace", None, workspace),
+        ):
+            role = uuid4()
+            session.add(
+                m.AccessRole(
+                    id=role,
+                    tenant_id=case.tenant,
+                    business_key=str(role),
+                    name="role",
+                    created_by=case.actor,
+                    updated_by=case.actor,
+                )
+            )
+            session.flush()
+            session.add(
+                m.RolePolicyBinding(
+                    tenant_id=case.tenant,
+                    role_id=role,
+                    policy_id=case.iam.object_id,
+                    policy_version=1,
+                    created_by=case.actor,
+                )
+            )
+            session.add(
+                m.RoleAssignment(
+                    tenant_id=case.tenant,
+                    principal_id=case.actor,
+                    role_id=role,
+                    scope_type=scope,
+                    organization_id=assignment_org,
+                    workspace_id=assignment_workspace,
+                    created_by=case.actor,
+                    updated_by=case.actor,
+                )
+            )
+        session.commit()
+    snapshot, old_count, new_count = await equal_snapshots(case, ActorType.SERVICE)
+    assert snapshot is not None and len(snapshot.grants) == 3
+    assert old_count == 5 and new_count == 3
+    assert snapshot.context.organization_scope == frozenset({root, child})
+    assert snapshot.context.workspace_scope == frozenset({workspace})
+    assert len({g.reference for g in snapshot.grants}) == 1
+    assert {g.scope_type for g in snapshot.grants} == {
+        ScopeType.TENANT,
+        ScopeType.ORGANIZATION,
+        ScopeType.WORKSPACE,
+    }
+    assert (
+        other_org not in snapshot.context.organization_scope
+        and other_workspace not in snapshot.context.workspace_scope
+    )
