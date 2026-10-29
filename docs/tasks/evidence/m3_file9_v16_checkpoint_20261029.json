@@ -1,0 +1,125 @@
+{
+  "status": "File9_N04_failed_schema_then_missing_selected_skill_preserved",
+  "source_sha256": "37d6fdfe084dd8cb3cf7643ada92e45a6afef668073e21165c8547b1023a9f6e",
+  "source_commit": "3c7462d",
+  "migration_head": "0084_m3_compact_prompt_suite",
+  "isolated_PG_passed": 6,
+  "original_business_tables_preserved_at_migration": 137,
+  "candidate_id": "415e1865-129b-4e04-ac96-834ada523bc4",
+  "candidate_version": 9,
+  "prompt_semantic_version": 16,
+  "run_id": "8b0c95ba-2bc3-518b-8569-206136126e37",
+  "task_id": "39e1eaa1-11df-53e4-b411-028d4527480c",
+  "model_call_id": "9650f8d8-5d6e-4d11-9d0f-e748458afea7",
+  "N04": {
+    "native_status": "FAILED",
+    "native_events": 31,
+    "responses": [
+      {
+        "input_tokens": 5426,
+        "output_tokens": 57,
+        "validation_reason": "agent.structure.schema_validation"
+      },
+      {
+        "input_tokens": 5482,
+        "output_tokens": 1160,
+        "validation_reason": "agent.selected_skill_not_planned"
+      }
+    ],
+    "tool_calls": 0,
+    "skill_runs": 0,
+    "deliverables": 0
+  },
+  "other179_pending_attempt0": true,
+  "dispatcher_stopped": true,
+  "actual_bill_amount_unknown": true,
+  "M3_accepted": false,
+  "S7_passed": false,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/postgres-1/result.json",
+      "bytes": 290,
+      "sha256": "d8708f1526b2d79a1b555b9c4ef40b18196dc13f4fd2ac8ef08b5bed9606b7cd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/postgres-1/execution/0084-constraints.log",
+      "bytes": 98,
+      "sha256": "e0c92ab7418fa1c718832d15deaf4a3128a55d1dfe187c492962f1fae17c4262"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/original-adoption-1/result.json",
+      "bytes": 231,
+      "sha256": "699799aa8ae9568c9d458a8ae9f3b9cb8258feca79ff32d2df245ea8bcede77d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/original-adoption-1/before.json",
+      "bytes": 1060070,
+      "sha256": "7270a806356bc7f9dc35d5338b11a7c34b14d0935c30c508af5a9404764d6cbd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/original-adoption-1/after.json",
+      "bytes": 1060250,
+      "sha256": "2ae675f991f2ddd318e9c064d536e1e2330e1145b8927fd87361aab723ba25f9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/candidate-1/summary.json",
+      "bytes": 99,
+      "sha256": "4a58ec3125bb95ee9bc63e3632ce6ff3b85f6897b7e7d8c06d6b27321448bcb1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/candidate-1/readback-summary.json",
+      "bytes": 58326,
+      "sha256": "c9dc9cf5e14f33e21f1898b3a637b52bf21fb550161b5a497a4f8f19cbf56902"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/sources-1/execution-1/readback/summary.json",
+      "bytes": 155633,
+      "sha256": "e9e406fe0e00750636350da38c0d74cd2a0765f00d30ba493857b27c977e0822"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/sources-1/iam-readiness.json",
+      "bytes": 126382,
+      "sha256": "947247b79f76c3a8d6f6c77084f0adc3efb55259c7775c5ab4d78660bbdf1f7e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/old-collector-stop-1/result.json",
+      "bytes": 253,
+      "sha256": "23357240e801468694cff6eadf75839cb82add40d4e29e91ac96cdc8125898e2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/registration-1/result.json",
+      "bytes": 41207,
+      "sha256": "f59a2ddb2d432472d7332be087192206f842eba045545f193bf1886a815ac2ac"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/dispatch-N04-1/result.json",
+      "bytes": 256,
+      "sha256": "92b9104ce51cac6a7935e4ccadd4f8c9e321c6d21a69791967957ca4c958f35d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/N04-observation-1/summary.json",
+      "bytes": 564,
+      "sha256": "78ace13833172e40493ea0281c4935a0809b38437e9901e0d930ceae6158b880"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/N04-observation-1/history.json",
+      "bytes": 36092,
+      "sha256": "dc655c9621f2998e7f48f0ac4327ccdfdb69be15d6497f21d5f0d281ad907e4f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/N04-observation-1/database.json",
+      "bytes": 9563,
+      "sha256": "2fe1886c79108104e498d971afdf7d396f7c64c9fef4e6c4dd2e2e56e3a99849"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/N04-decisions-1/summary.json",
+      "bytes": 1386,
+      "sha256": "e23322994108afec5a8271f6b7dbf2f3b1eda478da901adcc8b3351f6411b9bb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-v16-fix-20261029/run-1/final-readonly.json",
+      "bytes": 802,
+      "sha256": "8e886fc7107038c42a1258f4ab9e587e986de3f4b3a505fe540d77cbff801cb8"
+    }
+  ]
+}
