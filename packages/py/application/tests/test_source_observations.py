@@ -166,12 +166,15 @@ def test_requirements_reject_substituted_source_or_original_bytes(fault: str) ->
         required_source_observations(approved, f.m.request)
 
 
-async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_is_not() -> None:
-    incomplete, approved = prepared()
+@pytest.mark.parametrize("version", [15, 16])
+async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_is_not(
+    version: int,
+) -> None:
+    incomplete, approved = prepared(version=version)
     wanted = required_source_observations(approved, incomplete.m.request)
     with pytest.raises(AgentDecisionError, match=r"agent\.request_observations_uncovered"):
         await check(incomplete, wanted)
-    f, approved = prepared(facts=True)
+    f, approved = prepared(facts=True, version=version)
     wanted = required_source_observations(approved, f.m.request)
     copied = DocumentFactsInput.model_validate_json(
         f.decision["plan"][0]["arguments_json"], strict=True
@@ -182,8 +185,9 @@ async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_i
     assert "agent.request_observations_uncovered" not in STRUCTURAL_REASONS
 
 
-async def test_new_profile_cannot_silently_drop_the_required_authority() -> None:
-    f, _ = prepared(facts=True)
+@pytest.mark.parametrize("version", [15, 16])
+async def test_new_profile_cannot_silently_drop_the_required_authority(version: int) -> None:
+    f, _ = prepared(facts=True, version=version)
     assert observation_release(f.m.release)
     with pytest.raises(AgentDecisionError, match=r"agent\.request_observations_unbound"):
         await check(f, None)
@@ -193,13 +197,43 @@ async def test_new_profile_cannot_silently_drop_the_required_authority() -> None
     assert result.requirements is None
 
 
+@pytest.mark.parametrize("duplicate", [True, False])
+async def test_compact_prompt_does_not_accept_conflicting_or_metadata_source_fields(
+    duplicate: bool,
+) -> None:
+    f, approved = prepared(facts=True, version=16)
+    wanted = required_source_observations(approved, f.m.request)
+    step = f.decision["plan"][0]
+    # The failed real output copied the complete argument and then referenced
+    # generated source.facts as though it were inside the original document.
+    step["input_references"] = [
+        {
+            "parameter": "document",
+            "value": {
+                "kind": "source_field",
+                "source": wanted.items[0].artifact.model_dump(mode="json"),
+                "path": ["facts", "document"],
+            },
+        }
+    ]
+    if not duplicate:
+        arguments = json.loads(step["arguments_json"])
+        arguments.pop("document")
+        step["arguments_json"] = json.dumps(arguments)
+    reason = "argument_sources_conflict" if duplicate else "source_field_missing"
+    with pytest.raises(AgentDecisionError, match=rf"agent\.{reason}"):
+        await check(f, wanted)
+
+
 @pytest.mark.parametrize(
     "fault", ["partial", "document", "version", "checksum", "disabled", "task", "revision"]
 )
+@pytest.mark.parametrize("version", [15, 16])
 async def test_validated_plan_still_needs_complete_same_source_and_current_context(
     fault: str,
+    version: int,
 ) -> None:
-    f, approved = prepared(facts=True)
+    f, approved = prepared(facts=True, version=version)
     wanted = required_source_observations(approved, f.m.request)
     step = f.decision["plan"][0]
     value = json.loads(step["arguments_json"])

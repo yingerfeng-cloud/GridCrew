@@ -302,7 +302,9 @@ async def collected_v2(
     reads: list[tuple[bool, PayloadReference]] = []
     state = {"authority": "valid"}
 
-    def fixture(*, automatic_seconds: int = 60) -> DecisionFixture:
+    # Match DecisionFixture's Task window; a 60-second default leaves less than
+    # the required 60-second transport window as soon as preparation runs.
+    def fixture(*, automatic_seconds: int = 300) -> DecisionFixture:
         value, payload = v2_fixture()
         if value.m.automatic_seconds != automatic_seconds:
             value.m.automatic_seconds = automatic_seconds

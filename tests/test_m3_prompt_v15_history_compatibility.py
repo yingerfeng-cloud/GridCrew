@@ -109,9 +109,9 @@ V14_BOUND_MESSAGES = {
 LEGACY_MESSAGES = OLD_MESSAGES | V14_MESSAGES
 
 
-def history_fixture() -> tuple[DecisionFixture, ApprovedModelPayload]:
+def history_fixture(*, version: int = 15) -> tuple[DecisionFixture, ApprovedModelPayload]:
     fixture, approved = previous_history_fixture()
-    fixture = with_prompt(fixture, 15)
+    fixture = with_prompt(fixture, version)
     original_rebind = fixture.m.rebind
 
     def rebind_evaluation() -> None:
@@ -215,14 +215,16 @@ def test_v14_complete_pre_edit_capture_keeps_its_original_identity_sequence(
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
 @pytest.mark.parametrize("repaired", [False, True])
-def test_p15_copyable_fact_inputs_keep_full_identity_schemas_and_requested_fields(
+@pytest.mark.parametrize("version", [15, 16])
+def test_observation_prompts_keep_full_identity_schemas_and_requested_fields(
     role: str,
     repaired: bool,
+    version: int,
 ) -> None:
-    fixture, approved = bound_fixture(role, version=15)
+    fixture, approved = bound_fixture(role, version=version)
     raw = compose(fixture, approved)
     system, user = frames(raw)
-    assert acceptance_request_view_version(acceptance_prompt_definition(version=15)) == 5
+    assert acceptance_request_view_version(acceptance_prompt_definition(version=version)) == 5
     assert canonical(user["task_request"]) == canonical(
         case_request_model_view(approved, version=5)
     )
@@ -317,9 +319,10 @@ def test_independent_p15_boundary_rejects_legal_shape_with_wrong_requested_ident
 
 
 @pytest.mark.parametrize("field", ["name", "input_variables"])
-def test_only_the_exact_p15_prompt_definition_selects_request_view5(field: str) -> None:
-    fixture, approved = bound_fixture(version=15)
-    definition = acceptance_prompt_definition(version=15).model_copy(
+@pytest.mark.parametrize("version", [15, 16])
+def test_only_exact_observation_definitions_select_request_view5(field: str, version: int) -> None:
+    fixture, approved = bound_fixture(version=version)
+    definition = acceptance_prompt_definition(version=version).model_copy(
         update={field: "unbound" if field == "name" else ("input",)}
     )
     assert acceptance_request_view_version(definition) == 1
@@ -344,11 +347,16 @@ def test_new_fact_wire_cannot_satisfy_a_different_pinned_request_view(
 
 
 @pytest.mark.parametrize("repaired", [False, True])
-async def test_current_and_historical_p15_prompt_resolution_and_full_rebuild_are_read_only(
+@pytest.mark.parametrize("version", [15, 16])
+async def test_current_and_historical_observation_prompt_rebuild_is_read_only(
     monkeypatch: pytest.MonkeyPatch,
     repaired: bool,
+    version: int,
 ) -> None:
-    monkeypatch.setattr("tests.test_m3_evaluation_requests_history.v2_fixture", history_fixture)
+    monkeypatch.setattr(
+        "tests.test_m3_evaluation_requests_history.v2_fixture",
+        lambda: history_fixture(version=version),
+    )
     fixture, _, reads, _ = await collected_v2(monkeypatch, repair=repaired)
     before = fixture.posts, fixture.blobs.writes, len(fixture.evidence), len(fixture.receipts)
     assert (

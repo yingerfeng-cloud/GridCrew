@@ -52,6 +52,8 @@ from gridcrew_application.position_blueprints import (
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V15,
+    OBSERVATION_PROMPT_V16,
+    observation_prompt,
     required_source_observations,
 )
 from gridcrew_application.task_input_revisions import (
@@ -170,6 +172,7 @@ ACCEPTANCE_PROMPT_V14 = ACCEPTANCE_PROMPT_V13.replace(
     "Non-$ requested_locators:call document.facts; copy same-source document+locators.",
 )
 ACCEPTANCE_PROMPT_V15 = OBSERVATION_PROMPT_V15
+ACCEPTANCE_PROMPT_V16 = OBSERVATION_PROMPT_V16
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -178,6 +181,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
     ACCEPTANCE_PROMPT_V15,
+    ACCEPTANCE_PROMPT_V16,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -198,6 +202,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V13,
     ACCEPTANCE_PROMPT_V14,
     ACCEPTANCE_PROMPT_V15,
+    ACCEPTANCE_PROMPT_V16,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -224,6 +229,7 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         13,
         14,
         15,
+        16,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
@@ -234,9 +240,7 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
 
 def acceptance_request_view_version(definition: PromptTemplateDefinition) -> Literal[1, 2, 3, 4, 5]:
     """Opt in only through the complete pinned definition; instructions alone are shared."""
-    if payload_checksum(definition.model_dump(mode="json")) == payload_checksum(
-        acceptance_prompt_definition(version=15).model_dump(mode="json")
-    ):
+    if observation_prompt(definition):
         return 5
     if payload_checksum(definition.model_dump(mode="json")) == payload_checksum(
         acceptance_prompt_definition(version=14).model_dump(mode="json")
@@ -466,8 +470,15 @@ class ModelMessageComposer:
             raise InvalidMutation("V13 requires its complete fixed Prompt definition")
         if p.definition.instructions == ACCEPTANCE_PROMPT_V14 and request_view_version != 4:
             raise InvalidMutation("V14 requires its complete fixed Prompt definition")
-        if p.definition.instructions == ACCEPTANCE_PROMPT_V15 and request_view_version != 5:
-            raise InvalidMutation("V15 requires its complete fixed Prompt definition")
+        if (
+            p.definition.instructions
+            in (
+                ACCEPTANCE_PROMPT_V15,
+                ACCEPTANCE_PROMPT_V16,
+            )
+            and request_view_version != 5
+        ):
+            raise InvalidMutation("Observation prompts require their complete fixed definition")
         split_request = p.definition.instructions in (
             ACCEPTANCE_PROMPT_V8,
             *TYPED_ACCEPTANCE_PROMPTS,
