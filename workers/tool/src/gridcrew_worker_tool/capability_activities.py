@@ -1,8 +1,10 @@
 """Bounded remote SDK Activity; no model text, Task transitions or adapter retries."""
 
 import asyncio
+import re
 from contextlib import suppress
 from datetime import timedelta
+from pathlib import Path
 
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.platform import PlatformApplicationError
@@ -21,6 +23,74 @@ from temporalio.exceptions import ApplicationError
 from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 
 logger = get_logger(__name__)
+_SOURCE_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _source_site(error: BaseException) -> dict[str, str | int]:
+    result: dict[str, str | int] = {
+        "module": "unknown",
+        "function": "unknown",
+        "line": 0,
+    }
+    current = error.__traceback__
+    while current is not None:
+        frame, line = current.tb_frame, current.tb_lineno
+        current = current.tb_next
+        module, function = frame.f_globals.get("__name__"), frame.f_code.co_name
+        if (
+            not isinstance(module, str)
+            or len(module) > 160
+            or re.fullmatch(r"gridcrew_[A-Za-z0-9_]+(?:\.[A-Za-z_][A-Za-z0-9_]*)*", module) is None
+            or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,79}", function) is None
+            or not 0 < line <= 1_000_000
+            or (module == __name__ and function == "execute_step")
+        ):
+            continue
+        try:
+            source = Path(frame.f_code.co_filename)
+            if not source.is_absolute():
+                continue
+            source = source.resolve()
+            parts = source.relative_to(_SOURCE_ROOT).parts
+            if not source.is_file():
+                continue
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if len(parts) > 4 and parts[:2] == ("packages", "py") and parts[3] == "src":
+            names = (*parts[4:-1], source.stem)
+        elif len(parts) > 3 and parts[:3] == ("workers", "tool", "src"):
+            names = (*parts[3:-1], source.stem)
+        else:
+            continue
+        if names[-1] == "__init__":
+            names = names[:-1]
+        if source.suffix == ".py" and module == ".".join(names):
+            result.update(module=module, function=function, line=line)
+    return result
+
+
+def _rejection_source(error: BaseException) -> dict[str, object]:
+    site: dict[str, str | int] = {"module": "unknown", "function": "unknown", "line": 0}
+    causes: list[dict[str, str | int]] = []
+    try:
+        site = _source_site(error)
+        seen = {id(error)}
+        for _ in range(2):
+            cause = error.__cause__ if error.__cause__ is not None else error.__context__
+            if cause is None or id(cause) in seen:
+                break
+            seen.add(id(cause))
+            candidate = _source_site(cause)
+            if candidate["module"] != "unknown" and candidate != site and candidate not in causes:
+                causes.append(candidate)
+            error = cause
+    except Exception:
+        site, causes = {"module": "unknown", "function": "unknown", "line": 0}, []
+    return {
+        "profile": "gridcrew.capability.rejection-source.v1",
+        **site,
+        "cause_sites": causes,
+    }
 
 
 class TaskCapabilityActivities:
@@ -101,6 +171,7 @@ class TaskCapabilityActivities:
             logger.warning("capability_step_rejected", error_type=type(error).__name__)
             raise ApplicationError(
                 "Capability context, facts or limits rejected the step",
+                _rejection_source(error),
                 type="GridCrewInvalidTaskFact",
                 non_retryable=True,
             ) from None
