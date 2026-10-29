@@ -11437,7 +11437,8 @@
             "enum": [
               "bailian-cn-flash-reference-20261012-v1",
               "bailian-cn-qwen38flash-reference-20261025-v1",
-              "ark-cn-lite-standard-reference-20261012-v1"
+              "ark-cn-lite-standard-reference-20261012-v1",
+              "openai-terra61-usd-budget-20261029-v1"
             ],
             "title": "Fallback Price Version",
             "type": "string"
@@ -11447,7 +11448,8 @@
             "enum": [
               "bailian.cn.flash.20260715",
               "bailian.cn.qwen38flash.v1",
-              "ark.cn.lite.260915"
+              "ark.cn.lite.260915",
+              "openai.global.terra61.v1"
             ],
             "title": "Fallback Target",
             "type": "string"
@@ -11519,7 +11521,8 @@
             "enum": [
               "bailian-cn-flash-reference-20261012-v1",
               "bailian-cn-qwen38flash-reference-20261025-v1",
-              "ark-cn-lite-standard-reference-20261012-v1"
+              "ark-cn-lite-standard-reference-20261012-v1",
+              "openai-terra61-usd-budget-20261029-v1"
             ],
             "title": "Primary Price Version",
             "type": "string"
@@ -11529,7 +11532,8 @@
             "enum": [
               "bailian.cn.flash.20260715",
               "bailian.cn.qwen38flash.v1",
-              "ark.cn.lite.260915"
+              "ark.cn.lite.260915",
+              "openai.global.terra61.v1"
             ],
             "title": "Primary Target",
             "type": "string"

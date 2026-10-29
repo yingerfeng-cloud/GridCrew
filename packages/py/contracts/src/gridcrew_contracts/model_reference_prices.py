@@ -1,5 +1,6 @@
 """Public price bindings for test calculations; never account quotes or billed charges."""
 
+from decimal import Decimal
 from typing import Final, Literal, Self
 
 from pydantic import AwareDatetime, Field, model_validator
@@ -12,8 +13,30 @@ QWEN38_REFERENCE_PRICE_SNAPSHOT: Final = (
     "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c"
 )
 
+OPENAI_REFERENCE_PRICE_SNAPSHOT: Final = (
+    "e05fc690e7c3ab028871086d839b5b84e22161cc3c4d6ac410587c8209b468a6"
+)
+
+
+class ModelBudgetConversion(FrozenContract):
+    """Dated engineering budget assumption, never a provider CNY quote or official FX rate."""
+
+    source_currency: Literal["USD"] = "USD"
+    source_input_per_million: Literal["1.00"] = "1.00"
+    source_output_per_million: Literal["5.00"] = "5.00"
+    budget_cny_per_usd: Literal["8.00"] = "8.00"
+    checked_on: Literal["2026-10-29"] = "2026-10-29"
+    basis: Literal["fixed_test_budget_assumption_not_official_fx_or_cny_price"] = (
+        "fixed_test_budget_assumption_not_official_fx_or_cny_price"
+    )
+    cache_writes: Literal["disabled_explicit_mode_without_breakpoints"] = (
+        "disabled_explicit_mode_without_breakpoints"
+    )
+
 
 def reference_snapshot_for_target(target: ModelTargetDescriptor) -> str:
+    if target.target_key == "openai.global.terra61.v1":
+        return OPENAI_REFERENCE_PRICE_SNAPSHOT
     return (
         QWEN38_REFERENCE_PRICE_SNAPSHOT
         if target.target_key == "bailian.cn.qwen38flash.v1"
@@ -30,8 +53,9 @@ class ModelReferencePriceDocument(FrozenContract):
     snapshot_checksum: Literal[
         "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d",
         "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c",
+        "e05fc690e7c3ab028871086d839b5b84e22161cc3c4d6ac410587c8209b468a6",
     ] = REFERENCE_PRICE_SNAPSHOT
-    snapshot_checked_on: Literal["2026-10-12", "2026-10-25"] = "2026-10-12"
+    snapshot_checked_on: Literal["2026-10-12", "2026-10-25", "2026-10-29"] = "2026-10-12"
     status: Literal["public_reference_only"] = "public_reference_only"
     bound_at: AwareDatetime
     expires_at: AwareDatetime
@@ -52,11 +76,25 @@ class ModelReferencePriceDocument(FrozenContract):
     free_credit_assumed: Literal[False] = False
     batch_discount_assumed: Literal[False] = False
 
+    budget_conversion: ModelBudgetConversion | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def binding_window(self) -> Self:
-        expected_date = (
-            "2026-10-25" if self.target.target_key == "bailian.cn.qwen38flash.v1" else "2026-10-12"
-        )
+        expected_date = {
+            "bailian.cn.qwen38flash.v1": "2026-10-25",
+            "openai.global.terra61.v1": "2026-10-29",
+        }.get(self.target.target_key, "2026-10-12")
+        if self.target.target_key == "openai.global.terra61.v1":
+            if (
+                self.budget_conversion is None
+                or self.input_cny_per_million != Decimal("8")
+                or self.output_cny_per_million != Decimal("40")
+            ):
+                raise ValueError("OpenAI test budget needs the fixed USD conversion assumption")
+        elif self.budget_conversion is not None:
+            raise ValueError("legacy reference cannot acquire a different currency conversion")
         if (
             self.snapshot_checksum != reference_snapshot_for_target(self.target)
             or self.snapshot_checked_on != expected_date

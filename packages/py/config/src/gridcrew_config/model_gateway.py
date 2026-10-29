@@ -8,7 +8,7 @@ import stat
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
-from typing import Literal, Self
+from typing import Final, Literal, Self
 
 from dotenv import dotenv_values
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -16,6 +16,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BAILIAN_CREDENTIAL_REF = "env:GRIDCREW_M3_BAILIAN_API_KEY"
 ARK_CREDENTIAL_REF = "env:GRIDCREW_M3_ARK_API_KEY"
+OPENAI_CREDENTIAL_REF = "env:OPENAI_API_KEY"
+OPENAI_BASE_URL: Final = "https://api.openai.com/v1"
+OPENAI_TARGET_KEY: Final = "openai.global.terra61.v1"
+OPENAI_PRICE_VERSION: Final = "openai-terra61-usd-budget-20261029-v1"
 BAILIAN_BEIJING_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 ARK_BEIJING_URL = "https://ark.cn-beijing.volces.com/api/v3"
 BAILIAN_MODELS = {
@@ -39,6 +43,7 @@ class ModelGatewaySettings(BaseSettings):
         validate_default=True,
         hide_input_in_errors=True,
         frozen=True,
+        populate_by_name=True,
     )
 
     paid_calls_authorized: bool = False
@@ -49,6 +54,13 @@ class ModelGatewaySettings(BaseSettings):
     daily_budget: Decimal = Field(default=Decimal("100"), gt=0, le=100)
     round_budget: Decimal = Field(default=Decimal("30"), gt=0, le=30)
     task_budget: Decimal = Field(default=Decimal("1"), gt=0, le=1)
+    primary_provider: Literal["bailian", "openai"] = "bailian"
+    openai_base_url: Literal["https://api.openai.com/v1"] = OPENAI_BASE_URL
+    openai_model: Literal["gpt-6.1-terra"] = "gpt-6.1-terra"
+    openai_api_key: SecretStr | None = Field(
+        default=None, repr=False, exclude=True, validation_alias="OPENAI_API_KEY"
+    )
+    openai_price_version: Literal["openai-terra61-usd-budget-20261029-v1"] | None = None
     bailian_base_url: str = BAILIAN_BEIJING_URL
     bailian_model: str = Field(default="qwen3.7-flash-2026-07-15", min_length=1, max_length=256)
     bailian_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
@@ -75,7 +87,7 @@ class ModelGatewaySettings(BaseSettings):
             raise ValueError("only the Beijing Ark endpoint is allowed")
         return value
 
-    @field_validator("bailian_api_key", "ark_api_key", mode="before")
+    @field_validator("bailian_api_key", "ark_api_key", "openai_api_key", mode="before")
     @classmethod
     def reject_placeholder_credentials(cls, value: object) -> object:
         raw = value.get_secret_value() if isinstance(value, SecretStr) else value
@@ -116,11 +128,16 @@ class ModelGatewaySettings(BaseSettings):
             gaps.append("paid_call_authorization")
         if self.egress_mode != "synthetic_non_sensitive":
             gaps.append("synthetic_egress_authorization")
-        if self.bailian_api_key is None:
+        if self.primary_provider == "openai":
+            if self.openai_api_key is None:
+                gaps.append("openai_api_key")
+            if self.openai_price_version is None:
+                gaps.append("openai_price_version")
+        elif self.bailian_api_key is None:
             gaps.append("bailian_api_key")
         if self.ark_api_key is None:
             gaps.append("ark_api_key")
-        if self.bailian_price_version is None:
+        if self.primary_provider == "bailian" and self.bailian_price_version is None:
             gaps.append("bailian_price_version")
         if self.ark_price_version is None:
             gaps.append("ark_price_version")
@@ -144,6 +161,14 @@ class ModelGatewaySettings(BaseSettings):
                 "task": str(self.task_budget),
             },
             "primary": {
+                "base_url": self.openai_base_url,
+                "model": self.openai_model,
+                "credential_ref": OPENAI_CREDENTIAL_REF,
+                "credential_present": self.openai_api_key is not None,
+                "price_version": self.openai_price_version,
+            }
+            if self.primary_provider == "openai"
+            else {
                 "base_url": self.bailian_base_url,
                 "model": self.bailian_model,
                 "credential_ref": BAILIAN_CREDENTIAL_REF,
@@ -213,6 +238,10 @@ def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySet
         )
     configured: dict[str, str | None] = {}
     for name in ModelGatewaySettings.model_fields:
+        if name == "openai_api_key":
+            # This explicit, user-approved reference is process-only; never read it from a file.
+            configured[name] = os.environ.get("OPENAI_API_KEY")
+            continue
         variable = "GRIDCREW_M3_" + name.upper()
         if variable in os.environ:
             configured[name] = os.environ[variable]

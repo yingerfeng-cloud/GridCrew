@@ -8198,7 +8198,8 @@ export interface components {
       fallback_price_version:
         | "bailian-cn-flash-reference-20261012-v1"
         | "bailian-cn-qwen38flash-reference-20261025-v1"
-        | "ark-cn-lite-standard-reference-20261012-v1";
+        | "ark-cn-lite-standard-reference-20261012-v1"
+        | "openai-terra61-usd-budget-20261029-v1";
       /**
        * Fallback Target
        * @default ark.cn.lite.260915
@@ -8207,7 +8208,8 @@ export interface components {
       fallback_target:
         | "bailian.cn.flash.20260715"
         | "bailian.cn.qwen38flash.v1"
-        | "ark.cn.lite.260915";
+        | "ark.cn.lite.260915"
+        | "openai.global.terra61.v1";
       /** Input Verification */
       input_verification?: ("complete_chat_count_v1" | "observed_usage_reference_v2") | null;
       /**
@@ -8250,7 +8252,8 @@ export interface components {
       primary_price_version:
         | "bailian-cn-flash-reference-20261012-v1"
         | "bailian-cn-qwen38flash-reference-20261025-v1"
-        | "ark-cn-lite-standard-reference-20261012-v1";
+        | "ark-cn-lite-standard-reference-20261012-v1"
+        | "openai-terra61-usd-budget-20261029-v1";
       /**
        * Primary Target
        * @default bailian.cn.flash.20260715
@@ -8259,7 +8262,8 @@ export interface components {
       primary_target:
         | "bailian.cn.flash.20260715"
         | "bailian.cn.qwen38flash.v1"
-        | "ark.cn.lite.260915";
+        | "ark.cn.lite.260915"
+        | "openai.global.terra61.v1";
       /**
        * Request Timeout Seconds
        * @default 60

@@ -133,7 +133,22 @@ def test_migration_is_offline_reproducible_and_retains_original_dispatch_kinds(
     command.upgrade(config, "0051_m3_schedule_occurrence:head", sql=True)
     sql = output.getvalue()
     assert "0052_m3_model_calibration" in sql and "CREATE TABLE model_calibration_runs" in sql
-    assert sql.count("EXECUTE FUNCTION gridcrew_reject_immutable_row()") == 5
+    # Five original calibration tables plus the immutable sandbox binding added by 0085.
+    # Match the actual protected table set, so a lost guard cannot hide behind a total count.
+    immutable_tables = re.findall(
+        r"CREATE TRIGGER \w+ BEFORE UPDATE OR DELETE ON\s+(\w+)\s+"
+        r"FOR EACH ROW EXECUTE FUNCTION gridcrew_reject_immutable_row\(\);",
+        sql,
+    )
+    assert len(immutable_tables) == 6
+    assert set(immutable_tables) == {
+        "model_calibration_runs",
+        "model_calibration_tasks",
+        "model_calibration_sends",
+        "model_calibration_receipts",
+        "model_calibration_stops",
+        "sandbox_task_bindings",
+    }
     normalized = re.sub(r"\s+", " ", sql)
     assert normalized.count("EXECUTE FUNCTION gridcrew_calibration_graph()") == 5
     assert "DEFERRABLE INITIALLY DEFERRED" in sql

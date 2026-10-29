@@ -37,6 +37,7 @@ class ObservedModelTransport:
         providers: dict[str, ModelProvider] = {
             "bailian_cn_chat_v1": "bailian",
             "ark_cn_chat_v3": "ark",
+            "openai_global_chat_v1": "openai",
         }
         provider = providers.get(send.target.provider_profile)
         try:

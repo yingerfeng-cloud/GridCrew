@@ -123,7 +123,7 @@ _ENUMS = {
         {"acknowledged", "failed_or_unknown", "accepted", "processing", "completed", "rejected"}
     ),
     "gridcrew.activity.outcome": frozenset({"completed", "failed", "cancelled"}),
-    "gridcrew.model.provider": frozenset({"bailian", "ark"}),
+    "gridcrew.model.provider": frozenset({"bailian", "ark", "openai"}),
     "gridcrew.model.budget.account_kind": frozenset({"total", "daily", "round", "task"}),
     "gridcrew.model.budget.settlement_kind": frozenset({"primary", "additional"}),
     "gridcrew.model.outcome": frozenset(

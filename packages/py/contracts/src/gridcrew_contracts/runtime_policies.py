@@ -31,11 +31,14 @@ ModelPriceVersion = Literal[
     "bailian-cn-flash-reference-20261012-v1",
     "bailian-cn-qwen38flash-reference-20261025-v1",
     "ark-cn-lite-standard-reference-20261012-v1",
+    "openai-terra61-usd-budget-20261029-v1",
 ]
 APPROVED_MODEL_TARGET_PAIRS: tuple[tuple[TargetKey, TargetKey], ...] = (
     ("bailian.cn.flash.20260715", "ark.cn.lite.260915"),
     ("bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"),
     ("ark.cn.lite.260915", "bailian.cn.qwen38flash.v1"),
+    ("openai.global.terra61.v1", "ark.cn.lite.260915"),
+    ("ark.cn.lite.260915", "openai.global.terra61.v1"),
 )
 
 
@@ -108,6 +111,7 @@ class ModelPolicyDefinition(PolicyDefinition):
             "bailian.cn.flash.20260715": "bailian-cn-flash-reference-20261012-v1",
             "bailian.cn.qwen38flash.v1": "bailian-cn-qwen38flash-reference-20261025-v1",
             "ark.cn.lite.260915": "ark-cn-lite-standard-reference-20261012-v1",
+            "openai.global.terra61.v1": "openai-terra61-usd-budget-20261029-v1",
         }
         if (self.primary_target, self.fallback_target) not in APPROVED_MODEL_TARGET_PAIRS:
             raise ValueError("model target pair differs from the approved ordered targets")
@@ -117,10 +121,18 @@ class ModelPolicyDefinition(PolicyDefinition):
         ):
             raise ValueError("model target and reference price versions differ")
         if (
-            self.primary_target in {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"}
+            self.primary_target
+            in {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915", "openai.global.terra61.v1"}
             and not self.uses_observed_usage
         ):
             raise ValueError("new primary requires the approved observed usage policy")
+        if (
+            "openai.global.terra61.v1" in (self.primary_target, self.fallback_target)
+            and self.max_model_calls > 3
+        ):
+            raise ValueError(
+                "OpenAI candidate requires at most three calls within original round budget"
+            )
         return self
 
 

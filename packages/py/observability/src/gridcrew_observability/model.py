@@ -15,7 +15,7 @@ from opentelemetry.trace import Span, SpanKind, Status, StatusCode, Tracer
 from gridcrew_observability.privacy import safe_attributes
 from gridcrew_observability.runtime import get_logger
 
-ModelProvider = Literal["bailian", "ark"]
+ModelProvider = Literal["bailian", "ark", "openai"]
 ExchangeOutcome = Literal[
     "received",
     "rate_limited",
@@ -26,7 +26,7 @@ ExchangeOutcome = Literal[
     "interrupted",
 ]
 TokenKind = Literal["input", "output", "cached_input", "reasoning_output"]
-MODEL_PROVIDERS = frozenset({"bailian", "ark"})
+MODEL_PROVIDERS = frozenset({"bailian", "ark", "openai"})
 EXCHANGE_OUTCOMES = frozenset(
     {
         "received",

@@ -173,6 +173,15 @@ async def _require(
 
 def _target_configuration(target_key: str) -> dict[str, str]:
     """Provider identity follows the fixed target, independently of policy order."""
+    if target_key == "openai.global.terra61.v1":
+        return {
+            "provider_profile": "openai_global_chat_v1",
+            "model": "gpt-6.1-terra",
+            "base_url": "https://api.openai.com/v1",
+            "credential_ref": "env:OPENAI_API_KEY",
+            "region": "global",
+            "thinking": "low",
+        }
     if target_key == "ark.cn.lite.260915":
         return {
             "provider_profile": "ark_cn_chat_v3",

@@ -6,6 +6,7 @@ from datetime import datetime
 from importlib.resources import files
 
 from gridcrew_contracts.model_reference_prices import (
+    OPENAI_REFERENCE_PRICE_SNAPSHOT,
     QWEN38_REFERENCE_PRICE_SNAPSHOT,
     REFERENCE_PRICE_SNAPSHOT,
     ModelReferencePriceDocument,
@@ -34,6 +35,17 @@ class FrozenPublicModelPrices:
         ):
             raise ValueError("Frozen public reference price snapshot differs")
         self._successor = successor
+        openai = (
+            files("gridcrew_model_gateway")
+            .joinpath("data/m3_model_price_reference_20261029.json")
+            .read_bytes()
+        )
+        if (
+            len(openai) != 1942
+            or hashlib.sha256(openai).hexdigest() != OPENAI_REFERENCE_PRICE_SNAPSHOT
+        ):
+            raise ValueError("Frozen public reference price snapshot differs")
+        self._openai = openai
 
     def quote(
         self,
@@ -43,7 +55,10 @@ class FrozenPublicModelPrices:
         expires_at: datetime,
     ) -> ModelReferencePriceDocument:
         new_primary = target.target_key == "bailian.cn.qwen38flash.v1"
-        document = json.loads(self._successor if new_primary else self._raw)
+        is_openai = target.target_key == "openai.global.terra61.v1"
+        document = json.loads(
+            self._openai if is_openai else self._successor if new_primary else self._raw
+        )
         matches = [
             q
             for q in document["quotes"]
@@ -73,10 +88,16 @@ class FrozenPublicModelPrices:
         selected = matches[0]
         return ModelReferencePriceDocument(
             target=target,
-            snapshot_checksum=QWEN38_REFERENCE_PRICE_SNAPSHOT
+            snapshot_checksum=OPENAI_REFERENCE_PRICE_SNAPSHOT
+            if is_openai
+            else QWEN38_REFERENCE_PRICE_SNAPSHOT
             if new_primary
             else REFERENCE_PRICE_SNAPSHOT,
-            snapshot_checked_on="2026-10-25" if new_primary else "2026-10-12",
+            snapshot_checked_on="2026-10-29"
+            if is_openai
+            else "2026-10-25"
+            if new_primary
+            else "2026-10-12",
             access_evidence_checksum=access_checksum,
             bound_at=bound_at,
             expires_at=expires_at,
@@ -86,4 +107,5 @@ class FrozenPublicModelPrices:
             source_url=selected["source_url"],
             model_source_url=selected["model_source_url"],
             source_method=selected["source_method"],
+            budget_conversion=selected.get("budget_conversion"),
         )

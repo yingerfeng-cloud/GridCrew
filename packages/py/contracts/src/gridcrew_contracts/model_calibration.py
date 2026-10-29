@@ -12,7 +12,10 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.gateways import TokenUsage
-from gridcrew_contracts.model_reference_prices import QWEN38_REFERENCE_PRICE_SNAPSHOT
+from gridcrew_contracts.model_reference_prices import (
+    OPENAI_REFERENCE_PRICE_SNAPSHOT,
+    QWEN38_REFERENCE_PRICE_SNAPSHOT,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor, TargetKey
 
 CALIBRATION_WORKFLOW = "GridCrewBoundedModelCalibrationWorkflow"
@@ -134,6 +137,7 @@ class CalibrationPlan(FrozenContract):
         if self.reference_price_checksum not in {
             CALIBRATION_REFERENCE_PRICE_SHA256,
             QWEN38_REFERENCE_PRICE_SNAPSHOT,
+            OPENAI_REFERENCE_PRICE_SNAPSHOT,
         }:
             raise ValueError("calibration.frozen_reference_price_required")
         keys = [task.target.target_key for task in self.tasks]
@@ -145,6 +149,13 @@ class CalibrationPlan(FrozenContract):
             or (
                 "bailian.cn.flash.20260715" in keys
                 and self.reference_price_checksum != CALIBRATION_REFERENCE_PRICE_SHA256
+            )
+            or (
+                "openai.global.terra61.v1" in keys
+                and (
+                    self.reference_price_checksum != OPENAI_REFERENCE_PRICE_SNAPSHOT
+                    or any(k.startswith("bailian.") for k in keys)
+                )
             )
             or {"bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"}.issubset(keys)
         ):

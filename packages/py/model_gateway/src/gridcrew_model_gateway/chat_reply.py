@@ -7,7 +7,7 @@ from typing import Literal
 from gridcrew_contracts.gateways import CallCost, TokenUsage
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 
-Profile = Literal["bailian_cn_chat_v1", "ark_cn_chat_v3"]
+Profile = Literal["bailian_cn_chat_v1", "ark_cn_chat_v3", "openai_global_chat_v1"]
 Disposition = Literal["candidate", "http_error", "malformed", "blocked", "incomplete"]
 UsageStatus = Literal["reported", "partial", "missing", "invalid"]
 
@@ -95,7 +95,7 @@ def decode_chat_reply(
 ) -> ChatReplyObservation:
     """No I/O, credentials, price arithmetic, retry, Evidence write or result application."""
     if (
-        profile not in {"bailian_cn_chat_v1", "ark_cn_chat_v3"}
+        profile not in {"bailian_cn_chat_v1", "ark_cn_chat_v3", "openai_global_chat_v1"}
         or type(http_status) is not int
         or not 200 <= http_status <= 599
     ):
@@ -138,6 +138,19 @@ def decode_chat_reply(
         )
     model, completion = _text(value.get("model")), _text(value.get("id"))
     usage, usage_status = _usage(value.get("usage"))
+    if profile == "openai_global_chat_v1":
+        raw_usage = value.get("usage")
+        details = raw_usage.get("prompt_tokens_details") if isinstance(raw_usage, dict) else None
+        writes = details.get("cache_write_tokens", 0) if isinstance(details, dict) else 0
+        # Missing counters still follow normal missing/partial handling; a paid cache-write
+        # contradicts the exact no-breakpoint request and cannot receive an ordinary-price estimate.
+        if type(writes) is not int or writes != 0:
+            usage, usage_status = TokenUsage(), "invalid"
+            return observation("blocked", "wire.unexpected_cache_write")
+        tier = value.get("service_tier")
+        if tier not in (None, "default"):
+            usage, usage_status = TokenUsage(), "invalid"
+            return observation("blocked", "wire.unexpected_service_tier")
     if http_status != 200:
         return observation("http_error", "wire.http_response_error")
     choices = value.get("choices")
@@ -162,9 +175,8 @@ def decode_chat_reply(
         return observation("blocked", "wire.native_tool_call_forbidden")
     if message.get("refusal") not in (None, ""):
         return observation("blocked", "wire.provider_refusal")
-    if (
-        message.get("reasoning_content") not in (None, "")
-        or (usage.reasoning_output_tokens or 0) > 0
+    if message.get("reasoning_content") not in (None, "") or (
+        profile != "openai_global_chat_v1" and (usage.reasoning_output_tokens or 0) > 0
     ):
         return observation("blocked", "wire.unexpected_reasoning")
     if usage_status == "invalid":

@@ -23,7 +23,10 @@ from gridcrew_contracts.model_calibration import (
     CalibrationTask,
     calibration_identity,
 )
-from gridcrew_contracts.model_reference_prices import QWEN38_REFERENCE_PRICE_SNAPSHOT
+from gridcrew_contracts.model_reference_prices import (
+    OPENAI_REFERENCE_PRICE_SNAPSHOT,
+    QWEN38_REFERENCE_PRICE_SNAPSHOT,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from pydantic import SecretStr
 
@@ -38,6 +41,13 @@ REFERENCE = ROOT / "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
 
 
 def reference_selection(primary_target: str) -> tuple[Path, str]:
+    if primary_target == "openai.global.terra61.v1":
+        return (
+            ROOT
+            / "packages/py/model_gateway/src/gridcrew_model_gateway/data"
+            / "m3_model_price_reference_20261029.json",
+            OPENAI_REFERENCE_PRICE_SNAPSHOT,
+        )
     if primary_target == "bailian.cn.flash.20260715":
         return REFERENCE, CALIBRATION_REFERENCE_PRICE_SHA256
     if primary_target == "bailian.cn.qwen38flash.v1":

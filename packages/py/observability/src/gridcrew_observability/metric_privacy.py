@@ -35,7 +35,7 @@ from gridcrew_observability.privacy import (
 
 _METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 _RESULTS = frozenset({"success", "client_error", "server_error"})
-_PROVIDERS = frozenset({"bailian", "ark"})
+_PROVIDERS = frozenset({"bailian", "ark", "openai"})
 _MODEL_OUTCOMES = frozenset(
     {
         "received",

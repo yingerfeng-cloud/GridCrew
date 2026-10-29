@@ -79,6 +79,7 @@ class EstimatedModelPreparationDocument(FrozenContract):
         if keys not in (
             {"bailian.cn.flash.20260715", "ark.cn.lite.260915"},
             {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"},
+            {"openai.global.terra61.v1", "ark.cn.lite.260915"},
         ):
             raise ValueError("preparation must bind both exact targets")
         return self

@@ -63,3 +63,5 @@
 - [可观测性](OBSERVABILITY.md)
 - [M1 协调备份与隔离恢复](BACKUP_RESTORE.md)
 - [M2 协调切点与空目标恢复](M2_COORDINATED_RESTORE.md)
+
+- [M3 OpenAI 服务商接入](M3_OPENAI_PROVIDER.md) - 正式源码已采用，复用进程凭据与原预算；默认关闭，真实调用尚待验收，测试核算与官方账单分列。

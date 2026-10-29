@@ -78,7 +78,12 @@ class CalibrationCredentials:
 def verify_calibration_reference(path: Path, plan: CalibrationPlan) -> None:
     """Read only the public frozen source. Estimates remain separate from account quotes."""
     if (
-        path.name not in {"M3_MODEL_PRICE_REFERENCE.json", "m3_model_price_reference_20261025.json"}
+        path.name
+        not in {
+            "M3_MODEL_PRICE_REFERENCE.json",
+            "m3_model_price_reference_20261025.json",
+            "m3_model_price_reference_20261029.json",
+        }
         or path.is_symlink()
         or path.stat().st_size > 131072
     ):

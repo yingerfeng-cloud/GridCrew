@@ -93,11 +93,16 @@ def _encode_text_chat_payload(
 ) -> bytes:
     """Shared text-only wire shape; callers separately establish their measurement mode."""
     r, t = request, target
+    openai = t.target_key == "openai.global.terra61.v1"
     if (t.region, t.interface, t.thinking, t.modality) != (
-        "cn-beijing",
-        "chat_completions",
-        "disabled",
-        "text",
+        ("global", "chat_completions", "low", "text")
+        if openai
+        else (
+            "cn-beijing",
+            "chat_completions",
+            "disabled",
+            "text",
+        )
     ):
         raise ModelTransportInputError("approved_exact_model_endpoint_required")
     primary = t.target_key in {"bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"}
@@ -116,6 +121,9 @@ def _encode_text_chat_payload(
             else "qwen3.7-flash-2026-07-15",
             "env:GRIDCREW_M3_BAILIAN_API_KEY",
         )
+    elif openai:
+        endpoint_allowed = t.base_url == "https://api.openai.com/v1"
+        expected = ("openai_global_chat_v1", "gpt-6.1-terra", "env:OPENAI_API_KEY")
     elif t.target_key == "ark.cn.lite.260915":
         endpoint_allowed = t.base_url == "https://ark.cn-beijing.volces.com/api/v3"
         expected = ("ark_cn_chat_v3", "doubao-seed-2-1-lite-260915", "env:GRIDCREW_M3_ARK_API_KEY")
@@ -154,7 +162,17 @@ def _encode_text_chat_payload(
         "max_completion_tokens": r.max_output_tokens - (10 if primary else 0),
         "response_format": {"type": "json_object"},
     }
-    body.update({"enable_thinking": False} if primary else {"thinking": {"type": "disabled"}})
+    if openai:
+        body.update(
+            {
+                "reasoning_effort": "low",
+                "store": False,
+                "prompt_cache_options": {"mode": "explicit", "ttl": "30m"},
+                "service_tier": "default",
+            }
+        )
+    else:
+        body.update({"enable_thinking": False} if primary else {"thinking": {"type": "disabled"}})
     if not primary and regular_service_tier:
         body["service_tier"] = "default"
     return json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()

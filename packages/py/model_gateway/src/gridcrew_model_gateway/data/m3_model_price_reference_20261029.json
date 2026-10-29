@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-29",
+  "status": "official_usd_reference_with_test_budget_conversion",
+  "currency": "CNY",
+  "unit": "per_1000000_tokens",
+  "model_calls": 0,
+  "account_authentication_verified": false,
+  "account_model_access_verified": false,
+  "account_billing_verified": false,
+  "quotes": [
+    {
+      "price_version": "openai-terra61-usd-budget-20261029-v1",
+      "provider_profile": "openai_global_chat_v1",
+      "model": "gpt-6.1-terra",
+      "region": "global",
+      "interface": "chat_completions",
+      "input_modality": "text",
+      "output_modality": "text",
+      "thinking": "low",
+      "inference_tier": "standard_online",
+      "input_tokens_lower_exclusive": 0,
+      "input_tokens_upper_inclusive": 272000,
+      "input_cny_per_million": "8.00",
+      "output_cny_per_million": "40.00",
+      "budget_conversion": {
+        "source_currency": "USD",
+        "source_input_per_million": "1.00",
+        "source_output_per_million": "5.00",
+        "budget_cny_per_usd": "8.00",
+        "checked_on": "2026-10-29",
+        "basis": "fixed_test_budget_assumption_not_official_fx_or_cny_price",
+        "cache_writes": "disabled_explicit_mode_without_breakpoints"
+      },
+      "batch_discount_assumed": false,
+      "cache_discount_assumed": false,
+      "explicit_cache_creation_allowed": false,
+      "free_credit_assumed": false,
+      "source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "model_source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "source_method": "readable_official_document"
+    }
+  ],
+  "usage_rule": "Only new OpenAI target. USD 1/5 per million converted at fixed 8 CNY/USD for test budget planning; this is neither an official FX rate, CNY quote, nor bill. Cache writes are disabled; unexpected writes keep usage unknown and the original reservation held. Preserve older snapshots and sources."
+}

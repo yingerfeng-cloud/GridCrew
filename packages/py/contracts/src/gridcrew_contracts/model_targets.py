@@ -14,23 +14,32 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 
-PrimaryTargetKey = Literal["bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1"]
-TargetKey = Literal["bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"]
-CredentialReference = Literal["env:GRIDCREW_M3_BAILIAN_API_KEY", "env:GRIDCREW_M3_ARK_API_KEY"]
+PrimaryTargetKey = Literal[
+    "bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1", "openai.global.terra61.v1"
+]
+TargetKey = Literal[
+    "bailian.cn.flash.20260715",
+    "bailian.cn.qwen38flash.v1",
+    "ark.cn.lite.260915",
+    "openai.global.terra61.v1",
+]
+CredentialReference = Literal[
+    "env:GRIDCREW_M3_BAILIAN_API_KEY", "env:GRIDCREW_M3_ARK_API_KEY", "env:OPENAI_API_KEY"
+]
 Rate = Annotated[Decimal, Field(gt=0, allow_inf_nan=False, max_digits=18, decimal_places=8)]
 
 
 class ModelTargetDescriptor(FrozenContract):
     target_key: TargetKey
-    provider_profile: Literal["bailian_cn_chat_v1", "ark_cn_chat_v3"]
+    provider_profile: Literal["bailian_cn_chat_v1", "ark_cn_chat_v3", "openai_global_chat_v1"]
     model: Annotated[str, Field(min_length=1, max_length=256)]
     base_url: Annotated[str, Field(min_length=1, max_length=2048)]
     price_version: LogicalKey
     credential_ref: CredentialReference
     credential_binding_id: UUID
-    region: Literal["cn-beijing"] = "cn-beijing"
+    region: Literal["cn-beijing", "global"] = "cn-beijing"
     interface: Literal["chat_completions"] = "chat_completions"
-    thinking: Literal["disabled"] = "disabled"
+    thinking: Literal["disabled", "low"] = "disabled"
     modality: Literal["text"] = "text"
 
     @model_validator(mode="after")
