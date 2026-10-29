@@ -104,7 +104,7 @@ from gridcrew_persistence.publication_result_reader import (
 )
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
-    require_selected_permissions,
+    require_selected_permission_sets,
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
@@ -239,12 +239,12 @@ class SqlTaskCapabilityOutputs:
         state: _Read,
         requests: tuple[tuple[AuthorizationRequest, ResourceAttributes], ...],
     ) -> None:
-        for target, attrs in requests:
-            for group in state.groups:
-                await require_selected_permissions(
-                    session, self._registrations._authorization, state.subject, group, target, attrs
-                )
-            state.targets.append((target, attrs))
+        if not requests:
+            return
+        await require_selected_permission_sets(
+            session, self._registrations._authorization, state.subject, state.groups, requests
+        )
+        state.targets.extend(requests)
 
     async def _output_metadata(
         self, state: _Read, doc: CapabilityResultDocument
