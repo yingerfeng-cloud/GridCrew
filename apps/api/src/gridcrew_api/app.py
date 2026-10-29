@@ -215,6 +215,7 @@ from gridcrew_api.publication_funding_routes import register_publication_funding
 from gridcrew_api.registry_routes import register_registry_routes
 from gridcrew_api.runtime import ApiRuntime, InfrastructureRuntime, create_runtime
 from gridcrew_api.runtime_policy_routes import register_runtime_policy_routes
+from gridcrew_api.sandbox_task_routes import register_sandbox_task_routes
 from gridcrew_api.source_intent_routes import register_source_intent_routes
 
 VERSION = "0.0.0"
@@ -311,6 +312,7 @@ def _create_app(
     register_evaluation_suite_routes(app, _platform_subject)
     register_evaluation_candidate_plan_routes(app, _platform_subject)
     register_evaluation_run_routes(app, _platform_subject)
+    register_sandbox_task_routes(app, _platform_subject, _task_view)
     register_evaluation_query_routes(app, _platform_subject)
     register_publication_funding_routes(app, _platform_subject)
     register_employee_publication_routes(app, _platform_subject)

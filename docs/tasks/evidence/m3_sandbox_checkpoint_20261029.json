@@ -1,0 +1,130 @@
+{
+  "status": "sandbox_N07_delivered_N04_validation_failed",
+  "source_sha256": "b544c31fd7d364695ed72dbccd40c0c600064b09b5a3b603c484afb900963bb7",
+  "migration_head": "0085_m3_sandbox_task",
+  "original_business_tables_preserved_at_migration": 137,
+  "database_cases_covered": 743,
+  "database_first_pass": 737,
+  "database_failed_fixture_rechecks_passed": 5,
+  "empty_M2_upgrade_passed": 1,
+  "N07": {
+    "task_id": "ed0d1f6e-aa01-5109-9c56-87c5b241581b",
+    "native_status": "COMPLETED",
+    "events": 59,
+    "model_calls": 1,
+    "responses": 1,
+    "input_tokens": 5417,
+    "output_tokens": 1048,
+    "skill_runs": 1,
+    "tool_calls": 1,
+    "deliverables": 1,
+    "input_size_bytes": 4096,
+    "record_count": 1,
+    "delivery_bytes": 3054,
+    "delivery_checksum": "2870927b4a832e80b3b78aed8538a214b55388155fb5fc1049e9133afaa86b76"
+  },
+  "N04": {
+    "task_id": "75d7b5f6-ceec-5eb2-a90e-0aca1c452cef",
+    "native_status": "FAILED",
+    "events": 31,
+    "model_calls": 1,
+    "responses": 2,
+    "validation_reasons": [
+      "agent.structure.schema_validation",
+      "agent.request_observations_uncovered"
+    ],
+    "skill_runs": 0,
+    "tool_calls": 0,
+    "deliverables": 0
+  },
+  "counts_toward_evaluation": false,
+  "new_candidates_or_IAM": 0,
+  "File9_other179_unchanged": true,
+  "dispatchers_stopped": true,
+  "actual_bill_amount_unknown": true,
+  "PromptV17_adopted": false,
+  "M3_accepted": false,
+  "S7_passed": false,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/postgres-1/execution/result.json",
+      "bytes": 199,
+      "sha256": "0684c9a1d5c6d4a03c8634746a0b64bb6514091a3cd9afc5b96bd1aa90069390"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/postgres-1/resume-1/m3-database-integration.json",
+      "bytes": 257482,
+      "sha256": "e877236d42988a706e3c3b2a62953e4ab670c66094200dfd6937f05ba4523408"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/postgres-1/resume-1/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/postgres-1/recheck-5/five-fixture-rechecks.json",
+      "bytes": 1809,
+      "sha256": "1054d6821ea17c74deed6198b0177c9f097d5934adc790d9eabd41226adfeb5d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/postgres-1/recheck-5/result.json",
+      "bytes": 549,
+      "sha256": "75aefc7254368b61585bac0128737d28edec1982bbd82c55e80206e253f82bbe"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/original-adoption/result.json",
+      "bytes": 269,
+      "sha256": "9c457e23cfc5088d77a391057898ed8324f6d878262dcde729d3cb31bb120d55"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/response.json",
+      "bytes": 325,
+      "sha256": "cab74050641e4c4150323dc00d0cda742b5269d74363206624d6a5fd35796415"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/retry-1/response.json",
+      "bytes": 2234,
+      "sha256": "96b8fd8095562d872065b3d645584830b79a6a7e1aeaede8aba3bc2ea4549228"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/dispatch-1/after.json",
+      "bytes": 228,
+      "sha256": "33de94ff937466037c9f7860e58f2a42db3f70870e909f8331a5e07a0b5ece21"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/observation-2/summary.json",
+      "bytes": 526,
+      "sha256": "7032198878c73969b9fcd64ce3937789898107cbe312da9a6282d284dbbd524d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/delivery-verification/summary.json",
+      "bytes": 563,
+      "sha256": "b30f3cbe847ecfff8bacedfbae7b5ffe24381ece5db9e607958eb2952fa42751"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n07/delivery-verification/deliverable.json",
+      "bytes": 3054,
+      "sha256": "2870927b4a832e80b3b78aed8538a214b55388155fb5fc1049e9133afaa86b76"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n04/response.json",
+      "bytes": 2238,
+      "sha256": "906b36e6d06e70c918bb4f9dd4464e564b2d6e9814f5037d6ed5fe301207a042"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n04/dispatch-1/after.json",
+      "bytes": 228,
+      "sha256": "68a4e3de12a72cb5f1a829e9d32c80e9af69b27d08482df696beba3f3573a7e6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n04/observation-1/summary.json",
+      "bytes": 564,
+      "sha256": "cf6f07defc4b693b8bfc2104fcb2748fee7c783fa6228cda71508d7602691139"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-sandbox-20261029/sandbox-n04/decisions/summary.json",
+      "bytes": 459,
+      "sha256": "0b2112de51024e023a84442854917888a13b492c31cae04c46a16023ad811294"
+    }
+  ]
+}

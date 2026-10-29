@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import socket
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -461,7 +462,13 @@ async def test_api_binds_original_port_before_creating_app_and_reports_startup_f
     listener.__enter__.return_value = listener
     if mode == "port_occupied":
         listener.bind.side_effect = OSError("synthetic port in use")
-    monkeypatch.setattr(runner, "socket", SimpleNamespace(socket=lambda: listener))
+    monkeypatch.setattr(
+        runner,
+        "socket",
+        SimpleNamespace(
+            socket=lambda: listener, SOL_SOCKET=socket.SOL_SOCKET, SO_REUSEADDR=socket.SO_REUSEADDR
+        ),
+    )
     app = Mock(return_value=Mock())
     monkeypatch.setattr(runner, "prepared_reference_app", app)
     config, server = Mock(), SimpleNamespace(serve=AsyncMock(), started=mode != "startup_failed")
@@ -479,6 +486,7 @@ async def test_api_binds_original_port_before_creating_app_and_reports_startup_f
         app.assert_not_called()
     else:
         app.assert_called_once()
+    listener.setsockopt.assert_called_once_with(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
 
 def test_role_lock_is_kernel_owned_and_released_without_trusting_a_stale_file(

@@ -215,7 +215,7 @@ def test_v14_complete_pre_edit_capture_keeps_its_original_identity_sequence(
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
 @pytest.mark.parametrize("repaired", [False, True])
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 def test_observation_prompts_keep_full_identity_schemas_and_requested_fields(
     role: str,
     repaired: bool,
@@ -319,7 +319,7 @@ def test_independent_p15_boundary_rejects_legal_shape_with_wrong_requested_ident
 
 
 @pytest.mark.parametrize("field", ["name", "input_variables"])
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 def test_only_exact_observation_definitions_select_request_view5(field: str, version: int) -> None:
     fixture, approved = bound_fixture(version=version)
     definition = acceptance_prompt_definition(version=version).model_copy(
@@ -347,7 +347,7 @@ def test_new_fact_wire_cannot_satisfy_a_different_pinned_request_view(
 
 
 @pytest.mark.parametrize("repaired", [False, True])
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 async def test_current_and_historical_observation_prompt_rebuild_is_read_only(
     monkeypatch: pytest.MonkeyPatch,
     repaired: bool,

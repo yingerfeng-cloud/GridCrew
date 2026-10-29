@@ -11,6 +11,7 @@ from tests.integration.test_m3_explicit_case_request_constraints import function
 from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
     _suite_statement_scope,
+    _use_0084_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -68,6 +69,8 @@ async def test_compact_prompt_roundtrip_preserves_function_metadata_and_triggers
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
+            current_head = await function_catalog(c)
+            await _use_0084_guard(c)
             head = await function_catalog(c)
             assert next(r for r in head[0] if r.proname == MIGRATION.FUNCTION).prosrc == (
                 MIGRATION.updated_body()
@@ -111,6 +114,6 @@ async def test_compact_prompt_roundtrip_preserves_function_metadata_and_triggers
                     )
             assert await function_catalog(c) == upgraded
             await c.rollback()
-            assert await function_catalog(c) == head
+            assert await function_catalog(c) == current_head
     finally:
         await engine.dispose()

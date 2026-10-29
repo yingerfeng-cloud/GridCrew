@@ -369,6 +369,7 @@ async def run_role(pack: ReferenceRuntimePackage, role: Role) -> None:
     else:
         port = pack.calibration.funding.intent.application.infrastructure.plan["ports"]["api"]
         with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             # An existing API keeps its port. This runner does not stop or replace it.
             listener.bind(("127.0.0.1", port))
             app = prepared_reference_app(settings, enabled=True)

@@ -28,7 +28,7 @@ from pydantic import ValidationError
 from sqlalchemy import and_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
 from gridcrew_persistence.models import Principal, TemporalDispatchRecord
 
@@ -100,14 +100,14 @@ class SqlEvaluationWorkflowIntents:
         self,
         sessions: async_sessionmaker[AsyncSession],
         *,
-        evaluation_scope: EvaluationDispatchScope | None = None,
+        evaluation_scope: DispatchScope | None = None,
     ) -> None:
         self.sessions = sessions
         self._evaluation_scope = evaluation_scope
 
     @classmethod
     def from_engine(
-        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+        cls, engine: AsyncEngine, *, evaluation_scope: DispatchScope | None = None
     ) -> "SqlEvaluationWorkflowIntents":
         return cls(
             async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope

@@ -32,6 +32,7 @@ from gridcrew_persistence.formal_task_start import (
     SqlFormalTaskStartQualification,
 )
 from gridcrew_persistence.registry import SqlRegistryStore
+from gridcrew_persistence.sandbox_task_start import SqlSandboxTaskStartQualification
 from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
@@ -39,6 +40,8 @@ from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalRe
 from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+
+from gridcrew_dispatcher.sandbox_factory import sandbox_task_service
 
 
 def publication_composition(
@@ -135,4 +138,10 @@ def task_start_qualification(
         sessions,
         evaluation,
         SqlFormalTaskStartQualification(sessions, authorization, execution, humans),
+        sandbox=SqlSandboxTaskStartQualification(
+            sessions,
+            sandbox_task_service(
+                settings, engine, authorization, registry, environments, catalog, humans
+            ),
+        ),
     )

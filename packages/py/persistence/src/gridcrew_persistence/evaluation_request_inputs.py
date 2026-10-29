@@ -147,8 +147,16 @@ async def required_evaluation_observations(
         if request.context.purpose == "evaluation":
             raise InvalidMutation("Evaluation observations require their actual Dataset request")
         return await _ordinary_observations(session, request, release, historical=historical)
-    if request.context.purpose != "evaluation":
+    if request.context.purpose not in {"evaluation", "sandbox"}:
         raise InvalidMutation("Evaluation observations require the actual evaluation purpose")
+    if request.context.purpose == "sandbox":
+        actual_task = await session.get(Task, request.context.owner_id, populate_existing=True)
+        if (
+            actual_task is None
+            or TaskAgentInputManifest.model_validate(actual_task.input_manifest).purpose
+            != request.context.purpose
+        ):
+            raise InvalidMutation("Source observations differ from the actual bound Task purpose")
     return required_source_observations(approved, request)
 
 
@@ -633,6 +641,17 @@ async def _approved(
         return None
     if (task.tenant_id, task.id) != (tenant, task_id):
         raise InvalidMutation("Evaluation request Task belongs to another tenant")
+    if isinstance(task.input_manifest, dict) and task.input_manifest.get("purpose") == "sandbox":
+        from gridcrew_persistence.sandbox_task_sources import approved_sandbox_request
+
+        manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
+        if reference != manifest.goal_input:
+            return None
+        approved = await approved_sandbox_request(session, task, historical=historical)
+        # As with an evaluation Dataset v1 below, canonical legacy bytes keep their
+        # established classifier/observation path. The sandbox copy graph was still
+        # independently verified above; a v2 request can never enter this branch.
+        return approved if approved.request_binding is not None else None
     assignments = list(
         (
             await session.scalars(

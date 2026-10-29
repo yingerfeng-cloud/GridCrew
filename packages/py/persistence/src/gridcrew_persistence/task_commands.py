@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.command_lock import lock_command
-from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope
 from gridcrew_persistence.models import (
     Approval,
     ApprovalDecision,
@@ -53,14 +53,14 @@ class SqlTaskCommandStore:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         *,
-        evaluation_scope: EvaluationDispatchScope | None = None,
+        evaluation_scope: DispatchScope | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._evaluation_scope = evaluation_scope
 
     @classmethod
     def from_engine(
-        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+        cls, engine: AsyncEngine, *, evaluation_scope: DispatchScope | None = None
     ) -> SqlTaskCommandStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope

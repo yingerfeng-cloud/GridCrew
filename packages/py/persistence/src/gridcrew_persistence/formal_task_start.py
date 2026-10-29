@@ -157,8 +157,11 @@ class SqlAssembledTaskStartQualification:
         sessions: async_sessionmaker[AsyncSession],
         evaluation: AssembledTaskStartQualification,
         formal: AssembledTaskStartQualification,
+        *,
+        sandbox: AssembledTaskStartQualification | None = None,
     ) -> None:
         self.sessions, self.evaluation, self.formal = sessions, evaluation, formal
+        self.sandbox = sandbox
 
     async def require_current(self, dispatch: StartDispatch) -> None:
         async with self.sessions() as session:
@@ -170,5 +173,7 @@ class SqlAssembledTaskStartQualification:
             await self.formal.require_current(dispatch)
         elif manifest.purpose == "evaluation":
             await self.evaluation.require_current(dispatch)
+        elif manifest.purpose == "sandbox" and self.sandbox is not None:
+            await self.sandbox.require_current(dispatch)
         else:
             raise InvalidMutation("Assembled Task has no supported server-bound execution purpose")

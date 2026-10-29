@@ -5,6 +5,7 @@ from uuid import UUID
 from gridcrew_application import (
     ActorContext,
     ArtifactService,
+    AuthenticationMethod,
     AuthorizationDenied,
     AuthorizationRequest,
     AuthorizationSubject,
@@ -30,21 +31,32 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.evaluation import SyntheticFixture
-from gridcrew_contracts.evaluation_datasets import EvaluationFixtureBinding
+from gridcrew_contracts.evaluation_datasets import (
+    EvaluationDatasetSnapshot,
+    EvaluationFixtureBinding,
+)
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
+from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
 from gridcrew_persistence.evaluation_request_inputs import (
     approved_evaluation_request,
     classify_task_model_input,
     evaluation_revision_source_bindings,
 )
-from gridcrew_persistence.models import ArtifactEvidenceLink, EmployeeRelease, Evidence, Task
+from gridcrew_persistence.models import (
+    ArtifactEvidenceLink,
+    EmployeeRelease,
+    Evidence,
+    Principal,
+    Task,
+)
 from gridcrew_persistence.selected_permissions import require_selected_permissions
 from gridcrew_persistence.source_read_models import ConnectorSourceRegistration
 
@@ -135,11 +147,22 @@ class SqlModelInputExportProof:
         if approved.case_goal is not None:
             if approved.case_goal != task.goal:
                 raise InvalidMutation("Synthetic case input is bound to a different Task goal")
+            if (
+                isinstance(task.input_manifest, dict)
+                and task.input_manifest.get("purpose") == "sandbox"
+            ):
+                await self._sandbox_originals(session, subject, request, task)
             return
         assert approved.fixture is not None
         fixture = await self._source_fixture(
             session, request, task, reference, source, approved.fixture
         )
+        if (
+            isinstance(task.input_manifest, dict)
+            and task.input_manifest.get("purpose") == "sandbox"
+        ):
+            await self._sandbox_originals(session, subject, request, task)
+            return
         identity = await session.scalar(
             select(ConnectorSourceRegistration.id)
             .join(
@@ -179,6 +202,98 @@ class SqlModelInputExportProof:
         )
         if actual.artifact != reference:
             raise InvalidMutation("Model source lineage points to another Artifact version")
+
+    async def _sandbox_originals(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallInputs | ModelCallRequest,
+        task: Task,
+    ) -> None:
+        """A copied Artifact retains its original Dataset lineage and current requester rights."""
+        from gridcrew_persistence.sandbox_task_sources import read_sandbox_task_binding
+
+        doc = await read_sandbox_task_binding(session, task)
+        original = await session.get(Principal, task.requester_principal_id, populate_existing=True)
+        if (
+            original is None
+            or original.status != "active"
+            or original.actor_type not in {"human", "service"}
+        ):
+            raise AuthorizationDenied("Sandbox original requester is unavailable")
+        requester = AuthorizationSubject(
+            original.id,
+            ActorType(original.actor_type),
+            AuthenticationMethod.TRUSTED_SYSTEM,
+            task.tenant_id,
+            "sandbox-original-export",
+            subject.correlation_id,
+            subject.trace_id,
+        )
+        pin = doc.request.dataset
+        parent = await session.get(EvaluationDataset, pin.dataset_id, populate_existing=True)
+        row = await session.get(
+            DatasetVersion, (task.tenant_id, pin.dataset_id, pin.version), populate_existing=True
+        )
+        if parent is None or row is None or row.checksum != pin.checksum:
+            raise InvalidMutation("Sandbox original Dataset changed before model export")
+        dataset = EvaluationDatasetSnapshot.model_validate(row.snapshot)
+        scope = ResourceScope(task.tenant_id, dataset.organization_id, dataset.workspace_id)
+        await self._authorize(
+            requester,
+            AuthorizationRequest(
+                Action.EVALUATION_READ.value,
+                "evaluation_dataset",
+                pin.dataset_id,
+                scope,
+            ),
+            ResourceAttributes(parent.owner_principal_id, parent.status),
+        )
+        workspace = await self._platform.get_workspace(requester, dataset.workspace_id)
+        fixtures = {fixture.artifact: fixture for fixture in dataset.fixtures}
+        corpus = [p.fixture for p in approved_model_payloads() if p.fixture is not None]
+        for index, copy in enumerate(doc.copies):
+            artifact = await self._artifacts.get_artifact(requester, copy.original.artifact_id)
+            if (
+                artifact.tenant_id,
+                artifact.organization_id,
+                artifact.workspace_id,
+                artifact.status,
+            ) != (task.tenant_id, dataset.organization_id, dataset.workspace_id, "active"):
+                raise InvalidMutation("Sandbox original is unavailable in its actual Dataset scope")
+            data = await self._artifacts.download_bounded(
+                requester,
+                copy.original.artifact_id,
+                copy.original.artifact_version,
+                max_bytes=65536,
+            )
+            if data.checksum != copy.original.checksum:
+                raise InvalidMutation("Sandbox original bytes changed before model export")
+            if index == 0:
+                continue
+            binding = fixtures.get(copy.original)
+            actual_fixtures = [
+                f
+                for f in corpus
+                if binding is not None
+                and (f.fixture_key, f.version, f.checksum)
+                == (binding.fixture_key, binding.source_version, binding.checksum)
+            ]
+            if binding is None or len(actual_fixtures) != 1:
+                raise InvalidMutation("Sandbox source has no exact original Dataset lineage")
+            actual = await self._sources.resolve(
+                requester,
+                workspace,
+                EvaluationFixtureBinding(
+                    fixture_key=binding.fixture_key,
+                    source_version=binding.source_version,
+                    source_registration_id=binding.source_registration_id,
+                ),
+                actual_fixtures[0],
+                verify_bytes=False,
+            )
+            if actual.artifact != copy.original:
+                raise InvalidMutation("Sandbox original source lineage differs before export")
 
     async def _source_fixture(
         self,

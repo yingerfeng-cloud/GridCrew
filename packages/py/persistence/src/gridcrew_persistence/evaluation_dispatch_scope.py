@@ -9,6 +9,7 @@ from sqlalchemy.sql.elements import ColumnElement, SQLColumnExpression
 
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
 from gridcrew_persistence.models import TaskCommand, TemporalDispatchRecord
+from gridcrew_persistence.sandbox_dispatch_scope import SandboxDispatchScope
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,3 +56,6 @@ class EvaluationDispatchScope:
                 )
             ),
         )
+
+
+type DispatchScope = EvaluationDispatchScope | SandboxDispatchScope

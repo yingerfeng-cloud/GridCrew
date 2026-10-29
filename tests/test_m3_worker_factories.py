@@ -7,6 +7,7 @@ from typing import cast
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
+import gridcrew_worker_tool.main as tool
 import pytest
 from gridcrew_api.registry_catalog import server_deployment_catalog
 from gridcrew_application import (
@@ -29,8 +30,8 @@ from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntent
 from gridcrew_persistence.formal_task_start import SqlAssembledTaskStartQualification
 from gridcrew_persistence.model_budget_models import ModelBudgetTaskBinding
 from gridcrew_persistence.models import Principal, Task, TemporalDispatchRecord
+from gridcrew_persistence.sandbox_dispatch_scope import SandboxDispatchScope
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
-from gridcrew_worker_tool import main as tool
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -90,23 +91,27 @@ async def test_reference_dispatch_refuses_nonlocal_or_non_m3_before_resource_cre
     configure.assert_not_called()
 
 
+@pytest.mark.parametrize("sandbox", [False, True])
 async def test_run_selection_cannot_implicitly_enable_reference_or_production_dispatch(
     monkeypatch: pytest.MonkeyPatch,
+    sandbox: bool,
 ) -> None:
     configure = Mock(side_effect=AssertionError("scope rejection must precede I/O"))
     monkeypatch.setattr(dispatcher, "configure_observability", configure)
-    scope = EvaluationDispatchScope(uuid4(), uuid4())
+    scope = SandboxDispatchScope(uuid4()) if sandbox else EvaluationDispatchScope(uuid4(), uuid4())
     with pytest.raises(InvalidMutation, match="explicit local M3"):
         await dispatcher.run_dispatcher(generated_settings(), evaluation_scope=scope)
     configure.assert_not_called()
 
 
+@pytest.mark.parametrize("sandbox", [False, True])
 async def test_same_selected_scope_reaches_all_three_original_transport_stores(
     monkeypatch: pytest.MonkeyPatch,
+    sandbox: bool,
 ) -> None:
     import asyncio
 
-    scope = EvaluationDispatchScope(uuid4(), uuid4())
+    scope = SandboxDispatchScope(uuid4()) if sandbox else EvaluationDispatchScope(uuid4(), uuid4())
     spies = []
     for cls in (SqlTemporalDispatchStore, SqlTaskCommandStore, SqlEvaluationWorkflowIntents):
         spy = Mock(wraps=cls.from_engine)
@@ -159,9 +164,11 @@ def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(
     telemetry.assert_not_called()
 
 
-def test_prepared_dispatch_passes_the_selected_Run_with_its_pinned_tenant(
+@pytest.mark.parametrize("selection", ["evaluation", "sandbox_all", "sandbox_task"])
+def test_prepared_dispatch_passes_the_selected_scope_with_its_pinned_tenant(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    selection: str,
 ) -> None:
     import asyncio
     from contextlib import contextmanager
@@ -190,8 +197,13 @@ def test_prepared_dispatch_passes_the_selected_Run_with_its_pinned_tenant(
                 "--plan",
                 str(tmp_path / "software.json"),
                 "--run",
-                "--evaluation-run-id",
-                str(run),
+                *(
+                    ["--evaluation-run-id", str(run)]
+                    if selection == "evaluation"
+                    else ["--sandbox-only"]
+                    if selection == "sandbox_all"
+                    else ["--sandbox-task-id", str(run)]
+                ),
                 "--batch-size",
                 "1",
                 "--poll-interval-seconds",
@@ -202,7 +214,12 @@ def test_prepared_dispatch_passes_the_selected_Run_with_its_pinned_tenant(
     )
     start.assert_awaited_once()
     assert start.await_args is not None
-    assert start.await_args.kwargs["evaluation_scope"] == EvaluationDispatchScope(tenant, run)
+    expected = (
+        EvaluationDispatchScope(tenant, run)
+        if selection == "evaluation"
+        else SandboxDispatchScope(tenant, run if selection == "sandbox_task" else None)
+    )
+    assert start.await_args.kwargs["evaluation_scope"] == expected
     assert start.await_args.kwargs["reference_inputs"] is True
     settings = start.await_args.args[0]
     assert settings.event_publisher_batch_size == 1
@@ -216,6 +233,8 @@ def test_prepared_dispatch_passes_the_selected_Run_with_its_pinned_tenant(
         ("--batch-size", "21"),
         ("--poll-interval-seconds", "0"),
         ("--evaluation-run-id", "invalid"),
+        ("--sandbox-task-id", "invalid"),
+        ("--sandbox-task-id", "00000000-0000-0000-0000-000000000000"),
         ("--evaluation-run-id", "00000000-0000-0000-0000-000000000000"),
     ],
 )

@@ -4,6 +4,7 @@ import { Alert, Button, Card, Descriptions, List, Select, Typography } from "ant
 import { useState } from "react";
 
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
+import { CandidateSandboxTest } from "./CandidateSandboxTest";
 import { EvaluationRuns } from "./EvaluationRuns";
 import { EvaluationComparison } from "./EvaluationComparison";
 import { PublicationFundingCheck } from "./PublicationFundingCheck";
@@ -168,6 +169,11 @@ export function CandidateHistory({
                   {current.receipt.snapshot.content.prohibited_goals?.join("；")}
                 </Descriptions.Item>
               </Descriptions>
+              <CandidateSandboxTest
+                principal={principal}
+                candidate={current.receipt}
+                actions={actions}
+              />
               <CandidateEvaluationPreview
                 key={`${principal.selected_tenant_id}:${principal.principal_id}:${current.receipt.release_id}:${current.receipt.checksum}`}
                 principal={principal}

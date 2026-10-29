@@ -51,10 +51,11 @@ from gridcrew_persistence import (
     create_database_engine,
 )
 from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
-from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope, EvaluationDispatchScope
 from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntents
 from gridcrew_persistence.formal_schedule_controls import compose_schedule_controls
 from gridcrew_persistence.observation import SqlExecutionObservationReader
+from gridcrew_persistence.sandbox_dispatch_scope import SandboxDispatchScope
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_COMPENSATE_ACTIVITY_NAME,
@@ -506,12 +507,13 @@ async def run_dispatcher(
     *,
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
-    evaluation_scope: EvaluationDispatchScope | None = None,
+    evaluation_scope: DispatchScope | None = None,
 ) -> None:
     if evaluation_scope is not None and (
-        not isinstance(evaluation_scope, EvaluationDispatchScope) or not reference_inputs
+        not isinstance(evaluation_scope, (EvaluationDispatchScope, SandboxDispatchScope))
+        or not reference_inputs
     ):
-        raise InvalidMutation("Evaluation selection requires explicit local M3 reference dispatch")
+        raise InvalidMutation("Scoped selection requires explicit local M3 reference dispatch")
     if type(reference_inputs) is not bool or (
         reference_inputs
         and (settings.runtime_profile != "m3" or settings.env.value not in {"development", "test"})
@@ -544,7 +546,7 @@ async def _run_dispatcher(
     *,
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
-    evaluation_scope: EvaluationDispatchScope | None = None,
+    evaluation_scope: DispatchScope | None = None,
 ) -> None:
     client = await Client.connect(
         settings.temporal_address,
@@ -649,7 +651,14 @@ async def _run_dispatcher(
         "temporal_dispatcher_started",
         extra={
             "evaluation_maximum_in_flight": EVALUATION_DISPATCH_POLICY.maximum_in_flight,
-            "evaluation_run_id": str(evaluation_scope.run_id) if evaluation_scope else None,
+            "evaluation_run_id": str(evaluation_scope.run_id)
+            if isinstance(evaluation_scope, EvaluationDispatchScope)
+            else None,
+            "sandbox_only": isinstance(evaluation_scope, SandboxDispatchScope),
+            "sandbox_task_id": str(evaluation_scope.task_id)
+            if isinstance(evaluation_scope, SandboxDispatchScope)
+            and evaluation_scope.task_id is not None
+            else None,
         },
     )
     try:
@@ -661,7 +670,7 @@ async def _run_dispatcher(
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
                 evaluations = await evaluation_service.run_once(worker_id)
-                # A selected evaluation cannot claim unrelated publication/Schedule work.
+                # Selected evaluation/sandbox Tasks cannot claim unrelated work.
                 published = schedules = schedule_states = None
                 if evaluation_scope is None:
                     published = await publication_service.run_once(worker_id)

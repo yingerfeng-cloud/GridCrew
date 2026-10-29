@@ -3773,6 +3773,54 @@
         "title": "CreateRuntimePolicyVersionRequest",
         "type": "object"
       },
+      "CreateSandboxTaskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_round_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+            "title": "Budget Round Key",
+            "type": "string"
+          },
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/SandboxDatasetPin"
+          },
+          "human_approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAgentHumanAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_checksum",
+          "dataset",
+          "case_id",
+          "budget_round_key",
+          "reason"
+        ],
+        "title": "CreateSandboxTaskRequest",
+        "type": "object"
+      },
       "CreateScheduleRequest": {
         "additionalProperties": false,
         "properties": {
@@ -14049,6 +14097,58 @@
           "checksum"
         ],
         "title": "RuntimePolicyVersionView",
+        "type": "object"
+      },
+      "SandboxDatasetPin": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version",
+          "checksum"
+        ],
+        "title": "SandboxDatasetPin",
+        "type": "object"
+      },
+      "SandboxTaskResult": {
+        "additionalProperties": false,
+        "properties": {
+          "counts_toward_evaluation": {
+            "const": false,
+            "default": false,
+            "title": "Counts Toward Evaluation",
+            "type": "boolean"
+          },
+          "purpose": {
+            "const": "sandbox",
+            "default": "sandbox",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "task": {
+            "$ref": "#/components/schemas/TaskView"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "title": "SandboxTaskResult",
         "type": "object"
       },
       "ScheduleBackfillRequest": {
@@ -26631,6 +26731,120 @@
         "summary": "Revoke",
         "tags": [
           "employee-activation"
+        ]
+      }
+    },
+    "/api/v1/employee-releases/{release_id}/sandbox-tasks": {
+      "post": {
+        "operationId": "start_candidate_sandbox_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Release Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSandboxTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxTaskResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "employee-sandbox"
         ]
       }
     },

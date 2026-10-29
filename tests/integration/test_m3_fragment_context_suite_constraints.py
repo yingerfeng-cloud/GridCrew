@@ -42,8 +42,34 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0084_guard(connection: AsyncConnection) -> None:
+    """Select the frozen 0084 guard only inside the caller's rollback transaction."""
+    latest = import_module("migrations.versions.0085_m3_sandbox_task")
+    previous = import_module("migrations.versions.0084_m3_compact_prompt_suite")
+    actual = await connection.scalar(
+        text("SELECT prosrc FROM pg_proc WHERE oid='gridcrew_suite_version_guard()'::regprocedure")
+    )
+    assert actual == latest.updated_body()
+    assert latest.original_body() == previous.updated_body()
+    await connection.exec_driver_sql(
+        HELPER.replacement_sql(latest.FUNCTION, actual, latest.original_body())
+    )
+
+
+async def _use_0083_guard(connection: AsyncConnection) -> None:
+    """Select historical 0083 without silently assuming it is the current head."""
+    await _use_0084_guard(connection)
+    latest = import_module("migrations.versions.0084_m3_compact_prompt_suite")
+    previous = import_module("migrations.versions.0083_m3_observation_window")
+    assert latest.original_body() == previous.updated_body()
+    await connection.exec_driver_sql(
+        HELPER.replacement_sql(latest.FUNCTION, latest.updated_body(), latest.original_body())
+    )
+
+
 async def _use_0082_guard(connection: AsyncConnection) -> None:
     """Select historical 0082 within the caller's rollback transaction."""
+    await _use_0083_guard(connection)
     latest = import_module("migrations.versions.0083_m3_observation_window")
     previous = import_module("migrations.versions.0082_m3_document_fact_prompt")
     actual = await connection.scalar(

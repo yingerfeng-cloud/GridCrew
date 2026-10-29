@@ -1095,6 +1095,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/employee-releases/{release_id}/sandbox-tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create */
+    post: operations["start_candidate_sandbox_task"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/evaluation-dataset-presets": {
     parameters: {
       query?: never;
@@ -4797,6 +4814,19 @@ export interface components {
         | components["schemas"]["PromptTemplateDefinition"];
       /** Expected Current Version */
       expected_current_version: number;
+      /** Reason */
+      reason: string;
+    };
+    /** CreateSandboxTaskRequest */
+    CreateSandboxTaskRequest: {
+      /** Budget Round Key */
+      budget_round_key: string;
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Case Id */
+      case_id: string;
+      dataset: components["schemas"]["SandboxDatasetPin"];
+      human_approval?: components["schemas"]["TaskAgentHumanAssignment"] | null;
       /** Reason */
       reason: string;
     };
@@ -9286,6 +9316,34 @@ export interface components {
       /** Checksum */
       checksum: string;
       snapshot: components["schemas"]["RuntimePolicySnapshot"];
+    };
+    /** SandboxDatasetPin */
+    SandboxDatasetPin: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Dataset Id
+       * Format: uuid
+       */
+      dataset_id: string;
+      /** Version */
+      version: number;
+    };
+    /** SandboxTaskResult */
+    SandboxTaskResult: {
+      /**
+       * Counts Toward Evaluation
+       * @default false
+       * @constant
+       */
+      counts_toward_evaluation: false;
+      /**
+       * Purpose
+       * @default sandbox
+       * @constant
+       */
+      purpose: "sandbox";
+      task: components["schemas"]["TaskView"];
     };
     /** ScheduleBackfillRequest */
     ScheduleBackfillRequest: {
@@ -17150,6 +17208,88 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EmployeeActivationReceipt"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  start_candidate_sandbox_task: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateSandboxTaskRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SandboxTaskResult"];
         };
       };
       /** @description Unauthorized */

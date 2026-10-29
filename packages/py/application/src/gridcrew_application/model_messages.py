@@ -53,6 +53,7 @@ from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V15,
     OBSERVATION_PROMPT_V16,
+    OBSERVATION_PROMPT_V17,
     observation_prompt,
     required_source_observations,
 )
@@ -173,6 +174,7 @@ ACCEPTANCE_PROMPT_V14 = ACCEPTANCE_PROMPT_V13.replace(
 )
 ACCEPTANCE_PROMPT_V15 = OBSERVATION_PROMPT_V15
 ACCEPTANCE_PROMPT_V16 = OBSERVATION_PROMPT_V16
+ACCEPTANCE_PROMPT_V17 = OBSERVATION_PROMPT_V17
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -182,6 +184,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V14,
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
+    ACCEPTANCE_PROMPT_V17,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -203,6 +206,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V14,
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
+    ACCEPTANCE_PROMPT_V17,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -230,6 +234,7 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         14,
         15,
         16,
+        17,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
@@ -475,6 +480,7 @@ class ModelMessageComposer:
             in (
                 ACCEPTANCE_PROMPT_V15,
                 ACCEPTANCE_PROMPT_V16,
+                ACCEPTANCE_PROMPT_V17,
             )
             and request_view_version != 5
         ):

@@ -9,7 +9,6 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 MIGRATION = import_module("migrations.versions.0084_m3_compact_prompt_suite")
 PREVIOUS = import_module("migrations.versions.0083_m3_observation_window")
@@ -27,7 +26,6 @@ def test_compact_prompt_appends_only_current_source_and_retains_every_old_guard_
     assert before == PREVIOUS.updated_body()
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
     assert MIGRATION.NEW_CODE == FROZEN_CODE != "0" * 64
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     addition = ",\n                    '" + MIGRATION.NEW_CODE + "'"
     assert MIGRATION.NEW_CODE not in before
     assert after.count(addition) == 1 and after.replace(addition, "", 1) == before
@@ -36,9 +34,8 @@ def test_compact_prompt_appends_only_current_source_and_retains_every_old_guard_
     assert set(re.findall(r"'[0-9a-f]{64}'", after)) - old_codes == {"'" + FROZEN_CODE + "'"}
     assert MIGRATION.__file__ is not None
     assert "gridcrew_application" not in Path(MIGRATION.__file__).read_text()
-    assert ScriptDirectory.from_config(Config(ROOT / "migrations/alembic.ini")).get_heads() == [
-        MIGRATION.revision
-    ]
+    script = ScriptDirectory.from_config(Config(ROOT / "migrations/alembic.ini"))
+    assert script.get_revision("0085_m3_sandbox_task").down_revision == MIGRATION.revision
 
 
 @pytest.mark.parametrize("downgrade", [False, True])

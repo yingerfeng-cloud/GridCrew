@@ -18,6 +18,7 @@ import { useRef, useState } from "react";
 import { GridCrewApiError } from "./api";
 import { CreateAssemblyEmployee } from "./CreateAssemblyEmployee";
 import { CandidateEvaluationPreview } from "./CandidateEvaluationPreview";
+import { CandidateSandboxTest } from "./CandidateSandboxTest";
 import { EvaluationRuns } from "./EvaluationRuns";
 import { PublicationFundingCheck } from "./PublicationFundingCheck";
 import { CandidateHistory } from "./CandidateHistory";
@@ -475,6 +476,13 @@ function DraftEditor({
                   </Descriptions.Item>
                 </Descriptions>
               </Card>
+            ) : null}
+            {build.data ? (
+              <CandidateSandboxTest
+                principal={principal}
+                candidate={build.data}
+                actions={actions}
+              />
             ) : null}
           </>
         ) : null}

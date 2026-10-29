@@ -21,6 +21,7 @@ from gridcrew_application.agent_decisions import (
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_call_identity import model_request_hash
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.registry import RegistryService
@@ -166,7 +167,7 @@ def test_requirements_reject_substituted_source_or_original_bytes(fault: str) ->
         required_source_observations(approved, f.m.request)
 
 
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_is_not(
     version: int,
 ) -> None:
@@ -185,7 +186,7 @@ async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_i
     assert "agent.request_observations_uncovered" not in STRUCTURAL_REASONS
 
 
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 async def test_new_profile_cannot_silently_drop_the_required_authority(version: int) -> None:
     f, _ = prepared(facts=True, version=version)
     assert observation_release(f.m.release)
@@ -198,10 +199,12 @@ async def test_new_profile_cannot_silently_drop_the_required_authority(version: 
 
 
 @pytest.mark.parametrize("duplicate", [True, False])
+@pytest.mark.parametrize("version", [16, 17])
 async def test_compact_prompt_does_not_accept_conflicting_or_metadata_source_fields(
     duplicate: bool,
+    version: int,
 ) -> None:
-    f, approved = prepared(facts=True, version=16)
+    f, approved = prepared(facts=True, version=version)
     wanted = required_source_observations(approved, f.m.request)
     step = f.decision["plan"][0]
     # The failed real output copied the complete argument and then referenced
@@ -225,10 +228,48 @@ async def test_compact_prompt_does_not_accept_conflicting_or_metadata_source_fie
         await check(f, wanted)
 
 
+async def test_v17_summary_only_output_is_rejected_without_filling_required_fields() -> None:
+    f, approved = prepared(facts=True, version=17)
+    f.decision = {"goal_summary": "只输出摘要", "rationale": "结构未完成"}
+    before = json.dumps(f.decision)
+    with pytest.raises(StructuredOutputError, match="schema_validation"):
+        await check(f, required_source_observations(approved, f.m.request))
+    assert json.dumps(f.decision) == before
+
+
+@pytest.mark.parametrize("disposition", ["execute", "request_input", "request_approval"])
+@pytest.mark.parametrize("omitted", [True, False])
+async def test_v17_never_supplies_a_missing_selected_skill_for_a_nonempty_plan(
+    disposition: str, omitted: bool
+) -> None:
+    f, approved = prepared(facts=True, version=17)
+    f.decision["disposition"] = disposition
+    if disposition != "execute":
+        f.decision["semantics"]["logical_skill_key"] = None
+    if disposition == "request_input":
+        f.decision["semantics"]["missing_input_keys"] = ["artifact_reference"]
+        f.decision["missing_inputs"] = [
+            {
+                "step_key": f.decision["plan"][0]["step_key"],
+                "parameter": "document",
+                "input_schema_checksum": "a" * 64,
+                "reason": "Malformed proposal software boundary",
+            }
+        ]
+    if omitted:
+        del f.decision["selected_skill"]
+    else:
+        f.decision["selected_skill"] = None
+    before = json.dumps(f.decision)
+    with pytest.raises(AgentDecisionError, match=r"agent\.selected_skill_not_planned"):
+        await check(f, required_source_observations(approved, f.m.request))
+    assert json.dumps(f.decision) == before
+
+
 @pytest.mark.parametrize(
     "fault", ["partial", "document", "version", "checksum", "disabled", "task", "revision"]
 )
-@pytest.mark.parametrize("version", [15, 16])
+@pytest.mark.parametrize("version", [15, 16, 17])
 async def test_validated_plan_still_needs_complete_same_source_and_current_context(
     fault: str,
     version: int,

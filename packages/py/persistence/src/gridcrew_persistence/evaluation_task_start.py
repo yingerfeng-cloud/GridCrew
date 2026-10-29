@@ -56,6 +56,10 @@ async def assembled_task_start_source(
         from gridcrew_persistence.formal_task_sources import formal_task_start_source
 
         return await formal_task_start_source(session, task, release)
+    if manifest.purpose == "sandbox":
+        from gridcrew_persistence.sandbox_task_sources import sandbox_task_start_source
+
+        return await sandbox_task_start_source(session, task, release)
     assignment = await session.scalar(
         select(EvaluationCaseTask).where(
             EvaluationCaseTask.tenant_id == task.tenant_id, EvaluationCaseTask.task_id == task.id

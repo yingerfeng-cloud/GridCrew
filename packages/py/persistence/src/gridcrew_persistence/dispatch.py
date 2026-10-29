@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.sql.selectable import FromClause
 
-from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope, EvaluationDispatchScope
 from gridcrew_persistence.evaluation_model_stop import (
     evaluation_model_unknown as _evaluation_unknown,
 )
@@ -44,10 +44,12 @@ from gridcrew_persistence.models import (
     Task,
     TaskInputArtifact,
     TemporalDispatchRecord,
+    Tenant,
     WorkflowExecutionChain,
     WorkflowExecutionRun,
     WorkflowWorkerBuildObservation,
 )
+from gridcrew_persistence.sandbox_dispatch_scope import SandboxDispatchScope
 from gridcrew_persistence.task_agent_preparation_facts import read_preparation
 from gridcrew_persistence.tasks import _resolve_creation_source
 
@@ -190,14 +192,14 @@ class SqlTemporalDispatchStore:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         *,
-        evaluation_scope: EvaluationDispatchScope | None = None,
+        evaluation_scope: DispatchScope | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._evaluation_scope = evaluation_scope
 
     @classmethod
     def from_engine(
-        cls, engine: AsyncEngine, *, evaluation_scope: EvaluationDispatchScope | None = None
+        cls, engine: AsyncEngine, *, evaluation_scope: DispatchScope | None = None
     ) -> SqlTemporalDispatchStore:
         return cls(
             async_sessionmaker(engine, expire_on_commit=False), evaluation_scope=evaluation_scope
@@ -285,7 +287,25 @@ class SqlTemporalDispatchStore:
             # configured for repeatable-read.
             await session.connection(execution_options={"isolation_level": "READ COMMITTED"})
             reservations: dict[tuple[UUID, UUID], set[UUID]] = {}
-            if self._evaluation_scope is not None:
+            sandbox_reserved: set[UUID] | None = None
+            sandbox_capacity: ColumnElement[bool] = true()
+            if isinstance(self._evaluation_scope, SandboxDispatchScope):
+                scoped_sandbox = self._evaluation_scope
+                # Exact-task and tenant-wide sandbox selectors share the same
+                # lock and bounded reservation pool; provenance is not a permit.
+                locked = await session.scalar(
+                    select(Tenant.id).where(Tenant.id == scoped_sandbox.tenant_id).with_for_update()
+                )
+                if locked is None:
+                    return ()
+                sandbox_reserved = await self._evaluation_in_flight(
+                    session, SandboxDispatchScope(scoped_sandbox.tenant_id)
+                )
+                if len(sandbox_reserved) >= scoped_sandbox.maximum_in_flight:
+                    # Keep expired/unknown existing reservations visible before
+                    # LIMIT, even when many older pending Tasks are queued.
+                    sandbox_capacity = TemporalDispatchRecord.target_id.in_(sandbox_reserved)
+            elif isinstance(self._evaluation_scope, EvaluationDispatchScope):
                 scoped = self._evaluation_scope
                 locked = await session.scalar(
                     select(EvaluationRun.id)
@@ -313,6 +333,7 @@ class SqlTemporalDispatchStore:
                     .where(
                         TemporalDispatchRecord.kind == "start",
                         _evaluation_candidate_capacity(),
+                        sandbox_capacity,
                         self._evaluation_scope.tasks(
                             TemporalDispatchRecord.tenant_id, TemporalDispatchRecord.target_id
                         )
@@ -363,7 +384,15 @@ class SqlTemporalDispatchStore:
                     if assigned_run is not None:
                         selected = EvaluationDispatchScope(record.tenant_id, assigned_run)
                 reserved = None
-                if selected is not None:
+                if isinstance(selected, SandboxDispatchScope):
+                    assert sandbox_reserved is not None
+                    reserved = sandbox_reserved
+                    if (
+                        record.target_id not in reserved
+                        and len(reserved) >= selected.maximum_in_flight
+                    ):
+                        continue
+                elif isinstance(selected, EvaluationDispatchScope):
                     key = (selected.tenant_id, selected.run_id)
                     if key not in reservations:
                         # A global claimer already holds a dispatch row. Never
@@ -477,9 +506,7 @@ class SqlTemporalDispatchStore:
             await session.flush()
             return tuple(claimed)
 
-    async def _evaluation_in_flight(
-        self, session: AsyncSession, scope: EvaluationDispatchScope
-    ) -> set[UUID]:
+    async def _evaluation_in_flight(self, session: AsyncSession, scope: DispatchScope) -> set[UUID]:
         """Read original start leases and trusted current Temporal terminal facts only."""
         return set(
             (

@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -31,6 +32,60 @@ from tests.fixtures.m3_input_rechecks import DeclaredHistoricalCounter, counter_
 from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 from tests.test_m3_role_v2_model_context import boundary, role_v2_fixture
+
+
+def fixed_history_send_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only the four positive V7/V8 history sends use this fixed software clock."""
+    from tests.fixtures.m3_model_sending import software_native_window
+
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> "FixedDatetime":
+            return cls(2026, 10, 29, 8, tzinfo=UTC)
+
+    for module in (
+        "tests.fixtures.m3_model_messages",
+        "tests.fixtures.m3_model_input_store",
+        "tests.fixtures.m3_model_observations",
+        "tests.fixtures.m3_model_observation_store",
+        "tests.fixtures.m3_agent_evidence_store",
+        "tests.fixtures.m3_evaluation_decisions",
+        "tests.fixtures.m3_evaluation_models",
+        "gridcrew_persistence.model_calls",
+        "gridcrew_persistence.model_invocation",
+        "gridcrew_persistence.model_execution",
+        "gridcrew_persistence.model_send_preparation",
+        "gridcrew_persistence.model_input_evidence",
+        "gridcrew_persistence.model_observations",
+        "gridcrew_persistence.model_observation_documents",
+        "gridcrew_persistence.agent_decision_evidence",
+        "gridcrew_persistence.model_repairs",
+        "gridcrew_persistence.evaluation_model_inputs",
+        "gridcrew_persistence.evaluation_decision_sources",
+        "gridcrew_application.model_sending",
+        "gridcrew_model_gateway.http_transport",
+    ):
+        monkeypatch.setattr(f"{module}.datetime", FixedDatetime)
+
+    def native_window(*args: Any, **kwargs: Any) -> Any:
+        window = software_native_window(*args, **kwargs)
+        started = FixedDatetime.now(UTC) - timedelta(seconds=3)
+        return window.model_copy(
+            update={
+                "scheduled_at": started - timedelta(seconds=1),
+                "started_at": started,
+                "schedule_deadline": started - timedelta(seconds=1) + timedelta(seconds=180),
+                "start_deadline": started + timedelta(seconds=90),
+            }
+        )
+
+    for module in (
+        "tests.fixtures.m3_model_sending",
+        "tests.fixtures.m3_model_input_store",
+        "tests.fixtures.m3_agent_evidence_store",
+        "tests.fixtures.m3_cognitive_invocation",
+    ):
+        monkeypatch.setattr(f"{module}.software_native_window", native_window)
 
 
 @pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6, 7])
@@ -408,8 +463,10 @@ async def test_v7_role2_history_and_bounded_repair_reconstruct_without_rewriting
 ) -> None:
     from tests.fixtures.m3_evaluation_messages import EvaluationMessageFixture
 
+    fixed_history_send_clock(monkeypatch)
     monkeypatch.setattr(
-        "tests.fixtures.m3_agent_evidence_store.DecisionFixture", prompt_v7_role_fixture
+        "tests.fixtures.m3_agent_evidence_store.DecisionFixture",
+        lambda: prompt_v7_role_fixture(automatic_seconds=300),
     )
     f = await EvaluationMessageFixture.create_messages(
         monkeypatch, estimated_inputs=True, repair=repair
@@ -714,8 +771,10 @@ async def test_v8_history_and_same_bounded_structural_repair_reconstruct_exactly
 ) -> None:
     from tests.fixtures.m3_evaluation_messages import EvaluationMessageFixture
 
+    fixed_history_send_clock(monkeypatch)
     monkeypatch.setattr(
-        "tests.fixtures.m3_agent_evidence_store.DecisionFixture", prompt_v8_role_fixture
+        "tests.fixtures.m3_agent_evidence_store.DecisionFixture",
+        lambda: prompt_v8_role_fixture(automatic_seconds=300),
     )
     f = await EvaluationMessageFixture.create_messages(
         monkeypatch, estimated_inputs=True, repair=repair
