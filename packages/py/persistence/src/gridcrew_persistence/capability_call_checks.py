@@ -55,6 +55,8 @@ class CheckedCapabilityCall:
     release_checksum: str
     parameter_checksum: str
     timeout_seconds: int
+    # Registry governance before a concrete environment narrows the Tool/HTTP cap.
+    governance_timeout_seconds: int
     environment: AssetVersionContract | None = None
 
 
@@ -133,6 +135,7 @@ class SqlCapabilityCallChecks:
             parent.release_checksum,
             payload_checksum(parameters.model_dump(mode="json")),
             parent.timeout_seconds,
+            parent.governance_timeout_seconds,
             parent.environment,
         )
 
@@ -292,7 +295,8 @@ class SqlCapabilityCallChecks:
 
         await load(request.step.capability)
         environment = None
-        timeout = min(rule.timeout_seconds for rule in governance)
+        governance_timeout = min(rule.timeout_seconds for rule in governance)
+        timeout = governance_timeout
         if isinstance(parameters, FileInspectionInput):
             if parameters.artifact not in request.decision.inputs.input_references:
                 raise InvalidMutation(
@@ -440,5 +444,6 @@ class SqlCapabilityCallChecks:
             c.release.checksum,
             payload_checksum(parameters.model_dump(mode="json")),
             timeout,
+            governance_timeout,
             environment,
         )

@@ -37,6 +37,13 @@ class ModelTargetInventory:
         return self._settings.calls_enabled
 
     @property
+    def openai_proxy_url(self) -> str | None:
+        """Non-secret route of this exact loaded snapshot; legacy providers remain direct."""
+        return (
+            self._settings.openai_proxy_url if self._settings.primary_provider == "openai" else None
+        )
+
+    @property
     def primary_target_key(self) -> str:
         if self._settings.primary_provider == "openai":
             return OPENAI_TARGET_KEY

@@ -231,7 +231,13 @@ def calibration_runtime(
         encode_calibration_payload,
         observe_calibration,
     )
-    sender = CalibrationSender(store, CalibrationHttpTransport(), credentials)
+    proxy_url = inventory.openai_proxy_url
+    transport = (
+        CalibrationHttpTransport(openai_proxy_url=proxy_url)
+        if proxy_url is not None
+        else CalibrationHttpTransport()
+    )
+    sender = CalibrationSender(store, transport, credentials)
     return CalibrationRuntime(
         plan, switch, store, CalibrationActivities(plan, store, sender), inventory
     )

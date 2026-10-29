@@ -182,16 +182,35 @@ class _ResponseRejected(Exception):
     pass
 
 
+def validate_openai_proxy_url(value: str | None) -> str | None:
+    """Only the explicitly configured, observed loopback HTTP tunnel is allowed."""
+    if value is not None and (type(value) is not str or value != "http://127.0.0.1:15236"):
+        raise ModelTransportInputError("approved_openai_loopback_http_proxy_required")
+    return value
+
+
+def create_model_http_transport(
+    profile: str, openai_proxy_url: str | None
+) -> httpx.AsyncHTTPTransport:
+    """Preserve legacy direct constructor shape; route only the exact OpenAI profile."""
+    proxy_url = validate_openai_proxy_url(openai_proxy_url)
+    if profile == "openai_global_chat_v1" and proxy_url is not None:
+        return httpx.AsyncHTTPTransport(retries=0, verify=True, trust_env=False, proxy=proxy_url)
+    return httpx.AsyncHTTPTransport(retries=0, verify=True, trust_env=False)
+
+
 class HttpModelTransport:
     def __init__(
         self,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         estimated_inputs_enabled: bool = False,
+        openai_proxy_url: str | None = None,
     ) -> None:
         # Injection is for adapter tests only; production owns its non-retrying TLS transport.
         self._transport = transport
         self._estimated_inputs_enabled = estimated_inputs_enabled
+        self._openai_proxy_url = validate_openai_proxy_url(openai_proxy_url)
 
     def validate(self, prepared: PreparedModelExchange | PreparedEstimatedModelExchange) -> None:
         _body(prepared, estimated_inputs_enabled=self._estimated_inputs_enabled)
@@ -262,7 +281,9 @@ class HttpModelTransport:
             async with asyncio.timeout(remaining):
                 async with httpx.AsyncClient(
                     transport=self._transport
-                    or httpx.AsyncHTTPTransport(retries=0, verify=True, trust_env=False),
+                    or create_model_http_transport(
+                        prepared.target.provider_profile, self._openai_proxy_url
+                    ),
                     timeout=httpx.Timeout(remaining, connect=min(5.0, remaining)),
                     follow_redirects=False,
                     trust_env=False,

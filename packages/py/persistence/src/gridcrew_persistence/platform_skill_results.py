@@ -342,7 +342,7 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
 
     async def execution_timeout(self, request: TaskAgentStepRequest) -> int:
         checked, _ = await self._check(_request(request))
-        return checked.timeout_seconds
+        return checked.governance_timeout_seconds
 
     async def prepare(self, request: TaskAgentStepRequest) -> TaskAgentNestedToolRequest:
         request = _request(request)

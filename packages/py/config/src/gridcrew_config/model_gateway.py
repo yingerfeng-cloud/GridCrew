@@ -57,6 +57,8 @@ class ModelGatewaySettings(BaseSettings):
     primary_provider: Literal["bailian", "openai"] = "bailian"
     openai_base_url: Literal["https://api.openai.com/v1"] = OPENAI_BASE_URL
     openai_model: Literal["gpt-6.1-terra"] = "gpt-6.1-terra"
+    # Opt-in to the observed OS-owned HTTP loopback proxy. Never discover or trust ambient proxies.
+    openai_proxy_url: Literal["http://127.0.0.1:15236"] | None = None
     openai_api_key: SecretStr | None = Field(
         default=None, repr=False, exclude=True, validation_alias="OPENAI_API_KEY"
     )
@@ -164,6 +166,7 @@ class ModelGatewaySettings(BaseSettings):
                 "base_url": self.openai_base_url,
                 "model": self.openai_model,
                 "credential_ref": OPENAI_CREDENTIAL_REF,
+                "proxy_url": self.openai_proxy_url,
                 "credential_present": self.openai_api_key is not None,
                 "price_version": self.openai_price_version,
             }

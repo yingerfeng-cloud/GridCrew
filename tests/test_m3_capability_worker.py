@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
+from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_domain import ActorType
 from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
@@ -94,6 +95,33 @@ async def test_host_returns_finite_errors_without_private_exception_text(
         await service.execute_step(cast(TaskAgentStepRequest, None))
     assert result.value.type == kind and result.value.non_retryable is not retry
     assert "synthetic.private" not in str(result.value)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        InvalidMutation("synthetic.private"),
+        ModelExecutionProofRejected("synthetic.private"),
+        ValueError("synthetic.private"),
+        TimeoutError("synthetic.private"),
+    ],
+)
+async def test_generic_rejection_logs_only_fixed_event_and_exception_class(
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+) -> None:
+    service, executor, _ = host(monkeypatch)
+    logger = Mock()
+    monkeypatch.setattr("gridcrew_worker_tool.capability_activities.logger", logger)
+    executor.execute.side_effect = error
+    with pytest.raises(ApplicationError) as caught:
+        await service.execute_step(cast(TaskAgentStepRequest, None))
+    assert caught.value.type == "GridCrewInvalidTaskFact" and caught.value.non_retryable is True
+    logger.warning.assert_called_once_with(
+        "capability_step_rejected", error_type=type(error).__name__
+    )
+    assert "synthetic.private" not in repr(logger.mock_calls) + str(caught.value)
+    assert caught.value.__cause__ is None
 
 
 def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_handlers(

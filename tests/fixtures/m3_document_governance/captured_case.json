@@ -4,6 +4,10 @@
     "scope": "Captured typed step/parameters and public immutable governance; unrelated release roots removed.",
     "limits": "SQL, IAM and environment ports are isolated. This fixture does not establish historical first failure, live authorization or native admission. Protected environment target and credentials are excluded."
   },
+  "protected_target_observation": {
+    "scope": "Read-only metadata from the frozen M3 document environment v3; no credential value or endpoint included.",
+    "request_timeout_seconds": 10
+  },
   "request": {
     "decision": {
       "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",

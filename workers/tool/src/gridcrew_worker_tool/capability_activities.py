@@ -10,6 +10,7 @@ from gridcrew_application.task_document_tools import DocumentToolDispatchPending
 from gridcrew_application.task_file_tools import FileToolDispatchPending
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
+from gridcrew_observability import get_logger
 from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
 from gridcrew_tool_gateway.document_connector import ConnectorReadError
@@ -18,6 +19,8 @@ from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
 from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
+
+logger = get_logger(__name__)
 
 
 class TaskCapabilityActivities:
@@ -94,7 +97,8 @@ class TaskCapabilityActivities:
                 type="GridCrewAuthorizationDenied",
                 non_retryable=True,
             ) from None
-        except (InvalidMutation, ModelExecutionProofRejected, ValueError, TimeoutError):
+        except (InvalidMutation, ModelExecutionProofRejected, ValueError, TimeoutError) as error:
+            logger.warning("capability_step_rejected", error_type=type(error).__name__)
             raise ApplicationError(
                 "Capability context, facts or limits rejected the step",
                 type="GridCrewInvalidTaskFact",

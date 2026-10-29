@@ -2,19 +2,22 @@
 
 SQL, IAM and environment services are isolated ports. These tests establish the
 action/resource mismatch, not historical first failure, authorization or native proof.
-The public environment View omits its protected target; 60 seconds is a port fixture.
+The public environment View omits its protected target; its observed non-secret
+10-second request cap is retained separately. SQL/IAM/native ports remain isolated.
 """
 
+import asyncio
 import json
 from copy import deepcopy
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from unittest.mock import AsyncMock
 from uuid import UUID
 
 import pytest
-from gridcrew_application import AuthenticationMethod, InvalidMutation
+from gridcrew_application import AuthenticationMethod, AuthorizationDenied, InvalidMutation
 from gridcrew_application.authoring import VersionedObjectRecord
 from gridcrew_application.registry import version_from_snapshot
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
@@ -26,6 +29,14 @@ from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import RegistryVersion
 from gridcrew_persistence import capability_call_checks
+from gridcrew_persistence.document_fact_skill_results import SqlDocumentFactSkillResults
+from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
+from gridcrew_persistence.model_execution import _binding
+from gridcrew_persistence.models import Task
+from gridcrew_persistence.platform_skill_results import _SqlPlatformSkillResults
+from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
+from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
+from sqlalchemy.ext.asyncio import AsyncSession
 
 FIXTURE = Path(__file__).parent / "fixtures/m3_document_governance/captured_case.json"
 
@@ -130,7 +141,11 @@ def _case(*, revised: bool) -> SimpleNamespace:
                         environment_view["connector"]["reference"]
                     )
                 ),
-                target=SimpleNamespace(request_timeout_seconds=60),
+                target=SimpleNamespace(
+                    request_timeout_seconds=fixture["protected_target_observation"][
+                        "request_timeout_seconds"
+                    ]
+                ),
             )
         ),
     )
@@ -208,4 +223,62 @@ async def test_revised_document_graph_requires_its_concrete_connector_action(
     assert "artifact:read" not in {target.action for target, _ in targets}
     assert result.parameters == case.parameters
     assert result.capability.version == 3 and result.environment.version == 3
+    assert result.timeout_seconds == 10 and result.governance_timeout_seconds == 60
+    # The actual Skill timeout accessor uses governance; the Tool cap remains 10.
+    skills = cast(
+        SqlDocumentFactSkillResults, SimpleNamespace(_check=AsyncMock(return_value=(result, None)))
+    )
+    assert await _SqlPlatformSkillResults.execution_timeout(skills, case.request) == 60
     assert permissions.await_count > 0
+
+
+@pytest.mark.parametrize("error", [AuthorizationDenied("denied"), asyncio.CancelledError()])
+async def test_separate_skill_budget_never_bypasses_permission_or_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+    error: BaseException,
+) -> None:
+    case = _case(revised=True)
+    permissions = AsyncMock(side_effect=error)
+    final = AsyncMock(return_value=case.actor)
+    monkeypatch.setattr(capability_call_checks, "require_selected_permissions", permissions)
+    monkeypatch.setattr(capability_call_checks, "require_current_actions", final)
+    with pytest.raises(type(error)):
+        await case.checks._current(case.session, case.request, case.parameters)
+    final.assert_not_awaited()
+
+
+async def test_document_skill_whole_governance_cap_still_cancels_before_nested_tool() -> None:
+    entered = asyncio.Event()
+
+    async def wait(*_args: object) -> None:
+        entered.set()
+        await asyncio.Event().wait()
+
+    # A short explicit port budget tests cancellation without sleeping 60 seconds.
+    skills = cast(
+        SqlDocumentFactSkillResults,
+        SimpleNamespace(
+            execution_timeout=AsyncMock(return_value=0.01),
+            reuse=AsyncMock(side_effect=wait),
+            prepare=AsyncMock(),
+        ),
+    )
+    gateway = SimpleNamespace(execute_and_publish=AsyncMock())
+    executor = TaskDocumentFactSkillExecutor(
+        skills, cast(TaskDocumentReadGateway, gateway), cast(SqlDocumentToolResults, None)
+    )
+    with pytest.raises(TimeoutError):
+        await executor.execute(_case(revised=True).request)
+    assert entered.is_set()
+    gateway.execute_and_publish.assert_not_awaited()
+
+
+async def test_separate_governance_budget_never_extends_the_original_task_deadline() -> None:
+    case = _case(revised=True)
+    request = case.request.decision.inputs.model_copy(
+        update={"deadline": datetime.now(UTC) - timedelta(seconds=1)}
+    )
+    session = SimpleNamespace(get=AsyncMock())
+    with pytest.raises(InvalidMutation, match="current concrete Task and deadline"):
+        await _binding(cast(AsyncSession, session), cast(Task, None), request, "reuse")
+    session.get.assert_not_awaited()

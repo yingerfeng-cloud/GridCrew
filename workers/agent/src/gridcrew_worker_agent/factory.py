@@ -387,6 +387,17 @@ def _compose_cognitive_activities(
         ),
         usage_limits=usage_limits,
     )
+    proxy_url = bindings.inventory.openai_proxy_url
+    if proxy_url is None:
+        transport = (
+            HttpModelTransport(estimated_inputs_enabled=True)
+            if reference_inputs
+            else HttpModelTransport()
+        )
+    else:
+        transport = HttpModelTransport(
+            estimated_inputs_enabled=reference_inputs, openai_proxy_url=proxy_url
+        )
     gateway = JournaledModelGateway(
         SqlModelInvocationStore(
             sessions,
@@ -400,18 +411,7 @@ def _compose_cognitive_activities(
         JournaledModelSender(
             send_preparation,
             journal,
-            ObservedModelTransport(
-                HttpModelTransport(estimated_inputs_enabled=True)
-                if reference_inputs
-                else HttpModelTransport(),
-                telemetry,
-            )
-            if telemetry is not None
-            else (
-                HttpModelTransport(estimated_inputs_enabled=True)
-                if reference_inputs
-                else HttpModelTransport()
-            ),
+            ObservedModelTransport(transport, telemetry) if telemetry is not None else transport,
             observations,
             inputs,
         ),

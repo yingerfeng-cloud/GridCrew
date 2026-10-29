@@ -20,6 +20,10 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from pydantic import SecretStr
 
 from gridcrew_model_gateway.chat_reply import decode_chat_reply
+from gridcrew_model_gateway.http_transport import (
+    create_model_http_transport,
+    validate_openai_proxy_url,
+)
 
 
 def calibration_target(plan: CalibrationPlan, probe: CalibrationProbe) -> ModelTargetDescriptor:
@@ -113,8 +117,14 @@ def encode_calibration_payload(plan: CalibrationPlan, probe: CalibrationProbe) -
 
 
 class CalibrationHttpTransport:
-    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        openai_proxy_url: str | None = None,
+    ) -> None:
         self._transport = transport
+        self._openai_proxy_url = validate_openai_proxy_url(openai_proxy_url)
 
     def validate(
         self, plan: CalibrationPlan, probe: CalibrationProbe, credential: SecretStr
@@ -158,11 +168,7 @@ class CalibrationHttpTransport:
                 asyncio.timeout(remaining),
                 httpx.AsyncClient(
                     transport=self._transport
-                    or httpx.AsyncHTTPTransport(
-                        retries=0,
-                        verify=True,
-                        trust_env=False,
-                    ),
+                    or create_model_http_transport(target.provider_profile, self._openai_proxy_url),
                     timeout=httpx.Timeout(remaining, connect=min(5.0, remaining)),
                     follow_redirects=False,
                     trust_env=False,
