@@ -637,7 +637,7 @@ async def _run_dispatcher(
     observation_task = asyncio.create_task(
         observe_execution(
             ExecutionObserver(
-                SqlExecutionObservationReader(engine),
+                SqlExecutionObservationReader(engine, evaluation_scope=evaluation_scope),
                 client,
                 max_runs=settings.execution_observation_max_runs,
                 max_schedules=settings.execution_observation_max_schedules,

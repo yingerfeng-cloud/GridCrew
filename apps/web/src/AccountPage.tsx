@@ -41,7 +41,7 @@ export function AccountPage() {
     return (
       <main id="main-content" className="account-page">
         <Card className="account-card">
-          <Text className="eyebrow">M1 IDENTITY BOUNDARY</Text>
+          <Text className="eyebrow">组织身份登录</Text>
           <Title level={1}>进入 GridCrew</Title>
           <Paragraph>使用组织身份登录。浏览器不会保存 OIDC Token。</Paragraph>
           <Button type="primary" size="large" onClick={() => window.location.assign(loginUrl())}>
@@ -68,13 +68,12 @@ export function AccountPage() {
 
   return (
     <main id="main-content" className="platform-page">
-      <Card className="account-card">
-        <Text className="eyebrow">AUTHENTICATED PRINCIPAL</Text>
-        <Title level={1}>{principal.data.display_name}</Title>
-        <Paragraph type="secondary">
-          {principal.data.actor_type} · {principal.data.principal_id}
-        </Paragraph>
-        <Space orientation="vertical" size="large" className="account-controls">
+      <section className="session-bar" aria-label="当前登录与租户">
+        <div className="session-identity">
+          <Text strong>{principal.data.display_name}</Text>
+          <Text type="secondary">已通过组织身份登录</Text>
+        </div>
+        <Space wrap className="session-controls">
           <label htmlFor="tenant-select">
             <Text strong>当前租户</Text>
           </label>
@@ -97,8 +96,11 @@ export function AccountPage() {
             退出登录
           </Button>
         </Space>
-      </Card>
-      <PlatformWorkspace principal={principal.data} />
+      </section>
+      <PlatformWorkspace
+        key={`${principal.data.principal_id}:${principal.data.selected_tenant_id}`}
+        principal={principal.data}
+      />
     </main>
   );
 }

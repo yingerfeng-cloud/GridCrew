@@ -277,6 +277,7 @@ function SandboxSession({ principal, candidate, actions }: Props) {
             ) : null}
             <Select
               aria-label="单次测试案例"
+              showSearch={{ optionFilterProp: "label" }}
               placeholder="选择一个固定案例"
               value={caseId}
               disabled={locked || !cases.length}

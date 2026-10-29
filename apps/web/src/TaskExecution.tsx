@@ -26,7 +26,7 @@ import {
   listArtifactVersions,
   listArtifacts,
   listEmployeeReleases,
-  listTasks,
+  listTaskPage,
   listUsers,
   listWorkspaces,
   requestTaskCancel,
@@ -61,9 +61,16 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
   const [requireApproval, setRequireApproval] = useState(false);
   const [approverId, setApproverId] = useState<string>();
   const [taskId, setTaskId] = useState<string>();
+  const [taskLookup, setTaskLookup] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [cancelCommandId, setCancelCommandId] = useState<string>();
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string>();
+
+  function chooseTask(value: string) {
+    setTaskId(value);
+    setCancelCommandId(undefined);
+    setSelectedEvidenceId(undefined);
+  }
 
   const workspaces = useQuery({
     queryKey: ["workspaces", tenantId],
@@ -90,9 +97,11 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
     queryFn: listUsers,
     enabled: !!tenantId && requireApproval,
   });
-  const tasks = useQuery({
-    queryKey: ["tasks", tenantId],
-    queryFn: listTasks,
+  const tasks = useInfiniteQuery({
+    queryKey: ["tasks", tenantId, "pages", principal.principal_id],
+    queryFn: ({ pageParam }) => listTaskPage(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
     enabled: !!tenantId,
   });
   const task = useQuery({
@@ -357,18 +366,42 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
             {tasks.isError ? <Alert type="error" title={tasks.error.message} /> : null}
             <Select
               aria-label="查看正式任务"
+              showSearch={{ optionFilterProp: "label" }}
               placeholder="选择可见任务"
               value={taskId}
-              options={(tasks.data?.items ?? []).map((item) => ({
+              options={(tasks.data?.pages.flatMap((page) => page.items) ?? []).map((item) => ({
                 value: item.id,
                 label: `${item.business_key} · ${item.goal}`,
               }))}
-              onChange={(value) => {
-                setTaskId(value);
-                setCancelCommandId(undefined);
-                setSelectedEvidenceId(undefined);
-              }}
+              onChange={chooseTask}
             />
+            <Text type="secondary">
+              已加载 {tasks.data?.pages.reduce((count, page) => count + page.items.length, 0) ?? 0}/{" "}
+              {tasks.data?.pages[0]?.total ?? "未知"} 条可见任务，搜索范围为已加载记录。
+            </Text>
+            {tasks.hasNextPage ? (
+              <Button loading={tasks.isFetchingNextPage} onClick={() => void tasks.fetchNextPage()}>
+                加载更多可见任务
+              </Button>
+            ) : null}
+            <Space.Compact style={{ width: "100%" }}>
+              <Input
+                aria-label="按 ID 查找任务"
+                placeholder="或输入已知任务 ID"
+                value={taskLookup}
+                onChange={(event) => setTaskLookup(event.target.value)}
+              />
+              <Button
+                disabled={
+                  !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+                    taskLookup.trim(),
+                  )
+                }
+                onClick={() => chooseTask(taskLookup.trim())}
+              >
+                按 ID 查询
+              </Button>
+            </Space.Compact>
             <Button
               onClick={() => {
                 void queryClient.invalidateQueries({ queryKey: ["tasks", tenantId] });
@@ -425,7 +458,8 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
                 renderItem={(run) => (
                   <List.Item>
                     <Text>
-                      第 {run.run_generation} 代 · {run.run_id} · {run.close_status ?? "运行中"}
+                      第 {run.run_generation} 代 · {run.run_id} ·{" "}
+                      {run.close_status ?? "关闭状态尚未核验"}
                     </Text>
                   </List.Item>
                 )}

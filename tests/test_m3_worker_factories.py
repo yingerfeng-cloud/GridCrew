@@ -30,6 +30,7 @@ from gridcrew_persistence.evaluation_workflow import SqlEvaluationWorkflowIntent
 from gridcrew_persistence.formal_task_start import SqlAssembledTaskStartQualification
 from gridcrew_persistence.model_budget_models import ModelBudgetTaskBinding
 from gridcrew_persistence.models import Principal, Task, TemporalDispatchRecord
+from gridcrew_persistence.observation import SqlExecutionObservationReader
 from gridcrew_persistence.sandbox_dispatch_scope import SandboxDispatchScope
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -113,6 +114,8 @@ async def test_same_selected_scope_reaches_all_three_original_transport_stores(
 
     scope = SandboxDispatchScope(uuid4()) if sandbox else EvaluationDispatchScope(uuid4(), uuid4())
     spies = []
+    observation = Mock(wraps=SqlExecutionObservationReader)
+    monkeypatch.setattr(dispatcher, "SqlExecutionObservationReader", observation)
     for cls in (SqlTemporalDispatchStore, SqlTaskCommandStore, SqlEvaluationWorkflowIntents):
         spy = Mock(wraps=cls.from_engine)
         monkeypatch.setattr(cls, "from_engine", spy)
@@ -131,6 +134,7 @@ async def test_same_selected_scope_reaches_all_three_original_transport_stores(
     )
     for spy in spies:
         assert any(call.kwargs.get("evaluation_scope") == scope for call in spy.call_args_list)
+    observation.assert_called_once_with(None, evaluation_scope=scope)
 
 
 def test_prepared_dispatcher_review_does_not_open_telemetry_or_start_transport(

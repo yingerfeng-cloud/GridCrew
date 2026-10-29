@@ -403,36 +403,43 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: /重\s*试/ })).toBeInTheDocument();
   });
 
-  it("renders the M0-specific not found page", async () => {
+  it("returns to the employee workspace from an unknown page", async () => {
     installSuccessfulApi();
     window.history.pushState({}, "", "/not-a-page");
     render(<App />);
 
     await waitFor(() => expect(screen.getByText("页面不存在")).toBeInTheDocument());
-    expect(screen.getByText("当前 M1 提供身份入口与平台健康工作台。")).toBeInTheDocument();
+    expect(screen.getByText("请返回员工工作台或检查访问地址。")).toBeInTheDocument();
   });
 
   it("shows the authenticated principal and database-backed tenant", async () => {
-    installSuccessfulApi();
-    window.history.pushState({}, "", "/account");
+    const fetchMock = installSuccessfulApi();
+    window.history.pushState({}, "", "/account?view=operations");
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: "Local Admin" })).toBeInTheDocument();
+    expect(await screen.findByText("Local Admin")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "当前租户" })).toBeInTheDocument();
     expect(screen.getByText("GridCrew Local")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "退出登录" })).toBeInTheDocument();
     expect(await screen.findByText("运行中心")).toBeInTheDocument();
     expect(screen.getByText("日报空间")).toBeInTheDocument();
-    expect(screen.getByText("真实日报 · daily-report")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "成果与证据" }));
+    expect(await screen.findByText("真实日报 · daily-report")).toBeInTheDocument();
     expect(screen.getByText(/report.json/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "任务与审批" }));
     expect(await screen.findByText("任务补参与审批")).toBeInTheDocument();
     expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
     expect(screen.queryByText(/命令被接收不代表业务已完成/)).not.toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.every(
+        ([, init]) => (init as RequestInit | undefined)?.method !== "POST",
+      ),
+    ).toBe(true);
   });
 
   it("submits a human approval with CSRF and displays a separate final receipt", async () => {
     const fetchMock = installSuccessfulApi();
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
     expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
@@ -471,7 +478,7 @@ describe("App", () => {
       return successful(input, init);
     });
     vi.stubGlobal("fetch", fetchMock);
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
     await screen.findByText(`任务 ${taskId} · 第 1 轮`);
     const reason = screen.getByRole("textbox", { name: "审批原因" });
@@ -503,7 +510,7 @@ describe("App", () => {
 
   it("submits a pending input revision with CSRF and keeps its receipt separate", async () => {
     const fetchMock = installSuccessfulApi({ pendingInput: true });
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
     fireEvent.mouseDown(await screen.findByRole("combobox", { name: "选择任务" }));
@@ -534,7 +541,7 @@ describe("App", () => {
 
   it("creates a real task request with a fixed file checksum and stable request key", async () => {
     const fetchMock = installSuccessfulApi();
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: "正式任务执行" })).toBeInTheDocument();
@@ -620,7 +627,7 @@ describe("App", () => {
             return Promise.resolve(
               jsonResponse({
                 current_run_id: "original-run",
-                runs: [],
+                runs: [{ run_generation: 1, run_id: "original-run", close_status: null }],
                 query_status: queryStatus,
                 live_phase: queryStatus === "available" ? "waiting_approval" : null,
                 query_observed_at: queryStatus === "closed" ? null : observedAt,
@@ -630,9 +637,11 @@ describe("App", () => {
           return successfulFetch(input, init);
         }),
       );
-      window.history.pushState({}, "", "/account");
+      window.history.pushState({}, "", "/account?view=tasks");
       render(<App />);
-      fireEvent.mouseDown(await screen.findByRole("combobox", { name: "查看正式任务" }));
+      const taskSearch = await screen.findByRole("combobox", { name: "查看正式任务" });
+      fireEvent.mouseDown(taskSearch);
+      fireEvent.change(taskSearch, { target: { value: "inspection-1" } });
       fireEvent.click(
         (await screen.findAllByText("inspection-1 · 核验文件")).at(-1) as HTMLElement,
       );
@@ -648,8 +657,90 @@ describe("App", () => {
         ),
       ).toBeInTheDocument();
       expect(screen.getByText("Temporal Query（只读）")).toBeInTheDocument();
+      expect(screen.getByText(/original-run · 关闭状态尚未核验/)).toBeInTheDocument();
     },
   );
+
+  it("loads the next authorized task page and searches records beyond the first page", async () => {
+    const successfulFetch = installSuccessfulApi() as unknown as (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    const cursor = "next+/=page";
+    const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes("/api/v1/tasks?")) {
+        const next = new URL(url).searchParams.get("cursor") === cursor;
+        return Promise.resolve(
+          jsonResponse({
+            items: [
+              {
+                id: next ? taskId : createdTaskId,
+                business_key: next ? "sandbox-later" : "older-task",
+                goal: "只读核对",
+              },
+            ],
+            total: 2,
+            next_cursor: next ? null : cursor,
+          }),
+        );
+      }
+      if (url.endsWith(`/api/v1/tasks/${taskId}`)) {
+        return Promise.resolve(
+          jsonResponse({
+            id: taskId,
+            dispatch_status: "acknowledged",
+            execution: null,
+            deliverables: [],
+          }),
+        );
+      }
+      if (url.includes(`/api/v1/tasks/${taskId}/timeline?`)) {
+        return Promise.resolve(jsonResponse({ items: [], total: 0, next_cursor: null }));
+      }
+      if (url.endsWith(`/api/v1/tasks/${createdTaskId}`)) {
+        return Promise.resolve(
+          jsonResponse(
+            { error: { code: "GC-AUTH-FORBIDDEN", message: "当前账号无权读取该任务" } },
+            403,
+          ),
+        );
+      }
+      return successfulFetch(input, init);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.pushState({}, "", "/account?view=tasks");
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "加载更多可见任务" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "加载更多可见任务" })).not.toBeInTheDocument(),
+    );
+    const search = screen.getByRole("combobox", { name: "查看正式任务" });
+    fireEvent.mouseDown(search);
+    fireEvent.change(search, { target: { value: "sandbox-later" } });
+    fireEvent.click((await screen.findAllByText("sandbox-later · 只读核对")).at(-1) as HTMLElement);
+    expect(await screen.findByText(taskId, { exact: true })).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        (typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+        ).includes("cursor=next%2B%2F%3Dpage"),
+      ),
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "按 ID 查询" })).toBeDisabled();
+    fireEvent.change(screen.getByRole("textbox", { name: "按 ID 查找任务" }), {
+      target: { value: createdTaskId },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "按 ID 查询" }));
+    expect(await screen.findByText("当前账号无权读取该任务")).toBeInTheDocument();
+    expect(screen.queryByText("持久化执行状态", { exact: true })).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.every(([, init]) => init?.method !== "POST")).toBe(true);
+    expect(screen.queryByText("任务已完成")).not.toBeInTheDocument();
+  });
 
   it("queries and retries an uncertain approval using the original command ID", async () => {
     const successfulFetch = installSuccessfulApi() as unknown as (
@@ -680,7 +771,7 @@ describe("App", () => {
         return successfulFetch(input, init);
       }),
     );
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
     expect(await screen.findByText(`任务 ${taskId} · 第 1 轮`)).toBeInTheDocument();
@@ -690,6 +781,11 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "提交审批命令" }));
     const retry = await screen.findByRole("button", { name: "用原命令 ID 重试审批" });
     expect(screen.getByRole("button", { name: "提交审批命令" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("link", { name: "成果与证据" }));
+    expect(screen.queryByRole("button", { name: "用原命令 ID 重试审批" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "任务与审批" }));
+    expect(screen.getByRole("button", { name: "用原命令 ID 重试审批" })).toBe(retry);
+    expect(approvalBodies).toHaveLength(1);
     fireEvent.click(retry);
     await waitFor(() => expect(approvalBodies).toHaveLength(2));
     const [firstBody, retriedBody] = approvalBodies;
@@ -776,7 +872,7 @@ describe("App", () => {
       return successfulFetch(input, init);
     });
     vi.stubGlobal("fetch", fetchMock);
-    window.history.pushState({}, "", "/account");
+    window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: "定时计划" })).toBeInTheDocument();

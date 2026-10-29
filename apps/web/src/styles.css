@@ -91,7 +91,113 @@ body {
   gap: 28px;
   width: min(1280px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 48px 0 56px;
+  min-width: 0;
+  padding: 24px 0 56px;
+}
+
+.session-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid #e6ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.session-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.session-controls .ant-select {
+  min-width: 180px;
+}
+
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.workspace-nav {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #e6ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.workspace-nav a {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #43516a;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.workspace-nav ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-nav a:hover {
+  background: #f4f7fa;
+}
+
+.workspace-nav a[aria-current="page"] {
+  color: #1264b0;
+  background: #eaf3fc;
+}
+
+.workspace-main,
+.workspace-area,
+.workspace-area > * {
+  min-width: 0;
+}
+
+.workspace-main > header {
+  margin-bottom: 24px;
+}
+
+.workspace-main > header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.workspace-main > header p {
+  margin: 0;
+  color: #617088;
+  line-height: 1.7;
+}
+
+.workspace-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.workspace-area[hidden] {
+  display: none;
+}
+
+.workspace-area .ant-typography,
+.workspace-area .ant-descriptions-item-content,
+.workspace-area .ant-list-item-meta-description {
+  overflow-wrap: anywhere;
+}
+
+.workspace-area .ant-list-item-meta-content {
+  min-width: 0;
 }
 
 .platform-grid {
@@ -221,6 +327,29 @@ code {
 }
 
 @media (max-width: 900px) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .workspace-nav {
+    position: static;
+  }
+
+  .workspace-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .workspace-nav a {
+    padding: 10px 12px;
+  }
+
+  .session-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .dependency-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -231,6 +360,10 @@ code {
   }
 
   .artifact-workflow {
+    grid-template-columns: 1fr;
+  }
+
+  .object-grid {
     grid-template-columns: 1fr;
   }
 }

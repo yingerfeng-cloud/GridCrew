@@ -41,7 +41,7 @@ export function App() {
                     </span>
                     <span>GridCrew</span>
                   </div>
-                  <span className="header-meta">电力行业数字员工协作平台 · M1</span>
+                  <span className="header-meta">电力行业数字员工协作平台</span>
                 </header>
                 <Routes>
                   <Route path="/" element={<Navigate replace to="/account" />} />

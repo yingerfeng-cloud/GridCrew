@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from gridcrew_application import BUILTIN_TASK_WORKFLOW
 from gridcrew_application.observation import (
     DispatchObservation,
@@ -9,13 +11,23 @@ from gridcrew_application.observation import (
     RunObservationTarget,
     ScheduleObservationTarget,
 )
-from sqlalchemy import text
+from sqlalchemy import and_, or_, select, text, true
 from sqlalchemy.ext.asyncio import AsyncEngine
+
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope
+from gridcrew_persistence.models import (
+    ExecutionProjection,
+    WorkflowExecutionChain,
+    WorkflowExecutionRun,
+)
 
 
 class SqlExecutionObservationReader:
-    def __init__(self, engine: AsyncEngine) -> None:
+    def __init__(
+        self, engine: AsyncEngine, *, evaluation_scope: DispatchScope | None = None
+    ) -> None:
         self._engine = engine
+        self._evaluation_scope = evaluation_scope
 
     async def read(
         self, namespace: str, *, max_runs: int = 512, max_schedules: int = 64
@@ -40,29 +52,52 @@ class SqlExecutionObservationReader:
                 .mappings()
                 .all()
             )
+            chain = WorkflowExecutionChain.__table__.alias("c")
+            run = WorkflowExecutionRun.__table__.alias("r")
+            projection = ExecutionProjection.__table__.alias("p")
             runs = (
                 (
                     await connection.execute(
-                        text(
-                            "SELECT c.tenant_id,c.task_id,c.namespace,c.workflow_id,r.run_id,"
-                            "r.run_generation,c.current_run_id=r.run_id AS current,r.close_status,"
-                            "p.run_generation AS projection_generation,"
-                            "p.run_sequence AS projection_sequence "
-                            "FROM workflow_execution_chains c JOIN workflow_execution_runs r "
-                            "ON r.tenant_id=c.tenant_id AND r.task_id=c.task_id "
-                            "LEFT JOIN execution_projections p "
-                            "ON p.tenant_id=c.tenant_id AND p.task_id=c.task_id "
-                            "WHERE c.namespace=:namespace AND c.workflow_type=:workflow_type "
-                            "AND (r.closed_at IS NULL OR "
-                            "r.closed_at>=CURRENT_TIMESTAMP-INTERVAL '1 hour') "
-                            "ORDER BY c.tenant_id,c.task_id,r.run_generation "
-                            "LIMIT :limit"
-                        ),
-                        {
-                            "namespace": namespace,
-                            "workflow_type": BUILTIN_TASK_WORKFLOW,
-                            "limit": max_runs + 1,
-                        },
+                        select(
+                            chain.c.tenant_id,
+                            chain.c.task_id,
+                            chain.c.namespace,
+                            chain.c.workflow_id,
+                            run.c.run_id,
+                            run.c.run_generation,
+                            (chain.c.current_run_id == run.c.run_id).label("current"),
+                            run.c.close_status,
+                            projection.c.run_generation.label("projection_generation"),
+                            projection.c.run_sequence.label("projection_sequence"),
+                        )
+                        .select_from(
+                            chain.join(
+                                run,
+                                and_(
+                                    run.c.tenant_id == chain.c.tenant_id,
+                                    run.c.task_id == chain.c.task_id,
+                                ),
+                            ).outerjoin(
+                                projection,
+                                and_(
+                                    projection.c.tenant_id == chain.c.tenant_id,
+                                    projection.c.task_id == chain.c.task_id,
+                                ),
+                            )
+                        )
+                        .where(
+                            chain.c.namespace == namespace,
+                            chain.c.workflow_type == BUILTIN_TASK_WORKFLOW,
+                            or_(
+                                run.c.closed_at.is_(None),
+                                run.c.closed_at >= now - timedelta(hours=1),
+                            ),
+                            self._evaluation_scope.tasks(chain.c.tenant_id, chain.c.task_id)
+                            if self._evaluation_scope is not None
+                            else true(),
+                        )
+                        .order_by(chain.c.tenant_id, chain.c.task_id, run.c.run_generation)
+                        .limit(max_runs + 1)
                     )
                 )
                 .mappings()

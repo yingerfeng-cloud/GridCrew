@@ -6,10 +6,10 @@ export function NotFoundPage() {
     <Result
       status="404"
       title="页面不存在"
-      subTitle="当前 M1 提供身份入口与平台健康工作台。"
+      subTitle="请返回员工工作台或检查访问地址。"
       extra={
-        <Link to="/health">
-          <Button type="primary">返回健康工作台</Button>
+        <Link to="/account">
+          <Button type="primary">返回员工工作台</Button>
         </Link>
       }
     />

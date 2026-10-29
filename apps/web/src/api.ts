@@ -131,7 +131,13 @@ export function listEvidence(): Promise<EvidenceList> {
 }
 
 export function listTasks(): Promise<TaskList> {
-  return request<TaskList>("/api/v1/tasks?limit=100");
+  return listTaskPage();
+}
+
+export function listTaskPage(cursor?: string): Promise<TaskList> {
+  const query = new URLSearchParams({ limit: "100" });
+  if (cursor) query.set("cursor", cursor);
+  return request<TaskList>(`/api/v1/tasks?${query.toString()}`);
 }
 
 export function createTask(

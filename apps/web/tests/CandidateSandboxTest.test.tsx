@@ -97,6 +97,8 @@ it("does not read or create sandbox metadata without the required read actions",
 
 it("distinguishes identically named readable datasets by business key and submits the selected fixed case", async () => {
   const f = sandboxVectors();
+  const manifest = f.fixed.snapshot.request_manifest!;
+  manifest.cases = [{ ...manifest.cases[0]!, case_id: "source_cite-N01" }, ...manifest.cases];
   const other = {
     ...f.dataset,
     id: "55555555-5555-4555-8555-555555555555",
@@ -118,7 +120,12 @@ it("distinguishes identically named readable datasets by business key and submit
   fireEvent.click(
     (await screen.findAllByText(`${f.dataset.name} · ${f.dataset.business_key}`)).at(-1)!,
   );
-  await choose("单次测试案例", f.payload.case_id);
+  const caseSelect = await screen.findByRole("combobox", { name: "单次测试案例" });
+  fireEvent.mouseDown(caseSelect);
+  await screen.findAllByText("source_cite-N01");
+  fireEvent.change(caseSelect, { target: { value: f.payload.case_id } });
+  await waitFor(() => expect(screen.queryByText("source_cite-N01")).not.toBeInTheDocument());
+  fireEvent.click((await screen.findAllByText(f.payload.case_id)).at(-1)!);
   fireEvent.change(screen.getByRole("textbox", { name: "单次测试说明" }), {
     target: { value: f.payload.reason },
   });
