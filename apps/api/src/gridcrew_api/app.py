@@ -291,6 +291,8 @@ def _create_app(
         ],
         expose_headers=[
             "Content-Disposition",
+            "ETag",
+            "Location",
             "X-Checksum-SHA256",
             "X-Correlation-ID",
             "X-Request-ID",

@@ -452,6 +452,42 @@ def test_allowed_browser_origin_schedule_delete_preflight_is_allowed() -> None:
     assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
 
 
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:52219", "https://outside.invalid"])
+def test_cors_response_exposes_readback_headers_without_allowing_another_origin(
+    origin: str,
+) -> None:
+    allowed_origin = "http://127.0.0.1:52219"
+    settings = api_settings().model_copy(update={"cors_origins": allowed_origin})
+    service = AuthenticationService(
+        settings,
+        cast(AuthenticationStore, StubStore(identity())),
+        cast(OidcProvider, StubProvider()),
+    )
+    with TestClient(create_app(settings, runtime_override=ApiRuntimeStub(service))) as client:
+        response = client.get("/health/live", headers={"Origin": origin})
+
+    assert response.status_code == 200
+    exposed = {
+        value.strip().lower()
+        for value in response.headers["access-control-expose-headers"].split(",")
+    }
+    assert exposed == {
+        "content-disposition",
+        "etag",
+        "location",
+        "x-checksum-sha256",
+        "x-correlation-id",
+        "x-request-id",
+        "x-trace-id",
+        "x-gridcrew-source-read-id",
+    }
+    if origin == allowed_origin:
+        assert response.headers["access-control-allow-origin"] == allowed_origin
+        assert response.headers["access-control-allow-credentials"] == "true"
+    else:
+        assert "access-control-allow-origin" not in response.headers
+
+
 @pytest.mark.parametrize(
     "origin,extra_header,status,reason",
     [

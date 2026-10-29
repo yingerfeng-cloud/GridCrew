@@ -10,7 +10,7 @@ from typing import Literal
 from gridcrew_application import WorkflowExecutionRecord
 from gridcrew_observability import get_logger
 from gridcrew_temporal_workflows import TASK_WORKFLOW_NAME, TASK_WORKFLOW_TASK_QUEUE
-from temporalio.client import Client
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowQueryRejectedError
 from temporalio.common import QueryRejectCondition
 
 logger = get_logger(__name__)
@@ -88,5 +88,19 @@ async def inspect_execution(
         # durable chain_sequence used by command authorization/concurrency.
         return WorkflowQueryObservation("available", state["phase"], datetime.now(UTC))
     except Exception as error:
+        if (
+            isinstance(error, WorkflowQueryRejectedError)
+            and isinstance(error.status, WorkflowExecutionStatus)
+            and error.status
+            in {
+                WorkflowExecutionStatus.COMPLETED,
+                WorkflowExecutionStatus.FAILED,
+                WorkflowExecutionStatus.CANCELED,
+                WorkflowExecutionStatus.TERMINATED,
+                WorkflowExecutionStatus.CONTINUED_AS_NEW,
+                WorkflowExecutionStatus.TIMED_OUT,
+            }
+        ):
+            return WorkflowQueryObservation("closed", observed_at=datetime.now(UTC))
         logger.warning("execution_query_unavailable", error_type=type(error).__name__)
         return WorkflowQueryObservation("unavailable", observed_at=datetime.now(UTC))
