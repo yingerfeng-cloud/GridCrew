@@ -1,6 +1,6 @@
 # M3 OpenAI 服务商接入
 
-2026-10-29 接续：`0086_m3_openai_provider` 已在原 M3 专用库采用，138 张业务表原行、资金及资源保持；File11／ModelPolicy v3 已真实登记。显式代理后的两家启动 probe 已取得真实响应和账户访问 Evidence；真实 N04 Task `97b8e02f…` 仍在 Doc Skill 阶段失败，无交付。技能预算修复已采用到主源 `8f6c8d22…efaf57`，同候选复测Task27仍在资料网关发送前10秒区间超时、无交付，完整720／S7／S8均未通过。最初软件与独立 PostgreSQL 结果保留为历史时点，不覆盖本次实态；见[本轮证据](../tasks/evidence/m3_openai_live_20261029.json)。
+2026-10-29 当前：File12、两项资料能力新版本及七项持续授权IAM已真实登记，四角色统一a7baf4源；原库0086、预算保持。119项相关测试通过，单次_current诊断SQL454→158、耗时0.578→0.321秒。真实N04仍FAILED（1响应、2 Skill／2 Tool登记、0交付），现为发送授权commit前InvalidMutation，具体guard未知，失败已核对且未自动重跑。M3仍S5，完整720／S7／S8未过。见[当前实证](../tasks/evidence/m3_file12_runtime_20261029.json)。以下保留明确历史时点。
 
 本增量复用现有 Model Gateway、httpx、唯一预算账本和 Temporal；不新增依赖或执行内核。用户已选择复用 `env:OPENAI_API_KEY`。它只从运行进程环境解析，不写入 `.env.m3`，不读取开发助手账户；旧主备目标、价格文件及已保存历史保持原字节。
 

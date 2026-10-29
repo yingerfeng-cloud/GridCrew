@@ -42,7 +42,7 @@ from gridcrew_persistence.models import EmployeeRelease, Task
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
-    require_selected_permissions,
+    require_selected_permission_sets,
 )
 
 
@@ -389,23 +389,13 @@ class SqlCapabilityCallChecks:
             raise InvalidMutation(
                 "Registry requires an action without a concrete read-only resource binding"
             )
-        for target_request, attributes in targets:
-            context = await require_selected_permissions(
-                session,
-                self._registrations._authorization,
-                subject,
-                snapshot.content.permission_policies,
-                target_request,
-                attributes,
-            )
-            context = await require_selected_permissions(
-                session,
-                self._registrations._authorization,
-                subject,
-                definition.permission_policies,
-                target_request,
-                attributes,
-            )
+        context = await require_selected_permission_sets(
+            session,
+            self._registrations._authorization,
+            subject,
+            (snapshot.content.permission_policies, definition.permission_policies),
+            tuple(targets),
+        )
         # A later resource/policy read must not leave an earlier action's IAM decision stale.
         final = list(targets)
         for pin in (*snapshot.content.permission_policies, *definition.permission_policies):

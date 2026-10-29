@@ -3,11 +3,20 @@
 import asyncio
 import base64
 import time
+from typing import cast
 
 import pytest
-from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
+from gridcrew_application import (
+    ActorContext,
+    AuthorizationDenied,
+    IdempotencyConflict,
+    InvalidMutation,
+)
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
-from gridcrew_application.task_document_tools import DocumentToolDispatchPending
+from gridcrew_application.task_document_tools import (
+    DocumentToolDispatch,
+    DocumentToolDispatchPending,
+)
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
@@ -186,4 +195,107 @@ async def test_formal_registry_deadline_bounds_transport_and_keeps_unknown_dispa
             TaskDocumentReadGateway(authority).execute(request_for(f, True)), timeout=3
         )
     assert time.monotonic() - started < 2.5
+    assert len(service.journal) == len(f.f.rows[DocumentToolDispatchRecord]) == 1
+
+
+@pytest.mark.parametrize("stage", ["validate", "credential", "authorize_send"])
+async def test_send_authority_delay_does_not_consume_the_http_budget(
+    monkeypatch: pytest.MonkeyPatch, service: Service, stage: str
+) -> None:
+    f, authority, _ = await document_call_fixture(
+        monkeypatch,
+        nested=True,
+        origin=service.origin,
+        timeout_seconds=1,
+        credential_ref="env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN",
+        document=DocumentReadInput(
+            document_key="document.v1", document_version=1, expected_checksum=SHA
+        ),
+    )
+    if stage != "credential":
+        original = getattr(authority, stage)
+
+        async def delayed(dispatch: DocumentToolDispatch) -> ActorContext:
+            await asyncio.sleep(1.05)
+            return cast(ActorContext, await original(dispatch))
+
+        monkeypatch.setattr(authority, stage, delayed)
+
+    class Resolver:
+        async def resolve(self, permit: ConnectorReadPermit) -> str:
+            if stage == "credential":
+                await asyncio.sleep(1.05)
+            return "fixture-only"
+
+    result = await TaskDocumentReadGateway(authority, Resolver()).execute(request_for(f, True))
+    # This real HTTP fixture uses a short Registry cap; captured 60/10 governance
+    # is checked separately in test_m3_document_governance_binding.py.
+    assert result.dispatch.document.timeout_seconds == 1
+    assert len(service.journal) == 1 and service.credential_seen
+    assert base64.b64decode(result.output.content_base64) == CONTENT
+
+
+@pytest.mark.parametrize("stage", ["validate", "credential", "authorize_send"])
+async def test_cancellation_during_send_authority_never_sends_http(
+    monkeypatch: pytest.MonkeyPatch, service: Service, stage: str
+) -> None:
+    f, authority, _ = await document_call_fixture(
+        monkeypatch,
+        nested=True,
+        origin=service.origin,
+        credential_ref="env:GRIDCREW_M3_SYNTHETIC_DOCUMENTS_TOKEN",
+    )
+    entered = asyncio.Event()
+    if stage != "credential":
+
+        async def blocked(dispatch: DocumentToolDispatch) -> ActorContext:
+            entered.set()
+            return await asyncio.Future[ActorContext]()
+
+        monkeypatch.setattr(authority, stage, blocked)
+
+    class Resolver:
+        async def resolve(self, permit: ConnectorReadPermit) -> str:
+            if stage == "credential":
+                entered.set()
+                return await asyncio.Future[str]()
+            return "fixture-only"
+
+    task = asyncio.create_task(
+        TaskDocumentReadGateway(authority, Resolver()).execute(request_for(f, True))
+    )
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=2)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+    assert not service.journal and len(f.f.rows[DocumentToolDispatchRecord]) == 1
+
+
+async def test_cancellation_during_http_is_not_swallowed(
+    monkeypatch: pytest.MonkeyPatch, service: Service
+) -> None:
+    f, authority, _ = await document_call_fixture(monkeypatch, origin=service.origin)
+    service.mode = "timeout"
+    sent = asyncio.Event()
+    loop = asyncio.get_running_loop()
+
+    class Journal(list[dict[str, object]]):
+        def append(self, item: dict[str, object]) -> None:
+            super().append(item)
+            loop.call_soon_threadsafe(sent.set)
+
+    service.journal = Journal()
+    task = asyncio.create_task(TaskDocumentReadGateway(authority).execute(f.f.request))
+    try:
+        await asyncio.wait_for(sent.wait(), timeout=2)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
     assert len(service.journal) == len(f.f.rows[DocumentToolDispatchRecord]) == 1

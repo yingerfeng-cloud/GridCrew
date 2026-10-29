@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "checkpoint": "2026-10-29_File12_after_HTTP_scope_and_permission_batch_repairs",
+  "source_sha256": "a7baf4bf661189bfee933bc68d1981a37f2fba084c4110884d0b8060cfcf2788",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "database_head": "0086_m3_openai_provider",
+  "implementation": {
+    "HTTP_timeout_seconds": 10,
+    "HTTP_timer_excludes_send_authority_work": true,
+    "Skill_and_native_limits_unchanged": true,
+    "selected_groups_are_intersections": true,
+    "fresh_IAM_before_and_after_policy_reads": true,
+    "all_real_IAM_and_selected_origins_preserved": true,
+    "old_call_defaults_unchanged": true,
+    "authorization_cache_across_requests": false
+  },
+  "validation": {
+    "main_related_tests_passed": 119,
+    "main_tests_modules": [
+      "test_m3_task_document_gateway",
+      "test_m3_selected_permission_sets",
+      "test_m3_document_governance_binding",
+      "test_m3_capability_worker",
+      "test_m3_openai_proxy_route"
+    ],
+    "mypy_changed_files_passed": 6,
+    "ruff_and_format_files_passed": 6,
+    "isolated_65_and_115_test_scopes_overlap_not_summed": true,
+    "new_PG_migration_claim": false
+  },
+  "bounded_diagnostic": {
+    "scope": "same captured request plus explicit synthetic parameters; only _current; no closed Task execution permit",
+    "before": {
+      "wall_seconds": 0.5778310829773545,
+      "SQL_count": 454,
+      "IAM_loads": 77
+    },
+    "after": {
+      "wall_seconds": 0.32136050006374717,
+      "SQL_count": 158,
+      "IAM_loads": 23
+    },
+    "both_17_business_table_snapshots_unchanged": true,
+    "source_native_Tool_model_calls": 0,
+    "end_to_end_latency_or_P95_proven": false
+  },
+  "registration": {
+    "release_id": "45630874-5aa3-49b0-86c7-3604708f5030",
+    "checksum": "ae7f13582444bd8759465f7a7bd60a652c6aee6526a6637cc1f4d90a1c593d89",
+    "version": 12,
+    "draft_revision": 13,
+    "execution_principal_id": "809b8db1-db78-417e-a59e-cc32f460d373",
+    "workspace_id": "dfbbbea6-e1f1-4eb4-9e1c-bcf8977c5b3a",
+    "five_business_writes": true,
+    "new_registry_versions": [
+      "DocTool4",
+      "DocFactsSkill4"
+    ],
+    "FileV2_Connector2_Env3_ModelPolicy3_Prompt18_unchanged": true,
+    "old_File11_future_qualification_revoked_original_facts_preserved": true,
+    "seven_IAM_associations_readback_verified": true,
+    "standing_user_authorization_reused": true
+  },
+  "live_roles": {
+    "api": {
+      "pid": 2267,
+      "source_sha256": "a7baf4bf661189bfee933bc68d1981a37f2fba084c4110884d0b8060cfcf2788",
+      "health": {
+        "status": "ok",
+        "service": "gridcrew-api",
+        "version": "0.0.0",
+        "dependencies": [],
+        "correlation_id": "6ce39063-a897-483e-9e48-ef21f173e382",
+        "trace_id": "74a71c05fe5c8ca065e43559be1a4d8e",
+        "request_id": "633b4f8a-7ae2-475a-949c-96e6f1262701"
+      }
+    },
+    "agent": {
+      "pid": 2541,
+      "source_sha256": "a7baf4bf661189bfee933bc68d1981a37f2fba084c4110884d0b8060cfcf2788",
+      "health": {
+        "status": "ok",
+        "phase": "running"
+      }
+    },
+    "tool": {
+      "pid": 2399,
+      "source_sha256": "a7baf4bf661189bfee933bc68d1981a37f2fba084c4110884d0b8060cfcf2788",
+      "health": {
+        "status": "ok",
+        "phase": "running"
+      }
+    },
+    "artifact": {
+      "pid": 2460,
+      "source_sha256": "a7baf4bf661189bfee933bc68d1981a37f2fba084c4110884d0b8060cfcf2788",
+      "health": {
+        "status": "ok",
+        "phase": "running"
+      }
+    }
+  },
+  "task": {
+    "task_id": "9cad9d9e-de42-5d52-8f18-314b0378a082",
+    "native_run_id": "01a187c8-8be6-7b96-82c4-74e1dc2972be",
+    "native_status": "FAILED",
+    "event_count": 53,
+    "pending_activities": 0,
+    "receipt_count": 1,
+    "usage": [
+      {
+        "call_id": "eb492beb-a1d8-4141-9ad1-c42f6e85a3fc",
+        "attempt": 1,
+        "provider_key": "openai_global_chat_v1",
+        "actual_model": "gpt-6.1-terra",
+        "usage": {
+          "input_tokens": 5257,
+          "output_tokens": 1079,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 19
+        },
+        "outcome": "failed",
+        "error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        }
+      }
+    ],
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 0,
+    "activity_failures": [
+      {
+        "event_id": 47,
+        "scheduled_event_id": 45,
+        "message": "Capability context, facts or limits rejected the step",
+        "type": "GridCrewInvalidTaskFact"
+      }
+    ]
+  },
+  "failure_boundary": {
+    "File_step_seconds": 37.714774,
+    "document_step_seconds": 58.333381,
+    "observed_error_class": "InvalidMutation",
+    "send_authorization_committed": false,
+    "transport_observations": 0,
+    "source_journal_and_receipts": 0,
+    "document_HTTP_entered": false,
+    "first_specific_guard": "unknown_class_only_diagnostic",
+    "capture_size_limit_is_hypothesis_only": true,
+    "failed_Task_reconciled": true,
+    "automatic_retry": false
+  },
+  "acceptance": {
+    "phase": "S5",
+    "single_case_accepted": false,
+    "full720_case_runs_passed": false,
+    "S7_passed": false,
+    "S8_passed": false,
+    "M3_accepted": false,
+    "actual_billing_unknown": true
+  },
+  "next": "Locate the specific pre-send InvalidMutation with privacy-safe bounded diagnostic before further retesting; full180 remains gated on actual success",
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/registration-1/summary.json",
+      "bytes": 70591,
+      "sha256": "7fb535c7ffd259f5a275276f3d4b784eca1daca81b9bac6f4dbd64544496ee69"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/iam/iam-ready.json",
+      "bytes": 52205,
+      "sha256": "419b0b6a095a0f6a2f66fc17cec7835f27b864c0ccaccef14c818c1c4bcc752f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/source-confirmation.json",
+      "bytes": 4307,
+      "sha256": "c481a8d74b286523ed32038e15bd1414690a7ba6140bcf88999dbed0696b13d3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/catalog-check.json",
+      "bytes": 8498,
+      "sha256": "9454d821d7c06fce4d0aef539252993ef3239fd85a9096a317fd2a294db5083a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/task-readback.json",
+      "bytes": 540,
+      "sha256": "5cda301bce3e3190e0416c42d899fb8e90a726cb24042864e32e1fcc38b3eff0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/dispatch-1/after.json",
+      "bytes": 362,
+      "sha256": "e76b50420286b76b2c44a6b2aaed0fe53fbbe7ab3d84d22d0f45d1deacc95de3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/observation-1/summary.json",
+      "bytes": 1950,
+      "sha256": "9c7dd12b6e214129fefd2a75c44dcafdafb1aa1a9e1f717f3d2983540edc6eb3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/observation-1/history.json",
+      "bytes": 70381,
+      "sha256": "2538a4eb38144d3bfced0fea9ebe904048cfc5ea7b7d548297d6a0fa3cbc78bc"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/observation-1/doc-send-boundary.json",
+      "bytes": 756,
+      "sha256": "5b11c404aa6a1a1bc3b36a164dc6e6a432d98b03050ae202003625f4086b6ad7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/observation-1/offline-boundary-1.json",
+      "bytes": 3295,
+      "sha256": "881f1059608fc070fe362c3c1202f5790103d91639511d6e82083b044d226335"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/live/task-9cad9d9ede425d528f18314b0378a082/reconciliation.json",
+      "bytes": 244,
+      "sha256": "0ec0302c158a8accc1132357c2dc9ee7256988c01a8555c609497f3a0ffa4105"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-current-diagnostic-20261029/run-1/result.json",
+      "bytes": 6624,
+      "sha256": "ed18d41b45b502f9b114864a11b415aa45a7c08f8604336f01bf7b01786d4ed6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-current-diagnostic-20261029/run-2/result.json",
+      "bytes": 6864,
+      "sha256": "2793eb05968b99fcbe176246181018d8001b8c0dcc20d50ec57dd35c98f0c979"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-selected-permission-batch-20261029/result.json",
+      "bytes": 1628,
+      "sha256": "e821f0aafe89736fd62a3fa43dec6773219b3d0c20efb5f8eed95c50e20171a1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-selected-permission-batch-20261029/safety-review.json",
+      "bytes": 2527,
+      "sha256": "d61524b78fd287562516444c174bc5953aa89454b5486cf71123ec3144efe5a9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-gateway-timeout-20261029/result.json",
+      "bytes": 2449,
+      "sha256": "042136c4f1b95bbaaedcb3fc7b82f0c4eb516df7e027f1b6330acd0e3497e3c8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/activation/old-roles-stopped.json",
+      "bytes": 1675,
+      "sha256": "dee2277ab3c915ccc0428c3a4d1f9e8c718c03c68a4c53393048d7008b148a6a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/activation/new-roles-health.json",
+      "bytes": 1011,
+      "sha256": "25e576ae3cb0dde17fa29e05095af95569738a370e9a46e3c53c16f938c61ba9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/full180/prepared-1/plan.json",
+      "bytes": 103840,
+      "sha256": "43e1a32e4ba627f983379ab977c6db097c59371d900f6bbcbbdbdb0f992b514f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/runtime/bootstrap-openai.global.terra61.v1.result.json",
+      "bytes": 1521,
+      "sha256": "0b15493f9ce7b36a983b9a0a12c9db353a6e5876d4895998516b6ee6973537c8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/runtime/bootstrap-openai.global.terra61.v1.access.json",
+      "bytes": 410,
+      "sha256": "d2d27386d3ba4bb3fc53b306ffd5371abc7e23d41114ff79f70812d7c7d026a7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "50a51fb3d3a31dc75f8f13eb65a445171b68c3374589f58f0f9563f28f7217d7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-doc-permission-runtime-20261029/runtime/bootstrap-ark.cn.lite.260915.access.json",
+      "bytes": 410,
+      "sha256": "bfa1bc040d1a6d0229f1b47fa4cdc24ad161ed0371997797e58241782e820658"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-20261029/browser/n04-real-result.png",
+      "bytes": 61052,
+      "sha256": "3ad46e27855994da70236b8559fe28a114005d0b6bd3fffa1d1ff5e3d5535f33"
+    }
+  ],
+  "startup_probes": {
+    "openai.global.terra61.v1": {
+      "stop_reason": "framing_unverified",
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 11,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "actual_cost_status": "unknown",
+      "metering_status": "unverified",
+      "account_access_evidence_present": true
+    },
+    "ark.cn.lite.260915": {
+      "stop_reason": "framing_unverified",
+      "usage": {
+        "input_tokens": 181,
+        "output_tokens": 5,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "actual_cost_status": "unknown",
+      "metering_status": "unverified",
+      "account_access_evidence_present": true
+    }
+  }
+}

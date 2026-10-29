@@ -197,7 +197,7 @@ async def test_frozen_document_connector_requires_an_unbound_artifact_action(
     case = _case(revised=False)
     assert case.connector_actions == ["artifact:read"]
     permissions = AsyncMock(return_value=case.actor)
-    monkeypatch.setattr(capability_call_checks, "require_selected_permissions", permissions)
+    monkeypatch.setattr(capability_call_checks, "require_selected_permission_sets", permissions)
     with pytest.raises(
         InvalidMutation,
         match="Registry requires an action without a concrete read-only resource binding",
@@ -212,7 +212,7 @@ async def test_revised_document_graph_requires_its_concrete_connector_action(
     case = _case(revised=True)
     assert case.connector_actions == ["connector:read"]
     permissions, final = AsyncMock(return_value=case.actor), AsyncMock(return_value=case.actor)
-    monkeypatch.setattr(capability_call_checks, "require_selected_permissions", permissions)
+    monkeypatch.setattr(capability_call_checks, "require_selected_permission_sets", permissions)
     monkeypatch.setattr(capability_call_checks, "require_current_actions", final)
     result = await case.checks._current(case.session, case.request, case.parameters)
     assert final.await_args is not None
@@ -229,7 +229,12 @@ async def test_revised_document_graph_requires_its_concrete_connector_action(
         SqlDocumentFactSkillResults, SimpleNamespace(_check=AsyncMock(return_value=(result, None)))
     )
     assert await _SqlPlatformSkillResults.execution_timeout(skills, case.request) == 60
-    assert permissions.await_count > 0
+    permissions.assert_awaited_once()
+    assert permissions.await_args is not None
+    groups, selected_targets = permissions.await_args.args[3:5]
+    assert len(groups) == 2 and all(groups)
+    assert tuple(targets[: len(selected_targets)]) == selected_targets
+    assert any(target.action == "data_scope_policy:read" for target, _ in targets)
 
 
 @pytest.mark.parametrize("error", [AuthorizationDenied("denied"), asyncio.CancelledError()])
@@ -240,7 +245,7 @@ async def test_separate_skill_budget_never_bypasses_permission_or_cancellation(
     case = _case(revised=True)
     permissions = AsyncMock(side_effect=error)
     final = AsyncMock(return_value=case.actor)
-    monkeypatch.setattr(capability_call_checks, "require_selected_permissions", permissions)
+    monkeypatch.setattr(capability_call_checks, "require_selected_permission_sets", permissions)
     monkeypatch.setattr(capability_call_checks, "require_current_actions", final)
     with pytest.raises(type(error)):
         await case.checks._current(case.session, case.request, case.parameters)

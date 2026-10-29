@@ -124,52 +124,52 @@ class TaskDocumentReadGateway:
             environment.scope, connector.scope
         ):
             raise ConnectorReadError("formal_target_scope_mismatch")
+        context = await self._authority.validate(dispatch)
+        if (
+            context.tenant_id,
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+        ) != (
+            dispatch.subject.tenant_id,
+            dispatch.subject.principal_id,
+            dispatch.subject.actor_type,
+            dispatch.subject.authentication_method,
+        ):
+            raise ConnectorReadError("formal_actor_witness_mismatch")
+        permit = ConnectorReadPermit(
+            context,
+            DependencyDescriptor(
+                connector,
+                doc.connector.binding_id,
+                doc.connector.implementation_digest,
+                doc.connector.input_schema_checksum,
+                doc.connector.output_schema_checksum,
+            ),
+            environment,
+            target,
+            doc.request_checksum,
+        )
+        credential = (
+            await self._credentials.resolve(permit)
+            if target.credential_ref is not None and self._credentials is not None
+            else None
+        )
+        # Credential lookup can suspend: it never extends a previous authorization.
+        latest = await self._authority.authorize_send(dispatch)
+        if (
+            latest.tenant_id,
+            latest.principal_id,
+            latest.actor_type,
+            latest.authentication_method,
+        ) != (
+            dispatch.subject.tenant_id,
+            dispatch.subject.principal_id,
+            dispatch.subject.actor_type,
+            dispatch.subject.authentication_method,
+        ):
+            raise ConnectorReadError("formal_actor_witness_mismatch")
         async with asyncio.timeout(doc.timeout_seconds):
-            context = await self._authority.validate(dispatch)
-            if (
-                context.tenant_id,
-                context.principal_id,
-                context.actor_type,
-                context.authentication_method,
-            ) != (
-                dispatch.subject.tenant_id,
-                dispatch.subject.principal_id,
-                dispatch.subject.actor_type,
-                dispatch.subject.authentication_method,
-            ):
-                raise ConnectorReadError("formal_actor_witness_mismatch")
-            permit = ConnectorReadPermit(
-                context,
-                DependencyDescriptor(
-                    connector,
-                    doc.connector.binding_id,
-                    doc.connector.implementation_digest,
-                    doc.connector.input_schema_checksum,
-                    doc.connector.output_schema_checksum,
-                ),
-                environment,
-                target,
-                doc.request_checksum,
-            )
-            credential = (
-                await self._credentials.resolve(permit)
-                if target.credential_ref is not None and self._credentials is not None
-                else None
-            )
-            # Credential lookup can suspend: it never extends a previous authorization.
-            latest = await self._authority.authorize_send(dispatch)
-            if (
-                latest.tenant_id,
-                latest.principal_id,
-                latest.actor_type,
-                latest.authentication_method,
-            ) != (
-                dispatch.subject.tenant_id,
-                dispatch.subject.principal_id,
-                dispatch.subject.actor_type,
-                dispatch.subject.authentication_method,
-            ):
-                raise ConnectorReadError("formal_actor_witness_mismatch")
             response = await _read_document_http(
                 target, doc.operation_key, doc.parameters, credential, self._validator
             )
