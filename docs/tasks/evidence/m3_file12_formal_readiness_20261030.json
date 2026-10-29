@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "checkpoint": "2026-10-30_File12_full180_registered_not_dispatched",
+  "source_sha256": "9303ae10f8c8ab812c2f96b0b02dfc71c6faeb206f260eac3013a8ee3f90d563",
+  "actual_assets": {
+    "source_reads": 20,
+    "asset_requests": 63,
+    "goal_originals_verified": 60,
+    "dataset_id": "a0436e16-54d7-4001-ae5b-db4d044d27ca",
+    "dataset_version": 1,
+    "dataset_schema": 2,
+    "suite_id": "3c31f962-469e-4290-97b0-158910a37083",
+    "suite_version": 1
+  },
+  "run": {
+    "id": "71cf79cb-28aa-56fc-a3fb-1d0ac000679c",
+    "idempotency_key": "60c75000-638d-552d-a6e3-1098fc3f87a1",
+    "receipt_checksum": "533504b1f07448ebd870f34d55f46ed88e3557bad297f00dad77cc7d412521ce",
+    "case_tasks": 180,
+    "case_dispatches": 0,
+    "all_three_rounds_preserved": true
+  },
+  "registration_recovery": {
+    "initial_response": 500,
+    "original_and_one_ASGI_reproduction_both_rolled_back": true,
+    "cause": "private source journal scope used consumer workspace, unlike registered target organization scope",
+    "corrected_only_private_source_generation": true,
+    "protected_targets_IAM_and_product_code_unchanged": true,
+    "old_wrong_scope_sources_and_journals_preserved": true,
+    "same_key_body_after_correction_returned_202": true,
+    "corrected_journal_protected_reads_passed": 2
+  },
+  "runtime_now": {
+    "api": 9333,
+    "tool": 9142,
+    "artifact": 9235,
+    "agent": 12403,
+    "all_four_roles_source": "9303",
+    "fresh_Agent_inventory_binding": "a888a5b3-62e3-443e-b293-bb1e48a23060",
+    "official_Agent_probes": 2,
+    "old_A7_proof_not_reused_by_new_inventory": true,
+    "source_documents": 12212,
+    "source_publication": 12216,
+    "source_scope": "original registered organization scope; consumer Task/IAM remains dfbb"
+  },
+  "actual_private_witness_diagnostic": {
+    "raw_bytes": 99931,
+    "encoded_IAM_bytes": 66417,
+    "logical_checks": 1946,
+    "unique_checks": 65,
+    "snapshots": 4,
+    "historical_replay_seconds": [
+      0.1418,
+      0.14,
+      0.1483
+    ],
+    "replay_violations": [],
+    "single_replay_not_explanation_for_end_to_end_latency": true
+  },
+  "next": "one bounded diagnostic N04 runtime profile; remaining179 stay unstarted; no full batch while90s gate known to fail",
+  "acceptance": {
+    "phase": "S5",
+    "full720_passed": false,
+    "P95_passed": false,
+    "S7_passed": false,
+    "S8_passed": false,
+    "M3_accepted": false
+  },
+  "references": {
+    ".tools/m3-file12-witness-v2-20261030/full180/asset-preparation-result.json": "1318866fcafb7690b738e58b68855f923b24fea1658c61d06a77e868e644126f",
+    ".tools/m3-file12-witness-v2-20261030/full180/run-1/registration-1/response.json": "04ed6b9830cd6d04c3f48499163d7287795525c3d28de9b4bc98bfa1b8673600",
+    ".tools/m3-file12-witness-v2-20261030/full180/run-1/registration-2/result.json": "6622206e3ad739184e329f86ad5aed37fbdc4ec2f1508cd82da568f97bca9c3f",
+    ".tools/m3-file12-witness-v2-20261030/full180/run-1/registration-2/readback.json": "cf4e7f9fe1e3163847bbb98b36812e2885ccf7ea0f5e885c43b32a2f3d478af0",
+    ".tools/m3-file12-witness-v2-20261030/full180/source-window-2/journal-smoke-1/summary.json": "bd3c450b365e10bed1a0f3d028e2ebf61e6a181f9851bfc13567c4359d112ae5",
+    ".tools/m3-file12-witness-v2-20261030/full180/source-window-2/fresh-source-readiness.json": "c7e86d1160d087f1c5588a3326587f92155ee8566c5cf67a0c40738a39c8b0e8",
+    ".tools/m3-agent-v2-20261030/ready.json": "ebcda6f604cc045009da7ea70f5a8852d7e2cc2a69790637cc7b7607509fec9b",
+    ".tools/m3-agent-v2-20261030/budget-headroom.json": "fbe648b4b5ee3a104874d1eb683d7d787ea3a2851374878be2becd234e0825f2",
+    ".tools/m3-run71-registration-diagnosis-20261030/state-1.json": "ab966d6f4961450d9932ca7c8b6e8d52d04bec2381f928fc5797bff5eb29e440",
+    ".tools/m3-run71-registration-diagnosis-20261030/asgi-result.json": "077f0643e98479e624e29e41a58873a5969887377cce593e0645bf12e90b1e1d",
+    ".tools/m3-run71-registration-diagnosis-20261030/offline-page-comparison.json": "6ef41a1a0f3b2917ba01450dc3058d0c3ac05b72efe83e14b1cdf20b17e03a9f",
+    ".tools/m3-witness-real-profile-20261030/result.json": "60d9fbfab88cb70416a6e7c42b74b33cc9872a627d7886710af355ddd28fbce7"
+  }
+}
