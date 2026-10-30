@@ -66,7 +66,8 @@ class PriorFaultIntentV1(FrozenContract):
             non_nil_uuid(identity, "prior fault intent identity")
         if (
             self.tenant_id != self.request.scope.tenant_id
-            or self.id != prior_fault_observation_identity(
+            or self.id
+            != prior_fault_observation_identity(
                 self.tenant_id, self.request.probe.read.operation_key
             )
         ):

@@ -460,6 +460,14 @@
     {
       "path": ".tools/m3-prior-fault-20261031/web-sandbox-test-2.log",
       "sha256": "ccda96b950beccb215e042fbf59b82cd45c7a6acdf378dc1ee28a158b52e990d"
+    },
+    {
+      "path": ".tools/m3-prior-fault-20261031/format-proof.json",
+      "sha256": "e34e81437cfa8d8061f2dd35ffb8bec337d889a9f5422b4c8cff6507cd537b50"
+    },
+    {
+      "path": ".tools/m3-prior-fault-20261031/format-final-2.log",
+      "sha256": "8d1e16208fc02338c819a1c496173f8cabe88a8f4ffefb5fce6539250e3cac2e"
     }
   ],
   "static_checks": {
@@ -470,5 +478,14 @@
     "web_sandbox_tests_passed": 7,
     "openapi_types_generated": true,
     "remote_ci_run": false
+  },
+  "adoption_source_sha256": "7eb0a54624a74acb71e7440151a1e6ab597c8559b1bc1d9941e797ebd61382c1",
+  "formatting_followup": {
+    "before_file": "573ce159a1881ce886653810242c2eba3ad5a401ad6236bde99b432115ed9e4e",
+    "after_file": "f90960e790cda28d38bb5372dd8bf63245c1d710bfc62a0091da0a5154ebb304",
+    "ast_unchanged": true,
+    "public_schemas_unchanged": true,
+    "parent_verified_source": "a2ecd2d07629af72de83c955850536d91a0b49b5fb877ebe2bd7a2c00c4a3d43",
+    "formatted_source": "7eb0a54624a74acb71e7440151a1e6ab597c8559b1bc1d9941e797ebd61382c1"
   }
 }
