@@ -51,10 +51,12 @@ from gridcrew_persistence.capability_call_checks import (
     CheckedCapabilityCall,
     SqlCapabilityCallChecks,
 )
+from gridcrew_persistence.capability_outputs import _Read
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.file_tool_authorizations_v2 import SqlFileToolReadAuthorizationsV2
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.pending_tool_checks import SqlPendingToolChecks
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 from gridcrew_persistence.tool_authorizations import tool_authorization_capture_envelope
 
 
@@ -101,12 +103,22 @@ class SqlFileToolDispatchesV2(SqlPendingToolChecks):
         self._native, self._binding = native, binding
         self._authorizations = authorizations
 
-    async def _check(self, request: FileToolRequest) -> CheckedCapabilityCall:
+    async def _check(
+        self,
+        request: FileToolRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> CheckedCapabilityCall:
         checked = (
-            await self._checks.check_nested(request)
+            (await self._checks._check_nested(request, _source=_source, _states=_states))[0]
             if isinstance(request, TaskAgentNestedToolRequest)
-            else await self._checks.check(request)
+            else await self._checks.check(request, _source=_source, _states=_states)
         )
+        await self._check_binding(checked)
+        return checked
+
+    async def _check_binding(self, checked: CheckedCapabilityCall) -> None:
         if type(checked.parameters) is not FileInspectionInput or checked.environment is not None:
             raise InvalidMutation("Only the exact local read-only file Tool can be dispatched")
         version = await self._checks._registry.get_version(
@@ -128,7 +140,6 @@ class SqlFileToolDispatchesV2(SqlPendingToolChecks):
             self._binding.output_schema_checksum,
         ):
             raise InvalidMutation("File Tool differs from the deployed implementation")
-        return checked
 
     async def _refresh(
         self, session: AsyncSession, request: FileToolRequest, checked: CheckedCapabilityCall
@@ -367,7 +378,74 @@ class SqlFileToolDispatchesV2(SqlPendingToolChecks):
 
     async def _validate_current(self, session: AsyncSession, dispatch: FileToolDispatchV2) -> None:
         request = _request(dispatch.request)
-        checked = await self._check(request)
+        parent, _, _ = _identity(request)
+        reader = self._checks._registrations._source
+        outputs = self._checks._outputs
+        needs_outputs = bool(parent.dependencies or parent.step.depends_on)
+        shared_outputs = outputs is not None and outputs._registrations._source is reader
+        if parent.approval is not None or (needs_outputs and not shared_outputs):
+            # Preserve approved and independently sourced dependencies' full path.
+            await self._validate_dispatch(session, dispatch, request, await self._check(request))
+            return
+
+        def require_source_binding() -> None:
+            if self._checks._registrations._source is not reader:
+                raise InvalidMutation("File source reader changed during validation")
+            if needs_outputs and (
+                outputs is None
+                or self._checks._outputs is not outputs
+                or outputs._registrations._source is not reader
+            ):
+                raise InvalidMutation("File dependency source changed during validation")
+
+        async def authorize(exact: TaskAgentStepRequest) -> None:
+            require_source_binding()
+            async with self._sessions() as current:
+                await self._checks._registrations._authorize(current, exact)
+            require_source_binding()
+
+        async with reader.bracketed_read(parent, authorize) as source:
+            states: list[_Read] = []
+            require_source_binding()
+            checked = await self._check(request, _source=source.read, _states=states)
+            require_source_binding()
+            document, admitted = await self._validate_dispatch(
+                session, dispatch, request, checked, _source=source.read
+            )
+
+            async def refresh() -> None:
+                if states:
+                    if (
+                        outputs is None
+                        or self._checks._outputs is not outputs
+                        or outputs._registrations._source is not reader
+                    ):
+                        raise InvalidMutation("File output source changed during validation")
+                    await outputs.recheck_read_states(states)
+                await self._check_binding(checked)
+                latest_native = await self._current(
+                    session, request, admitted, checked, _source=source.read
+                )
+                if latest_native != document.native_attempt:
+                    raise IdempotencyConflict("File native attempt changed during source proof")
+                if self._checks._registrations._source is not reader:
+                    raise InvalidMutation("File source reader changed during final refresh")
+                if self._checks._outputs is not outputs or (
+                    states and (outputs is None or outputs._registrations._source is not reader)
+                ):
+                    raise InvalidMutation("File output reader changed during final refresh")
+
+            await source.finish(refresh)
+
+    async def _validate_dispatch(
+        self,
+        session: AsyncSession,
+        dispatch: FileToolDispatchV2,
+        request: FileToolRequest,
+        checked: CheckedCapabilityCall,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+    ) -> tuple[FileToolDispatchDocumentV2, CapabilityAttemptAdmission]:
         parent, _, _ = _identity(request)
         c = parent.decision.inputs.context
         if dispatch.subject != checked.subject:
@@ -399,13 +477,10 @@ class SqlFileToolDispatchesV2(SqlPendingToolChecks):
         )
         if attempt is None:
             raise InvalidMutation("File dispatch has no concrete attempt")
-        native = await self._current(
-            session,
-            request,
-            CapabilityAttemptAdmission(
-                document.registration_id, document.attempt_id, attempt.number, True
-            ),
-            checked,
+        admitted = CapabilityAttemptAdmission(
+            document.registration_id, document.attempt_id, attempt.number, True
         )
+        native = await self._current(session, request, admitted, checked, _source=_source)
         if native != document.native_attempt:
             raise IdempotencyConflict("File dispatch native identity changed before I/O")
+        return document, admitted

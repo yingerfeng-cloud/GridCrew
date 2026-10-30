@@ -49,9 +49,11 @@ from gridcrew_persistence.capability_call_checks import (
     CheckedCapabilityCall,
     SqlCapabilityCallChecks,
 )
+from gridcrew_persistence.capability_outputs import _Read
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.pending_tool_checks import SqlPendingToolChecks, tool_request_identity
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 from gridcrew_persistence.tool_authorizations import (
     SqlDocumentToolSendAuthorizations,
     document_tool_authorization_capture,
@@ -63,6 +65,7 @@ class _CheckedDocument:
     call: CheckedCapabilityCall
     connector: DependencyContract
     target: ProtectedConnectorTarget
+    parent: CheckedCapabilityCall
 
 
 def _request(request: FileToolRequest) -> FileToolRequest:
@@ -118,12 +121,24 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         self._binding, self._connector_binding, self._targets = binding, connector_binding, targets
         self._authorizations = authorizations
 
-    async def _check(self, request: FileToolRequest) -> _CheckedDocument:
-        call = (
-            await self._checks.check_nested(request)
-            if isinstance(request, TaskAgentNestedToolRequest)
-            else await self._checks.check(request)
-        )
+    async def _check(
+        self,
+        request: FileToolRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> _CheckedDocument:
+        if isinstance(request, TaskAgentNestedToolRequest):
+            call, parent = await self._checks._check_nested(
+                request, _source=_source, _states=_states
+            )
+        else:
+            call = parent = await self._checks.check(request, _source=_source, _states=_states)
+        return await self._check_enrollment(call, parent)
+
+    async def _check_enrollment(
+        self, call: CheckedCapabilityCall, parent: CheckedCapabilityCall
+    ) -> _CheckedDocument:
         if type(call.parameters) is not DocumentReadInput or call.environment is None:
             raise InvalidMutation(
                 "Formal document dispatch requires its exact input and pinned environment"
@@ -166,7 +181,7 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
             or call.timeout_seconds > target.request_timeout_seconds
         ):
             raise InvalidMutation("Formal document environment, target or bounded deadline differs")
-        return _CheckedDocument(call, descriptor, protected)
+        return _CheckedDocument(call, descriptor, protected, parent)
 
     async def _refresh(
         self, session: AsyncSession, request: FileToolRequest, checked: CheckedCapabilityCall
@@ -465,17 +480,112 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         # Deny before source object reads, then inspect only the actual persisted
         # owner/admission. These facts and the document actor grant no permission.
         await self._checks._registrations._authorize(session, parent)
-        native = await self._pending_native(
-            session,
-            request,
-            CapabilityAttemptAdmission(doc.registration_id, doc.attempt_id, attempt.number, True),
-            doc.actor_principal_id,
-        )
-        if native != doc.native_attempt:
-            raise IdempotencyConflict("Document dispatch native identity changed before HTTP")
-        # Run the complete source/dependency graphs, current IAM and enrollment
-        # once, after all admission/native I/O. No await follows this final check.
-        checked = await self._check(request)
+
+        reader = self._checks._registrations._source
+        outputs = self._checks._outputs
+        needs_outputs = bool(parent.dependencies or parent.step.depends_on)
+        shared_outputs = outputs is not None and outputs._registrations._source is reader
+
+        def require_source_binding() -> None:
+            if self._checks._registrations._source is not reader:
+                raise InvalidMutation("Document source reader changed during validation")
+            if needs_outputs and (
+                outputs is None
+                or self._checks._outputs is not outputs
+                or outputs._registrations._source is not reader
+            ):
+                raise InvalidMutation("Document dependency source changed during validation")
+
+        async def authorize(exact: TaskAgentStepRequest) -> None:
+            require_source_binding()
+            async with self._sessions() as current:
+                await self._checks._registrations._authorize(current, exact)
+            require_source_binding()
+
+        # Only this read-only validation owns the projection. Both complete output
+        # graphs still perform their own current metadata/policy/link/IAM checks.
+        if parent.approval is not None or (needs_outputs and not shared_outputs):
+            # Keep approved and independently sourced dependencies on the full path.
+            native = await self._pending_native(
+                session,
+                request,
+                CapabilityAttemptAdmission(
+                    doc.registration_id, doc.attempt_id, attempt.number, True
+                ),
+                doc.actor_principal_id,
+            )
+            if native != doc.native_attempt:
+                raise IdempotencyConflict("Document dispatch native identity changed before HTTP")
+            checked = await self._check(request)
+        else:
+            async with reader.bracketed_read(parent, authorize) as source:
+                require_source_binding()
+                native = await self._pending_native(
+                    session,
+                    request,
+                    CapabilityAttemptAdmission(
+                        doc.registration_id, doc.attempt_id, attempt.number, True
+                    ),
+                    doc.actor_principal_id,
+                    _source=source.read,
+                )
+                if native != doc.native_attempt:
+                    raise IdempotencyConflict(
+                        "Document dispatch native identity changed before HTTP"
+                    )
+                states: list[_Read] = []
+                require_source_binding()
+                checked = await self._check(request, _source=source.read, _states=states)
+                require_source_binding()
+
+                async def refresh() -> None:
+                    # Final source storage reads can suspend. Recheck both existing
+                    # graphs' metadata/link/policy/IAM fences after that I/O as well.
+                    if states:
+                        if (
+                            outputs is None
+                            or self._checks._outputs is not outputs
+                            or outputs._registrations._source is not reader
+                        ):
+                            raise InvalidMutation(
+                                "Document output source changed during validation"
+                            )
+                        await outputs.recheck_read_states(states)
+                    # Those metadata reads can suspend too. Retain the exact pending
+                    # native attempt/parent admission before the final resource reads.
+                    latest_native = await self._pending_native(
+                        session,
+                        request,
+                        CapabilityAttemptAdmission(
+                            doc.registration_id, doc.attempt_id, attempt.number, True
+                        ),
+                        doc.actor_principal_id,
+                        _source=source.read,
+                    )
+                    if latest_native != doc.native_attempt:
+                        raise IdempotencyConflict(
+                            "Document native attempt changed during source proof"
+                        )
+                    refreshed = await self._checks._current(
+                        session, parent, checked.parent.parameters
+                    )
+                    if refreshed != checked.parent:
+                        raise InvalidMutation(
+                            "Document permissions changed during complete source proof"
+                        )
+                    final = await self._check_enrollment(checked.call, refreshed)
+                    if final != checked:
+                        raise InvalidMutation(
+                            "Document enrollment changed during complete source proof"
+                        )
+                    if self._checks._registrations._source is not reader:
+                        raise InvalidMutation("Document source reader changed during final refresh")
+                    if self._checks._outputs is not outputs or (
+                        states and (outputs is None or outputs._registrations._source is not reader)
+                    ):
+                        raise InvalidMutation("Document output reader changed during final refresh")
+
+                await source.finish(refresh)
         if dispatch.subject != checked.call.subject or (
             doc.operation_id,
             doc.request_checksum,

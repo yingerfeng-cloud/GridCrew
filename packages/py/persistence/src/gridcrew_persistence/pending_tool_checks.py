@@ -31,6 +31,7 @@ from gridcrew_persistence.capability_call_checks import (
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 def tool_request_identity(request: FileToolRequest) -> tuple[TaskAgentStepRequest, UUID, str]:
@@ -55,9 +56,11 @@ class SqlPendingToolChecks:
         request: FileToolRequest,
         admitted: CapabilityAttemptAdmission,
         checked: CheckedCapabilityCall,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
     ) -> TaskAgentNativeAttempt:
         native = await self._pending_native(
-            session, request, admitted, checked.context.principal_id
+            session, request, admitted, checked.context.principal_id, _source=_source
         )
         # Source/native probes can suspend. Refresh actual resources and the final IAM snapshot.
         last = await self._refresh(session, request, checked)
@@ -71,6 +74,8 @@ class SqlPendingToolChecks:
         request: FileToolRequest,
         admitted: CapabilityAttemptAdmission,
         principal_id: UUID,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
     ) -> TaskAgentNativeAttempt:
         """Verify pending facts and native identity; never return an I/O permission.
 
@@ -132,7 +137,7 @@ class SqlPendingToolChecks:
             )
         ):
             raise IdempotencyConflict("Tool dispatch lost its current original pending admission")
-        await self._checks._registrations._source.read(parent)
+        await (_source or self._checks._registrations._source.read)(parent)
         task = await session.scalar(
             select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
         )
@@ -168,7 +173,7 @@ class SqlPendingToolChecks:
         ):
             raise IdempotencyConflict("Tool dispatch native attempt differs from its admission")
         if isinstance(request, TaskAgentNestedToolRequest):
-            nested = await self._checks._nested.current(session, request)
+            nested = await self._checks._nested.current(session, request, _source=_source)
             if (
                 root.parent_skill_run_id,
                 root.tool_slot,

@@ -151,18 +151,18 @@ async def test_document_validation_runs_one_final_complete_dependency_check(
         return native
 
     check = AsyncMock(wraps=authority._check)
-    source = AsyncMock(wraps=f.f.writer._source.read)
+    source = AsyncMock(wraps=f.f.writer._source.read_execution)
     graphs = AsyncMock(wraps=out.reader.checked_read)
     monkeypatch.setattr(authority, "_pending_native", pending)
     monkeypatch.setattr(authority, "_check", check)
-    monkeypatch.setattr(f.f.writer._source, "read", source)
+    monkeypatch.setattr(f.f.writer._source, "read_execution", source)
     monkeypatch.setattr(out.reader, "checked_read", graphs)
     if revoke_dependency:
         with pytest.raises(InvalidMutation):
             await authority.validate(dispatch)
     else:
         await authority.validate(dispatch)
-        assert source.await_count == 7 and graphs.await_count == 2
+        assert source.await_count == 2 and graphs.await_count == 2
     check.assert_awaited_once()
 
 

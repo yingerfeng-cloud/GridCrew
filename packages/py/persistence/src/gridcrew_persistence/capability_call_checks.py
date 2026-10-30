@@ -36,7 +36,7 @@ from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import EmployeeRelease, Task
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
@@ -44,6 +44,7 @@ from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permission_sets,
 )
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,7 +79,13 @@ class SqlCapabilityCallChecks:
         self._artifacts, self._environments, self._nested = artifacts, environments, nested
         self._outputs = outputs
 
-    async def check(self, request: TaskAgentStepRequest) -> CheckedCapabilityCall:
+    async def check(
+        self,
+        request: TaskAgentStepRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> CheckedCapabilityCall:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             await self._registrations._authorize(session, request)
@@ -90,14 +97,19 @@ class SqlCapabilityCallChecks:
             and self._outputs is not None
             and self._outputs._registrations._source is self._registrations._source
         )
+        source_read = _source or self._registrations._source.read
+        if _source is not None and needs_outputs and not shared_source:
+            raise InvalidMutation("Projected output reads require the identical source reader")
         if shared_source:
             assert self._outputs is not None
-            checked_outputs = await self._outputs.checked_read(request)
+            checked_outputs = await self._outputs.checked_read(
+                request, _source=_source, _states=_states
+            )
             if self._outputs._registrations._source is not self._registrations._source:
                 raise InvalidMutation("Capability output source binding changed during read")
             source, prior = checked_outputs.source, checked_outputs.values
         else:
-            source = await self._registrations._source.read(request)
+            source = await source_read(request)
         if needs_outputs and not shared_source:
             if self._outputs is None:
                 raise InvalidMutation(
@@ -111,12 +123,14 @@ class SqlCapabilityCallChecks:
             assert self._outputs is not None
             if self._outputs._registrations._source is not self._registrations._source:
                 raise InvalidMutation("Capability output source binding changed during validation")
-            final_outputs = await self._outputs.checked_read(request)
+            final_outputs = await self._outputs.checked_read(
+                request, _source=_source, _states=_states
+            )
             if self._outputs._registrations._source is not self._registrations._source:
                 raise InvalidMutation("Capability output source binding changed during read")
             again = final_outputs.source
         else:
-            again = await self._registrations._source.read(request)
+            again = await source_read(request)
         if again != source:
             raise InvalidMutation("Capability source changed during call validation")
         if request.dependencies:
@@ -135,10 +149,19 @@ class SqlCapabilityCallChecks:
         return last
 
     async def check_nested(self, request: TaskAgentNestedToolRequest) -> CheckedCapabilityCall:
+        return (await self._check_nested(request))[0]
+
+    async def _check_nested(
+        self,
+        request: TaskAgentNestedToolRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> tuple[CheckedCapabilityCall, CheckedCapabilityCall]:
         request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
-        parent = await self.check(request.parent)
+        parent = await self.check(request.parent, _source=_source, _states=_states)
         async with self._sessions() as session:
-            checked = await self._nested.current(session, request)
+            checked = await self._nested.current(session, request, _source=_source)
             # The nested native/source probe can suspend: refresh every actual action after it.
             refreshed = await self._current(session, request.parent, parent.parameters)
             if refreshed != parent:
@@ -162,7 +185,7 @@ class SqlCapabilityCallChecks:
             parent.timeout_seconds,
             parent.governance_timeout_seconds,
             parent.environment,
-        )
+        ), parent
 
     async def _current(
         self,

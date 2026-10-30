@@ -33,6 +33,7 @@ from gridcrew_persistence.capability_registrations import (
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,13 +60,17 @@ class SqlNestedToolCalls:
         )
 
     async def current(
-        self, session: AsyncSession, request: TaskAgentNestedToolRequest
+        self,
+        session: AsyncSession,
+        request: TaskAgentNestedToolRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
     ) -> CheckedNestedTool:
         request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
         parent = request.parent
         c = parent.decision.inputs.context
         actor = await self._registrations._authorize(session, parent)
-        source = await self._registrations._source.read(parent)
+        source = await (_source or self._registrations._source.read)(parent)
         release = await session.scalar(
             select(EmployeeRelease).where(
                 EmployeeRelease.tenant_id == c.scope.tenant_id,

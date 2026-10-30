@@ -107,7 +107,7 @@ from gridcrew_persistence.selected_permissions import (
     require_selected_permission_sets,
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
-from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
+from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep, TaskAgentStepSourceRead
 
 
 class _RecordedTool:
@@ -572,8 +572,27 @@ class SqlTaskCapabilityOutputs:
     async def read(self, request: TaskAgentStepRequest) -> dict[str, FrozenContract]:
         return await self._read(request)
 
-    async def checked_read(self, request: TaskAgentStepRequest) -> CheckedCapabilityOutputs:
-        return await self._checked_read(request)
+    async def checked_read(
+        self,
+        request: TaskAgentStepRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> CheckedCapabilityOutputs:
+        return await self._checked_read(request, _source=_source, _states=_states)
+
+    async def recheck_read_states(self, states: list[_Read]) -> None:
+        """Refresh graph metadata and final IAM after the caller's complete source I/O."""
+        if not states:
+            return
+        async with self._sessions() as session:
+            for state in states:
+                await self._recheck_state(session, state)
+            await require_current_actions(
+                self._registrations._authorization,
+                states[-1].subject,
+                tuple(target for state in states for target in state.targets),
+            )
 
     async def read_result(
         self,
