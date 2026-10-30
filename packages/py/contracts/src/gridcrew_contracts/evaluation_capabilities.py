@@ -73,6 +73,7 @@ class HistoricalToolDispatch(FrozenContract):
     kind: Literal[
         "file",
         "file_v2",
+        "file_v3",
         "document",
         "publication_preview",
         "publication_lookup",

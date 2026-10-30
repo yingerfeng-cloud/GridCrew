@@ -65,6 +65,9 @@ def historical_fixture(role_key: str, version: int) -> DecisionFixture:
 
 
 def historical_messages(fixture: DecisionFixture, profile: int) -> bytes:
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    fixture = archived_fixture(fixture)
     m = fixture.m
     # Explicit construction also covers the default annotation flag independently
     # from the fixture's incidental composer construction.

@@ -17,8 +17,8 @@ from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM
 from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
+    compiled_request_manifest,
     request_manifest_checksum,
-    synthetic_request_manifest,
 )
 from gridcrew_application.evaluation_runtime_bindings import case_fixture_references
 from gridcrew_application.model_input_exports import (
@@ -54,7 +54,7 @@ def case_input_for_dataset(
     if snapshot.schema_version == 1:
         return case_input_payload(case)
     manifest = snapshot.request_manifest
-    if manifest is None or manifest != synthetic_request_manifest():
+    if manifest is None or not compiled_request_manifest(manifest):
         raise InvalidMutation("Dataset request manifest differs from its compiled input corpus")
     bound = bind_case_request(
         manifest,

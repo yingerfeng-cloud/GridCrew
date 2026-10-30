@@ -17,6 +17,8 @@ class ObservedDeliveryResult(FrozenContract):
     result_id: UUID
     output: PayloadReference
     kind: Literal[
+        "file_inspection_v3",
+        "file_verification_v3",
         "file_inspection_v2",
         "file_verification_v2",
         "file_inspection",
@@ -103,7 +105,12 @@ class EvaluationCaseDeliverySources(FrozenContract):
                 or set(summary) != {"profile", "step_count", "tool_operations", "manifest_checksum"}
                 or not isinstance(summary["profile"], str)
                 or summary["profile"]
-                not in {"gridcrew.task.agent.delivery.v1", "gridcrew.task.agent.delivery.v2"}
+                not in {
+                    "gridcrew.task.agent.delivery.v1",
+                    "gridcrew.task.agent.delivery.v2",
+                    "gridcrew.task.agent.delivery.v3",
+                    "gridcrew.task.agent.delivery.v4",
+                }
                 or type(summary["step_count"]) is not int
                 or summary["step_count"] != len(self.result_sources)
                 or not 1 <= summary["step_count"] <= 8

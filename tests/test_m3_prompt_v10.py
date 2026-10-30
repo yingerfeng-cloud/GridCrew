@@ -242,7 +242,9 @@ def test_preexisting_role_v3_v9_full_message_bytes_stay_exact(
     monkeypatch: pytest.MonkeyPatch, role: str, profile: int
 ) -> None:
     fixed_identities(monkeypatch)
-    raw = compose(structure_fixture(role, 9), profile)
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    raw = compose(archived_fixture(structure_fixture(role, 9)), profile)
     assert (len(raw), hashlib.sha256(raw).hexdigest()) == V9_MESSAGES[role, profile]
 
 

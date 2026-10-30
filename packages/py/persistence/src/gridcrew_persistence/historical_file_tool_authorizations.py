@@ -13,6 +13,10 @@ from gridcrew_application.historical_file_tool_authorization_v2 import (
     original_file_tool_authorization_verifier_checksum_v2,
     original_file_tool_authorization_violations_v2,
 )
+from gridcrew_application.historical_file_tool_authorization_v3 import (
+    original_file_tool_authorization_verifier_checksum_v3,
+    original_file_tool_authorization_violations_v3,
+)
 from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_contracts.file_tool_authorizations import (
     FileToolAuthorizationDocument,
@@ -21,6 +25,7 @@ from gridcrew_contracts.file_tool_authorizations import (
 )
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
+from gridcrew_contracts.file_tool_dispatches_v3 import FileToolDispatchDocumentV3
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_contracts.tool_authorizations import HistoricalToolAuthorization
@@ -44,7 +49,7 @@ async def historical_file_tool_authorization(
     subject: AuthorizationSubject,
     blobs: ModelSourceBlobs,
     request: FileToolRequest,
-    dispatch: FileToolDispatchDocument | FileToolDispatchDocumentV2,
+    dispatch: FileToolDispatchDocument | FileToolDispatchDocumentV2 | FileToolDispatchDocumentV3,
     expected: Evidence,
     environment: str,
 ) -> HistoricalToolAuthorization:
@@ -118,6 +123,9 @@ async def historical_file_tool_authorization(
     if type(dispatch) is FileToolDispatchDocumentV2:
         violations = original_file_tool_authorization_violations_v2(envelope, dispatch, request)
         verifier_checksum = original_file_tool_authorization_verifier_checksum_v2()
+    elif type(dispatch) is FileToolDispatchDocumentV3:
+        violations = original_file_tool_authorization_violations_v3(envelope, dispatch, request)
+        verifier_checksum = original_file_tool_authorization_verifier_checksum_v3()
     else:
         assert isinstance(dispatch, FileToolDispatchDocument)
         violations = original_file_tool_authorization_violations(envelope, dispatch, request)

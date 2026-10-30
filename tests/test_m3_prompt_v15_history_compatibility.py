@@ -207,7 +207,9 @@ def test_v14_complete_pre_edit_capture_keeps_its_original_identity_sequence(
             raw = historical_messages(historical_fixture(role, 14), profile)
             assert (len(raw), hashlib.sha256(raw).hexdigest()) == V14_MESSAGES[14, role, profile]
     fixture, approved = previous_history_fixture()
-    original = compose(fixture, approved)
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    original = compose(archived_fixture(fixture), approved)
     for repaired in (False, True):
         raw = repair(original) if repaired else original
         assert (len(raw), hashlib.sha256(raw).hexdigest()) == V14_BOUND_MESSAGES[repaired]

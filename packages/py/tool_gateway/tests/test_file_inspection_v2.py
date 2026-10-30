@@ -20,6 +20,7 @@ from gridcrew_application.artifacts import (
     ArtifactVersionRecord,
 )
 from gridcrew_application.file_inspection_v2 import verify_file_v2
+from gridcrew_application.historical_descriptors import archived_bindings
 from gridcrew_application.platform_skills import PlatformSkillError
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.file_inspection_v2 import (
@@ -275,13 +276,27 @@ def test_v2_schema_and_bindings_are_separate_from_preserved_v1_outputs() -> None
     assert payload_checksum(FileVerificationOutput.model_json_schema()) == (
         "3c9f47bbc142c50ad87bad856914701186f58ab729d682426d71d8828183fe7d"
     )
-    old = {b.binding_id: b.implementation_digest for b in platform_bindings()}
+    # The pre-b471 descriptors remain fixed historical identities. The current
+    # adapter includes the later authorization fix and cannot impersonate them.
+    old = {b.binding_id: b.implementation_digest for b in archived_bindings()}
     assert old["gridcrew.m3.artifact.inspect.tool.v1"] == (
         "ba5dd559bc45bff60afdcf92b6829487b86e7bbce5ea2b2fc41c86e7a200320d"
     )
     assert old["gridcrew.m3.file.verify.skill.v1"] == (
         "23ae18f62fcfe867fc74b491ad502a2f0019d601506ab010f038b47f419713c5"
     )
+    current = {b.binding_id: b for b in platform_bindings()}
+    for archived in (
+        b
+        for b in archived_bindings()
+        if b.binding_id
+        in {"gridcrew.m3.artifact.inspect.tool.v1", "gridcrew.m3.file.verify.skill.v1"}
+    ):
+        assert current[archived.binding_id].implementation_digest != archived.implementation_digest
+        assert current[archived.binding_id].input_schema_checksum == archived.input_schema_checksum
+        assert (
+            current[archived.binding_id].output_schema_checksum == archived.output_schema_checksum
+        )
     deployed = {b.binding_id: b for b in file_inspection_v2_bindings()}
     assert set(deployed) == {FILE_SKILL_BINDING_V2, FILE_TOOL_BINDING_V2}
     assert deployed[FILE_TOOL_BINDING_V2].output_schema_checksum == payload_checksum(

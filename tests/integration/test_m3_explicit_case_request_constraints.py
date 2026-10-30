@@ -488,6 +488,14 @@ async def test_three_function_replacements_keep_oid_owner_acl_and_all_trigger_pr
     try:
         async with engine.connect() as c:
             head_catalog, head_triggers = await function_catalog(c)
+            business = import_module("migrations.versions.0089_m3_business_request_manifest")
+            for name in m.FUNCTIONS[:2]:
+                row = next(r for r in head_catalog if r.proname == name)
+                assert row.prosrc == business.updated_body(name)
+                assert business.original_body(name) == m.updated_body(name)
+                await c.exec_driver_sql(
+                    HELPER.replacement_sql(name, row.prosrc, business.original_body(name))
+                )
             await _use_0077_guard(c)
             original, triggers = await function_catalog(c)
             for name in m.FUNCTIONS:

@@ -4,13 +4,19 @@ from gridcrew_application import InvalidMutation
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2, FILE_TOOL_BINDING_V2
+from gridcrew_contracts.file_inspection_v3 import (
+    FILE_SKILL_BINDING_V3,
+    FILE_TOOL_BINDING_V3,
+)
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_domain.assembly import AssetKind
 from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.file_tool_results_v2 import SqlFileToolResultsV2
+from gridcrew_persistence.file_tool_results_v3 import SqlFileToolResultsV3
 from gridcrew_tool_gateway.file_inspection_v2 import TaskFileInspectionGatewayV2
+from gridcrew_tool_gateway.file_inspection_v3 import TaskFileInspectionGatewayV3
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
@@ -24,6 +30,7 @@ from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecu
 from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.file_skill_execution_v2 import TaskFileSkillExecutorV2
+from gridcrew_worker_tool.file_skill_execution_v3 import TaskFileSkillExecutorV3
 from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 
 
@@ -42,6 +49,9 @@ class TaskCapabilityExecutor:
         file_gateway_v2: TaskFileInspectionGatewayV2 | None = None,
         file_results_v2: SqlFileToolResultsV2 | None = None,
         file_skill_v2: TaskFileSkillExecutorV2 | None = None,
+        file_gateway_v3: TaskFileInspectionGatewayV3 | None = None,
+        file_results_v3: SqlFileToolResultsV3 | None = None,
+        file_skill_v3: TaskFileSkillExecutorV3 | None = None,
     ) -> None:
         self._checks = checks
         self._file_gateway, self._file_results = file_gateway, file_results
@@ -52,6 +62,9 @@ class TaskCapabilityExecutor:
         self._file_gateway_v2 = file_gateway_v2
         self._file_results_v2 = file_results_v2
         self._file_skill_v2 = file_skill_v2
+        self._file_gateway_v3 = file_gateway_v3
+        self._file_results_v3 = file_results_v3
+        self._file_skill_v3 = file_skill_v3
 
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
@@ -80,12 +93,20 @@ class TaskCapabilityExecutor:
             and self._file_results_v2 is not None
         ):
             return await self._file_gateway_v2.execute_and_publish(request, self._file_results_v2)
+        if (
+            key == (AssetKind.TOOL, FILE_TOOL_BINDING_V3)
+            and self._file_gateway_v3 is not None
+            and self._file_results_v3 is not None
+        ):
+            return await self._file_gateway_v3.execute_and_publish(request, self._file_results_v3)
         if key == (AssetKind.TOOL, DOCUMENT_TOOL_BINDING):
             return await self._document_gateway.execute_and_publish(request, self._document_results)
         if key == (AssetKind.SKILL, FILE_SKILL_BINDING):
             return await self._file_skill.execute(request)
         if key == (AssetKind.SKILL, FILE_SKILL_BINDING_V2) and self._file_skill_v2 is not None:
             return await self._file_skill_v2.execute(request)
+        if key == (AssetKind.SKILL, FILE_SKILL_BINDING_V3) and self._file_skill_v3 is not None:
+            return await self._file_skill_v3.execute(request)
         if key == (AssetKind.SKILL, CITATION_SKILL_BINDING):
             return await self._citation_skill.execute(request)
         if (

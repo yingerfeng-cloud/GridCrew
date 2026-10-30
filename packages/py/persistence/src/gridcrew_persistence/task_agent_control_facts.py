@@ -31,7 +31,7 @@ from gridcrew_contracts.task_delivery import (
     TASK_DELIVERY_SOURCE,
     TaskAgentDeliveryEvidence,
 )
-from gridcrew_contracts.task_delivery_v2 import parse_task_delivery
+from gridcrew_contracts.task_delivery_reader import parse_task_delivery
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError

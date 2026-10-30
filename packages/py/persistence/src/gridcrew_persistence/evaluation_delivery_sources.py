@@ -46,6 +46,10 @@ from gridcrew_contracts.evaluation_native import (
 )
 from gridcrew_contracts.execution import InspectTaskArtifactResult
 from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
+from gridcrew_contracts.file_inspection_v3 import (
+    FileInspectionOutputV3,
+    FileVerificationOutputV3,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
@@ -57,7 +61,7 @@ from gridcrew_contracts.task_delivery import (
     TASK_DELIVERY_SOURCE,
     TaskAgentDeliveryEvidence,
 )
-from gridcrew_contracts.task_delivery_v2 import parse_task_delivery
+from gridcrew_contracts.task_delivery_reader import parse_task_delivery
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -107,7 +111,10 @@ def delivery_source_verifier_checksum() -> str:
                         "task_delivery.py",
                         "task_delivery_v2.py",
                         "task_delivery_v3.py",
+                        "task_delivery_v4.py",
+                        "task_delivery_reader.py",
                         "file_inspection_v2.py",
+                        "file_inspection_v3.py",
                         "document_facts.py",
                         "platform_skills.py",
                         "document_connector.py",
@@ -120,6 +127,7 @@ def delivery_source_verifier_checksum() -> str:
                         "evaluation_delivery_reads.py",
                         "evaluation_content_sources.py",
                         "file_content_v2.py",
+                        "file_content_v3.py",
                         "evaluation_publication_contents.py",
                         "selected_permissions.py",
                     ),
@@ -699,6 +707,8 @@ class SqlEvaluationDeliverySources:
         outputs = {}
         result_sources = []
         types: dict[str, type[FrozenContract]] = {
+            "file_inspection_v3": FileInspectionOutputV3,
+            "file_verification_v3": FileVerificationOutputV3,
             "file_inspection_v2": FileInspectionOutputV2,
             "file_verification_v2": FileVerificationOutputV2,
             "file_inspection": FileInspectionOutput,

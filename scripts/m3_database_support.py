@@ -67,6 +67,8 @@ DATABASE_MODULES = tuple(
         "sandbox_task_constraints",
         "sandbox_suite_constraints",
         "file_v2_results",
+        "file_v3_results",
+        "business_request_manifest",
         "task_delivery_constraints",
         "preview_registration_migrations",
         "task_deliverable_queries",

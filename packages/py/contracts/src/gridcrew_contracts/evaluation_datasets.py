@@ -13,7 +13,10 @@ from gridcrew_contracts.assembly import (
     PositiveInteger,
     non_nil_uuid,
 )
-from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest
+from gridcrew_contracts.evaluation_requests import (
+    EvaluationRequestManifestVersion,
+    request_manifest_cases,
+)
 
 
 class EvaluationFixtureBinding(FrozenContract):
@@ -32,7 +35,7 @@ class CreateEvaluationDataset(FrozenContract):
     business_key: LogicalKey
     name: Annotated[str, Field(min_length=1, max_length=256)]
     fixtures: tuple[EvaluationFixtureBinding, ...] = Field(min_length=20, max_length=20)
-    request_manifest: EvaluationRequestManifest | None = Field(
+    request_manifest: EvaluationRequestManifestVersion | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -49,7 +52,7 @@ class CreateEvaluationDataset(FrozenContract):
 class AppendEvaluationDataset(FrozenContract):
     fixtures: tuple[EvaluationFixtureBinding, ...] = Field(min_length=20, max_length=20)
     expected_version: PositiveInteger
-    request_manifest: EvaluationRequestManifest | None = Field(
+    request_manifest: EvaluationRequestManifestVersion | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -81,7 +84,7 @@ class EvaluationDatasetSnapshot(FrozenContract):
         "registered_sources_runtime_validation_pending"
     )
     fixtures: tuple[VerifiedEvaluationFixture, ...] = Field(min_length=20, max_length=20)
-    request_manifest: EvaluationRequestManifest | None = Field(
+    request_manifest: EvaluationRequestManifestVersion | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -97,7 +100,7 @@ class EvaluationDatasetSnapshot(FrozenContract):
         sources = {(f.fixture_key, f.source_version, f.checksum) for f in self.fixtures}
         if any(
             (r.source.fixture_key, r.source.version, r.source.checksum) not in sources
-            for case in manifest.cases
+            for case in request_manifest_cases(manifest)
             for r in case.requests
         ):
             raise ValueError("Requested source is outside the exact dataset fixture versions")

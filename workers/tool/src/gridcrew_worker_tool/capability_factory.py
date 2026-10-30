@@ -19,6 +19,10 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Settings
 from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2, FILE_TOOL_BINDING_V2
+from gridcrew_contracts.file_inspection_v3 import (
+    FILE_SKILL_BINDING_V3,
+    FILE_TOOL_BINDING_V3,
+)
 from gridcrew_domain import ActorType
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import (
@@ -46,12 +50,16 @@ from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
 from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStore
 from gridcrew_persistence.file_skill_results import SqlFileSkillResults
 from gridcrew_persistence.file_skill_results_v2 import SqlFileSkillResultsV2
+from gridcrew_persistence.file_skill_results_v3 import SqlFileSkillResultsV3
 from gridcrew_persistence.file_tool_authorizations import SqlFileToolReadAuthorizations
 from gridcrew_persistence.file_tool_authorizations_v2 import SqlFileToolReadAuthorizationsV2
+from gridcrew_persistence.file_tool_authorizations_v3 import SqlFileToolReadAuthorizationsV3
 from gridcrew_persistence.file_tool_dispatches import SqlFileToolDispatches
 from gridcrew_persistence.file_tool_dispatches_v2 import SqlFileToolDispatchesV2
+from gridcrew_persistence.file_tool_dispatches_v3 import SqlFileToolDispatchesV3
 from gridcrew_persistence.file_tool_results import SqlFileToolResults
 from gridcrew_persistence.file_tool_results_v2 import SqlFileToolResultsV2
+from gridcrew_persistence.file_tool_results_v3 import SqlFileToolResultsV3
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
 from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
@@ -103,6 +111,10 @@ from gridcrew_tool_gateway.file_inspection_v2 import (
     TaskFileInspectionGatewayV2,
     file_inspection_v2_bindings,
 )
+from gridcrew_tool_gateway.file_inspection_v3 import (
+    TaskFileInspectionGatewayV3,
+    file_inspection_v3_bindings,
+)
 from gridcrew_tool_gateway.platform_tools import (
     CITATION_SKILL_BINDING,
     DOCUMENT_TOOL_BINDING,
@@ -122,6 +134,7 @@ from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecu
 from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.file_skill_execution_v2 import TaskFileSkillExecutorV2
+from gridcrew_worker_tool.file_skill_execution_v3 import TaskFileSkillExecutorV3
 from gridcrew_worker_tool.publication_execution import TaskPublicationExecutor
 from gridcrew_worker_tool.publication_preview_activities import (
     PublicationPreviewCredentials,
@@ -306,6 +319,17 @@ def capability_activities(
             sessions, authorization, bindings.collector, blobs, environment=settings.env.value
         ),
     )
+    deployed_v3 = {b.binding_id: b for b in file_inspection_v3_bindings()}
+    file_dispatches_v3 = SqlFileToolDispatchesV3(
+        sessions,
+        checks,
+        attempts,
+        native,
+        deployed_v3[FILE_TOOL_BINDING_V3],
+        authorizations=SqlFileToolReadAuthorizationsV3(
+            sessions, authorization, bindings.collector, blobs, environment=settings.env.value
+        ),
+    )
     doc_dispatches = SqlDocumentToolDispatches(
         sessions,
         checks,
@@ -324,11 +348,15 @@ def capability_activities(
     file_results_v2 = SqlFileToolResultsV2(
         sessions, file_dispatches_v2, authorization, bindings.collector, artifacts, outputs
     )
+    file_results_v3 = SqlFileToolResultsV3(
+        sessions, file_dispatches_v3, authorization, bindings.collector, artifacts, outputs
+    )
     doc_results = SqlDocumentToolResults(
         sessions, doc_dispatches, authorization, bindings.collector, artifacts, outputs
     )
     file_gateway = TaskFileInspectionGateway(file_dispatches, artifacts)
     file_gateway_v2 = TaskFileInspectionGatewayV2(file_dispatches_v2, artifacts)
+    file_gateway_v3 = TaskFileInspectionGatewayV3(file_dispatches_v3, artifacts)
     doc_gateway = TaskDocumentReadGateway(doc_dispatches, credentials)
     file_skills = SqlFileSkillResults(
         sessions,
@@ -351,6 +379,17 @@ def capability_activities(
         artifacts,
         outputs,
         deployed_v2[FILE_SKILL_BINDING_V2],
+    )
+    file_skills_v3 = SqlFileSkillResultsV3(
+        sessions,
+        checks,
+        attempts,
+        native,
+        authorization,
+        bindings.collector,
+        artifacts,
+        outputs,
+        deployed_v3[FILE_SKILL_BINDING_V3],
     )
     citations = SqlCitationSkillResults(
         sessions,
@@ -414,6 +453,9 @@ def capability_activities(
         file_gateway_v2=file_gateway_v2,
         file_results_v2=file_results_v2,
         file_skill_v2=TaskFileSkillExecutorV2(file_skills_v2, file_gateway_v2, file_results_v2),
+        file_gateway_v3=file_gateway_v3,
+        file_results_v3=file_results_v3,
+        file_skill_v3=TaskFileSkillExecutorV3(file_skills_v3, file_gateway_v3, file_results_v3),
     )
     return CapabilityComposition(
         TaskAgentPlanActivities(plan_reader),

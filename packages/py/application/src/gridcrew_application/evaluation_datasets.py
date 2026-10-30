@@ -14,7 +14,7 @@ from gridcrew_contracts.evaluation_datasets import (
     EvaluationFixtureBinding,
     EvaluationFixtureRequirement,
 )
-from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest
+from gridcrew_contracts.evaluation_requests import EvaluationRequestManifestVersion
 
 from gridcrew_application import (
     ActorContext,
@@ -30,7 +30,7 @@ from gridcrew_application import (
     WorkspaceRecord,
 )
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
-from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
+from gridcrew_application.evaluation_request_inputs import compiled_request_manifest
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.platform import mutation_metadata
 from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes
@@ -139,10 +139,10 @@ class EvaluationDatasetService:
         bindings: tuple[EvaluationFixtureBinding, ...],
         *,
         verify_bytes: bool,
-        request_manifest: EvaluationRequestManifest | None = None,
+        request_manifest: EvaluationRequestManifestVersion | None = None,
     ) -> EvaluationDatasetSnapshot:
         preset = evaluation_preset()
-        if request_manifest is not None and request_manifest != synthetic_request_manifest():
+        if request_manifest is not None and not compiled_request_manifest(request_manifest):
             raise InvalidMutation("Dataset requests differ from the compiled input-only manifest")
         expected = {(v.fixture_key, v.version): v for v in preset.fixtures}
         if len(bindings) != 20 or {(v.fixture_key, v.source_version) for v in bindings} != set(

@@ -25,7 +25,8 @@ from tests.fixtures.m3_file_v2_results import file_result_fixture_v2
 from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
 
 pytestmark = pytest.mark.integration
-MIGRATION = import_module("migrations.versions.0075_m3_file_v2_result_graph")
+MIGRATION = import_module("migrations.versions.0088_m3_file_v3_result_graph")
+V2_MIGRATION = import_module("migrations.versions.0075_m3_file_v2_result_graph")
 
 
 def row_payload(row: Any) -> dict[str, Any]:
@@ -157,7 +158,7 @@ async def test_installed_file_predicates_accept_actual_versioned_ports_and_rejec
                 assert await dispatch_rejects(connection, bodies[MIGRATION.DISPATCH], damaged)
             if version == 2:
                 assert await dispatch_rejects(
-                    connection, MIGRATION.original_bodies()[MIGRATION.DISPATCH], rows
+                    connection, V2_MIGRATION.original_bodies()[MIGRATION.DISPATCH], rows
                 )
                 for invalid in (1, "2", None):
                     damaged = deepcopy(rows)
@@ -167,7 +168,7 @@ async def test_installed_file_predicates_accept_actual_versioned_ports_and_rejec
         await engine.dispose()
 
 
-async def test_installed_delivery_profile_guard_preserves_v1_v2_and_admits_v3_only() -> None:
+async def test_installed_delivery_profile_guard_preserves_v1_v2_v3_and_admits_v4() -> None:
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
@@ -188,10 +189,10 @@ async def test_installed_delivery_profile_guard_preserves_v1_v2_and_admits_v3_on
                 "jsonb_populate_record(NULL::public.activity_operations,"
                 "CAST(:operation AS jsonb)) operation"
             )
-            for profile in ("v1", "v2", "v3", "v4", None):
+            for profile in ("v1", "v2", "v3", "v4", "v5", None):
                 value = None if profile is None else "gridcrew.task.agent.delivery." + profile
                 operation = {"external_receipt": {"content_summary": {"profile": value}}}
                 rejected = await connection.scalar(text(sql), {"operation": json.dumps(operation)})
-                assert rejected == (profile not in {"v1", "v2", "v3"})
+                assert rejected == (profile not in {"v1", "v2", "v3", "v4"})
     finally:
         await engine.dispose()

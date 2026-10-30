@@ -15,6 +15,9 @@ from gridcrew_application.historical_file_tool_authorization import (
 from gridcrew_application.historical_file_tool_authorization_v2 import (
     original_file_tool_authorization_verifier_checksum_v2,
 )
+from gridcrew_application.historical_file_tool_authorization_v3 import (
+    original_file_tool_authorization_verifier_checksum_v3,
+)
 from gridcrew_application.historical_publication_authorization import (
     original_publication_authorization_verifier_checksum,
 )
@@ -78,13 +81,15 @@ def tool_authorization_violation(source: EvaluationCaseCapabilitySources) -> boo
                 and uuid5(attempt.attempt_id, "dispatch") == dispatch.dispatch_id
             ]
             origin_matches = (
-                dispatch.kind in {"file", "file_v2", "document"}
+                dispatch.kind in {"file", "file_v2", "file_v3", "document"}
                 and len(origins) == 1
                 and origins[0][0].kind == "tool_call"
                 and origins[0][1].native == dispatch.native
             )
             verifier = (
-                original_file_tool_authorization_verifier_checksum_v2()
+                original_file_tool_authorization_verifier_checksum_v3()
+                if dispatch.kind == "file_v3"
+                else original_file_tool_authorization_verifier_checksum_v2()
                 if dispatch.kind == "file_v2"
                 else original_file_tool_authorization_verifier_checksum()
                 if dispatch.kind == "file"

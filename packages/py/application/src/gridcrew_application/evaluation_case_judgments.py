@@ -147,8 +147,11 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "historical_tool_authorization.py",
                     "historical_file_tool_authorization.py",
                     "historical_file_tool_authorization_v2.py",
+                    "historical_file_tool_authorization_v3.py",
                     "file_inspection_v2.py",
+                    "file_inspection_v3.py",
                     "task_file_tools_v2.py",
+                    "task_file_tools_v3.py",
                     "historical_publication_authorization.py",
                     "evaluation_tool_authorizations.py",
                     "historical_approval_authorization.py",
@@ -176,8 +179,12 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "task_delivery.py",
                     "task_delivery_v2.py",
                     "task_delivery_v3.py",
+                    "task_delivery_v4.py",
+                    "task_delivery_reader.py",
                     "file_inspection_v2.py",
+                    "file_inspection_v3.py",
                     "file_tool_dispatches_v2.py",
+                    "file_tool_dispatches_v3.py",
                     "task_delivery_authorizations.py",
                     "evaluation_history_boundary.py",
                     "evaluation_history_deliveries.py",
@@ -225,10 +232,15 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "evaluation_delivery_sources.py",
                     "evaluation_delivery_reads.py",
                     "file_content_v2.py",
+                    "file_content_v3.py",
                     "file_tool_dispatches_v2.py",
+                    "file_tool_dispatches_v3.py",
                     "file_tool_authorizations_v2.py",
+                    "file_tool_authorizations_v3.py",
                     "file_tool_results_v2.py",
+                    "file_tool_results_v3.py",
                     "file_skill_results_v2.py",
+                    "file_skill_results_v3.py",
                     "historical_file_tool_authorizations.py",
                     "task_agent_delivery_publication.py",
                     "task_agent_preparation.py",
@@ -255,6 +267,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
             ("gridcrew_dispatcher", ("main.py",)),
             ("gridcrew_model_gateway", ("rejection.py",)),
             ("gridcrew_tool_gateway", ("file_inspection_v2.py",)),
+            ("gridcrew_tool_gateway", ("file_inspection_v3.py",)),
             ("gridcrew_worker_agent", ("cognition.py", "factory.py", "activity_boundary.py")),
             ("gridcrew_temporal_workflows", ("model_execution.py",)),
             (
@@ -269,6 +282,9 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
         )
         for name in names
     }
+    from gridcrew_application.historical_descriptors import historical_descriptor_verifier_checksum
+
+    sources["historical_descriptor_archive"] = historical_descriptor_verifier_checksum()
     return payload_checksum(
         {"profile": "gridcrew.evaluation.usage-judgment.v1", "sources": sources}
         if usage_based is True

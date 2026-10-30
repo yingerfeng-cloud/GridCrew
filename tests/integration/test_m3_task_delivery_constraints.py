@@ -1083,9 +1083,18 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
             assert len(before_triggers) == 4
             old, new = READABLE_MIGRATION.original_bodies(), READABLE_MIGRATION.updated_bodies()
             current = import_module("migrations.versions.0075_m3_file_v2_result_graph")
+            modern = import_module("migrations.versions.0088_m3_file_v3_result_graph")
             latest = current.updated_bodies()[current.DELIVERY]
+            installed = modern.updated_bodies()[modern.DELIVERY]
+            assert modern.original_bodies()[modern.DELIVERY] == latest
+            assert {row[1]: row[-1] for row in original} == {**new, modern.DELIVERY: installed}
+            await connection.exec_driver_sql(
+                REPLACEMENT_HELPER.replacement_sql(modern.DELIVERY, installed, latest)
+            )
+            v2_catalog = await _read_function_catalog(connection)
+            assert [row[:-1] for row in v2_catalog] == [row[:-1] for row in original]
             assert current.original_bodies()[current.DELIVERY] == new[current.DELIVERY]
-            assert {row[1]: row[-1] for row in original} == {**new, current.DELIVERY: latest}
+            assert {row[1]: row[-1] for row in v2_catalog} == {**new, current.DELIVERY: latest}
             await connection.exec_driver_sql(
                 REPLACEMENT_HELPER.replacement_sql(current.DELIVERY, latest, new[current.DELIVERY])
             )
@@ -1115,6 +1124,11 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
             assert await _read_function_catalog(connection) == historical
             await connection.exec_driver_sql(
                 REPLACEMENT_HELPER.replacement_sql(current.DELIVERY, new[current.DELIVERY], latest)
+            )
+            assert await _read_function_catalog(connection) == v2_catalog
+            assert (await connection.execute(triggers)).all() == before_triggers
+            await connection.exec_driver_sql(
+                REPLACEMENT_HELPER.replacement_sql(modern.DELIVERY, latest, installed)
             )
             assert await _read_function_catalog(connection) == original
             assert (await connection.execute(triggers)).all() == before_triggers

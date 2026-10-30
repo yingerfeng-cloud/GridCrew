@@ -30,6 +30,10 @@ from gridcrew_tool_gateway.file_inspection_v2 import (
     file_inspection_v2_bindings,
     file_inspection_v2_dependency_requirements,
 )
+from gridcrew_tool_gateway.file_inspection_v3 import (
+    file_inspection_v3_bindings,
+    file_inspection_v3_dependency_requirements,
+)
 from gridcrew_tool_gateway.platform_tools import platform_bindings, platform_dependency_requirements
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
 
@@ -40,6 +44,7 @@ def packaged_dependency_requirements() -> dict[
     return {
         **platform_dependency_requirements(),
         **file_inspection_v2_dependency_requirements(),
+        **file_inspection_v3_dependency_requirements(),
         (AssetKind.SKILL, DOCUMENT_FACT_SKILL_BINDING): ((AssetKind.TOOL, DOCUMENT_TOOL_BINDING),),
         (AssetKind.TOOL, PUBLICATION_TOOL_BINDING): (
             (AssetKind.CONNECTOR, PUBLICATION_CONNECTOR_BINDING),
@@ -90,6 +95,7 @@ def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
             *publication_bindings(),
             *platform_bindings(),
             *file_inspection_v2_bindings(),
+            *file_inspection_v3_bindings(),
             document_fact_binding(),
         ),
         required_dependencies=packaged_dependency_requirements(),

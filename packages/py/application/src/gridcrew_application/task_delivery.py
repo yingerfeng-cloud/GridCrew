@@ -15,6 +15,10 @@ from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
+from gridcrew_contracts.file_inspection_v3 import (
+    FileInspectionOutputV3,
+    FileVerificationOutputV3,
+)
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
@@ -34,15 +38,20 @@ from gridcrew_contracts.task_delivery import (
     DocumentReadFacts,
     TaskAgentDeliveryDocument,
 )
+from gridcrew_contracts.task_delivery_reader import DeliveryDocument
 from gridcrew_contracts.task_delivery_v2 import (
     DeliveredDocumentFacts,
-    DeliveryDocument,
     TaskAgentDeliveryDocumentV2,
 )
 from gridcrew_contracts.task_delivery_v3 import (
     DeliveredFileInspectionV2,
     DeliveredFileVerificationV2,
     TaskAgentDeliveryDocumentV3,
+)
+from gridcrew_contracts.task_delivery_v4 import (
+    DeliveredFileInspectionV3,
+    DeliveredFileVerificationV3,
+    TaskAgentDeliveryDocumentV4,
 )
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
@@ -89,12 +98,16 @@ def _facts(
     | DeliveredDocumentFacts
     | DeliveredFileInspectionV2
     | DeliveredFileVerificationV2
+    | DeliveredFileInspectionV3
+    | DeliveredFileVerificationV3
 ):
     # Exact installed output types only; neither model-authored tags nor subclasses choose a path.
     if type(output) not in (
         FileInspectionOutput,
         FileVerificationOutput,
         FileInspectionOutputV2,
+        FileInspectionOutputV3,
+        FileVerificationOutputV3,
         FileVerificationOutputV2,
         DocumentReadOutput,
         DocumentCitationOutput,
@@ -103,6 +116,10 @@ def _facts(
     ):
         raise InvalidMutation("Delivery output has an unsupported capability contract")
     output = type(output).model_validate_json(output.model_dump_json(), strict=True)
+    if type(output) is FileInspectionOutputV3:
+        return DeliveredFileInspectionV3(facts=output)
+    if type(output) is FileVerificationOutputV3:
+        return DeliveredFileVerificationV3(facts=output)
     if type(output) is FileInspectionOutputV2:
         return DeliveredFileInspectionV2(facts=output)
     if type(output) is FileVerificationOutputV2:
@@ -164,6 +181,11 @@ class TaskAgentDeliveryAssembler:
             )
             document: DeliveryDocument
             if any(
+                type(v) in {FileInspectionOutputV3, FileVerificationOutputV3}
+                for v in outputs.values()
+            ):
+                document = TaskAgentDeliveryDocumentV4.model_validate(fields)
+            elif any(
                 type(v) in {FileInspectionOutputV2, FileVerificationOutputV2}
                 for v in outputs.values()
             ):

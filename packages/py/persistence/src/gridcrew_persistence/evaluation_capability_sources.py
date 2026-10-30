@@ -58,9 +58,11 @@ from gridcrew_contracts.evaluation_native import (
     NativeStepFact,
 )
 from gridcrew_contracts.file_inspection_v2 import FILE_TOOL_BINDING_V2
+from gridcrew_contracts.file_inspection_v3 import FILE_TOOL_BINDING_V3
 from gridcrew_contracts.file_tool_authorizations import FILE_TOOL_AUTHORIZATION_KIND
 from gridcrew_contracts.file_tool_dispatches import FileToolDispatchDocument
 from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
+from gridcrew_contracts.file_tool_dispatches_v3 import FileToolDispatchDocumentV3
 from gridcrew_contracts.publication_authorizations import (
     PUBLICATION_AUTHORIZATION_KIND,
     HistoricalPublicationAuthorization,
@@ -743,7 +745,9 @@ class SqlEvaluationCapabilitySources:
             registration, attempt = pair
             doc = (
                 (
-                    FileToolDispatchDocumentV2
+                    FileToolDispatchDocumentV3
+                    if row.body.get("binding_id") == FILE_TOOL_BINDING_V3
+                    else FileToolDispatchDocumentV2
                     if row.body.get("binding_id") == FILE_TOOL_BINDING_V2
                     else FileToolDispatchDocument
                 ).model_validate(row.body)
@@ -882,7 +886,9 @@ class SqlEvaluationCapabilitySources:
                     dispatch_id=row.id,
                     registration_id=registration.registration_id,
                     kind=(
-                        "file_v2"
+                        "file_v3"
+                        if type(doc) is FileToolDispatchDocumentV3
+                        else "file_v2"
                         if type(doc) is FileToolDispatchDocumentV2
                         else "file"
                         if isinstance(row, FileToolDispatchRecord)

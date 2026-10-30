@@ -470,6 +470,10 @@ class AgentDecisionChecker:
             contract = self._contracts.get((kind, node.descriptor.binding_id or ""))
             if contract is None:
                 raise AgentDecisionError("agent.handler_not_deployed")
+            if historical:
+                from gridcrew_application.historical_descriptors import historical_contract
+
+                contract = historical_contract(node.descriptor, self._contracts) or contract
             contracts[key] = contract
 
         def descriptor(value: DependencyContract) -> DependencyDescriptor:
@@ -511,7 +515,13 @@ class AgentDecisionChecker:
                 != {asset_reference_from_contract(d.reference) for d in node.dependencies}
             ):
                 raise AgentDecisionError("agent.capability_drift_or_disabled")
-            self._deployment.verify(version.descriptor())
+            archived = None
+            if historical:
+                from gridcrew_application.historical_descriptors import historical_contract
+
+                archived = historical_contract(node.descriptor, self._contracts)
+            if archived is None:
+                self._deployment.verify(version.descriptor())
             self._deployment.verify_registration(
                 version.definition.binding, version.definition.dependencies
             )

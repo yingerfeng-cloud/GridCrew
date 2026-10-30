@@ -99,6 +99,10 @@ class SqlEvaluationMessageSources:
             reference_composer,
         )
         self._revisions = HistoricalModelRevisions(authorization)
+        from gridcrew_application.historical_descriptors import (
+            historical_descriptor_verifier_checksum,
+        )
+
         self._checksum = payload_checksum(
             {
                 name: hashlib.sha256(
@@ -117,6 +121,12 @@ class SqlEvaluationMessageSources:
                     "model_input_evidence.py",
                     "selected_permissions.py",
                 )
+            }
+        )
+        self._checksum = payload_checksum(
+            {
+                "current_reader": self._checksum,
+                "historical_descriptors": historical_descriptor_verifier_checksum(),
             }
         )
 
@@ -359,7 +369,9 @@ class SqlEvaluationMessageSources:
                 approved_case_input = approved
             artifacts.append(artifact)
             sources.append(value)
-        rebuilt = composer.compose(
+        from gridcrew_application.historical_model_messages import historical_composer
+
+        rebuilt = historical_composer(composer, release).compose(
             request,
             release,
             prompt,

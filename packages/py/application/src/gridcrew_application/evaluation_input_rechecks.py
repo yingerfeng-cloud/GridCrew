@@ -23,6 +23,7 @@ from gridcrew_contracts.evaluation_models import (
     EvaluationCaseModelSources,
     HistoricalEstimatedModelInput,
 )
+from gridcrew_contracts.evaluation_requests import request_manifest_cases
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_repairs import STRUCTURAL_REASONS
@@ -62,6 +63,7 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
+    ACCEPTANCE_PROMPT_V18,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -88,6 +90,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
+    ACCEPTANCE_PROMPT_V18,
 )
 
 
@@ -107,6 +110,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "evaluation_request_inputs.py",
                     "evaluation_dataset_inputs.py",
                     "evaluation_resources/synthetic_requests_v1.json",
+                    "evaluation_resources/synthetic_requests_v2.json",
                     "model_messages.py",
                     "model_schema_context.py",
                     "model_repairs.py",
@@ -147,6 +151,9 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
         )
         for name in names
     }
+    from gridcrew_application.historical_descriptors import historical_descriptor_verifier_checksum
+
+    sources["historical_descriptor_archive"] = historical_descriptor_verifier_checksum()
     return payload_checksum(
         {"profile": "gridcrew.evaluation.usage-input.v1", "sources": sources}
         if estimated_inputs is True
@@ -354,6 +361,7 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V15,
             ACCEPTANCE_PROMPT_V16,
             ACCEPTANCE_PROMPT_V17,
+            ACCEPTANCE_PROMPT_V18,
         ):
             request_view_versions &= {5}
         else:
@@ -795,7 +803,9 @@ def observe_input_boundary(
                             )
                             case_requests = [
                                 case
-                                for case in approved_case_input.request_manifest.cases
+                                for case in request_manifest_cases(
+                                    approved_case_input.request_manifest
+                                )
                                 if case.case_id == case_id
                             ]
                             if len(case_requests) != 1:

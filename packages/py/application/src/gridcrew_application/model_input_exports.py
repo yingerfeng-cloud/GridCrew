@@ -11,7 +11,7 @@ from gridcrew_contracts.evaluation import SyntheticCase, SyntheticFixture
 from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestBinding,
     EvaluationRequestInputV2,
-    EvaluationRequestManifest,
+    EvaluationRequestManifestVersion,
     EvaluationRequestSourceBinding,
 )
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
@@ -76,7 +76,7 @@ class ApprovedModelPayload:
     case_id: str | None = field(default=None, repr=False)
     case_goal: str | None = field(default=None, repr=False)
     request_binding: EvaluationRequestBinding | None = field(default=None, repr=False)
-    request_manifest: EvaluationRequestManifest | None = field(default=None, repr=False)
+    request_manifest: EvaluationRequestManifestVersion | None = field(default=None, repr=False)
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = field(default=(), repr=False)
     revision_sources: AuthorizedEvaluationRevisionSources | None = field(default=None, repr=False)
 

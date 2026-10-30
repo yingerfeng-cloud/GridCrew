@@ -37,6 +37,7 @@ def message_reconstruction_verifier_checksum() -> str:
                         "evaluation_request_inputs.py",
                         "evaluation_dataset_inputs.py",
                         "evaluation_resources/synthetic_requests_v1.json",
+                        "evaluation_resources/synthetic_requests_v2.json",
                         "acceptance_decisions.py",
                         "agent_decisions.py",
                     ),

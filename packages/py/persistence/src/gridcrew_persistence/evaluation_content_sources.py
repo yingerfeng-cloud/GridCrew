@@ -36,6 +36,7 @@ from gridcrew_application.evaluation_decision_sources import (
     HistoricalDecisionAnalysis,
 )
 from gridcrew_application.file_inspection_v2 import verify_file_v2
+from gridcrew_application.file_inspection_v3 import verify_file_v3
 from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
@@ -60,8 +61,16 @@ from gridcrew_contracts.file_inspection_v2 import (
     FileInspectionOutputV2,
     FileVerificationOutputV2,
 )
+from gridcrew_contracts.file_inspection_v3 import (
+    FILE_SKILL_BINDING_V3,
+    FILE_TOOL_BINDING_V3,
+    FileInspectionInputV3,
+    FileInspectionOutputV3,
+    FileVerificationOutputV3,
+)
 from gridcrew_contracts.file_tool_dispatches import FILE_TOOL_BINDING, FileToolDispatchDocument
 from gridcrew_contracts.file_tool_dispatches_v2 import FileToolDispatchDocumentV2
+from gridcrew_contracts.file_tool_dispatches_v3 import FileToolDispatchDocumentV3
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationInput,
@@ -92,6 +101,7 @@ from gridcrew_persistence.evaluation_capability_sources import (
 )
 from gridcrew_persistence.evaluation_publication_contents import HistoricalPublicationContents
 from gridcrew_persistence.file_content_v2 import RecordedFileToolV2, recheck_file_output_v2
+from gridcrew_persistence.file_content_v3 import RecordedFileToolV3, recheck_file_output_v3
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ArtifactEvidenceLink
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -140,7 +150,10 @@ class SqlEvaluationContentSources:
         native_approvals: HistoricalApprovalNativeReader | None = None,
     ) -> None:
         self._inventory, self._decisions = inventory, decisions
-        self._contracts, self._file_inspector = tuple(contracts), file_inspector
+        from gridcrew_application.historical_descriptors import archived_contracts
+
+        self._contracts = (*tuple(contracts), *archived_contracts(tuple(contracts)))
+        self._file_inspector = file_inspector
         self._publication_environments = publication_environments
         self._native_approvals = native_approvals
         self._checksum = payload_checksum(
@@ -156,12 +169,14 @@ class SqlEvaluationContentSources:
                                 "agent_decisions.py",
                                 "platform_skills.py",
                                 "file_inspection_v2.py",
+                                "file_inspection_v3.py",
                                 "document_facts.py",
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
                                 "connector_environments.py",
                                 "evaluation_approval_sources.py",
                                 "historical_file_tool_authorization_v2.py",
+                                "historical_file_tool_authorization_v3.py",
                             ),
                         ),
                         (
@@ -169,6 +184,7 @@ class SqlEvaluationContentSources:
                             (
                                 "evaluation_content_sources.py",
                                 "file_content_v2.py",
+                                "file_content_v3.py",
                                 "historical_file_tool_authorizations.py",
                                 "evaluation_publication_contents.py",
                                 "evaluation_capability_sources.py",
@@ -191,7 +207,9 @@ class SqlEvaluationContentSources:
                                 "document_transport.py",
                                 "platform_skills.py",
                                 "file_inspection_v2.py",
+                                "file_inspection_v3.py",
                                 "file_tool_dispatches_v2.py",
+                                "file_tool_dispatches_v3.py",
                                 "document_facts.py",
                                 "document_publications.py",
                                 "task_publication_previews.py",
@@ -222,6 +240,16 @@ class SqlEvaluationContentSources:
                 "native_approval_verifier": native_approvals.verifier_checksum
                 if native_approvals is not None
                 else None,
+            }
+        )
+        from gridcrew_application.historical_descriptors import (
+            historical_descriptor_verifier_checksum,
+        )
+
+        self._checksum = payload_checksum(
+            {
+                "current_reader": self._checksum,
+                "historical_descriptors": historical_descriptor_verifier_checksum(),
             }
         )
 
@@ -466,7 +494,9 @@ class SqlEvaluationContentSources:
                 raise InvalidMutation("Historical verified Tool result needs its actual dispatch")
             sent_row = dispatches[0]
             sent = (
-                FileToolDispatchDocumentV2
+                FileToolDispatchDocumentV3
+                if contract.binding.binding_id == FILE_TOOL_BINDING_V3
+                else FileToolDispatchDocumentV2
                 if contract.binding.binding_id == FILE_TOOL_BINDING_V2
                 else FileToolDispatchDocument
                 if contract.binding.binding_id == FILE_TOOL_BINDING
@@ -490,6 +520,16 @@ class SqlEvaluationContentSources:
                     state, parameters.artifact, parameters.expected_size_bytes
                 )
                 recheck_file_output_v2(parameters, source_bytes, output)
+            elif contract.binding.binding_id == FILE_TOOL_BINDING_V3:
+                if (
+                    type(parameters) is not FileInspectionInputV3
+                    or type(output) is not FileInspectionOutputV3
+                ):
+                    raise InvalidMutation("Historical V3 File binding/schema differs")
+                source_bytes = await self._download(
+                    state, parameters.artifact, parameters.expected_size_bytes
+                )
+                recheck_file_output_v3(parameters, source_bytes, output)
             elif (
                 isinstance(parameters, FileInspectionInput)
                 and isinstance(output, FileInspectionOutput)
@@ -600,6 +640,13 @@ class SqlEvaluationContentSources:
                 ):
                     raise InvalidMutation("Historical V2 File Skill binding/schema differs")
                 rebuilt_skill = await verify_file_v2(parameters, RecordedFileToolV2(*value))
+            elif contract.binding.binding_id == FILE_SKILL_BINDING_V3:
+                if (
+                    type(parameters) is not FileInspectionInputV3
+                    or type(output) is not FileVerificationOutputV3
+                ):
+                    raise InvalidMutation("Historical V3 File Skill binding/schema differs")
+                rebuilt_skill = await verify_file_v3(parameters, RecordedFileToolV3(*value))
             elif isinstance(parameters, FileInspectionInput) and isinstance(
                 output, FileVerificationOutput
             ):

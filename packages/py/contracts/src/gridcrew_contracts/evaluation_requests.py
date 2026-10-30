@@ -63,6 +63,78 @@ class EvaluationRequestManifest(FrozenContract):
         return self
 
 
+class EvaluationCaseRequestV2(EvaluationCaseRequest):
+    # Authored business text, not a role label or an expected routing decision.
+    business_goal: Annotated[str, Field(min_length=1, max_length=500)]
+    # This is source provenance, never proof that a Tool was invoked or failed.
+    dependency_state_source: Literal["user_report"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def trimmed_business_goal(self) -> Self:
+        if self.business_goal != self.business_goal.strip():
+            raise ValueError("Business request text must be trimmed")
+        return self
+
+
+class EvaluationIndexedCaseRequestV2(FrozenContract):
+    case_id: CaseId
+    request_indices: tuple[Annotated[int, Field(strict=True, ge=0, le=59)], ...] = Field(
+        default=(), max_length=31
+    )
+    business_goal: Annotated[str, Field(min_length=1, max_length=500)]
+    dependency_state_source: Literal["user_report"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class EvaluationRequestManifestV2(FrozenContract):
+    profile: Literal["gridcrew.m3.synthetic.requests.v2"] = "gridcrew.m3.synthetic.requests.v2"
+    preset_checksum: Checksum
+    source_requests: tuple[EvaluationSourceRequest, ...] = Field(min_length=1, max_length=60)
+    cases: tuple[EvaluationIndexedCaseRequestV2, ...] = Field(min_length=60, max_length=60)
+
+    def expanded_cases(self) -> tuple[EvaluationCaseRequestV2, ...]:
+        if any(i >= len(self.source_requests) for c in self.cases for i in c.request_indices):
+            raise ValueError("Business request source index is outside the exact manifest pool")
+        return tuple(
+            EvaluationCaseRequestV2(
+                case_id=c.case_id,
+                business_goal=c.business_goal,
+                dependency_state_source=c.dependency_state_source,
+                requests=tuple(self.source_requests[i] for i in c.request_indices),
+            )
+            for c in self.cases
+        )
+
+    @model_validator(mode="after")
+    def complete_input_cases(self) -> Self:
+        expanded = self.expanded_cases()
+        EvaluationRequestManifest(
+            preset_checksum=self.preset_checksum,
+            cases=tuple(
+                EvaluationCaseRequest(case_id=c.case_id, requests=c.requests) for c in expanded
+            ),
+        )
+        used = {i for c in self.cases for i in c.request_indices}
+        if used != set(range(len(self.source_requests))) or len(set(self.source_requests)) != len(
+            self.source_requests
+        ):
+            raise ValueError("Business request pool must contain unique used source requests")
+        return self
+
+
+type EvaluationRequestManifestVersion = EvaluationRequestManifest | EvaluationRequestManifestV2
+
+
+def validate_request_manifest(value: object) -> EvaluationRequestManifestVersion:
+    """Dispatch on the immutable record itself, never a current default version."""
+    if isinstance(value, dict) and value.get("profile") == "gridcrew.m3.synthetic.requests.v2":
+        return EvaluationRequestManifestV2.model_validate(value)
+    return EvaluationRequestManifest.model_validate(value)
+
+
 class EvaluationRequestBinding(FrozenContract):
     """Identity supplied after the trusted resolver verifies the actual Run chain."""
 
@@ -133,3 +205,13 @@ class EvaluationRequestInputV2(FrozenContract):
         if len(identities) != len(set(identities)):
             raise ValueError("Model request must not repeat a document version")
         return self
+
+
+def request_manifest_cases(
+    manifest: EvaluationRequestManifestVersion,
+) -> tuple[EvaluationCaseRequest, ...]:
+    return (
+        manifest.expanded_cases()
+        if isinstance(manifest, EvaluationRequestManifestV2)
+        else manifest.cases
+    )

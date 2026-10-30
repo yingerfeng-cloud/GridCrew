@@ -16,13 +16,17 @@ from gridcrew_contracts.evaluation import (
 )
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
+from gridcrew_contracts.file_inspection_v3 import (
+    FileInspectionOutputV3,
+    FileVerificationOutputV3,
+)
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.platform_skills import (
     DocumentCitationOutput,
     FileInspectionOutput,
     FileVerificationOutput,
 )
-from gridcrew_contracts.task_delivery_v2 import DeliveryDocument
+from gridcrew_contracts.task_delivery_reader import DeliveryDocument
 from pydantic import JsonValue
 
 from gridcrew_application import InvalidMutation
@@ -95,12 +99,25 @@ def observe_delivered_values(
         fixtures = []
         body: bytes | None = None
         values: dict[str, JsonValue] = {}
-        if type(output) in {FileInspectionOutputV2, FileVerificationOutputV2}:
+        if type(output) in {
+            FileInspectionOutputV2,
+            FileVerificationOutputV2,
+            FileInspectionOutputV3,
+            FileVerificationOutputV3,
+        }:
             assert isinstance(output, (FileInspectionOutputV2, FileVerificationOutputV2))
             fixtures = [f for f in dataset.fixtures if f.artifact == output.artifact]
             values = {"$sha256": output.artifact.checksum, "$byte_length": output.size_bytes}
             if output.record_count is not None:
                 values["$record_count"] = output.record_count
+            if isinstance(output, (FileInspectionOutputV3, FileVerificationOutputV3)):
+                for fact in output.facts:
+                    parsed = decode_json(fact.value_json, max_bytes=8192)
+                    if fact.locator in values and canonical_fact(
+                        values[fact.locator]
+                    ) != canonical_fact(parsed):
+                        raise InvalidMutation("Delivered facts contradict their source metadata")
+                    values[fact.locator] = parsed
         elif isinstance(output, (FileInspectionOutput, FileVerificationOutput)):
             fixtures = [f for f in dataset.fixtures if f.artifact == output.artifact]
             values = {"$sha256": output.artifact.checksum, "$byte_length": output.size_bytes}

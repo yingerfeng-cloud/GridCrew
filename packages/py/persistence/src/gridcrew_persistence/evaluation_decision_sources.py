@@ -173,6 +173,10 @@ class SqlEvaluationDecisionSources:
         self._environment = environment
         self._message_sources = messages
         self._estimated_inputs_enabled = estimated_inputs_enabled
+        from gridcrew_application.historical_descriptors import (
+            historical_descriptor_verifier_checksum,
+        )
+
         self._checksum = payload_checksum(
             {
                 "decoder": decoder.checksum,
@@ -244,6 +248,12 @@ class SqlEvaluationDecisionSources:
                     )
                     for name in names
                 },
+            }
+        )
+        self._checksum = payload_checksum(
+            {
+                "current_reader": self._checksum,
+                "historical_descriptors": historical_descriptor_verifier_checksum(),
             }
         )
 

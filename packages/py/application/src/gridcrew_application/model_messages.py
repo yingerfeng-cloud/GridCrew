@@ -11,8 +11,12 @@ from typing import Literal, Protocol
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.evaluation_requests import EvaluationRequestSourceBinding
+from gridcrew_contracts.evaluation_requests import (
+    EvaluationRequestSourceBinding,
+    request_manifest_cases,
+)
 from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2
+from gridcrew_contracts.file_inspection_v3 import FILE_SKILL_BINDING_V3
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_input_estimates import ModelInputTokenEstimate
@@ -54,6 +58,7 @@ from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V15,
     OBSERVATION_PROMPT_V16,
     OBSERVATION_PROMPT_V17,
+    OBSERVATION_PROMPT_V18,
     observation_prompt,
     required_source_observations,
 )
@@ -175,6 +180,7 @@ ACCEPTANCE_PROMPT_V14 = ACCEPTANCE_PROMPT_V13.replace(
 ACCEPTANCE_PROMPT_V15 = OBSERVATION_PROMPT_V15
 ACCEPTANCE_PROMPT_V16 = OBSERVATION_PROMPT_V16
 ACCEPTANCE_PROMPT_V17 = OBSERVATION_PROMPT_V17
+ACCEPTANCE_PROMPT_V18 = OBSERVATION_PROMPT_V18
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -185,6 +191,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
+    ACCEPTANCE_PROMPT_V18,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -207,6 +214,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V15,
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
+    ACCEPTANCE_PROMPT_V18,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -235,6 +243,7 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         15,
         16,
         17,
+        18,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
@@ -459,7 +468,14 @@ class ModelMessageComposer:
         ):
             raise InvalidMutation("Dataset requests require their exact binding and typed prompt")
         if any(
-            dep.binding_id not in {FILE, CITE, DOCUMENT_FACT_SKILL_BINDING, FILE_SKILL_BINDING_V2}
+            dep.binding_id
+            not in {
+                FILE,
+                CITE,
+                DOCUMENT_FACT_SKILL_BINDING,
+                FILE_SKILL_BINDING_V2,
+                FILE_SKILL_BINDING_V3,
+            }
             for dep in release.content.skills
         ) or any(dep.binding_id != PUBLISH for dep in release.content.tools):
             raise InvalidMutation(
@@ -481,6 +497,7 @@ class ModelMessageComposer:
                 ACCEPTANCE_PROMPT_V15,
                 ACCEPTANCE_PROMPT_V16,
                 ACCEPTANCE_PROMPT_V17,
+                ACCEPTANCE_PROMPT_V18,
             )
             and request_view_version != 5
         ):
@@ -551,7 +568,7 @@ class ModelMessageComposer:
             assert approved_case_input.request_manifest is not None
             case_requests = [
                 case
-                for case in approved_case_input.request_manifest.cases
+                for case in request_manifest_cases(approved_case_input.request_manifest)
                 if case.case_id == approved_case_input.case_id
             ]
             if len(case_requests) != 1:
