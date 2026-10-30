@@ -75,13 +75,14 @@ from gridcrew_contracts.task_agent import (
     TaskAgentReceipt,
     TaskAgentStep,
     TaskAgentStepRequest,
+    task_step_request_checksum,
 )
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.capability_models import SkillRun, ToolCall
-from gridcrew_persistence.capability_outputs import _RecordedTool
+from gridcrew_persistence.capability_outputs import _RecordedTool, require_nested_skill_attempt
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.evaluation_capability_sources import (
@@ -559,9 +560,34 @@ class SqlEvaluationContentSources:
             if len(children) != 1:
                 raise InvalidMutation("Historical Skill requires its one concrete Tool result")
             child = children[0]
-            admitted = next(a for a in state.rows.tool_attempts if a.id == child.attempt_id)
-            if admitted.parent_skill_attempt_id != row.attempt_id:
-                raise InvalidMutation("Historical Skill child belongs to another admitted attempt")
+            admitted = next((a for a in state.rows.tool_attempts if a.id == child.attempt_id), None)
+            child_root = next((r for r in state.rows.tools if r.id == child.registration_id), None)
+            child_doc = CapabilityResultDocument.model_validate(child.body)
+            request_checksum = task_step_request_checksum(parent)
+            if (
+                admitted is None
+                or child_root is None
+                or child_root.parent_skill_run_id != row.registration_id
+                or TaskAgentNestedToolRequest.model_validate(child_root.snapshot).parent != parent
+                or child_root.native_request_hash != request_checksum
+                or admitted.snapshot != child_doc.native_attempt.model_dump(mode="json")
+                or admitted.checksum != payload_checksum(admitted.snapshot)
+            ):
+                raise InvalidMutation("Historical Skill child has no exact original parent binding")
+            original_parent = next(
+                (a for a in state.rows.skill_attempts if a.id == admitted.parent_skill_attempt_id),
+                None,
+            )
+            c = parent.decision.inputs.context
+            require_nested_skill_attempt(
+                original_parent,
+                tenant_id=c.scope.tenant_id,
+                registration_id=row.registration_id,
+                task_id=row.task_id,
+                actor_principal_id=c.actor_principal_id,
+                native_attempt=child_doc.native_attempt,
+                request_checksum=request_checksum,
+            )
             value = await self._one(session, state, child)
             if value is None:
                 return None

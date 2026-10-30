@@ -12,6 +12,7 @@ from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
 from gridcrew_contracts.evaluation_workflow import EVALUATION_QUEUE
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.database import observe_sql_execution
 from gridcrew_observability.model import ModelTelemetry
 from gridcrew_observability.model_budget import ModelBudgetTelemetry
 from gridcrew_observability.worker_lifecycle import (
@@ -99,7 +100,7 @@ async def _run_worker(
     try:
         if manifest is not None:
             assert bindings is not None
-            engine = create_database_engine(settings)
+            engine = create_database_engine(settings, observer=observe_sql_execution)
             await verify_worker_collectors(engine, manifest, {"model": bindings.collector})
         client = await Client.connect(
             settings.temporal_address,
@@ -131,7 +132,7 @@ async def _run_worker(
             ],
         )
         if engine is None:
-            engine = create_database_engine(settings)
+            engine = create_database_engine(settings, observer=observe_sql_execution)
         database_probe = DatabaseProbe(engine)
         # Read-only exact historical assets are distinct from live sending bindings.
         # Absence stays unknown; never derive an old profile from the current counter.

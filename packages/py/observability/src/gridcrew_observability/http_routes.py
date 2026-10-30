@@ -67,6 +67,7 @@ HTTP_ROUTES = frozenset(
         "/api/v1/employee-releases/{release_id}/publication-funding-check",
         "/api/v1/employee-releases/{release_id}/publication-requests",
         "/api/v1/employee-releases/{release_id}/revocations",
+        "/api/v1/employee-releases/{release_id}/sandbox-tasks",
         "/api/v1/evaluation-dataset-presets",
         "/api/v1/evaluation-datasets",
         "/api/v1/evaluation-datasets/{dataset_id}",

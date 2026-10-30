@@ -20,8 +20,31 @@ from gridcrew_tool_gateway.document_connector import (
     ConnectorReadPermit,
 )
 from gridcrew_tool_gateway.document_publications import DocumentPublicationGateway
+from sqlalchemy.exc import SQLAlchemyError
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
+
+from gridcrew_worker_tool.capability_activities import _rejection_source
+
+
+class PublicationPreviewRegistrationRejected(InvalidMutation):
+    """The current Activity did not enter Gateway dispatch after a SQL rejection."""
+
+    def __init__(self, error: SQLAlchemyError) -> None:
+        super().__init__("Preview registration was rejected before Gateway dispatch")
+        # Driver messages, SQL, parameters and exception representations are
+        # private. Only a known SQLSTATE and the existing owned-code site enter
+        # the durable failure; this says nothing about a previous Activity send.
+        state = getattr(getattr(error, "orig", None), "sqlstate", None)
+        self.details: dict[str, object] = {
+            "profile": "gridcrew.publication.preview-rejection.v1",
+            "phase": "registration",
+            "gateway_dispatch_entered": False,
+            "sqlstate": state
+            if state in {"23514", "23503", "23505", "23502", "40001", "40P01", "08006"}
+            else None,
+            "source": _rejection_source(error),
+        }
 
 
 class PublicationPreviewCredentials:
@@ -55,7 +78,10 @@ class TaskPublicationPreviewExecutor:
         self, request: TaskPublicationPreviewRequest
     ) -> TaskAgentApprovalPreviewReference:
         request = TaskPublicationPreviewRequest.model_validate(request.model_dump())
-        checked = await self.store.prepare(request)
+        try:
+            checked = await self.store.prepare(request)
+        except SQLAlchemyError as error:
+            raise PublicationPreviewRegistrationRejected(error) from None
         await self.evidence.preflight(request)
         async with self.store.sessions() as session:
             operation, _ = await self.store._rows(session, request)
@@ -117,6 +143,13 @@ class TaskPublicationPreviewActivities:
             raise ApplicationError(
                 "Preview is no longer authorized",
                 type="GridCrewAuthorizationDenied",
+                non_retryable=True,
+            ) from None
+        except PublicationPreviewRegistrationRejected as error:
+            raise ApplicationError(
+                "Preview registration was rejected before Gateway dispatch",
+                error.details,
+                type="GridCrewInvalidTaskFact",
                 non_retryable=True,
             ) from None
         except (InvalidMutation, ValueError, TimeoutError):

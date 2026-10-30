@@ -339,7 +339,7 @@ async def test_worker_entry_composes_budget_telemetry_before_activity_registrati
     engine = Mock(dispose=AsyncMock())
     observability = create_noop_observability()
     monkeypatch.setattr(main, "configure_observability", lambda _: observability)
-    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(Client, "connect", AsyncMock(return_value=Mock()))
     monkeypatch.setattr(main, "evaluation_activities", lambda *a, **kw: Mock())
     monkeypatch.setattr(main, "employee_publication_activities", lambda *a, **kw: Mock())

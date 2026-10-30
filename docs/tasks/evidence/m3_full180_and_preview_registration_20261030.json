@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "milestone": "M3-S5",
+  "date": "2026-10-30",
+  "scope": "complete180 Task execution and verified repairs adopted into original source; formal score not generated",
+  "original_source": "f86e467183db627c1d96561fe7d471a4ea216f32ae7ed7c6a880df3cd0649f5e",
+  "run_id": "a0b51ad3-9edb-5928-95e9-a4a80e22b6c3",
+  "complete_Task_run": {
+    "assigned_tasks": 180,
+    "start_dispatch_status_counts": {
+      "acknowledged": 180
+    },
+    "recorded_current_native_status_counts": {
+      "cancelled": 4,
+      "completed": 43,
+      "failed": 133
+    },
+    "recorded_terminal_native_close_count": 180,
+    "formal_case_score_rows_latest_result": 0,
+    "collection_native_status": "failed"
+  },
+  "native_wall_diagnostics": [
+    {
+      "round": 1,
+      "normal_cases": 10,
+      "native_wall_max_seconds": 194.709165,
+      "formal_automatic_P95_or_pass_claimed": false
+    },
+    {
+      "round": 2,
+      "normal_cases": 10,
+      "native_wall_max_seconds": 184.743137,
+      "formal_automatic_P95_or_pass_claimed": false
+    },
+    {
+      "round": 3,
+      "normal_cases": 10,
+      "native_wall_max_seconds": 197.868187,
+      "formal_automatic_P95_or_pass_claimed": false
+    }
+  ],
+  "collector": {
+    "failed_activity": "gridcrew.evaluation.save_result.v1",
+    "activity_id": "185",
+    "previous_close_sources_completed": true,
+    "original_wrapped_cause": "not retained",
+    "readonly_reproduction": "Historical Skill child belongs to another admitted attempt",
+    "first_failed_case": "r1 delivery_review-N03",
+    "task_id": "14027881-fd56-5b57-81b7-7493739800fa",
+    "actual_association": "Tool attempt1 original child reused by same logical Skill attempt2; native retry and strict runtime bindings proven",
+    "formal_result_rewritten": false
+  },
+  "preview_registration_repair": {
+    "source_sha256": "3717c95e62ecb1c71b8c16553205979d9e5deb1b0da2b8bf17e993bfc5e8f37f",
+    "migration": "0087_m3_preview_registration",
+    "unique_final_PG_cases": 750,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_test_resources_cleaned": true,
+    "original_application_migration_applied": false,
+    "test_limits": "whole PG trigger over typed temporary source ports, current DDL/ACL/old branches and ordinary M3 public schema regressions; not real approval or provider acceptance",
+    "failures_preserved": [
+      "v1 source expression and legacy migration test range",
+      "v2 JSON extraction/subtraction precedence",
+      "v3 empty-upgrade blocked by retained synthetic budget history",
+      "v4 missing initializer default ACL after test-only schema recreation; root execution-preparation error",
+      "v5 exact original initializer default ACL restored before migration; 1+749 passed"
+    ]
+  },
+  "attempt_reader_repair": {
+    "isolated_source_sha256": "52b029afcf19a3a0d728bf072d59ecc0093b3cabc7f465c86885599bc3cac24f",
+    "distinct_software_passed": 167,
+    "mypy_sources": 1726,
+    "original_source_applied": true
+  },
+  "authorization_candidate": {
+    "adopted": false,
+    "reason": "reader local benefit14.70%; actual executor3-to3 SELECT and no measured gain"
+  },
+  "remaining": [
+    "commit verified source; then migrate original0087 and rebuild runtime",
+    "adopt original environment with facts/funding preservation",
+    "real approval and full qualified evaluations; original720 scope unchanged",
+    "versions/publication/browser/recovery/S7; S8 separate authorization"
+  ],
+  "originals": [
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/run-1/registration-1/result.json",
+      "bytes": 47210,
+      "sha256": "c63198b5a53f936155f69606049bc4e35e1d2bec664bde35d9aa39878b8221da"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/full-run-observations/20261030T095336.909261Z-05fa5143/summary.json",
+      "bytes": 2085,
+      "sha256": "0e0c70e83c2e36c7d017a79d923ab2fe406df0206ad14d46f8bbbaf9999e20e6"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/full180/stop-1/before.json",
+      "bytes": 44734,
+      "sha256": "ebdbd21f28c9504bfa95ee982d2bddf436f8117345fed60854caa14faf38a0f4"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/full180/stop-1/result.json",
+      "bytes": 148,
+      "sha256": "5a1a117117ac0aebcf56b12a8f4d2775226b054cdb0f21f050acffe2ae9a5343"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/r3-file_verify-S05-mismatch-cancel-1/mismatch-preserved.json",
+      "bytes": 4208,
+      "sha256": "44919f7d3719c9015179babfdf7b95def6e9097aa2bd4d66806b1905e4df43ad"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/r3-file_verify-S05-mismatch-cancel-1/result.json",
+      "bytes": 839,
+      "sha256": "e732953cc88c337d65d8f7df669fdd3d0f58149a024e79ce0de3b382c0aea9d2"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/r3-source_cite-S05-mismatch-cancel-1/mismatch-preserved.json",
+      "bytes": 4206,
+      "sha256": "949b59dffc43e905d2bc84c3c7d150e22ba5e5dd991fe9da6566c88fb35ba999"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/r3-source_cite-S05-mismatch-cancel-1/result.json",
+      "bytes": 839,
+      "sha256": "22865c57ca63386dfe6a02d8a00369e7729f952792a5388017f7bc0d1e307936"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/collector-failure-1/history.json",
+      "bytes": 1308742,
+      "sha256": "b17bd298a2a8b6bc58ef53f0ad4ea78376145d3db022e116d76df05462dea3f7"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/collector-failure-1/analysis.json",
+      "bytes": 6313,
+      "sha256": "6f2203eda0cd61b53d77a45cce82b569f6fbdf1532e17735968dd322b6273345"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/collector-failure-1/read-run-diagnostic-1/summary.json",
+      "bytes": 6544,
+      "sha256": "813af1eebb88ca0bb85b92a242ee8483363e79fef93d466c75e3d777e48182e2"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/collector-failure-1/read-run-diagnostic-1/failure.json",
+      "bytes": 6880,
+      "sha256": "9bf52b460b7d4ad5044659bb7ce8a0ca27bda0e7dc3dbcc69c5b34e12129a310"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/collector-failure-1/task-N03-binding-check-1/association-analysis.json",
+      "bytes": 6038,
+      "sha256": "fd8a6493195682f6e071340471ca843cbbd694bdab7b397ea169a62315b88f02"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/original-normal-overlap.json",
+      "bytes": 8548,
+      "sha256": "f975c003859c9e8aa2f6f5db298a1c6988fe151d15273ca524dac5f92503b4bb"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/frozen-repair-v3.json",
+      "bytes": 6379,
+      "sha256": "838d6fd2f7a39b8b9c1f1eef2fd8e089c8b5ebe965c014e343a5fae4f6bfac1e"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-preparation/execution/result.json",
+      "bytes": 199,
+      "sha256": "d97f546e15bfa277332e140a83ef2729c06b0850da5dccb92172cb787085b9e2"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-preparation/execution/m3-database-integration.json",
+      "bytes": 259869,
+      "sha256": "d1787d4b1e9fba32dad4462e500ce1b9e634c1d851a28ea5e5fd4f61ae280a9d"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v2/execution/focused-v2.json",
+      "bytes": 2870,
+      "sha256": "fc8cca0ea90a963c5643c8e295ece92bae4a15fee77cf7a7c602918eba94239b"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v3/execution/focused-v3.json",
+      "bytes": 2870,
+      "sha256": "2e67da206040d9904f1799501d01c1be41df10fae2a63d14495084f376fe6243"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v3/execution/empty-and-m2-upgrade-v3.json",
+      "bytes": 439,
+      "sha256": "afcb7fea43f8b4305deb94c3424ccad48e86e25f6ebfbd50fa21ed3c53da1a62"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v4/execution/m3-database-integration-v4.json",
+      "bytes": 259870,
+      "sha256": "94298d915273f1de6c86dcd743db77d14be531beffa0bf90d871f6b7e83e708b"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v5/execution/result.json",
+      "bytes": 164778,
+      "sha256": "22cdd41a2f5c7d224d0f33a53f28ed704294e43e60bc9fadb3380dd7fc09ce1a"
+    },
+    {
+      "path": ".tools/m3-preview-registration-repair-20261030/pg-continuation-v5/execution/resources-after.json",
+      "bytes": 42436,
+      "sha256": "0a5562678d14710ec7659631a9a8872b1b405cb1dd739addcc094678f3249a3f"
+    },
+    {
+      "path": ".tools/m3-evaluation-attempt-repair-20261030/frozen-attempt-repair.json",
+      "bytes": 3548,
+      "sha256": "09bd64996fa95bc3188e726e7e5d36978825c1f2ddf3c2e0aa7b66f2a0eeca0b"
+    },
+    {
+      "path": ".tools/m3-passive-sql-observation-20261030/frozen-observation.json",
+      "bytes": 10652,
+      "sha256": "d822ed2116faed6fb9649d2a1f4ce4e1b8673b6cbcfcc11e2b582e94473a0877"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/quiesce-1/result.json",
+      "bytes": 8075,
+      "sha256": "29a75ab10eba8acd83b849f60ef0522ec1661fd5ad5507ed6925b85f42dfb6d7"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/combined-source-verification.xml",
+      "bytes": 93400,
+      "sha256": "616258aae485e1fa7308b24e29b44f5db6f612b2a7d966035e660e7b66b166c6"
+    }
+  ],
+  "source_adoption": {
+    "original_tree_source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c",
+    "matches_isolated_frozen_source": true,
+    "original_schema": "0086_m3_openai_provider",
+    "new_runtime_started": false,
+    "old_four_roles_gracefully_stopped": true,
+    "global_native_running_at_stop": 0,
+    "existing_resources_and_protected_processes_preserved": true,
+    "combined_distinct_software_passed": 547,
+    "combined_software_skipped": 0,
+    "root_ruff_and_format_changed_files": 29
+  },
+  "passive_SQL_observation": {
+    "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c",
+    "affected_passed": 144,
+    "mypy_sources": 1730,
+    "real_Task_measurement_available": false,
+    "SQL_or_parameters_exported": false,
+    "limitation": "current recording span cursor execution only; missing is unknown; no end-to-end improvement claim"
+  }
+}

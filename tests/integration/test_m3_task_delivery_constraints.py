@@ -973,7 +973,7 @@ async def test_installed_nested_if_accepts_typed_versions_and_rejects_damaged_gr
 
 
 async def test_0066_actual_function_ddl_roundtrip_preserves_oid_owner_acl_and_triggers() -> None:
-    """Real DDL roundtrip without nested history; no business or model facts inserted."""
+    """Real historical DDL roundtrip inside head restoration; no business facts inserted."""
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
@@ -990,12 +990,22 @@ async def test_0066_actual_function_ddl_roundtrip_preserves_oid_owner_acl_and_tr
                 "WHERE tgfoid='public.gridcrew_capability_registration_graph()'::regprocedure "
                 "ORDER BY oid"
             )
-            original = (await connection.execute(catalog)).one()
+            head = (await connection.execute(catalog)).one()
             trigger_rows = (await connection.execute(triggers)).all()
             assert len(trigger_rows) == 2
             name = NESTED_SCOPE_MIGRATION.FUNCTION
             old = NESTED_SCOPE_MIGRATION.original_bodies()[name]
             new = NESTED_SCOPE_MIGRATION.updated_bodies()[name]
+            preview = import_module("migrations.versions.0087_m3_preview_registration_graph")
+            current = preview.updated_bodies()[name]
+            assert preview.original_bodies()[name] == new and head[-1] == current
+            # 0087 extends this same function. Exercise 0066 against its exact
+            # historical input inside the uncommitted catalog transaction,
+            # then restore and compare the complete current head below.
+            await connection.exec_driver_sql(preview.DOWNGRADE_GUARD)
+            await connection.exec_driver_sql(REPLACEMENT_HELPER.replacement_sql(name, current, new))
+            original = (await connection.execute(catalog)).one()
+            assert original[:-1] == head[:-1] and original[-1] == new
             await connection.exec_driver_sql(NESTED_SCOPE_MIGRATION.DOWNGRADE_GUARD)
             await connection.exec_driver_sql(REPLACEMENT_HELPER.replacement_sql(name, new, old))
             reverted = (await connection.execute(catalog)).one()
@@ -1009,6 +1019,9 @@ async def test_0066_actual_function_ddl_roundtrip_preserves_oid_owner_acl_and_tr
                         REPLACEMENT_HELPER.replacement_sql(name, old, new)
                     )
             assert (await connection.execute(catalog)).one() == original
+            await connection.exec_driver_sql(REPLACEMENT_HELPER.replacement_sql(name, new, current))
+            assert (await connection.execute(catalog)).one() == head
+            assert (await connection.execute(triggers)).all() == trigger_rows
             await connection.rollback()
     finally:
         await engine.dispose()

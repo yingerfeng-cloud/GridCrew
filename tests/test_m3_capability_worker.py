@@ -270,7 +270,7 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
         publication_previews=SimpleNamespace(preview=Mock()),
     )
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(Client, "connect", AsyncMock(return_value=client))
     monkeypatch.setattr(main, "task_control_activities", lambda *a: Mock())
     create = Mock(return_value=graph)

@@ -164,7 +164,7 @@ async def test_prepared_agent_reuses_original_worker_queues_with_one_complete_pr
     monkeypatch.setattr(
         agent_main, "configure_observability", lambda _: create_noop_observability()
     )
-    monkeypatch.setattr(agent_main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(agent_main, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(agent_main, "verify_worker_collectors", AsyncMock())
     client = SimpleNamespace(namespace="offline-worker")
     monkeypatch.setattr(

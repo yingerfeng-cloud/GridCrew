@@ -94,7 +94,7 @@ async def test_identity_verification_precedes_temporal_and_bucket_and_cleans_own
         telemetry = Mock()
         engine = Mock(dispose=AsyncMock())
         monkeypatch.setattr(module, "configure_observability", lambda _: telemetry)
-        monkeypatch.setattr(module, "create_database_engine", lambda _: engine)
+        monkeypatch.setattr(module, "create_database_engine", lambda _, **kw: engine)
 
         async def verify(*args: object) -> None:
             events.append("identities")

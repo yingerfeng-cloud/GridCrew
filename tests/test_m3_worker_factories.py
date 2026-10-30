@@ -347,7 +347,7 @@ async def test_factory_failure_after_native_client_creation_closes_owned_resourc
 ) -> None:
     engine, telemetry = Mock(dispose=AsyncMock()), Mock()
     monkeypatch.setattr(entry, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(entry, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(entry, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(entry.Client, "connect", AsyncMock(return_value=Mock()))
     name = "task_control_activities" if entry is tool else "task_start_qualification"
     monkeypatch.setattr(entry, name, Mock(side_effect=RuntimeError("synthetic factory failure")))

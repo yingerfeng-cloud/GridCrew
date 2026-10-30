@@ -166,7 +166,7 @@ async def test_agent_entry_threads_one_inventory_through_both_real_factories(
     engine = create_async_engine(config.database_url.get_secret_value())
     client = cast(Client, SimpleNamespace(namespace="composition-only"))
     monkeypatch.setattr(agent, "configure_observability", lambda _: create_noop_observability())
-    monkeypatch.setattr(agent, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(agent, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=client)))
     evaluation = Mock(wraps=evaluation_activities)
     publication = Mock(wraps=employee_publication_activities)

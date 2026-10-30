@@ -384,7 +384,7 @@ async def test_main_registers_delivery_on_same_existing_artifact_poller_and_clos
 ) -> None:
     telemetry, engine, client = Mock(), Mock(dispose=AsyncMock()), Mock()
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(main, "S3ObjectStore", Mock())
     monkeypatch.setattr(Client, "connect", AsyncMock(return_value=client))
     graph = Mock()

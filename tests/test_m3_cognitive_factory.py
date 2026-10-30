@@ -220,7 +220,7 @@ async def test_owned_composition_releases_resources_on_startup_and_shutdown_fail
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
     engine = Mock(dispose=AsyncMock())
-    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
     if failure == "engine":
         monkeypatch.setattr(
             main, "create_database_engine", Mock(side_effect=RuntimeError("engine"))
@@ -273,7 +273,7 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
     cognition = SimpleNamespace(step=AsyncMock())
     client = Mock()
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(main, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(main, "Client", SimpleNamespace(connect=AsyncMock(return_value=client)))
     compose = Mock(return_value=cognition)
     monkeypatch.setattr(main, "cognitive_activities", compose)

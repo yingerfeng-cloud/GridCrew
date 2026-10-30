@@ -61,7 +61,7 @@ async def test_actual_role_entry_advertises_the_profile_of_its_read_assets(
     bindings = await loader(settings, enabled=True)
     telemetry = Mock()
     monkeypatch.setattr(module, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(module, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(module, "create_database_engine", lambda _, **kw: engine)
     monkeypatch.setattr(module, "verify_worker_collectors", AsyncMock())
     if role == "artifact":
         monkeypatch.setattr(module, "S3ObjectStore", lambda _: Mock())

@@ -73,6 +73,7 @@ from gridcrew_contracts.platform_skills import (
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent import (
     TaskAgentDeliveryRequest,
+    TaskAgentNativeAttempt,
     TaskAgentNestedToolRequest,
     TaskAgentReceipt,
     TaskAgentStep,
@@ -108,6 +109,44 @@ from gridcrew_persistence.selected_permissions import (
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
 from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep, TaskAgentStepSourceRead
+
+
+def require_nested_skill_attempt(
+    parent_attempt: SkillAttempt | None,
+    *,
+    tenant_id: UUID,
+    registration_id: UUID,
+    task_id: UUID,
+    actor_principal_id: UUID,
+    native_attempt: TaskAgentNativeAttempt,
+    request_checksum: str,
+) -> None:
+    """Bind a reused Tool to its own original Skill admission, not a later retry."""
+    native = native_attempt.model_dump(mode="json")
+    checksum = payload_checksum(native)
+    if (
+        native_attempt.request_checksum != request_checksum
+        or parent_attempt is None
+        or (
+            parent_attempt.tenant_id,
+            parent_attempt.id,
+            parent_attempt.registration_id,
+            parent_attempt.task_id,
+            parent_attempt.snapshot,
+            parent_attempt.checksum,
+            parent_attempt.admitted_by,
+        )
+        != (
+            tenant_id,
+            uuid5(registration_id, checksum),
+            registration_id,
+            task_id,
+            native,
+            checksum,
+            actor_principal_id,
+        )
+    ):
+        raise InvalidMutation("Nested result has no exact admitted Skill parent attempt")
 
 
 class _RecordedTool:
@@ -991,25 +1030,15 @@ class SqlTaskCapabilityOutputs:
                         SkillAttempt.id == attempt.parent_skill_attempt_id,
                     )
                 )
-                native_checksum = payload_checksum(doc.native_attempt.model_dump(mode="json"))
-                if parent_attempt is None or (
-                    parent_attempt.id,
-                    parent_attempt.registration_id,
-                    parent_attempt.task_id,
-                    parent_attempt.snapshot,
-                    parent_attempt.checksum,
-                    parent_attempt.admitted_by,
-                ) != (
-                    uuid5(parent[0], native_checksum),
-                    parent[0],
-                    c.owner_id,
-                    doc.native_attempt.model_dump(mode="json"),
-                    native_checksum,
-                    c.actor_principal_id,
-                ):
-                    raise InvalidMutation(
-                        "Nested result has no exact admitted Skill parent attempt"
-                    )
+                require_nested_skill_attempt(
+                    parent_attempt,
+                    tenant_id=c.scope.tenant_id,
+                    registration_id=parent[0],
+                    task_id=c.owner_id,
+                    actor_principal_id=c.actor_principal_id,
+                    native_attempt=doc.native_attempt,
+                    request_checksum=task_step_request_checksum(original),
+                )
         candidate = state.request.decision.cognition.decision
         assert candidate is not None
         kind = "skill_run" if model is SkillRunResult else "tool_call"

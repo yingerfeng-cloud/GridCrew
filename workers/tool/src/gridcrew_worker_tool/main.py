@@ -11,6 +11,7 @@ from gridcrew_config import Settings, load_settings
 from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.database import observe_sql_execution
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -58,7 +59,7 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
     observability = configure_observability(settings)
     engine = None
     try:
-        engine = create_database_engine(settings)
+        engine = create_database_engine(settings, observer=observe_sql_execution)
         if manifest is not None:
             assert bindings is not None
             await verify_worker_collectors(

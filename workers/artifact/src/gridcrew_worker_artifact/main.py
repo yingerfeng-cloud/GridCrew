@@ -10,6 +10,7 @@ from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
+from gridcrew_observability.database import observe_sql_execution
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -50,7 +51,7 @@ async def run_worker(
     observability = configure_observability(settings)
     engine = None
     try:
-        engine = create_database_engine(settings)
+        engine = create_database_engine(settings, observer=observe_sql_execution)
         if manifest is not None:
             assert delivery_bindings is not None
             model = decision_collector(delivery_bindings.decisions)
