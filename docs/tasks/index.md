@@ -8,7 +8,7 @@
 
 - 首批180项Task全部单次派发并原生关闭；collector误拒合法重试关联而失败，正式评分0，不能声称三轮通过。
 - 修复提交`d0fcd34`，源码`2dd6c638…fff9f8c`；组合547项软件、相同SQL字节750项独立PG验证通过。0087已实际采用，迁移前后138业务表及资金保持，四应用角色全部ready。
-- Suite5新Run因额外整批日担保503回滚；单Sandbox S09真实ACK后因agent.missing_input_invalid失败，0preview，不重抽样。该过严准入已按ADR-014修正并通过110项定向检查，源a349已接入，四角色接续中；原硬预算／unknown保护保持。
+- Suite5新Run因额外整批日担保503回滚；单Sandbox S09真实ACK后因agent.missing_input_invalid失败，0preview，不重抽样。该过严准入已按ADR-014修正并通过110项定向检查，源a349已实际采用且四角色ready，Suite6／新Run49a完整180已正式派发（最多2在途），登记卡点已解除；原硬预算／unknown保护保持。
 - 完整720 case-run、真实主备故障路由、版本／发布／灰度／回滚、浏览器／恢复及S7仍需完成。最新局部运行或软件检查不替代最终验收。
 
 ## M3 权威入口

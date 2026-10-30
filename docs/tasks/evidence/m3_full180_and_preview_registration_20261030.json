@@ -79,9 +79,8 @@
     "reason": "reader local benefit14.70%; actual executor3-to3 SELECT and no measured gain"
   },
   "remaining": [
-    "retain failed Run attempt; resolve bounded next execution within original budget",
-    "real S09 approval repair verification and SQL measurement",
-    "full qualified evaluations; original720 scope unchanged",
+    "continue active Run49a full180; close genuine manual waits through formal APIs while preserving model mismatches; collect actual scores",
+    "complete original four combinations/720 qualified scope and actual primary-fallback fault routing",
     "versions/publication/browser/recovery/S7; S8 separate authorization"
   ],
   "originals": [
@@ -329,6 +328,41 @@
       "path": ".tools/m3-daily-forecast-repair-20261030/runtime-preparation/quiesce-reconciled.json",
       "bytes": 561,
       "sha256": "6905757167cda47a5b1a0ef65708a43f1332c8363f613677d69576effc731b9f"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/runtime-preparation/offline-preparation.json",
+      "bytes": 1074,
+      "sha256": "685eacf68f3083be8abb0e088c95766ac2b3dd536b17f5d43511f300ca5b8331"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/runtime-preparation/adopted-ready.json",
+      "bytes": 1308,
+      "sha256": "4d3046c831318396bbec4a04216bb5b443183d76785c9e45e0916632b0a50ef5"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/source-window-7/diagnostic-source-stop-1/result.json",
+      "bytes": 125,
+      "sha256": "a9f43ad096cfc1953f567543d5df48a1ae69ea486f4c209a2116890ba955aeda"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/source-window-7/journal-smoke-1/summary.json",
+      "bytes": 1501,
+      "sha256": "ce1fe1ca6c42608d9993c82603e0756c77be60936a92d0fd83720e606c2e588b"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/suite-v6/result.json",
+      "bytes": 22434,
+      "sha256": "a046cca5c5d02886099bc23f0c4a106c31cd1b204ac12a583c41950cd0048e1c"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/run-1/registration-1/result.json",
+      "bytes": 47294,
+      "sha256": "d3d5bb984b63c979817ecc435a416988f0a31001ab449a894694855a29922297"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full180/launch-and-first-observation.json",
+      "bytes": 974,
+      "sha256": "6600bd4fb6e6223f866b54eac1caf6a46d3c384ef50afc75a6ae236c377befed"
     }
   ],
   "source_adoption": {
@@ -457,12 +491,73 @@
     "candidate_source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
     "tested_distinct": 110,
     "original_source_applied": true,
-    "runtime_applied": false,
+    "runtime_applied": true,
     "change": "usage_based daily requires complete Task forecast; total still180; legacy unchanged",
     "budget_caps_ledger_unknown_Gateway_atomic_admission_changed": false,
     "migration_or_dependency_changes": false,
     "root_focused_passed": 32,
     "old_current_roles_confirmed_stopped": true,
-    "legacy_0087_and_business_data_unchanged": true
+    "legacy_0087_and_business_data_unchanged": true,
+    "code_commit": "c464baf2f96ff406e4f4308510ef9a8d1f3b7e6b",
+    "original_schema": "0087_m3_preview_registration",
+    "new_migration": false
+  },
+  "current_runtime": {
+    "source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
+    "migration_head": "0087_m3_preview_registration",
+    "roles": {
+      "api": {
+        "pid": 63825,
+        "ready": true
+      },
+      "agent": {
+        "pid": 64174,
+        "ready": true
+      },
+      "tool": {
+        "pid": 63694,
+        "ready": true
+      },
+      "artifact": {
+        "pid": 63763,
+        "ready": true
+      }
+    },
+    "api_all_dependencies_ok": true,
+    "complete180_dispatched": true
+  },
+  "current_evaluation": {
+    "suite_version": 6,
+    "suite_checksum": "d863241f8fc0cb8c356a041134765c7d2e95141b4d5d24a3d099aa993eb8d0a7",
+    "run_id": "49a47311-2a65-5d71-bf0a-3cc1c4ebbef5",
+    "source_window": 7,
+    "assigned_tasks": 180,
+    "dispatcher_pid": 64819,
+    "dispatcher_session": 45203,
+    "maximum_in_flight": 2,
+    "first_observation_dispatch_counts": [
+      {
+        "status": "acknowledged",
+        "count": 4,
+        "attempts": 4
+      },
+      {
+        "status": "pending",
+        "count": 176,
+        "attempts": 0
+      }
+    ],
+    "first_observation_native_close_projection_counts": [
+      {
+        "close_status": "failed",
+        "count": 2
+      },
+      {
+        "close_status": null,
+        "count": 2
+      }
+    ],
+    "formal_qualified_result_available": false,
+    "failure_resampling": false
   }
 }
