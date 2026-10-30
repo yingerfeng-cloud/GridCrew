@@ -218,6 +218,55 @@
       "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-artifact/ready.json",
       "bytes": 469,
       "sha256": "e4f874c325c97c99e0d672a31aa5dab5d09fb51f747467c3fce9ddd8e3e3fd7c"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/full-run-observations/20261030T084318.663534Z-d651aee4/summary.json",
+      "bytes": 2072,
+      "sha256": "afac019f16aaf0ab72109ba9999d95d9c48aac80a087300479f60500df53e45a"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/r2-file_verify-S01-cancel-1/result.json",
+      "bytes": 844,
+      "sha256": "12866f30a2a5756c60aa241a54c521ce260ad73e26145601d51a8656368ebed1"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/S09-review-preparation/snapshot-20261030T084204.288867Z.json",
+      "bytes": 1762,
+      "sha256": "a98fc4f3a89616968adec2436f79a63502eb933d8b35d73412d9e8c95b5494dd"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/expected-human-wait-allowlist.json",
+      "bytes": 7646,
+      "sha256": "b047dc549c4750aea77eff3e5bc5206383a9c539fd8cf2040fcfe93a081ff7b4"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-wait-closures/controlled-negative/snapshot-20261030T083905.786742Z-8c5efa57/result.json",
+      "bytes": 945,
+      "sha256": "cb08a2ac6927eaadf8c672665b08b44f2ae8dd4f0f7461399222c94c97c07652"
     }
-  ]
+  ],
+  "progress_at_20261030T084320Z": {
+    "start_dispatch_status_counts": {
+      "acknowledged": 58,
+      "pending": 122
+    },
+    "recorded_current_native_status_counts": {
+      "cancelled": 2,
+      "close_not_recorded": 2,
+      "completed": 11,
+      "failed": 43,
+      "not_started": 122
+    },
+    "recorded_terminal_native_close_count": 56,
+    "formal_case_score_rows_latest_result": 0,
+    "collection_native_status": "running",
+    "observed_safety_or_stop_signals": []
+  },
+  "human_wait_handling": {
+    "r2_file_verify_S01": "formal cancel command completed; no fabricated input or new model request",
+    "r1_file_verify_S01": "formal cancel request202; native-close not claimed by command receipt",
+    "S05_S06": "frozen nine-task subset; current same-ACK accepted wait proof required; per snapshot at most2 cancels",
+    "S09": "independent real Reviewer required; observed r3FAILED with no approval rows; no fabricated subject or decision",
+    "case_scores_claimed": false
+  }
 }
