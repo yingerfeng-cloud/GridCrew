@@ -31,6 +31,7 @@ from gridcrew_domain.assembly import AssetKind
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_prior_fault_inputs import verify_prior_fault_export
 from gridcrew_persistence.evaluation_request_inputs import (
     attach_evaluation_revision_sources,
     classify_task_model_input,
@@ -200,7 +201,9 @@ class SqlModelSendPreparer:
                     )
                     if approved.request_binding is None or approved_case_input is not None:
                         raise InvalidMutation("Model send needs exactly one bound Dataset request")
-                    approved_case_input = approved
+                    approved_case_input = await verify_prior_fault_export(
+                        self._export, session, subject, request, approved
+                    )
                 sources.append(source)
             revisions = await read_input_revisions(self._revisions, session, subject, request)
             if approved_case_input is not None:

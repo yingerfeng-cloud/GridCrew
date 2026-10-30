@@ -5,10 +5,24 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from gridcrew_contracts.assembly import AssetVersionContract, Checksum, FrozenContract
+from gridcrew_contracts.assembly import (
+    AssetScopeContract,
+    AssetVersionContract,
+    Checksum,
+    FrozenContract,
+    LogicalKey,
+    PayloadReference,
+    PositiveInteger,
+    non_nil_uuid,
+)
 from gridcrew_contracts.document_connector import OperationKey
+from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_journal_closings import EvaluationJournalClosingReceipt
-from gridcrew_contracts.service_journals import DocumentJournalEntry, PublicationJournalEntry
+from gridcrew_contracts.service_journals import (
+    DocumentJournalEntry,
+    PublicationJournalEntry,
+    ServiceJournalPage,
+)
 
 JournalAttributionStatus = Literal[
     "exact_receipt_match",
@@ -111,6 +125,9 @@ class JournalEntryAttribution(FrozenContract):
     phase: Literal["document", "preview", "lookup", "write"]
     entry: DocumentJournalEntry | PublicationJournalEntry
     candidate_dispatch_ids: tuple[UUID, ...] = Field(max_length=640)
+    candidate_preparation_ids: tuple[UUID, ...] = Field(
+        default=(), max_length=32, exclude_if=lambda v: not v
+    )
     verification: JournalAttributionStatus
 
 
@@ -122,6 +139,169 @@ class JournalRequestAttribution(FrozenContract):
     verification: JournalAttributionStatus
 
 
+class PreparationJournalWindow(FrozenContract):
+    """Original bounded diagnostic interval; this is not an exclusive source seal.
+
+    The controlled reader must verify these pages against the stored raw archive.
+    Shape validation alone does not establish provenance or authorize a request.
+    """
+
+    environment: AssetVersionContract
+    opening: ServiceJournalPage
+    pages: tuple[ServiceJournalPage, ...] = Field(min_length=1, max_length=32)
+    isolation: Literal["complete_diagnostic_interval"] = "complete_diagnostic_interval"
+
+    @model_validator(mode="after")
+    def complete_interval(self) -> Self:
+        opening = self.opening
+        env_scope = self.environment.scope
+        if (
+            self.environment.kind != "connector_environment"
+            or env_scope.tenant_id != opening.scope.tenant_id
+            or env_scope.organization_id not in (None, opening.scope.organization_id)
+            or env_scope.workspace_id not in (None, opening.scope.workspace_id)
+        ):
+            raise ValueError("Preparation journal requires its original exact environment scope")
+        ends = self.pages[0].document_end_sequence, self.pages[0].publication_end_sequence
+        cursor = opening.document_end_sequence, opening.publication_end_sequence
+        previous_time = opening.captured_at
+        for index, page in enumerate(self.pages):
+            r = page.request
+            if (
+                (page.instance_id, page.scope, page.exclusive_owner)
+                != (opening.instance_id, opening.scope, opening.exclusive_owner)
+                or r.expected_instance_id != opening.instance_id
+                or (r.after_document_sequence, r.after_publication_sequence) != cursor
+                or any(
+                    value not in ((None, end) if index == 0 else (end,))
+                    for value, end in zip(
+                        (r.through_document_sequence, r.through_publication_sequence),
+                        ends,
+                        strict=True,
+                    )
+                )
+                or (page.document_end_sequence, page.publication_end_sequence) != ends
+                or page.captured_at < previous_time
+                or page.complete != (index == len(self.pages) - 1)
+            ):
+                raise ValueError(
+                    "Preparation journal interval changes its original complete fences"
+                )
+            cursor = page.next_document_sequence, page.next_publication_sequence
+            previous_time = page.captured_at
+        return self
+
+
+class PreparationJournalRequest(FrozenContract):
+    """One physical prior observation, independently of any Task dispatch or round."""
+
+    observation_id: UUID
+    record_checksum: Checksum
+    scope: AssetScopeContract
+    environment: AssetVersionContract
+    instance_id: UUID
+    request_key: OperationKey
+    document_key: LogicalKey
+    document_version: PositiveInteger
+    authorized_at: AwareDatetime
+    response_observed_at: AwareDatetime
+    response_status: Literal[503]
+    response_checksum: Checksum
+    response_size_bytes: Annotated[int, Field(strict=True, ge=1, le=98304)]
+    journal_sequence: PositiveInteger
+    window: PreparationJournalWindow
+
+    @model_validator(mode="after")
+    def original_observation(self) -> Self:
+        non_nil_uuid(self.observation_id, "preparation observation")
+        non_nil_uuid(self.instance_id, "preparation instance")
+        e, opening = self.environment, self.window.opening
+        if (
+            self.scope.workspace_id is None
+            or e.kind != "connector_environment"
+            or e.scope.tenant_id != self.scope.tenant_id
+            or e.scope.organization_id not in (None, self.scope.organization_id)
+            or e.scope.workspace_id not in (None, self.scope.workspace_id)
+            or e != self.window.environment
+            or (opening.instance_id, opening.scope) != (self.instance_id, self.scope)
+            or not opening.captured_at
+            <= self.authorized_at
+            <= self.response_observed_at
+            <= self.window.pages[-1].captured_at
+        ):
+            raise ValueError(
+                "Prior fault must preserve its actual scope, instance and HTTP interval"
+            )
+        return self
+
+
+class PreparationJournalCaseBinding(FrozenContract):
+    case_id: CaseId
+    goal_input: PayloadReference
+    observation_id: UUID
+    record_checksum: Checksum
+
+    @model_validator(mode="after")
+    def prior_fault_case(self) -> Self:
+        non_nil_uuid(self.observation_id, "preparation observation")
+        if not self.case_id.endswith("-S05"):
+            raise ValueError("Prior fault attribution is confined to the original S05 cases")
+        return self
+
+
+class EvaluationPriorFaultJournalSources(FrozenContract):
+    """Server-reconstructed immutable Run/Dataset/case bindings, never caller labels."""
+
+    run_id: UUID
+    run_checksum: Checksum
+    scope: AssetScopeContract
+    dataset_id: UUID
+    dataset_version: PositiveInteger
+    dataset_checksum: Checksum
+    observations: tuple[PreparationJournalRequest, ...] = Field(min_length=1, max_length=32)
+    bindings: tuple[PreparationJournalCaseBinding, ...] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def physical_observations_once(self) -> Self:
+        non_nil_uuid(self.run_id, "preparation Run")
+        non_nil_uuid(self.dataset_id, "preparation Dataset")
+        observations = {o.observation_id: o for o in self.observations}
+        if (
+            len(observations) != len(self.observations)
+            or len({b.case_id for b in self.bindings}) != len(self.bindings)
+            or {b.observation_id for b in self.bindings} != observations.keys()
+            or any(o.scope != self.scope for o in self.observations)
+            or any(
+                b.record_checksum != observations[b.observation_id].record_checksum
+                for b in self.bindings
+            )
+        ):
+            raise ValueError("Prior journal ownership needs unique exact immutable case bindings")
+        return self
+
+
+class PreparationJournalEntryAttribution(FrozenContract):
+    window_observation_id: UUID
+    instance_id: UUID
+    entry: DocumentJournalEntry | PublicationJournalEntry
+    candidate_observation_ids: tuple[UUID, ...] = Field(max_length=32)
+    verification: JournalAttributionStatus
+
+
+class PreparationJournalRequestAttribution(FrozenContract):
+    observation_id: UUID
+    instance_id: UUID
+    journal_sequences: tuple[int, ...] = Field(max_length=4096)
+    verification: JournalAttributionStatus
+
+
+class EvaluationPreparationJournalReconciliation(FrozenContract):
+    sources: EvaluationPriorFaultJournalSources
+    entries: tuple[PreparationJournalEntryAttribution, ...] = Field(max_length=8192)
+    requests: tuple[PreparationJournalRequestAttribution, ...] = Field(max_length=32)
+    verification: Literal["all_observed_requests_matched", "requires_review"]
+
+
 class EvaluationJournalReconciliation(FrozenContract):
     closing: EvaluationJournalClosingReceipt
     collector_checksum: Checksum
@@ -130,6 +310,9 @@ class EvaluationJournalReconciliation(FrozenContract):
     cases: tuple[EvaluationCaseJournalRequests, ...] = Field(min_length=180, max_length=180)
     entries: tuple[JournalEntryAttribution, ...] = Field(max_length=262144)
     requests: tuple[JournalRequestAttribution, ...] = Field(max_length=115200)
+    preparation: EvaluationPreparationJournalReconciliation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     unsettled_native_activities: Annotated[int, Field(strict=True, ge=0, le=1474560)]
     service_journal_verification: Literal["all_observed_requests_matched", "requires_review"]
     zero_effects_verification: Literal[

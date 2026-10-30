@@ -33,7 +33,7 @@ from gridcrew_application.model_messages import (
 )
 from gridcrew_application.position_blueprints import platform_position_templates
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
-from gridcrew_contracts.evaluation_requests import EvaluationRequestBinding
+from gridcrew_contracts.evaluation_requests import EvaluationRequestBinding, request_manifest_cases
 from gridcrew_domain.assembly import payload_checksum
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
@@ -138,7 +138,9 @@ def test_v11_model_view_and_metadata2_require_exact_immutable_request_authority(
     assert "profile" not in user["task_request"]
     assert approved.case_id is not None and approved.request_manifest is not None
     wanted = next(
-        case for case in approved.request_manifest.cases if case.case_id == approved.case_id
+        case
+        for case in request_manifest_cases(approved.request_manifest)
+        if case.case_id == approved.case_id
     )
     for source, binding in zip(user["sources"], approved.source_bindings, strict=True):
         assert source["source_view"] == "gridcrew.model.inspection-metadata.v2"

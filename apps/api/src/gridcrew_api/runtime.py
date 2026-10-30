@@ -44,6 +44,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.model_budget_enrollment import ModelBudgetEnrollmentService
 from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
+from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.source_intents import SourceIntentService
@@ -103,6 +104,7 @@ from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.model_budget_enrollment import SqlModelBudgetEnrollmentStore
 from gridcrew_persistence.model_call_queries import SqlTaskModelCallStore
 from gridcrew_persistence.position_blueprints import SqlPlatformPositionStore
+from gridcrew_persistence.prior_fault_observations import SqlPriorFaultStore
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.source_intents import SqlSourceIntentStore
@@ -129,6 +131,7 @@ from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.document_connector import ReadOnlyDocumentGateway
 from gridcrew_tool_gateway.evaluation_journals import GatewayEvaluationJournalReader
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
 from gridcrew_tool_gateway.service_journals import ReadOnlyJournalGateway
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from temporalio.api.enums.v1 import TaskQueueType
@@ -175,6 +178,7 @@ class ApiRuntime(Protocol):
     runtime_policies: RuntimePolicyService
     document_source_gateway: ReadOnlyDocumentGateway
     document_sources: DocumentSourceService
+    prior_fault_observations: PriorFaultObservationService
     source_registrations: SourceRegistrationService
     source_intents: SourceIntentService
     evaluation_datasets: EvaluationDatasetService
@@ -393,6 +397,17 @@ class InfrastructureRuntime:
             SqlEvaluationSuiteStore.from_engine(self.engine),
             current_rules=self._evaluation_rules,
         )
+        self.prior_fault_observations = PriorFaultObservationService(
+            GatewayPriorFaultSource(
+                source_authority,
+                self.authorization,
+                self.connector_environments,
+                source_credentials,
+            ),
+            SqlPriorFaultStore.from_engine(self.engine),
+            self.artifacts,
+            self.evaluation_datasets,
+        )
         self.evaluation_candidate_plans = CandidateEvaluationPlanService(
             self.assembly_drafts,
             self.evaluation_suites,
@@ -405,7 +420,11 @@ class InfrastructureRuntime:
         )
         case_inputs = SqlEvaluationCaseInputs.from_engine(self.engine)
         self.evaluation_case_inputs = EvaluationCaseInputRegistrar(
-            self.authorization, self.evaluation_datasets, self.artifacts, case_inputs
+            self.authorization,
+            self.evaluation_datasets,
+            self.artifacts,
+            case_inputs,
+            prior_fault_inputs=self.prior_fault_observations,
         )
         self.model_budget_enrollment = ModelBudgetEnrollmentService(
             self.authorization,
@@ -424,6 +443,7 @@ class InfrastructureRuntime:
             case_inputs,
             self.artifacts,
             TaskHumanAssignmentValidator(self.authorization, self.identity),
+            prior_fault_inputs=self.prior_fault_observations,
         )
         # Public creation requires current native/model/funding admission inside the
         # existing assignment transaction. Replays only recover their original receipt.

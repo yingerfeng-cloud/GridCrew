@@ -1,9 +1,11 @@
 """Finite archive decoding is separate from every current execution/catalog check."""
 
 import json
+from collections.abc import Callable
 from dataclasses import replace
 from importlib.resources import files
-from typing import cast
+from importlib.resources.abc import Traversable
+from typing import Any, Protocol, cast
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
@@ -22,6 +24,7 @@ from gridcrew_application.registry_resolution import DependencyResolutionError
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import DependencyContract
 from gridcrew_domain.assembly import DependencyDescriptor
+from gridcrew_domain.registry import RegistryVersion
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.platform_tools import platform_bindings
@@ -147,7 +150,7 @@ async def test_old_decision_is_only_historical_and_current_execution_still_fails
 async def test_historical_source_reads_still_enforce_current_read_denial() -> None:
     f = archived_fixture(DecisionFixture())
 
-    async def denied(*args, **kwargs):
+    async def denied(*args: object, **kwargs: object) -> None:
         raise AuthorizationDenied("software current reader revoked")
 
     f.registry.get_version.side_effect = denied
@@ -175,25 +178,30 @@ def test_current_composer_rejects_old_pin_and_historical_composer_only_rebuilds_
     assert len(current._agent_contracts) == len(deployed_agent_contracts())
 
 
-def test_archive_and_decoder_sources_participate_in_input_and_case_verifier_pins(monkeypatch):
+def test_archive_and_decoder_sources_participate_in_input_and_case_verifier_pins(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from gridcrew_application import historical_descriptors as archive
     from gridcrew_application.evaluation_case_judgments import case_judgment_verifier_checksum
     from gridcrew_application.evaluation_input_rechecks import input_recheck_verifier_checksum
 
     before = (input_recheck_verifier_checksum(), case_judgment_verifier_checksum())
-    original = archive.files
+    original = cast(Callable[[str], Traversable], vars(archive)["files"])
+
+    class ReadableResource(Protocol):
+        def read_bytes(self) -> bytes: ...
 
     class Resource:
-        def __init__(self, package):
+        def __init__(self, package: str) -> None:
             self.package = package
 
-        def joinpath(self, name):
+        def joinpath(self, name: str) -> ReadableResource:
             path = original(self.package).joinpath(name)
             if name != "historical_model_messages.py":
                 return path
 
             class Changed:
-                def read_bytes(self):
+                def read_bytes(self) -> bytes:
                     return path.read_bytes() + b"\n# source mutation test"
 
             return Changed()
@@ -213,7 +221,7 @@ async def test_archived_decision_cannot_keep_first_read_permission_after_current
     calls = 0
     original = f.get_version
 
-    async def read(*args, **kwargs):
+    async def read(*args: Any, **kwargs: Any) -> RegistryVersion:
         nonlocal calls
         calls += 1
         if calls == 3:

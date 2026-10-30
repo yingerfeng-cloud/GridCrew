@@ -3,7 +3,7 @@
 from functools import partial
 from importlib.resources import files
 
-from gridcrew_application import ArtifactService, AuthorizationService, TaskService
+from gridcrew_application import ArtifactService, AuthorizationService, PlatformService, TaskService
 from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
@@ -32,6 +32,7 @@ from gridcrew_object_store import S3ObjectStore
 from gridcrew_persistence import (
     SqlArtifactStore,
     SqlAuthorizationReader,
+    SqlPlatformStore,
     SqlSecurityAuditWriter,
     SqlTaskCommandStore,
     SqlTaskStore,
@@ -46,6 +47,7 @@ from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisi
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
+from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
@@ -54,6 +56,8 @@ from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVe
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.platform_tools import _inspect_file
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
@@ -100,6 +104,26 @@ def _evaluation_model_sources(
             sessions, authorization, tasks, artifacts, blobs, environment=settings.env.value
         ),
     )
+    deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
+    registry = RegistryService(authorization, SqlRegistryStore.from_engine(engine), deployment)
+    environments = ConnectorEnvironmentService(
+        authorization,
+        SqlConnectorEnvironmentStore.from_engine(engine),
+        registry,
+        DiscoverableConnectorTargets(()),
+    )
+    prior_faults = prior_fault_reader_from_engine(
+        engine,
+        GatewayPriorFaultSource(
+            RegistryDiagnosticAuthority(authorization, registry, environments),
+            authorization,
+            environments,
+        ),
+        authorization,
+        artifacts,
+        PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+        environments,
+    )
     return EvaluationCaseModelSourceService(
         native,
         SqlEvaluationModelSources(
@@ -113,6 +137,7 @@ def _evaluation_model_sources(
             environment=settings.env.value,
             counters=counters,
             observe_input_boundaries=True,
+            prior_fault_inputs=prior_faults,
             estimated_inputs_enabled=usage_based,
             estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
             if usage_based
@@ -182,6 +207,7 @@ def _evaluation_decision_sources(
                 ),
                 environment=settings.env.value,
                 estimated_inputs_enabled=usage_based,
+                prior_fault_inputs=models._prior_fault_inputs,
                 reference_composer=ModelMessageComposer(
                     tuple(
                         CompiledModelOutput(v.contract, v.schema_bytes)

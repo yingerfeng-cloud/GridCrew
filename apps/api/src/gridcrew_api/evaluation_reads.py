@@ -25,6 +25,7 @@ from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOp
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_config import Settings
@@ -50,7 +51,10 @@ from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContent
 from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_delivery_sources import SqlEvaluationDeliverySources
-from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_journal_requests import (
+    SqlEvaluationJournalRequests,
+    SqlEvaluationPriorFaultJournalRequests,
+)
 from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournalSources
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
@@ -76,6 +80,7 @@ class EvaluationReadRuntime(Protocol):
     registry: RegistryService
     runtime_policies: RuntimePolicyService
     evaluation_run_queries: EvaluationRunQueryService
+    prior_fault_observations: PriorFaultObservationService
 
 
 def evaluation_result_reader(
@@ -121,6 +126,7 @@ def _evaluation_result_reader(
         environment=r.settings.env.value,
         counters=counters,
         observe_input_boundaries=True,
+        prior_fault_inputs=r.prior_fault_observations,
         estimated_inputs_enabled=usage_based,
         estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
         if usage_based
@@ -162,6 +168,7 @@ def _evaluation_result_reader(
             ),
             environment=r.settings.env.value,
             estimated_inputs_enabled=usage_based,
+            prior_fault_inputs=r.prior_fault_observations,
             reference_composer=ModelMessageComposer(
                 tuple(
                     CompiledModelOutput(v.contract, v.schema_bytes)
@@ -208,6 +215,7 @@ def _evaluation_result_reader(
         native,
         SqlEvaluationJournalRequests(contents),
         r.authorization,
+        prior_faults=SqlEvaluationPriorFaultJournalRequests(r.prior_fault_observations),
     )
     adjudications = EvaluationAdjudicationService(
         native,

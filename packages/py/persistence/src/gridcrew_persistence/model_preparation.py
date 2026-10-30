@@ -32,6 +32,7 @@ from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_prior_fault_inputs import verify_prior_fault_export
 from gridcrew_persistence.evaluation_request_inputs import (
     attach_evaluation_revision_sources,
     classify_task_model_input,
@@ -398,7 +399,9 @@ class SqlModelCallPreparer:
                     raise InvalidMutation("Dataset request has no exact evaluation binding")
                 if approved_case_input is not None:
                     raise InvalidMutation("A model chat cannot combine distinct dataset requests")
-                approved_case_input = approved
+                approved_case_input = await verify_prior_fault_export(
+                    self._export, session, subject, inputs, approved
+                )
             sources.append(source)
         revisions = await read_input_revisions(self._revisions, session, subject, inputs)
         if approved_case_input is not None:

@@ -4,7 +4,12 @@ import asyncio
 import hashlib
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_journal_reconciliation import (
+    EvaluationPriorFaultJournalReader,
+    validate_prior_fault_sources,
+)
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_contracts.document_publications import (
     DocumentPublicationIntent,
     DocumentPublicationReceipt,
@@ -14,6 +19,7 @@ from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocu
 from gridcrew_contracts.document_transport import DocumentTransportDocument
 from gridcrew_contracts.evaluation_journal_reconciliation import (
     EvaluationCaseJournalRequests,
+    EvaluationPriorFaultJournalSources,
     HistoricalJournalRequest,
 )
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
@@ -31,6 +37,32 @@ from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_persistence.evaluation_capability_sources import _rows
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+
+
+class SqlEvaluationPriorFaultJournalRequests:
+    """Bounded adapter for the controlled producer's SQL/raw-evidence reader.
+
+    The injected reader owns actual immutable producer/CaseInput joins and raw
+    Artifact/Evidence validation. It must never create observations from labels.
+    Keeping this separate prevents a preparation read becoming a Task dispatch.
+    """
+
+    def __init__(self, reader: EvaluationPriorFaultJournalReader) -> None:
+        self._reader = reader
+
+    async def read_prior_faults(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+    ) -> EvaluationPriorFaultJournalSources | None:
+        if subject.tenant_id != record.snapshot.scope.tenant_id:
+            raise InvalidMutation("Prior journal reader belongs to another Run tenant")
+        try:
+            async with asyncio.timeout(180):
+                sources = await self._reader.read_prior_faults(subject, record)
+                return validate_prior_fault_sources(record, sources) if sources else None
+        except ValueError:
+            raise InvalidMutation("Prior journal projection contains invalid stored data") from None
+        except TimeoutError:
+            raise InvalidMutation("Prior journal read exceeded its time bound") from None
 
 
 class SqlEvaluationJournalRequests:

@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from typing import Any
+from uuid import UUID
 
 from gridcrew_application.agent_decisions import decision_identity
 from gridcrew_application.historical_descriptors import archived_contracts
@@ -11,6 +12,7 @@ from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_domain.registry import RegistryVersion
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 
@@ -18,13 +20,13 @@ from tests.fixtures.m3_agent_decisions import DecisionFixture
 def archived_fixture(f: DecisionFixture) -> DecisionFixture:
     old = {c.binding.binding_id: c for c in archived_contracts(f.contracts)}
     f.contracts = tuple(old.get(c.binding.binding_id, c) for c in f.contracts)
-    visited = {}
+    visited: dict[UUID, RegistryVersion] = {}
     manifest = {
         AssetVersionContract.model_validate(n["descriptor"]["reference"]).object_id: n
         for n in f.m.body["dependency_manifest"]["nodes"]
     }
 
-    def record(identity: Any) -> Any:
+    def record(identity: UUID) -> RegistryVersion:
         if identity in visited:
             return visited[identity]
         original = f.records[identity]

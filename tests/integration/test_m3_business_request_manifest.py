@@ -33,6 +33,7 @@ from tests.integration.test_m3_explicit_case_request_constraints import (
 from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
     _suite_statement_scope,
+    _use_0089_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -329,27 +330,34 @@ async def test_actual_v2_suite_keeps_original_threshold_and_policy_guards(
 async def test_0089_actual_upgrade_bodies_roundtrip_preserve_oid_owner_acl_and_triggers() -> None:
     m, url = migration(), owned_url()
     assert m.revision == "0089_m3_request_manifest_v2" and len(m.revision) <= 32
-    assert m.down_revision == "0088_m3_file_v3_result_graph" and M3_HEAD == m.revision
+    assert m.down_revision == "0088_m3_file_v3_result_graph"
+    current = import_module("migrations.versions.0091_m3_prior_fault_inputs")
+    assert M3_HEAD == current.revision and len(current.revision) <= 32
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
             head = await function_catalog(c)
             for name in m.FUNCTIONS:
+                await _use_0089_guard(c, name)
+            selected = await function_catalog(c)
+            assert selected[1] == head[1]
+            assert [row[:-1] for row in selected[0]] == [row[:-1] for row in head[0]]
+            for name in m.FUNCTIONS:
                 before, after = m.original_body(name), m.updated_body(name)
-                original = next(row for row in head[0] if row.proname == name)
+                original = next(row for row in selected[0] if row.proname == name)
                 assert original.prosrc == after
                 with pytest.raises(DBAPIError, match="Unexpected original"):
                     async with c.begin_nested():
                         await c.exec_driver_sql(HELPER.replacement_sql(name, before, after))
-                assert await function_catalog(c) == head
+                assert await function_catalog(c) == selected
                 await c.exec_driver_sql(HELPER.replacement_sql(name, after, before))
                 reverted, triggers = await function_catalog(c)
                 actual = next(row for row in reverted if row.proname == name)
                 assert actual[:-1] == original[:-1] and actual.prosrc == before
-                assert triggers == head[1]
+                assert triggers == selected[1]
                 await c.exec_driver_sql(HELPER.replacement_sql(name, before, after))
-                assert await function_catalog(c) == head
+                assert await function_catalog(c) == selected
             await c.rollback()
             assert await function_catalog(c) == head
     finally:

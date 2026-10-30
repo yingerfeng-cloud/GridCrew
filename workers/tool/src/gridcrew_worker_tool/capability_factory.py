@@ -62,6 +62,7 @@ from gridcrew_persistence.file_tool_results_v2 import SqlFileToolResultsV2
 from gridcrew_persistence.file_tool_results_v3 import SqlFileToolResultsV3
 from gridcrew_persistence.model_input_exports import SqlModelInputExportProof
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
 from gridcrew_persistence.publication_authorizations import SqlPublicationSendAuthorizations
 from gridcrew_persistence.publication_preview_checks import SqlPublicationPreviewChecks
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
@@ -123,7 +124,9 @@ from gridcrew_tool_gateway.platform_tools import (
     TaskFileInspectionGateway,
     platform_bindings,
 )
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
 from gridcrew_tool_gateway.publication_bindings import publication_bindings
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
@@ -236,6 +239,19 @@ def capability_activities(
         environment=settings.env.value,
     )
     plan_reader = SqlTaskAgentPlanReader(sessions, decisions, TemporalTaskAgentPlanVerifier(client))
+    platform = PlatformService(authorization, SqlPlatformStore.from_engine(engine))
+    prior_faults = prior_fault_reader_from_engine(
+        engine,
+        GatewayPriorFaultSource(
+            RegistryDiagnosticAuthority(authorization, registry, environments),
+            authorization,
+            environments,
+        ),
+        authorization,
+        artifacts,
+        platform,
+        environments,
+    )
     preview_store = SqlTaskPublicationPreviews(
         SqlPublicationPreviewChecks(
             sessions,
@@ -250,10 +266,11 @@ def capability_activities(
                 authorization,
                 policies,
                 artifacts,
-                PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+                platform,
                 EvaluationSourceReader(
                     SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
                 ),
+                prior_fault_inputs=prior_faults,
             ),
             *publication_bindings(),
         ),

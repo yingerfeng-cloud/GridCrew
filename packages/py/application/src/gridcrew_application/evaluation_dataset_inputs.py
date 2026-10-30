@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from gridcrew_contracts.evaluation import SyntheticCase
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
+from gridcrew_contracts.evaluation_prior_fault_inputs import EvaluationPriorFaultInput
 from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestBinding,
     EvaluationRequestSourceBinding,
@@ -15,6 +16,10 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM
+from gridcrew_application.evaluation_prior_fault_inputs import (
+    VerifiedPriorFaultInput,
+    prior_fault_model_input,
+)
 from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
     compiled_request_manifest,
@@ -36,7 +41,10 @@ def has_explicit_request_profile(source: ArtifactDownload) -> bool:
         value = decode_json(source.content, max_bytes=65536)
     except JsonShapeError:
         return False
-    return isinstance(value, dict) and value.get("profile") == "gridcrew.m3.synthetic.case-input.v2"
+    return isinstance(value, dict) and value.get("profile") in {
+        "gridcrew.m3.synthetic.case-input.v2",
+        "gridcrew.m3.synthetic.case-input.v3",
+    }
 
 
 def case_input_for_dataset(
@@ -45,6 +53,8 @@ def case_input_for_dataset(
     case: SyntheticCase,
     *,
     runtime_bindings: EvaluationRuntimeBindingPin | None = None,
+    prior_fault_input: VerifiedPriorFaultInput | None = None,
+    prior_fault_metadata: EvaluationPriorFaultInput | None = None,
 ) -> ApprovedModelPayload:
     if (
         payload_checksum(snapshot.model_dump(mode="json")) != checksum
@@ -65,6 +75,9 @@ def case_input_for_dataset(
             request_manifest_checksum=request_manifest_checksum(manifest),
             case_id=case.case_id,
         ),
+        prior_observation=prior_fault_model_input(prior_fault_input)
+        if prior_fault_input is not None
+        else prior_fault_metadata,
     )
     fixtures = {(f.fixture_key, f.source_version): f for f in snapshot.fixtures}
     sources = tuple(
@@ -74,4 +87,12 @@ def case_input_for_dataset(
         )
         for reference in case_fixture_references(case, runtime_bindings)
     )
-    return replace(case_input_payload_v2(case, bound_request=bound), source_bindings=sources)
+    return replace(
+        case_input_payload_v2(
+            case,
+            bound_request=bound,
+            prior_fault_input=prior_fault_input,
+            prior_fault_metadata=prior_fault_metadata,
+        ),
+        source_bindings=sources,
+    )

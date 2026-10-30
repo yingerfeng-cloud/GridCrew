@@ -9,6 +9,10 @@ from typing import Literal, overload
 
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation import SyntheticCase
+from gridcrew_contracts.evaluation_prior_fault_inputs import (
+    EvaluationPriorFaultInput,
+    EvaluationRequestInputV3,
+)
 from gridcrew_contracts.evaluation_requests import (
     EvaluationCaseRequest,
     EvaluationCaseRequestV2,
@@ -17,6 +21,7 @@ from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestInputV2,
     EvaluationRequestManifest,
     EvaluationRequestManifestV2,
+    EvaluationRequestManifestV3,
     EvaluationRequestManifestVersion,
     request_manifest_cases,
     validate_request_manifest,
@@ -27,6 +32,9 @@ from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM
 
 SYNTHETIC_REQUEST_MANIFEST_CHECKSUM = (
     "63437e7ac2e9a382801c5ef2c0e29daa424e86731b6490dcf1278b7977e18b99"
+)
+SYNTHETIC_REQUEST_MANIFEST_V3_CHECKSUM = (
+    "5d6e6e5af309528a229127aa35f5176547b91142184bd163c3fd5cdce0fba967"
 )
 SCAFFOLD_PARAMETERS = frozenset(
     {
@@ -57,10 +65,14 @@ def synthetic_request_manifest(*, version: Literal[1] = 1) -> EvaluationRequestM
 def synthetic_request_manifest(*, version: Literal[2]) -> EvaluationRequestManifestV2: ...
 
 
-@lru_cache(maxsize=2)
+@overload
+def synthetic_request_manifest(*, version: Literal[3]) -> EvaluationRequestManifestV3: ...
+
+
+@lru_cache(maxsize=3)
 def synthetic_request_manifest(*, version: int = 1) -> EvaluationRequestManifestVersion:
     """Explicit authored requests; loading this resource grants no model egress."""
-    if type(version) is not int or version not in (1, 2):
+    if type(version) is not int or version not in (1, 2, 3):
         raise InvalidMutation("Unknown compiled request manifest version")
     raw = (
         files("gridcrew_application")
@@ -72,6 +84,8 @@ def synthetic_request_manifest(*, version: int = 1) -> EvaluationRequestManifest
         SYNTHETIC_REQUEST_MANIFEST_CHECKSUM
         if version == 1
         else SYNTHETIC_REQUEST_MANIFEST_V2_CHECKSUM
+        if version == 2
+        else SYNTHETIC_REQUEST_MANIFEST_V3_CHECKSUM
     ):
         raise InvalidMutation("Packaged request manifest differs from its fixed input-only record")
     return manifest
@@ -83,6 +97,7 @@ class BoundEvaluationRequest:
 
     manifest: EvaluationRequestManifestVersion
     binding: EvaluationRequestBinding
+    prior_observation: EvaluationPriorFaultInput | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -94,6 +109,15 @@ class BoundEvaluationRequest:
         ):
             raise InvalidMutation("Dataset request binding differs from its exact manifest")
 
+        from gridcrew_application.evaluation_prior_fault_inputs import requires_prior_fault
+
+        if requires_prior_fault(self.manifest, self.binding.case_id) != (
+            self.prior_observation is not None
+        ):
+            raise InvalidMutation(
+                "Case prior fault input must match its actual versioned requirement"
+            )
+
     @property
     def request(self) -> EvaluationCaseRequest:
         return next(
@@ -102,13 +126,17 @@ class BoundEvaluationRequest:
 
 
 def bind_case_request(
-    manifest: EvaluationRequestManifestVersion, binding: EvaluationRequestBinding
+    manifest: EvaluationRequestManifestVersion,
+    binding: EvaluationRequestBinding,
+    *,
+    prior_observation: EvaluationPriorFaultInput | None = None,
 ) -> BoundEvaluationRequest:
     """Validate identities after a caller independently verifies Task→Run→Suite→Dataset."""
     # Revalidate even model_copy results before they can affect a new payload.
     return BoundEvaluationRequest(
         validate_request_manifest(manifest.model_dump(mode="json")),
         EvaluationRequestBinding.model_validate(binding.model_dump(mode="json")),
+        prior_observation=prior_observation,
     )
 
 
@@ -124,7 +152,7 @@ def compile_case_request_input(case: SyntheticCase, bound: BoundEvaluationReques
         raise InvalidMutation("Case input parameters must be an object")
     if isinstance(bound.request, EvaluationCaseRequestV2) and bound.request.dependency_state_source:
         parameters["dependency_state_source"] = bound.request.dependency_state_source
-    value = EvaluationRequestInputV2(
+    value: EvaluationRequestInputV2 | EvaluationRequestInputV3 = EvaluationRequestInputV2(
         request_manifest_checksum=bound.binding.request_manifest_checksum,
         goal=(
             bound.request.business_goal
@@ -141,6 +169,13 @@ def compile_case_request_input(case: SyntheticCase, bound: BoundEvaluationReques
             for request in bound.request.requests
         ),
     )
+    if isinstance(bound.manifest, EvaluationRequestManifestV3):
+        value = EvaluationRequestInputV3(
+            **value.model_dump(mode="json", exclude={"profile"}),
+            prior_observations=(bound.prior_observation,)
+            if bound.prior_observation is not None
+            else (),
+        )
     raw = assembly_bytes(value.model_dump(mode="json"))
     if len(raw) > 65536:
         raise InvalidMutation("Explicit request exceeds the existing model input byte bound")
@@ -148,6 +183,8 @@ def compile_case_request_input(case: SyntheticCase, bound: BoundEvaluationReques
 
 
 def compiled_request_manifest(manifest: EvaluationRequestManifestVersion) -> bool:
+    if isinstance(manifest, EvaluationRequestManifestV3):
+        return manifest == synthetic_request_manifest(version=3)
     if isinstance(manifest, EvaluationRequestManifestV2):
         return manifest == synthetic_request_manifest(version=2)
     return manifest == synthetic_request_manifest()

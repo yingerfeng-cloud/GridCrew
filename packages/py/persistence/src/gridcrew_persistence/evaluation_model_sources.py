@@ -19,6 +19,7 @@ from gridcrew_application import (
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.model_input_exports import ApprovedModelPayload
@@ -56,6 +57,7 @@ from gridcrew_persistence.evaluation_model_inputs import (
     HistoricalInputEncoder,
     historical_input,
 )
+from gridcrew_persistence.evaluation_prior_fault_inputs import hydrate_prior_fault_input
 from gridcrew_persistence.evaluation_request_inputs import approved_evaluation_request
 from gridcrew_persistence.model_authorizations import historical_authorization
 from gridcrew_persistence.model_call_models import (
@@ -219,6 +221,7 @@ class SqlEvaluationModelSources:
         encoder: HistoricalInputEncoder,
         *,
         environment: str,
+        prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
         counters: HistoricalChatCounters | None = None,
         observe_input_boundaries: bool = False,
         estimated_inputs_enabled: bool = False,
@@ -226,6 +229,7 @@ class SqlEvaluationModelSources:
         input_estimator: ModelMessageInputEstimator | None = None,
         rejection_classifier: Callable[[ModelWireContext, bytes], bool] | None = None,
     ) -> None:
+        self._prior_fault_inputs = prior_fault_inputs
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical model storage environment required")
         self._sessions, self._authorization, self._tasks = sessions, authorization, tasks
@@ -524,6 +528,15 @@ class SqlEvaluationModelSources:
                     reference,
                     historical=True,
                 )
+                if approved is not None:
+                    approved = await hydrate_prior_fault_input(
+                        session,
+                        subject,
+                        request,
+                        approved,
+                        self._prior_fault_inputs,
+                        historical=True,
+                    )
                 if approved is None or request.input_references == (
                     reference,
                     *(binding.artifact for binding in approved.source_bindings),

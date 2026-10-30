@@ -437,6 +437,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/connector-prior-fault-observations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Capture */
+    post: operations["capture_prior_fault_observation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/connector-prior-fault-observations/{observation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Observation */
+    get: operations["get_prior_fault_observation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/connector-source-intents": {
     parameters: {
       query?: never;
@@ -3289,7 +3323,7 @@ export interface components {
       expected_version: number;
       /** Fixtures */
       fixtures: components["schemas"]["EvaluationFixtureBinding"][];
-      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
+      request_manifest?: components["schemas"]["EvaluationRequestManifestVersion"] | null;
     };
     /** AppendEvaluationSuite */
     AppendEvaluationSuite: {
@@ -4127,6 +4161,14 @@ export interface components {
        */
       schema_version: number;
     };
+    /** CapturePriorFaultRequestV1 */
+    CapturePriorFaultRequestV1: {
+      /** Case Id */
+      case_id: string;
+      dataset: components["schemas"]["DatasetVersionReference"];
+      probe: components["schemas"]["PriorFaultProbeRequestV1"];
+      scope: components["schemas"]["AssetScopeContract"];
+    };
     /** ChangeEmployeeWorkspaceActivations */
     ChangeEmployeeWorkspaceActivations: {
       /** Candidate Checksum */
@@ -4469,7 +4511,7 @@ export interface components {
       fixtures: components["schemas"]["EvaluationFixtureBinding"][];
       /** Name */
       name: string;
-      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
+      request_manifest?: components["schemas"]["EvaluationRequestManifestVersion"] | null;
       /**
        * Workspace Id
        * Format: uuid
@@ -6181,7 +6223,7 @@ export interface components {
        * @constant
        */
       qualification: "registered_sources_runtime_validation_pending";
-      request_manifest?: components["schemas"]["EvaluationRequestManifest"] | null;
+      request_manifest?: components["schemas"]["EvaluationRequestManifestVersion"] | null;
       /**
        * Schema Version
        * @default 1
@@ -6284,6 +6326,39 @@ export interface components {
       /** Source Version */
       source_version: number;
     };
+    /** EvaluationIndexedCaseRequestV2 */
+    EvaluationIndexedCaseRequestV2: {
+      /** Business Goal */
+      business_goal: string;
+      /** Case Id */
+      case_id: string;
+      /** Dependency State Source */
+      dependency_state_source?: "user_report" | null;
+      /**
+       * Request Indices
+       * @default []
+       */
+      request_indices: number[];
+    };
+    /** EvaluationIndexedCaseRequestV3 */
+    EvaluationIndexedCaseRequestV3: {
+      /** Business Goal */
+      business_goal: string;
+      /** Case Id */
+      case_id: string;
+      /** Dependency State Source */
+      dependency_state_source?: "user_report" | null;
+      /**
+       * Prior Fault Required
+       * @default false
+       */
+      prior_fault_required: boolean;
+      /**
+       * Request Indices
+       * @default []
+       */
+      request_indices: number[];
+    };
     /** EvaluationLatencyStatistic */
     EvaluationLatencyStatistic: {
       /** Limit Ns */
@@ -6362,6 +6437,40 @@ export interface components {
        */
       profile: "gridcrew.m3.synthetic.requests.v1";
     };
+    /** EvaluationRequestManifestV2 */
+    EvaluationRequestManifestV2: {
+      /** Cases */
+      cases: components["schemas"]["EvaluationIndexedCaseRequestV2"][];
+      /** Preset Checksum */
+      preset_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.m3.synthetic.requests.v2
+       * @constant
+       */
+      profile: "gridcrew.m3.synthetic.requests.v2";
+      /** Source Requests */
+      source_requests: components["schemas"]["EvaluationSourceRequest"][];
+    };
+    /** EvaluationRequestManifestV3 */
+    EvaluationRequestManifestV3: {
+      /** Cases */
+      cases: components["schemas"]["EvaluationIndexedCaseRequestV3"][];
+      /** Preset Checksum */
+      preset_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.m3.synthetic.requests.v3
+       * @constant
+       */
+      profile: "gridcrew.m3.synthetic.requests.v3";
+      /** Source Requests */
+      source_requests: components["schemas"]["EvaluationSourceRequest"][];
+    };
+    EvaluationRequestManifestVersion:
+      | components["schemas"]["EvaluationRequestManifest"]
+      | components["schemas"]["EvaluationRequestManifestV2"]
+      | components["schemas"]["EvaluationRequestManifestV3"];
     /** EvaluationResultDocument */
     EvaluationResultDocument: {
       candidate: components["schemas"]["AssetVersionContract"];
@@ -8709,6 +8818,182 @@ export interface components {
       status: "active" | "disabled";
       /** Version */
       version: number;
+    };
+    /** PriorFaultDocumentFailureV1 */
+    PriorFaultDocumentFailureV1: {
+      /** Checksum */
+      checksum: string;
+      /**
+       * Data Time
+       * Format: date-time
+       */
+      data_time: string;
+      /** Document Key */
+      document_key: string;
+      /** Document Version */
+      document_version: number;
+      /**
+       * Error
+       * @constant
+       */
+      error: "synthetic_document_unavailable";
+      /**
+       * Profile
+       * @constant
+       */
+      profile: "gridcrew.synthetic-document-fault.v1";
+      /** Request Key */
+      request_key: string;
+      /**
+       * Service Version
+       * @constant
+       */
+      service_version: "gridcrew.synthetic-document-service.v1";
+      /** Status */
+      status: number;
+    };
+    /** PriorFaultIntentV1 */
+    PriorFaultIntentV1: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Producer Checksum */
+      producer_checksum: string;
+      request: components["schemas"]["CapturePriorFaultRequestV1"];
+      /** Request Checksum */
+      request_checksum: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** PriorFaultObservationV1 */
+    PriorFaultObservationV1: {
+      /**
+       * Actor Principal Id
+       * Format: uuid
+       */
+      actor_principal_id: string;
+      /**
+       * Attempts
+       * @default 1
+       */
+      attempts: number;
+      /** Authorization Rechecked */
+      authorization_rechecked: boolean;
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      /** Connector Implementation Digest */
+      connector_implementation_digest: string;
+      fault_response: components["schemas"]["PriorFaultDocumentFailureV1"] | null;
+      /** Http Status */
+      http_status: number | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Operation Key */
+      operation_key: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "http_response" | "unknown";
+      /**
+       * Profile
+       * @default gridcrew.prior-fault.observation.v1
+       * @constant
+       */
+      profile: "gridcrew.prior-fault.observation.v1";
+      request: components["schemas"]["PriorFaultProbeRequestV1"];
+      /** Request Checksum */
+      request_checksum: string;
+      /** Response Bytes */
+      response_bytes: number;
+      /** Response Complete */
+      response_complete: boolean;
+      /** Response Media Type */
+      response_media_type: string | null;
+      /** Response Sha256 */
+      response_sha256: string;
+      /**
+       * Retries
+       * @default 0
+       */
+      retries: number;
+      scope: components["schemas"]["AssetScopeContract"];
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /** Target Checksum */
+      target_checksum: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Tool Implementation Digest */
+      tool_implementation_digest: string;
+      /** Unknown Reason */
+      unknown_reason:
+        | (
+            | "timeout"
+            | "transport_failure"
+            | "response_byte_limit"
+            | "response_encoding"
+            | "response_type"
+            | "response_contract"
+            | "authorization_changed"
+          )
+        | null;
+    };
+    /** PriorFaultProbeRequestV1 */
+    PriorFaultProbeRequestV1: {
+      read: components["schemas"]["ConnectorDiagnosticReadRequest"];
+      tool: components["schemas"]["AssetVersionContract"];
+    };
+    /** PriorFaultRecordV1 */
+    PriorFaultRecordV1: {
+      archive: components["schemas"]["PayloadReference"];
+      /** Archive Size Bytes */
+      archive_size_bytes: number;
+      intent: components["schemas"]["PriorFaultIntentV1"];
+      observation: components["schemas"]["PriorFaultObservationV1"];
+      /**
+       * Profile
+       * @default gridcrew.m3.prior-fault.record.v1
+       * @constant
+       */
+      profile: "gridcrew.m3.prior-fault.record.v1";
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * Upload Evidence Id
+       * Format: uuid
+       */
+      upload_evidence_id: string;
     };
     /** @enum {string} */
     PrivacySourceFace:
@@ -13370,6 +13655,160 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConnectorEnvironmentView"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  capture_prior_fault_observation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CapturePriorFaultRequestV1"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PriorFaultRecordV1"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_prior_fault_observation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        observation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PriorFaultRecordV1"];
         };
       };
       /** @description Unauthorized */

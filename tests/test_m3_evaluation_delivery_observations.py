@@ -1,6 +1,7 @@
 """Frozen source bytes in explicit output-value envelopes; not executed model/corpus Tasks."""
 
 import base64
+from typing import cast
 from uuid import uuid4
 
 import pytest
@@ -15,7 +16,11 @@ from gridcrew_contracts.evaluation import CandidateCaseExpectation, PositionKey
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.platform_skills import DocumentCitationOutput, FileVerificationOutput
 from gridcrew_contracts.task_agent import TaskAgentStep
-from gridcrew_contracts.task_delivery import TaskAgentDeliveryDocument, TaskDeliveredStep
+from gridcrew_contracts.task_delivery import (
+    DeliveredFacts,
+    TaskAgentDeliveryDocument,
+    TaskDeliveredStep,
+)
 from gridcrew_contracts.task_delivery_v2 import DeliveredDocumentFacts
 from gridcrew_contracts.task_delivery_v3 import (
     DeliveredFileInspectionV2,
@@ -43,7 +48,11 @@ def frame(x: EvaluationDeliveryFixture, value: FrozenContract) -> TaskAgentDeliv
     doc = doc.model_copy(
         update={
             "plan": doc.plan.model_copy(update={"steps": (step,)}),
-            "results": (TaskDeliveredStep(receipt=receipt, depends_on=(), result=facts),),
+            "results": (
+                TaskDeliveredStep(
+                    receipt=receipt, depends_on=(), result=cast(DeliveredFacts, facts)
+                ),
+            ),
         }
     )
     return TaskAgentDeliveryDocument.model_validate(doc.model_dump())

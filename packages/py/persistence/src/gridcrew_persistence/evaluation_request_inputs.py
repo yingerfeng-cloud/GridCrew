@@ -54,6 +54,7 @@ from gridcrew_persistence.assembly_models import (
     EmployeeReleaseEvaluationBinding,
 )
 from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
+from gridcrew_persistence.evaluation_prior_fault_inputs import bound_prior_fault_metadata
 from gridcrew_persistence.evaluation_run_models import (
     EvaluationCaseInput,
     EvaluationCaseTask,
@@ -95,7 +96,10 @@ async def classify_task_model_input(
             value = decode_json(source.content, max_bytes=65536, max_depth=32, max_nodes=8192)
         except JsonShapeError:
             raise original from None
-        if not isinstance(value, dict) or value.get("profile") != CASE_INPUT_PROFILE_V2:
+        if not isinstance(value, dict) or value.get("profile") not in {
+            CASE_INPUT_PROFILE_V2,
+            "gridcrew.m3.synthetic.case-input.v3",
+        }:
             raise original from None
     approved = await approved_evaluation_request(
         session, tenant, task_id, reference, historical=historical
@@ -807,7 +811,13 @@ async def _approved(
         populate_existing=True,
     )
     approved = case_input_for_dataset(
-        data, dataset.checksum, canonical, runtime_bindings=snapshot.runtime_bindings
+        data,
+        dataset.checksum,
+        canonical,
+        runtime_bindings=snapshot.runtime_bindings,
+        prior_fault_metadata=await bound_prior_fault_metadata(
+            session, data, dataset.checksum, canonical.case_id, reference
+        ),
     )
     if tuple(binding.artifact for binding in approved.source_bindings) != case.sources:
         raise InvalidMutation("Evaluation request source identities differ from its actual Run")

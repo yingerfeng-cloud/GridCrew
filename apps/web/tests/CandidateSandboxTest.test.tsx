@@ -98,6 +98,9 @@ it("does not read or create sandbox metadata without the required read actions",
 it("distinguishes identically named readable datasets by business key and submits the selected fixed case", async () => {
   const f = sandboxVectors();
   const manifest = f.fixed.snapshot.request_manifest!;
+  if ("source_requests" in manifest) {
+    throw new Error("This software fixture requires the original request manifest");
+  }
   manifest.cases = [{ ...manifest.cases[0]!, case_id: "source_cite-N01" }, ...manifest.cases];
   const other = {
     ...f.dataset,

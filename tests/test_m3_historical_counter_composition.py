@@ -20,6 +20,7 @@ from gridcrew_application.evaluation_journal_reconciliation import (
     EvaluationJournalReconciliationService,
 )
 from gridcrew_application.evaluation_results import EvaluationResultService
+from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_config import Environment, Settings
 from gridcrew_contracts.evaluation_models import HistoricalModelInput
 from gridcrew_observability import create_noop_observability
@@ -27,7 +28,10 @@ from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
-from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_journal_requests import (
+    SqlEvaluationJournalRequests,
+    SqlEvaluationPriorFaultJournalRequests,
+)
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_worker_agent import main as agent
 from gridcrew_worker_agent.employee_publication import employee_publication_activities
@@ -72,12 +76,17 @@ def model_readers(service: EvaluationResultService) -> tuple[SqlEvaluationModelS
     assert isinstance(costs, SqlEvaluationCostSources)
     assert isinstance(journals, EvaluationJournalReconciliationService)
     assert isinstance(journals._requests, SqlEvaluationJournalRequests)
+    assert isinstance(journals._prior_faults, SqlEvaluationPriorFaultJournalRequests)
+    assert isinstance(journals._prior_faults._reader, PriorFaultObservationService)
     primary = contents._decisions
     journal = journals._requests._contents._decisions
     assert isinstance(primary, SqlEvaluationDecisionSources)
     assert isinstance(journal, SqlEvaluationDecisionSources)
     assert isinstance(primary._models, SqlEvaluationModelSources)
     assert isinstance(journal._models, SqlEvaluationModelSources)
+    assert primary._models._prior_fault_inputs is not None
+    assert journal._models._prior_fault_inputs is not None
+    assert costs._models._prior_fault_inputs is not None
     return primary._models, costs._models, journal._models
 
 

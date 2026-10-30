@@ -1,5 +1,6 @@
 """Historical reconciliation; no model/Connector secrets, business HTTP or Task execution."""
 
+from gridcrew_application import PlatformService
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
@@ -9,8 +10,15 @@ from gridcrew_application.evaluation_journal_reconciliation import (
 from gridcrew_application.evaluation_journal_sources import EvaluationJournalCapturedSourceService
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
-from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_journal_requests import (
+    SqlEvaluationJournalRequests,
+    SqlEvaluationPriorFaultJournalRequests,
+)
 from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournalSources
+from gridcrew_persistence.platform import SqlPlatformStore
+from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -46,6 +54,20 @@ def _evaluation_journal_reconciliation(
         inventory._sessions, inventory._authorization, reader._publication_environments
     )
     native = contents._native
+    prior_faults = prior_fault_reader_from_engine(
+        engine,
+        GatewayPriorFaultSource(
+            RegistryDiagnosticAuthority(
+                inventory._authorization, inventory._registry, reader._publication_environments
+            ),
+            inventory._authorization,
+            reader._publication_environments,
+        ),
+        inventory._authorization,
+        inventory._artifacts,
+        PlatformService(inventory._authorization, SqlPlatformStore.from_engine(engine)),
+        reader._publication_environments,
+    )
     return EvaluationJournalReconciliationService(
         EvaluationJournalCapturedSourceService(
             native._queries,
@@ -56,4 +78,5 @@ def _evaluation_journal_reconciliation(
         native,
         SqlEvaluationJournalRequests(reader),
         inventory._authorization,
+        prior_faults=SqlEvaluationPriorFaultJournalRequests(prior_faults),
     )

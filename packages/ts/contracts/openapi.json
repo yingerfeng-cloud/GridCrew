@@ -110,7 +110,7 @@
           "request_manifest": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EvaluationRequestManifest"
+                "$ref": "#/components/schemas/EvaluationRequestManifestVersion"
               },
               {
                 "type": "null"
@@ -2025,6 +2025,33 @@
         "title": "CapabilitySchemasContract",
         "type": "object"
       },
+      "CapturePriorFaultRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetVersionReference"
+          },
+          "probe": {
+            "$ref": "#/components/schemas/PriorFaultProbeRequestV1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          }
+        },
+        "required": [
+          "scope",
+          "dataset",
+          "case_id",
+          "probe"
+        ],
+        "title": "CapturePriorFaultRequestV1",
+        "type": "object"
+      },
       "ChangeEmployeeWorkspaceActivations": {
         "additionalProperties": false,
         "properties": {
@@ -2833,7 +2860,7 @@
           "request_manifest": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EvaluationRequestManifest"
+                "$ref": "#/components/schemas/EvaluationRequestManifestVersion"
               },
               {
                 "type": "null"
@@ -7001,7 +7028,7 @@
           "request_manifest": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EvaluationRequestManifest"
+                "$ref": "#/components/schemas/EvaluationRequestManifestVersion"
               },
               {
                 "type": "null"
@@ -7209,6 +7236,101 @@
           "media_type"
         ],
         "title": "EvaluationFixtureRequirement",
+        "type": "object"
+      },
+      "EvaluationIndexedCaseRequestV2": {
+        "additionalProperties": false,
+        "properties": {
+          "business_goal": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Business Goal",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "dependency_state_source": {
+            "anyOf": [
+              {
+                "const": "user_report",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dependency State Source"
+          },
+          "request_indices": {
+            "default": [],
+            "items": {
+              "maximum": 59.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 31,
+            "title": "Request Indices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "business_goal"
+        ],
+        "title": "EvaluationIndexedCaseRequestV2",
+        "type": "object"
+      },
+      "EvaluationIndexedCaseRequestV3": {
+        "additionalProperties": false,
+        "properties": {
+          "business_goal": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Business Goal",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "dependency_state_source": {
+            "anyOf": [
+              {
+                "const": "user_report",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dependency State Source"
+          },
+          "prior_fault_required": {
+            "default": false,
+            "title": "Prior Fault Required",
+            "type": "boolean"
+          },
+          "request_indices": {
+            "default": [],
+            "items": {
+              "maximum": 59.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 31,
+            "title": "Request Indices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "business_goal"
+        ],
+        "title": "EvaluationIndexedCaseRequestV3",
         "type": "object"
       },
       "EvaluationLatencyStatistic": {
@@ -7436,6 +7558,101 @@
         ],
         "title": "EvaluationRequestManifest",
         "type": "object"
+      },
+      "EvaluationRequestManifestV2": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationIndexedCaseRequestV2"
+            },
+            "maxItems": 60,
+            "minItems": 60,
+            "title": "Cases",
+            "type": "array"
+          },
+          "preset_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preset Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.m3.synthetic.requests.v2",
+            "default": "gridcrew.m3.synthetic.requests.v2",
+            "title": "Profile",
+            "type": "string"
+          },
+          "source_requests": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSourceRequest"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Source Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preset_checksum",
+          "source_requests",
+          "cases"
+        ],
+        "title": "EvaluationRequestManifestV2",
+        "type": "object"
+      },
+      "EvaluationRequestManifestV3": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationIndexedCaseRequestV3"
+            },
+            "maxItems": 60,
+            "minItems": 60,
+            "title": "Cases",
+            "type": "array"
+          },
+          "preset_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preset Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.m3.synthetic.requests.v3",
+            "default": "gridcrew.m3.synthetic.requests.v3",
+            "title": "Profile",
+            "type": "string"
+          },
+          "source_requests": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSourceRequest"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Source Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preset_checksum",
+          "source_requests",
+          "cases"
+        ],
+        "title": "EvaluationRequestManifestV3",
+        "type": "object"
+      },
+      "EvaluationRequestManifestVersion": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EvaluationRequestManifest"
+          },
+          {
+            "$ref": "#/components/schemas/EvaluationRequestManifestV2"
+          },
+          {
+            "$ref": "#/components/schemas/EvaluationRequestManifestV3"
+          }
+        ]
       },
       "EvaluationResultDocument": {
         "additionalProperties": false,
@@ -12598,6 +12815,376 @@
           "membership_version"
         ],
         "title": "PrincipalView",
+        "type": "object"
+      },
+      "PriorFaultDocumentFailureV1": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "data_time": {
+            "format": "date-time",
+            "title": "Data Time",
+            "type": "string"
+          },
+          "document_key": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+            "title": "Document Key",
+            "type": "string"
+          },
+          "document_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Document Version",
+            "type": "integer"
+          },
+          "error": {
+            "const": "synthetic_document_unavailable",
+            "title": "Error",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.synthetic-document-fault.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "request_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Request Key",
+            "type": "string"
+          },
+          "service_version": {
+            "const": "gridcrew.synthetic-document-service.v1",
+            "title": "Service Version",
+            "type": "string"
+          },
+          "status": {
+            "maximum": 503.0,
+            "minimum": 503.0,
+            "title": "Status",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile",
+          "request_key",
+          "service_version",
+          "document_key",
+          "document_version",
+          "checksum",
+          "status",
+          "error",
+          "data_time"
+        ],
+        "title": "PriorFaultDocumentFailureV1",
+        "type": "object"
+      },
+      "PriorFaultIntentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "producer_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Producer Checksum",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CapturePriorFaultRequestV1"
+          },
+          "request_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Checksum",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "actor_id",
+          "request",
+          "request_checksum",
+          "producer_checksum",
+          "created_at"
+        ],
+        "title": "PriorFaultIntentV1",
+        "type": "object"
+      },
+      "PriorFaultObservationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_principal_id": {
+            "format": "uuid",
+            "title": "Actor Principal Id",
+            "type": "string"
+          },
+          "attempts": {
+            "default": 1,
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "authorization_rechecked": {
+            "title": "Authorization Rechecked",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "connector_implementation_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Connector Implementation Digest",
+            "type": "string"
+          },
+          "fault_response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorFaultDocumentFailureV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "http_status": {
+            "anyOf": [
+              {
+                "maximum": 599.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Status"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "operation_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Operation Key",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "http_response",
+              "unknown"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.prior-fault.observation.v1",
+            "default": "gridcrew.prior-fault.observation.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/PriorFaultProbeRequestV1"
+          },
+          "request_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Checksum",
+            "type": "string"
+          },
+          "response_bytes": {
+            "maximum": 98304.0,
+            "minimum": 0.0,
+            "title": "Response Bytes",
+            "type": "integer"
+          },
+          "response_complete": {
+            "title": "Response Complete",
+            "type": "boolean"
+          },
+          "response_media_type": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Media Type"
+          },
+          "response_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Response Sha256",
+            "type": "string"
+          },
+          "retries": {
+            "default": 0,
+            "maximum": 0.0,
+            "minimum": 0.0,
+            "title": "Retries",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "target_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Target Checksum",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tool_implementation_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Tool Implementation Digest",
+            "type": "string"
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "timeout",
+                  "transport_failure",
+                  "response_byte_limit",
+                  "response_encoding",
+                  "response_type",
+                  "response_contract",
+                  "authorization_changed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "actor_principal_id",
+          "scope",
+          "operation_key",
+          "request",
+          "request_checksum",
+          "tool_implementation_digest",
+          "connector_implementation_digest",
+          "target_checksum",
+          "started_at",
+          "completed_at",
+          "outcome",
+          "http_status",
+          "response_sha256",
+          "response_bytes",
+          "response_media_type",
+          "response_complete",
+          "authorization_rechecked",
+          "unknown_reason",
+          "fault_response"
+        ],
+        "title": "PriorFaultObservationV1",
+        "type": "object"
+      },
+      "PriorFaultProbeRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "read": {
+            "$ref": "#/components/schemas/ConnectorDiagnosticReadRequest"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/AssetVersionContract"
+          }
+        },
+        "required": [
+          "tool",
+          "read"
+        ],
+        "title": "PriorFaultProbeRequestV1",
+        "type": "object"
+      },
+      "PriorFaultRecordV1": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "archive_size_bytes": {
+            "maximum": 262144.0,
+            "minimum": 1.0,
+            "title": "Archive Size Bytes",
+            "type": "integer"
+          },
+          "intent": {
+            "$ref": "#/components/schemas/PriorFaultIntentV1"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/PriorFaultObservationV1"
+          },
+          "profile": {
+            "const": "gridcrew.m3.prior-fault.record.v1",
+            "default": "gridcrew.m3.prior-fault.record.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "upload_evidence_id": {
+            "format": "uuid",
+            "title": "Upload Evidence Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent",
+          "observation",
+          "archive",
+          "upload_evidence_id",
+          "archive_size_bytes",
+          "recorded_at"
+        ],
+        "title": "PriorFaultRecordV1",
         "type": "object"
       },
       "PrivacySourceFace": {
@@ -21532,6 +22119,190 @@
         "summary": "Get Version",
         "tags": [
           "connector-environments"
+        ]
+      }
+    },
+    "/api/v1/connector-prior-fault-observations": {
+      "post": {
+        "operationId": "capture_prior_fault_observation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapturePriorFaultRequestV1"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorFaultRecordV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Capture",
+        "tags": [
+          "connector-source-diagnostics"
+        ]
+      }
+    },
+    "/api/v1/connector-prior-fault-observations/{observation_id}": {
+      "get": {
+        "operationId": "get_prior_fault_observation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Observation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorFaultRecordV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Observation",
+        "tags": [
+          "connector-source-diagnostics"
         ]
       }
     },

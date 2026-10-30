@@ -519,6 +519,16 @@ class ModelMessageComposer:
             else {}
         )
         if approved_case_input is not None and approved_case_input.request_binding is not None:
+            if approved_case_input.prior_fault_input is not None:
+                from gridcrew_contracts.prior_fault_records import PriorFaultArchiveV1
+
+                archive = PriorFaultArchiveV1.model_validate_json(
+                    approved_case_input.prior_fault_input.content
+                )
+                if archive.intent.request.scope != request.context.scope:
+                    raise InvalidMutation(
+                        "Prior fault input is outside the actual model request scope"
+                    )
             initial_sources = tuple(
                 EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
                 for binding in approved_case_input.source_bindings

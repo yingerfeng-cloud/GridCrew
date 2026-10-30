@@ -46,7 +46,7 @@ def test_preparation_and_default_review_do_no_external_io_and_do_not_read_existi
     output = tmp_path / "plan"
     plan = prepare(ROOT, output)
     assert plan["status"] == "prepared_not_run" and plan["requires_user_resume"]
-    assert plan["migration_head"] == "0087_m3_preview_registration"
+    assert plan["migration_head"] == "0091_m3_prior_fault_inputs"
     assert stat.S_IMODE(output.stat().st_mode) == 0o700
     for path in output.iterdir():
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
@@ -437,7 +437,7 @@ def test_failed_start_records_drift_without_retry_or_cleanup(
 def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> None:
     from tests.integration.test_m3_registry_migrations import M3_HEAD
 
-    assert M3_HEAD == support.migration_head() == "0087_m3_preview_registration"
+    assert M3_HEAD == support.migration_head() == "0091_m3_prior_fault_inputs"
     assert support.EMPTY_UPGRADE.split("::")[0] in support.DATABASE_MODULES
     assert "tests/integration/test_m3_initial_local_authorization.py" in support.DATABASE_MODULES
     assert "tests/integration/test_m3_model_budget_enrollment_read.py" in support.DATABASE_MODULES
@@ -463,6 +463,8 @@ def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> N
         "tests/integration/test_m3_task_deliverable_queries.py",
         "tests/integration/test_m3_file_v2_results.py",
         "tests/integration/test_m3_preview_registration_migrations.py",
+        "tests/integration/test_m3_prior_fault_records.py",
+        "tests/integration/test_m3_prior_fault_input_constraints.py",
     } <= set(support.DATABASE_MODULES)
     assert all((ROOT / path).is_file() for path in support.DATABASE_MODULES)
     assert len(support.DATABASE_MODULES) == len(set(support.DATABASE_MODULES))

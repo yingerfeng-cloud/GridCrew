@@ -14,7 +14,8 @@ from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
-from gridcrew_contracts.evaluation_requests import EvaluationRequestInputV2, request_manifest_cases
+from gridcrew_contracts.evaluation_prior_fault_inputs import parse_evaluation_request_input
+from gridcrew_contracts.evaluation_requests import request_manifest_cases
 from gridcrew_contracts.file_inspection_v2 import FileInspectionOutputV2, FileVerificationOutputV2
 from gridcrew_contracts.file_inspection_v3 import (
     FileInspectionInputV3,
@@ -156,7 +157,7 @@ def required_source_observations(
         or hashlib.sha256(approved.content).hexdigest() != approved.checksum
     ):
         raise InvalidMutation("Observation requirements need their actual bound original request")
-    original = EvaluationRequestInputV2.model_validate_json(approved.content)
+    original = parse_evaluation_request_input(approved.content)
     manifest = approved.request_manifest
     if original.request_manifest_checksum != payload_checksum(manifest.model_dump(mode="json")):
         raise InvalidMutation("Observation request manifest differs from its original bytes")

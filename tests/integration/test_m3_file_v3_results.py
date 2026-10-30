@@ -11,7 +11,7 @@ import asyncio
 import json
 from copy import deepcopy
 from importlib import import_module
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
@@ -22,7 +22,7 @@ from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.models import ActivityOperation
-from sqlalchemy import text
+from sqlalchemy import Table, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
@@ -172,7 +172,7 @@ async def test_actual_public_triggers_reject_unpersisted_v3_tool_and_skill_resul
                 )
                 with pytest.raises(DBAPIError, match=message) as rejected:
                     async with c.begin_nested():
-                        await c.execute(model.__table__.insert().values(**row))
+                        await c.execute(cast(Table, model.__table__).insert().values(**row))
                 assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
                 assert (
                     await c.scalar(

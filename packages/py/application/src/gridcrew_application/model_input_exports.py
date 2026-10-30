@@ -8,9 +8,13 @@ from functools import lru_cache
 from typing import Literal
 
 from gridcrew_contracts.evaluation import SyntheticCase, SyntheticFixture
+from gridcrew_contracts.evaluation_prior_fault_inputs import (
+    EvaluationPriorFaultInput,
+    EvaluationRequestInputV3,
+    parse_evaluation_request_input,
+)
 from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestBinding,
-    EvaluationRequestInputV2,
     EvaluationRequestManifestVersion,
     EvaluationRequestSourceBinding,
 )
@@ -20,6 +24,10 @@ from gridcrew_contracts.source_observations import OBSERVATION_REQUEST_ENCODING
 from gridcrew_application import InvalidMutation
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
+from gridcrew_application.evaluation_prior_fault_inputs import (
+    VerifiedPriorFaultInput,
+    prior_fault_model_input,
+)
 from gridcrew_application.evaluation_request_inputs import (
     BoundEvaluationRequest,
     bind_case_request,
@@ -79,6 +87,8 @@ class ApprovedModelPayload:
     request_manifest: EvaluationRequestManifestVersion | None = field(default=None, repr=False)
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = field(default=(), repr=False)
     revision_sources: AuthorizedEvaluationRevisionSources | None = field(default=None, repr=False)
+    prior_fault_input: VerifiedPriorFaultInput | None = field(default=None, repr=False)
+    prior_fault_metadata: EvaluationPriorFaultInput | None = field(default=None, repr=False)
 
 
 def case_input_payload(case: SyntheticCase) -> ApprovedModelPayload:
@@ -110,8 +120,31 @@ def case_input_payload_v2(
     *,
     bound_request: BoundEvaluationRequest,
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = (),
+    prior_fault_input: VerifiedPriorFaultInput | None = None,
+    prior_fault_metadata: EvaluationPriorFaultInput | None = None,
 ) -> ApprovedModelPayload:
     """A per-Dataset formatter; its caller must verify the real scoped Run chain."""
+    expected_prior = (
+        prior_fault_model_input(prior_fault_input)
+        if prior_fault_input is not None
+        else prior_fault_metadata
+    )
+    if prior_fault_metadata is not None and expected_prior != prior_fault_metadata:
+        raise InvalidMutation("Verified prior fault differs from its SQL metadata pins")
+    if bound_request.prior_observation != expected_prior:
+        raise InvalidMutation("Case prior observation differs from its controlled archive input")
+    if prior_fault_input is not None:
+        from gridcrew_contracts.prior_fault_records import PriorFaultArchiveV1
+
+        source = PriorFaultArchiveV1.model_validate_json(prior_fault_input.content).intent.request
+        pin = bound_request.binding
+        if (
+            source.dataset.dataset_id,
+            source.dataset.version,
+            source.dataset.checksum,
+            source.case_id,
+        ) != (pin.dataset_id, pin.dataset_version, pin.dataset_checksum, pin.case_id):
+            raise InvalidMutation("Prior fault archive belongs to another Dataset/case input")
     raw = compile_case_request_input(case, bound_request)
     source_bindings = tuple(
         EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
@@ -135,6 +168,8 @@ def case_input_payload_v2(
         request_binding=bound_request.binding,
         request_manifest=bound_request.manifest,
         source_bindings=source_bindings,
+        prior_fault_input=prior_fault_input,
+        prior_fault_metadata=expected_prior,
     )
 
 
@@ -187,7 +222,13 @@ def classify_model_input(
             ):
                 raise InvalidMutation("Explicit case approval requires its bound Dataset request")
             bound = bind_case_request(
-                approved_case_input.request_manifest, approved_case_input.request_binding
+                approved_case_input.request_manifest,
+                approved_case_input.request_binding,
+                prior_observation=(
+                    prior_fault_model_input(approved_case_input.prior_fault_input)
+                    if approved_case_input.prior_fault_input is not None
+                    else approved_case_input.prior_fault_metadata
+                ),
             )
             cases = [c for c in evaluation_preset().cases if c.case_id == bound.binding.case_id]
             if len(cases) != 1 or replace(
@@ -196,6 +237,8 @@ def classify_model_input(
                 cases[0],
                 bound_request=bound,
                 source_bindings=approved_case_input.source_bindings,
+                prior_fault_input=approved_case_input.prior_fault_input,
+                prior_fault_metadata=approved_case_input.prior_fault_metadata,
             ):
                 raise InvalidMutation(
                     "Explicit case input differs from its bound canonical request"
@@ -277,7 +320,7 @@ def case_request_model_view(
         ),
         approved_case_input=approved,
     )
-    document = EvaluationRequestInputV2.model_validate_json(approved.content)
+    document = parse_evaluation_request_input(approved.content)
     view: dict[str, object] = {"goal": document.goal}
     if document.parameters:
         view["parameters"] = document.parameters
@@ -286,4 +329,23 @@ def case_request_model_view(
             OBSERVATION_REQUEST_ENCODING if version == 5 else document.request_encoding
         )
         view["requests"] = [request.model_dump(mode="json") for request in document.requests]
+    if isinstance(document, EvaluationRequestInputV3):
+        if version != 5:
+            raise InvalidMutation(
+                "Prior fault inputs require their complete observation model view"
+            )
+        if document.prior_observations:
+            if approved.prior_fault_input is None or document.prior_observations != (
+                prior_fault_model_input(approved.prior_fault_input),
+            ):
+                raise InvalidMutation(
+                    "Prior fault model input requires its actual authorized archive read"
+                )
+            view["prior_observations"] = [
+                {
+                    "archive": observation.archive.model_dump(mode="json"),
+                    "facts": observation.facts.model_dump(mode="json"),
+                }
+                for observation in document.prior_observations
+            ]
     return view

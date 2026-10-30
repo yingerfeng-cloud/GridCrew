@@ -31,6 +31,7 @@ from gridcrew_persistence.assembly_models import (
 )
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
+from gridcrew_persistence.evaluation_prior_fault_inputs import bound_prior_fault_metadata
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseInput
 from gridcrew_persistence.models import Artifact, ArtifactVersion, Principal
 
@@ -62,25 +63,29 @@ class SqlEvaluationCaseInputs:
             if record is None:
                 raise InvalidMutation("Case inputs have no immutable DatasetVersion")
             snapshot = EvaluationDatasetSnapshot.model_validate(record.snapshot)
-            expected = {
-                c.case_id: case_input_for_dataset(snapshot, record.checksum, c).checksum
-                for c in evaluation_preset().cases
-            }
+            cases = {c.case_id: c for c in evaluation_preset().cases}
             values = {}
             for r in rows:
-                if (
-                    r.case_id not in expected
-                    or r.preset_checksum != PRESET_CHECKSUM
-                    or r.checksum != expected[r.case_id]
-                ):
-                    raise InvalidMutation(
-                        "Stored evaluation goal input differs from its frozen corpus"
-                    )
-                values[r.case_id] = PayloadReference(
+                reference = PayloadReference(
                     artifact_id=r.artifact_id,
                     artifact_version=r.artifact_version,
                     checksum=r.checksum,
                 )
+                if r.case_id not in cases:
+                    raise InvalidMutation(
+                        "Stored evaluation goal is outside the frozen case inventory"
+                    )
+                metadata = await bound_prior_fault_metadata(
+                    session, snapshot, record.checksum, r.case_id, reference
+                )
+                expected = case_input_for_dataset(
+                    snapshot, record.checksum, cases[r.case_id], prior_fault_metadata=metadata
+                )
+                if r.preset_checksum != PRESET_CHECKSUM or r.checksum != expected.checksum:
+                    raise InvalidMutation(
+                        "Stored evaluation goal input differs from its frozen corpus"
+                    )
+                values[r.case_id] = reference
             return values
 
     async def save(
@@ -90,19 +95,8 @@ class SqlEvaluationCaseInputs:
         case_id: str,
         artifact: PayloadReference,
     ) -> PayloadReference:
-        expected = next(
-            (
-                case_input_for_dataset(dataset.snapshot, dataset.checksum, c)
-                for c in evaluation_preset().cases
-                if c.case_id == case_id
-            ),
-            None,
-        )
-        if (
-            expected is None
-            or artifact.checksum != expected.checksum
-            or dataset.snapshot.tenant_id != context.tenant_id
-        ):
+        case = next((c for c in evaluation_preset().cases if c.case_id == case_id), None)
+        if case is None or dataset.snapshot.tenant_id != context.tenant_id:
             raise InvalidMutation("Case input registration is outside the frozen dataset inputs")
         s = dataset.snapshot
         async with self._sessions() as session, session.begin():
@@ -112,6 +106,16 @@ class SqlEvaluationCaseInputs:
             )
             parent = await session.get(EvaluationDataset, s.dataset_id)
             version = await session.get(DatasetVersion, (s.tenant_id, s.dataset_id, s.version))
+            metadata = await bound_prior_fault_metadata(
+                session, s, dataset.checksum, case_id, artifact
+            )
+            expected = case_input_for_dataset(
+                s, dataset.checksum, case, prior_fault_metadata=metadata
+            )
+            if artifact.checksum != expected.checksum:
+                raise InvalidMutation(
+                    "Case input registration differs from its actual compiled bytes"
+                )
             original = await session.get(Artifact, artifact.artifact_id)
             v = await session.get(
                 ArtifactVersion,

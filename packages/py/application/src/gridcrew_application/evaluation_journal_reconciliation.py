@@ -10,10 +10,15 @@ from uuid import UUID
 from gridcrew_contracts.evaluation_journal_reconciliation import (
     EvaluationCaseJournalRequests,
     EvaluationJournalReconciliation,
+    EvaluationPreparationJournalReconciliation,
+    EvaluationPriorFaultJournalSources,
     HistoricalJournalRequest,
     JournalAttributionStatus,
     JournalEntryAttribution,
     JournalRequestAttribution,
+    PreparationJournalEntryAttribution,
+    PreparationJournalRequest,
+    PreparationJournalRequestAttribution,
 )
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.service_journals import DocumentJournalEntry, PublicationJournalEntry
@@ -31,6 +36,7 @@ from gridcrew_application.evaluation_journal_sources import (
 )
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import AuthorizationSnapshot
 
 
@@ -38,6 +44,149 @@ class EvaluationJournalRequestReader(Protocol):
     async def read(
         self, subject: AuthorizationSubject, native: EvaluationCaseNativeSources
     ) -> EvaluationCaseJournalRequests: ...
+
+
+class EvaluationPriorFaultJournalReader(Protocol):
+    async def read_prior_faults(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+    ) -> EvaluationPriorFaultJournalSources | None:
+        """Rebuild from controlled records, raw Artifact/Evidence and actual case bindings."""
+        ...
+
+
+def validate_prior_fault_sources(
+    record: EvaluationRunReadRecord, sources: EvaluationPriorFaultJournalSources
+) -> EvaluationPriorFaultJournalSources:
+    sources = EvaluationPriorFaultJournalSources.model_validate(sources.model_dump(mode="json"))
+    s, d = record.snapshot, record.snapshot.dataset
+    if (
+        sources.run_id,
+        sources.run_checksum,
+        sources.scope,
+        sources.dataset_id,
+        sources.dataset_version,
+        sources.dataset_checksum,
+    ) != (s.run_id, record.receipt.checksum, s.scope, d.dataset_id, d.version, d.checksum):
+        raise InvalidMutation("Prior journal sources change their original Run/Dataset scope")
+    cases = {case.case_id: case.goal_input for case in s.cases}
+    if any(cases.get(b.case_id) != b.goal_input for b in sources.bindings):
+        raise InvalidMutation("Prior journal binding changes its actual case goal Artifact")
+    return sources
+
+
+def _preparation_key(request: PreparationJournalRequest) -> tuple[object, ...]:
+    return request.instance_id, request.request_key, request.document_key, request.document_version
+
+
+def reconcile_preparation_journals(
+    record: EvaluationRunReadRecord, sources: EvaluationPriorFaultJournalSources
+) -> EvaluationPreparationJournalReconciliation:
+    sources = validate_prior_fault_sources(record, sources)
+    expected = {o.observation_id: o for o in sources.observations}
+    by_key: dict[tuple[object, ...], list[UUID]] = defaultdict(list)
+    for request in sources.observations:
+        by_key[_preparation_key(request)].append(request.observation_id)
+    seen: set[tuple[object, ...]] = set()
+    entries: list[PreparationJournalEntryAttribution] = []
+    per_observation: dict[UUID, list[int]] = defaultdict(list)
+    for request in sources.observations:
+        for page in request.window.pages:
+            original_entries: tuple[DocumentJournalEntry | PublicationJournalEntry, ...] = (
+                *page.document_entries,
+                *page.publication_entries,
+            )
+            for entry in original_entries:
+                physical = (
+                    page.instance_id,
+                    "document" if isinstance(entry, DocumentJournalEntry) else "publication",
+                    entry.sequence,
+                )
+                if physical in seen:
+                    raise InvalidMutation("Preparation windows duplicate a physical journal entry")
+                seen.add(physical)
+                candidates = (
+                    tuple(
+                        sorted(
+                            by_key.get(
+                                (
+                                    page.instance_id,
+                                    entry.request_key,
+                                    entry.document_key,
+                                    entry.document_version,
+                                ),
+                                (),
+                            )
+                        )
+                    )
+                    if isinstance(entry, DocumentJournalEntry)
+                    else ()
+                )
+                for candidate in candidates:
+                    per_observation[candidate].append(len(entries))
+                entries.append(
+                    PreparationJournalEntryAttribution(
+                        window_observation_id=request.observation_id,
+                        instance_id=page.instance_id,
+                        entry=entry,
+                        candidate_observation_ids=candidates,
+                        verification="unattributed",
+                    )
+                )
+    for index, attributed in enumerate(entries):
+        candidates = attributed.candidate_observation_ids
+        status: JournalAttributionStatus = "unattributed"
+        if len(candidates) > 1:
+            status = "ambiguous"
+        elif candidates:
+            identity = candidates[0]
+            request = expected[identity]
+            entry = attributed.entry
+            status = (
+                "duplicate_request"
+                if len(per_observation[identity]) != 1
+                else (
+                    "response_status_match"
+                    if (
+                        isinstance(entry, DocumentJournalEntry)
+                        and attributed.window_observation_id == identity
+                        and entry.sequence == request.journal_sequence
+                        and entry.status == request.response_status
+                        and request.authorized_at
+                        <= entry.observed_at
+                        <= request.response_observed_at
+                        and entry.receipt_id is None
+                        and entry.receipt_sha256 is None
+                    )
+                    else "mismatch"
+                )
+            )
+        entries[index] = attributed.model_copy(update={"verification": status})
+    requests = tuple(
+        PreparationJournalRequestAttribution(
+            observation_id=identity,
+            instance_id=request.instance_id,
+            journal_sequences=tuple(entries[i].entry.sequence for i in per_observation[identity]),
+            verification=(
+                "not_observed_in_window"
+                if not per_observation[identity]
+                else "duplicate_request"
+                if len(per_observation[identity]) > 1
+                else entries[per_observation[identity][0]].verification
+            ),
+        )
+        for identity, request in expected.items()
+    )
+    return EvaluationPreparationJournalReconciliation(
+        sources=sources,
+        entries=tuple(entries),
+        requests=requests,
+        verification="all_observed_requests_matched"
+        if (
+            all(e.verification == "response_status_match" for e in entries)
+            and all(r.verification == "response_status_match" for r in requests)
+        )
+        else "requires_review",
+    )
 
 
 def journal_reconciliation_checksum() -> str:
@@ -142,8 +291,27 @@ def _receipt_match(
 
 
 def reconcile_captured_requests(
-    captured: CapturedJournalSources, cases: tuple[EvaluationCaseJournalRequests, ...]
+    captured: CapturedJournalSources,
+    cases: tuple[EvaluationCaseJournalRequests, ...],
+    *,
+    prior_faults: EvaluationPriorFaultJournalSources | None = None,
 ) -> EvaluationJournalReconciliation:
+    preparation = (
+        reconcile_preparation_journals(captured.record, prior_faults) if prior_faults else None
+    )
+    preparation_entries = (
+        {
+            (
+                e.instance_id,
+                "document" if isinstance(e.entry, DocumentJournalEntry) else "publication",
+                e.entry.sequence,
+            ): e
+            for e in preparation.entries
+        }
+        if preparation
+        else {}
+    )
+    preparation_matches: dict[int, PreparationJournalEntryAttribution] = {}
     boundaries = {c.task_id: c for c in captured.native.cases}
     if len(cases) != 180 or len({c.task_id for c in cases}) != 180:
         raise InvalidMutation("Journal reconciliation requires every original case exactly once")
@@ -190,15 +358,44 @@ def reconcile_captured_requests(
             ]
             for entry in entries:
                 candidates = tuple(sorted(by_key.get(_entry_key(index, entry), ())))
+                prior = preparation_entries.get(
+                    (
+                        original.instance_id,
+                        "document" if isinstance(entry, DocumentJournalEntry) else "publication",
+                        entry.sequence,
+                    )
+                )
+                if prior is not None:
+                    preparation_matches[len(observations)] = prior
                 observations.append((index, entry, candidates))
     per_dispatch: dict[UUID, list[int]] = defaultdict(list)
     for index, (_, _, candidates) in enumerate(observations):
         for identity in candidates:
             per_dispatch[identity].append(index)
     attributed = []
-    for source, entry, candidates in observations:
+    for number, (source, entry, candidates) in enumerate(observations):
         status: JournalAttributionStatus
-        if not candidates:
+        prior = preparation_matches.get(number)
+        prior_candidates = prior.candidate_observation_ids if prior else ()
+        if prior_candidates and candidates:
+            status = "ambiguous"
+        elif prior_candidates:
+            assert prior is not None
+            assert preparation is not None
+            expected_environments = captured.opening.observations[source].covered_environments
+            status = (
+                prior.verification
+                if (
+                    prior.entry == entry
+                    and all(
+                        r.environment in expected_environments
+                        for r in preparation.sources.observations
+                        if r.observation_id in prior_candidates
+                    )
+                )
+                else "mismatch"
+            )
+        elif not candidates:
             status = "unattributed"
         elif len(candidates) != 1:
             status = "ambiguous"
@@ -213,6 +410,7 @@ def reconcile_captured_requests(
                 phase="document" if isinstance(entry, DocumentJournalEntry) else entry.phase,
                 entry=entry,
                 candidate_dispatch_ids=candidates,
+                candidate_preparation_ids=prior_candidates,
                 verification=status,
             )
         )
@@ -238,6 +436,7 @@ def reconcile_captured_requests(
     unsettled = sum(c.unsettled_native_activities for c in captured.native.cases)
     complete = (
         not unsettled
+        and (preparation is None or preparation.verification == "all_observed_requests_matched")
         and not any(
             c.unregistered_native_activities or c.unverified_registration_ids for c in cases
         )
@@ -256,6 +455,7 @@ def reconcile_captured_requests(
         cases=cases,
         entries=tuple(attributed),
         requests=tuple(requests),
+        preparation=preparation,
         unsettled_native_activities=unsettled,
         service_journal_verification="all_observed_requests_matched"
         if complete
@@ -282,6 +482,8 @@ class EvaluationJournalReconciliationService:
         native: EvaluationCaseNativeSourceService,
         requests: EvaluationJournalRequestReader,
         authorization: AuthorizationService,
+        *,
+        prior_faults: EvaluationPriorFaultJournalReader | None = None,
     ) -> None:
         self._captured, self._native, self._requests, self._authorization = (
             captured,
@@ -289,6 +491,7 @@ class EvaluationJournalReconciliationService:
             requests,
             authorization,
         )
+        self._prior_faults = prior_faults
 
     async def _permissions(self, subject: AuthorizationSubject) -> AuthorizationSnapshot:
         snapshot = await self._authorization.load_trusted_snapshot(
@@ -335,7 +538,12 @@ class EvaluationJournalReconciliationService:
                 permissions = await self._permissions(subject)
                 captured = await self._captured.read(subject, run_id, collection_id)
                 cases = await self._cases(subject, captured)
-                result = reconcile_captured_requests(captured, cases)
+                prior_faults = (
+                    await self._prior_faults.read_prior_faults(subject, captured.record)
+                    if self._prior_faults
+                    else None
+                )
+                result = reconcile_captured_requests(captured, cases, prior_faults=prior_faults)
                 if await self._cases(subject, captured) != cases:
                     raise InvalidMutation(
                         "Historical requests changed during cohort reconciliation"
@@ -343,6 +551,12 @@ class EvaluationJournalReconciliationService:
                 current = await self._captured.read(subject, run_id, collection_id)
                 if current.checksum != captured.checksum:
                     raise InvalidMutation("Original journal graph changed during reconciliation")
+                if (
+                    self._prior_faults
+                    and await self._prior_faults.read_prior_faults(subject, current.record)
+                    != prior_faults
+                ):
+                    raise InvalidMutation("Prior fault records changed during reconciliation")
                 if await self._permissions(subject) != permissions:
                     raise AuthorizationDenied("Current IAM changed during cohort reconciliation")
                 return result

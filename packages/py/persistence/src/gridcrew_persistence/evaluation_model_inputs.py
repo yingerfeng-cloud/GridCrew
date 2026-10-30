@@ -85,7 +85,10 @@ def _v2_case_reference(request: ModelCallRequest, messages: bytes) -> PayloadRef
             return None
         raw = request_text.encode("utf-8")
         document = decode_json(raw, max_bytes=65536)
-        if not isinstance(document, dict) or document.get("profile") != CASE_INPUT_PROFILE_V2:
+        if not isinstance(document, dict) or document.get("profile") not in {
+            CASE_INPUT_PROFILE_V2,
+            "gridcrew.m3.synthetic.case-input.v3",
+        }:
             return None
     except ValueError:
         # Existing boundary checks retain malformed legacy captures as violations.

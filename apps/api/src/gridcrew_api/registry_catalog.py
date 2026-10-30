@@ -47,6 +47,11 @@ from gridcrew_contracts.platform_skills import (
     FileInspectionOutput,
     FileVerificationOutput,
 )
+from gridcrew_contracts.prior_fault_observations import (
+    PRIOR_FAULT_TOOL_BINDING_V1,
+    PriorFaultObservationV1,
+    PriorFaultProbeRequestV1,
+)
 from gridcrew_contracts.registry import (
     RegistryBindingRequirement,
     RegistryImplementationView,
@@ -73,6 +78,12 @@ def server_deployment_catalog() -> DeploymentCatalog:
 def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImplementationView:
     """Describe the actual packaged contracts, without claiming live runtime verification."""
     descriptions: dict[str, tuple[str, str, object, object]] = {
+        PRIOR_FAULT_TOOL_BINDING_V1: (
+            "受控故障诊断",
+            "仅用于有界只读诊断, 保留真实响应与未知状态; 不装入员工能力。",
+            PriorFaultProbeRequestV1.model_json_schema(),
+            PriorFaultObservationV1.model_json_schema(),
+        ),
         "gridcrew.m2.file_verify.workflow.v1": (
             "文件核验流程",
             "受控文件核验流程。保留人工等待与可靠执行。",

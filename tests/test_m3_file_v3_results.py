@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import replace
+from typing import Any, cast
 
 import pytest
 from gridcrew_application import InvalidMutation
@@ -23,9 +24,15 @@ from gridcrew_contracts.task_delivery_reader import parse_task_delivery
 from gridcrew_contracts.task_delivery_v4 import TaskAgentDeliveryDocumentV4
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from pydantic import ValidationError
 
-from tests.fixtures.m3_file_v3_results import delivery_fixture_v3, file_result_fixture_v3
+from tests.fixtures.m3_delivery import DeliveryFixture
+from tests.fixtures.m3_file_v3_results import (
+    DeliveryFixtureV3,
+    delivery_fixture_v3,
+    file_result_fixture_v3,
+)
 
 
 async def test_exact_four_locators_reach_final_delivery_without_unrequested_private_fields(
@@ -91,7 +98,7 @@ async def test_independent_publication_reconstructs_facts_from_actual_bytes(
 ) -> None:
     f = await file_result_fixture_v3(monkeypatch, nested=False)
     observation = await f.gateway.execute(f.request)
-    values = {}
+    values: dict[str, Any] = {}
     if tamper == "count":
         values["record_count"] = 999
     else:
@@ -139,11 +146,13 @@ async def test_original_n06_bytes_request_and_four_facts_survive_historical_deli
         and (p.fixture.fixture_key, p.fixture.version) == (source.fixture_key, source.version)
     )
 
-    async def publication(monkeypatch):
+    async def publication(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> tuple[DeliveryFixtureV3, SqlTaskAgentDeliveryPublisher]:
         retain = install_delivery_input_sources(monkeypatch)
         d = await delivery_fixture_v3(monkeypatch, payload.content)
         retain(d.f.f.f.f.task)
-        return d, attach_publication(d)
+        return d, attach_publication(cast(DeliveryFixture, d))
 
     monkeypatch.setattr(m3_evaluation_deliveries, "publication_fixture", publication)
     x = await m3_evaluation_deliveries.EvaluationDeliveryFixture.create(

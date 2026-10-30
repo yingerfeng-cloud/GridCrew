@@ -95,6 +95,7 @@ from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
 from gridcrew_persistence.model_test_costs import SqlModelTestCosts
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
+from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
 from gridcrew_persistence.task_agent_cognition import SqlTaskAgentCognitionJournal
@@ -103,6 +104,8 @@ from gridcrew_persistence.task_input_value_sources import SqlTaskInputValueSourc
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
 
@@ -193,14 +196,28 @@ def _compose_cognitive_activities(
         registry,
         bindings.connector_targets,
     )
+    platform = PlatformService(authorization, SqlPlatformStore.from_engine(engine))
+    prior_faults = prior_fault_reader_from_engine(
+        engine,
+        GatewayPriorFaultSource(
+            RegistryDiagnosticAuthority(authorization, registry, environments),
+            authorization,
+            environments,
+        ),
+        authorization,
+        artifacts,
+        platform,
+        environments,
+    )
     export = SqlModelInputExportProof(
         authorization,
         policies,
         artifacts,
-        PlatformService(authorization, SqlPlatformStore.from_engine(engine)),
+        platform,
         EvaluationSourceReader(
             SqlEvaluationSourceProofStore.from_engine(engine), artifacts, environments
         ),
+        prior_fault_inputs=prior_faults,
     )
     revisions = SqlTaskInputRevisionReader(
         authorization,

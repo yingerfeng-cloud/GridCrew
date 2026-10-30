@@ -56,6 +56,11 @@ from gridcrew_persistence.models import (
     Workspace,
 )
 from gridcrew_persistence.platform import SqlPlatformStore
+from gridcrew_persistence.prior_fault_models import (
+    PriorFaultCaseInput,
+    PriorFaultIntent,
+    PriorFaultReceipt,
+)
 from gridcrew_persistence.registry_models import Skill
 from gridcrew_persistence.repository import ScopedRepository
 from gridcrew_persistence.sandbox_task_models import SandboxTaskBinding
@@ -104,6 +109,9 @@ __all__ = [
     "PlatformMetadata",
     "PositionVersion",
     "Principal",
+    "PriorFaultCaseInput",
+    "PriorFaultIntent",
+    "PriorFaultReceipt",
     "SandboxTaskBinding",
     "ScheduleCreateCommand",
     "ScheduleStateCommand",

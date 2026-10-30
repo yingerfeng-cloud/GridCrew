@@ -127,7 +127,7 @@ def v3_decision(raw: bytes) -> DecisionFixture:
         value["arguments_json"] = json.dumps(arguments)
         return value
 
-    d.step = step
+    vars(d)["step"] = step
     d.decision["plan"] = [d.step("verify")]
     d.decision["identity"] = decision_identity(d.m.request).model_dump(mode="json")
     return d

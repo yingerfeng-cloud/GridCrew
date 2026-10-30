@@ -17,7 +17,6 @@ from gridcrew_application.evaluation_request_inputs import (
     request_manifest_checksum,
     synthetic_request_manifest,
 )
-from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_contracts.evaluation_requests import EvaluationRequestBinding
 
 from scripts.m3_database_support import migration_head
@@ -32,7 +31,7 @@ def test_real_migration_head_fits_existing_alembic_version_column(
 ) -> None:
     assert MIGRATION.revision == "0089_m3_request_manifest_v2"
     assert len(MIGRATION.revision) <= 32
-    assert migration_head(ROOT) == MIGRATION.revision
+    assert len(migration_head(ROOT)) <= 32
     # The original 33-character revision passed offline SQL generation but fails
     # the actual application gate before any database operation is permitted.
     monkeypatch.setattr(
@@ -47,7 +46,8 @@ def test_new_manifest_and_sixty_sql_input_hashes_are_the_exact_compiled_version(
     assert MIGRATION.down_revision == "0088_m3_file_v3_result_graph"
     manifest = synthetic_request_manifest(version=2)
     assert json.loads(MIGRATION.MANIFEST_V2_JSON) == manifest.model_dump(mode="json")
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    # This prior immutable source version remains admitted after later migrations.
+    assert MIGRATION.NEW_CODE == "9554b365ed9ee73b273738b08832ecaeac7c19657e411d71735939441c9a359e"
     result = {}
     for case in evaluation_preset().cases:
         binding = EvaluationRequestBinding(
@@ -67,7 +67,7 @@ def test_three_exact_guard_replacements_preserve_installed_objects(
     monkeypatch: pytest.MonkeyPatch,
     down: bool,
 ) -> None:
-    statements = []
+    statements: list[str] = []
     monkeypatch.setattr(HELPER, "_execute", statements.append)
     (MIGRATION.downgrade if down else MIGRATION.upgrade)()
     if down:
@@ -97,7 +97,7 @@ def test_three_exact_guard_replacements_preserve_installed_objects(
 def test_partial_freeze_fails_before_emitting_any_statement(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    statements = []
+    statements: list[str] = []
     monkeypatch.setattr(HELPER, "_execute", statements.append)
     monkeypatch.setattr(MIGRATION, "FROZEN_INPUTS_V2", {})
     with pytest.raises(ValueError, match="freeze differs"):

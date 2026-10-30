@@ -242,12 +242,16 @@ class SqlEvaluationContentSources:
                 else None,
             }
         )
+        from gridcrew_application.evaluation_prior_fault_inputs import (
+            prior_fault_input_verifier_checksum,
+        )
         from gridcrew_application.historical_descriptors import (
             historical_descriptor_verifier_checksum,
         )
 
         self._checksum = payload_checksum(
             {
+                "prior_fault_inputs": prior_fault_input_verifier_checksum(),
                 "current_reader": self._checksum,
                 "historical_descriptors": historical_descriptor_verifier_checksum(),
             }

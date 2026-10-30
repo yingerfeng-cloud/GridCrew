@@ -69,6 +69,8 @@ DATABASE_MODULES = tuple(
         "file_v2_results",
         "file_v3_results",
         "business_request_manifest",
+        "prior_fault_records",
+        "prior_fault_input_constraints",
         "task_delivery_constraints",
         "preview_registration_migrations",
         "task_deliverable_queries",

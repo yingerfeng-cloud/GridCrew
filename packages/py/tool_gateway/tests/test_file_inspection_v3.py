@@ -133,7 +133,9 @@ class StoredBytes:
         ("$record_count",),
     ],
 )
-async def test_missing_or_noncanonical_paths_never_supply_invented_values(locators):
+async def test_missing_or_noncanonical_paths_never_supply_invented_values(
+    locators: tuple[str, ...],
+) -> None:
     raw = b'{"records":[{"value":3}]}' if locators != ("$record_count",) else b"{}"
     stored = StoredBytes(raw, "application/json")
     request = stored.request().model_copy(update={"locators": locators})
@@ -143,7 +145,7 @@ async def test_missing_or_noncanonical_paths_never_supply_invented_values(locato
 
 
 @pytest.mark.parametrize("raw", [b"{", b'{"records":[],"records":[1]}', b"NaN", b"\xff"])
-async def test_invalid_utf8_json_and_duplicate_fields_fail_closed(raw):
+async def test_invalid_utf8_json_and_duplicate_fields_fail_closed(raw: bytes) -> None:
     stored = StoredBytes(raw, "application/json")
     with pytest.raises(PlatformToolError, match="artifact_content_contract"):
         await _inspect_file_v3(cast(ArtifactService, stored), stored.subject, stored.request())
@@ -166,7 +168,7 @@ async def test_invalid_utf8_json_and_duplicate_fields_fail_closed(raw):
         "denied",
     ],
 )
-async def test_all_v2_current_artifact_checks_are_retained(change):
+async def test_all_v2_current_artifact_checks_are_retained(change: str) -> None:
     stored = StoredBytes(b'{"records":[{"value":3}]}', "application/json")
     request = stored.request()
     if change == "inactive":
@@ -208,19 +210,21 @@ async def test_all_v2_current_artifact_checks_are_retained(change):
         ("records[-1]",),
     ],
 )
-def test_locator_count_depth_length_and_grammar_match_document_facts(locators):
+def test_locator_count_depth_length_and_grammar_match_document_facts(
+    locators: tuple[str, ...],
+) -> None:
     request = StoredBytes(b"{}", "application/json").request()
     with pytest.raises(ValidationError):
         FileInspectionInputV3.model_validate({**request.model_dump(), "locators": locators})
 
 
 @pytest.mark.parametrize("value", ['"' + "x" * 8191 + '"', '"' + "界" * 3000 + '"'])
-def test_canonical_fact_value_has_both_character_and_byte_limits(value):
+def test_canonical_fact_value_has_both_character_and_byte_limits(value: str) -> None:
     with pytest.raises(ValueError):
         DocumentFactValue(locator="x", value_json=value)
 
 
-async def test_combined_fact_payload_is_bounded_and_unrequested_fields_stay_private():
+async def test_combined_fact_payload_is_bounded_and_unrequested_fields_stay_private() -> None:
     # Five selected 7000-byte values exceed the same 32768-byte DocumentFacts bound.
     raw = json.dumps({str(i): "x" * 7000 for i in range(5)}).encode()
     stored = StoredBytes(raw, "application/json")
@@ -239,7 +243,7 @@ async def test_combined_fact_payload_is_bounded_and_unrequested_fields_stay_priv
         FileInspectionOutputV3.model_validate({**result.model_dump(), "schema_version": 2})
 
 
-def test_a349_v1_v2_implementation_bindings_and_schemas_remain_exactly_unchanged():
+def test_a349_v1_v2_implementation_bindings_and_schemas_remain_exactly_unchanged() -> None:
     bindings = {b.binding_id: b for b in (*platform_bindings(), *file_inspection_v2_bindings())}
     assert (
         bindings["gridcrew.m3.artifact.inspect.tool.v1"].implementation_digest

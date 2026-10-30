@@ -16,7 +16,7 @@ from gridcrew_contracts.evaluation_datasets import (
     EvaluationDatasetSnapshot,
     EvaluationDatasetVersionView,
 )
-from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest
+from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest, request_manifest_cases
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
 from test_evaluation_dataset_service import fixture
@@ -228,7 +228,7 @@ def test_field_requirements_have_locations_and_no_source_values() -> None:
     manifest = approved.request_manifest
     assert manifest is not None
     assert value["request_manifest_checksum"] == request_manifest_checksum(manifest)
-    declared = next(c for c in manifest.cases if c.case_id == case.case_id)
+    declared = next(c for c in request_manifest_cases(manifest) if c.case_id == case.case_id)
     locators = declared.requests[0].locators
     assert "records.0.name" in locators and "records.1.name" in locators
     assert not any(k in approved.content.decode() for k in ("value_json", "expected_facts"))

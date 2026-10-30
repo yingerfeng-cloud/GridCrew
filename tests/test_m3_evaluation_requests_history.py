@@ -31,6 +31,7 @@ from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestBinding,
     EvaluationRequestSourceBinding,
+    request_manifest_cases,
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_model_inputs import _v2_case_reference
@@ -259,7 +260,9 @@ def test_metadata_v2_rechecks_the_exact_requested_manifest_not_only_legal_shape(
     source = user["sources"][0]
     assert approved.request_manifest is not None
     wanted = next(
-        c for c in approved.request_manifest.cases if c.case_id == approved.case_id
+        c
+        for c in request_manifest_cases(approved.request_manifest)
+        if c.case_id == approved.case_id
     ).requests[0]
     assert source["source_view"] == "gridcrew.model.inspection-metadata.v2"
     assert source["requested_locators"] == list(wanted.locators)

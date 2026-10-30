@@ -62,6 +62,7 @@ from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.model_budget_enrollment import ModelBudgetEnrollmentService
 from gridcrew_application.model_call_queries import TaskModelCallService
 from gridcrew_application.position_blueprints import PlatformPositionService
+from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.source_intents import SourceIntentService
@@ -295,6 +296,7 @@ class FakeRuntime:
         self.connector_environments = cast(ConnectorEnvironmentService, object())
         self.document_source_gateway = cast(ReadOnlyDocumentGateway, object())
         self.document_sources = cast("DocumentSourceService", object())
+        self.prior_fault_observations = cast(PriorFaultObservationService, object())
         self.source_registrations = cast(SourceRegistrationService, object())
         self.source_intents = cast(SourceIntentService, object())
         self.evaluation_datasets = cast(EvaluationDatasetService, object())

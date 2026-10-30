@@ -18,6 +18,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import ModelContextProfile, ModelMessageComposer
@@ -48,6 +49,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads
+from gridcrew_persistence.evaluation_prior_fault_inputs import hydrate_prior_fault_input
 from gridcrew_persistence.evaluation_request_inputs import classify_task_model_input
 from gridcrew_persistence.historical_model_revisions import HistoricalModelRevisions
 from gridcrew_persistence.model_input_evidence import (
@@ -86,9 +88,11 @@ class SqlEvaluationMessageSources:
         composer: ModelMessageComposer,
         *,
         environment: str,
+        prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
         estimated_inputs_enabled: bool = False,
         reference_composer: ModelMessageComposer | None = None,
     ) -> None:
+        self._prior_fault_inputs = prior_fault_inputs
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("Explicit historical message storage environment required")
         self._sessions, self._authorization, self._artifacts = sessions, authorization, artifacts
@@ -366,7 +370,9 @@ class SqlEvaluationMessageSources:
                     approved = await attach_evaluation_revision_sources(
                         session, request, approved, revisions.revisions, historical=True
                     )
-                approved_case_input = approved
+                approved_case_input = await hydrate_prior_fault_input(
+                    session, subject, request, approved, self._prior_fault_inputs, historical=True
+                )
             artifacts.append(artifact)
             sources.append(value)
         from gridcrew_application.historical_model_messages import historical_composer
@@ -443,6 +449,14 @@ class SqlEvaluationMessageSources:
                     current_approved = await attach_evaluation_revision_sources(
                         session, request, current_approved, revisions.revisions, historical=True
                     )
+                current_approved = await hydrate_prior_fault_input(
+                    session,
+                    subject,
+                    request,
+                    current_approved,
+                    self._prior_fault_inputs,
+                    historical=True,
+                )
                 if current_approved != approved_case_input:
                     raise InvalidMutation(
                         "Historical Dataset request binding changed during reconstruction"

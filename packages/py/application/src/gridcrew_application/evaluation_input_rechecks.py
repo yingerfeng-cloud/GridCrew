@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
 from types import MappingProxyType
-from typing import Literal, cast
+from typing import Literal
 
 from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
 from gridcrew_contracts.document_facts import DocumentFactsInput
@@ -111,6 +111,8 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "evaluation_dataset_inputs.py",
                     "evaluation_resources/synthetic_requests_v1.json",
                     "evaluation_resources/synthetic_requests_v2.json",
+                    "evaluation_resources/synthetic_requests_v3.json",
+                    "evaluation_prior_fault_inputs.py",
                     "model_messages.py",
                     "model_schema_context.py",
                     "model_repairs.py",
@@ -130,6 +132,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "model_repairs.py",
                     "model_targets.py",
                     "evaluation_requests.py",
+                    "evaluation_prior_fault_inputs.py",
                     "evaluation_datasets.py",
                     "evaluation_runs.py",
                     "evaluation_suites.py",
@@ -151,8 +154,12 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
         )
         for name in names
     }
+    from gridcrew_application.evaluation_prior_fault_inputs import (
+        prior_fault_input_verifier_checksum,
+    )
     from gridcrew_application.historical_descriptors import historical_descriptor_verifier_checksum
 
+    sources["prior_fault_inputs"] = prior_fault_input_verifier_checksum()
     sources["historical_descriptor_archive"] = historical_descriptor_verifier_checksum()
     return payload_checksum(
         {"profile": "gridcrew.evaluation.usage-input.v1", "sources": sources}
@@ -373,13 +380,11 @@ def observe_input_boundary(
         ):
             try:
                 request_view_versions &= {
-                    cast(Literal[1, 2, 3, 4, 5], version)
-                    for version in (1, 2, 3, 4, 5)
+                    version
+                    for version in request_view_versions
                     if payload_checksum(user["task_request"])
                     == payload_checksum(
-                        case_request_model_view(
-                            approved_case_input, version=cast(Literal[1, 2, 3, 4, 5], version)
-                        )
+                        case_request_model_view(approved_case_input, version=version)
                     )
                 }
             except (ValueError, InvalidMutation):

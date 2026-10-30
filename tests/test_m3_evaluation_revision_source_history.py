@@ -459,6 +459,7 @@ async def test_complete_message_history_rebuild_uses_real_prefix_and_sql_attachm
     reader._composer = m.composer
     reader._reference_composer = m.composer
     reader._estimated_inputs_enabled = True
+    reader._prior_fault_inputs = None
     reader._revisions = HistoricalModelRevisions(AuthorizationService(p.rights, p.rights))
     values = dict(zip(history.request.input_references, (*m.sources, history.source), strict=True))
     artifacts = {

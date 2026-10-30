@@ -37,6 +37,7 @@ from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
     _suite_statement_scope,
     _use_0077_guard,
+    _use_0089_guard,
 )
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -490,7 +491,12 @@ async def test_three_function_replacements_keep_oid_owner_acl_and_all_trigger_pr
             head_catalog, head_triggers = await function_catalog(c)
             business = import_module("migrations.versions.0089_m3_business_request_manifest")
             for name in m.FUNCTIONS[:2]:
-                row = next(r for r in head_catalog if r.proname == name)
+                await _use_0089_guard(c, name)
+                current, current_triggers = await function_catalog(c)
+                assert current_triggers == head_triggers
+                row = next(r for r in current if r.proname == name)
+                head_row = next(r for r in head_catalog if r.proname == name)
+                assert row[:-1] == head_row[:-1]
                 assert row.prosrc == business.updated_body(name)
                 assert business.original_body(name) == m.updated_body(name)
                 await c.exec_driver_sql(

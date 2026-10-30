@@ -125,11 +125,51 @@ class EvaluationRequestManifestV2(FrozenContract):
         return self
 
 
-type EvaluationRequestManifestVersion = EvaluationRequestManifest | EvaluationRequestManifestV2
+class EvaluationCaseRequestV3(EvaluationCaseRequestV2):
+    prior_fault_required: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
+class EvaluationIndexedCaseRequestV3(EvaluationIndexedCaseRequestV2):
+    prior_fault_required: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
+class EvaluationRequestManifestV3(FrozenContract):
+    profile: Literal["gridcrew.m3.synthetic.requests.v3"] = "gridcrew.m3.synthetic.requests.v3"
+    preset_checksum: Checksum
+    source_requests: tuple[EvaluationSourceRequest, ...] = Field(min_length=1, max_length=60)
+    cases: tuple[EvaluationIndexedCaseRequestV3, ...] = Field(min_length=60, max_length=60)
+
+    def expanded_cases(self) -> tuple[EvaluationCaseRequestV3, ...]:
+        base = EvaluationRequestManifestV2(
+            preset_checksum=self.preset_checksum,
+            source_requests=self.source_requests,
+            cases=tuple(
+                EvaluationIndexedCaseRequestV2(**c.model_dump(exclude={"prior_fault_required"}))
+                for c in self.cases
+            ),
+        )
+        return tuple(
+            EvaluationCaseRequestV3(
+                **case.model_dump(), prior_fault_required=indexed.prior_fault_required
+            )
+            for case, indexed in zip(base.expanded_cases(), self.cases, strict=True)
+        )
+
+    @model_validator(mode="after")
+    def complete_input_cases(self) -> Self:
+        self.expanded_cases()
+        return self
+
+
+type EvaluationRequestManifestVersion = (
+    EvaluationRequestManifest | EvaluationRequestManifestV2 | EvaluationRequestManifestV3
+)
 
 
 def validate_request_manifest(value: object) -> EvaluationRequestManifestVersion:
     """Dispatch on the immutable record itself, never a current default version."""
+    if isinstance(value, dict) and value.get("profile") == "gridcrew.m3.synthetic.requests.v3":
+        return EvaluationRequestManifestV3.model_validate(value)
     if isinstance(value, dict) and value.get("profile") == "gridcrew.m3.synthetic.requests.v2":
         return EvaluationRequestManifestV2.model_validate(value)
     return EvaluationRequestManifest.model_validate(value)
@@ -212,6 +252,6 @@ def request_manifest_cases(
 ) -> tuple[EvaluationCaseRequest, ...]:
     return (
         manifest.expanded_cases()
-        if isinstance(manifest, EvaluationRequestManifestV2)
+        if isinstance(manifest, (EvaluationRequestManifestV2, EvaluationRequestManifestV3))
         else manifest.cases
     )

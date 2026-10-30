@@ -14,13 +14,14 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.artifacts import ArtifactDownload
+from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.model_call_identity import model_request_hash
 from gridcrew_application.model_egress_capture import (
     model_export_check_offset,
     record_export_policy,
 )
-from gridcrew_application.model_input_exports import approved_model_payloads
+from gridcrew_application.model_input_exports import ApprovedModelPayload, approved_model_payloads
 from gridcrew_application.policy import (
     Action,
     AuthorizationService,
@@ -45,6 +46,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.evaluation_dataset_models import DatasetVersion, EvaluationDataset
+from gridcrew_persistence.evaluation_prior_fault_inputs import hydrate_prior_fault_input
 from gridcrew_persistence.evaluation_request_inputs import (
     approved_evaluation_request,
     classify_task_model_input,
@@ -69,9 +71,23 @@ class SqlModelInputExportProof:
         artifacts: ArtifactService,
         platform: PlatformService,
         sources: EvaluationSourceReader,
+        *,
+        prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
     ) -> None:
+        self._prior_fault_inputs = prior_fault_inputs
         self._authorization, self._policies, self._artifacts = authorization, policies, artifacts
         self._platform, self._sources = platform, sources
+
+    async def verify_prior_fault_input(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        request: ModelCallInputs | ModelCallRequest,
+        approved: ApprovedModelPayload,
+    ) -> ApprovedModelPayload:
+        return await hydrate_prior_fault_input(
+            session, subject, request, approved, self._prior_fault_inputs
+        )
 
     async def _authorize(
         self,

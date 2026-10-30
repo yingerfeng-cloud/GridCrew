@@ -42,8 +42,28 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0089_guard(
+    connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
+) -> None:
+    """Peel only the exact installed 0091 body inside this rollback transaction."""
+    current = import_module("migrations.versions.0091_m3_prior_fault_inputs")
+    business = import_module("migrations.versions.0089_m3_business_request_manifest")
+    assert M3_HEAD == current.revision
+    assert name in current.FUNCTIONS
+    assert current.original_body(name) == business.updated_body(name)
+    query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
+    identity = {"function": f"public.{name}()"}
+    actual = await connection.scalar(query, identity)
+    assert actual == current.updated_body(name)
+    await connection.exec_driver_sql(
+        HELPER.replacement_sql(name, actual, current.original_body(name))
+    )
+    assert await connection.scalar(query, identity) == business.updated_body(name)
+
+
 async def _use_0084_guard(connection: AsyncConnection) -> None:
     """Select the frozen 0084 guard only inside the caller's rollback transaction."""
+    await _use_0089_guard(connection)
     business = import_module("migrations.versions.0089_m3_business_request_manifest")
     latest = import_module("migrations.versions.0085_m3_sandbox_task")
     previous = import_module("migrations.versions.0084_m3_compact_prompt_suite")

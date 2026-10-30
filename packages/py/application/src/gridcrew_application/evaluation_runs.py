@@ -43,6 +43,10 @@ from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationP
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
 from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_prior_fault_inputs import (
+    EvaluationPriorFaultInputs,
+    requires_prior_fault,
+)
 from gridcrew_application.evaluation_runtime_bindings import resolve_runtime_case_sources
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.execution import ExecutionFactService
@@ -139,7 +143,10 @@ class EvaluationCaseInputRegistrar:
         datasets: EvaluationDatasetService,
         artifacts: ArtifactService,
         store: EvaluationCaseInputStore,
+        *,
+        prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
     ) -> None:
+        self._prior_fault_inputs = prior_fault_inputs
         self._authorization, self._datasets, self._artifacts, self._store = (
             authorization,
             datasets,
@@ -163,7 +170,14 @@ class EvaluationCaseInputRegistrar:
         )
         existing = await self._store.bindings(subject.tenant_id, identity, version)
         for case in evaluation_preset().cases:
-            approved = case_input_for_dataset(s, dataset.checksum, case)
+            prior = None
+            if requires_prior_fault(s.request_manifest, case.case_id):
+                if self._prior_fault_inputs is None:
+                    raise InvalidMutation(
+                        "Prior fault case preparation requires its server consumer"
+                    )
+                prior = await self._prior_fault_inputs.prepare_case(subject, dataset, case.case_id)
+            approved = case_input_for_dataset(s, dataset.checksum, case, prior_fault_input=prior)
             reference = existing.get(case.case_id)
             if reference is None:
                 token = payload_checksum(
@@ -215,6 +229,11 @@ class EvaluationCaseInputRegistrar:
                 identity,
                 dataset.dataset.owner_principal_id,
             )
+            if prior is not None:
+                assert self._prior_fault_inputs is not None
+                await self._prior_fault_inputs.bind_case(
+                    subject, dataset, case.case_id, reference, prior
+                )
             existing[case.case_id] = await self._store.save(
                 context, dataset, case.case_id, reference
             )
@@ -280,7 +299,10 @@ class EvaluationRunAuthorizer:
         inputs: EvaluationCaseInputStore,
         artifacts: ArtifactService,
         human_assignments: TaskHumanAssignmentValidator | None = None,
+        *,
+        prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
     ) -> None:
+        self._prior_fault_inputs = prior_fault_inputs
         self._authorization, self._assembly, self._plans = authorization, assembly, plans
         self._suites, self._datasets, self._platform = suites, datasets, platform
         self._execution, self._actors, self._inputs, self._artifacts = (
@@ -518,8 +540,17 @@ class EvaluationRunAuthorizer:
         resolved_sources = resolve_runtime_case_sources(request.runtime_bindings, dataset.snapshot)
         cases = []
         for case in preset.cases:
-            payload = case_input_for_dataset(dataset.snapshot, dataset.checksum, case)
             goal = registered[case.case_id]
+            prior = None
+            if requires_prior_fault(dataset.snapshot.request_manifest, case.case_id):
+                if self._prior_fault_inputs is None:
+                    raise InvalidMutation("Prior fault evaluation requires its server consumer")
+                prior = await self._prior_fault_inputs.read_case(
+                    subject, dataset, case.case_id, goal
+                )
+            payload = case_input_for_dataset(
+                dataset.snapshot, dataset.checksum, case, prior_fault_input=prior
+            )
             await verify_case_artifact(
                 self._artifacts,
                 actor,

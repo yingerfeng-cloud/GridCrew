@@ -26,6 +26,7 @@ from gridcrew_application.model_schema_vocabulary import (
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_application.source_observations import required_source_observations
 from gridcrew_contracts.document_facts import DocumentFactsInput
+from gridcrew_contracts.evaluation_requests import request_manifest_cases
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.source_observations import OBSERVATION_REQUEST_ENCODING
 from gridcrew_domain.assembly import payload_checksum
@@ -233,7 +234,11 @@ def test_observation_prompts_keep_full_identity_schemas_and_requested_fields(
     assert user["task_request"]["request_encoding"] == OBSERVATION_REQUEST_ENCODING
     assert system["selected_skill_options_encoding"] == "[object_id,version]"
     assert approved.request_manifest is not None
-    requested = next(c for c in approved.request_manifest.cases if c.case_id == approved.case_id)
+    requested = next(
+        c
+        for c in request_manifest_cases(approved.request_manifest)
+        if c.case_id == approved.case_id
+    )
     for row, binding in zip(user["sources"], approved.source_bindings, strict=True):
         wanted = next(r for r in requested.requests if r.source == binding.source)
         direct = DocumentFactsInput.model_validate_json(json.dumps(row["facts"]), strict=True)

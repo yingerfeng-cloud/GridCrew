@@ -237,7 +237,7 @@ def test_binding_and_requested_sources_cannot_be_substituted() -> None:
     record = next(c for c in manifest["cases"] if c["case_id"] == "file_verify-N04")
     record["requests"][0]["source"]["checksum"] = "b" * 64
     substituted = EvaluationRequestManifest.model_validate(manifest)
-    with pytest.raises(InvalidMutation, match="outside the fixed case"):
+    with pytest.raises(InvalidMutation, match=r"outside the fixed case|exact manifest"):
         compile_case_request_input(case(), bound(manifest=substituted))
 
 

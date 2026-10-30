@@ -1,6 +1,7 @@
 """Admit independent File V3 dispatches and delivery V4; preserve all current graph fences."""
 
 from importlib import import_module
+from typing import cast
 
 revision = "0088_m3_file_v3_result_graph"
 down_revision = "0087_m3_preview_registration"
@@ -46,7 +47,7 @@ END $$;
 def original_bodies() -> dict[str, str]:
     # 0076--0087 do not replace these three functions. The exact current bodies
     # are checked by replacement_sql before any CREATE OR REPLACE executes.
-    return BASE.updated_bodies()
+    return cast(dict[str, str], BASE.updated_bodies())
 
 
 def updated_bodies() -> dict[str, str]:
