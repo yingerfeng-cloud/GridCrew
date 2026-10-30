@@ -167,8 +167,11 @@ async def _require(
         used = account.recomputed_held + account.recomputed_settled if account else Decimal(0)
         with localcontext() as precision:
             precision.prec = 64
-            if run_amount > limit - used:
-                raise InvalidMutation("Shared funds cannot cover this fixed three-round forecast")
+            # ADR-014 admits work within the daily cap, not a whole Run guaranteed today.
+            # Each actual request still needs the ordinary atomic Gateway reservation.
+            required = task if usage_based and kind == "daily" else run_amount
+            if required > limit - used:
+                raise InvalidMutation("Shared funds cannot cover the required evaluation forecast")
 
 
 def _target_configuration(target_key: str) -> dict[str, str]:

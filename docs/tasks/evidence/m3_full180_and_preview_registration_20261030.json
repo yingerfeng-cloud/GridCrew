@@ -58,7 +58,7 @@
     "skipped": 0,
     "unexpected": 0,
     "owned_test_resources_cleaned": true,
-    "original_application_migration_applied": false,
+    "original_application_migration_applied": true,
     "test_limits": "whole PG trigger over typed temporary source ports, current DDL/ACL/old branches and ordinary M3 public schema regressions; not real approval or provider acceptance",
     "failures_preserved": [
       "v1 source expression and legacy migration test range",
@@ -79,9 +79,9 @@
     "reason": "reader local benefit14.70%; actual executor3-to3 SELECT and no measured gain"
   },
   "remaining": [
-    "commit verified source; then migrate original0087 and rebuild runtime",
-    "adopt original environment with facts/funding preservation",
-    "real approval and full qualified evaluations; original720 scope unchanged",
+    "retain failed Run attempt; resolve bounded next execution within original budget",
+    "real S09 approval repair verification and SQL measurement",
+    "full qualified evaluations; original720 scope unchanged",
     "versions/publication/browser/recovery/S7; S8 separate authorization"
   ],
   "originals": [
@@ -219,19 +219,152 @@
       "path": ".tools/m3-runtime-next-20261030/combined-source-verification.xml",
       "bytes": 93400,
       "sha256": "616258aae485e1fa7308b24e29b44f5db6f612b2a7d966035e660e7b66b166c6"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/migration-1/result.json",
+      "bytes": 2000,
+      "sha256": "eeeb7f482a794688eb02a02970351d55e782eeac7daad70b6264d4a46fdf3898"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/migration-2/result.json",
+      "bytes": 2682,
+      "sha256": "422955c7c3172e0b4abb32d1fd52d97fc74fda1294b7cb73aea359f78bcba9f6"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/migration-2/before.json",
+      "bytes": 4862861,
+      "sha256": "16653066d1c9844fa0720159fd1f4e5e526781a1b9d05cf134735429cac690e1"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/migration-2/after.json",
+      "bytes": 4881996,
+      "sha256": "02605d91262efe0a185a2476e8d85bd743f49dfd4cb4708e14a451fd8a4d2465"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/adopted-ready.json",
+      "bytes": 1311,
+      "sha256": "c7b91807982750eeffbf2bee2973c562a2adf94a9846defd34306bbd8edd2cb7"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/window5-stop-1/result.json",
+      "bytes": 259,
+      "sha256": "f3e46c34683381f78b0e852858e1fc1bb3a3b2397831a5d5a142a92304fccb79"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/evaluation-preparation/source-window-6/journal-smoke-1/summary.json",
+      "bytes": 1501,
+      "sha256": "96eef6525b65628c9c8b1a7475dd78e60dd6930d5a39ee361fa20db1adf400e7"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/evaluation-preparation/suite-v5/result.json",
+      "bytes": 21889,
+      "sha256": "a90126027ad6fab6d2094abb36add356c709e8506270727fbde07ce4eac49baf"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/evaluation-preparation/run-1/registration-1/response.json",
+      "bytes": 325,
+      "sha256": "8ba2555e98427e9df08435102c9f46a0116e7a708ec73461b32b94a62b84c93b"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/ui-preview/run-3/result.json",
+      "bytes": 5276,
+      "sha256": "a3d5495f27430b30c14c5a3dddb5757c2fb1a4effe5aed8c8a01d8a76bb6ddf6"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/ui-preview/run-3/employees.png",
+      "bytes": 215242,
+      "sha256": "fae20ac08673638d2f5b05aab2a21b34ba9552e54e17c29692a7fc95921ba6d4"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/ui-preview/run-3/tasks.png",
+      "bytes": 389843,
+      "sha256": "ceb6114145306c37140b93251293292597cacc6f200f28e0bc73890062071b62"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/evaluation-preparation/run-1/registration-1/503-diagnostic-1/result.json",
+      "bytes": 2438,
+      "sha256": "fc5fefe5d1ba62d05c978648ed53a82c73ac7ddce3aed1232b1b24e99205934d"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/evaluation-preparation/run-1/registration-1/503-diagnostic-1/balances.json",
+      "bytes": 1183,
+      "sha256": "990cb1dc5e1b8c0db40ee3e04aa4c3c849c248ab3de85e51478851b59c2233d3"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/sandbox-s09/execution-1/completion.json",
+      "bytes": 4106,
+      "sha256": "008c86ae038e3c033cc17b49edb160b1216995e3b552e590fceab67d77724b7c"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/sandbox-s09/observation-2/snapshot.json",
+      "bytes": 8064,
+      "sha256": "96ec4a04086c05df7714e0b3a4ad37fae47997199ace3502c8c29cb1023e8b47"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/sandbox-s09/dispatcher-launch.json",
+      "bytes": 481,
+      "sha256": "6c89931fd486555ef3bd7dd5d3953b22bffc6f1cf5092ebb19ec32dae110ff63"
+    },
+    {
+      "path": ".tools/m3-s09-next-20261030/sandbox-s09/dispatcher-stop-1/signal.json",
+      "bytes": 448,
+      "sha256": "d3638ab0f5b13d5880448b3af89bc3738af4d05023a4d9a1604b50b48f334c6f"
+    },
+    {
+      "path": ".tools/m3-runtime-next-20261030/otlp-sandbox-s09-1/summary.json",
+      "bytes": 105417,
+      "sha256": "324fc2044899262927405cb3eb1e9c86b459ec424662db2dae2aa04b00178710"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/result.json",
+      "bytes": 7223,
+      "sha256": "676c94ad67a3c98cd5f716f6bd1d343467401efc06c2046d28fadc2f7262076a"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/root-focused.xml",
+      "bytes": 6217,
+      "sha256": "68412711be9807271b2f8d6b8f9a8162faec84a53c16838060c5565521c60183"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/runtime-preparation/quiesce-reconciled.json",
+      "bytes": 561,
+      "sha256": "6905757167cda47a5b1a0ef65708a43f1332c8363f613677d69576effc731b9f"
     }
   ],
   "source_adoption": {
     "original_tree_source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c",
     "matches_isolated_frozen_source": true,
-    "original_schema": "0086_m3_openai_provider",
-    "new_runtime_started": false,
+    "original_schema": "0087_m3_preview_registration",
+    "new_runtime_started": true,
     "old_four_roles_gracefully_stopped": true,
     "global_native_running_at_stop": 0,
     "existing_resources_and_protected_processes_preserved": true,
     "combined_distinct_software_passed": 547,
     "combined_software_skipped": 0,
-    "root_ruff_and_format_changed_files": 29
+    "root_ruff_and_format_changed_files": 29,
+    "original_code_commit": "d0fcd34209fe9f8f565330a74e3301c2dd495c6a",
+    "migration_business_tables_preserved": 138,
+    "migration_all_funding_records_preserved": true,
+    "applied_function_changes": 2,
+    "ordinary_batch_dispatch_started": false,
+    "roles": {
+      "api": {
+        "pid": 59501,
+        "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c"
+      },
+      "agent": {
+        "pid": 59575,
+        "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c"
+      },
+      "tool": {
+        "pid": 59366,
+        "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c"
+      },
+      "artifact": {
+        "pid": 59436,
+        "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c"
+      }
+    }
   },
   "passive_SQL_observation": {
     "source_sha256": "2dd6c638510b9263e187d248ce67efe6b8ba828025d9283b488448b08fff9f8c",
@@ -240,5 +373,96 @@
     "real_Task_measurement_available": false,
     "SQL_or_parameters_exported": false,
     "limitation": "current recording span cursor execution only; missing is unknown; no end-to-end improvement claim"
+  },
+  "new_evaluation_attempt": {
+    "run_id": "7a10f82d-0bc0-5bc8-8aad-cd1c242aa113",
+    "suite_version": 5,
+    "suite_registered": true,
+    "Run_POST_status": 503,
+    "Run_registration_succeeded": false,
+    "Task_dispatches": 0,
+    "cause": "Shared funds cannot cover this fixed three-round forecast",
+    "account_and_reference_price_checks_passed": true,
+    "automatic_retry": false,
+    "budget_increase_or_unknown_hold_release": false,
+    "total_remaining_test_cny": "375.300968",
+    "daily_remaining_test_cny": "73.956968",
+    "run180_forecast_cny": "77.76",
+    "daily_forecast_shortfall_cny": "3.803032",
+    "provider_balance_failure": false
+  },
+  "index_consolidation": {
+    "reason": "137KB indexes duplicated many historical current/awaiting-approval states; retain exact originals and one current entry to prevent repeated stale gating",
+    "archives": [
+      {
+        "original": "docs/index.md",
+        "archive": "docs/index_history_20261030.md",
+        "bytes": 54653,
+        "sha256": "8fef4fa4b1e0edab36cb00ef1d4400393594bf474322bda8010be5670f6a8dbe"
+      },
+      {
+        "original": "docs/tasks/index.md",
+        "archive": "docs/tasks/index_history_20261030.md",
+        "bytes": 82789,
+        "sha256": "7252854b89320c5d4049bf4cd49e578166fd081a52a41848909ebe74be72d1af"
+      }
+    ],
+    "taskbook_architecture_acceptance_or_authorization_changed": false,
+    "new_index_bytes": 4025
+  },
+  "frontend_preview": {
+    "actual_browser": "existing Google Chrome 156.0.8078.74 via existing Playwright",
+    "authenticated_original_user": true,
+    "employees_visible_count": 17,
+    "browser_API_GET_200": 48,
+    "page_errors": 0,
+    "state_mutations": 0,
+    "model_calls": 0,
+    "session_revoked": true,
+    "complete_S7_browser_acceptance_claimed": false,
+    "screenshots": [
+      ".tools/m3-runtime-next-20261030/ui-preview/run-3/employees.png",
+      ".tools/m3-runtime-next-20261030/ui-preview/run-3/tasks.png"
+    ],
+    "earlier_failures_preserved": "CUA browser.user unavailable; installed Playwright Chromium cache absent; no install; existing Chrome worked"
+  },
+  "sandbox_S09_diagnostic": {
+    "Task_id": "7a02d74d-e33d-580b-a01e-248c44eeddc6",
+    "native_run_id": "01a18d27-309c-7453-b687-1b6b592f9a37",
+    "start_ACKs": 1,
+    "attempt_count": 1,
+    "native_status": "FAILED",
+    "reason": "agent.missing_input_invalid",
+    "failure_type": "GridCrewAgentDecisionRejected",
+    "model_receipts": 2,
+    "preview_registrations": 0,
+    "approval_rounds": 0,
+    "counts_toward_evaluation": false,
+    "0087_live_preview_verified": false,
+    "resampled_after_failure": false,
+    "dispatcher_stopped_exit0": true,
+    "initial_dispatcher_launch_failure": "missing PYTHONPATH; import failed before dispatch, attempt0. Corrected module launch continued same Task."
+  },
+  "actual_SQL_observation": {
+    "Task_id": "7a02d74d-e33d-580b-a01e-248c44eeddc6",
+    "cursor_executions": 9799,
+    "cursor_duration_ms": "3934.625177644193",
+    "cursor_failures": 0,
+    "cognition_inclusive_wall_ms": "33729.26",
+    "measurement_scope": "ended Task/child spans only; no pool wait/commit/full fetch/P95 or CPU attribution",
+    "normal_case_P95_pass_claimed": false
+  },
+  "daily_forecast_repair": {
+    "basis": "Accepted ADR014 cumulative actual-usage budgets; no approved full Run daily guarantee requirement",
+    "candidate_source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
+    "tested_distinct": 110,
+    "original_source_applied": true,
+    "runtime_applied": false,
+    "change": "usage_based daily requires complete Task forecast; total still180; legacy unchanged",
+    "budget_caps_ledger_unknown_Gateway_atomic_admission_changed": false,
+    "migration_or_dependency_changes": false,
+    "root_focused_passed": 32,
+    "old_current_roles_confirmed_stopped": true,
+    "legacy_0087_and_business_data_unchanged": true
   }
 }
