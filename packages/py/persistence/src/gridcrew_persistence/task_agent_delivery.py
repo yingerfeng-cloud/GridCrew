@@ -98,11 +98,40 @@ class SqlTaskAgentDeliveryReader:
         self, request: TaskAgentDeliveryRequest, step: TaskAgentStepRequest
     ) -> CheckedTaskAgentStep:
         plan, checked = await self.read_checked(request)
+        return self._project_step(request, step, plan, checked)
+
+    async def current_step(
+        self,
+        request: TaskAgentDeliveryRequest,
+        step: TaskAgentStepRequest,
+        execution: tuple[TaskAgentPlan, CheckedAgentDecision, ModelExecutionBinding],
+    ) -> CheckedTaskAgentStep:
+        """Project one step inside a single independently fenced delivery read.
+
+        The caller must re-read the complete execution after its output I/O. Each
+        projection still checks the exact live native delivery; this tuple is not
+        an execution permit or a cache shared with another read or Activity.
+        """
+        self._decisions.require_active_session()
+        plan, checked, binding = execution
+        projected = self._project_step(request, step, plan, checked)
+        await self._native.verify(binding, request)
+        self._decisions.require_active_session()
+        return projected
+
+    def _project_step(
+        self,
+        request: TaskAgentDeliveryRequest,
+        step: TaskAgentStepRequest,
+        plan: TaskAgentPlan,
+        checked: CheckedAgentDecision,
+    ) -> CheckedTaskAgentStep:
         step = TaskAgentStepRequest.model_validate(step.model_dump())
         planned = next((s for s in plan.steps if s.step_key == step.step.step_key), None)
         receipts = {r.step_key: r for r in request.receipts}
         if (
-            planned is None
+            plan != request.plan
+            or planned is None
             or step.decision != request.decision
             or step.step != planned
             or step.dependencies != tuple(receipts[k] for k in sorted(planned.depends_on))

@@ -23,9 +23,9 @@ from gridcrew_application.registry import (
     version_from_snapshot,
 )
 from gridcrew_contracts.registry import CreateRegistryObjectRequest, UpdateRegistryObjectRequest
-from gridcrew_domain.assembly import AssetKind, AssetScope
+from gridcrew_domain.assembly import AssetKind, AssetScope, AssetVersionReference
 from gridcrew_domain.registry import RegistryVersion
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -90,6 +90,25 @@ class SqlRegistryStore:
                 ),
             )
             return _record(kind, row) if row else None
+
+    async def get_objects(
+        self, tenant_id: UUID, keys: tuple[tuple[AssetKind, UUID], ...]
+    ) -> tuple[RegistryObjectRecord, ...]:
+        if len(keys) > 128 or any(kind not in OBJECTS for kind, _ in keys):
+            raise RegistrySnapshotInvalid("Capability batch is invalid")
+        records: list[RegistryObjectRecord] = []
+        async with self._sessions() as session:
+            for kind, cls in OBJECTS.items():
+                ids = {object_id for key_kind, object_id in keys if key_kind is kind}
+                if not ids:
+                    continue
+                rows = (
+                    await session.scalars(
+                        select(cls).where(cls.tenant_id == tenant_id, cls.id.in_(ids))
+                    )
+                ).all()
+                records.extend(_record(kind, row) for row in cast(Sequence[ObjectModel], rows))
+        return tuple(records)
 
     async def scope_is_active(self, scope: AssetScope) -> bool:
         async with self._sessions() as session:
@@ -233,6 +252,40 @@ class SqlRegistryStore:
                 ),
             )
             return _version(kind, row, parent) if row else None
+
+    async def get_versions(
+        self, tenant_id: UUID, references: tuple[AssetVersionReference, ...]
+    ) -> tuple[RegistryVersion, ...]:
+        if len(references) > 128 or any(
+            ref.kind not in VERSIONS or ref.scope.tenant_id != tenant_id for ref in references
+        ):
+            raise RegistrySnapshotInvalid("Capability version batch is invalid")
+        values: list[RegistryVersion] = []
+        async with self._sessions() as session:
+            for kind, cls in VERSIONS.items():
+                pins = {(ref.object_id, ref.version) for ref in references if ref.kind is kind}
+                if not pins:
+                    continue
+                parent = OBJECTS[kind]
+                rows = (
+                    await session.execute(
+                        select(cls, parent)
+                        .join(
+                            parent,
+                            (parent.tenant_id == cls.tenant_id) & (parent.id == cls.object_id),
+                        )
+                        .where(
+                            cls.tenant_id == tenant_id,
+                            parent.tenant_id == tenant_id,
+                            tuple_(cls.object_id, cls.version).in_(pins),
+                        )
+                    )
+                ).all()
+                values.extend(
+                    _version(kind, version, record)
+                    for version, record in cast(Sequence[tuple[VersionModel, ObjectModel]], rows)
+                )
+        return tuple(values)
 
     async def create_version(
         self,

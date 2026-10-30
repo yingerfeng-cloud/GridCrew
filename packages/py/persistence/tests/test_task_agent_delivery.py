@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import timedelta
 from typing import Any
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -185,7 +186,7 @@ async def test_final_model_source_recheck_cannot_leave_prior_artifact_link_stale
     d = await delivery_fixture(monkeypatch, multiple=True)
     assert d.f.outputs._delivery is not None
     reader = d.f.outputs._delivery
-    read, source = d.f.outputs._read, reader.read_checked
+    read, source = d.f.outputs._read, reader.read_execution
     completed = 0
 
     async def read_result(*args: object, **kwargs: object) -> object:
@@ -208,6 +209,58 @@ async def test_final_model_source_recheck_cannot_leave_prior_artifact_link_stale
         return value
 
     monkeypatch.setattr(d.f.outputs, "_read", read_result)
-    monkeypatch.setattr(reader, "read_checked", change)
+    monkeypatch.setattr(reader, "read_execution", change)
     with pytest.raises(InvalidMutation, match="link was revoked"):
         await d.f.outputs.read_delivery(d.request)
+
+
+async def test_complete_delivery_batches_plan_reads_without_reusing_between_calls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    d = await delivery_fixture(monkeypatch, multiple=True)
+    reader = d.f.outputs._delivery
+    assert reader is not None
+    reads = AsyncMock(wraps=reader.read_execution)
+    monkeypatch.setattr(reader, "read_execution", reads)
+    first = await d.f.outputs.read_delivery(d.request)
+    assert reads.await_count == 2
+    assert await d.f.outputs.read_delivery(d.request) == first
+    assert reads.await_count == 4
+
+
+@pytest.mark.parametrize("after_first", [False, True])
+async def test_native_revocation_stops_next_graph_before_output_download(
+    monkeypatch: pytest.MonkeyPatch, after_first: bool
+) -> None:
+    d = await delivery_fixture(monkeypatch, multiple=True)
+    reader = d.f.outputs._delivery
+    assert reader is not None
+    downloads = AsyncMock(wraps=d.f.outputs._artifacts.download_bounded)
+    monkeypatch.setattr(d.f.outputs._artifacts, "download_bounded", downloads)
+    execution, graph = reader.read_execution, d.f.outputs._read
+    stopped_downloads: int | None = None
+    completed = 0
+
+    async def read_execution(*args: Any, **kwargs: Any) -> Any:
+        nonlocal stopped_downloads
+        result = await execution(*args, **kwargs)
+        if not after_first:
+            d.native.denied = True
+            stopped_downloads = downloads.await_count
+        return result
+
+    async def read_graph(*args: Any, **kwargs: Any) -> Any:
+        nonlocal completed, stopped_downloads
+        result = await graph(*args, **kwargs)
+        completed += 1
+        if after_first and completed == 1:
+            d.native.denied = True
+            stopped_downloads = downloads.await_count
+        return result
+
+    monkeypatch.setattr(reader, "read_execution", read_execution)
+    monkeypatch.setattr(d.f.outputs, "_read", read_graph)
+    with pytest.raises(ModelExecutionProofRejected):
+        await d.f.outputs.read_delivery(d.request)
+    assert stopped_downloads is not None and downloads.await_count == stopped_downloads
+    assert completed == int(after_first)

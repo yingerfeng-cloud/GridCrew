@@ -22,6 +22,7 @@ from gridcrew_contracts.agent_decisions import (
 )
 from gridcrew_contracts.assembly import (
     AssetVersionContract,
+    DependencyContract,
     FrozenContract,
     OutputContractReference,
     PayloadReference,
@@ -33,7 +34,12 @@ from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition
 from gridcrew_contracts.source_observations import SourceObservationRequirements
-from gridcrew_domain.assembly import AssetKind, payload_checksum
+from gridcrew_domain.assembly import (
+    REGISTRY_KINDS,
+    AssetKind,
+    DependencyDescriptor,
+    payload_checksum,
+)
 from gridcrew_domain.registry import DeploymentBinding
 from pydantic import TypeAdapter, ValidationError
 
@@ -48,7 +54,7 @@ from gridcrew_application.model_execution import NativeModelExecutionVerifier
 from gridcrew_application.platform import AuthorizationSubject
 from gridcrew_application.position_blueprints import PUBLISH, match_platform_position_template
 from gridcrew_application.registry import RegistryService
-from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_application.registry_resolution import DeploymentCatalog, ResolvedDependency
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.source_observations import (
     ObservationCoverageError,
@@ -453,6 +459,40 @@ class AgentDecisionChecker:
         contracts: dict[str, AgentCapabilityContract] = {}
         governance: dict[str, tuple[tuple[RegistryGovernance, str], ...]] = {}
         loaded: dict[AssetVersionContract, tuple[tuple[RegistryGovernance, str], ...]] = {}
+        direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
+        for key, step in steps.items():
+            if role is not None and role.version in (2, 3) and step.capability not in direct:
+                raise AgentDecisionError("agent.capability_not_directly_assembled")
+            node = allowed.get(step.capability)
+            if node is None:
+                raise AgentDecisionError("agent.capability_not_in_release")
+            kind = AssetKind(step.capability.kind)
+            contract = self._contracts.get((kind, node.descriptor.binding_id or ""))
+            if contract is None:
+                raise AgentDecisionError("agent.handler_not_deployed")
+            contracts[key] = contract
+
+        def descriptor(value: DependencyContract) -> DependencyDescriptor:
+            return DependencyDescriptor(
+                asset_reference_from_contract(value.reference),
+                value.binding_id,
+                value.implementation_digest,
+                value.input_schema_checksum,
+                value.output_schema_checksum,
+            )
+
+        graph = await self._registry.read_graph(
+            subject,
+            roots=tuple(asset_reference_from_contract(step.capability) for step in steps.values()),
+            manifest={
+                asset_reference_from_contract(ref): ResolvedDependency(
+                    descriptor(node.descriptor),
+                    tuple(descriptor(child) for child in node.dependencies),
+                )
+                for ref, node in allowed.items()
+                if AssetKind(ref.kind) in REGISTRY_KINDS
+            },
+        )
 
         async def load_capability(
             ref: AssetVersionContract,
@@ -463,8 +503,7 @@ class AgentDecisionChecker:
             if node is None:
                 raise AgentDecisionError("agent.capability_not_in_release")
             kind = AssetKind(ref.kind)
-            record = await self._registry.get_object(subject, kind, ref.object_id)
-            version = await self._registry.get_version(subject, kind, ref.object_id, ref.version)
+            record, version = graph[asset_reference_from_contract(ref)]
             if (
                 (not historical and record.status != "active")
                 or version.descriptor().to_payload() != node.descriptor.model_dump(mode="json")
@@ -491,18 +530,7 @@ class AgentDecisionChecker:
             loaded[ref] = tuple(rules)
             return loaded[ref]
 
-        direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
         for key, step in steps.items():
-            if role is not None and role.version in (2, 3) and step.capability not in direct:
-                raise AgentDecisionError("agent.capability_not_directly_assembled")
-            node = allowed.get(step.capability)
-            if node is None:
-                raise AgentDecisionError("agent.capability_not_in_release")
-            kind = AssetKind(step.capability.kind)
-            contract = self._contracts.get((kind, node.descriptor.binding_id or ""))
-            if contract is None:
-                raise AgentDecisionError("agent.handler_not_deployed")
-            contracts[key] = contract
             governance[key] = await load_capability(step.capability)
         sources: dict[PayloadReference, ArtifactDownload] = {}
 

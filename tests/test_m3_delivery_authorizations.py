@@ -173,8 +173,8 @@ async def test_full_publication_delivery_retains_every_original_acceptance_check
     monkeypatch.setattr(production, "task_delivery_capture_envelope", retain)
     await publisher.deliver(f.delivery_request)
     assert len(captures) == 3 and captures[0] == captures[1] == captures[2]
-    assert 4096 < len(captures[0].checks) <= 8192
-    assert 2097152 < len(task_delivery_authorization_bytes(captures[0])) <= 4194304
+    assert 0 < len(captures[0].checks) <= 8192
+    assert 0 < len(task_delivery_authorization_bytes(captures[0])) <= 4194304
     assert publisher._authorizations is not None
     private = [
         value[0] for key, value in f.p.blobs.data.items() if "/delivery-authorizations/" in key
@@ -182,6 +182,23 @@ async def test_full_publication_delivery_retains_every_original_acceptance_check
     assert len(private) == 1
     envelope = TaskDeliveryAuthorizationEnvelope.model_validate_json(private[0])
     assert envelope.iam == captures[0]
+    # Batching removes duplicate reads; its complete actual vector need not exceed
+    # 4096 entries. Exercise the larger codec separately, never as execution proof.
+    large_count = max(4097, len(captures[0].checks))
+    repeated = (
+        captures[0].checks
+        * ((large_count + len(captures[0].checks) - 1) // len(captures[0].checks))
+    )[:large_count]
+    large = TaskDeliveryAuthorizationInputs.model_validate(
+        {**captures[0].model_dump(), "checks": repeated}
+    )
+    encoded = task_delivery_authorization_bytes(large)
+    assert 4096 < len(large.checks) <= 8192 and 2097152 < len(encoded) <= 4194304
+    assert TaskDeliveryAuthorizationInputs.model_validate_json(encoded) == large
+    with pytest.raises(ValueError):
+        TaskDeliveryAuthorizationInputs.model_validate(
+            {**large.model_dump(), "checks": (large.checks * 3)[:8193]}
+        )
 
 
 @pytest.mark.parametrize("document", [False, True])

@@ -6,6 +6,7 @@ import base64
 import json
 from collections.abc import Mapping
 from dataclasses import replace
+from types import MappingProxyType
 from typing import Protocol
 from uuid import UUID
 
@@ -92,6 +93,9 @@ class RegistryStore(Protocol):
     async def get_object(
         self, tenant_id: UUID, kind: AssetKind, object_id: UUID
     ) -> RegistryObjectRecord | None: ...
+    async def get_objects(
+        self, tenant_id: UUID, keys: tuple[tuple[AssetKind, UUID], ...]
+    ) -> tuple[RegistryObjectRecord, ...]: ...
     async def scope_is_active(self, scope: AssetScope) -> bool: ...
     async def owner_is_active_human(self, tenant_id: UUID, principal_id: UUID) -> bool: ...
     async def create_object(
@@ -118,6 +122,9 @@ class RegistryStore(Protocol):
     async def get_version(
         self, tenant_id: UUID, kind: AssetKind, object_id: UUID, version: int
     ) -> RegistryVersion | None: ...
+    async def get_versions(
+        self, tenant_id: UUID, references: tuple[AssetVersionReference, ...]
+    ) -> tuple[RegistryVersion, ...]: ...
     async def create_version(
         self,
         *,
@@ -401,6 +408,149 @@ class RegistryService:
             raise ResourceNotFound("Capability version not found")
         await self._read_dependencies(subject, value, set(), 0)
         return value
+
+    async def read_graph(
+        self,
+        subject: AuthorizationSubject,
+        *,
+        roots: tuple[AssetVersionReference, ...],
+        manifest: Mapping[AssetVersionReference, ResolvedDependency],
+    ) -> Mapping[AssetVersionReference, tuple[RegistryObjectRecord, RegistryVersion]]:
+        """Read only selected pinned closure, with live authorization around version I/O.
+
+        The manifest is an expectation, never a substitute for persisted bodies or
+        current resource attributes. Nothing loaded here survives this call.
+        """
+        selected: dict[AssetVersionReference, ResolvedDependency] = {}
+        heights: dict[AssetVersionReference, int] = {}
+        visiting: set[tuple[AssetKind, UUID, UUID, int]] = set()
+        pins: dict[tuple[AssetKind, UUID, UUID], AssetVersionReference] = {}
+
+        def visit(reference: AssetVersionReference, depth: int) -> None:
+            identity = reference.identity
+            previous = pins.get(identity[:3])
+            if (
+                reference.kind not in NAMES
+                or reference.scope.tenant_id != subject.tenant_id
+                or depth > 24
+                or identity in visiting
+                or (previous is not None and previous != reference)
+            ):
+                raise RegistrySnapshotInvalid("Selected capability dependency graph is invalid")
+            pins[identity[:3]] = reference
+            expected = manifest.get(reference)
+            if expected is None or expected.descriptor.reference != reference:
+                raise RegistrySnapshotInvalid("Selected capability dependency pin is invalid")
+            if reference in selected:
+                if depth + heights[reference] > 24:
+                    raise RegistrySnapshotInvalid("Selected capability dependency graph is invalid")
+                return
+            if len(selected) + len(visiting) >= 128:
+                raise RegistrySnapshotInvalid("Selected capability dependency graph is invalid")
+            visiting.add(identity)
+            for dependency in expected.dependencies:
+                if not scope_allows(reference.scope, dependency.reference.scope):
+                    raise RegistrySnapshotInvalid("Selected capability dependency scope is invalid")
+                child = manifest.get(dependency.reference)
+                if child is None or child.descriptor != dependency:
+                    raise RegistrySnapshotInvalid("Selected capability dependency pin is invalid")
+                visit(dependency.reference, depth + 1)
+            visiting.remove(identity)
+            selected[reference] = expected
+            heights[reference] = max(
+                (heights[dependency.reference] + 1 for dependency in expected.dependencies),
+                default=0,
+            )
+
+        for reference in roots:
+            visit(reference, 0)
+        references = tuple(sorted(selected, key=lambda ref: ref.identity))
+        if not references:
+            return MappingProxyType({})
+        keys = tuple((ref.kind, ref.object_id) for ref in references)
+
+        async def current_objects() -> dict[tuple[AssetKind, UUID], RegistryObjectRecord]:
+            batch = getattr(self._store, "get_objects", None)
+            if batch is not None:
+                rows = await batch(subject.tenant_id, keys)
+            else:
+                # Compatibility for explicit legacy stores; production implements the batch port.
+                rows = tuple(
+                    [
+                        record
+                        for kind, object_id in keys
+                        if (
+                            record := await self._store.get_object(
+                                subject.tenant_id, kind, object_id
+                            )
+                        )
+                        is not None
+                    ]
+                )
+            records = {(record.kind, record.id): record for record in rows}
+            if len(records) != len(rows) or any(
+                key not in keys or record.tenant_id != subject.tenant_id
+                for key, record in records.items()
+            ):
+                raise RegistrySnapshotInvalid("Persisted capability identity is invalid")
+            for key in keys:
+                record = records.get(key)
+                if record is None:
+                    raise ResourceNotFound("Capability not found")
+                await self._require(
+                    subject,
+                    record.kind,
+                    "read",
+                    record.id,
+                    record.scope,
+                    record.owner_principal_id,
+                    record.status,
+                )
+            return records
+
+        before = await current_objects()
+        batch_versions = getattr(self._store, "get_versions", None)
+        if batch_versions is not None:
+            versions = await batch_versions(subject.tenant_id, references)
+        else:
+            versions = tuple(
+                [
+                    value
+                    for ref in references
+                    if (
+                        value := await self._store.get_version(
+                            subject.tenant_id, ref.kind, ref.object_id, ref.version
+                        )
+                    )
+                    is not None
+                ]
+            )
+        values = {value.reference: value for value in versions}
+        if len(values) != len(versions) or values.keys() != selected.keys():
+            raise RegistrySnapshotInvalid("Persisted capability dependency pin is invalid")
+        for reference, expected in selected.items():
+            value = values[reference]
+            record = before[(reference.kind, reference.object_id)]
+            if (
+                value.reference.scope != record.scope
+                or value.descriptor() != expected.descriptor
+                or set(value.definition.dependencies) != set(expected.dependencies)
+            ):
+                raise RegistrySnapshotInvalid(
+                    "Persisted capability dependency failed integrity checks"
+                )
+        after = await current_objects()
+
+        def security_attributes(
+            record: RegistryObjectRecord,
+        ) -> tuple[AssetKind, UUID, AssetScope, UUID, str]:
+            return record.kind, record.id, record.scope, record.owner_principal_id, record.status
+
+        if any(security_attributes(after[key]) != security_attributes(before[key]) for key in keys):
+            raise RegistrySnapshotInvalid("Current capability metadata changed during graph read")
+        return MappingProxyType(
+            {ref: (after[(ref.kind, ref.object_id)], values[ref]) for ref in references}
+        )
 
     async def list_versions(
         self, subject: AuthorizationSubject, kind: AssetKind, object_id: UUID

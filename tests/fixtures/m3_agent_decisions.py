@@ -1,6 +1,7 @@
 """Real typed validators with explicit registry/blob/native doubles; no execution proof."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
@@ -18,7 +19,7 @@ from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
 from gridcrew_application.registry import RegistryService
-from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_application.registry_resolution import DeploymentCatalog, ResolvedDependency
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_contracts.model_execution import ModelExecutionBinding, ModelExecutionProofRejected
@@ -71,6 +72,7 @@ class DecisionFixture:
         self.registry = SimpleNamespace(
             get_object=AsyncMock(side_effect=self.get_object),
             get_version=AsyncMock(side_effect=self.get_version),
+            read_graph=AsyncMock(side_effect=self.read_graph),
         )
         self.policies = SimpleNamespace(get_version=AsyncMock(side_effect=self.get_policy))
         self.artifacts = SimpleNamespace(
@@ -217,6 +219,31 @@ class DecisionFixture:
 
     async def get_object(self, subject: object, kind: object, object_id: UUID) -> object:
         return SimpleNamespace(status=self.status)
+
+    async def read_graph(
+        self,
+        subject: object,
+        *,
+        roots: tuple[AssetVersionReference, ...],
+        manifest: Mapping[AssetVersionReference, ResolvedDependency],
+    ) -> dict[AssetVersionReference, tuple[Any, RegistryVersion]]:
+        """Explicit source double; real Registry graph authorization is tested separately."""
+        values: dict[AssetVersionReference, tuple[Any, RegistryVersion]] = {}
+
+        async def visit(reference: AssetVersionReference) -> None:
+            if reference in values:
+                return
+            record = await self.registry.get_object(subject, reference.kind, reference.object_id)
+            version = await self.registry.get_version(
+                subject, reference.kind, reference.object_id, reference.version
+            )
+            values[reference] = (record, version)
+            for dependency in manifest[reference].dependencies:
+                await visit(dependency.reference)
+
+        for reference in roots:
+            await visit(reference)
+        return values
 
     async def get_version(
         self, subject: object, kind: object, object_id: UUID, version: int

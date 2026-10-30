@@ -600,13 +600,13 @@ class SqlTaskCapabilityOutputs:
             raise InvalidMutation(
                 "Complete result reads require actual native delivery verification"
             )
-        original = await reader.read_checked(request)
+        original = await reader.read_execution(request)
         receipts = {r.step_key: r for r in request.receipts}
         states: list[_Read] = []
         result = {}
 
         async def source(step: TaskAgentStepRequest) -> CheckedTaskAgentStep:
-            return await reader.step(request, step)
+            return await reader.current_step(request, step, original)
 
         for step in request.plan.steps:
             own = TaskAgentStepRequest(
@@ -620,7 +620,7 @@ class SqlTaskCapabilityOutputs:
             )
             result[step.step_key] = values[step.step_key]
         async with self._sessions() as session:
-            if await reader.read_checked(request) != original:
+            if await reader.read_execution(request) != original:
                 raise InvalidMutation("Complete delivery source changed during its result reads")
             for state in states:
                 await self._recheck_state(session, state)
