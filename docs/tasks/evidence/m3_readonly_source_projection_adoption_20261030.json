@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "record_kind": "actual_runtime_adoption_and_in_progress_evaluation",
+  "date": "2026-10-30",
+  "milestone": "M3-S5",
+  "product_commit": "1ef91338fe281ee00a351328303ceb8090a9ce7e",
+  "adoption_head": "cc825392384772a81f2e4bc70b77faf5ceabaa48",
+  "source_sha256": "f86e467183db627c1d96561fe7d471a4ea216f32ae7ed7c6a880df3cd0649f5e",
+  "software_validation_reused_from": "m3_readonly_source_projection_20261030.json",
+  "runtime_roles_ready": {
+    "api": 36761,
+    "agent": 37581,
+    "tool": 37103,
+    "artifact": 37381
+  },
+  "bootstrap": {
+    "real_provider_requests": 2,
+    "ordinary_bootstrap_only": true,
+    "framing": "unverified",
+    "metering": "unverified",
+    "actual_cost": "unknown",
+    "fallback_test_pass_claimed": false
+  },
+  "suite": {
+    "version": 4,
+    "checksum": "6f73e2fe46cce2c6ffe9034dcec10742a02a8d2cfe29ff7092c399b253d77b17",
+    "requests_sent": 1
+  },
+  "run": {
+    "id": "a0b51ad3-9edb-5928-95e9-a4a80e22b6c3",
+    "registered_tasks": 180,
+    "registration_requests_sent": 1,
+    "status_at_registration": "full180_registered_not_dispatched"
+  },
+  "N04": {
+    "task_id": "b6706677-ce3a-51df-a8a2-4cb000fb0c62",
+    "native_run_id": "01a18bd5-bf3f-74ce-8870-11007220d3ee",
+    "native_status": "COMPLETED",
+    "native_elapsed_seconds": 109.763,
+    "native_close_event_id": 65,
+    "pending_activities": 0,
+    "dispatch_attempts": 1,
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 1,
+    "formal_case_score_claimed": false,
+    "P95_pass_claimed": false
+  },
+  "N04_delivery": {
+    "status": "original_delivery_bytes_verified",
+    "task_id": "b6706677-ce3a-51df-a8a2-4cb000fb0c62",
+    "deliveries": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-source-projection-20261030/evaluation-preparation/formal-N04/observation-1/delivery-verification/deliverable-1.bin",
+        "artifact_id": "d4301fb9-d1de-4600-a3fd-370e43d2de80",
+        "version": 1,
+        "bytes": 5043,
+        "sha256": "eada14554de06b68835297e687a458765276a065b5809211d7289a97c9c65ccb",
+        "delivery_status": "delivered",
+        "required_facts": {
+          "verified": true,
+          "matching_document_outputs": 1,
+          "observed_values": {
+            "$sha256": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+            "$byte_length": 81,
+            "$record_count": 2,
+            "record_count": 2,
+            "records.0.name": "甲",
+            "records.0.value": 12,
+            "records.1.name": "乙",
+            "records.1.value": 8
+          },
+          "missing": [],
+          "mismatches": [],
+          "conflicts": []
+        }
+      }
+    ],
+    "required_facts_verified": true,
+    "formal_case_score_claimed": false,
+    "OIDC_session_revoked": true
+  },
+  "next_execution": {
+    "same_Run_full180_dispatcher_pid": 38778,
+    "exec_session": 80184,
+    "maximum_in_flight": 2,
+    "same_N04_not_redispatched": true,
+    "case_results": "in_progress",
+    "full180_qualified_claimed": false
+  },
+  "gates": {
+    "normal_p95_seconds": 90,
+    "normal_cases_per_candidate_round": 10,
+    "nearest_rank_p95_is_round_maximum": true,
+    "N04_slow_sample_retained": true,
+    "hard_cap_seconds": 300,
+    "complete720_claimed": false,
+    "S7_pass_claimed": false,
+    "S8_authorized": false
+  },
+  "originals": [
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/offline-preparation.json",
+      "bytes": 1498,
+      "sha256": "3f3c39e46df4c10ee49699633326c28e5a5f827f6136d41aacb6e1f6891f181a"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/roll-api-preflight-failed-1/failure.json",
+      "bytes": 345,
+      "sha256": "a949c40ce1a7c72b639aa3cb4013d3a1dc9662c01a05808786deb766aac0c317"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/preparation-failures.json",
+      "bytes": 389,
+      "sha256": "6b96960f3394a99c0906ab6f0d7ff7bdcc2d8e2b78a6ca3d3547b4ded5931001"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/run-registration-preflight-failures.json",
+      "bytes": 534,
+      "sha256": "caee4f312cad5c87686a5b8cc55aaeef34148d85bbbe263eeb663b52e0a87470"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/suite-v4/response.json",
+      "bytes": 16243,
+      "sha256": "1e6c9865170e2c453ea0f9ef22d434cb3ee2aba400e6862c1f5da7d71ff6ee8c"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/suite-v4/result.json",
+      "bytes": 22350,
+      "sha256": "0cb583db334d18e36ba9c297a23a757e394588081ae4226f59de69458a5e7ef9"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/run-1/registration-1/response.json",
+      "bytes": 41042,
+      "sha256": "ef12d196d0190080812f9cd6749e36f9a6ece8321816443a5092757b8f936adc"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/run-1/registration-1/readback.json",
+      "bytes": 12040,
+      "sha256": "1543ef4bd18613b70a2af5cba42cb399a24a76e369fb44b12260e0332ea17e4a"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/run-1/registration-1/result.json",
+      "bytes": 47210,
+      "sha256": "c63198b5a53f936155f69606049bc4e35e1d2bec664bde35d9aa39878b8221da"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/source-window-5/old-sources-stop-1/result.json",
+      "bytes": 7036,
+      "sha256": "1b4290e53d82da9372e7002e957e08e882fc2000d2bde3b57b7e1e777ef6f2f2"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/source-window-5/journal-smoke-1/summary.json",
+      "bytes": 1501,
+      "sha256": "fb6a1feb80ef0f61b88a4346d9032efb2a597e2e040af68911a8b3d92d2f64df"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-N04/dispatch-1/after.json",
+      "bytes": 902,
+      "sha256": "81228e87067f40b77d2865a93ea4b9d4e53b0add95e0c25a45c603c5b19d41c1"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-N04/observation-1/summary.json",
+      "bytes": 7310,
+      "sha256": "5f1b7ffdb2d218a367f46d40afb481f58cb91f414108d58e2b85d4ba31b230c9"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-N04/observation-1/delivery-verification/summary.json",
+      "bytes": 1171,
+      "sha256": "ed2ec1f878915902a4fd97870f3135e92f3e5453e775871d5edce71bd660ee94"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/formal-N04/reconciliation-1/result.json",
+      "bytes": 577,
+      "sha256": "50cb973bb6e44b514bed363b481c71bb391bba84bc13e1c71c03e6501be29f2f"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/evaluation-preparation/full180/launch.json",
+      "bytes": 948,
+      "sha256": "d0f5f642d3d38207a0c940a68913e0c04c85bcd95e47ae0ad41a36252cf9f043"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-api/launch.json",
+      "bytes": 864,
+      "sha256": "55ae98eeeee17fd47f32c0aabb9e705bf0a7b63480776cb9bb63cfdea9e7d17e"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-api/ready.json",
+      "bytes": 1567,
+      "sha256": "464d4f4bc4df43a6ac9d41a51eb6a9ba071781d0d3b6f4d0b88734fe515405ba"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-agent/launch.json",
+      "bytes": 884,
+      "sha256": "346187eeea803c68db73c73cc012bc7ae8f133a1c056e9b0d703bd6277fdc96f"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-agent/ready.json",
+      "bytes": 463,
+      "sha256": "4799ddd77a30f7de2a21528a4cc2d8d1625af056cc29b02386c1011f4ce46757"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-tool/launch.json",
+      "bytes": 866,
+      "sha256": "0dd0ccc76390ed77b15b43bd4fdd4e8b24dea3a0908147f2c0b3ad2b1fc4822b"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-tool/ready.json",
+      "bytes": 461,
+      "sha256": "286771ba9ebcad77beddb80a4bec757ffafc88d85c87658e0e4ee6b5570800e0"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-artifact/launch.json",
+      "bytes": 874,
+      "sha256": "5c394b5bfdf54f2a033078532a7b4c8f17fec8cb1d1102175d7f228e6a85cf67"
+    },
+    {
+      "path": ".tools/m3-source-projection-20261030/runtime-preparation/process-artifact/ready.json",
+      "bytes": 469,
+      "sha256": "e4f874c325c97c99e0d672a31aa5dab5d09fb51f747467c3fce9ddd8e3e3fd7c"
+    }
+  ]
+}
