@@ -6769,6 +6769,16 @@
             "title": "Position Key",
             "type": "string"
           },
+          "prior_input_equivalence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationPriorComparisonProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "publication_qualification": {
             "const": "not_issued",
             "default": "not_issued",
@@ -7526,6 +7536,151 @@
           "source_checksum"
         ],
         "title": "EvaluationObserverPackage",
+        "type": "object"
+      },
+      "EvaluationPriorComparisonCase": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "business_data_time": {
+            "format": "date-time",
+            "title": "Business Data Time",
+            "type": "string"
+          },
+          "business_input_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Business Input Checksum",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "closing_journal_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Closing Journal Sha256",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "opening_journal_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Opening Journal Sha256",
+            "type": "string"
+          },
+          "operation_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.:-]+$",
+            "title": "Operation Key",
+            "type": "string"
+          },
+          "record_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Record Checksum",
+            "type": "string"
+          },
+          "response_bytes": {
+            "maximum": 98304.0,
+            "minimum": 1.0,
+            "title": "Response Bytes",
+            "type": "integer"
+          },
+          "response_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Response Sha256",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "goal",
+          "observation_id",
+          "record_checksum",
+          "archive",
+          "evidence_id",
+          "response_sha256",
+          "response_bytes",
+          "opening_journal_sha256",
+          "closing_journal_sha256",
+          "operation_key",
+          "started_at",
+          "completed_at",
+          "business_data_time",
+          "business_input_checksum"
+        ],
+        "title": "EvaluationPriorComparisonCase",
+        "type": "object"
+      },
+      "EvaluationPriorComparisonProof": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationPriorComparisonCase"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Baseline",
+            "type": "array"
+          },
+          "candidate": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationPriorComparisonCase"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Candidate",
+            "type": "array"
+          },
+          "meaning": {
+            "const": "business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ",
+            "default": "business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ",
+            "title": "Meaning",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.prior-fault-equivalence.v1",
+            "default": "gridcrew.evaluation.prior-fault-equivalence.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verifier_checksum",
+          "baseline",
+          "candidate"
+        ],
+        "title": "EvaluationPriorComparisonProof",
         "type": "object"
       },
       "EvaluationRequestManifest": {

@@ -6,7 +6,8 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from gridcrew_contracts.assembly import Checksum, FrozenContract
+from gridcrew_contracts.assembly import Checksum, FrozenContract, PayloadReference
+from gridcrew_contracts.document_connector import OperationKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_adjudications import (
     AssertionKey,
@@ -60,6 +61,57 @@ class EvaluationRoundComparison(FrozenContract):
         return self
 
 
+class EvaluationPriorComparisonCase(FrozenContract):
+    case_id: CaseId
+    goal: PayloadReference
+    observation_id: UUID
+    record_checksum: Checksum
+    archive: PayloadReference
+    evidence_id: UUID
+    response_sha256: Checksum
+    response_bytes: Annotated[int, Field(strict=True, ge=1, le=98304)]
+    opening_journal_sha256: Checksum
+    closing_journal_sha256: Checksum
+    operation_key: OperationKey
+    started_at: AwareDatetime
+    completed_at: AwareDatetime
+    business_data_time: AwareDatetime
+    business_input_checksum: Checksum
+
+
+class EvaluationPriorComparisonProof(FrozenContract):
+    profile: Literal["gridcrew.evaluation.prior-fault-equivalence.v1"] = (
+        "gridcrew.evaluation.prior-fault-equivalence.v1"
+    )
+    meaning: Literal[
+        "business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ"
+    ] = "business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ"
+    verifier_checksum: Checksum
+    baseline: tuple[EvaluationPriorComparisonCase, ...] = Field(min_length=3, max_length=3)
+    candidate: tuple[EvaluationPriorComparisonCase, ...] = Field(min_length=3, max_length=3)
+
+    @model_validator(mode="after")
+    def independently_equivalent_cases(self) -> Self:
+        left = {v.case_id: v for v in self.baseline}
+        right = {v.case_id: v for v in self.candidate}
+        if (
+            len(left) != 3
+            or left.keys() != right.keys()
+            or any(
+                left[key].business_input_checksum != right[key].business_input_checksum
+                for key in left
+            )
+            or {v.observation_id for v in self.baseline}
+            & {v.observation_id for v in self.candidate}
+            or {v.archive.artifact_id for v in self.baseline}
+            & {v.archive.artifact_id for v in self.candidate}
+        ):
+            raise ValueError(
+                "Prior comparison requires three independently captured equivalent cases"
+            )
+        return self
+
+
 class EvaluationComparisonView(FrozenContract):
     employee_id: UUID
     position_key: PositionKey
@@ -80,6 +132,9 @@ class EvaluationComparisonView(FrozenContract):
     comparison_status: ComparisonStatus
     observed_at: AwareDatetime
     publication_qualification: Literal["not_issued"] = "not_issued"
+    prior_input_equivalence: EvaluationPriorComparisonProof | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def complete_pair(self) -> Self:

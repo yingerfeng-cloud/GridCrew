@@ -6,6 +6,7 @@ store; every physical GET still appends its original-format journal entry.
 """
 
 import hashlib
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -19,6 +20,7 @@ from gridcrew_testing.m3_documents import (
     REQUEST_KEY,
     VERSION,
     DocumentStore,
+    _unique_pairs,
 )
 from gridcrew_testing.m3_fences import admission_fenced
 
@@ -55,6 +57,9 @@ class FaultDocumentStoreV1(DocumentStore):
             raise ValueError("Fault source contains duplicate versions")
         self._faults: Mapping[tuple[str, int], FaultDocumentVersionV1] = MappingProxyType(by_key)
         super().__init__(root, create=create)
+
+    def import_preparation(self, source: Path) -> int:
+        return import_versioned_preparation(self, source)
 
     def read(self, request_key: str, key: str, version: int) -> tuple[int, dict[str, Any]]:
         fault = self._faults.get((key, version))
@@ -98,7 +103,7 @@ class FaultDocumentStoreV1(DocumentStore):
                             "checksum": document["checksum"],
                             "status": 503,
                             "error": "synthetic_document_unavailable",
-                            "data_time": observed,
+                            "data_time": document["data_time"],
                         },
                     )
             connection.execute(
@@ -108,3 +113,65 @@ class FaultDocumentStoreV1(DocumentStore):
                 (request_key, key, version, status, observed),
             )
             return status, body
+
+
+def import_versioned_preparation(store: DocumentStore, source: Path) -> int:
+    """The new fault fixture preserves explicit business time, never import/capture time."""
+    if not 1 <= source.stat().st_size <= 2_000_000:
+        raise ValueError("Fault source preparation exceeds its bound")
+    value = json.loads(source.read_bytes(), object_pairs_hook=_unique_pairs)
+    if (
+        not isinstance(value, dict)
+        or value.get("status") != "software_preparation_not_frozen_not_run"
+        or not isinstance(value.get("fixtures"), list)
+        or not 1 <= len(value["fixtures"]) <= 256
+    ):
+        raise ValueError("Explicit synthetic fault document preparation required")
+    rows = []
+    seen = set()
+    for item in value["fixtures"]:
+        if not isinstance(item, dict) or item.get("provenance") != "local_synthetic_preparation":
+            raise ValueError("Fault source accepts only explicit synthetic documents")
+        key, version, media, text, when = (
+            item.get(k)
+            for k in ("fixture_key", "version", "media_type", "content_utf8", "data_time")
+        )
+        if (
+            not isinstance(key, str)
+            or len(key) > 128
+            or KEY.fullmatch(key) is None
+            or type(version) is not int
+            or not 1 <= version <= 2147483647
+            or media not in {"text/plain", "application/json"}
+            or not isinstance(text, str)
+            or not isinstance(when, str)
+        ):
+            raise ValueError("Fault document identity, bytes or explicit business time invalid")
+        observed = datetime.fromisoformat(when)
+        if observed.tzinfo is None or observed.utcoffset() != UTC.utcoffset(observed):
+            raise ValueError("Fault document business time must be explicit UTC")
+        content = text.encode("utf-8")
+        checksum = hashlib.sha256(content).hexdigest()
+        if (
+            not 1 <= len(content) <= MAX_DOCUMENT_BYTES
+            or type(item.get("byte_length")) is not int
+            or len(content) != item["byte_length"]
+            or checksum != item.get("checksum")
+            or (key, version) in seen
+        ):
+            raise ValueError("Fault document bytes/version differ from preparation")
+        seen.add((key, version))
+        rows.append((key, version, media, content, checksum, when))
+    with store.connect() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        for row in rows:
+            previous = connection.execute(
+                "SELECT document_key,version,media_type,content,checksum,data_time "
+                "FROM documents WHERE document_key=? AND version=?",
+                row[:2],
+            ).fetchone()
+            if previous is None:
+                connection.execute("INSERT INTO documents VALUES (?,?,?,?,?,?)", row)
+            elif tuple(previous) != row:
+                raise ValueError("Immutable fault document differs; no time/content rewrite")
+    return len(rows)

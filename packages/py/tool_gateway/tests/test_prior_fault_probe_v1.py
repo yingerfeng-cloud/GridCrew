@@ -364,6 +364,7 @@ async def test_real_temporary_http_503_uses_original_credentials_resolver_and_jo
                         "content_utf8": content.decode(),
                         "byte_length": len(content),
                         "checksum": checksum,
+                        "data_time": "2026-10-31T00:00:00Z",
                     }
                 ],
             }

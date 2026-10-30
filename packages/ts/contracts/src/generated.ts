@@ -6135,6 +6135,7 @@ export interface components {
        * @enum {string}
        */
       position_key: "source_cite" | "file_verify" | "delivery_review";
+      prior_input_equivalence?: components["schemas"]["EvaluationPriorComparisonProof"] | null;
       /**
        * Publication Qualification
        * @default not_issued
@@ -6423,6 +6424,73 @@ export interface components {
       source_checksum: string;
       /** Version */
       version: string;
+    };
+    /** EvaluationPriorComparisonCase */
+    EvaluationPriorComparisonCase: {
+      archive: components["schemas"]["PayloadReference"];
+      /**
+       * Business Data Time
+       * Format: date-time
+       */
+      business_data_time: string;
+      /** Business Input Checksum */
+      business_input_checksum: string;
+      /** Case Id */
+      case_id: string;
+      /** Closing Journal Sha256 */
+      closing_journal_sha256: string;
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      goal: components["schemas"]["PayloadReference"];
+      /**
+       * Observation Id
+       * Format: uuid
+       */
+      observation_id: string;
+      /** Opening Journal Sha256 */
+      opening_journal_sha256: string;
+      /** Operation Key */
+      operation_key: string;
+      /** Record Checksum */
+      record_checksum: string;
+      /** Response Bytes */
+      response_bytes: number;
+      /** Response Sha256 */
+      response_sha256: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+    };
+    /** EvaluationPriorComparisonProof */
+    EvaluationPriorComparisonProof: {
+      /** Baseline */
+      baseline: components["schemas"]["EvaluationPriorComparisonCase"][];
+      /** Candidate */
+      candidate: components["schemas"]["EvaluationPriorComparisonCase"][];
+      /**
+       * Meaning
+       * @default business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ
+       * @constant
+       */
+      meaning: "business_inputs_equivalent_raw_envelopes_identities_and_capture_clocks_differ";
+      /**
+       * Profile
+       * @default gridcrew.evaluation.prior-fault-equivalence.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.prior-fault-equivalence.v1";
+      /** Verifier Checksum */
+      verifier_checksum: string;
     };
     /** EvaluationRequestManifest */
     EvaluationRequestManifest: {

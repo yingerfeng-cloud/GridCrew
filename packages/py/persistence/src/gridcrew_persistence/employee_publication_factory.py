@@ -10,6 +10,7 @@ from gridcrew_application.employee_publications import (
     EmployeePublicationAuthority,
     EmployeePublicationService,
 )
+from gridcrew_application.evaluation_comparison_inputs import ComparisonPriorInputsReader
 from gridcrew_application.evaluation_comparisons import CurrentEvaluationComparisonReader
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_observers import EvaluationRuleReader, pinned_evaluation_rules
@@ -22,6 +23,8 @@ from gridcrew_application.publication_funding import PublicationFundingService
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.registry_resolution import DeploymentCatalog
 from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
+from gridcrew_tool_gateway.registry_diagnostic_authority import RegistryDiagnosticAuthority
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
@@ -33,6 +36,7 @@ from gridcrew_persistence.evaluation_sources import SqlEvaluationSourceProofStor
 from gridcrew_persistence.evaluation_suites import SqlEvaluationSuiteStore
 from gridcrew_persistence.knowledge import SqlKnowledgeStore
 from gridcrew_persistence.platform import SqlPlatformStore
+from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_persistence.runtime_policies import SqlRuntimePolicyStore
@@ -122,7 +126,28 @@ class SqlPublicationComposition:
         return EmployeePublicationService(
             self.assembly,
             self.funding,
-            CurrentEvaluationComparisonReader(queries, suites, datasets),
+            CurrentEvaluationComparisonReader(
+                queries,
+                suites,
+                datasets,
+                input_proofs=ComparisonPriorInputsReader(
+                    results._artifacts,
+                    prior_fault_reader_from_engine(
+                        self.engine,
+                        GatewayPriorFaultSource(
+                            RegistryDiagnosticAuthority(
+                                self.authorization, self.registry, self.environments
+                            ),
+                            self.authorization,
+                            self.environments,
+                        ),
+                        self.authorization,
+                        results._artifacts,
+                        platform,
+                        self.environments,
+                    ),
+                ),
+            ),
             self.store,
             self.rules,
             allow_usage_based=self._usage_based,

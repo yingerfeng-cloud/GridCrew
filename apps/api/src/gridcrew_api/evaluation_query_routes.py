@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Query, Request, Response
 from gridcrew_application import AuthorizationSubject
+from gridcrew_application.evaluation_comparison_inputs import ComparisonPriorInputsReader
 from gridcrew_application.evaluation_comparisons import (
     CurrentEvaluationComparisonReader,
     EvaluationComparisonService,
@@ -134,7 +135,13 @@ def register_evaluation_query_routes(
         private(response)
         runtime = cast(EvaluationQueryRuntime, request.app.state.runtime)
         reader = CurrentEvaluationComparisonReader(
-            await service(request), runtime.evaluation_suites, runtime.evaluation_datasets
+            await service(request),
+            runtime.evaluation_suites,
+            runtime.evaluation_datasets,
+            input_proofs=ComparisonPriorInputsReader(
+                getattr(runtime, "artifacts", None),
+                getattr(runtime, "prior_fault_observations", None),
+            ),
         )
         return await EvaluationComparisonService(reader).compare(
             subject, baseline_run_id, baseline_result_id, run_id, result_id

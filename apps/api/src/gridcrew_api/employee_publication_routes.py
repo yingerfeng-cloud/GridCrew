@@ -12,6 +12,7 @@ from gridcrew_application.employee_publications import (
     EmployeePublicationService,
     StoredPublicationOperation,
 )
+from gridcrew_application.evaluation_comparison_inputs import ComparisonPriorInputsReader
 from gridcrew_application.evaluation_comparisons import CurrentEvaluationComparisonReader
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
@@ -84,6 +85,10 @@ async def publication_service(runtime: EmployeePublicationRuntime) -> EmployeePu
             await runtime.evaluation_read_queries(),
             runtime.evaluation_suites,
             runtime.evaluation_datasets,
+            input_proofs=ComparisonPriorInputsReader(
+                getattr(runtime, "artifacts", None),
+                getattr(runtime, "prior_fault_observations", None),
+            ),
         ),
         SqlEmployeePublications.from_engine(
             runtime.engine,

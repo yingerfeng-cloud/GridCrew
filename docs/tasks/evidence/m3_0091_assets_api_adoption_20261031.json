@@ -1,0 +1,117 @@
+{
+  "status": "original_database_adopted_temporary_assets_api_live",
+  "source_sha256": "7eb0a54624a74acb71e7440151a1e6ab597c8559b1bc1d9941e797ebd61382c1",
+  "commit": "f243ed460a2b507f86fd23212cbb1101bb04cf10",
+  "database_head": "0091_m3_prior_fault_inputs",
+  "actual_upgrade_attempts": 1,
+  "old_business_tables_preserved": 138,
+  "protected_budget_dispatch_tables_preserved": 13,
+  "old_unknown_and_holds_preserved": true,
+  "old_roles_stopped": {
+    "api": 63825,
+    "agent": 64174,
+    "tool": 63694,
+    "artifact": 63763
+  },
+  "seven_original_services_unchanged": true,
+  "protected_frontend_and_source_window7_unchanged": true,
+  "api_assets": {
+    "pid": 94034,
+    "uid": 501,
+    "session": 34979,
+    "endpoint": "http://127.0.0.1:36556",
+    "models_enabled": false,
+    "paid_calls_enabled": false,
+    "egress": "deny",
+    "full_m3_ready": false,
+    "status": "stopped_after_eight_registry_writes",
+    "live_now": false
+  },
+  "new_models_or_tasks_or_runs": 0,
+  "suite_or_prior_capture_created": false,
+  "other_workers_and_dispatcher_stopped": true,
+  "remaining": [
+    "four bounded candidate replacements and actual scope readbacks",
+    "V3 verified comparison equivalence plus stable fault document data_time patch in isolated source",
+    "bind and capture actual OIDC/S3 fault sources",
+    "final source runtime and two bounded bootstrap requests",
+    "ordinary owned source window for new Run",
+    "full720/version lifecycle/browser/recovery/S7; S8 separately authorized"
+  ],
+  "evidence_files": [
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/adoption-plan.json",
+      "sha256": "db5be6ad353c21327720ce914f980718d48032d8b6d064a0051fa5116264363e"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/quiesce-1/result.json",
+      "sha256": "e20d5d1e0840a414b9a92e9c9009db94324ad48e6c7192e347b6cdff30d6a676"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/migration-1/before.json",
+      "sha256": "dbc5df5a19414971ccd9343444e33a8bd8fcdb8459db47779a126da71872e0e7"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/migration-1/after.json",
+      "sha256": "538e4c302ba0fb823f7aa95c87bc03f566053a9cf3f2f62953d52ab61ce10895"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/migration-1/result.json",
+      "sha256": "df885f297a725262c1abd833405e8d10fb65ddb9efdc05ec789b5d462a11b748"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/process-api-assets/launch.json",
+      "sha256": "f5044cd7a5e0dd2eb49b1781357c252b7eb49ade94db0b60c7d1ec318c434277"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/process-api-assets/ready.json",
+      "sha256": "2332f0a73fa0aca6ed236790d885eb8a858f8cab25648892d9c332c3715a3a93"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/assets/registry-execution-1/summary.json",
+      "sha256": "03351671b07eca4b903486210199295d3f3c1b218ce61c33ee38ee3d3db51fbc"
+    },
+    {
+      "path": ".tools/m3-live-prior-20261031/runtime-adoption/process-api-assets/stopped.json",
+      "sha256": "674cfb30d0a0f13a86fc3ba6968248dd245ae595376a42d9bc5d43552b492376"
+    }
+  ],
+  "registry_phase": {
+    "status": "metadata_registered_readback_verified_no_execution",
+    "business_POSTs": 8,
+    "actual_GETs": 16,
+    "OIDC_session_revoked": true,
+    "model_calls": 0,
+    "Task_starts": 0,
+    "Suite_writes": 0,
+    "IAM_writes": 0,
+    "budget_writes": 0,
+    "actual_refs": {
+      "file-tool-v3": {
+        "object_id": "ad0940c1-6b3a-4fa2-97b8-803e987c8b8d",
+        "version": 1,
+        "checksum": "68b3c3fb5a66e0bd6495cf2ada86fc0758d406273db48346486e5b62e422bf6f"
+      },
+      "file-skill-v3": {
+        "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+        "version": 1,
+        "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e"
+      },
+      "prior-fault-probe-v1": {
+        "object_id": "28b74fe9-b5f7-4553-abc7-f5e8d57a7b46",
+        "version": 1,
+        "checksum": "1f24a47b387246085ec1968cc26cfa2484625f26ed7e20be9f271e8a64f022f6"
+      },
+      "cite_append": {
+        "object_id": "b396c200-53bf-462c-a571-5a839db16acc",
+        "version": 3,
+        "checksum": "d08a2ee4e9a6727776654a792184f02da838729970e1183a3f67dcea93985c54"
+      },
+      "prompt_append": {
+        "object_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+        "version": 19,
+        "checksum": "1d52f2fd521064b49a7a6463e0ff7411227e36143010fc7fb9f7749a02b3fe07"
+      }
+    }
+  }
+}

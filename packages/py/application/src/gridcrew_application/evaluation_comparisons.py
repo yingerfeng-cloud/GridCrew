@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal, localcontext
 from typing import Literal, Protocol
@@ -15,6 +15,7 @@ from gridcrew_contracts.evaluation_comparisons import (
     EvaluationCaseComparison,
     EvaluationComparisonSide,
     EvaluationComparisonView,
+    EvaluationPriorComparisonProof,
     EvaluationRoundComparison,
 )
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
@@ -23,6 +24,13 @@ from gridcrew_contracts.evaluation_suites import EvaluationSuiteVersionView
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_comparison_inputs import (
+    CheckedComparisonPriorInputs,
+    ComparisonPriorInputsReader,
+    checked_comparison_cases,
+    comparison_input_verifier_checksum,
+    needs_prior_comparison,
+)
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
 from gridcrew_application.evaluation_queries import (
     EvaluationQueryService,
@@ -59,8 +67,18 @@ class CurrentEvaluationComparisonReader:
         queries: EvaluationQueryService,
         suites: EvaluationSuiteService,
         datasets: EvaluationDatasetService,
+        *,
+        input_proofs: ComparisonPriorInputsReader | None = None,
     ) -> None:
+        self.input_proofs = input_proofs
         self.queries, self.suites, self.datasets = queries, suites, datasets
+
+    async def read_comparison_inputs(
+        self, subject: AuthorizationSubject, source: "ComparisonSources"
+    ) -> CheckedComparisonPriorInputs:
+        if self.input_proofs is None:
+            raise InvalidMutation("V3 comparison requires its current authorized input reader")
+        return await self.input_proofs.read(subject, source.run, source.dataset)
 
     async def run(self, subject: AuthorizationSubject, identity: UUID) -> EvaluationRunReadRecord:
         return await self.queries.queries._read(subject, identity)
@@ -95,6 +113,7 @@ class ComparisonSources:
     candidate: AssemblyCandidateHistoryView
     suite: EvaluationSuiteVersionView
     dataset: EvaluationDatasetVersionView
+    prior_inputs: CheckedComparisonPriorInputs | None = None
 
 
 def conditions(source: ComparisonSources) -> tuple[str, str, str]:
@@ -166,15 +185,27 @@ def conditions(source: ComparisonSources) -> tuple[str, str, str]:
     }
     if r.runtime_bindings is not None:
         suite["runtime_bindings"] = r.runtime_bindings.model_dump(mode="json")
+    prior_cases = {
+        v.case_id: v for v in checked_comparison_cases(source.run, d, source.prior_inputs)
+    }
     inputs = [
         {
             "case_id": v.case_id,
-            "goal_checksum": v.goal_input.checksum,
+            "goal_checksum": prior_cases[v.case_id].business_input_checksum
+            if v.case_id in prior_cases
+            else v.goal_input.checksum,
             "source_checksums": [ref.checksum for ref in v.sources],
         }
         for v in sorted(r.cases, key=lambda v: v.case_id)
     ]
-    return dataset_checksum, payload_checksum(suite), payload_checksum(inputs)
+    input_identity = (
+        payload_checksum(
+            {"profile": "gridcrew.evaluation.prior-fault-equivalence.v1", "cases": inputs}
+        )
+        if prior_cases
+        else payload_checksum(inputs)
+    )
+    return dataset_checksum, payload_checksum(suite), input_identity
 
 
 def money_delta(a: Decimal | None, b: Decimal | None) -> Decimal | None:
@@ -349,6 +380,17 @@ def compare_original_results(
         ),
         comparison_status=status,
         observed_at=datetime.now(UTC),
+        prior_input_equivalence=EvaluationPriorComparisonProof(
+            verifier_checksum=comparison_input_verifier_checksum(),
+            baseline=checked_comparison_cases(
+                baseline.run, baseline.dataset, baseline.prior_inputs
+            ),
+            candidate=checked_comparison_cases(
+                candidate.run, candidate.dataset, candidate.prior_inputs
+            ),
+        )
+        if needs_prior_comparison(baseline.dataset)
+        else None,
     )
 
 
@@ -365,12 +407,21 @@ class EvaluationComparisonService:
     async def _sources(self, subject: AuthorizationSubject, run_id: UUID) -> ComparisonSources:
         record = await self.reader.run(subject, run_id)
         r = record.snapshot
-        return ComparisonSources(
+        source = ComparisonSources(
             record,
             await self.reader.candidate(subject, r.candidate.object_id),
             await self.reader.suite(subject, r.suite_id, r.suite_version),
             await self.reader.dataset(subject, r.dataset.dataset_id, r.dataset.version),
         )
+        if needs_prior_comparison(source.dataset):
+            resolver = getattr(self.reader, "read_comparison_inputs", None)
+            if not callable(resolver):
+                raise InvalidMutation("V3 comparison has no independent prior input authority")
+            proof = await resolver(subject, source)
+            if not isinstance(proof, CheckedComparisonPriorInputs):
+                raise InvalidMutation("V3 comparison reader returned an unverified report label")
+            source = replace(source, prior_inputs=proof)
+        return source
 
     async def compare(
         self,
