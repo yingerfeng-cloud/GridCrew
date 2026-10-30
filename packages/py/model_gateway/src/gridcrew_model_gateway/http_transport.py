@@ -4,7 +4,10 @@ import asyncio
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
+from time import monotonic
+from typing import Literal
 
 import httpx
 from gridcrew_contracts.gateways import ModelCallRequest
@@ -23,6 +26,9 @@ from gridcrew_contracts.model_sending import (
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 MAX_RESPONSE_BYTES = 262144
+ModelTimeoutKind = Literal["connect", "pool", "read", "write", "overall", "other"]
+ModelTimeoutPhase = Literal["initializing", "request", "headers", "body"]
+ModelTimeoutObserver = Callable[[ModelTimeoutKind, ModelTimeoutPhase, float, float, float], None]
 
 
 class ModelTransportInputError(ValueError):
@@ -206,11 +212,13 @@ class HttpModelTransport:
         transport: httpx.AsyncBaseTransport | None = None,
         estimated_inputs_enabled: bool = False,
         openai_proxy_url: str | None = None,
+        observer: ModelTimeoutObserver | None = None,
     ) -> None:
         # Injection is for adapter tests only; production owns its non-retrying TLS transport.
         self._transport = transport
         self._estimated_inputs_enabled = estimated_inputs_enabled
         self._openai_proxy_url = validate_openai_proxy_url(openai_proxy_url)
+        self._observer = observer
 
     def validate(self, prepared: PreparedModelExchange | PreparedEstimatedModelExchange) -> None:
         _body(prepared, estimated_inputs_enabled=self._estimated_inputs_enabled)
@@ -277,17 +285,22 @@ class HttpModelTransport:
         if remaining <= 0:
             raise ModelTransportInputError("bounded_current_request_required")
         failure = "connection_lost"
+        connect_cap = min(5.0, remaining)
+        phase: ModelTimeoutPhase = "initializing"
+        started = monotonic()
+        timeout = asyncio.timeout(remaining)
         try:
-            async with asyncio.timeout(remaining):
+            async with timeout:
                 async with httpx.AsyncClient(
                     transport=self._transport
                     or create_model_http_transport(
                         prepared.target.provider_profile, self._openai_proxy_url
                     ),
-                    timeout=httpx.Timeout(remaining, connect=min(5.0, remaining)),
+                    timeout=httpx.Timeout(remaining, connect=connect_cap),
                     follow_redirects=False,
                     trust_env=False,
                 ) as client:
+                    phase = "request"
                     async with client.stream(
                         "POST",
                         prepared.target.base_url + "/chat/completions",
@@ -299,6 +312,7 @@ class HttpModelTransport:
                         },
                         content=body,
                     ) as response:
+                        phase = "headers"
                         length = response.headers.get("content-length")
                         if (
                             response.headers.get("content-encoding", "identity").lower()
@@ -315,6 +329,7 @@ class HttpModelTransport:
                         ):
                             raise _ResponseRejected
                         raw = bytearray()
+                        phase = "body"
                         async for chunk in response.aiter_raw(chunk_size=8192):
                             if len(raw) + len(chunk) > MAX_RESPONSE_BYTES:
                                 raise _ResponseRejected
@@ -338,8 +353,27 @@ class HttpModelTransport:
                             ),
                             bytes(raw),
                         )
-        except (TimeoutError, httpx.TimeoutException):
+        except (TimeoutError, httpx.TimeoutException) as error:
             failure = "timeout"
+            kind: ModelTimeoutKind = "other"
+            if timeout.expired():
+                kind = "overall"
+            elif isinstance(error, httpx.ConnectTimeout):
+                kind = "connect"
+            elif isinstance(error, httpx.PoolTimeout):
+                kind = "pool"
+            elif isinstance(error, httpx.ReadTimeout):
+                kind = "read"
+            elif isinstance(error, httpx.WriteTimeout):
+                kind = "write"
+            if self._observer is not None:
+                try:
+                    self._observer(
+                        kind, phase, remaining, connect_cap, max(0.0, monotonic() - started)
+                    )
+                except BaseException:  # noqa: S110 -- passive observer must not replace the result.
+                    # Passive diagnostics cannot replace a timeout result or cancel business work.
+                    pass
         except _ResponseRejected:
             failure = "response_rejected"
         except httpx.HTTPError:

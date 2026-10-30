@@ -21,7 +21,7 @@ from gridcrew_model_gateway.http_transport import (
     encode_chat_payload,
 )
 from gridcrew_model_gateway.input_estimates import encode_estimated_chat_payload
-from gridcrew_observability.model import ModelTelemetry
+from gridcrew_observability.model import ModelTelemetry, observe_model_timeout
 from gridcrew_persistence.model_observations import ObservationBlobs
 from gridcrew_worker_agent import factory
 from gridcrew_worker_agent.model_calibration import calibration_runtime
@@ -254,6 +254,7 @@ async def test_default_and_reference_factory_both_pass_the_same_inventory_route(
             transport = transport._transport
         assert transport._openai_proxy_url == PROXY
         assert transport._estimated_inputs_enabled is reference
+        assert transport._observer is (observe_model_timeout if observed else None)
         assert fixture.posts == 0 and not fixture.evidence
     finally:
         await fixture.http.aclose()

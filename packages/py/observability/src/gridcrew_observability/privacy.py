@@ -124,6 +124,10 @@ _ENUMS = {
     ),
     "gridcrew.activity.outcome": frozenset({"completed", "failed", "cancelled"}),
     "gridcrew.model.provider": frozenset({"bailian", "ark", "openai"}),
+    "gridcrew.model.timeout.kind": frozenset(
+        {"connect", "pool", "read", "write", "overall", "other"}
+    ),
+    "gridcrew.model.timeout.phase": frozenset({"initializing", "request", "headers", "body"}),
     "gridcrew.model.budget.account_kind": frozenset({"total", "daily", "round", "task"}),
     "gridcrew.model.budget.settlement_kind": frozenset({"primary", "additional"}),
     "gridcrew.model.outcome": frozenset(
@@ -139,6 +143,11 @@ _ENUMS = {
     ),
     "gridcrew.trace.context": frozenset({"persisted", "legacy_or_invalid"}),
     "result": frozenset({"success", "failure", "client_error", "server_error"}),
+}
+_MODEL_TIMEOUT_SECONDS = {
+    "gridcrew.model.timeout.window_seconds": 60,
+    "gridcrew.model.timeout.connect_cap_seconds": 5,
+    "gridcrew.model.timeout.elapsed_seconds": 1e12,
 }
 _COUNTS = frozenset(
     {
@@ -414,6 +423,14 @@ def safe_attributes(values: Mapping[str, AttributeValue] | None) -> dict[str, At
             result[name] = value
         elif name == "operation" and isinstance(value, str) and value in ACTIVITY_OPERATIONS:
             result[name] = value
+        elif name in _MODEL_TIMEOUT_SECONDS and type(value) in {int, float}:
+            if (
+                isinstance(value, (int, float))
+                and math.isfinite(value)
+                and 0 <= value <= _MODEL_TIMEOUT_SECONDS[name]
+                and (value > 0 or name.endswith("elapsed_seconds"))
+            ):
+                result[name] = value
         elif name in _COUNTS and type(value) in {int, float}:
             if isinstance(value, (int, float)) and 0 <= value <= 1e12 and math.isfinite(value):
                 result[name] = value

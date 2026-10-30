@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "milestone": "M3-S5",
+  "status": "original_Run_model_unknown_stopped_not_qualified",
+  "goal_status": "active",
+  "source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
+  "run_id": "49a47311-2a65-5d71-bf0a-3cc1c4ebbef5",
+  "observed_at": "2026-10-30T16:27:08.578229+00:00",
+  "assigned_tasks": 180,
+  "start_dispatch": {
+    "acknowledged": 163,
+    "pending": 17
+  },
+  "native_close": {
+    "cancelled": 3,
+    "completed": 43,
+    "failed": 117,
+    "not_started": 17
+  },
+  "all_started_native_closed": true,
+  "persisted_case_scores": 0,
+  "actual_evaluation_model_unknown": true,
+  "unknown_call": {
+    "call_id": "d4d67474-985d-4fba-ba6c-33cdc4eeddad",
+    "operation_id": "462c19bf-d3cc-5852-a391-2c296d380e45",
+    "call_state": "unknown",
+    "attempt_count": 1,
+    "deadline": "2026-10-30 16:27:26.626731+00:00",
+    "created_at": "2026-10-30 16:22:28.575983+00:00",
+    "round_number": 1,
+    "case_id": "file_verify-S03",
+    "task_id": "3e9d893b-1580-5475-9f8b-6f69076793a5",
+    "operation_state": "claimed",
+    "matching_attempt": 1,
+    "attempt_state": "unknown",
+    "target_key": "openai.global.terra61.v1",
+    "sent_at": "2026-10-30 16:22:30.977821+00:00"
+  },
+  "original_unknown_receipt": {
+    "id": "c2933fa2-2ece-4535-bed6-acdd3bf2003f",
+    "call_id": "d4d67474-985d-4fba-ba6c-33cdc4eeddad",
+    "attempt_number": 1,
+    "checksum": "b02aa4125489033e0e5a99acdb400224194b8d8da37eccd050843f30c10b8f33",
+    "created_at": "2026-10-30 16:22:36.696046+00:00",
+    "outcome": "unknown",
+    "error": {
+      "category": "outcome_unknown",
+      "reason_code": "model.timeout"
+    },
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "cached_input_tokens": null,
+      "reasoning_output_tokens": null
+    },
+    "cost_status": "unknown",
+    "actual_model": null,
+    "provider_key": "openai_global_chat_v1",
+    "sent_at": "2026-10-30T16:22:30.977821Z",
+    "received_at": null,
+    "response_reference_present": false,
+    "evidence_ids": [
+      "7ba82080-7cb3-59ab-bc08-2de857d5c4be"
+    ]
+  },
+  "timeout_observation": {
+    "request_remaining_seconds": 294.99453,
+    "native_start_remaining_seconds": 85.023643,
+    "native_schedule_remaining_seconds": 175.021278,
+    "transport_seconds": 60,
+    "connect_cap_seconds": 5,
+    "read_write_pool_timeout_seconds": 60
+  },
+  "old_timeout_subtype_recoverable": false,
+  "old_provider_acceptance_or_no_charge_proven": false,
+  "dispatcher": {
+    "pid": 64819,
+    "exec_session": 45203,
+    "signal": "SIGINT_once",
+    "terminal_exit_code": 0,
+    "terminal_at_UTC": "2026-10-30T16:32:57Z",
+    "terminal_exit_source": "original exec session tool completion, not a process absence inference"
+  },
+  "unstarted_tasks_resent": false,
+  "unknown_holds_released": false,
+  "original_Run_rebuilt": false,
+  "source_window_7_still_preserved": true,
+  "TLS_probe": {
+    "samples": 3,
+    "TLS_ready": 3,
+    "API_requests": 0,
+    "model_requests": 0,
+    "credentials_read_or_sent": false,
+    "old_unknown_reclassified": false
+  },
+  "formal_manual_closures": 3,
+  "all_manual_command_POSTs_once": true,
+  "new_input_revisions": 0,
+  "qualification_claimed": false,
+  "prior_observation_record": "docs/tasks/evidence/m3_run49a_observation_20261030.json",
+  "originals": [
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full-run-observations/20261030T162708.578229Z-501fd165/summary.json",
+      "bytes": 2109,
+      "sha256": "1e3084e878d1024a134c2b136ad43f416c1f8839183e2e60a89fb7900d193e9c"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full-run-observations/20261030T162708.578229Z-501fd165/database-counts.json",
+      "bytes": 2087,
+      "sha256": "d973bf62f8cce723d46815122bf7bf257fca13ee53fc195154f3ac187160cf69"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/model-unknown-stop-1/result.json",
+      "bytes": 3511,
+      "sha256": "632f2c2ac2c1be141a666394906ddec7ab87295075a95a145ac5906ea4a20cab"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/model-unknown-stop-1/timeout-detail/conclusion.json",
+      "bytes": 3683,
+      "sha256": "ee0662afb794c9bcc9327a0c7285228761e26c10801126fc4ae85ac12567db82"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full180/unknown-stop-1/signal.json",
+      "bytes": 938,
+      "sha256": "d444af4c23a99230ae4c6dee242a25207cea2e0cd577041608df4751bcf75805"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/formal-wait-closures/r1-file_verify-S01-cancel-readback-1/result.json",
+      "bytes": 509,
+      "sha256": "f65fc39ddc0008b16e6e384b5293aa38a175199a82fecf27e0e895975f9aa386"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/formal-wait-closures/r2-source_cite-S05-mismatch-cancel-1/final-readback-result.json",
+      "bytes": 1034,
+      "sha256": "7d2d0d551d10562e4e5e707fcefe7f3dc0193b874bb8e25042b596c90fe87f45"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/tls-probe-1.json",
+      "bytes": 1781,
+      "sha256": "555cc365dad9d9e4f33c70d1015abe91d1b1315d4ac592ba646e989bf10de603"
+    },
+    {
+      "path": ".tools/m3-output-dag-repair-20261030/closed.json",
+      "bytes": 3964,
+      "sha256": "541177f15c9a187f76148889c56d45004f669935f8e1664bf426241ab816a34f"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-close-1/result.json",
+      "bytes": 354,
+      "sha256": "d596ba4ba282e2912313f935211e981818e2eb7a212b6dca1caf0a175c3def31"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-close-1/readonly-reconciliation.json",
+      "bytes": 2973,
+      "sha256": "1d43c5dbea44c8134c84f705b6f8153322c0d1a42607e6f16b2e7fa55b9f3b82"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-close-1/history-readonly.json",
+      "bytes": 1814315,
+      "sha256": "34d11c464df1f4f7f02ef3241277c581ba80b4f098b1e91230d4841e4fc1fd97"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-chain-close-1/result.json",
+      "bytes": 729,
+      "sha256": "6a0e7c0be28767562dc64a797400f336efb8ae6fc19b063999510f2b677f1122"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-chain-close-1/verified-native-chain.json",
+      "bytes": 394,
+      "sha256": "01a567ad0a0843d8a617973983a74c7d1349687a8ff5aa0c0682efd0b564969b"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-chain-close-1/before.json",
+      "bytes": 2381,
+      "sha256": "312df3cc07dc0f2eb28adcb9dc894005c6bc3ba2512eb0debeb3c90ba39e86ae"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-chain-close-1/after.json",
+      "bytes": 2381,
+      "sha256": "312df3cc07dc0f2eb28adcb9dc894005c6bc3ba2512eb0debeb3c90ba39e86ae"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/original-collector-chain-close-1/history-after.json",
+      "bytes": 318915,
+      "sha256": "c22abaaf70f627e4f910eeb44211d3f6b0a0c0f7af4c90410669e8beca1e6b2c"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/result.json",
+      "bytes": 11108,
+      "sha256": "71c525625dea34febaddb84b7b255762d99100b182437228116358c6e40c716a"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/model-timeout-observation.patch",
+      "bytes": 31849,
+      "sha256": "d93aac91d0174129bd16bdce7bcc2bf38ede7681929610020f840526d8a70f23"
+    },
+    {
+      "path": ".tools/m3-model-timeout-observation-20261031/root-adoption.xml",
+      "bytes": 12600,
+      "sha256": "c62bc7fe8123915888d9b391afb9a891c11968707bcff44797cd8a9d63366d98"
+    }
+  ],
+  "collector_status_at_progress_snapshot": "running",
+  "collector_current_status": "cancelled",
+  "collector_close": {
+    "status": "original_unknown_collector_CANCELED_protected_facts_unchanged",
+    "run_id": "49a47311-2a65-5d71-bf0a-3cc1c4ebbef5",
+    "native_run_id": "c02025e7-c85e-4bd1-95f7-1af98317f5e5",
+    "model_requests": 0,
+    "Task_starts": 0,
+    "Task_cancels": 0,
+    "business_POSTs": 0,
+    "database_writes": 0,
+    "native_cancel_requests": 1,
+    "unknown_holds_released": false,
+    "qualification_claimed": false,
+    "first_native_run_id": "01a18d47-cc6c-7854-9498-770cbe1fd9e5",
+    "native_status": "CANCELED",
+    "native_running": 0,
+    "all_protected_tables_unchanged": true,
+    "history_events": 495,
+    "history_sha256": "c22abaaf70f627e4f910eeb44211d3f6b0a0c0f7af4c90410669e8beca1e6b2c",
+    "finished_at": "2026-10-30 17:30:10.837598+00:00"
+  },
+  "adopted_code_source_sha256": "130d95bbc250738544dacb5b5724dc1a0d19c9fd1159a7de4871cb4bccf7c0c9",
+  "active_runtime_source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
+  "active_runtime_changed": false,
+  "software_validation": {
+    "isolated_combined_passed": 280,
+    "isolated_combined_skipped": 0,
+    "root_adoption_passed": 74,
+    "root_adoption_skipped": 0,
+    "scope": "timeout observation only; not runtime latency, actual model or M3 qualification"
+  },
+  "preparation_failures_retained": [
+    "offline helper initially imported nonexistent temporal_payloads; corrected to existing gridcrew_temporal_workflows before any external I/O",
+    "first native close check stopped before any cancel because original acknowledged Run CONTINUED_AS_NEW; actual linked current Run then verified and canceled once",
+    "root metadata check first used system Python lacking PyYAML; repeated with existing project venv; no product or external I/O occurred in failed metadata check"
+  ]
+}

@@ -6,10 +6,13 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
+from math import isfinite
 from time import monotonic
 from typing import Literal
 
+from opentelemetry import trace
 from opentelemetry.metrics import Meter
+from opentelemetry.sdk.trace import Span as RecordingSpan
 from opentelemetry.trace import Span, SpanKind, Status, StatusCode, Tracer
 
 from gridcrew_observability.privacy import safe_attributes
@@ -40,6 +43,52 @@ EXCHANGE_OUTCOMES = frozenset(
 )
 TOKEN_KINDS: tuple[TokenKind, ...] = ("input", "output", "cached_input", "reasoning_output")
 logger = get_logger(__name__)
+
+
+def observe_model_timeout(
+    kind: str,
+    phase: str,
+    window_seconds: float,
+    connect_cap_seconds: float,
+    elapsed_seconds: float,
+) -> None:
+    """Attach bounded local facts to the existing exchange span; never affect a send."""
+    try:
+        if kind not in {"connect", "pool", "read", "write", "overall", "other"} or phase not in {
+            "initializing",
+            "request",
+            "headers",
+            "body",
+        }:
+            return
+        numbers = (window_seconds, connect_cap_seconds, elapsed_seconds)
+        if any(type(value) not in {int, float} or not isfinite(value) for value in numbers):
+            return
+        if not (
+            0 < window_seconds <= 60
+            and 0 < connect_cap_seconds <= min(5, window_seconds)
+            and 0 <= elapsed_seconds <= 1e12
+        ):
+            return
+        span = trace.get_current_span()
+        if not isinstance(span, RecordingSpan) or not span.is_recording():
+            return
+        if span.name != "gridcrew.model.exchange":
+            return
+        span.set_attributes(
+            safe_attributes(
+                {
+                    "gridcrew.model.timeout.kind": kind,
+                    "gridcrew.model.timeout.phase": phase,
+                    "gridcrew.model.timeout.window_seconds": window_seconds,
+                    "gridcrew.model.timeout.connect_cap_seconds": connect_cap_seconds,
+                    "gridcrew.model.timeout.elapsed_seconds": elapsed_seconds,
+                }
+            )
+        )
+    except BaseException:
+        # Even cancellation-shaped observer faults cannot replace the original result.
+        return
 
 
 @dataclass(slots=True)

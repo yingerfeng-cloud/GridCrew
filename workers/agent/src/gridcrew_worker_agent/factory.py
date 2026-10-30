@@ -49,7 +49,7 @@ from gridcrew_model_gateway.transport_receipt import (
     normalize_transport_receipt,
 )
 from gridcrew_object_store import S3ObjectStore
-from gridcrew_observability.model import ModelTelemetry
+from gridcrew_observability.model import ModelTelemetry, observe_model_timeout
 from gridcrew_persistence import (
     SqlArtifactStore,
     SqlAuthorizationReader,
@@ -388,7 +388,13 @@ def _compose_cognitive_activities(
         usage_limits=usage_limits,
     )
     proxy_url = bindings.inventory.openai_proxy_url
-    if proxy_url is None:
+    if telemetry is not None:
+        transport = HttpModelTransport(
+            estimated_inputs_enabled=reference_inputs,
+            openai_proxy_url=proxy_url,
+            observer=observe_model_timeout,
+        )
+    elif proxy_url is None:
         transport = (
             HttpModelTransport(estimated_inputs_enabled=True)
             if reference_inputs
