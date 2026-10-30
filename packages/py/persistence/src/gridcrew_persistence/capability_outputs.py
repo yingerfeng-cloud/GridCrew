@@ -125,6 +125,14 @@ class _RecordedTool:
         return self.output
 
 
+@dataclass(frozen=True, slots=True)
+class CheckedCapabilityOutputs:
+    """One completed graph read, including both source and final authority checks."""
+
+    source: CheckedTaskAgentStep = field(repr=False)
+    values: dict[str, FrozenContract] = field(repr=False)
+
+
 @dataclass
 class _Read:
     request: TaskAgentStepRequest
@@ -564,6 +572,9 @@ class SqlTaskCapabilityOutputs:
     async def read(self, request: TaskAgentStepRequest) -> dict[str, FrozenContract]:
         return await self._read(request)
 
+    async def checked_read(self, request: TaskAgentStepRequest) -> CheckedCapabilityOutputs:
+        return await self._checked_read(request)
+
     async def read_result(
         self,
         request: TaskAgentStepRequest | TaskAgentNestedToolRequest,
@@ -631,6 +642,16 @@ class SqlTaskCapabilityOutputs:
         _source: Callable[[TaskAgentStepRequest], Awaitable[CheckedTaskAgentStep]] | None = None,
         _states: list[_Read] | None = None,
     ) -> dict[str, FrozenContract]:
+        return (await self._checked_read(request, current, _source=_source, _states=_states)).values
+
+    async def _checked_read(
+        self,
+        request: TaskAgentStepRequest,
+        current: tuple[TaskAgentReceipt, TaskAgentNestedToolRequest | None] | None = None,
+        *,
+        _source: Callable[[TaskAgentStepRequest], Awaitable[CheckedTaskAgentStep]] | None = None,
+        _states: list[_Read] | None = None,
+    ) -> CheckedCapabilityOutputs:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             context = await self._registrations._authorize(session, request)
@@ -708,7 +729,7 @@ class SqlTaskCapabilityOutputs:
             )
             if _states is not None:
                 _states.append(state)
-        return outputs
+        return CheckedCapabilityOutputs(source, outputs)
 
     async def _recheck_state(self, session: AsyncSession, state: _Read) -> None:
         request, subject = state.request, state.subject

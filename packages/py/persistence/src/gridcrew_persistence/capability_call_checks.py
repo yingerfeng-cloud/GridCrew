@@ -82,10 +82,23 @@ class SqlCapabilityCallChecks:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             await self._registrations._authorize(session, request)
-        source = await self._registrations._source.read(request)
         # A plan dependency is not proof that a receipt/output was actually produced.
         prior = {}
-        if request.dependencies or request.step.depends_on:
+        needs_outputs = bool(request.dependencies or request.step.depends_on)
+        shared_source = (
+            needs_outputs
+            and self._outputs is not None
+            and self._outputs._registrations._source is self._registrations._source
+        )
+        if shared_source:
+            assert self._outputs is not None
+            checked_outputs = await self._outputs.checked_read(request)
+            if self._outputs._registrations._source is not self._registrations._source:
+                raise InvalidMutation("Capability output source binding changed during read")
+            source, prior = checked_outputs.source, checked_outputs.values
+        else:
+            source = await self._registrations._source.read(request)
+        if needs_outputs and not shared_source:
             if self._outputs is None:
                 raise InvalidMutation(
                     "Capability dependencies require persisted output and receipt proof"
@@ -94,12 +107,24 @@ class SqlCapabilityCallChecks:
         parameters = source.decision.materialize(request.step.step_key, prior)
         async with self._sessions() as session:
             first = await self._current(session, request, parameters)
-        again = await self._registrations._source.read(request)
+        if request.dependencies and shared_source:
+            assert self._outputs is not None
+            if self._outputs._registrations._source is not self._registrations._source:
+                raise InvalidMutation("Capability output source binding changed during validation")
+            final_outputs = await self._outputs.checked_read(request)
+            if self._outputs._registrations._source is not self._registrations._source:
+                raise InvalidMutation("Capability output source binding changed during read")
+            again = final_outputs.source
+        else:
+            again = await self._registrations._source.read(request)
         if again != source:
             raise InvalidMutation("Capability source changed during call validation")
         if request.dependencies:
             assert self._outputs is not None
-            if await self._outputs.read(request) != prior:
+            final_prior = (
+                final_outputs.values if shared_source else await self._outputs.read(request)
+            )
+            if final_prior != prior:
                 raise InvalidMutation("Capability predecessor output changed during validation")
         async with self._sessions() as session:
             last = await self._current(session, request, parameters)

@@ -8,7 +8,6 @@ from uuid import UUID, uuid4
 import pytest
 from gridcrew_application import (
     AuthorizationDenied,
-    AuthorizationRequest,
     InvalidMutation,
     policy_checksum,
 )
@@ -20,8 +19,10 @@ from gridcrew_contracts.task_agent import (
     TaskAgentStepRequest,
 )
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence import capability_call_checks
 from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.models import AuditEvent, OutboxEvent
+from gridcrew_persistence.selected_permissions import require_selected_permission_sets
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_capability_calls import ACTIONS, call_fixture
@@ -344,33 +345,40 @@ async def test_final_iam_snapshot_rechecks_earlier_actions_after_later_resource_
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     f = await call_fixture(monkeypatch)
-    authorization = f.f.f.authorization
-    original = authorization.authorize
-    downloads = 0
+    original_selected = require_selected_permission_sets
+    original_current = f.checks._current
+    passes = 0
+    download_allows = 0
 
-    async def authorize(**kwargs: Any) -> object:
-        nonlocal downloads
-        result = await original(**kwargs)
-        target = cast(AuthorizationRequest, kwargs["request"])
-        if target.action == "artifact:download":
-            downloads += 1
-            # Five is in the second complete pass, after execution:operate was checked.
-            if downloads == 5:
-                f.f.f.original_grants = tuple(
-                    replace(
-                        g,
+    async def current(*args: Any, **kwargs: Any) -> Any:
+        nonlocal passes
+        passes += 1
+        return await original_current(*args, **kwargs)
+
+    async def selected(*args: Any, **kwargs: Any) -> Any:
+        nonlocal download_allows
+        context = await original_selected(*args, **kwargs)
+        targets = args[4]
+        if passes == 2 and any(t.action == "artifact:download" for t, _ in targets):
+            # The complete selected-policy/IAM pass really allowed the later download;
+            # revoke the earlier action before _current's final fresh action snapshot.
+            download_allows += 1
+            f.f.f.original_grants = tuple(
+                replace(
+                    g,
+                    actions=tuple(a for a in g.actions if a != "execution:operate"),
+                    checksum=policy_checksum(
+                        effect=g.effect,
                         actions=tuple(a for a in g.actions if a != "execution:operate"),
-                        checksum=policy_checksum(
-                            effect=g.effect,
-                            actions=tuple(a for a in g.actions if a != "execution:operate"),
-                            conditions=dict(g.conditions),
-                        ),
-                    )
-                    for g in f.f.f.original_grants
+                        conditions=dict(g.conditions),
+                    ),
                 )
-        return result
+                for g in f.f.f.original_grants
+            )
+        return context
 
-    monkeypatch.setattr(authorization, "authorize", authorize)
+    monkeypatch.setattr(capability_call_checks, "require_selected_permission_sets", selected)
+    monkeypatch.setattr(f.checks, "_current", current)
     with pytest.raises(AuthorizationDenied, match="Final current action"):
         await f.checks.check(f.f.request)
-    assert downloads >= 5
+    assert passes == 2 and download_allows == 1
