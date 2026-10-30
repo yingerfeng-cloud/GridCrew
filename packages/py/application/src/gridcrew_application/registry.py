@@ -497,15 +497,36 @@ class RegistryService:
                 record = records.get(key)
                 if record is None:
                     raise ResourceNotFound("Capability not found")
-                await self._require(
-                    subject,
-                    record.kind,
-                    "read",
-                    record.id,
-                    record.scope,
-                    record.owner_principal_id,
-                    record.status,
-                )
+            context, decisions = await self._authorization.authorize_many(
+                principal_id=subject.principal_id,
+                actor_type=subject.actor_type,
+                authentication_method=subject.authentication_method,
+                tenant_id=subject.tenant_id,
+                targets=tuple(
+                    (
+                        AuthorizationRequest(
+                            Action(f"{NAMES[records[key].kind]}:read").value,
+                            NAMES[records[key].kind],
+                            records[key].id,
+                            ResourceScope(
+                                records[key].tenant_id,
+                                records[key].organization_id,
+                                records[key].workspace_id,
+                            ),
+                        ),
+                        ResourceAttributes(
+                            owner_principal_id=records[key].owner_principal_id,
+                            status=records[key].status,
+                        ),
+                    )
+                    for key in keys
+                ),
+                source_fingerprint=subject.source_fingerprint,
+                correlation_id=subject.correlation_id,
+                trace_id=subject.trace_id,
+            )
+            if context is None or any(not decision.allowed for decision in decisions):
+                raise AuthorizationDenied("The requested capability action is not allowed")
             return records
 
         before = await current_objects()

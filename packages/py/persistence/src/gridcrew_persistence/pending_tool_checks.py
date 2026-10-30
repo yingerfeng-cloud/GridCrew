@@ -56,6 +56,27 @@ class SqlPendingToolChecks:
         admitted: CapabilityAttemptAdmission,
         checked: CheckedCapabilityCall,
     ) -> TaskAgentNativeAttempt:
+        native = await self._pending_native(
+            session, request, admitted, checked.context.principal_id
+        )
+        # Source/native probes can suspend. Refresh actual resources and the final IAM snapshot.
+        last = await self._refresh(session, request, checked)
+        if last != checked:
+            raise InvalidMutation("Tool dispatch parameters or current permissions changed")
+        return native
+
+    async def _pending_native(
+        self,
+        session: AsyncSession,
+        request: FileToolRequest,
+        admitted: CapabilityAttemptAdmission,
+        principal_id: UUID,
+    ) -> TaskAgentNativeAttempt:
+        """Verify pending facts and native identity; never return an I/O permission.
+
+        Callers must perform complete current call/resource authorization after
+        these reads. The principal is compared to persisted admission facts only.
+        """
         parent, operation_id, digest = tool_request_identity(request)
         c = parent.decision.inputs.context
         root = await session.scalar(
@@ -101,11 +122,11 @@ class SqlPendingToolChecks:
                 digest,
                 request.model_dump(mode="json"),
                 c.owner_id,
-                checked.context.principal_id,
+                principal_id,
                 admitted.registration_id,
                 c.owner_id,
                 admitted.number,
-                checked.context.principal_id,
+                principal_id,
                 "claimed",
                 admitted.number,
             )
@@ -167,10 +188,6 @@ class SqlPendingToolChecks:
             row.parent_skill_attempt_id,
         ) != (None, None, None, None):
             raise IdempotencyConflict("Direct Tool dispatch cannot impersonate a nested Tool")
-        # Source/native probes can suspend. Refresh actual resources and the final IAM snapshot.
-        last = await self._refresh(session, request, checked)
-        if last != checked:
-            raise InvalidMutation("Tool dispatch parameters or current permissions changed")
         return native
 
     async def _recorded_sources(

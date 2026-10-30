@@ -17,9 +17,17 @@ from gridcrew_application import (
     PlatformService,
     WorkspaceRecord,
 )
+from gridcrew_application.authorization import ScopeType
 from gridcrew_application.evaluation_sources import EvaluationSourceReader
 from gridcrew_application.model_input_exports import approved_model_payloads
-from gridcrew_application.policy import Action, AuthorizationService, policy_checksum
+from gridcrew_application.policy import (
+    ACTION_CATALOG,
+    Action,
+    AuthorizationService,
+    AuthorizationSnapshot,
+    PolicyGrant,
+    policy_checksum,
+)
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract, PayloadReference
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot, ReleaseDependencyManifest
@@ -181,6 +189,8 @@ class ExportPolicyFixture:
         self.denied: str | None = None
         self.policy_status = "active"
         self.events: list[str] = []
+        self.current_iam_policy_id = uuid4()
+        self._current_iam = AuthorizationService(self, self)
         self.proof = SqlModelInputExportProof(
             cast(AuthorizationService, self),
             cast(RuntimePolicyService, self),
@@ -203,6 +213,35 @@ class ExportPolicyFixture:
         self.events.append(request.action)
         allowed = self.denied != request.action
         return self.context, AuthorizationDecision(allowed, ("software-policy:1",), "software")
+
+    async def authorize_with_snapshot(
+        self,
+        **kwargs: Any,
+    ) -> tuple[AuthorizationSnapshot | None, AuthorizationDecision]:
+        """Real snapshot evaluation for the selected-set boundary; lookup remains a double."""
+        self.events.append(kwargs["request"].action)
+        return await self._current_iam.authorize_with_snapshot(**kwargs)
+
+    async def load(self, **kwargs: Any) -> AuthorizationSnapshot:
+        actions = tuple(sorted(action for action in ACTION_CATALOG if action != self.denied))
+        return AuthorizationSnapshot(
+            self.context,
+            (
+                PolicyGrant(
+                    self.current_iam_policy_id,
+                    1,
+                    "allow",
+                    actions,
+                    {},
+                    1,
+                    policy_checksum(effect="allow", actions=actions, conditions={}),
+                    ScopeType.TENANT,
+                ),
+            ),
+        )
+
+    async def record_denial(self, **kwargs: Any) -> None:
+        self.events.append(kwargs["category"])
 
     async def get_object(self, *_: object) -> object:
         if self.denied == "data-policy":

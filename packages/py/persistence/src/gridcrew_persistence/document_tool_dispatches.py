@@ -420,44 +420,11 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         self, session: AsyncSession, dispatch: DocumentToolDispatch
     ) -> ActorContext:
         request = _request(dispatch.request)
-        checked = await self._check(request)
         doc = DocumentToolDispatchDocument.model_validate(dispatch.document.model_dump())
         parent, operation_id, digest = tool_request_identity(request)
         c = parent.decision.inputs.context
         if doc.task_id != c.owner_id or doc.registration_id != uuid5(operation_id, "registration"):
             raise IdempotencyConflict("Document dispatch Task or registration identity differs")
-        if dispatch.subject != checked.call.subject or (
-            doc.operation_id,
-            doc.request_checksum,
-            doc.capability,
-            doc.parameters,
-            doc.environment,
-            doc.connector,
-            doc.target,
-            doc.release_checksum,
-            doc.parameter_checksum,
-            doc.implementation_digest,
-            doc.output_schema_checksum,
-            doc.actor_principal_id,
-            doc.timeout_seconds,
-        ) != (
-            operation_id,
-            digest,
-            checked.call.capability,
-            checked.call.parameters,
-            checked.call.environment,
-            checked.connector,
-            checked.target,
-            checked.call.release_checksum,
-            checked.call.parameter_checksum,
-            self._binding.implementation_digest,
-            self._binding.output_schema_checksum,
-            checked.call.context.principal_id,
-            checked.call.timeout_seconds,
-        ):
-            raise IdempotencyConflict(
-                "Document dispatch differs from its exact current source or target"
-            )
         row = await session.scalar(
             select(DocumentToolDispatchRecord).where(
                 DocumentToolDispatchRecord.tenant_id == c.scope.tenant_id,
@@ -495,12 +462,50 @@ class SqlDocumentToolDispatches(SqlPendingToolChecks):
         )
         if attempt is None:
             raise InvalidMutation("Document dispatch lost its admitted attempt")
-        native = await self._current(
+        # Deny before source object reads, then inspect only the actual persisted
+        # owner/admission. These facts and the document actor grant no permission.
+        await self._checks._registrations._authorize(session, parent)
+        native = await self._pending_native(
             session,
             request,
             CapabilityAttemptAdmission(doc.registration_id, doc.attempt_id, attempt.number, True),
-            checked.call,
+            doc.actor_principal_id,
         )
         if native != doc.native_attempt:
             raise IdempotencyConflict("Document dispatch native identity changed before HTTP")
+        # Run the complete source/dependency graphs, current IAM and enrollment
+        # once, after all admission/native I/O. No await follows this final check.
+        checked = await self._check(request)
+        if dispatch.subject != checked.call.subject or (
+            doc.operation_id,
+            doc.request_checksum,
+            doc.capability,
+            doc.parameters,
+            doc.environment,
+            doc.connector,
+            doc.target,
+            doc.release_checksum,
+            doc.parameter_checksum,
+            doc.implementation_digest,
+            doc.output_schema_checksum,
+            doc.actor_principal_id,
+            doc.timeout_seconds,
+        ) != (
+            operation_id,
+            digest,
+            checked.call.capability,
+            checked.call.parameters,
+            checked.call.environment,
+            checked.connector,
+            checked.target,
+            checked.call.release_checksum,
+            checked.call.parameter_checksum,
+            self._binding.implementation_digest,
+            self._binding.output_schema_checksum,
+            checked.call.context.principal_id,
+            checked.call.timeout_seconds,
+        ):
+            raise IdempotencyConflict(
+                "Document dispatch differs from its exact current source or target"
+            )
         return checked.call.context

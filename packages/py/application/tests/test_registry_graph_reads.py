@@ -15,11 +15,17 @@ from gridcrew_application import (
     AuthorizationSubject,
     ResourceNotFound,
 )
-from gridcrew_application.authorization import ScopeType
+from gridcrew_application.authorization import (
+    AuthorizationDecision,
+    AuthorizationRequest,
+    ScopeType,
+)
+from gridcrew_application.authorization_capture import capture_authorizations
 from gridcrew_application.policy import (
     AuthorizationService,
     AuthorizationSnapshot,
     PolicyGrant,
+    ResourceAttributes,
     policy_checksum,
 )
 from gridcrew_application.registry import (
@@ -54,6 +60,11 @@ class CurrentIAM:
         self.loads = 0
         self.enabled = True
         self.effect = "allow"
+        self.conditions: dict[str, object] = {}
+        self.scope_type = ScopeType.TENANT
+        self.workspaces: frozenset[UUID] = frozenset()
+        self.context_changes: dict[str, Any] = {}
+        self.extra_grants: tuple[PolicyGrant, ...] = ()
         self.denials: list[str] = []
 
     async def load(self, **kwargs: Any) -> AuthorizationSnapshot | None:
@@ -65,14 +76,17 @@ class CurrentIAM:
             f"{kind}:read" for kind in ("skill", "tool", "connector", "workflow_definition")
         )
         return AuthorizationSnapshot(
-            ActorContext(
-                subject.principal_id,
-                subject.actor_type,
-                subject.authentication_method,
-                subject.tenant_id,
-                UUID(int=99),
-                correlation_id=subject.correlation_id,
-                trace_id=subject.trace_id,
+            replace(
+                ActorContext(
+                    subject.principal_id,
+                    subject.actor_type,
+                    subject.authentication_method,
+                    subject.tenant_id,
+                    UUID(int=99),
+                    correlation_id=subject.correlation_id,
+                    trace_id=subject.trace_id,
+                ),
+                **self.context_changes,
             ),
             (
                 PolicyGrant(
@@ -80,13 +94,18 @@ class CurrentIAM:
                     1,
                     self.effect,
                     actions,
-                    {},
+                    self.conditions,
                     1,
                     policy_checksum(
-                        effect=self.effect, actions=actions, conditions={}, schema_version=1
+                        effect=self.effect,
+                        actions=actions,
+                        conditions=self.conditions,
+                        schema_version=1,
                     ),
-                    ScopeType.TENANT,
+                    self.scope_type,
+                    workspace_scope=self.workspaces,
                 ),
+                *self.extra_grants,
             ),
         )
 
@@ -288,7 +307,7 @@ async def test_selected_diamond_matches_original_with_unique_versions_and_live_i
     assert current == original
     assert store.calls == {"get_objects": 2, "get_versions": 1}
     assert store.version_reads == {value.reference: 1 for value in values}
-    assert iam.loads == 8  # Every resource has a fresh IAM load before and after version I/O.
+    assert iam.loads == 2  # Each boundary loads fresh IAM and checks every resource synchronously.
     assert all(
         (unrelated.reference.kind, unrelated.reference.object_id) not in keys
         for keys in store.object_keys
@@ -313,7 +332,7 @@ async def test_explicit_legacy_store_fallback_still_reads_each_selected_version_
     assert len(result) == 4
     assert store.calls == {"get_object": 8, "get_version": 4}
     assert store.version_reads == {value.reference: 1 for value in values}
-    assert iam.loads == 8
+    assert iam.loads == 2
 
 
 @pytest.mark.parametrize("change", ["membership", "explicit_deny"])
@@ -328,6 +347,126 @@ async def test_initial_denial_audits_and_never_reads_version_bodies(change: str)
         await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
     assert iam.loads == 1 and iam.denials
     assert store.calls == {"get_objects": 1} and not store.version_reads
+
+
+@pytest.mark.parametrize("condition", ["owner", "status", "workspace", "explicit_deny"])
+async def test_batch_boundary_evaluates_and_captures_each_resource_own_attributes(
+    condition: str,
+) -> None:
+    values = diamond()
+    registry, store, iam, actor = service(values)
+    leaf = values[-1].reference
+    key = leaf.kind, leaf.object_id
+    if condition == "owner":
+        iam.conditions = {"resource_owner": "actor"}
+        store.records[key] = replace(store.records[key], owner_principal_id=uuid4())
+    elif condition == "workspace":
+        iam.scope_type = ScopeType.WORKSPACE
+        iam.workspaces = frozenset({cast(UUID, leaf.scope.workspace_id)})
+        store.records[key] = replace(store.records[key], workspace_id=uuid4())
+    elif condition == "status":
+        iam.conditions = {"resource_status": ["active"]}
+        store.records[key] = replace(store.records[key], status="disabled")
+    else:
+        actions = ("skill:read",)
+        conditions = {"resource_status": ["disabled"]}
+        iam.extra_grants = (
+            PolicyGrant(
+                UUID(int=97),
+                1,
+                "deny",
+                actions,
+                conditions,
+                1,
+                policy_checksum(
+                    effect="deny", actions=actions, conditions=conditions, schema_version=1
+                ),
+                ScopeType.TENANT,
+            ),
+        )
+        store.records[key] = replace(store.records[key], status="disabled")
+    with capture_authorizations() as capture, pytest.raises(AuthorizationDenied):
+        await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
+    assert iam.loads == 1 and store.calls == {"get_objects": 1}
+    assert len(capture.checks) == len(values)
+    assert {check.resource_id for check in capture.checks} == {
+        value.reference.object_id for value in values
+    }
+    denied = [check for check in capture.checks if not check.allowed]
+    assert len(denied) == 1 and denied[0].resource_id == leaf.object_id
+    assert all(check.origin == "iam" for check in capture.checks)
+    assert iam.denials == [f"authorization:{denied[0].reason_code}"]
+
+
+@pytest.mark.parametrize(
+    "field", ["tenant_id", "principal_id", "actor_type", "authentication_method"]
+)
+async def test_graph_batch_rejects_inexact_actor_before_version_io(field: str) -> None:
+    values = diamond()
+    registry, store, iam, actor = service(values)
+    changes = {
+        "tenant_id": uuid4(),
+        "principal_id": uuid4(),
+        "actor_type": ActorType.HUMAN,
+        "authentication_method": AuthenticationMethod.BROWSER_SESSION,
+    }
+    iam.context_changes = {field: changes[field]}
+    with pytest.raises(AuthorizationDenied):
+        await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
+    assert iam.loads == 1 and store.calls == {"get_objects": 1}
+    assert iam.denials == ["authorization:actor_context_mismatch"]
+
+
+async def test_second_graph_invocation_does_not_reuse_prior_allowed_snapshot() -> None:
+    values = diamond()
+    registry, store, iam, actor = service(values)
+    await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
+    assert iam.loads == 2
+    iam.enabled = False
+    with pytest.raises(AuthorizationDenied):
+        await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
+    assert iam.loads == 3
+    assert store.calls == {"get_objects": 3, "get_versions": 1}
+
+
+class PerResourceAuthorization(AuthorizationService):
+    """Previous per-resource snapshot loads at the exact same graph boundaries."""
+
+    async def authorize_many(
+        self,
+        *,
+        targets: tuple[tuple[AuthorizationRequest, ResourceAttributes], ...],
+        **kwargs: Any,
+    ) -> tuple[ActorContext | None, tuple[AuthorizationDecision, ...]]:
+        context = None
+        decisions = []
+        for target, attrs in targets:
+            context, decision = await self.authorize(request=target, resource=attrs, **kwargs)
+            decisions.append(decision)
+        return context, tuple(decisions)
+
+
+async def test_batch_keeps_every_original_iam_capture_position_with_two_fresh_loads() -> None:
+    values = diamond()
+    registry, store, iam, actor = service(values)
+    registry._authorization = PerResourceAuthorization(iam, iam)
+    with capture_authorizations() as original_capture:
+        original = await registry.read_graph(
+            actor, roots=(values[0].reference,), manifest=manifest(values)
+        )
+    assert iam.loads == 8
+    iam.loads = 0
+    store.calls.clear()
+    registry._authorization = AuthorizationService(iam, iam)
+    with capture_authorizations() as batch_capture:
+        current = await registry.read_graph(
+            actor, roots=(values[0].reference,), manifest=manifest(values)
+        )
+    assert current == original
+    assert batch_capture.checks == original_capture.checks
+    assert batch_capture.snapshots == original_capture.snapshots
+    assert len(batch_capture.checks) == 8 and iam.loads == 2
+    assert store.calls == {"get_objects": 2, "get_versions": 1}
 
 
 @pytest.mark.parametrize(
@@ -372,7 +511,7 @@ async def test_live_permission_and_metadata_fence_rejects_changes_during_version
     with pytest.raises(error):
         await registry.read_graph(actor, roots=(values[0].reference,), manifest=manifest(values))
     if change in {"membership", "explicit_deny"}:
-        assert iam.denials and iam.loads == len(values) + 1
+        assert iam.denials and iam.loads == 2
 
 
 @pytest.mark.parametrize("change", ["name", "revision", "latest_version"])
@@ -419,7 +558,7 @@ async def test_authoring_metadata_advances_without_rebinding_the_pinned_version(
     assert pinned.snapshot_payload() == old.snapshot_payload()
     assert pinned.definition.name == old.definition.name
     assert store.version_reads == {value.reference: 1 for value in values}
-    assert iam.loads == 8
+    assert iam.loads == 2
     if change == "latest_version":
         assert current_metadata.current_version == 2
         assert pinned.reference.version == 1
@@ -564,6 +703,6 @@ async def test_agent_checked_semantics_match_original_registry_reads() -> None:
     original = await fixture.check()
     assert current == original
     assert current_calls == {"get_objects": 2, "get_versions": 1}
-    assert current_iam == 4
+    assert current_iam == 2
     assert store.calls == {"get_object": 5, "get_version": 3}
     assert iam.loads == 5

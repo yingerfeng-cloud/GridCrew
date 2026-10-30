@@ -71,6 +71,58 @@ async def test_preview_preparation_rebuilds_actual_source_without_sending(
     assert f.credential_calls == 0
 
 
+@pytest.mark.parametrize("revoke_after_policy_io", [False, True])
+async def test_preview_batches_every_resource_and_both_groups_with_a_fresh_final_iam(
+    monkeypatch: pytest.MonkeyPatch,
+    revoke_after_policy_io: bool,
+) -> None:
+    from gridcrew_persistence import publication_preview_checks, selected_permissions
+    from gridcrew_persistence.runtime_policies import _permission
+    from gridcrew_persistence.selected_permissions import require_selected_permission_sets
+
+    f = await PreviewFixture.create(monkeypatch)
+    actual = require_selected_permission_sets
+    original_policy = _permission
+    calls: list[Any] = []
+
+    async def policy(*args: Any, **kwargs: Any) -> Any:
+        value = await original_policy(*args, **kwargs)
+        if revoke_after_policy_io:
+            f.iam.denied.add("artifact:download")
+        return value
+
+    async def grouped(
+        session: Any, authorization: Any, subject: Any, groups: Any, targets: Any
+    ) -> Any:
+        calls.append((groups, targets))
+        with monkeypatch.context() as local:
+            local.setattr(selected_permissions, "_permission", policy)
+            return await actual(session, authorization, subject, groups, targets)
+
+    monkeypatch.setattr(publication_preview_checks, "require_selected_permission_sets", grouped)
+    async with f.checks.sessions() as session:
+        if revoke_after_policy_io:
+            with pytest.raises(AuthorizationDenied):
+                await f.checks.current(session, f.request)
+        else:
+            assert (await f.checks.current(session, f.request)).planned_tool_operations == 4
+    assert len(calls) == 1 and all(len(group) > 0 for group in calls[0][0])
+    groups, targets = calls[0]
+    assert len(groups) == 2
+    assert [target.action for target, _ in targets] == [
+        "workspace:read",
+        "model_input:export",
+        "execution:operate",
+        "employee_release:read",
+        "tool:read",
+        "connector:read",
+        "connector:read",
+        "artifact:read",
+        "artifact:download",
+    ]
+    assert f.credential_calls == 0
+
+
 async def test_actual_M1_capture_then_original_approval_preparer_reads_verified_preview(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

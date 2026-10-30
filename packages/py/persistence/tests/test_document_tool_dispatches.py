@@ -1,18 +1,33 @@
 """Formal dispatch without HTTP: actual source/IAM/admission code, explicit SQL/native data."""
 
 from dataclasses import replace
+from typing import Any, cast
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
-from gridcrew_application.connector_targets import ConnectorTargetCatalog
+from gridcrew_application.connector_targets import ConnectorTarget, ConnectorTargetCatalog
 from gridcrew_application.task_document_tools import DocumentToolDispatchPending
 from gridcrew_contracts.document_tool_dispatches import DocumentToolDispatchDocument
+from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
+from gridcrew_persistence.capability_attempts import SqlCapabilityAttempts
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
-from gridcrew_persistence.models import ActivityOperation, AuditEvent, OutboxEvent
+from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches
+from gridcrew_persistence.models import (
+    ActivityOperation,
+    ArtifactEvidenceLink,
+    AuditEvent,
+    OutboxEvent,
+)
+from gridcrew_tool_gateway.document_connector import document_connector_binding
+from gridcrew_tool_gateway.platform_tools import DOCUMENT_TOOL_BINDING, platform_bindings
 from pydantic import ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from tests.fixtures.m3_capability_outputs import output_fixture
 from tests.fixtures.m3_document_calls import document_call_fixture, request_for
 
 
@@ -57,6 +72,98 @@ async def test_changed_source_or_target_cannot_validate_committed_document_dispa
         authority._targets = ConnectorTargetCatalog(())
     with pytest.raises((AuthorizationDenied, InvalidMutation, IdempotencyConflict)):
         await authority.validate(dispatch)
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("change", ["permission", "native", "target"])
+async def test_final_document_check_rejects_revocation_during_pending_native_reads(
+    monkeypatch: pytest.MonkeyPatch, nested: bool, change: str
+) -> None:
+    f, authority, _ = await document_call_fixture(monkeypatch, nested=nested)
+    dispatch = await authority.claim(request_for(f, nested))
+    original = authority._pending_native
+
+    async def revoke(*args: Any, **kwargs: Any) -> Any:
+        native = await original(*args, **kwargs)
+        if change == "permission":
+            f.f.f.original_grants = (f.f.f.original_policy,)
+        elif change == "native":
+            f.f.deny_native = True
+        else:
+            authority._targets = ConnectorTargetCatalog(())
+        return native
+
+    monkeypatch.setattr(authority, "_pending_native", revoke)
+    with pytest.raises((AuthorizationDenied, InvalidMutation, ModelExecutionProofRejected)):
+        await authority.validate(dispatch)
+
+
+async def test_document_preflight_denies_before_pending_source_object_reads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f, authority, _ = await document_call_fixture(monkeypatch, nested=True)
+    dispatch = await authority.claim(request_for(f, True))
+    reads = AsyncMock(wraps=f.f.writer._source.read)
+    monkeypatch.setattr(f.f.writer._source, "read", reads)
+    f.f.f.original_grants = (f.f.f.original_policy,)
+    with pytest.raises(AuthorizationDenied):
+        await authority.validate(dispatch)
+    reads.assert_not_awaited()
+
+
+@pytest.mark.parametrize("revoke_dependency", [False, True])
+async def test_document_validation_runs_one_final_complete_dependency_check(
+    monkeypatch: pytest.MonkeyPatch, revoke_dependency: bool
+) -> None:
+    out = await output_fixture(monkeypatch, document=True)
+    f = out.f
+    sessions = cast(async_sessionmaker[AsyncSession], f.f)
+    attempts = SqlCapabilityAttempts(sessions, f.f.writer, f.f, f.nested)
+    await f.f.writer.register(f.f.request)
+    await attempts.admit(f.f.request)
+    environment = f.environments.get_version.return_value
+    protected = environment.snapshot.definition.target
+    target = ConnectorTarget(
+        protected.target_key,
+        environment.object.scope,
+        protected.endpoint_allowlist[0],
+        protected.credential_ref,
+        protected.request_timeout_seconds,
+    )
+    authority = SqlDocumentToolDispatches(
+        sessions,
+        f.checks,
+        attempts,
+        f.f,
+        next(b for b in platform_bindings() if b.binding_id == DOCUMENT_TOOL_BINDING),
+        document_connector_binding(),
+        ConnectorTargetCatalog((target,)),
+    )
+    request = TaskAgentNestedToolRequest(parent=f.f.request, tool=f.f.f.d.tool)
+    dispatch = await authority.claim(request)
+    original = authority._pending_native
+
+    async def pending(*args: Any, **kwargs: Any) -> Any:
+        native = await original(*args, **kwargs)
+        if revoke_dependency:
+            link = next(r for r in f.f.rows[ArtifactEvidenceLink] if r.id == out.result.link_id)
+            link.status = "revoked"
+        return native
+
+    check = AsyncMock(wraps=authority._check)
+    source = AsyncMock(wraps=f.f.writer._source.read)
+    graphs = AsyncMock(wraps=out.reader.checked_read)
+    monkeypatch.setattr(authority, "_pending_native", pending)
+    monkeypatch.setattr(authority, "_check", check)
+    monkeypatch.setattr(f.f.writer._source, "read", source)
+    monkeypatch.setattr(out.reader, "checked_read", graphs)
+    if revoke_dependency:
+        with pytest.raises(InvalidMutation):
+            await authority.validate(dispatch)
+    else:
+        await authority.validate(dispatch)
+        assert source.await_count == 7 and graphs.await_count == 2
+    check.assert_awaited_once()
 
 
 async def test_document_attempt_retry_counts_but_preserves_stable_service_operation_key(

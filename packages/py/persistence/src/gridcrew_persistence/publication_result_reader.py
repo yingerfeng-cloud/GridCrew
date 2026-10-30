@@ -50,7 +50,7 @@ from gridcrew_persistence.publication_preview_checks import SqlPublicationPrevie
 from gridcrew_persistence.publication_preview_evidence import SqlPublicationPreviewEvidence
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
-    require_selected_permissions,
+    require_selected_permission_sets,
 )
 from gridcrew_persistence.task_agent_approval_documents import load_approval_document
 from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep
@@ -347,11 +347,13 @@ class SqlPublicationResultReader:
                 ResourceAttributes(status="verified"),
             )
         )
-        for target, attrs in targets:
-            for refs in (body.content.permission_policies, definition.permission_policies):
-                await require_selected_permissions(
-                    session, self.authorization, subject, refs, target, attrs
-                )
+        await require_selected_permission_sets(
+            session,
+            self.authorization,
+            subject,
+            (body.content.permission_policies, definition.permission_policies),
+            tuple(targets),
+        )
         await require_current_actions(self.authorization, subject, tuple(targets))
         return subject
 

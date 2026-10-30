@@ -50,7 +50,7 @@ from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import EmployeeRelease, Task
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
-    require_selected_permissions,
+    require_selected_permission_sets,
 )
 from gridcrew_persistence.task_agent_approval_opening import authorize_agent_approval_assignment
 from gridcrew_persistence.task_agent_plans import SqlTaskAgentPlanReader
@@ -428,11 +428,13 @@ class SqlPublicationPreviewChecks:
             )
         ):
             raise InvalidMutation("Preview needs actual high-risk governance and mapped actions")
-        for action, attributes in targets:
-            for refs in (body.content.permission_policies, definition.permission_policies):
-                await require_selected_permissions(
-                    session, self.authorization, subject, refs, action, attributes
-                )
+        await require_selected_permission_sets(
+            session,
+            self.authorization,
+            subject,
+            (body.content.permission_policies, definition.permission_policies),
+            targets,
+        )
         context = await require_current_actions(self.authorization, subject, targets)
         if datetime.now(UTC) >= opening.deadline_at:
             raise InvalidMutation("Preview validity expired")

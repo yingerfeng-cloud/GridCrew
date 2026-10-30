@@ -74,6 +74,43 @@ async def test_actual_preceding_skill_publication_result_and_final_delivery(
     assert transport.phases == ["preview", "lookup", "write"]
 
 
+async def test_publication_result_batches_every_resource_and_both_policy_groups(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from gridcrew_persistence import publication_result_reader
+    from gridcrew_persistence.selected_permissions import require_selected_permission_sets
+
+    f, transport = await result_fixture(monkeypatch, tmp_path)
+    receipt = await f.executor.execute(f.request)
+    document = TaskPublicationResultDocument.model_validate(
+        f.base.evidence[receipt.evidence_id].verification_details
+    )
+    actual = require_selected_permission_sets
+    calls: list[Any] = []
+
+    async def grouped(
+        session: Any, authorization: Any, subject: Any, groups: Any, targets: Any
+    ) -> Any:
+        calls.append((groups, targets))
+        return await actual(session, authorization, subject, groups, targets)
+
+    monkeypatch.setattr(publication_result_reader, "require_selected_permission_sets", grouped)
+    await f.outputs.read_result(f.request, receipt)
+    assert calls
+    for groups, targets in calls:
+        assert len(groups) == 2 and all(groups)
+        assert {(target.action, target.resource_id) for target, _ in targets} == {
+            ("execution:read", f.base.task.id),
+            ("artifact:read", document.raw.artifact_id),
+            ("artifact:download", document.raw.artifact_id),
+            ("artifact:read", document.output.artifact_id),
+            ("artifact:download", document.output.artifact_id),
+            ("evidence:read", document.evidence_id),
+        }
+    assert transport.phases == ["preview", "lookup", "write"]
+
+
 @pytest.mark.parametrize("model", [Evidence, ArtifactEvidenceLink, AuditEvent, OutboxEvent])
 async def test_result_graph_is_atomic_and_capture_retry_does_not_resend(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, model: type[object]

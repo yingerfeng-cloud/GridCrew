@@ -57,7 +57,7 @@ from gridcrew_persistence.models import (
     Principal,
     Task,
 )
-from gridcrew_persistence.selected_permissions import require_selected_permissions
+from gridcrew_persistence.selected_permissions import require_selected_permission_sets
 from gridcrew_persistence.source_read_models import ConnectorSourceRegistration
 
 
@@ -104,14 +104,14 @@ class SqlModelInputExportProof:
         session: AsyncSession,
         subject: AuthorizationSubject,
         context: ActorContext,
-        references: tuple[AssetVersionContract, ...],
+        reference_sets: tuple[tuple[AssetVersionContract, ...], ...],
         target: AuthorizationRequest,
         attributes: ResourceAttributes,
     ) -> None:
         if (context.tenant_id, context.principal_id) != (subject.tenant_id, subject.principal_id):
             raise AuthorizationDenied("Selected export policy actor differs")
-        await require_selected_permissions(
-            session, self._authorization, subject, references, target, attributes
+        await require_selected_permission_sets(
+            session, self._authorization, subject, reference_sets, ((target, attributes),)
         )
 
     async def verify_export(
@@ -461,10 +461,12 @@ class SqlModelInputExportProof:
                 "Model export data policy is unavailable or outside the current workspace"
             )
         await self._selected_permissions(
-            session, subject, context, snapshot.content.permission_policies, target, attributes
-        )
-        await self._selected_permissions(
-            session, subject, context, definition.permission_policies, target, attributes
+            session,
+            subject,
+            context,
+            (snapshot.content.permission_policies, definition.permission_policies),
+            target,
+            attributes,
         )
         workspace = await self._platform.get_workspace(subject, task.workspace_id)
         if (workspace.tenant_id, workspace.organization_id, workspace.id, workspace.status) != (

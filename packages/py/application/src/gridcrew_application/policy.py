@@ -253,6 +253,67 @@ class AuthorizationService:
         )
         return snapshot.context if snapshot else None, decision
 
+    async def authorize_many(
+        self,
+        *,
+        principal_id: UUID,
+        actor_type: ActorType,
+        authentication_method: AuthenticationMethod,
+        tenant_id: UUID,
+        targets: tuple[tuple[AuthorizationRequest, ResourceAttributes], ...],
+        source_fingerprint: str,
+        correlation_id: str,
+        trace_id: str,
+    ) -> tuple[ActorContext | None, tuple[AuthorizationDecision, ...]]:
+        """Check every current resource against one fresh, invocation-local IAM load.
+
+        No suspension separates the load from the evaluations. Allowed checks
+        are captured immediately; denials are audited before bounded capture.
+        Callers must load again after any resource/version I/O.
+        """
+        if not targets:
+            raise ValueError("Current authorization requires actual resource bindings")
+        snapshot = await self._reader.load(
+            principal_id=principal_id,
+            actor_type=actor_type,
+            authentication_method=authentication_method,
+            tenant_id=tenant_id,
+            correlation_id=correlation_id,
+            trace_id=trace_id,
+        )
+        context = snapshot.context if snapshot else None
+        if context is None:
+            decisions = tuple(
+                AuthorizationDecision(False, (), "membership_not_enabled") for _ in targets
+            )
+        elif (
+            context.tenant_id,
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+        ) != (tenant_id, principal_id, actor_type, authentication_method):
+            decisions = tuple(
+                AuthorizationDecision(False, context.policy_versions, "actor_context_mismatch")
+                for _ in targets
+            )
+        else:
+            assert snapshot is not None
+            decisions = tuple(evaluate(snapshot, target, attrs) for target, attrs in targets)
+        denied = next((decision for decision in decisions if not decision.allowed), None)
+        if denied is not None:
+            await self._audit_writer.record_denial(
+                context=context,
+                category=f"authorization:{denied.reason_code}",
+                source_fingerprint=source_fingerprint,
+                correlation_id=correlation_id,
+                trace_id=trace_id,
+            )
+        from gridcrew_application.authorization_capture import record_authorization
+
+        for (target, attrs), decision in zip(targets, decisions, strict=True):
+            record_authorization(snapshot, target, attrs, decision, origin="iam")
+        return context, decisions
+
     async def record_denial(
         self,
         *,

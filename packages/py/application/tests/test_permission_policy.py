@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
@@ -336,8 +336,10 @@ def test_system_diagnostics_require_a_tenant_scope_grant(
 class Reader:
     def __init__(self, snapshot: AuthorizationSnapshot | None) -> None:
         self.snapshot = snapshot
+        self.loads = 0
 
     async def load(self, **_: object) -> AuthorizationSnapshot | None:
+        self.loads += 1
         return self.snapshot
 
 
@@ -370,4 +372,119 @@ async def test_authorization_service_records_denial_outside_business_transaction
 
     assert resolved == actor
     assert decision.allowed is False
+    assert writer.categories == ["authorization:no_matching_policy"]
+
+
+async def test_batch_authorization_reloads_and_preserves_each_capture_position() -> None:
+    from gridcrew_application.authorization_capture import capture_authorizations
+
+    actor = context()
+    reader = Reader(AuthorizationSnapshot(actor, (grant(action=Action.WORKSPACE_READ),)))
+    writer = AuditWriter()
+    service = AuthorizationService(reader, writer)
+    first, second = request(actor, resource_id=uuid4()), request(actor, resource_id=uuid4())
+    targets = (
+        (first, ResourceAttributes()),
+        (second, ResourceAttributes()),
+        (first, ResourceAttributes()),
+    )
+    kwargs: dict[str, Any] = {
+        "principal_id": actor.principal_id,
+        "actor_type": actor.actor_type,
+        "authentication_method": actor.authentication_method,
+        "tenant_id": actor.tenant_id,
+        "source_fingerprint": "software",
+        "correlation_id": actor.correlation_id,
+        "trace_id": actor.trace_id,
+    }
+    with capture_authorizations() as capture:
+        resolved, decisions = await service.authorize_many(targets=targets, **kwargs)
+    assert resolved == actor and all(decision.allowed for decision in decisions)
+    assert reader.loads == 1 and not writer.categories
+    assert [check.resource_id for check in capture.checks] == [
+        first.resource_id,
+        second.resource_id,
+        first.resource_id,
+    ]
+    assert all(check.origin == "iam" for check in capture.checks)
+    reader.snapshot = None
+    resolved, decisions = await service.authorize_many(targets=targets, **kwargs)
+    assert resolved is None and all(not decision.allowed for decision in decisions)
+    assert reader.loads == 2 and writer.categories == ["authorization:membership_not_enabled"]
+
+
+async def test_empty_batch_does_not_load_iam_or_audit_a_synthetic_resource() -> None:
+    actor = context()
+    reader, writer = Reader(None), AuditWriter()
+    service = AuthorizationService(reader, writer)
+    with pytest.raises(ValueError, match="actual resource bindings"):
+        await service.authorize_many(
+            principal_id=actor.principal_id,
+            actor_type=actor.actor_type,
+            authentication_method=actor.authentication_method,
+            tenant_id=actor.tenant_id,
+            targets=(),
+            source_fingerprint="software",
+            correlation_id=actor.correlation_id,
+            trace_id=actor.trace_id,
+        )
+    assert reader.loads == 0 and not writer.categories
+
+
+@pytest.mark.parametrize(
+    "field", ["principal_id", "tenant_id", "actor_type", "authentication_method"]
+)
+async def test_batch_authorization_rejects_inexact_returned_actor(field: str) -> None:
+    actor = context()
+    replacements: dict[str, Any] = {
+        "principal_id": uuid4(),
+        "tenant_id": uuid4(),
+        "actor_type": ActorType.SERVICE,
+        "authentication_method": AuthenticationMethod.TRUSTED_SYSTEM,
+    }
+    wrong = replace(actor, **{field: replacements[field]})
+    reader = Reader(AuthorizationSnapshot(wrong, (grant(action=Action.WORKSPACE_READ),)))
+    writer = AuditWriter()
+    service = AuthorizationService(reader, writer)
+    _resolved, decisions = await service.authorize_many(
+        principal_id=actor.principal_id,
+        actor_type=actor.actor_type,
+        authentication_method=actor.authentication_method,
+        tenant_id=actor.tenant_id,
+        targets=((request(actor, resource_id=uuid4()), ResourceAttributes()),),
+        source_fingerprint="software",
+        correlation_id=actor.correlation_id,
+        trace_id=actor.trace_id,
+    )
+    assert not decisions[0].allowed and decisions[0].reason_code == "actor_context_mismatch"
+    assert reader.loads == 1 and writer.categories == ["authorization:actor_context_mismatch"]
+
+
+async def test_batch_denial_is_audited_even_when_original_capture_is_full() -> None:
+    from gridcrew_application import InvalidMutation
+    from gridcrew_application.authorization_capture import capture_authorizations
+
+    actor = context()
+    reader = Reader(AuthorizationSnapshot(actor, (grant(action=Action.WORKSPACE_READ),)))
+    writer = AuditWriter()
+    service = AuthorizationService(reader, writer)
+    kwargs: dict[str, Any] = {
+        "principal_id": actor.principal_id,
+        "actor_type": actor.actor_type,
+        "authentication_method": actor.authentication_method,
+        "tenant_id": actor.tenant_id,
+        "targets": ((request(actor, resource_id=uuid4()), ResourceAttributes()),),
+        "source_fingerprint": "software",
+        "correlation_id": actor.correlation_id,
+        "trace_id": actor.trace_id,
+    }
+    with capture_authorizations() as capture:
+        await service.authorize_many(**kwargs)
+        # Exhaust the capture with its actual allowed check. This is only a
+        # capacity fixture, never a send proof or a source of execution authority.
+        capture.checks *= capture.max_checks
+        reader.snapshot = AuthorizationSnapshot(actor, ())
+        with pytest.raises(InvalidMutation, match="bounded inputs"):
+            await service.authorize_many(**kwargs)
+    assert reader.loads == 2
     assert writer.categories == ["authorization:no_matching_policy"]
