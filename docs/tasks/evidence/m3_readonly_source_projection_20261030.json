@@ -1,0 +1,128 @@
+{
+  "status": "offline_source_projection_frozen_not_runtime_adopted",
+  "date": "2026-10-30",
+  "implementation_commit": "1ef91338fe281ee00a351328303ceb8090a9ce7e",
+  "executable_source_sha256": "f86e467183db627c1d96561fe7d471a4ea216f32ae7ed7c6a880df3cd0649f5e",
+  "changed_files": [
+    "packages/py/persistence/src/gridcrew_persistence/task_agent_steps.py",
+    "packages/py/persistence/src/gridcrew_persistence/capability_call_checks.py",
+    "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+    "packages/py/persistence/src/gridcrew_persistence/nested_tool_calls.py",
+    "packages/py/persistence/src/gridcrew_persistence/pending_tool_checks.py",
+    "packages/py/persistence/src/gridcrew_persistence/document_tool_dispatches.py",
+    "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches_v2.py",
+    "packages/py/persistence/tests/test_document_tool_dispatches.py",
+    "tests/fixtures/m3_document_validation.py",
+    "tests/test_m3_document_source_projection.py",
+    "tests/test_m3_file_v2_source_projection.py"
+  ],
+  "scope": {
+    "only_Document_and_FileV2_readonly_validation": true,
+    "complete_source_reads_per_scoped_call": 2,
+    "complete_Document_dependency_graphs": 2,
+    "each_projection_current_ModelCall_binding_native_and_authorization": true,
+    "final_graph_metadata_link_scan_policy_and_IAM_rechecks": true,
+    "File_binding_before_last_full_current_action_fence": true,
+    "request_dependency_receipt_revision_approval_binding_exact": true,
+    "approved_and_foreign_output_source_paths": "original_complete_reads_no_bracket",
+    "reader_and_dependent_output_identity_guard_before_and_after_IO": true,
+    "use_after_finish_or_boundary_exit_rejected": true,
+    "cross_call_activity_storage_claim_commit_authority_cache": false,
+    "FileV1_M2_claim_commit_defaults_unchanged": true,
+    "business_binding_digests_and_schemas_all10_unchanged": true,
+    "migration_dependency_budget_model_endpoint_limits_or_scoring_changed": false
+  },
+  "root_verification": {
+    "tests": "417",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "193.394",
+    "mypy_source_files": 1722,
+    "Ruff_and_format_files": 11,
+    "diff_check": true,
+    "final_review_source_hashes": {
+      "packages/py/persistence/src/gridcrew_persistence/task_agent_steps.py": "31c50e2b3bfd5a440ef705802d5b24721b348b9484351ab9e17bc76ec56bb059",
+      "packages/py/persistence/src/gridcrew_persistence/capability_call_checks.py": "df510f34b3fed384ce16edce88b7155f9ee1b74cb48a7a7ecd7f047bbf478d86",
+      "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py": "bb32e5bc0bcdf6c217d18dbcc27123cbb87898906b5e3bc0558021a915a62245",
+      "packages/py/persistence/src/gridcrew_persistence/nested_tool_calls.py": "04d794e9b15c45c66d82ccb41163ecb8d05217b807bb662dc777c9bffef22fcb",
+      "packages/py/persistence/src/gridcrew_persistence/pending_tool_checks.py": "821725a3335ce21c119fe9f75ed06f11447f27018bf3b660ece70f589b6114c7",
+      "packages/py/persistence/src/gridcrew_persistence/document_tool_dispatches.py": "83780e88234590a28ed87b74408dff59af7fc4eb69cc9f02c5b51e5840b62397",
+      "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches_v2.py": "6912153d4743aaff67474ff1ad4f456a878abf19842a5be599eb0d9dd0b8860a"
+    }
+  },
+  "paired_fixture": {
+    "baseline": "exact_e97_validate_current_methods_other_methods_shared",
+    "alternating_pairs_per_fixture": 5,
+    "Document_full_source_entries_before_after": [
+      7,
+      2
+    ],
+    "Document_complete_graphs_before_after": [
+      2,
+      2
+    ],
+    "FileV2_full_source_entries_before_after": [
+      5,
+      2
+    ],
+    "Document_median_ms_before_after": [
+      104.44658412598073,
+      74.91662516258657
+    ],
+    "FileV2_median_ms_before_after": [
+      78.88841698877513,
+      56.15112488158047
+    ],
+    "all_returned_context_and_persisted_facts_equal": true,
+    "SQL_native_blob_are_explicit_software_ports": true,
+    "actual_Task_or_P95_proven": false
+  },
+  "preserved_repairs": [
+    "Old7-source-count assertion updated to2actualfullreads;bothcompletegraphs retained",
+    "Approved continuation uses original complete path rather than ordinary funded-deadline projection",
+    "New File binding-after-final-action asynchronous window fixed and two exact revoked-action cases added",
+    "Different-source dependency graphs completely opt out;initialsource-I/O binding swaps rejected",
+    "Test reexport typing error fixed using its canonical fixture import"
+  ],
+  "execution_notes": [
+    "Root acknowledged a dispatch error:send_message did not restart a completed subtask;corrected with followup_task",
+    "A collaboration capacity error then ended the subtask;root completed final1722-file typing,417regressions,review-hash checks and final paired measurement"
+  ],
+  "runtime_state": {
+    "currently_deployed_commit": "e97ef30029399557e8a2a68b1a5a4c4e5867411f",
+    "latest_real_Task_native_seconds": 117.492,
+    "latest_real_Task_all8facts": true,
+    "latest_real_Task_no_retry": true,
+    "known90s_gate": "failed",
+    "owned_control": "CANCELED",
+    "global_native_running_at_close": 0,
+    "remaining179_and_three_prior_Run_vectors_preserved": true,
+    "new_runtime_API_DB_model_calls_for_this_offline_patch": 0,
+    "full720_release_S7_passed": false,
+    "M3_stage": "S5",
+    "S8_separate": true
+  },
+  "private_references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/source-projection-root-regression.xml",
+      "bytes": 72666,
+      "sha256": "9f8b3ec3a3e8bd5954709a7cf44c0fd5f4e74b4aee9f3ac2b5d2ff6f50873210"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/source-projection-paired-1.json",
+      "bytes": 5555,
+      "sha256": "2cd456aeca3dbcce1f994b741e94c6af0ea9da5f1c9d3afcf05e1dc321b91dbb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/source-projection-paired-2.json",
+      "bytes": 5556,
+      "sha256": "f11e8e966e3731359b3e535b13386c841408a87814ec529b36b6b8d90e8fbdca"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/source-projection-bindings-final.json",
+      "bytes": 4028,
+      "sha256": "d9665cf00cac89c14d6aff8feb7d350919a73605bc0750265c404e54a04aa95f"
+    }
+  ]
+}
