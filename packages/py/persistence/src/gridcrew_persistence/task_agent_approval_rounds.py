@@ -36,7 +36,8 @@ from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionBinding
-from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputEnvelopeDocument
+from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
+from gridcrew_contracts.model_sending import ModelAttemptClaim
 from gridcrew_contracts.task_agent import TaskAgentPlan
 from gridcrew_contracts.task_agent_approval import (
     TaskAgentApprovalDocument,
@@ -68,6 +69,7 @@ from gridcrew_persistence.model_call_models import (
 )
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_input_evidence import _binding as input_binding
+from gridcrew_persistence.model_input_evidence import input_document
 from gridcrew_persistence.model_observations import bound_send
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -437,7 +439,7 @@ class SqlTaskAgentApprovalSubjects:
         if operation is None or operation.request_hash != original.request_hash:
             raise InvalidMutation("Human subject has no original funded operation")
         producer = self.decisions
-        _, subject = await producer._original_actor(
+        grant, subject = await producer._original_actor(
             session, original, operation, candidate.evidence_id
         )
         await verify_current_revision_sources(
@@ -501,7 +503,13 @@ class SqlTaskAgentApprovalSubjects:
         input_row = await session.get(Evidence, old.input_evidence_id)
         if sent is None or attempt is None or input_row is None:
             raise ResourceNotFound("Human subject original input capture disappeared")
-        input_doc = ModelInputEnvelopeDocument.model_validate(input_row.verification_details)
+        input_doc = input_document(
+            input_row, estimated_inputs_enabled=producer._estimated_inputs_enabled
+        )
+        if isinstance(input_doc, EstimatedModelInputEnvelopeDocument):
+            if producer._usage_limits is None:
+                raise InvalidMutation("Estimated approval requires its actual Task usage proof")
+            await producer._usage_limits.verify_candidate(session, original, grant)
         input_ref = input_binding(input_doc, input_row.id)
         if (
             sent.input_evidence_id,
