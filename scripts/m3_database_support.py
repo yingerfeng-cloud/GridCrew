@@ -71,6 +71,7 @@ DATABASE_MODULES = tuple(
         "business_request_manifest",
         "prior_fault_records",
         "prior_fault_input_constraints",
+        "ordered_context_suite_constraints",
         "task_delivery_constraints",
         "preview_registration_migrations",
         "task_deliverable_queries",

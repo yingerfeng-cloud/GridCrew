@@ -129,6 +129,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "evaluation_journal_fences.py",
                     "evaluation_journal_reconciliation.py",
                     "evaluation_input_rechecks.py",
+                    "model_context_v5.py",
                     "evaluation_history_boundaries.py",
                     "evaluation_history_deliveries.py",
                     "evaluation_history_preparations.py",

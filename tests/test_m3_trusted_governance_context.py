@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_messages import (
-    TRUSTED_GOVERNANCE_PROFILE,
+    TRUSTED_GOVERNANCE_PROFILE_V2,
     ModelMessageComposer,
     trusted_governance_context,
 )
@@ -37,11 +37,11 @@ def test_exact_policy_values_are_trusted_without_changing_prompt_or_message_part
     assert m.release.content.autonomy_policy is not None
     assert len(json.loads(raw)) == 2
     assert system["instructions"] == m.prompt.snapshot.definition.instructions
-    assert system["governance"] == trusted_governance_context(m.release, fixture.policy)
-    assert system["governance"]["profile"] == TRUSTED_GOVERNANCE_PROFILE
-    assert system["governance"]["autonomy_policy"] == m.release.content.autonomy_policy.model_dump(
-        mode="json"
+    assert system["governance"] == trusted_governance_context(
+        m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v2"
     )
+    assert system["governance"]["profile"] == TRUSTED_GOVERNANCE_PROFILE_V2
+    assert system["governance"]["policy_checksum"] == m.release.content.autonomy_policy.checksum
     assert system["governance"]["limits"] == {
         "maximum_level": "L1",
         "high_risk_requires_approval": True,
@@ -135,7 +135,7 @@ async def test_verified_original_governance_marker_is_strict_and_old_absence_is_
             elif damage == "null":
                 system["governance"] = None
             elif damage == "missing":
-                del system["governance"]["autonomy_policy"]
+                del system["governance"]["policy_checksum"]
             elif damage == "extra":
                 system["governance"]["extra"] = "untrusted"
             elif damage == "limits":

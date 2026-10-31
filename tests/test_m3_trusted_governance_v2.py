@@ -1,0 +1,142 @@
+"""Compact current policy context preserves v1 and absent original chat bytes."""
+
+import hashlib
+import json
+from typing import Any
+
+import pytest
+from gridcrew_application import InvalidMutation
+from gridcrew_application.model_messages import (
+    ModelMessageComposer,
+    TrustedGovernanceProfile,
+    trusted_governance_context,
+)
+
+from tests.fixtures.m3_evaluation_messages import EvaluationMessageFixture
+from tests.test_m3_prompt_v10 import fixed_identities
+from tests.test_m3_prompt_v12_history_compatibility import bound_fixture, repair
+
+
+def test_v1_full_original_governance_and_repair_wire_keep_pre_edit_captures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixed_identities(monkeypatch)
+    fixture, approved = bound_fixture(version=18)
+    m = fixture.m
+    raw = m.composer.compose(
+        m.request,
+        m.release,
+        m.prompt,
+        m.sources,
+        context_profile="gridcrew.model.acceptance-context.v4",
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
+        governance_profile="gridcrew.model.trusted-governance.v1",
+    )
+    assert (len(raw), hashlib.sha256(raw).hexdigest()) == (
+        16447,
+        "82994c762a9cf793d2ebe175cd91eb811772d0c0477255cb5bd2e9a02f52c8b8",
+    )
+    repaired = repair(raw)
+    assert (len(repaired), hashlib.sha256(repaired).hexdigest()) == (
+        16759,
+        "6eb03bc2baadcb411892b87ce76d830d7dd7c9c3065d5ab6f3f1aec654a075b6",
+    )
+
+
+def test_v2_projects_all_actual_limits_and_checksum_with_bounded_complete_object() -> None:
+    fixture, _ = bound_fixture(version=18)
+    v1 = trusted_governance_context(fixture.m.release, fixture.policy)
+    v2 = trusted_governance_context(
+        fixture.m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v2"
+    )
+    assert set(v2) == {"profile", "policy_checksum", "limits", "instructions"}
+    assert v2["policy_checksum"] == fixture.policy.checksum
+    assert v2["limits"] == v1["limits"]
+    assert len(json.dumps(v2, ensure_ascii=False, separators=(",", ":")).encode()) <= 750
+    assert "autonomy_policy" in v1 and "autonomy_policy" not in v2
+
+
+@pytest.mark.parametrize("field", ["object_id", "scope", "version", "checksum"])
+def test_compact_checksum_never_replaces_server_full_reference_validation(field: str) -> None:
+    fixture, _ = bound_fixture(version=18)
+    release = fixture.m.release
+    ref = release.content.autonomy_policy
+    assert ref is not None
+    changed: dict[str, object] = {
+        "object_id": fixture.m.request.context.owner_id,
+        "scope": fixture.m.request.context.scope,
+        "version": ref.version + 1,
+        "checksum": "f" * 64,
+    }
+    release = release.model_copy(
+        update={
+            "content": release.content.model_copy(
+                update={"autonomy_policy": ref.model_copy(update={field: changed[field]})}
+            )
+        }
+    )
+    with pytest.raises(InvalidMutation, match="exact autonomy policy pin"):
+        trusted_governance_context(
+            release, fixture.policy, profile="gridcrew.model.trusted-governance.v2"
+        )
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        "gridcrew.model.trusted-governance.v1",
+        "gridcrew.model.trusted-governance.v2",
+    ],
+)
+@pytest.mark.parametrize("repaired", [False, True])
+async def test_verified_original_marker_selects_exact_v1_or_v2_history(
+    monkeypatch: pytest.MonkeyPatch,
+    profile: TrustedGovernanceProfile,
+    repaired: bool,
+) -> None:
+    original = ModelMessageComposer.compose
+
+    def capture(self: ModelMessageComposer, *args: Any, **kwargs: Any) -> bytes:
+        kwargs["governance_profile"] = profile
+        return original(self, *args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as initialization:
+        initialization.setattr(ModelMessageComposer, "compose", capture)
+        fixture = await EvaluationMessageFixture.create_messages(
+            monkeypatch, repair=repaired, estimated_inputs=True
+        )
+    before = fixture.posts, fixture.blobs.writes, len(fixture.evidence), len(fixture.receipts)
+    result = await fixture.read_decisions()
+    assert result.message_sources is not None and result.message_sources.messages
+    assert all(m.verification == "reconstructed_exact" for m in result.message_sources.messages)
+    assert before == (
+        fixture.posts,
+        fixture.blobs.writes,
+        len(fixture.evidence),
+        len(fixture.receipts),
+    )
+
+
+@pytest.mark.parametrize("marker", [[], {}, 2, None, "gridcrew.model.trusted-governance.unknown"])
+async def test_malformed_or_unknown_version_never_falls_back_to_another_governance(
+    monkeypatch: pytest.MonkeyPatch,
+    marker: object,
+) -> None:
+    original = ModelMessageComposer.compose
+
+    def capture(self: ModelMessageComposer, *args: Any, **kwargs: Any) -> bytes:
+        rows = json.loads(original(self, *args, **kwargs))
+        system = json.loads(rows[0]["content"])
+        if "governance" in system:
+            system["governance"]["profile"] = marker
+        rows[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
+        return json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode()
+
+    with pytest.MonkeyPatch.context() as initialization:
+        initialization.setattr(ModelMessageComposer, "compose", capture)
+        fixture = await EvaluationMessageFixture.create_messages(
+            monkeypatch, repair=False, estimated_inputs=True
+        )
+    with pytest.raises(InvalidMutation, match="trusted governance context"):
+        await fixture.read_decisions()

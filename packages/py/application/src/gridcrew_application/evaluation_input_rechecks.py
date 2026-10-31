@@ -44,6 +44,7 @@ from gridcrew_application.evaluation_usage_judgments import known_provider_nonac
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
+from gridcrew_application.model_context_v5 import expand_ordered_schema_context
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
@@ -104,6 +105,7 @@ def input_recheck_verifier_checksum(*, estimated_inputs: bool = False) -> str:
                     "evaluation_input_rechecks.py",
                     "model_decision_schema_context.py",
                     "model_schema_vocabulary.py",
+                    "model_context_v5.py",
                     "evaluation_usage_judgments.py",
                     "model_input_exports.py",
                     "source_observations.py",
@@ -328,6 +330,7 @@ def observe_input_boundary(
                     "gridcrew.model.acceptance-context.v2",
                     "gridcrew.model.acceptance-context.v3",
                     "gridcrew.model.acceptance-context.v4",
+                    "gridcrew.model.acceptance-context.v5",
                 }
                 if estimated_contexts_enabled is True
                 else {"gridcrew.model.acceptance-context.v1"}
@@ -341,6 +344,13 @@ def observe_input_boundary(
             and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
         ):
             violations.add("case_input")
+        if system.get("profile") == "gridcrew.model.acceptance-context.v5":
+            try:
+                if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:
+                    raise ValueError("Ordered schema encoding requires its exact prompt")
+                system = expand_ordered_schema_context(system)
+            except (ValueError, TypeError, KeyError):
+                violations.add("system_instructions")
         if system.get("profile") == "gridcrew.model.acceptance-context.v4":
             try:
                 if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:

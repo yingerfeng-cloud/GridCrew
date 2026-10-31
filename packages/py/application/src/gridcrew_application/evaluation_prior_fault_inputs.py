@@ -44,6 +44,7 @@ def prior_fault_input_verifier_checksum() -> str:
                     "evaluation_runs.py",
                     "model_input_exports.py",
                     "model_messages.py",
+                    "model_context_v5.py",
                     "source_observations.py",
                     "evaluation_resources/synthetic_requests_v3.json",
                 ),

@@ -20,10 +20,14 @@ from gridcrew_application.evaluation_message_sources import message_reconstructi
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
+from gridcrew_application.model_context_v5 import expand_ordered_schema_context
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
+    TRUSTED_GOVERNANCE_PROFILE,
+    TRUSTED_GOVERNANCE_PROFILE_V2,
     ModelContextProfile,
     ModelMessageComposer,
+    TrustedGovernanceProfile,
     load_model_autonomy_policy,
     trusted_governance_context,
 )
@@ -306,6 +310,7 @@ class SqlEvaluationMessageSources:
                 "gridcrew.model.acceptance-context.v2",
                 "gridcrew.model.acceptance-context.v3",
                 "gridcrew.model.acceptance-context.v4",
+                "gridcrew.model.acceptance-context.v5",
             }
         if not isinstance(profile, str) or profile not in allowed:
             raise InvalidMutation("Original message context profile is unsupported")
@@ -318,6 +323,11 @@ class SqlEvaluationMessageSources:
                 expand_vocabulary_context(system)
             except (ValueError, TypeError, KeyError):
                 raise InvalidMutation("Original schema vocabulary context is invalid") from None
+        if profile == "gridcrew.model.acceptance-context.v5":
+            try:
+                expand_ordered_schema_context(system)
+            except (ValueError, TypeError, KeyError):
+                raise InvalidMutation("Original ordered schema context is invalid") from None
         if profile == "gridcrew.model.acceptance-context.v3":
             try:
                 validate_fragment_context(system)
@@ -335,12 +345,21 @@ class SqlEvaluationMessageSources:
         if prompt.checksum != ref.checksum:
             raise InvalidMutation("Historical prompt differs from its original pin")
         autonomy_policy = None
+        governance_profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v2"
         if "governance" in system:
+            marker = system["governance"]
+            marker_profile = marker.get("profile") if isinstance(marker, dict) else None
+            if not isinstance(marker_profile, str) or marker_profile not in {
+                TRUSTED_GOVERNANCE_PROFILE,
+                TRUSTED_GOVERNANCE_PROFILE_V2,
+            }:
+                raise InvalidMutation("Original trusted governance context is invalid")
+            governance_profile = cast(TrustedGovernanceProfile, marker_profile)
             autonomy_policy = await load_model_autonomy_policy(
                 self._policies, subject, release, require_active=False
             )
             if payload_checksum(system["governance"]) != payload_checksum(
-                trusted_governance_context(release, autonomy_policy)
+                trusted_governance_context(release, autonomy_policy, profile=governance_profile)
             ):
                 raise InvalidMutation("Original trusted governance context is invalid")
         revisions = await self._revisions.read(session, subject, request, native, attempt.sent_at)
@@ -400,6 +419,7 @@ class SqlEvaluationMessageSources:
             context_profile=cast(ModelContextProfile, profile),
             approved_case_input=approved_case_input,
             autonomy_policy=autonomy_policy,
+            governance_profile=governance_profile,
         )
         repair_refs = [v for v in repairs if (v.call_id, v.attempt) == (call_id, attempt.number)]
         repair_id = None

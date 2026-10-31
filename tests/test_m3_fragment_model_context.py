@@ -253,7 +253,9 @@ def test_previously_successful_v1_v2_messages_keep_the_exact_original_wire(
 
     monkeypatch.setattr("tests.fixtures.m3_model_messages.uuid4", fixed_uuid)
     monkeypatch.setattr("tests.fixtures.m3_model_call_inputs.uuid4", fixed_uuid)
-    f = DecisionFixture(semantic_v2=True)
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    f = archived_fixture(DecisionFixture(semantic_v2=True))
     m = f.m
     # Captured from the retained pre-fragment model_messages.py (SHA256
     # 9288e6e6ed2059885a637ba9a89219f973de5d3ef1ece5d77567f6b08ddd678d).

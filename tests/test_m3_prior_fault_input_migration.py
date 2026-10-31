@@ -18,7 +18,6 @@ from gridcrew_application.evaluation_request_inputs import (
     request_manifest_checksum,
     synthetic_request_manifest,
 )
-from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_contracts.evaluation_requests import EvaluationRequestBinding
 
 from scripts.m3_database_support import migration_head
@@ -32,11 +31,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_exact_manifest_templates_static_inputs_and_source_version() -> None:
     assert MIGRATION.revision == "0091_m3_prior_fault_inputs"
     assert MIGRATION.down_revision == "0090_m3_prior_fault_records"
-    assert migration_head(ROOT) == MIGRATION.revision
+    assert migration_head(ROOT) == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32
     manifest = synthetic_request_manifest(version=3)
     assert json.loads(MIGRATION.MANIFEST_V3_JSON) == manifest.model_dump(mode="json")
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == "ae09d70b620277e5cdaf51b980d1499b93465b70321ac4655346d9ed0aad46fc"
     templates = json.loads(MIGRATION.INPUT_TEMPLATES_JSON)
     frozen = json.loads(MIGRATION.FROZEN_STATIC_JSON)
     assert len(templates) == 60 and len(frozen) == 57

@@ -52,6 +52,12 @@ def fixed_history_send_clock(monkeypatch: pytest.MonkeyPatch) -> None:
         "tests.fixtures.m3_evaluation_decisions",
         "tests.fixtures.m3_evaluation_models",
         "gridcrew_persistence.model_calls",
+        "gridcrew_persistence.model_call_authority",
+        "gridcrew_persistence.model_targets",
+        "gridcrew_persistence.model_preparation",
+        "gridcrew_persistence.model_reference_quotes",
+        "gridcrew_persistence.model_authorizations",
+        "gridcrew_persistence.model_budget",
         "gridcrew_persistence.model_invocation",
         "gridcrew_persistence.model_execution",
         "gridcrew_persistence.model_send_preparation",
@@ -63,6 +69,7 @@ def fixed_history_send_clock(monkeypatch: pytest.MonkeyPatch) -> None:
         "gridcrew_persistence.evaluation_model_inputs",
         "gridcrew_persistence.evaluation_decision_sources",
         "gridcrew_application.model_sending",
+        "gridcrew_agent_runtime.cognition",
         "gridcrew_model_gateway.http_transport",
     ):
         monkeypatch.setattr(f"{module}.datetime", FixedDatetime)

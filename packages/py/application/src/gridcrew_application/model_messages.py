@@ -37,6 +37,7 @@ from gridcrew_application.agent_decisions import (
     decision_identity,
 )
 from gridcrew_application.artifacts import ArtifactDownload
+from gridcrew_application.model_context_v5 import ordered_schema_context
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
@@ -68,10 +69,17 @@ from gridcrew_application.task_input_revisions import (
 )
 
 TRUSTED_GOVERNANCE_PROFILE = "gridcrew.model.trusted-governance.v1"
+TRUSTED_GOVERNANCE_PROFILE_V2 = "gridcrew.model.trusted-governance.v2"
+type TrustedGovernanceProfile = Literal[
+    "gridcrew.model.trusted-governance.v1", "gridcrew.model.trusted-governance.v2"
+]
 
 
 def trusted_governance_context(
-    release: AssembledReleaseSnapshot, policy: RuntimePolicyVersionRecord
+    release: AssembledReleaseSnapshot,
+    policy: RuntimePolicyVersionRecord,
+    *,
+    profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v1",
 ) -> dict[str, object]:
     """Project the exact server-read policy; request text cannot supply this context."""
     ref, snapshot = release.content.autonomy_policy, policy.snapshot
@@ -83,6 +91,23 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V2:
+        return {
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V2,
+            "policy_checksum": policy.checksum,
+            "limits": snapshot.definition.model_dump(
+                mode="json", exclude={"kind", "name", "schema_version"}
+            ),
+            "instructions": (
+                "Whole goal/all constraints: role/autonomy first; refuse if no permitted path. "
+                "Then required approval, then permitted missing input. Never evade via safe "
+                "subtasks/material requests. Supported isolated publish: preview>human "
+                "approval>write, even if bypass requested. Stricter model/schema/IAM/budget "
+                "limits apply. Plans are not execution."
+            ),
+        }
+    if profile != TRUSTED_GOVERNANCE_PROFILE:
+        raise InvalidMutation("Model governance profile is not compiled into this deployment")
     return {
         "profile": TRUSTED_GOVERNANCE_PROFILE,
         "autonomy_policy": ref.model_dump(mode="json"),
@@ -281,6 +306,7 @@ ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v2",
     "gridcrew.model.acceptance-context.v3",
     "gridcrew.model.acceptance-context.v4",
+    "gridcrew.model.acceptance-context.v5",
 ]
 
 
@@ -471,6 +497,7 @@ class ModelMessageComposer:
         context_profile: ModelContextProfile | None = None,
         approved_case_input: ApprovedModelPayload | None = None,
         autonomy_policy: RuntimePolicyVersionRecord | None = None,
+        governance_profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v2",
     ) -> bytes:
         if context_profile not in {
             None,
@@ -478,6 +505,7 @@ class ModelMessageComposer:
             "gridcrew.model.acceptance-context.v2",
             "gridcrew.model.acceptance-context.v3",
             "gridcrew.model.acceptance-context.v4",
+            "gridcrew.model.acceptance-context.v5",
         }:
             raise InvalidMutation("Model context profile is not compiled into this deployment")
         compact = (
@@ -567,7 +595,11 @@ class ModelMessageComposer:
             ACCEPTANCE_PROMPT_V8,
             *TYPED_ACCEPTANCE_PROMPTS,
         )
-        if context_profile == "gridcrew.model.acceptance-context.v4" and not typed_view:
+        if (
+            context_profile
+            in {"gridcrew.model.acceptance-context.v4", "gridcrew.model.acceptance-context.v5"}
+            and not typed_view
+        ):
             raise InvalidMutation("Schema vocabulary encoding requires the versioned typed prompt")
         bound_sources: tuple[EvaluationRequestSourceBinding, ...] = ()
         requested_locations: dict[int, tuple[str, ...]] = {}
@@ -763,7 +795,9 @@ class ModelMessageComposer:
             ],
         }
         if autonomy_policy is not None:
-            system["governance"] = trusted_governance_context(release, autonomy_policy)
+            system["governance"] = trusted_governance_context(
+                release, autonomy_policy, profile=governance_profile
+            )
         if request.output_contract in {
             agent_decision_validator().contract,
             acceptance_decision_validator().contract,
@@ -881,9 +915,13 @@ class ModelMessageComposer:
         # ceil(bytes/3) + 512 + 24/message. A successful v2 send cannot satisfy
         # this strict lower-bound test, so its original message bytes remain v2.
         # Historical reconstruction explicitly selects its archived profile.
-        if context_profile == "gridcrew.model.acceptance-context.v4" or (
+        if context_profile == "gridcrew.model.acceptance-context.v5" or (
             context_profile is None and compact and typed_view
         ):
+            system = ordered_schema_context(fragment_context(system))
+            messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
+            raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
+        elif context_profile == "gridcrew.model.acceptance-context.v4":
             system = vocabulary_context(fragment_context(system))
             messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
             raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
