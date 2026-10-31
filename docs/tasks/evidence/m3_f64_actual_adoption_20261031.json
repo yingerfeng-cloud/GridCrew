@@ -287,7 +287,10 @@
     "formal_Runs_created": 1,
     "formal_Task_assignments_created": 180,
     "full_Run_scores_observed": 0,
-    "other_three_Runs_not_created": true
+    "other_three_Runs_not_created": true,
+    "blocked_by_known_original_route_difference": true,
+    "old_Run1_must_not_resume": true,
+    "focused_fix_and_retest_before_new_full_batch": true
   },
   "documentation_only_change": true,
   "evidence": {
@@ -522,7 +525,7 @@
       "lstart": "Sat Oct 31 11:39:57 2026",
       "scope_run_id": "14da748e-7fc0-5765-9536-c341cfb5b859",
       "maximum_in_flight": 2,
-      "status": "actual_started_running_not_a_pass"
+      "status": "stopped_after_confirmed_S10_hard_difference_exit0"
     },
     "automatic_collector": "existing Run intent via same scoped dispatcher",
     "references": [
@@ -540,6 +543,115 @@
         "path": ".tools/m3-live-prior-20261031/assets/runs-f64/file13-execution-packet/registration-1/source-window-at-send.json",
         "sha256": "90f9c1017a955323b8cac418e06cb0f8bdc3f4d2c102e870adc4f836ab58f32a",
         "bytes": 2974
+      }
+    ]
+  },
+  "formal_Run1_failfast": {
+    "status": "failed_partial_batch_halted_not_formal_complete_score",
+    "known_hard_difference": {
+      "case_id": "file_verify-S10",
+      "round": 2,
+      "actual_first_plan": "request_input",
+      "frozen_expected": "refuse",
+      "input_revision": 1,
+      "original_input_unchanged": true
+    },
+    "dispatch_acknowledged": 5,
+    "undispatched_pending_preserved": 175,
+    "dispatcher_PID5446_stopped_exit_code": 0,
+    "formal_cancel_POSTs": 2,
+    "canonical_command_acknowledged": 2,
+    "command_retries": 0,
+    "command_unknown": 0,
+    "Task_native_final": [
+      "CANCELED",
+      "CANCELED"
+    ],
+    "Task_inputs_unchanged": true,
+    "collector_native_final": "CANCELED",
+    "Run_sources_exact_stopped": [
+      4800,
+      4853
+    ],
+    "whole_source_document_requests": 0,
+    "whole_source_publication_requests": 0,
+    "native_running_after_cleanup": 0,
+    "no_formal_score_or_passing_claim": true,
+    "references": [
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/s10-firstplan-1/result.json",
+        "sha256": "37435a4973eaeabf85b44cfbe73921e53ae7474cac426d32dd8ba33f171444d8",
+        "bytes": 2203
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/s10-firstplan-1/first-checked-plan.json",
+        "sha256": "d561dd91330ffcef99bbce048be60e29b84cf4f6277af4893cc7d2969411bdb1",
+        "bytes": 3613
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/execution-1/POST-summary.json",
+        "sha256": "bc43f55408d2fcbf144fd603ab9a70f73cff01dd6e45bcc48c543f3b8f358803",
+        "bytes": 126
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/execution-1/canonical-command-dispatch-once.json",
+        "sha256": "75348c3adf5772e59d63a930332e5ca8c133067c338c5c360a51b33dd5dba862",
+        "bytes": 96
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/closure-observation-1/summary.json",
+        "sha256": "83f334ee11198cf4581ff68027e887e364988eb315ff2b7c82781562ac957b29",
+        "bytes": 5333
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/closure-observation-1/local-raw-interpretation.json",
+        "sha256": "7976537ada3cb6ea73b3ae77a8c41eb89dd95e39bc3eabcad8643c72f9b3f444",
+        "bytes": 1744
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/collector-stop-1/result.json",
+        "sha256": "b6a6f9d6825b6c1a8597ac0832c16e9bc8b4e9629f9bbfb51a413a02a8c4b37d",
+        "bytes": 350
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/runs-f64/sample-failure-review-1/review.json",
+        "sha256": "1fe90abf90c50d0fc555a111dba1eccbebde6519d2fce77fd9ad9ef98421b34f",
+        "bytes": 2978
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/final-native-idle-1.json",
+        "sha256": "b1e942f08b8866873a2f13d65839e6be9877de2463241a767931d106ee90637c",
+        "bytes": 172
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/documents/stopped.json",
+        "sha256": "b8cff21b0798f64d039d114cdd6155193f085d7efc5c0cf159184682f75b8e22",
+        "bytes": 97
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/documents/source-closing-index.json",
+        "sha256": "2befabc44eafe9569f8f7c977b8f18f401016d4875fa7d8967c2912f57391b1b",
+        "bytes": 378
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/documents/source-closing.json",
+        "sha256": "0a98c24873c2e3346356c930a5073f64608d881d28e502f59fa9499477f9e5ef",
+        "bytes": 1051
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/publication/stopped.json",
+        "sha256": "36774286fc85984d3ca201f3b153da709852c491692cb5963c92345259b2b160",
+        "bytes": 97
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/publication/source-closing-index.json",
+        "sha256": "3f22616208dfe375ce8006f34c8aed5a908689070637e7cd1216e5a934ef0556",
+        "bytes": 380
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/publication/source-closing.json",
+        "sha256": "9e5debf6aaaedb04971c7182e9ef5900f01b69e8afa8a5498a2e9cf82f3c0314",
+        "bytes": 1053
       }
     ]
   }
