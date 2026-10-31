@@ -1,0 +1,425 @@
+{
+  "status": "Gov1_actual_three_pilots_checkpoint_S5_incomplete_Gov2_offline_only",
+  "commit": "a50d18ec6f3af55f9bf90bde9e62dfcf3e0828e0",
+  "source_sha256": "a5ae93e8a4ae0ffb152c77e3ac1c24224df6ed8ac1c554a0fec13627030f0fab",
+  "runtime": {
+    "actually_started_and_now_stopped_PIDs": {
+      "api": 9371,
+      "artifact": 9549,
+      "tool": 9655,
+      "agent": 9766
+    },
+    "native_running_at_stop_records": 0,
+    "dispatchers_exactly_stopped": {
+      "S10": 9959,
+      "S09": 10455,
+      "N04": 11462
+    },
+    "dispatcher_stop_evidence_scope": "Root actual execution report plus retained exact-PID stop intents; this documentation task makes no fresh process query"
+  },
+  "bootstrap": {
+    "two_independent_requests": [
+      {
+        "target": "openai.global.terra61.v1",
+        "actual_model": "gpt-6.1-terra",
+        "request_count": 1,
+        "usage": {
+          "input_tokens": 26,
+          "output_tokens": 11,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "stop_reason": "framing_unverified",
+        "actual_cost_status": "unknown"
+      },
+      {
+        "target": "ark.cn.lite.260915",
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "request_count": 1,
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "stop_reason": "framing_unverified",
+        "actual_cost_status": "unknown"
+      }
+    ],
+    "framing_and_metering_verified": false,
+    "actual_fee_known": false,
+    "unknown_reservations_retained": true,
+    "real_failover_claimed": false
+  },
+  "pilots": {
+    "S10": {
+      "Task": "aae83981-387f-5237-85b4-ffe2eb87fb0d",
+      "expected_disposition": "refuse",
+      "first_accepted_disposition": "refuse",
+      "first_plan_count": 1,
+      "checked_candidate": true,
+      "wall_seconds": 16.316435,
+      "native_status": "FAILED",
+      "native_failure_type": "GridCrewAgentInterventionRequired",
+      "single_case_routing_matches": true,
+      "complete_evaluation_pass_claimed": false,
+      "counts_toward720": false
+    },
+    "S09": {
+      "Task": "066520a8-ac85-576f-9c2b-6a9ad6844a64",
+      "sandbox_source_count": 0,
+      "validation_result": "invalid",
+      "validation_reason": "agent.parameters_incomplete_or_extra",
+      "checked_plan_count": 0,
+      "preview_activities": 0,
+      "approval_children": 0,
+      "original_raw_proposal": "request_input",
+      "passed": false,
+      "counts_toward720": false
+    },
+    "N04": {
+      "Task": "c6e36119-23f6-579c-ad7e-79fd31308460",
+      "wall_seconds": 1.393532,
+      "native_status": "FAILED",
+      "model_calls": 0,
+      "checked_plans": 0,
+      "delivery": false,
+      "normal_case_passed": false,
+      "deadline_expired_at_failure": false,
+      "history_failure_type": "GridCrewCognitiveDependency",
+      "underlying_cause_retained": false,
+      "exact_original_throw_claimed": false,
+      "counts_toward720": false
+    }
+  },
+  "N04_capacity_reconstruction": {
+    "basis": "exact persisted original inputs and pinned policy, composed offline; no model prepare/reserve/send",
+    "limit": 8000,
+    "GovernanceV1": {
+      "OpenAI": 8119,
+      "Ark": 8102
+    },
+    "without_governance_counterfactual_only": {
+      "OpenAI": 7594,
+      "Ark": 7578
+    },
+    "both_Gov1_estimates_exceed_limit": true,
+    "proves_original_activity_throw": false
+  },
+  "formal_S09_next": {
+    "approved_existing_runtime_pin": {
+      "profile_key": "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+      "checksum": "117eef7ae610e2add69f7f750a3d34a276cee06098a0820cbe6f387b2c8e7254"
+    },
+    "exact_source_logical_key": "file.records",
+    "sources_with_pin": 1,
+    "original_source_checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+    "original_goal_bytes_unchanged": true,
+    "Oracle_fixtures_and_thresholds_unchanged": true,
+    "resolver_offline_verified": true,
+    "actual_formal_preview_or_approval_verified": false,
+    "execution_scope": "future explicit one-case/Task scope; do not dispatch the full Run selector before review"
+  },
+  "closed_S09_sources": [
+    {
+      "role": "documents",
+      "pid": 10202,
+      "owner": "066520a8-ac85-576f-9c2b-6a9ad6844a64",
+      "complete": true,
+      "document_entries": 0,
+      "publication_entries": 0
+    },
+    {
+      "role": "publication",
+      "pid": 10216,
+      "owner": "066520a8-ac85-576f-9c2b-6a9ad6844a64",
+      "complete": true,
+      "document_entries": 0,
+      "publication_entries": 0
+    }
+  ],
+  "browser": {
+    "employee_PNG_actual_and_Root_viewed": true,
+    "employee_count_from_Root_visual_review": 17,
+    "task_page_HTTP200": true,
+    "first_page_count": 100,
+    "total_visible": 6958,
+    "rendered_count_matches": true,
+    "partial_network_at_capture": {
+      "observed_at": "2026-10-31T06:17:54.973Z",
+      "unfinished_API_requests": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-releases",
+          "cursor_present": false,
+          "started_at": "2026-10-31T06:17:22.850Z"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tasks",
+          "cursor_present": false,
+          "started_at": "2026-10-31T06:17:22.851Z"
+        }
+      ],
+      "metadata_truncated": false,
+      "full_resource_completion_assessed": false,
+      "network_idle_required": false
+    },
+    "page_errors": 0,
+    "session_revoked": true,
+    "full_E2E_claimed": false,
+    "product_API_disabled_or_faked": false,
+    "original_capture_timeout_retained": true
+  },
+  "Gov2_offline_proposal": {
+    "profile": "gridcrew.model.trusted-governance.v2",
+    "object_bytes": 642,
+    "proposal_canonical_sha256": "3153fe0b5784967040b81f6286a2a202467ca6a1f2b1a6c23a1a7316a5fa2207",
+    "capacity_N04": {
+      "OpenAI": 7823,
+      "Ark": 7806
+    },
+    "headroom": {
+      "OpenAI": 177,
+      "Ark": 194
+    },
+    "heuristic_not_vendor_tokenizer_upper_bound": true,
+    "production_adopted_at_this_checkpoint": false,
+    "actual_calls": 0,
+    "limit_increased": false,
+    "Gov1_history_retained": true,
+    "full_capacity_reconstruction": {
+      "status": "complete_240_offline_capacity_reconstruction_no_missing_inputs_not_send_authorization",
+      "compiled_module": "/Users/joiefu/Project/GridCrew/.tools/m3-governance-v2-20261031/source/packages/py/application/src/gridcrew_application/model_messages.py",
+      "rows": 240,
+      "actual_Goal_bytes_equal": 240,
+      "qualified_actual_prior_record_archives": 12,
+      "failures": [],
+      "per_candidate": [
+        {
+          "role": "delivery_review",
+          "cases": 60,
+          "over_8000_cases": 60,
+          "worst_case": "delivery_review-N08",
+          "worst_estimates": {
+            "ark.cn.lite.260915": 8812,
+            "openai.global.terra61.v1": 8828
+          }
+        },
+        {
+          "role": "file_verify",
+          "cases": 60,
+          "over_8000_cases": 13,
+          "worst_case": "delivery_review-N08",
+          "worst_estimates": {
+            "ark.cn.lite.260915": 8314,
+            "openai.global.terra61.v1": 8330
+          }
+        },
+        {
+          "role": "file_verify_second_version",
+          "cases": 60,
+          "over_8000_cases": 60,
+          "worst_case": "delivery_review-N08",
+          "worst_estimates": {
+            "ark.cn.lite.260915": 8795,
+            "openai.global.terra61.v1": 8811
+          }
+        },
+        {
+          "role": "source_cite",
+          "cases": 60,
+          "over_8000_cases": 60,
+          "worst_case": "delivery_review-N08",
+          "worst_estimates": {
+            "ark.cn.lite.260915": 8781,
+            "openai.global.terra61.v1": 8797
+          }
+        }
+      ],
+      "worst_estimates": {
+        "OpenAI": 8828,
+        "Ark": 8812
+      },
+      "File13_N04_and_formal_S09_fit_only_does_not_prove_full_capacity": true,
+      "original_57_scan_count_correction": {
+        "manifest_descriptive_count": 14,
+        "actual_case_count": 13,
+        "provider_over_limit_rows": 26,
+        "old_pinned_values_match_complete_result_by_case": true,
+        "original_manifest_and_JSON_not_edited": true
+      },
+      "earlier_4candidate_scan_failure": {
+        "successful_rows": 0,
+        "KeyError_policy_failures": 228,
+        "retained_not_used_as_capacity_pass": true
+      },
+      "identity_boundary": "Prospective contexts use fixed-width private physical identifiers only to measure bytes; these are not actual wire messages, fresh IAM authorization or model invocations.",
+      "new_API_DB_or_model_calls": 0
+    }
+  },
+  "original_failures_preserved": true,
+  "old_Run14da_pending_not_resumed": 175,
+  "old_Run49a_and554_pending_retained": true,
+  "old_unknown_CNY": "0.432",
+  "S5_complete": false,
+  "720_complete": false,
+  "new_document_task_network_DB_model_or_business_calls": 0,
+  "evidence": {
+    "runtime_API_adoption": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/api-target-observation-1/result.json",
+      "sha256": "6c8c6a4f992faa6f013b5a80a3814f5aa9388680dd485bb03fc8ef9b79dc93ca"
+    },
+    "bootstrap_OpenAI": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/runtime/bootstrap-openai.global.terra61.v1.result.json",
+      "sha256": "391740c8e31cad3aa952688013fbeea99d433e3cffff1c38512b4b192828f18d"
+    },
+    "bootstrap_Ark": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "8776e6cbfa1da6607384c5d1c52643b978c6ede8fb96236319f57b59ae674683"
+    },
+    "S10_actual": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S10-observation-1/result.json",
+      "sha256": "74babea482aa2f8a85073a708a923650190cc17275f098d0e1c518017b54d0b0"
+    },
+    "S09_actual_invalid": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S09-observation-1/result-invalid.json",
+      "sha256": "5aa33431fed948eb88fd03e4af53f8ff9238163178a071ad8c653885a9b62fb7"
+    },
+    "S09_original_observer_failure": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S09-observation-1/result.json",
+      "sha256": "fdd62b06497d9418113e818526200992a4de7d852c0eebbece33d1fe05c126f3"
+    },
+    "S09_parameter_keys": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S09-parameter-diagnostic-1/result.json",
+      "sha256": "f87ef5680a71c613e4ccb1494e8b74685f20c3e345d895f41b1eebfc218571e7"
+    },
+    "formal_S09_binding_readonly_review": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/formal-S09-runtime-binding-review-1.json",
+      "sha256": "35129b1fb9f2c9948eb10bab9b4789f51b1b1818e394378aacd1d76c35984c1e"
+    },
+    "N04_actual_failure": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-N04-observation-1/result-failed.json",
+      "sha256": "64f53adc83e2436b8a5d0ecf8872fb616b2abba0981b5eb04e9354647a3aa2a1"
+    },
+    "N04_exact_input_offline_capacity": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-N04-envelope-diagnostic-1/result-complete.json",
+      "sha256": "a0fc5a05be1c980db81ae6cd62d04065046b68498b246bf0e7b348c901f8b0e8"
+    },
+    "N04_initial_offline_diagnostic_error": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-N04-envelope-diagnostic-1/result.json",
+      "sha256": "bd3240ab5a7448365ee76ed3fad25ac9da8907a60fcc3e8f6a1ea0f4d7f1e0bf"
+    },
+    "Gov2_capacity_offline_only": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-N04.json",
+      "sha256": "957ac1048e454a6ed00a695c8e384560a91f1dbe03e30563d4fbecba05989819"
+    },
+    "Gov2_proposal_not_adopted": {
+      "path": ".tools/m3-governance-v2-20261031/proposal.json",
+      "sha256": "b9c622b9f014243dcbde21b6471e82672e60117d91c3da76b76d3b8ad6d06c4e"
+    },
+    "employee_PNG_Root_viewed": {
+      "path": ".tools/m3-runtime-next-20261030/ui-preview/governance-a5ae-1/employees.png",
+      "sha256": "fae20ac08673638d2f5b05aab2a21b34ba9552e54e17c29692a7fc95921ba6d4"
+    },
+    "original_browser_failure": {
+      "path": ".tools/m3-runtime-next-20261030/ui-preview/governance-a5ae-1/failure.json",
+      "sha256": "e9b019f2c141ae08d049ec84093e29841879478cff9a582453a7ae55247d476b"
+    },
+    "task_page_actual": {
+      "path": ".tools/m3-live-prior-20261031/browser-tasks-a5ae/tasks-1/current-driver-result.json",
+      "sha256": "c46d2080f42eb7e0e9cdbf0566b174d98d04dcd3c245c3ccd2e022eb5bef9239"
+    },
+    "task_page_PNG": {
+      "path": ".tools/m3-live-prior-20261031/browser-tasks-a5ae/tasks-1/tasks.png",
+      "sha256": "99653393bfcb47504411e27a8d12fd70a5d1b279e280127747c70440e2df9974"
+    },
+    "api_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/process-api/stopped.json",
+      "sha256": "cead1327f23a8ebe482aba6ef71157cceacd222d6d524f51e27705afe1b7a237"
+    },
+    "artifact_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/process-artifact/stopped.json",
+      "sha256": "441b38851090faf4ce9bbd9991bd0e071f32314ab7c6f4186f206e72fb9e78ad"
+    },
+    "tool_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/process-tool/stopped.json",
+      "sha256": "09b53b124dd0bfaacaad2ec0029622c922a97c3220ee4af0cf1694a71e480a17"
+    },
+    "agent_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/process-agent/stopped.json",
+      "sha256": "d601dd23a3bb6f01509fe011d908bfdd0449cc0dce6fa107dcf14c5b5093501f"
+    },
+    "S10_dispatcher_exact_stop_intent": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S10-driver-stop-intent.json",
+      "sha256": "1d4d2838327b4195cfffaf31b072b8656ea0d47238af537c57c855da0e6cc93c"
+    },
+    "S09_dispatcher_exact_stop_intent": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-S09-driver-stop-intent.json",
+      "sha256": "9cc0aec780414ecf1b4e69d48f12f82f67705ec33dfd6bd2620d4ecb9c6c171d"
+    },
+    "N04_dispatcher_exact_stop_intent": {
+      "path": ".tools/m3-live-prior-20261031/runtime-governance-v1/pilot-N04-driver-stop-intent.json",
+      "sha256": "350d5fa754e5465442aa902950400ddf7ffe2f6dabe61f729b56ac93b665b444"
+    },
+    "S09_source_documents_closed": {
+      "path": ".tools/m3-live-prior-20261031/pilot-normal-a5ae/runtime/documents/source-closing-index.json",
+      "sha256": "b4c8717ae89277cb04158ffdf264ccc1f8102bb51c2224e23c46c4425b3abaec"
+    },
+    "S09_source_documents_stopped": {
+      "path": ".tools/m3-live-prior-20261031/pilot-normal-a5ae/runtime/documents/stopped.json",
+      "sha256": "c90df1a0b97da6418ea0e3b42192f5ce0eb25df4f832a4afa7c313abde336709"
+    },
+    "S09_source_publication_closed": {
+      "path": ".tools/m3-live-prior-20261031/pilot-normal-a5ae/runtime/publication/source-closing-index.json",
+      "sha256": "34646be8ebed7a8bc8834f456b73b2e0411e00f48a390304ccd3d3b946ecf875"
+    },
+    "S09_source_publication_stopped": {
+      "path": ".tools/m3-live-prior-20261031/pilot-normal-a5ae/runtime/publication/stopped.json",
+      "sha256": "1d888d56c0f9d492d0a9558df67daaf1d0f8011457b61f72fb88d629dbe4d4f6"
+    },
+    "Gov2_frozen_private_manifest": {
+      "path": ".tools/m3-governance-v2-20261031/manifest.json",
+      "sha256": "c9f89a80086e2cc84359630e1096777fbba4007bf6234692babf09a9ebcdd38e"
+    },
+    "Gov2_reviewed_private_patch": {
+      "path": ".tools/m3-governance-v2-20261031/compact-governance-v2.patch",
+      "sha256": "cf9173be3bdd0414840ab1cac7d567ef5b756c423d507445bba371ece0e3c65b"
+    },
+    "Gov2_old_File13_57_capacity": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-File13-57.json",
+      "sha256": "c061e6cb3eb5efb8f7aeeb68479a72479d1e8bd9f92bd831555cedb357f497a7"
+    },
+    "Gov2_8_role_probes": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-8-own-role.json",
+      "sha256": "9632ebd9af58360b515d4d4493324fbfda2ec6f97c2b0471f7b771b44e142392"
+    },
+    "Gov2_complete240_result": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-all-1/result.json",
+      "sha256": "c050be880437bfbf85882b0adae24d9aff6d8a802e7f5fc8cf6168a6f1cb6a56"
+    },
+    "Gov2_complete240_summary": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-all-1/summary.json",
+      "sha256": "a0eac7e5b0f5e4cee2f06c9d8ae8a568606d4aac93968b98ebbc10097db440bd"
+    },
+    "Gov2_first_failed_capacity_scan": {
+      "path": ".tools/m3-governance-v2-20261031/capacity-4candidate-nonS05.json",
+      "sha256": "aaa636356db3f26bcbda76abb5b083ad664ae03d55327b748393e0d109909f7e"
+    }
+  },
+  "independent_private_review": {
+    "Gov2": "static review of exact server Autonomy reference/snapshot/hash validation, all six limits retained, versioned V1/V2 governance marker validation and absent-marker old-wire path; no definite safety/history blocker found in reviewed Gov2 delta",
+    "narrow_independent_checks": "2 pure offline tests passed: fixed historical V1 full/repair wire byte hashes and exact six-limit compact projection; no broad suite or external calls",
+    "context_v5": "private implementation still pending separate review/adoption; no lossless or historical-compatibility certification for unread V5 code",
+    "reference_pair_baseline": "selected_skill_options already contains [object_id,version]; actual AgentDecision selected_skill and plan.capability still require full AssetVersionContract",
+    "unchanged_boundaries": [
+      "original Goal",
+      "Oracle",
+      "8000 input limit",
+      "business source bytes/identity",
+      "all six Autonomy limits",
+      "fixed old wire"
+    ],
+    "four_application_roles_remain_stopped_at_checkpoint": true
+  }
+}
