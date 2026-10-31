@@ -2,6 +2,10 @@
 
 ## 当前：M3 S5 真实验收
 
+最新实际检查点见[f64采用、先验与启动记录](GridCrew_M3_S5_f64实际采用与先验及启动检查点_20261031.md)及[机器证据](evidence/m3_f64_actual_adoption_20261031.json)。N04真实沙箱63.54秒完成，文件事实、交付与公开Evidence关联已核验，不计720。首个File13正式Run已202创建并读回三轮共180项，唯一Run派发器5446已启动，最多2项在途；尚无完整评分，S5未完成。另外三组Run尚未创建。四候选／Dataset2、12份真实先验、240 Goal／4Suite及三Worker均已实际就绪；两家启动探针仍保留计量／实际费用未知，不能当作真实failover。原0.432元unknown、旧Run49a／554 pending及失败原件保持。
+
+以下此前检查点按原文保留，描述各自当时状态。
+
 最新见[诊断Probe范围修复记录](GridCrew_M3_S5_诊断Probe范围修复与原失败保留记录_20261031.md)及[机器证据](evidence/m3_prior_probe_scope_repair_20261031.json)：首项采集500已停止，原intent保留、未取得receipt；已确认独立Probe的org依赖／workspace target范围方向缺陷并通过38项定向检查。仅Probe实现及测试改变，评分／SQL／原13binding保持。API99371已精确停止，待新source采用、新Probe版本及四个原Dataset追加v2后复验；不重建四候选或80份资料，不重发旧请求。本轮模型／Task／Run仍为0，S5／720尚未完成。
 
 最新实际接续见[File13候选执行记录](GridCrew_M3_S5_File13实际候选接续执行记录_20261031.md)及[机器证据](evidence/m3_file13_actual_continuation_20261031.json)：六目标资产API已运行；保留一次模板必需能力422及零候选副作用复核后，仅补两项变更完成File13创建，旧任务／资金保持。两个新准备期资料服务已启动，尚无新增模型、Task、Run或Dataset，继续真实资料登记与720评测。

@@ -1,0 +1,546 @@
+{
+  "status": "f64_actual_adoption_prior_and_bootstrap_checkpoint_S5_incomplete",
+  "date": "2026-10-31",
+  "code_commit": "aeb43a22f4c11550cf54e5e85657355202255b62",
+  "source_sha256": "f64ea52ec523bfa0a2e5f099f1aeeca503462eba34caabb4e23b7dd0157f593d",
+  "migration_head": "0091_m3_prior_fault_inputs",
+  "scoring_pin_unchanged": "ae09d70b620277e5cdaf51b980d1499b93465b70321ac4655346d9ed0aad46fc",
+  "supersedes_previous_checkpoint_state_without_rewriting_history": {
+    "path": "docs/tasks/evidence/m3_prior_probe_scope_repair_20261031.json",
+    "bytes": 3847,
+    "sha256": "8eb5e836a0376a4c296843db8ff15937321e8c4d59e79cdb2470c513b3c65002"
+  },
+  "runtime_actual": {
+    "API_pid": 1709,
+    "API_target_catalog": {
+      "org_visible": 6,
+      "four_workspaces_each_visible": 7
+    },
+    "Workers": {
+      "Agent": 3244,
+      "Tool": 2467,
+      "Artifact": 2277
+    },
+    "Worker_health": "running/ok actual source f64",
+    "full_M3_readiness_or_failover_claimed": false
+  },
+  "Probe": {
+    "object_id": "28b74fe9-b5f7-4553-abc7-f5e8d57a7b46",
+    "version": 2,
+    "checksum": "f08c5d8994710535d45286d6963a79c05813077dcd2fb6ac62d6cabcda879c73",
+    "implementation_digest": "e4b7f7a11a9ba18cf9bbe7419eb6cc855aadfd4d87e4748b3f5e65dd89839c3d",
+    "POSTs": 1,
+    "GETs": 7,
+    "old_V1_preserved": true
+  },
+  "Dataset_append": {
+    "same_four_ids_append_version2": true,
+    "POSTs": 4,
+    "GETs": 100,
+    "existing_80_Artifact_versions_and_80_source_registrations_reused": true,
+    "protected_15_table_snapshots_identical_during_append": true
+  },
+  "prior_faults": {
+    "actual_capture_POSTs": 12,
+    "API_GETs": 41,
+    "actual_server_records_and_downloaded_archives": 12,
+    "source_program_version": "5daaf5dd17536f75f376e6d770828f851042226856c447c7cfd516b4c066480c",
+    "consumer_version": "f64ea52ec523bfa0a2e5f099f1aeeca503462eba34caabb4e23b7dd0157f593d",
+    "five_fixture_components_equal_original_and_current": true,
+    "four_sources_exactly_stopped_preserving_SQLite_and_complete_closings": true,
+    "whole_window_reconciliations": [
+      {
+        "slot": "file_primary",
+        "status": "Dataset2_actual_archives_and_original_owned_source_journal_consistent_only",
+        "physical_document_entries": 3,
+        "extra_document_entries": 0,
+        "publication_entries": 0,
+        "source_instance_id": "83505a4f-c19c-4641-b2ae-858bf9ac332d",
+        "evidence": {
+          "path": ".tools/m3-live-prior-20261031/prior-capture-f64-dataset2/file_primary-reconciliation.json",
+          "bytes": 7285,
+          "sha256": "2ee0ea09bb8e848c6f7bc43c73a11529bc2ca8985ec96501c3d275e85022c85c"
+        }
+      },
+      {
+        "slot": "source_cite",
+        "status": "Dataset2_actual_archives_and_original_owned_source_journal_consistent_only",
+        "physical_document_entries": 3,
+        "extra_document_entries": 0,
+        "publication_entries": 0,
+        "source_instance_id": "7be9695b-db98-4199-9370-591c9fc808e9",
+        "evidence": {
+          "path": ".tools/m3-live-prior-20261031/prior-capture-f64-dataset2/source_cite-reconciliation.json",
+          "bytes": 7269,
+          "sha256": "951b54e5c3b3409096beeb968945716ec305c41b7c975094b9d5f6ed56aaf307"
+        }
+      },
+      {
+        "slot": "delivery_review",
+        "status": "Dataset2_actual_archives_and_original_owned_source_journal_consistent_only",
+        "physical_document_entries": 3,
+        "extra_document_entries": 0,
+        "publication_entries": 0,
+        "source_instance_id": "588baaf9-3af8-424b-9761-a57afdb0f597",
+        "evidence": {
+          "path": ".tools/m3-live-prior-20261031/prior-capture-f64-dataset2/delivery_review-reconciliation.json",
+          "bytes": 7333,
+          "sha256": "a352ff4f2a95609a902507d3b04105fa8aa803714e485a30a049ee01fb50bf36"
+        }
+      },
+      {
+        "slot": "file_secondary",
+        "status": "Dataset2_actual_archives_and_original_owned_source_journal_consistent_only",
+        "physical_document_entries": 3,
+        "extra_document_entries": 0,
+        "publication_entries": 0,
+        "source_instance_id": "d1d84c96-7d9f-4f14-962d-bf407bd7fa10",
+        "evidence": {
+          "path": ".tools/m3-live-prior-20261031/prior-capture-f64-dataset2/file_secondary-reconciliation.json",
+          "bytes": 7317,
+          "sha256": "221ff14c8776b05dd2f4e7e8d0bf8b6a6f50494640ba14b3f83ee9f7c0ca3aec"
+        }
+      }
+    ],
+    "original_Dataset1_HTTP500_unresolved_intent_retained_no_rePOST_or_key_change": true,
+    "original500_unique_exception_attribution_still_unproven": true
+  },
+  "Goal_Suite_registration": {
+    "Goals": 240,
+    "Suites": 4,
+    "POSTs": 8,
+    "GETs": 760,
+    "OIDC_revoked": true,
+    "roles": [
+      {
+        "role": "file_verify",
+        "candidate_release_id": "96c8c29f-825a-43a1-8e6d-8eb65cada46c",
+        "evaluation_workspace_id": "ae7114fe-3dde-4cf4-9cf2-460b060fa026",
+        "Dataset": {
+          "id": "aecc506d-8afb-4cbe-a0b1-7ce5529a3e94",
+          "version": 2,
+          "checksum": "0b23506db697a965f98671adc2e1e988ef7a13ca3f12692d7685a2c81c6358e8"
+        },
+        "Suite": {
+          "id": "1ece0a4f-adf5-48bf-8597-e3d72323d680",
+          "version": 1,
+          "checksum": "7daa20b4b0e13851fedc9404fde31b473981c403b65805c150c9572598243e63"
+        },
+        "registered_Goals": 60
+      },
+      {
+        "role": "source_cite",
+        "candidate_release_id": "026a4318-6d34-481e-bc19-0a6e355ad179",
+        "evaluation_workspace_id": "e7ebd0a5-6acc-40a1-b807-e44aa240ab98",
+        "Dataset": {
+          "id": "09801bd8-808c-449d-84d2-6ea75969d0ac",
+          "version": 2,
+          "checksum": "29a1a81f8636a968002c8d18c05e69b2abf266d3661d028331ccd340111b71a6"
+        },
+        "Suite": {
+          "id": "a704fa70-f46d-4f15-99d5-edd31d82adf9",
+          "version": 1,
+          "checksum": "55c8001aee2b02a60cc2d4c9720224542083aaf6aa7c513f462f1000186fca8e"
+        },
+        "registered_Goals": 60
+      },
+      {
+        "role": "delivery_review",
+        "candidate_release_id": "999eed5f-26ea-4c23-82c8-a87e27a1f3ed",
+        "evaluation_workspace_id": "df2cb6f8-0177-471b-8523-7967ff76f277",
+        "Dataset": {
+          "id": "142ca698-867d-4337-85ac-107eb582095b",
+          "version": 2,
+          "checksum": "5f9a0986e571cab6dbe308377d8a013295c77270964799c628416fc3f074897c"
+        },
+        "Suite": {
+          "id": "0d87a799-3677-4a88-a74e-8e9b94dab56b",
+          "version": 1,
+          "checksum": "3b59d48a02ec816e6b150e567578ed4823702e5d3a571bc75c44cb393af89616"
+        },
+        "registered_Goals": 60
+      },
+      {
+        "role": "file_verify_second_version",
+        "candidate_release_id": "c01ca952-ff2f-40b2-9d15-394b86da5fe6",
+        "evaluation_workspace_id": "0309ea6b-a135-4bf2-a678-52da3a1697a3",
+        "Dataset": {
+          "id": "aff0fdc5-b620-4913-9010-b12dfd8d6119",
+          "version": 2,
+          "checksum": "c301ae5902d2d5251207ee4a014b886b55ca20b877bfc1fec7fb146c1049d064"
+        },
+        "Suite": {
+          "id": "b9ddec97-bb84-4423-a377-8d8839c844ad",
+          "version": 1,
+          "checksum": "3ee52cca3b59e8263f48affa3472d0a1447f16ab96db8781ca23aac3aa43ae75"
+        },
+        "registered_Goals": 60
+      }
+    ],
+    "registration_is_not_evaluation_score": true
+  },
+  "bootstrap": {
+    "tasks": 2,
+    "model_requests": 2,
+    "lineages": [
+      {
+        "target": "openai.global.terra61.v1",
+        "actual_model": "gpt-6.1-terra",
+        "HTTP_status": 200,
+        "usage": {
+          "input_tokens": 26,
+          "output_tokens": 11,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "native_parent_and_child": "COMPLETED",
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_CNY": "1.00000000",
+        "reservation_state": "pending"
+      },
+      {
+        "target": "ark.cn.lite.260915",
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "HTTP_status": 200,
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "native_parent_and_child": "COMPLETED",
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_CNY": "1.00000000",
+        "reservation_state": "pending"
+      }
+    ],
+    "new_hold_CNY": "2.00000000",
+    "hold_released": false,
+    "metering_upgraded": false,
+    "not_failover_proof": true,
+    "verification_limit": "SDK histories/results and stored calibration receipt/Evidence metadata checked; archived S3 bodies not fetched."
+  },
+  "N04_pilot": {
+    "counts_toward720": false,
+    "Task_id": "102f8d2d-9b85-594f-909c-6aa517f6f6ad",
+    "registration1": "Agent health503 precondition;0POST;preserved",
+    "registration2_POSTs": 1,
+    "registration2_GETs": 20,
+    "native_status": "COMPLETED",
+    "wall_clock_seconds": 63.541059,
+    "model_call_state": "received",
+    "model_calls_in_snapshot": 1,
+    "complete_usage_snapshot": {
+      "input_tokens": 5874,
+      "output_tokens": 847,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 21
+    },
+    "receipt_snapshot_outcome": "failed",
+    "receipt_snapshot_schema_validation": "not_checked",
+    "receipt_snapshot_error_category": "validation",
+    "receipt_snapshot_actual_cost_status": "unknown",
+    "delivery_profile": "gridcrew.task.agent.delivery.v4",
+    "delivery_kind": "file_verification_v3",
+    "record_count": 2,
+    "first_record_name": "甲",
+    "verification_status": "Task_native_actual_delivery_and_public_Evidence_association_confirmed_offline",
+    "private_observer_status": "initial read_only_observation_incomplete retained; later offline association proof confirms pilot",
+    "dispatcher_scope": "only this sandbox Task,1ACK then Root exactSIGTERM4609;exit0 observed by Root session",
+    "pilot_confirmed": true,
+    "full_Evidence_canonical_body_checksum_recomputed": false,
+    "Evidence_privacy_projection_limit": "API exposes profile/task_id; full canonical body not supplied. Public association available and verified; Artifact SHA remains independent.",
+    "transport_receipt_and_Agent_checker_are_separate_stages": "Original failed/validation/not_checked receipt retained; transport candidate200 is conservatively semantic_validation_required before separate Agent checked_candidate. No receipt rewrite or model-format failure inferred.",
+    "Agent_decision": "checked_candidate",
+    "original_private_observer_mismatch_preserved": true,
+    "formal_evaluation_pass_claimed": false
+  },
+  "preserved": {
+    "old_unknown": {
+      "call_id": "d4d67474-985d-4fba-ba6c-33cdc4eeddad",
+      "state": "unknown",
+      "attempt_count": 1,
+      "number": 1,
+      "attempt_state": "unknown",
+      "amount": "0.43200000",
+      "reservation_state": "pending",
+      "sent_at": "2026-10-30 16:22:30.977821+00:00"
+    },
+    "old_Run49a_not_restarted": "49a47311-2a65-5d71-bf0a-3cc1c4ebbef5",
+    "old_554_pending_not_dispatched": true,
+    "original500_and_failed_health_precondition_and_incomplete_observer_outputs_retained": true,
+    "budgets_CNY": {
+      "total": 500,
+      "daily": 100,
+      "round": 30,
+      "Task": 1
+    }
+  },
+  "remaining": {
+    "S5_complete": false,
+    "formal_three_rounds_and_version_comparison_pending": true,
+    "real_failover_and_S6_S7_and_independent_S8_pending": true,
+    "formal_Runs_created": 1,
+    "formal_Task_assignments_created": 180,
+    "full_Run_scores_observed": 0,
+    "other_three_Runs_not_created": true
+  },
+  "documentation_only_change": true,
+  "evidence": {
+    "API_actual_catalog": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/api-target-observation-1/result.json",
+      "bytes": 1137,
+      "sha256": "c3901449b2d1fc4e8c2098d4ed07296d3764c54d89f69a776b16ba6196476c43"
+    },
+    "API_launch": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-api/launch.json",
+      "bytes": 1343,
+      "sha256": "69fff09d9c81fe625088397bc1a0acbc41496290b5e09e5e7c6319204651e0ec"
+    },
+    "Agent_ready": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-agent/ready.json",
+      "bytes": 456,
+      "sha256": "38a7815a08ff4686fd6b8f925bce6bbaf7b465a27af7ad636b172728b45fcb7c"
+    },
+    "Tool_ready": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-tool/ready.json",
+      "bytes": 454,
+      "sha256": "e8d45c5236d73bf22b4456230c18861ef9f6b1402240ac99c6eee1dd70589557"
+    },
+    "Artifact_ready": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-artifact/ready.json",
+      "bytes": 462,
+      "sha256": "31a7ce22f9df2b7a019e0ada2ee177ab3dbe3afb25626f79ff0697262bacf0bf"
+    },
+    "Probe_v2_summary": {
+      "path": ".tools/m3-live-prior-20261031/probe-v2/execution-1/summary.json",
+      "bytes": 22295,
+      "sha256": "2db3254539345867d5df799793b87746ae13149ce8241698b769e6afba6a845e"
+    },
+    "Probe_v2_actual": {
+      "path": ".tools/m3-live-prior-20261031/probe-v2/execution-1/probe-v2.json",
+      "bytes": 20621,
+      "sha256": "66ee919ea146e78f9148cd240f437f0ead04ad789a7812a8c99d208293a42ccd"
+    },
+    "Dataset_v2_summary": {
+      "path": ".tools/m3-live-prior-20261031/assets/dataset-v2-f64/execution-1/summary.json",
+      "bytes": 404859,
+      "sha256": "d93ff1dbfda7ed5eaf396ee80154b4a85c6aa3f50823baa10fb9536082fa7241"
+    },
+    "Dataset_append_protected_before": {
+      "path": ".tools/m3-live-prior-20261031/assets/dataset-v2-f64/execution-1/db-before.json",
+      "bytes": 2272,
+      "sha256": "441a01a6adbbbefa1c894e233a581e0af92caff8b6d2378210cee65c14276e43"
+    },
+    "Dataset_append_protected_after": {
+      "path": ".tools/m3-live-prior-20261031/assets/dataset-v2-f64/execution-1/db-after.json",
+      "bytes": 2272,
+      "sha256": "9ada7d683fe258e213ab73529b506401fc7f5e69721bf6a253fd7918a83f5411"
+    },
+    "capture12_summary": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-f64-dataset2/execution-1/summary.json",
+      "bytes": 16247,
+      "sha256": "f10a2262b51b265979f679fe25fd87c7a02dcdd99dbd86ffd982b240ba132b01"
+    },
+    "Goal240_Suite4_summary": {
+      "path": ".tools/m3-live-prior-20261031/assets/evaluations-f64/registration-execution-1/summary.json",
+      "bytes": 477542,
+      "sha256": "2bbed26fa4ff1726995d9c592c6cdd8c1bbff9698a3b8419010f0730ec749321"
+    },
+    "bootstrap2_public_proof": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/bootstrap-proof-2/public-summary.json",
+      "bytes": 5131,
+      "sha256": "b16481b03817ecc45984b43efda775ba8411dcb9c24fd9500a0c968674fff258"
+    },
+    "N04_registration1": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/registration-1/summary.json",
+      "bytes": 137,
+      "sha256": "ae5d05b8874fe9833ff2705857fd1ae2183d4671cd210aac229d8c7365ed4ea6"
+    },
+    "N04_registration2": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/registration-2/summary.json",
+      "bytes": 2531,
+      "sha256": "2e2aeca3ac335874ec34fe25f90b9e4e3c0a74376afadc7456e474127644084e"
+    },
+    "N04_observation1": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-1/summary.json",
+      "bytes": 615,
+      "sha256": "2c050cc3d144fb0559eb4bccbc1001c4b3d1139fe70c1c9d499285ff1979a01e"
+    },
+    "N04_observation2": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-2/summary.json",
+      "bytes": 706,
+      "sha256": "0971cdc61d544aed2ca9fc1f7ad5aac9079937325dfccb065942b265cd76c23d"
+    },
+    "N04_native": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-2/native.json",
+      "bytes": 299,
+      "sha256": "b578628d39ed3681ebe440d99dc84b54a936b647ed667ab776b28c540694d67b"
+    },
+    "N04_delivery": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-2/delivery.content.raw",
+      "bytes": 3502,
+      "sha256": "d612eb63fdbbc8d385a3be3ce8a4547dad6991d3ceb4ad5aa1dd81d05902bff6"
+    },
+    "N04_delivery_Evidence": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-2/get-014-delivery-Evidence.json",
+      "bytes": 1189,
+      "sha256": "953d97674e66770645991debb5b2586c7bf64e499a75dda38a0639a10a3df371"
+    },
+    "N04_receipt_snapshot": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/observation-2/get-010-receipts-ff76a32c-0abf-4fc2-a31a-e834afc8acb1.json",
+      "bytes": 1214,
+      "sha256": "7f97083a2899e9e6d62a53bdcb490db88b2139f15be5804de8a2a60d21248377"
+    },
+    "N04_driver_stop_intent": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/driver-stop-intent.json",
+      "bytes": 392,
+      "sha256": "92cf2e2996efb097b0d7b7b3e7861c07d79d4ac0530e5515afbf8ff5c10193c3"
+    },
+    "fixture_consumer_version_split": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/continuation.json",
+      "bytes": 3534,
+      "sha256": "be3f2f47c93484cf89709fa4f597bf456aa25571f230f0dd0974df985ba51a1d"
+    },
+    "stopped_file_primary": {
+      "path": ".tools/m3-live-prior-20261031/fault-source-5da/packs/file_primary/runtime/stopped.json",
+      "bytes": 154,
+      "sha256": "5fff4c04334f98938be72b16dae0b5512a241c83dcf8577df117df41e858662c"
+    },
+    "stopped_source_cite": {
+      "path": ".tools/m3-live-prior-20261031/fault-source-5da/packs/source_cite/runtime/stopped.json",
+      "bytes": 154,
+      "sha256": "5ac4367816080ced3b8342a0643ece5666492e02b615ff9361d34590d14e8b53"
+    },
+    "stopped_delivery_review": {
+      "path": ".tools/m3-live-prior-20261031/fault-source-5da/packs/delivery_review/runtime/stopped.json",
+      "bytes": 154,
+      "sha256": "94c5eb0b13583903906c2674fd62825e15bfe818f0e84d4a536d7c1df1d9800a"
+    },
+    "stopped_file_secondary": {
+      "path": ".tools/m3-live-prior-20261031/fault-source-5da/packs/file_secondary/runtime/stopped.json",
+      "bytes": 154,
+      "sha256": "2c9b8f31e1d1960e60cc54b612dbc8fb125415e486a708941020e64f57530dc9"
+    },
+    "N04_offline_association": {
+      "path": ".tools/m3-live-prior-20261031/assets/sandbox-n04-f64/offline-reconciliation-1.json",
+      "bytes": 7262,
+      "sha256": "24435223a40c188fe4ac6eec267177f6ed641a55647952b71a7aef3e95c88341"
+    },
+    "transport_candidate_semantics_code": {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/transport_receipt.py",
+      "bytes": 4706,
+      "sha256": "12e4a0a7fe21e7fe9ecbb2e74a541ed058d77b47fc288102e248c684ae0b4a0d"
+    },
+    "Agent_model_invocation_semantics_code": {
+      "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+      "bytes": 4168,
+      "sha256": "12e9a8cc7ad1d1a6aea4eb70f1973dba0f5e11df85d85e2b57fc301fd6c94fbc"
+    },
+    "normal_preparation_documents_source-closing-index.json": {
+      "path": ".tools/m3-live-prior-20261031/normal-source-5da/runtime/documents/source-closing-index.json",
+      "bytes": 334,
+      "sha256": "4ba402730fe087163aaae82defc0c29e84e8a64bbd881ed2bd831b603255cb18"
+    },
+    "normal_preparation_documents_stopped.json": {
+      "path": ".tools/m3-live-prior-20261031/normal-source-5da/runtime/documents/stopped.json",
+      "bytes": 98,
+      "sha256": "a7feb99b5f0e1c486c4641e18a0424366d5fe70384a2c9acfd1eb681f6b089bc"
+    },
+    "normal_preparation_publication_source-closing-index.json": {
+      "path": ".tools/m3-live-prior-20261031/normal-source-5da/runtime/publication/source-closing-index.json",
+      "bytes": 335,
+      "sha256": "67e584544a499c9d7a355b166ccba798ea45212c9f0f36452c99687a82c7ddc1"
+    },
+    "normal_preparation_publication_stopped.json": {
+      "path": ".tools/m3-live-prior-20261031/normal-source-5da/runtime/publication/stopped.json",
+      "bytes": 98,
+      "sha256": "f3020cf21e804c434ecd8c3e5ae19d7fa22000418e18ef465630fed0c3bf58b1"
+    }
+  },
+  "formal_source_first_window": {
+    "status": "new_normal_instances_started_for_canonical_planned_Run_no_actual_Run_receipt_at_checkpoint",
+    "planned_owner_RunUUID": "14da748e-7fc0-5765-9536-c341cfb5b859",
+    "roles": {
+      "documents": {
+        "pid": 4800,
+        "port": 39314,
+        "owner": "14da748e-7fc0-5765-9536-c341cfb5b859",
+        "instance_id": "124ac92a-740c-48c9-a851-76b584fffe2e",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "source_sha256": "f64ea52ec523bfa0a2e5f099f1aeeca503462eba34caabb4e23b7dd0157f593d",
+        "launch": {
+          "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/documents/launch.json",
+          "bytes": 1194,
+          "sha256": "7e3ac3a1fba65fe7652a3224b53c4c7501a3ceb13d1ef34c656a414ff5511480"
+        }
+      },
+      "publication": {
+        "pid": 4853,
+        "port": 39315,
+        "owner": "14da748e-7fc0-5765-9536-c341cfb5b859",
+        "instance_id": "99d9a040-5abe-49a4-a061-c9e65b31edee",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "source_sha256": "f64ea52ec523bfa0a2e5f099f1aeeca503462eba34caabb4e23b7dd0157f593d",
+        "launch": {
+          "path": ".tools/m3-live-prior-20261031/formal-normal-f64/windows/14da748e-7fc0-5765-9536-c341cfb5b859/runtime/publication/launch.json",
+          "bytes": 1200,
+          "sha256": "b85c63ea73ca204354138747e49095ed47524a26bc4048436f69357717372f57"
+        }
+      }
+    },
+    "common_3_Env_refs_and_original_20_business_times_unchanged": true,
+    "preparation_original_document_entries": 20,
+    "preparation_original_publication_entries": 0,
+    "old_Window7_untouched": true
+  },
+  "formal_Run1_actual": {
+    "run_id": "14da748e-7fc0-5765-9536-c341cfb5b859",
+    "checksum": "7e44a329cf8b63b57065fa1752e1148914241db812e068c696416c84c90dd9ca",
+    "created_at": "2026-10-31T03:38:18.634212Z",
+    "Run_POSTs": 1,
+    "readback_GETs": 13,
+    "actual_unique_Task_assignments": 180,
+    "complete_rounds": 3,
+    "scored_complete_case_runs": 0,
+    "OIDC_session_revoked": true,
+    "dispatcher": {
+      "pid": 5446,
+      "uid": 501,
+      "lstart": "Sat Oct 31 11:39:57 2026",
+      "scope_run_id": "14da748e-7fc0-5765-9536-c341cfb5b859",
+      "maximum_in_flight": 2,
+      "status": "actual_started_running_not_a_pass"
+    },
+    "automatic_collector": "existing Run intent via same scoped dispatcher",
+    "references": [
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/runs-f64/file13-execution-packet/registration-1/summary.json",
+        "sha256": "30f61f91300c099942f9a76bf353590cd3b6784b1a6dfce7329f025e12fb21c2",
+        "bytes": 51309
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/runs-f64/file13-execution-packet/registration-1/actual-Run-receipt.json",
+        "sha256": "076c0453a5ed605acf8c5117481e592593bc140315c19fd8d7318e7a75f8398d",
+        "bytes": 38837
+      },
+      {
+        "path": ".tools/m3-live-prior-20261031/assets/runs-f64/file13-execution-packet/registration-1/source-window-at-send.json",
+        "sha256": "90f9c1017a955323b8cac418e06cb0f8bdc3f4d2c102e870adc4f836ab58f32a",
+        "bytes": 2974
+      }
+    ]
+  }
+}
