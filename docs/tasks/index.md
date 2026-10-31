@@ -2,6 +2,8 @@
 
 ## 当前：M3 S5 真实验收
 
+最新见[诊断Probe范围修复记录](GridCrew_M3_S5_诊断Probe范围修复与原失败保留记录_20261031.md)及[机器证据](evidence/m3_prior_probe_scope_repair_20261031.json)：首项采集500已停止，原intent保留、未取得receipt；已确认独立Probe的org依赖／workspace target范围方向缺陷并通过38项定向检查。仅Probe实现及测试改变，评分／SQL／原13binding保持。API99371已精确停止，待新source采用、新Probe版本及四个原Dataset追加v2后复验；不重建四候选或80份资料，不重发旧请求。本轮模型／Task／Run仍为0，S5／720尚未完成。
+
 最新实际接续见[File13候选执行记录](GridCrew_M3_S5_File13实际候选接续执行记录_20261031.md)及[机器证据](evidence/m3_file13_actual_continuation_20261031.json)：六目标资产API已运行；保留一次模板必需能力422及零候选副作用复核后，仅补两项变更完成File13创建，旧任务／资金保持。两个新准备期资料服务已启动，尚无新增模型、Task、Run或Dataset，继续真实资料登记与720评测。
 
 其余三组随后也已各3项变更完成，四候选现均已实际创建且读回一致。File14仅追加真实Cite3形成版本差异，原岗位文本保持；继续各空间资料／Dataset及完整720评测。

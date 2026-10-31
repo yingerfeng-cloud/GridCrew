@@ -1,0 +1,78 @@
+{
+  "status": "scope_fix_software_verified_not_adopted_S5_incomplete",
+  "source_sha256": "f64ea52ec523bfa0a2e5f099f1aeeca503462eba34caabb4e23b7dd0157f593d",
+  "API_stopped": 99371,
+  "first_capture_POSTs": 1,
+  "first_capture_HTTP_status": 500,
+  "prior_intents": 1,
+  "prior_receipts": 0,
+  "prior_case_inputs": 0,
+  "prior_archives_created": 0,
+  "actual_document_GETs_in_four_source_journals": 0,
+  "opening_control_HTTP_unknown": true,
+  "new_model_calls": 0,
+  "new_Tasks": 0,
+  "new_Runs": 0,
+  "actual_failure_unique_cause_claimed": false,
+  "old_intent_policy": "retain unresolved; do not rePOST or overwrite; new Dataset versions required by existing case uniqueness",
+  "product_fix": "org Tool/Connector are parent dependencies of workspace target; preserve Environment-to-target fence",
+  "binding_comparison": {
+    "total": 14,
+    "unchanged": 13,
+    "only_changed": [
+      [
+        "tool",
+        "gridcrew.m3.prior-fault.probe.tool.v1"
+      ]
+    ],
+    "new_probe_implementation_digest": "e4b7f7a11a9ba18cf9bbe7419eb6cc855aadfd4d87e4748b3f5e65dd89839c3d",
+    "probe_input_output_schemas_unchanged": true
+  },
+  "checks": {
+    "probe_file_tests": "38 passed, including both temporary real loopback HTTP503 workspace/org Registry cases and 19 new no-send counterexamples; no real IAM/PG/model claim",
+    "Ruff": "2 files passed",
+    "format": "2 files passed",
+    "mypy": "2 source files passed using repository MYPYPATH + follow-imports=silent"
+  },
+  "new_producer": "e5eb1a8152e3401cf40434b84ec48e6472da397f996fd763ed1b76e836fd5850",
+  "old_producer": "872b7531bc7cb152bd3e50014d280ac75b977c38c49b433716a195106800c5eb",
+  "scoring_v2_unchanged": "ae09d70b620277e5cdaf51b980d1499b93465b70321ac4655346d9ed0aad46fc",
+  "new_observer": "9ab0c5d6f0b32af6a2117a19b9ff269e183ada957f7f206643daddf9ec84e975",
+  "old_observer": "f3f62b346a3ac5c9aa4c4185375d537fed698992e6564f15235a91e6766dca57",
+  "SQL_changes": false,
+  "proposed_continuation": "new immutable Probe version2; four existing Dataset IDs appendv2 reusing current80Artifacts; existing candidates, normal Environments and sources retained; frozen new requests after actual readbacks",
+  "evidence": {
+    "first_capture_failure": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-5da/execution-1/summary.json",
+      "sha256": "3c1e0df41884a78c75e604f4b100d454dc60fb33537025a1486042538ec3dcba"
+    },
+    "failed_POST": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-5da/execution-1/file_primary/source_cite-S05/post-response.raw",
+      "sha256": "77a294d56610cb56302c869759fe023f65dbd44dabc021c5c1114296fbb1652c"
+    },
+    "GET_only_recovery": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-5da/recovery-1/summary.json",
+      "sha256": "e4f629d367ad55be424e94f421108a795356118f6214d38f43961666ceb1c148"
+    },
+    "diagnosis": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-diagnosis-1/result.json",
+      "sha256": "52f93e50d13d2c1f6734e27c12efe5e70304776ff4a97e19f967daea1245afb9"
+    },
+    "live_SQLite_readonly": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-diagnosis-1/sqlite-readonly-live-host.json",
+      "sha256": "270ad7c9ab562d468bbfb61149f574f58bab4df47d3db323ed34eaf2832b69d8"
+    },
+    "scope_reproducer": {
+      "path": ".tools/m3-live-prior-20261031/prior-capture-diagnosis-1/scope-guard-reproducer.json",
+      "sha256": "9c707cbf1d9854585370a79fba7c2a0d15ad1d37db35735ad5d0050712c053f9"
+    },
+    "API_stop": {
+      "path": ".tools/m3-live-prior-20261031/runtime-final/api99371-stop-1/result.json",
+      "sha256": "d3430cfe188679b65961499f8c0304ead950b58a7a025a92afdbbfe4c320c076"
+    },
+    "repair": {
+      "path": ".tools/m3-prior-scope-repair-20261031/result.json",
+      "sha256": "be996e4e2bd3b130699122b9ddde08cbdf7ffbaa16f1b8b8c290a03bc82fa01d"
+    }
+  }
+}

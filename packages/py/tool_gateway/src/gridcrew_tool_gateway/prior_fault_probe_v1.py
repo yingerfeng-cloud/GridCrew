@@ -158,9 +158,10 @@ class PriorFaultProbeV1:
                 connector.output_schema_checksum,
             )
             or read.target.scope.tenant_id != subject.tenant_id
+            or not scope_allows(read.environment.scope, read.target.scope)
             or any(
-                not scope_allows(ref.scope, read.target.scope)
-                for ref in (tool.tool.reference, read.connector.reference, read.environment)
+                not scope_allows(read.target.scope, ref.scope)
+                for ref in (tool.tool.reference, read.connector.reference)
             )
         ):
             raise ConnectorReadError("prior_fault_authorization_witness_mismatch")

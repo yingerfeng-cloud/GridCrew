@@ -328,9 +328,11 @@ async def test_contract_rejects_client_supplied_raw_response_and_request_scope_m
         )
 
 
+@pytest.mark.parametrize("registry_scope", ["workspace", "organization"])
 async def test_real_temporary_http_503_uses_original_credentials_resolver_and_journal(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    registry_scope: str,
 ) -> None:
     """Loopback software fixture; not a registered M3 observation or real IAM proof."""
     import threading
@@ -389,10 +391,15 @@ async def test_real_temporary_http_503_uses_original_credentials_resolver_and_jo
         subject = replace(a.subject, tenant_id=a.scope.tenant_id)
         a.subject = subject
         a.context = replace(a.context, tenant_id=a.scope.tenant_id)
-        tool = a.request.tool.model_copy(update={"scope": scope})
+        registry = (
+            scope.model_copy(update={"workspace_id": None})
+            if registry_scope == "organization"
+            else scope
+        )
+        tool = a.request.tool.model_copy(update={"scope": registry})
         read = a.request.read.model_copy(
             update={
-                "connector": a.request.read.connector.model_copy(update={"scope": scope}),
+                "connector": a.request.read.connector.model_copy(update={"scope": registry}),
                 "environment": a.request.read.environment.model_copy(update={"scope": scope}),
                 "input": a.request.read.input.model_copy(update={"expected_checksum": checksum}),
             }
@@ -463,3 +470,115 @@ async def test_real_temporary_http_503_uses_original_credentials_resolver_and_jo
         server.server_close()
         thread.join(timeout=5)
         assert not thread.is_alive()
+
+
+def organization_registry(a: Authority) -> None:
+    """Mirror actual org Registry dependencies and workspace Environment/target."""
+    scope = AssetScopeContract.model_validate(a.scope.to_payload()).model_copy(
+        update={"workspace_id": None}
+    )
+    a.request = a.request.model_copy(
+        update={
+            "tool": a.request.tool.model_copy(update={"scope": scope}),
+            "read": a.request.read.model_copy(
+                update={"connector": a.request.read.connector.model_copy(update={"scope": scope})}
+            ),
+        }
+    )
+    refresh_permit_references(a)
+
+
+def refresh_permit_references(a: Authority) -> None:
+    a.tool = replace(
+        a.tool,
+        tool=replace(a.tool.tool, reference=asset_reference_from_contract(a.request.tool)),
+        request_digest=payload_checksum(a.request.model_dump(mode="json")),
+    )
+    a.read = replace(
+        a.read,
+        connector=replace(
+            a.read.connector, reference=asset_reference_from_contract(a.request.read.connector)
+        ),
+        environment=asset_reference_from_contract(a.request.read.environment),
+        request_digest=diagnostic_request_digest(a.request.read),
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "tool_tenant",
+        "tool_organization",
+        "tool_workspace",
+        "connector_tenant",
+        "connector_organization",
+        "connector_workspace",
+        "environment_tenant",
+        "environment_organization",
+        "environment_workspace",
+        "target_tenant",
+        "target_organization",
+        "target_workspace",
+        "actor",
+        "actor_type",
+        "authentication_method",
+        "tool_request_digest",
+        "read_request_digest",
+        "tool_digest",
+        "connector_digest",
+    ],
+)
+async def test_org_registry_workspace_environment_retains_every_send_guard(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    a = Authority()
+    organization_registry(a)
+    if change.startswith(("tool_", "connector_", "environment_")) and change.rsplit("_", 1)[-1] in {
+        "tenant",
+        "organization",
+        "workspace",
+    }:
+        part, field = change.rsplit("_", 1)
+        reference = a.request.tool if part == "tool" else getattr(a.request.read, part)
+        replacement = reference.model_copy(
+            update={"scope": reference.scope.model_copy(update={field + "_id": uuid4()})}
+        )
+        a.request = (
+            a.request.model_copy(update={"tool": replacement})
+            if part == "tool"
+            else a.request.model_copy(
+                update={"read": a.request.read.model_copy(update={part: replacement})}
+            )
+        )
+        refresh_permit_references(a)
+    elif change.startswith("target_"):
+        field = change.removeprefix("target_") + "_id"
+        a.read = replace(
+            a.read,
+            target=replace(a.read.target, scope=replace(a.read.target.scope, **{field: uuid4()})),
+        )
+    elif change == "actor":
+        a.read = replace(a.read, context=replace(a.context, principal_id=uuid4()))
+    elif change == "actor_type":
+        a.read = replace(a.read, context=replace(a.context, actor_type=ActorType.SERVICE))
+    elif change == "authentication_method":
+        a.read = replace(
+            a.read,
+            context=replace(a.context, authentication_method=AuthenticationMethod.SERVICE_BEARER),
+        )
+    elif change == "tool_request_digest":
+        a.tool = replace(a.tool, request_digest="a" * 64)
+    elif change == "read_request_digest":
+        a.read = replace(a.read, request_digest="a" * 64)
+    elif change == "tool_digest":
+        a.tool = replace(a.tool, tool=replace(a.tool.tool, implementation_digest="a" * 64))
+    else:
+        assert change == "connector_digest"
+        a.read = replace(
+            a.read, connector=replace(a.read.connector, implementation_digest="a" * 64)
+        )
+    calls = transport(monkeypatch, lambda _: (_ for _ in ()).throw(AssertionError("must not send")))
+    with pytest.raises((ConnectorReadError, ValidationError)):
+        await PriorFaultProbeV1(a).probe(a.subject, a.request)
+    assert not calls
