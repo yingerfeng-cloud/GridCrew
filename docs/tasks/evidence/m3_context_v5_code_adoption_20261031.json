@@ -1,0 +1,120 @@
+{
+  "status": "context_v5_and_0092_adopted_runtime_stopped_S5_incomplete",
+  "date": "2026-10-31",
+  "commit": "3ae44fda515edd8ffb97bdb50e7a9a540a80ddd7",
+  "commit_note": "20 code and test files committed by Root; subsequent independent PG and original adoption verified below",
+  "source_sha256_at_combined_pin_measurement": "736dde093a9f64dfd4159b7ead97c15a732546b310d97af284925a05fea2c635",
+  "code_migration_head": "0092_m3_ordered_context_suite",
+  "original_database_head": "0092_m3_ordered_context_suite",
+  "original_database_migration_applied": false,
+  "runtime": {
+    "api_and_three_workers_stopped": true,
+    "current_normal_sources_stopped": true,
+    "native_running": 0,
+    "new_code_model_calls": 0
+  },
+  "pins": {
+    "scorer": "7a9fca9337d6e2d045c568bba04c44f8d6feb22dd73cfb78149c0c3431c749f8",
+    "observer": "db266d3af2d47546bae608b34512f7a517404d6a83f1f0e38bbc6743d578c456",
+    "prior_producer": "e5eb1a8152e3401cf40434b84ec48e6472da397f996fd763ed1b76e836fd5850"
+  },
+  "preserved": [
+    "old_context_v1_v4_wire",
+    "old_governance_wire",
+    "old_ae09_rules",
+    "Oracle_and_thresholds",
+    "8000_token_limit",
+    "four_candidates",
+    "Dataset2",
+    "80_Artifacts",
+    "240_Goals",
+    "12_prior_records",
+    "unknown_holds",
+    "old_failures_and175pending"
+  ],
+  "software": {
+    "isolated_targeted_passed": 165,
+    "old_encoding_and_goldens_passed": 199,
+    "migration_software_passed": 22,
+    "independent_review_passed": 27,
+    "root_mypy_ruff_format_files": 20,
+    "root_initial_passed": 215,
+    "root_initial_failed": 4,
+    "clock_first_recheck_failed": 4,
+    "clock_final_passed": 4,
+    "clock_final_deselected": 85,
+    "clock_extra_file_mypy_passed": true,
+    "clock_fix_changed_production": false
+  },
+  "postgresql": {
+    "new_tests_collected": 11,
+    "validation_started": true,
+    "result": "passed",
+    "passed": null,
+    "project": "gridcrew-m3-db-898b504edb27",
+    "port": 22685,
+    "session": 72595,
+    "actual_passed": 897,
+    "actual_failed_skipped_unexpected": 0
+  },
+  "offline_capacity": {
+    "cases": 240,
+    "prior_records": 12,
+    "default_composer_bytes_and_provider_wire_SHA_equal": true,
+    "over8000": 0,
+    "maximum_openai": 7797,
+    "maximum_ark": 7780,
+    "real_model_validation": false
+  },
+  "private_evidence_directory": ".tools/m3-context-v5-root-20261031",
+  "retained_failure_logs": [
+    "targeted.log",
+    "history-clock-recheck.log"
+  ],
+  "final_clock_log": "history-clock-recheck-2.log",
+  "next": "await_independent0092PG_result_then_controlled_adoption_and_new_runtime; same_formal180Run_narrow_S10_S09_N04_then_remaining177; no_newSandbox_or_oldRun_resume",
+  "S5_complete": false,
+  "full720_or_S7_pass_claimed": false,
+  "actual_post_code_database_validation": {
+    "status": "passed",
+    "passed": 897,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "plan": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-context-v5-root-20261031/database/plan.json",
+      "sha256": "4b500c6c30d88ca48c47c16141a1fc0e7fb49eaa29e6e8345cf15597c2cb87d5",
+      "bytes": 4190
+    },
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-context-v5-root-20261031/database/execution/result.json",
+      "sha256": "e74941fb98cdcde6c43bca2c393f990e78bc43cef461f13e1279ca9a72134515",
+      "bytes": 194787
+    }
+  },
+  "actual_original_database_adoption": {
+    "status": "verified",
+    "head": "0092_m3_ordered_context_suite",
+    "all141_tables_and_13_protected_and_unknown_unchanged": true,
+    "only_exact_Suite_guard_prosrc_changed": true,
+    "function_metadata_and_triggers_and_original_seven_resources_preserved": true,
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-live-prior-20261031/migration-0092-adoption/original-upgrade-1/result.json",
+      "sha256": "3da77fb833f95a32e98340c7e276236ddf4a6ca92e166c07619a1e5d44a4323b",
+      "bytes": 396
+    },
+    "before": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-live-prior-20261031/migration-0092-adoption/original-upgrade-1/before.json",
+      "sha256": "94f53422d7082afb7cd428da37a73e974092aaab10c6fed277b584b88bdeed13",
+      "bytes": 3025031
+    },
+    "after": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-live-prior-20261031/migration-0092-adoption/original-upgrade-1/after.json",
+      "sha256": "723509a084349db25079335747f6466015a9aa3af74dc698463d0965a6fbd09c",
+      "bytes": 3025261
+    }
+  },
+  "current_original_database_head": "0092_m3_ordered_context_suite",
+  "previous_pending_database_status_is_historical": true
+}
